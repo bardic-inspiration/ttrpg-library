@@ -24,7 +24,6 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 1 | [`library-menu.md`](library-menu.md) | #532 | One type at a time, chosen from a dropdown, with a flat filter list per type |
 | 2 | [`header.md`](header.md) | #532 | A one-row header with the cart menu and one Export button; a footer of two links; no top bar or About page |
 | 3 | [`layout.md`](layout.md) | #532 | Results that scroll in their own container, a static sidebar on desktop, and a thin bar on phones |
 

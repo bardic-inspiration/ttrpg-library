@@ -71,12 +71,12 @@ describe('the Library search', () => {
     );
 
   it('filters the gallery as the reader types, and the set export follows', async () => {
-    await act(() => library(''));
+    await act(() => library('?f.type=class'));
     const before = root.querySelectorAll('.gallery__grid > li').length;
-    await type(search(), 'cinder');
+    await type(search(), 'wiz');
     const names = [...root.querySelectorAll('.gallery__grid article h3, .gallery__grid article h2')].map((n) => n.textContent);
     expect(root.querySelectorAll('.gallery__grid > li').length).toBeLessThan(before);
-    expect(names.join(' ')).toMatch(/Cinder Hound/);
+    expect(names.join(' ')).toMatch(/Wizard/);
     expect(actions()).toContain('Print 1 entry');
     expect(root.querySelectorAll('[role="search"]')).toHaveLength(1);
   });

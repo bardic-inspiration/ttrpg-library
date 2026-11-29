@@ -14,7 +14,12 @@
         ],
         "cardFields": ["derived.bestStations", "stats.upkeep"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["derived.bestStations"]
+        "filters": [
+          { "path": "stats.species", "control": "checkboxes" },
+          { "path": "derived.bestStations", "control": "checkboxes" },
+          { "path": "stats.skills.helm", "control": "range" },
+          { "path": "stats.upkeep", "control": "range" }
+        ]
       },
       "ship": {
         "label": "Ship",
@@ -28,7 +33,12 @@
         ],
         "cardFields": ["stats.size", "derived.crew"],
         "defaultSort": "stats.price:asc",
-        "defaultFilters": ["stats.size"]
+        "filters": [
+          { "path": "stats.size", "control": "checkboxes" },
+          { "path": "derived.crew", "control": "range" },
+          { "path": "derived.hull", "control": "range" },
+          { "path": "stats.price", "control": "range" }
+        ]
       },
       "item": {
         "label": "Item",
@@ -42,7 +52,12 @@
         ],
         "cardFields": ["stats.kind", "stats.value"],
         "defaultSort": "stats.value:desc",
-        "defaultFilters": ["stats.kind"]
+        "filters": [
+          { "path": "stats.kind", "control": "checkboxes" },
+          { "path": "stats.upgrade.system", "control": "checkboxes" },
+          { "path": "stats.value", "control": "range" },
+          { "path": "derived.resale", "control": "range" }
+        ]
       },
       "celestial-body": {
         "label": "Celestial body",
@@ -58,7 +73,14 @@
         ],
         "cardFields": ["stats.kind", "derived.danger"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["stats.kind", "stats.services"]
+        "filters": [
+          { "path": "stats.kind", "control": "checkboxes" },
+          { "path": "stats.services", "control": "checkboxes" },
+          { "path": "stats.orbits", "control": "checkboxes" },
+          { "path": "derived.dockable", "control": "toggle" },
+          { "path": "derived.danger", "control": "checkboxes" },
+          { "path": "derived.damage", "control": "range" }
+        ]
       }
     }
   },
@@ -78,7 +100,13 @@
         ],
         "cardFields": ["derived.element", "derived.totalCost"],
         "defaultSort": "derived.totalCost:asc",
-        "defaultFilters": ["derived.element", "derived.totalCost"]
+        "filters": [
+          { "path": "derived.element", "control": "checkboxes" },
+          { "path": "derived.totalCost", "control": "range" },
+          { "path": "stats.power", "control": "range" },
+          { "path": "stats.toughness", "control": "range" },
+          { "path": "stats.keywords", "control": "checkboxes" }
+        ]
       },
       "invocation": {
         "label": "Invocation",
@@ -90,7 +118,10 @@
         ],
         "cardFields": ["derived.element", "derived.totalCost"],
         "defaultSort": "derived.totalCost:asc",
-        "defaultFilters": ["derived.element"]
+        "filters": [
+          { "path": "derived.element", "control": "checkboxes" },
+          { "path": "derived.totalCost", "control": "range" }
+        ]
       },
       "ward": {
         "label": "Ward",
@@ -103,7 +134,11 @@
         ],
         "cardFields": ["derived.element", "derived.totalCost"],
         "defaultSort": "derived.totalCost:asc",
-        "defaultFilters": ["derived.element"]
+        "filters": [
+          { "path": "derived.element", "control": "checkboxes" },
+          { "path": "derived.totalCost", "control": "range" },
+          { "path": "stats.upkeep", "control": "range" }
+        ]
       }
     }
   }

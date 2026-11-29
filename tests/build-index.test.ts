@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildIndex, writeIndex } from '../scripts/build-index/index.ts';
 import { loadRegistry } from '../scripts/validate/schema.ts';
+import { CONTROLS } from '../site/src/lib/gallery/config.ts';
 import { displayIssues, isChip, isFlag, type Schema } from '../scripts/build-index/schema-walk.ts';
 import { ruleset } from '../rulesets/dnd-5e-2024/index.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from './helpers.ts';
@@ -300,7 +301,7 @@ describe('the type registry', () => {
     expect(Object.keys(registry['dnd-5e-2024']!.types).sort()).toEqual([...ruleset.definition.types, ...extensionTypes].sort());
     for (const [type, config] of Object.entries(registry['dnd-5e-2024']!.types)) {
       // A rules extension and a request-only type have no key stat to show in PR bodies (docs/site.md#type-registry).
-      const keys = ['label', 'plural', 'template', 'facets', 'cardFields', 'defaultSort', 'defaultFilters'];
+      const keys = ['label', 'plural', 'template', 'facets', 'cardFields', 'defaultSort', 'filters'];
       const keyStat = !extensionTypes.includes(type) && !REQUEST_ONLY.includes(type);
       for (const key of keyStat ? [...keys, 'summaryField'] : keys) expect(config).toHaveProperty(key);
       if (!keyStat) expect(config, `${type} summaryField`).not.toHaveProperty('summaryField');
@@ -308,9 +309,14 @@ describe('the type registry', () => {
       for (const field of config.cardFields as string[]) expect(paths).toContain(field);
       // The default sort is a facet, or a path every record has (docs/site.md#gallery "Sort").
       expect([...paths, 'name', 'createdAt']).toContain(String(config.defaultSort).replace(/:(asc|desc)$/, ''));
-      // Every default filter is one of the type's facets.
-      for (const filter of config.defaultFilters as string[]) expect(paths).toContain(filter);
+      // Every menu filter is one of the type's facets, once, in a known control; no type opens filters closed.
+      const filters = config.filters as { path: string; control: string }[];
+      for (const filter of filters) expect(paths).toContain(filter.path);
+      for (const filter of filters) expect(CONTROLS).toContain(filter.control);
+      expect(new Set(filters.map((f) => f.path)).size).toBe(filters.length);
+      expect(config).not.toHaveProperty('defaultFilters');
     }
+    expect(registry['dnd-5e-2024']!.defaultType).toBe('creature');
   });
 
   it('declares each ordered enum in the schema order', async () => {

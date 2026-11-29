@@ -29,12 +29,12 @@ import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
 import { configuredControls } from '../exporters/index';
 import Card from '../components/gallery/Card';
-import { FilterTree } from '../components/gallery/Filters';
+import { Menu, TypeSelect } from '../components/gallery/Menu';
 import '../components/gallery/gallery.css';
 import sampleArt from '../assets/sample-art.svg';
 import { galleryConfig, type Registry } from '../lib/gallery/config';
 import { parseQuery } from '../lib/gallery/state';
-import { filterTree } from '../lib/gallery/tree';
+import { libraryMenu } from '../lib/gallery/menu';
 import registryJson from '../../../config/types.json';
 import { buildIndex } from '../../../scripts/build-index/index.ts';
 import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
@@ -90,15 +90,15 @@ const fixtureEntries = loadLibrary(
 const entryNames = namesOf(fixtureEntries);
 const registry = registryJson as unknown as Registry;
 const home = galleryConfig(registry);
-// The filter tree as the Library opens it, and with filters set, which opens the nodes holding them.
-const treeAt = (query: string) => {
+// The Library's menu as it opens, and with another type and filters set.
+const menuAt = (query: string) => {
   const state = parseQuery(query, home);
-  return { nodes: filterTree(home, state, fixtures.records), filters: state.filters };
+  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters };
 };
 const filterStates = [
-  { title: 'As the Library opens it', ...treeAt('') },
-  { title: 'With a type and a facet value set', ...treeAt('?f.type=spell&f.stats.school=evocation') },
-  { title: 'With a type checked, its default filters open, and a range set', ...treeAt('?f.type=creature&f.stats.cr=1/4..2') },
+  { title: 'As the Library opens it', ...menuAt('') },
+  { title: 'Spells, with a school chosen', ...menuAt('?f.type=spell&f.stats.school=evocation') },
+  { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
@@ -211,7 +211,7 @@ const modes = ['screen', 'capture'] as const;
     </p>
     <div class="sg-samples">
       <h3>Disclosure</h3>
-      <p class="measure">One toggle, its chevron on the left, turning down when open. The filter tree, the Filters menu, accordion sections, and the export report use it.</p>
+      <p class="measure">One toggle, its chevron on the left, turning down when open. The Filters button on phones, accordion sections, and the export report use it.</p>
       <ul class="sg-list">
         <li><DisclosureButton id="sg-disclosure-closed" controls="sg-disclosure-closed-panel" open={false} onToggle={noop} label="Closed" /><div id="sg-disclosure-closed-panel" hidden></div><code>button, closed</code></li>
         <li><DisclosureButton id="sg-disclosure-open" controls="sg-disclosure-open-panel" open onToggle={noop} label="Open" /><div id="sg-disclosure-open-panel">Its panel.</div><code>button, open</code></li>
@@ -300,10 +300,11 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Filter controls</h3>
       <div class="sg-filters">
-        {filterStates.map(({ title, nodes, filters }) => (
+        {filterStates.map(({ title, menu, filters }) => (
           <>
             <h4>{title}</h4>
-            <FilterTree nodes={nodes} filters={filters} onEnum={noop} onRange={noop} />
+            <TypeSelect types={menu.types} onChange={noop} />
+            <Menu menu={menu} filters={filters} onEnum={noop} onRange={noop} />
           </>
         ))}
       </div>

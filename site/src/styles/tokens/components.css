@@ -35,7 +35,7 @@
     --filters-closed-display: none;
     --filters-gap: var(--space-s);
     --filter-count-text: var(--color-text-muted);
-    --tree-indent: var(--space-s);
+    --menu-indent: var(--space-s);
 
     /* Accordion pages: the table of contents' column width. */
     --toc-column-width: var(--size-card-min);

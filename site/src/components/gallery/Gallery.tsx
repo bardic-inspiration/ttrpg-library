@@ -6,9 +6,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { defaultScope, galleryConfig, isScopePath, sortChoices, validSort, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
-import { isActive, isDefaultScope, parseQuery, toQuery, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
-import { filterTree } from '../../lib/gallery/tree.ts';
+import { TYPE, activeType, defaultScope, galleryConfig, isScopePath, sortChoices, validSort, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
+import { isActive, isDefaultScope, parseQuery, toQuery, typeValue, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
+import { libraryMenu } from '../../lib/gallery/menu.ts';
 import { computeView } from '../../lib/gallery/view.ts';
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import FilterIcon from '../../icons/Filter.tsx';
@@ -20,7 +20,7 @@ import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
 import { DisclosureButton } from '../shared/Disclosure.tsx';
 import Card from './Card.tsx';
-import { FilterTree } from './Filters.tsx';
+import { Menu, TypeSelect } from './Menu.tsx';
 import './gallery.css';
 
 export interface GalleryProps {
@@ -106,7 +106,16 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       else next.filters.delete(path);
     });
 
-  const tree = filterTree(config, state, records);
+  const menu = libraryMenu(config, state, records);
+  // Changing type clears the filters of the type it leaves, keeps the search and Sources, and
+  // returns the sort to the new type's default (docs/site.md#gallery "Changing type").
+  const changeType = (key: string) =>
+    update((next) => {
+      next.filters = new Map([...next.filters].filter(([path]) => isScopePath(path)));
+      next.filters.set(TYPE, typeValue(key));
+      next.sort = activeType(config, next.filters)?.defaultSort ?? config.defaultSort;
+    });
+  const clearable = !isDefaultScope(state.filters) || [...state.filters.keys()].some((path) => !isScopePath(path) && path !== TYPE);
   const inCart = new Set(cart);
   const choices = sortChoices(config, state.filters);
 
@@ -129,6 +138,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               }}
             />
           </div>
+          <TypeSelect types={menu.types} onChange={changeType} />
           <DisclosureButton
             class="gallery__filters-toggle"
             controls="gallery-filters"
@@ -141,18 +151,20 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             }
           />
           <section id="gallery-filters" class="gallery__filters" aria-label="Filters" data-open={filtersOpen || undefined}>
-            <FilterTree
-              nodes={tree}
+            <Menu
+              menu={menu}
               filters={state.filters}
               onEnum={(path, values) => setFilter(path, { kind: 'enum', values })}
               onRange={(path, min, max) => setFilter(path, { kind: 'range', ...(min !== undefined && { min }), ...(max !== undefined && { max }) })}
             />
-            {(!isDefaultScope(state.filters) || [...state.filters.keys()].some((path) => !isScopePath(path))) && (
+            {clearable && (
               <Button
                 class="gallery__clear"
                 onClick={() =>
                   update((next) => {
+                    const type = next.filters.get(TYPE);
                     next.filters = new Map(defaultScope());
+                    if (type) next.filters.set(TYPE, type);
                   })
                 }
               >

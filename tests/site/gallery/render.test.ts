@@ -40,15 +40,15 @@ describe('Gallery', () => {
 
   it('renders a card per result, with the type badge and card fields, and no art when there is none', () => {
     const html = render({});
-    // The three example entries, and the two classes Frost Lance names.
-    expect(html.match(/<article class="card linked-card"/g)).toHaveLength(5);
+    // The one example creature, the default type.
+    expect(html.match(/<article class="card linked-card"/g)).toHaveLength(1);
     expect(html).toContain('data-type="creature"');
     expect(html).toContain('<dt>CR</dt><dd>2</dd>');
-    expect(html).toContain('<dt>Level</dt><dd>1</dd>');
+    expect(render({ initialQuery: '?f.type=spell' })).toContain('<dt>Level</dt><dd>1</dd>');
     expect(html).not.toContain('art-placeholder');
     expect(html).not.toContain('Art placeholder');
     expect(html).not.toContain('card__art');
-    expect(html).toContain('data-rarity="uncommon"');
+    expect(render({ initialQuery: '?f.type=item' })).toContain('data-rarity="uncommon"');
   });
 
   it('shows art on a card only when the entry has it', () => {
@@ -89,10 +89,9 @@ describe('Gallery', () => {
     expect(html).not.toContain('Level: Level');
     expect(html).not.toContain('<dt>Level</dt>');
     expect(html).not.toContain('<dt>School</dt>');
-    expect(html).toMatch(/<ul class="tree__values tree__chips" id="filter-dnd-5e-2024-spell-stats-school-panel"[^>]*><li><button type="button" class="chip" aria-pressed="false">/);
-    expect(html).not.toContain('<input type="checkbox" id="filter-dnd-5e-2024-spell-stats-school-');
-    // A range facet keeps its min and max inputs, whatever its display.
-    expect(html).toContain('tree__range');
+    // The menu's control is the registry's, whatever the card's display.
+    expect(html).toMatch(/<fieldset class="menu__filter menu__filter--chips"><legend class="menu__label">School<\/legend><ul class="menu__chips"><li><button type="button" class="chip" aria-pressed="false">/);
+    expect(html).not.toContain('<input type="checkbox" id="filter-stats-school-');
   });
 
   it('reads CR as a chip with its label, and keeps its range inputs', () => {
@@ -100,52 +99,39 @@ describe('Gallery', () => {
     const html = render({ initialQuery: '?f.type=creature', facetData });
     expect(html).toContain('<li class="badge">CR: 2</li>');
     expect(html).not.toContain('<dt>CR</dt>');
-    expect(html).toContain('tree__range');
+    expect(html).toContain('menu__range');
   });
 
   it('announces the result count in a polite live region', () => {
-    expect(render({})).toContain('<p role="status" class="gallery__count">5 entries</p>');
+    expect(render({ initialQuery: '?f.type=class' })).toContain('<p role="status" class="gallery__count">2 entries</p>');
     expect(render({ initialQuery: '?f.type=spell' })).toContain('>1 entry</p>');
     expect(render({ initialQuery: '?q=zzzzqqq' })).toContain('>No entries match.</p>');
   });
 
-  it('renders the filters as a tree: types as checkboxes, nodes as disclosures, values as checkboxes with counts', () => {
-    const html = render({ initialQuery: '?f.type=spell' });
-    expect(html).not.toContain('Add filter');
-    expect(html).not.toContain('aria-pressed');
-    expect(html).toMatch(/<input type="checkbox" id="filter-dnd-5e-2024-spell" checked\/><label for="filter-dnd-5e-2024-spell">Spell <span class="tree__count">1<span class="visually-hidden"> entry<\/span><\/span><\/label>/);
-    expect(html).toMatch(/<input type="checkbox" id="filter-dnd-5e-2024-creature"\/>/);
-    expect(html).toMatch(/<button type="button" class="disclosure disclosure--icon tree__toggle" id="filter-dnd-5e-2024-creature-toggle" aria-expanded="false" aria-controls="filter-dnd-5e-2024-creature-panel" aria-label="Creature filters"><span class="chevron" aria-hidden="true"><\/span><\/button>/);
-    expect(html).toMatch(/<ul class="tree__children" id="filter-dnd-5e-2024-creature-panel" hidden>/);
-  });
-
-  it('opens a checked type and its default filters, with each value a labeled checkbox', () => {
+  it('renders the menu flat: the Type dropdown, Sources, then the type’s filters, each labeled, with no disclosure', () => {
     const html = render({ initialQuery: '?f.type=creature' });
-    expect(html).toMatch(/id="filter-dnd-5e-2024-creature-toggle" aria-expanded="true"/);
-    expect(html).toMatch(/id="filter-dnd-5e-2024-creature-stats-creatureType-toggle" aria-expanded="true"[^>]*>.*?Creature type<\/button>/);
-    expect(html).toMatch(/id="filter-dnd-5e-2024-creature-stats-size-toggle" aria-expanded="false"/);
-    expect(html).toContain(
-      '<input type="checkbox" id="filter-dnd-5e-2024-creature-stats-creatureType-monstrosity"/><label for="filter-dnd-5e-2024-creature-stats-creatureType-monstrosity">Monstrosity <span class="tree__count">1',
+    const menu = html.slice(html.indexOf('<div class="gallery__menu"'), html.indexOf('<section class="gallery__results"'));
+    expect(menu).toMatch(/<div class="menu__type"><label for="gallery-type">Type<\/label><select id="gallery-type"><option value="dnd-5e-2024\/class">Classes \(2\)<\/option><option selected value="dnd-5e-2024\/creature">Creatures \(1\)<\/option>/);
+    expect(menu.indexOf('gallery-type')).toBeLessThan(menu.indexOf('menu__sources'));
+    expect(menu).toMatch(/<h2 id="menu-sources" class="menu__heading">Sources<\/h2>/);
+    expect(menu).toContain(
+      '<fieldset class="menu__filter menu__filter--checkboxes"><legend class="menu__label">Creature type</legend><ul class="menu__values"><li class="menu__value"><input type="checkbox" id="filter-stats-creatureType-monstrosity"/><label for="filter-stats-creatureType-monstrosity">Monstrosity <span class="menu__count">1',
     );
+    const legends = [...menu.matchAll(/<(?:legend|label) class="menu__label"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    expect(legends).toEqual(['Author', 'CR', 'Creature type', 'Size', 'Damage immunities']);
+    expect(menu).not.toContain('aria-expanded="true"');
+    expect(menu).not.toContain('chevron" aria-hidden="true"></span>Creature');
   });
 
-  it('keeps a facet\'s values a list, named by its toggle, so each value is a list item (axe listitem)', () => {
-    const html = render({ initialQuery: '?f.type=creature' });
-    const lists = html.match(/<ul class="tree__values"[^>]*>/g) ?? [];
-    expect(lists.length).toBeGreaterThan(0);
-    for (const list of lists) expect(list).not.toMatch(/\brole=/);
-    expect(html).toContain('<ul class="tree__values" id="filter-dnd-5e-2024-creature-stats-creatureType-panel" aria-labelledby="filter-dnd-5e-2024-creature-stats-creatureType-toggle">');
-  });
-
-  it('heads the filter menu with search, then a toggle that opens the menu on phones and tablets', () => {
+  it('heads the menu with search, the Type dropdown, then a toggle that opens the filters on phones and tablets', () => {
     const html = render({ initialQuery: '?q=frost' });
-    expect(html).toMatch(/class="gallery__menu"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<section id="gallery-filters" class="gallery__filters" aria-label="Filters">/);
+    expect(html).toMatch(/class="gallery__menu"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><div class="menu__type">.*<\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<section id="gallery-filters" class="gallery__filters" aria-label="Filters">/);
     expect(html).not.toContain('data-open');
   });
 
   it('labels every control', () => {
     const html = render({ initialQuery: '?f.stats.cr=1..' });
-    for (const id of ['gallery-q', 'gallery-sort', 'gallery-dir', 'filter-dnd-5e-2024-creature-stats-cr-min', 'filter-dnd-5e-2024-creature-stats-cr-max']) {
+    for (const id of ['gallery-q', 'gallery-type', 'gallery-sort', 'gallery-dir', 'filter-stats-cr-min', 'filter-stats-cr-max', 'filter-stats-immunities-damage-input']) {
       expect(html).toContain(`for="${id}"`);
       expect(html).toContain(`id="${id}"`);
     }
@@ -162,24 +148,22 @@ describe('Gallery', () => {
     expect(render({})).toContain('href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/"');
   });
 
-  it('puts Sources, with Official and Homebrew, then Types in the filter tree, with no Ruleset node', () => {
+  it('puts Official and Homebrew in Sources, with no Ruleset filter', () => {
     const html = render({});
-    const [before, tree = ''] = html.split('<ul class="tree">');
-    expect(before).not.toContain('Creature');
-    expect(tree).toMatch(/Sources.*Official.*Homebrew.*Types.*Creature/);
-    expect(tree).not.toContain('Ruleset');
-    expect(html.match(/<ul class="tree">/g)).toHaveLength(1);
+    const sources = html.slice(html.indexOf('<section class="menu__sources"'), html.indexOf('</section>', html.indexOf('<section class="menu__sources"')));
+    expect(sources).toMatch(/Sources.*Official.*Homebrew.*menu__nested.*Author/);
+    expect(html).not.toContain('Ruleset');
   });
 
   it('shows only its own ruleset’s entries, and offers only its types', () => {
     const stranger = { ...records[0]!, ruleset: 'other', id: 'stranger', name: 'Stranger Card', author: 'publisher' };
-    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: [...records, stranger], initialQuery: '', ruleset: 'dnd-5e-2024' }));
+    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: [...records, stranger], initialQuery: '?f.type=class', ruleset: 'dnd-5e-2024' }));
     expect(html).not.toContain('Stranger Card');
     expect(html.match(/<article class="card linked-card"/g)).toHaveLength(2);
   });
 
   it('starts a fresh Library on the official content alone: the two SRD classes, not the homebrew fixtures', () => {
-    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, initialQuery: '' }));
+    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, initialQuery: '?f.type=class' }));
     expect(html.match(/<article class="card linked-card"/g)).toHaveLength(2);
     expect(html).not.toContain('Cinder Hound');
     expect(html).not.toContain('gallery__clear');
@@ -193,12 +177,11 @@ describe('Gallery', () => {
     const card = (html: string, name: string) => html.split('<article').find((part) => part.includes(`>${name}</a>`)) ?? '';
     const fresh = (initialQuery = '') => renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: all, initialQuery }));
 
-    it('shows on a fresh Library as official content, beside the SRD classes', () => {
-      const html = fresh();
-      const primitives = all.filter((r) => r.createdAt === null).length;
-      expect(html.match(/<article class="card linked-card"/g)).toHaveLength(2 + primitives);
-      expect(html).toContain('>Blinded</a>');
-      expect(html).toContain('>Longsword</a>');
+    it('shows on a fresh Library as official content, under its type', () => {
+      const count = (type: string) => all.filter((r) => r.createdAt === null && r.type === type).length;
+      expect(fresh('?f.type=condition').match(/<article class="card linked-card"/g)).toHaveLength(count('condition'));
+      expect(fresh('?f.type=condition')).toContain('>Blinded</a>');
+      expect(fresh('?f.type=equipment')).toContain('>Longsword</a>');
     });
 
     it('opens its section on the rules page, with the official star, no summary, and no source line', () => {
@@ -243,7 +226,7 @@ describe('Gallery', () => {
     });
 
     it('stars official cards with an accessible name, and reserves the same slot on every other card', () => {
-      const html = render({ records: records.map((r) => (r.id === 'cinder-hound' ? official(r) : r)) });
+      const html = render({ records: records.map((r) => (r.id === 'cinder-hound' ? official(r) : r.id === 'frost-lance' ? { ...r, type: 'creature' } : r)) });
       const hound = card(html, 'Cinder Hound');
       const lance = card(html, 'Frost Lance');
       expect(hound).toMatch(/<span class="card__official"><span role="img" aria-label="Official" title="Official"><svg class="icon"/);

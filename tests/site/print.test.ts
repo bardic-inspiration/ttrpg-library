@@ -98,8 +98,8 @@ describe('selectEntries', () => {
 
   it('prints a gallery query’s results in its order', () => {
     const names = (q: string) => selectEntries(parsePrintQuery(whole(q)), records, reg, data).records.map((r) => r.name);
-    expect(names('?sort=name:asc')).toEqual(['Cinder Hound', 'Frost Lance', 'Sorcerer', 'Wand of Frost Lances', 'Wizard']);
-    expect(names('?sort=name:desc')).toEqual(['Wizard', 'Wand of Frost Lances', 'Sorcerer', 'Frost Lance', 'Cinder Hound']);
+    expect(names('?f.type=class&sort=name:asc')).toEqual(['Sorcerer', 'Wizard']);
+    expect(names('?f.type=class&sort=name:desc')).toEqual(['Wizard', 'Sorcerer']);
   });
 
   it('matches a group filter by the groups in it, as the gallery does (docs/site.md#gallery "Filters")', () => {
@@ -108,8 +108,8 @@ describe('selectEntries', () => {
       record({ id: 'sling-plus', type: 'equipment', facets: { 'stats.group': 'simple-ranged-weapons' } }),
     ];
     const ids = (q: string) => selectEntries(parsePrintQuery(whole(q)), gear, reg, data).records.map((r) => r.id);
-    expect(ids('?f.stats.group=martial-weapons')).toEqual(['longsword-plus']);
-    expect(ids('?f.stats.group=weapons')).toEqual(['longsword-plus', 'sling-plus']);
+    expect(ids('?f.type=equipment&f.stats.group=martial-weapons')).toEqual(['longsword-plus']);
+    expect(ids('?f.type=equipment&f.stats.group=weapons')).toEqual(['longsword-plus', 'sling-plus']);
   });
 
   it('sorts by a ref facet by its targets’ names, in the gallery’s order', () => {
@@ -118,7 +118,7 @@ describe('selectEntries', () => {
       record({ id: 'path-of-z', type: 'subclass', name: 'Path of Z', facets: { 'stats.class': 'class/zebra' } }),
     ];
     const names = { names: { 'class/aardvark': 'Zealot', 'class/zebra': 'Abjurer' }, groups: {}, publishers: {}, chips: {} };
-    const ids = selectEntries(parsePrintQuery(whole('?sort=stats.class:asc')), subclasses, reg, names).records.map((r) => r.id);
+    const ids = selectEntries(parsePrintQuery(whole('?f.type=subclass&sort=stats.class:asc')), subclasses, reg, names).records.map((r) => r.id);
     expect(ids).toEqual(['path-of-z', 'path-of-a']);
   });
 });
@@ -189,7 +189,7 @@ describe('loadPrintRun', () => {
       record({ id: 'longsword-plus', type: 'equipment', facets: { 'stats.group': 'martial-melee-weapons' } }),
       record({ id: 'rope-plus', type: 'equipment', facets: { 'stats.group': 'adventuring-gear' } }),
     ];
-    const run = await loadPrintRun(whole('?f.stats.group=martial-weapons'), BASE, reg, data, site({}, gear).fetch);
+    const run = await loadPrintRun(whole('?f.type=equipment&f.stats.group=martial-weapons'), BASE, reg, data, site({}, gear).fetch);
     expect(run.ok && run.fragments.map((f) => f.record.id)).toEqual(['longsword-plus']);
   });
 

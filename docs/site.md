@@ -17,7 +17,10 @@ never decides whether a field displays; the schema does
 ([content-model.md](content-model.md#situational-fields)).
 
 Per ruleset: a `label`, its display name in its Library's heading and title,
-and in the redirects from its old pages. Per type:
+and in the redirects from its old pages, and an optional `defaultType`, the
+type its Library opens on when the URL names none (`dnd-5e-2024`'s is
+`creature`); without one, the Library opens on the ruleset's first type. Per
+type:
 
 | Key | Purpose |
 |---|---|
@@ -26,8 +29,8 @@ and in the redirects from its old pages. Per type:
 | `guideline` | The type's guideline file ([generation.md](generation.md#guidelines)) |
 | `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for its card alone, offered as neither |
 | `cardFields` | Facets shown on gallery cards; whether one reads as a chip is its schema's ([Display](content-model.md#display)) |
-| `defaultSort` | `<path>:<asc|desc>`: the sort the Library opens on from the type's old gallery URL and its detail page's type link ([Redirects](#redirects)) |
-| `defaultFilters` | Filter tree nodes that start open when the Library opens with the type checked; every other facet stays in the tree, closed |
+| `defaultSort` | `<path>:<asc|desc>`: the sort the Library opens on from the type's old gallery URL and its detail page's type link ([Redirects](#redirects)), and returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
+| `filters` | The filters the type's menu shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), and a `control`. A facet left out is still lifted, sorted by, and shown on cards |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
@@ -60,6 +63,19 @@ Without either, a value reads as stored, which keeps free text as written. A
 format reads the value alone, never the field's label: where a value needs
 naming, the display adds the label once ("Level: 3", "CR: 1/8").
 
+A filter's `control` is one of:
+
+| Control | For | Shows |
+|---|---|---|
+| `chips` | A short enum or a short ordered scale | A wrapping row of chips (`aria-pressed`), each with its count |
+| `checkboxes` | An enum whose values need their full names | A vertical list of checkboxes, each with its count; a `groups` facet's groups sit indented under their parents, always open |
+| `range` | A long numeric scale | Min and max inputs |
+| `toggle` | A boolean | One chip, named for the filter, that filters to `true` |
+| `combobox` | A long enum | A type-ahead field that adds the chosen values as removable chips |
+
+A range facet under `chips`, such as a spell's level, filters by its numbers
+as values (`f.stats.level=3`) rather than by a range.
+
 Two flags change what a facet's values are:
 
 - **`ref`:** the values are refs ([References](content-model.md#references)).
@@ -75,7 +91,7 @@ Two flags change what a facet's values are:
   file nests them. Choosing a group matches every leaf group in it, and a
   union group its parts' leaves, so `f.stats.group=martial-weapons` matches a
   `martial-melee-weapons` entry. Equipment's `stats.group` is one, so its
-  category is the tree's top level rather than a facet of its own.
+  category is the filter's top level rather than a facet of its own.
 
 ### Index build
 
@@ -171,7 +187,7 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 |---|---|
 | `/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
 | `/<ruleset>/` | The ruleset's Library: its entries in one gallery ([Gallery](#gallery)) |
-| `/<ruleset>/<type>/` | Redirects to the ruleset's Library with the type checked ([Redirects](#redirects)) |
+| `/<ruleset>/<type>/` | Redirects to the ruleset's Library on that type ([Redirects](#redirects)) |
 | `/<ruleset>/<type>/<id>/` | Detail page |
 | `/rulesets/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
@@ -331,9 +347,9 @@ ruleset's Library, whose menu lists the ruleset's rules pages
 `/<ruleset>/<type>/` redirects to
 `/<ruleset>/?sort=<defaultSort>&f.ruleset=<ruleset>&f.type=<ruleset>/<type>`
 (`typeLibrary` in `site/src/lib/gallery/library-url.ts`), so the view opens as
-the type's gallery did: the whole ruleset, its registry `defaultSort` (left out
-when it is `name:asc`), and its `defaultFilters` open because the page opens
-with the type checked. A detail page's type link goes to the same view.
+the type's gallery did: the whole ruleset, on the type, in its registry
+`defaultSort` (left out when it is `name:asc`). A detail page's type link goes
+to the same view.
 
 **Renamed types.** The registry lists a type's earlier keys under `formerly`,
 such as `item`'s `["magic-item"]`, and from them:
@@ -398,21 +414,23 @@ ruleset's records from it. Without JavaScript, the page shows its Rules list (se
 plain list of each of the ruleset's entries by name, linked to its detail
 page.
 
-**Layout.** The menu starts with search, a field labeled "Search"
-(placeholder "Name", `role="search"`) that filters the results as the reader
-types, keeping the other filters and the sort, and shows the query the URL
-holds. Below it come the filters. The set export sits in the page header
+**Layout.** The menu is one column. From top to bottom: search, a field
+labeled "Search" (placeholder "Name", `role="search"`) that filters the results
+as the reader types, keeping the other filters and the sort, and shows the
+query the URL holds; the Type dropdown; Sources; the active type's filters;
+and the Rules list ("Filters" below). The set export sits in the page header
 ([Page header](#page-header)). On desktop, from a viewport
 of `64rem`, the menu is a sidebar beside the results and always shows. Search heads the sidebar, level with Sort at the head of the results. On
-phones and tablets the menu stacks above the results: search shows, and the
-filters sit in a container closed by default, so results show on the first
-screen; a Filters button (`aria-expanded`) opens it. Directly below the
+phones and tablets the menu stacks above the results: search and the Type
+dropdown show, and Sources and the filters sit in a container closed by
+default, so results show on the first screen; a Filters button
+(`aria-expanded`) opens it. Directly below the
 filter menu, and always showing, a **Rules** list links the ruleset's rules
 pages, in its `rules/pages.json` order, then its Extensions page when it has
 one ([Rules pages](#rules-pages)); a ruleset with neither has no list. It's a
 plain list of links, with no bullets, under a "Rules" subheading, in the
 filter menu's text style: the menu's font at body size and the text color,
-the subheading in the weight of a type row's label. The breakpoint and the columns are tokens in
+the subheading in the weight of a filter's label. The breakpoint and the columns are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)). Sort, the result
 count, and the cart's count head the results. The page keeps the scrollbar's
 room (`scrollbar-gutter: stable` in `layout.css`) whether or not it scrolls, so
@@ -459,28 +477,33 @@ when `false`. A `rarity`-formatted field reads as a badge carrying
 line and its value ("Level" and "2"). One column on phones, up
 to four on wide screens.
 
-**Filters** are a nested accordion checkbox tree built from the registry
-(`site/src/lib/gallery/tree.ts`), in two sections, **Sources**, then
-**Types**, each a top-level node open at the start. Nothing in it groups by
-ruleset, since a Library holds one. Types hold their fields, then any
-subfield, then values, such as Types › Creature › Immunities › Conditions ›
-Poisoned. Sources, with the ruleset filter the page and old links set, are the
-**ruleset set**, which is additive: it chooses which entries are in the
-results at all. The types and their facets narrow those entries. Every filter
-checkbox behaves the same way: it reads checked when its filter holds its
-value, and a click adds or removes that value.
+**Filters.** The Library shows one type at a time. Its menu
+(`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Menu.tsx`)
+holds the Type dropdown, **Sources**, then the active type's filters, flat and
+all in view: no filter, field, or value has a disclosure. Nothing in it groups
+by ruleset, since a Library holds one. Sources, with the ruleset filter the
+page and old links set, are the **ruleset set**, which is additive: it chooses
+which entries are in the results at all. The type and its filters narrow
+those entries. Every filter checkbox behaves the same way: it reads checked
+when its filter holds its value, and a click adds or removes that value.
 
-- **Sources** ([Source and author](content-model.md#source-and-author)):
+- **Type** is a native `<select>` labeled "Type", for the type filter
+  (`f.type`), listing the ruleset's types that have entries, and the active
+  one, by their `plural` label, in registry order. Exactly one type is active.
+  Each option shows its count of entries under the current search and
+  Sources, "Spells (4)", so a name search still shows which types hold
+  matches.
+- **Sources** ([Source and author](content-model.md#source-and-author)), under
+  a "Sources" heading, the same for every type:
   - **Official** is a checkbox for the author filter's `"publisher"`
     (`f.author=publisher`): the ruleset's own material, such as the SRD for
-    `dnd-5e-2024`. It has nothing under it and always shows.
+    `dnd-5e-2024`. It always shows.
   - **Homebrew** is a checkbox for the author filter's `"homebrew"`
-    (`f.author=homebrew`), which stands for every entry that isn't official, and
-    holds the **Source** and **Author** filters (`f.source`, `f.author`) over
-    those entries. Each lists its values like a facet (below), with no official
-    source, no `"publisher"`, and no `"homebrew"`. Homebrew shows when either has a
-    value, and opens around an active filter. Official keeps the chevron's
-    space Homebrew uses, so the two boxes align.
+    (`f.author=homebrew`), which stands for every entry that isn't official,
+    with the **Source** and **Author** filters (`f.source`, `f.author`) over
+    those entries indented under it, always open. Each lists its values as
+    checkboxes, with no official source, no `"publisher"`, and no
+    `"homebrew"`. Homebrew shows when either has a value.
 - **The ruleset set.**
   - **Additive.** An entry is in the results when it matches any checked
     box in Sources, or the ruleset filter (`SCOPE_PATHS` in
@@ -493,71 +516,58 @@ value, and a click adds or removes that value.
     redirects from type galleries do ([Redirects](#redirects)). It has no box,
     so Official reads unchecked while it alone shows the official entries.
   - **Default.** A fresh Library has Official checked, so it shows only
-    official content. Clear filters clears the other filters and returns the
-    set to this default; it shows while either differs from a fresh Library.
+    official content. Clear filters clears the type's filters and returns the
+    set to this default, keeping the type; it shows while either differs from
+    a fresh Library.
   - **Counts.** Official, Homebrew, a source, or an author counts what checking it adds:
     its entries under the search and the other filters, whatever else in the
     set is checked.
-- **Types** holds the ruleset's types, each a checkbox for the type filter
-  (`f.type`) under its key, `<ruleset>/<type>`, with its label, its count, the
-  entries of it among the results (so checking one type leaves the others at
-  0), and a disclosure holding its facets. A type shows when the Library has
-  entries of it, or it's checked.
-- **Fields.** A type's facets follow in registry order. Facets whose paths
-  share a field below `stats` or `derived` sit in a node named for it by the
-  wording layer's `label`: `stats.immunities.damage` and
-  `stats.immunities.conditions` sit in Immunities, the six ability scores in
-  Abilities. A field only one facet sits in adds no node, so `stats.ac.value`
-  reads as AC. A facet shows when some entry of its type has a value for it,
-  or it's active.
-- **Values.** An enum facet lists its values vertically as checkboxes,
-  or, on a chip field ([Display](content-model.md#display)), as a wrapping
-  row of chips (`aria-pressed`) whose values don't nest, each with its count: the entries of its type it matches under the search and
-  every other active filter. Values come in declared order (ordered enums),
-  by name (ref facets), or alphabetically, plus any selected value no entry
-  has. A groups facet's values nest, each group with its own disclosure. A
-  range facet's node holds min and max inputs, which accept fractions such as
-  `1/8` and decimals. Each filters as the reader types, whenever its text reads
-  as a number or is empty, so `1/` and `1.` on the way to `1/8` and `1.5`
-  change nothing. While an input has focus its text stays as typed; when focus
-  leaves, it shows the filter's value (`0.125` reads `1/8` for CR).
-- **Open nodes.** When the tree first shows, from the page's URL, a checked
-  type's registry `defaultFilters` start open, in its node, and every node holding an active filter starts open, down to the value
-  (`openAtStart` in `tree.ts`). From then on, only a node's own disclosure opens
-  or closes it, and only that node: checking or unchecking a type or a value,
-  and Clear filters, never opens or closes any node. A node keeps its state while
-  a node around it is closed.
-- **A shared path** stays in its own type's part of the tree. An enum value
-  shows checked, and starts open, only under the types whose entries have it,
-  so a link checking Feat › Category › Origin leaves Item › Category closed; a
-  selected value no entry has shows under each type, so it can be cleared. A
-  shared range starts open only under a checked type, or under each type when
-  none is checked.
-- Values within a facet combine as OR; facets combine as AND. An entry missing a
-  filter's value never matches it. Matching compares strings
-  case-insensitively; a value displays in its stored case. A path two types share (`stats.level` on
-  spells and feats) is one filter: each type lists its own entries' values, and
-  a value checked under one applies to both. Each type still reads the path by
-  its own facet: its vocabulary's labels, its declared order when sorting, and
-  its own groups when matching (`recordDef` in `config.ts`), so Starships &
-  Galaxies' items and celestial bodies, which share `stats.kind`, keep their
-  own kinds.
-- The tree's ref names and groups come from the build: the gallery island
+- **The type's filters** follow its registry `filters`, in order, each a
+  labeled control in its `control` ([Type registry](#type-registry)): a
+  fieldset whose legend is the filter's label; for a toggle, the chip alone,
+  named for it; for a combobox, a labeled field. A filter shows when some
+  entry of the type has a value for it, or it's active.
+  - **Values.** Chips and checkboxes list the type's values, each with its
+    count: the entries of the type it matches under the search and every
+    other active filter. Values come in declared order (ordered enums), by
+    number (a range facet's values under chips), by name (ref facets), or
+    alphabetically, plus any selected value no entry has, so it can be
+    cleared. A groups facet's groups nest, each indented under its parent and
+    always open.
+  - **Range** inputs accept fractions such as `1/8` and decimals. Each
+    filters as the reader types, whenever its text reads as a number or is
+    empty, so `1/` and `1.` on the way to `1/8` and `1.5` change nothing.
+    While an input has focus its text stays as typed; when focus leaves, it
+    shows the filter's value (`0.125` reads `1/8` for CR).
+  - **A toggle** is one chip that filters to `true`, counting the entries it
+    matches.
+  - **A combobox** is a text field whose suggestions (a `<datalist>`) are the
+    values not yet chosen. Typing a value's whole name, or pressing Enter
+    after the start of one ("poi" for Poisoned), adds it, and each chosen
+    value shows below as a pressed chip that removes it.
+- Values within a filter combine as OR; filters combine as AND. An entry
+  missing a filter's value never matches it. Matching compares strings
+  case-insensitively; a value displays in its stored case. A path two types
+  share (`stats.level` on spells and feats) is read by the active type's
+  facet and control: its vocabulary's labels, its declared order when
+  sorting, and its own groups when matching (`recordDef` in `config.ts`), so
+  Starships & Galaxies' items and celestial bodies, which share `stats.kind`,
+  keep their own kinds.
+- The menu's ref names and groups come from the build: the gallery island
   passes the names of every ref a ref facet holds, and each grouped type's
   groups (`site/src/lib/gallery/facet-data.ts`). A category reads by its
-  `noun` and a group by its `qualifier`, else by name: Equipment › Group ›
-  Weapon › Martial › Martial Melee Weapons.
+  `noun` and a group by its `qualifier`, else by name: Equipment's Group lists
+  Weapon, Martial under it, and Martial Melee Weapons under that.
+
+**Changing type.** Choosing another type clears the filters of the type it
+leaves, and keeps the search and Sources. The sort returns to the new type's
+`defaultSort`, else `name:asc`.
 
 **Sort.** By name, created date, or a facet, ascending or descending. The
-menu offers the facets of the types the ruleset set and type filter allow, in
-registry order (`sortChoices` in `site/src/lib/gallery/config.ts`): with Spell
-checked, it lists name, date added, level, school, and the spell's other
-facets, but not CR. With no type checked, every type's facets are offered.
-The ruleset filter limits the types to its rulesets only while no source or
-author is checked, since those add entries from any ruleset. A path two checked types share (`stats.level` on spells and feats) is one
-choice, labeled as the first of them in registry order labels it. When a
-filter change leaves the chosen sort off the menu, the sort returns to
-`name:asc`. Ordered enums sort by declared order, an array
+menu offers name, date added, and the active type's facets, minus card-only
+ones, in registry order (`sortChoices` in `site/src/lib/gallery/config.ts`):
+on Spells, it lists name, date added, level, school, and the spell's other
+facets, but not CR. A sort the type doesn't offer reads as `name:asc`. Ordered enums sort by declared order, an array
 facet (size) by its first item, a span by its minimum. Ties break by name, then ruleset, type, and id,
 so the order never depends on `library.json` order. Entries missing the sort
 value go last in either direction. The Library starts on `name:asc`.
@@ -573,7 +583,7 @@ records in memory.
 
 **URL state.** Query, sort, and filters live in the query string, so any view
 can be bookmarked or linked:
-`?q=frost&sort=stats.cr:desc&f.stats.creatureType=dragon,fiend&f.stats.cr=2..8`.
+`?q=frost&sort=stats.cr:desc&f.type=dnd-5e-2024/creature&f.stats.cr=2..8&f.stats.creatureType=dragon,fiend`.
 Ranges use `min..max` (either side may be empty). The ruleset set is
 written only when it differs from the default: a query naming any of
 `f.ruleset`, `f.source`, or `f.author` sets the whole set, so `?f.type=spell`
@@ -582,15 +592,24 @@ and `f.ruleset=` with no value is an empty set. Keys and values are
 URL-encoded, so a comma inside a value is `%2C` and a bare comma separates
 values; a `/` stays as is. Enum values are case-folded. The type filter is
 `f.type`, and its values are `<ruleset>/<type>`, as the data nests a type in
-its ruleset (`f.type=dnd-5e-2024/spell`). A bare type id reads as that type
-in the Library's ruleset, so `?f.type=spell` shows its official spells, and
-the gallery writes it back qualified. Unknown
-parameters, filters on paths the Library doesn't have (such as an old
-`f.tags.theme`), a sort the filters
-don't offer (wherever the filters come in the query), and malformed values are
-ignored; of several sorts, the last one offered applies. The gallery rewrites the URL as the view changes,
-replacing the history entry, in one canonical form: the ruleset, source,
-author, and type filters, then the facets in registry order, with the default sort and ignored parameters left out.
+its ruleset (`f.type=dnd-5e-2024/spell`). `f.type` holds one type: a URL
+naming several reads the first the Library has, so an old
+`?f.type=dnd-5e-2024/spell,dnd-5e-2024/creature` opens on Spells, and one
+naming none, or none the Library has, reads the ruleset's `defaultType`. A
+bare type id reads as that type in the Library's ruleset (where a Library
+offers several rulesets, as the style guide does, in a ruleset the link's
+`f.ruleset` names, else the first), so `?f.type=spell` shows its official
+spells, and the gallery writes it back qualified. Filters are read by the
+active type's menu: unknown parameters, filters on paths its `filters` don't
+list (another type's, a facet left out, or an old `f.tags.theme`), a sort the
+type doesn't offer (wherever the filters come in the query), and malformed
+values, such as a range on a filter under chips, are ignored; of several
+sorts, the last one offered applies. The gallery rewrites the URL as the view
+changes, replacing the history entry, in one canonical form: the ruleset,
+source, author, and type filters, then the type's filters in its menu order,
+with the default sort and ignored parameters left out. The type is always
+written, so a link always names it. The redirects from type galleries and a
+detail page's type link keep working unchanged.
 
 **Cart and set actions.**
 

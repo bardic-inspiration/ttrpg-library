@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [library-menu, header]
+depends: [header]
 ---
 
 # Library layout

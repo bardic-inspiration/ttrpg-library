@@ -170,9 +170,9 @@ to hide on desktop, its selector outranks the shared one on specificity
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The filter tree, the Filters
-  menu's toggle, accordion sections, a detail page's link lists, and the
-  export report use it.
+  `<details>` whose `<summary>` is the toggle. The Filters menu's toggle,
+  accordion sections, a detail page's link lists, and the export report use
+  it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the "In cart" checkbox) above
@@ -215,14 +215,13 @@ Target: WCAG 2.2 AA.
   order. Focus is always visible through a shared `--focus-ring`. Escape closes
   popovers.
 - **Semantics.** The gallery's result count is announced in a polite live region.
-  The filter tree, in a section labelled "Filters", is a nested list of
-  disclosure buttons, each with `aria-expanded` and `aria-controls` naming the
-  panel it opens. A type, or a value that holds groups, pairs its checkbox with
-  its own button, named "<type> filters" or "Groups in <value>". A facet's
-  values are a list labelled by its button, each a labelled checkbox whose
-  count reads as "<n> entries"; a range facet's Min and Max inputs are a
-  `role="group"` labelled by its button. Art takes alt text from the entry
-  name.
+  The Library's menu, in a section labelled "Filters", has no disclosures:
+  the Type dropdown is a labelled `<select>`, Sources sits under a heading,
+  and each of the type's filters is a fieldset whose legend names it (a
+  combobox a labelled field, a toggle a chip named for it). Its values are a
+  list of labelled checkboxes or `aria-pressed` chips, each count reading as
+  "<n> entries"; a range filter's Min and Max inputs are labelled inside its
+  fieldset. Art takes alt text from the entry name.
 - **Motion.** Transitions use duration tokens, which become `0ms` under
   `prefers-reduced-motion: reduce`; `tests/site/motion.test.ts` checks every
   one.
