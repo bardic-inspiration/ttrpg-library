@@ -22,12 +22,6 @@ Delete if there are none. -->
 
 <!-- Tests added or changed, and anything checked by hand. -->
 
-## Screenshots
-
-<!-- ui PRs: what changed, at 390, 820, and 1440px, taken with Playwright
-(`npm run build`, then `npm run snapshots <label>`; docs/workflow.md "UI
-screenshots"). -->
-
 ## Migration notes
 
 <!-- Only with the `migration` label: what changed in the entries, and why. -->

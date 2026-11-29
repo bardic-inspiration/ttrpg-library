@@ -115,8 +115,9 @@ Every content session, routine or not, follows these:
    `config` where none fits, and `release` for a release PR
    ([Releases](docs/workflow.md#releases)). PRs are squash-merged with the title as the
    commit message, so `git log` on `main` reads one line per change. Link
-   the issue with `Closes #N`. A `ui` PR adds screenshots at 390, 820, and
-   1440px ([UI screenshots](docs/workflow.md#ui-screenshots)).
+   the issue with `Closes #N`. When a change alters the UI in a visible way,
+   post screenshots at 390, 820, and 1440px in chat, not in the PR
+   ([UI screenshots](docs/workflow.md#ui-screenshots)).
 7. **Watch it to green.** Fix red CI and conflicts on the same branch, and
    answer review comments.
 
@@ -176,16 +177,6 @@ aggregate related checks into one issue with a checklist where possible. Keep
 them under a "Testing backlog" issue, outside the dev queue's pick order, so
 a pending manual check never blocks a milestone or the next task.
 
-### Accessibility review backlog
-
-UI work gets its accessibility review at the end of its milestone, in the
-milestone review ([Milestone review](docs/workflow.md#milestone-review)). UI
-work that isn't part of a milestone, such as a track's, is flagged for the
-next one: the session that opens its `ui` PR adds an item for it to the list
-in the "Accessibility review backlog" issue's body, not a sub-issue. Like the
-Testing backlog, the issue sits outside the dev queue's pick order and blocks
-nothing. The next milestone review takes up every item in it.
-
 ### Dev Queue
 
 Milestone issues, in milestone order (or, when no milestone is open, the
@@ -236,9 +227,9 @@ The npm scripts are listed in
   of the [Self-review](docs/generation.md#self-review). CI runs only the
   first two.
 - **Dev:** those two, then `npm run check` and `npm test`. The PR that
-  closes a milestone also runs `npm run a11y`, gets the `milestone` label
-  ([Milestone PRs](docs/workflow.md#milestone-prs)), and files the
-  milestone's accessibility review ([Milestone review](docs/workflow.md#milestone-review)).
+  closes a milestone gets the `milestone` label
+  ([Milestone PRs](docs/workflow.md#milestone-prs)). A release PR also runs
+  `npm run a11y` ([Releases](docs/workflow.md#releases)).
 - **Docs-only** (only root Markdown other than `ATTRIBUTION.md`, `docs/`
   other than `docs/routines.md`, and the dev and Markdown issue templates;
   [Docs-only PRs](docs/workflow.md#docs-only-prs)): CI runs only the lane

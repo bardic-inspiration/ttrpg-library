@@ -207,8 +207,8 @@ Target: WCAG 2.2 AA.
 - **Contrast.** Text, muted text, accent, and every type and rarity color
   reach 4.5:1 or more on `--color-bg` and `--color-surface`;
   `--color-control-border` and `--color-focus` reach 3:1 or more. No unit test
-  checks the pairs: axe checks rendered contrast on milestone PRs, and the
-  milestone review checks the pairs ([Milestone review](workflow.md#milestone-review)).
+  checks the pairs: axe checks rendered contrast when `npm run a11y` runs
+  before a release.
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
 - **Keyboard.** Every control is reachable and operable by keyboard, in visual
@@ -238,10 +238,11 @@ Target: WCAG 2.2 AA.
   `window.print` stubbed). Then it checks every rules page in each ruleset's
   `rules/pages.json`, plus its Extensions page when it has one. It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
-  fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
-  ([Milestone PRs](workflow.md#milestone-prs)).
-- **Milestone review.** Everything axe can't check is reviewed by a human once
-  per milestone against WCAG 2.2 AA ([Milestone review](workflow.md#milestone-review)).
+  fails and the path exists, as in cloud sessions. CI doesn't run it; the session
+  runs it as part of the review before a release ([Releases](workflow.md#releases)).
+- **No manual review.** The project has one owner and no manual screen-reader
+  or keyboard audit. What axe can't check is held to the rules above when the
+  code is written.
 
 ### Refinement workflow
 
@@ -263,7 +264,7 @@ Target: WCAG 2.2 AA.
   the home page (the first entry's ruleset's Library), and one detail page per
   type from the built site, full-page at 390, 820, and 1440px wide (an 800px viewport height), into the git-ignored
   `snapshots/<label>/` folder as `<page>-<width>.png`. These are the widths a
-  UI PR shows ([UI screenshots](workflow.md#ui-screenshots)). A label is one
+  UI screenshots show ([UI screenshots](workflow.md#ui-screenshots)). A label is one
   plain folder name; without one it's the current UTC time. It's not a CI
   gate, so deliberate design changes never fight a failing snapshot test.
 - **UI changes are dev work**, on `dev/` branches, labeled `ui` automatically.

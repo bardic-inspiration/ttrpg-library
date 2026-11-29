@@ -27,7 +27,7 @@ within the one repo, not by convention.
 | Lane label (auto) | `content` | `dev` |
 | Area labels (auto, from paths) | none | `ui` (`site/**`), `ruleset` (`rulesets/**` except guidelines), `generation` (`rulesets/*/guidelines/**`, `.claude/skills/**`, `config/defaults.json`, `docs/routines.md`), `ci` (`.github/**`), `migration` (`content/**`, `assets/images/**`) |
 | Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`). The `queue` label marks the one tracking issue that is the active dev queue ([Dev Queue](../AGENTS.md#dev-queue)) |
-| PR template | `content.md`, filled by the routine | `dev.md`: what and why, decisions, testing, screenshots for `ui` ([UI screenshots](#ui-screenshots)), migration notes |
+| PR template | `content.md`, filled by the routine | `dev.md`: what and why, decisions, testing, migration notes (`ui` screenshots go in chat, [UI screenshots](#ui-screenshots)) |
 | PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>`, such as `ui: tighten stat-block spacing` |
 | CI | Content checks | Full checks |
 | Review focus | Balance, tone, originality, licensing | Code, design, behavior, docs accuracy |
@@ -109,12 +109,9 @@ metadata and changed paths; it never checks out or runs PR code.
    rulesets' own tests ([Fixture rulesets](rulesets.md#fixture-rulesets)),
    then `npm run build:originals`, their site, uploaded as an artifact for 7
    days and never deployed ([Library root](site.md#library-root)).
-5. **`a11y`** (milestone PRs only, after `content-checks`): installs
-   Playwright's Chromium and runs `npm run a11y` against the built site
-   artifact ([Milestone PRs](#milestone-prs)).
-6. **`validate`** always runs and needs all of the above. It passes only if each
-   succeeded or was skipped by lane, by docs-only or text-only, for want of a
-   change to the fixture rulesets, or for want of the `milestone` label. It's the single required status check, so branch
+5. **`validate`** always runs and needs all of the above. It passes only if each
+   succeeded or was skipped by lane, by docs-only or text-only, or for want of a
+   change to the fixture rulesets. It's the single required status check, so branch
    protection never depends on which jobs a lane runs.
 
 Content PRs get fast feedback, since they can't change code; dev PRs get the
@@ -149,53 +146,18 @@ content, issue forms) gets the full checks.
 
 The PR that closes a milestone's last task carries the `milestone` label, added
 by hand. It gets every check whatever its paths, so it is never docs-only or
-text-only, and it adds the `a11y` job: `npm run a11y` against the built site
-([Accessibility](styling.md#accessibility)). Adding the label re-runs
-`validate`. Other PRs don't run the accessibility checks; UI work outside a
-milestone waits for the next one ([Milestone review](#milestone-review)).
-
-### Milestone review
-
-Each build milestone ends with one comprehensive accessibility review against
-WCAG 2.2 AA, by a human with a keyboard and a screen reader. The session that
-opens the milestone PR files it as a `test` issue under the Testing backlog,
-titled `Milestone <n> WCAG 2.2 AA review: <what it added>`, with:
-
-- **Pages:** the entries and pages that show what the milestone added.
-- **Checks:** a checklist of what axe can't prove, such as heading order,
-  table headers, link names out of context, keyboard order and focus, reflow
-  at 320px and 200% zoom, and the token contrast pairs when the milestone
-  changed colors ([Accessibility](styling.md#accessibility)).
-- **Done when:** each box is checked by a human, and anything found is filed as
-  a `ui` issue.
-
-Like every Testing backlog check, it doesn't block the milestone or the next
-task ([Testing backlog](../AGENTS.md#testing-backlog)).
-
-UI work that isn't part of a milestone, such as a track's, gets no milestone
-PR, so it waits for the next milestone's review
-([Accessibility review backlog](../AGENTS.md#accessibility-review-backlog)).
-The session that opens its `ui` PR adds an item to the list in the
-Accessibility review backlog issue's body, rather than filing a sub-issue:
-
-```markdown
-- **<what it added>** (#<PR>)
-  - Pages: <the entries and pages that show it>
-  - [ ] <a check axe can't prove>
-```
-
-Its Pages and Checks are the same kind as a milestone review's. The session
-that files the next milestone review moves every item into it, listed with its
-own pages and checks, and removes them from the backlog's list.
+text-only. Adding the label re-runs `validate`. The accessibility checks don't
+run on it; they run on the release ([Releases](#releases)).
 
 ### UI screenshots
 
-A PR that changes the site (the `ui` label) shows its layout in the dev
-template's Screenshots section, at phone (390px), tablet (820px), and desktop
-(1440px) widths, taken with Playwright. `npm run build` then
+When a change alters the site in a way a person can see, the session posts
+screenshots in chat, not in the PR description: phone (390px), tablet (820px),
+and desktop (1440px) widths, taken with Playwright. `npm run build` then
 `npm run snapshots <label>` captures the standard pages at all three
-([Refinement workflow](styling.md#refinement-workflow)); add any page the PR
-changes that it doesn't cover. Screenshots aren't a CI check.
+([Refinement workflow](styling.md#refinement-workflow)); add any page the change
+touches that it doesn't cover. A change with no visible effect, such as a
+refactor or a hidden attribute, needs none. Screenshots aren't a CI check.
 
 ### Link check
 
@@ -286,7 +248,10 @@ themselves; releases name their content changes in the changelog.
   `version` in `package.json` and the lockfile (`npm version <version>
   --no-git-tag-version`), writes the release's changelog section from the PRs
   merged since the last tag (`git log <tag>..main`, one squash commit per PR),
-  and dates it the day it merges. Dev PRs don't edit the changelog as they
+  and dates it the day it merges. Before the release PR is merged, the
+  session runs `npm run a11y` against the built site as part of the review
+  ([Accessibility](styling.md#accessibility)) and fixes what it reports. There
+  is no manual screen-reader review. Dev PRs don't edit the changelog as they
   go, so parallel sessions never conflict over it. After the merge, the owner
   tags the commit and publishes the GitHub release, and a new "Spot Fixes"
   issue for the version takes the `queue` label if no milestone is open
