@@ -373,10 +373,13 @@ the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
 
-Every page's header is one row: the site name on the left, search in the
-middle off a Library, and the cart then Export, right-justified
+Every page's header is one row from `64rem`: the site name on the left, search
+in the middle off a Library, and the cart then Export, right-justified
 (`site/src/components/header/HeaderActions.tsx`, one Preact island in
-`layouts/Base.astro`). On narrow screens the controls wrap below the site name.
+`layouts/Base.astro`). Below `64rem`, the header is two rows: the site name with
+the cart and Export right-justified on the first, and search full width on the
+second (on a Library, the gallery's own search and controls form the second and
+third rows; [Gallery](#gallery) "Layout").
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
   opens a ruleset's Library with the query, `/<ruleset>/?q=<query>`, when the
@@ -418,28 +421,46 @@ ruleset's records from it. Without JavaScript, the page shows its Rules list (se
 plain list of each of the ruleset's entries by name, linked to its detail
 page.
 
-**Layout.** The menu is one column. From top to bottom: search, a field
-labeled "Search" (placeholder "Name", `role="search"`) that filters the results
-as the reader types, keeping the other filters and the sort, and shows the
-query the URL holds; the Type dropdown; Sources; the active type's filters;
-and the Rules list ("Filters" below). The cart and Export sit in the page header
-([Page header](#page-header)). On desktop, from a viewport
-of `64rem`, the menu is a sidebar beside the results and always shows. Search heads the sidebar, level with Sort at the head of the results. On
-phones and tablets the menu stacks above the results: search and the Type
-dropdown show, and Sources and the filters sit in a container closed by
-default, so results show on the first screen; a Filters button
-(`aria-expanded`) opens it. Directly below the
-filter menu, and always showing, a **Rules** list links the ruleset's rules
-pages, in its `rules/pages.json` order, then its Extensions page when it has
-one ([Rules pages](#rules-pages)); a ruleset with neither has no list. It's a
-plain list of links, with no bullets, under a "Rules" subheading, in the
-filter menu's text style: the menu's font at body size and the text color,
-the subheading in the weight of a filter's label. The breakpoint and the columns are tokens in
-`tokens/components.css` ([styling.md](styling.md#tokens)). Sort, the result
-and the result count head the results. The page keeps the scrollbar's
-room (`scrollbar-gutter: stable` in `layout.css`) whether or not it scrolls, so
-the menu and results don't shift sideways as filtering makes the page shorter
-or longer than the window.
+**Layout.** On a Library, once the gallery renders on screen, the page fills the
+viewport (`block-size: 100dvb`, `overflow: hidden` in `layout.css` via
+`:has(.gallery)`): the header at the top, the footer's links at the bottom, and
+between them the menu and the results. The page itself doesn't scroll; without
+JavaScript, the plain list scrolls as a page, as every other page does. The
+Library's `h1` is visually hidden so the header opens directly into the menu and
+results while keeping the heading landmark for assistive technology. The results
+scroll inside their own container (`.gallery__grid`, with
+`scrollbar-gutter: stable`), with Sort and the result count fixed at its head;
+other pages keep `scrollbar-gutter: stable` on `html`.
+
+The menu holds: search, a field labeled "Search" (placeholder "Name",
+`role="search"`) that filters the results as the reader types, keeping the other
+filters and the sort, and shows the query the URL holds; the Type dropdown;
+Sources; the active type's filters; and the **Rules** list ("Filters" below).
+The cart and Export sit in the page header ([Page header](#page-header)). The
+Rules list links the ruleset's rules pages, in its `rules/pages.json` order,
+then its Extensions page when it has one ([Rules pages](#rules-pages)); a
+ruleset with neither has no list or Rules button. It's a plain list of links,
+with no bullets, under a "Rules" subheading, in the filter menu's text style:
+the menu's font at body size and the text color, the subheading in the weight of
+a filter's label.
+
+- **Desktop (from `64rem`).** The menu is a fixed sidebar beside the results
+  that doesn't move while the results scroll; if the menu is taller than the
+  space between header and footer, it scrolls on its own. Search heads the
+  sidebar, level with Sort at the head of the results, and Sources, the type's
+  filters, and Rules all stay in view.
+- **Phones and tablets (below `64rem`).** The header and gallery bar form three
+  thin rows above the scrolling results: (1) "TTRPG Library", with the cart and
+  Export right-justified; (2) Search, full width; (3) the Type dropdown, then a
+  **Filters** button and a **Rules** button (each `aria-expanded`, using the
+  shared `DisclosureButton`). Filters opens a scrollable panel over the results
+  holding Sources and the type's filters; Rules opens one holding the Rules
+  list. At most one panel is open at a time. Opening a panel moves focus into
+  it; closing it by its button or Escape returns focus to its button, and a
+  click or tap outside the menu closes it.
+
+The breakpoint, grid tracks, and panel styles are tokens in
+`tokens/components.css` ([styling.md](styling.md#tokens)).
 
 **Cards.** Each card shows art (only when the entry has it), name, type badge,
 `cardFields`, summary, and source. A module's card fields are its length and

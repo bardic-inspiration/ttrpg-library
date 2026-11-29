@@ -32,7 +32,8 @@ describe('Gallery', () => {
     const html = render({ rules });
     const menu = html.slice(html.indexOf('<div class="gallery__menu"'), html.indexOf('<section class="gallery__results"'));
     expect(menu.indexOf('id="gallery-filters"')).toBeLessThan(menu.indexOf('class="gallery__rules"'));
-    expect(menu).toMatch(/<nav class="gallery__rules" aria-labelledby="gallery-rules"><h2 id="gallery-rules" class="gallery__rules-heading">Rules<\/h2>/);
+    expect(menu).toMatch(/<nav id="gallery-rules-panel" tabindex="-1" class="gallery__rules" aria-labelledby="gallery-rules"><h2 id="gallery-rules" class="gallery__rules-heading">Rules<\/h2>/);
+    expect(menu).toMatch(/<button type="button" class="disclosure gallery__rules-toggle" aria-expanded="false" aria-controls="gallery-rules-panel"><span class="chevron" aria-hidden="true"><\/span>Rules<\/button>/);
     const links = [...menu.matchAll(/<li><a href="([^"]*)">([^<]*)<\/a><\/li>/g)].map((m) => [m[2], m[1]]);
     expect(links).toEqual(rules.map((r) => [r.title, r.href]));
     expect(render({})).not.toContain('gallery__rules');
@@ -123,9 +124,9 @@ describe('Gallery', () => {
     expect(menu).not.toContain('chevron" aria-hidden="true"></span>Creature');
   });
 
-  it('heads the menu with search, the Type dropdown, then a toggle that opens the filters on phones and tablets', () => {
+  it('heads the menu with a bar holding search, the Type dropdown, and toggles that open Filters and Rules on phones and tablets', () => {
     const html = render({ initialQuery: '?q=frost' });
-    expect(html).toMatch(/class="gallery__menu"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><div class="menu__type">.*<\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<section id="gallery-filters" class="gallery__filters" aria-label="Filters">/);
+    expect(html).toMatch(/class="gallery__menu"><div class="gallery__bar"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><div class="menu__type">.*<\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<\/div><section id="gallery-filters" tabindex="-1" class="gallery__filters" aria-label="Filters">/);
     expect(html).not.toContain('data-open');
   });
 

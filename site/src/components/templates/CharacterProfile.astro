@@ -34,7 +34,7 @@ import StatBlockHeader from './parts/StatBlockHeader.astro';
 type Props = TemplateProps;
 
 const { entry, derived, names, paths, mode = 'screen', level = 2 } = Astro.props;
-const refs = { names, ruleset: entry.ruleset, paths };
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
 const s = entry.stats as CharacterStats;
 const d = derived as unknown as Character;
 const casting = [...spellcastingLines(d, names), ...slotLines(d)];

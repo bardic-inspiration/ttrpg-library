@@ -864,3 +864,14 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | `/about/`'s script goes to the README section without the reader's query or fragment. | They mean nothing on GitHub, and a second fragment would break the link | #535 |
 | The underline rule's `aria-current` style is removed with the top bar, which was its only user; the site name isn't marked current. | No link marks the current page now | #535 |
 | Page titles keep "· TTRPG Content Library"; only the header's site name reads "TTRPG Library". | The spec names the header alone; a title change would reach every bookmark and preview | #535 |
+
+### Library layout
+
+| Decision | Why | Source |
+|---|---|---|
+| On a Library, the page fills the viewport (`block-size: 100dvb`, `overflow: hidden` under `@media screen`) only once `.gallery` renders (`:has(.gallery)`), and `html:has(.gallery)` resets `scrollbar-gutter: auto`. The results list (`.gallery__grid`) scrolls in its own container with `scrollbar-gutter: stable`, under a fixed Sort and count head; other pages still scroll as a page. | Keeps the menu, header, and footer in reach while leaving the no-JS fallback list and print unclipped, with no dead viewport scrollbar gutter beside the results' own | #532, #535 |
+| The Library page's `<h1>` is visually hidden (`.visually-hidden`). | Keeps one `h1` landmark and `h1 → h2` order for assistive technology while letting the desktop sidebar and results sit directly under the header row and keeping the phone and tablet bar to three unbroken rows | #535 |
+| Below `64rem`, the header grid puts the site name and cart/Export on row 1 and (off a Library) search full width on row 2; on a Library, `.gallery__bar` continues the header surface for row 2 (Search) and row 3 (Type, Filters, Rules). Filters and Rules open one at a time as scrollable overlay panels in the results row (`grid-row: 2`), moving focus into the panel on open, returning focus to its button on close or Escape, and closing on a click or tap outside the menu. | Gives the phone and tablet bar its exact rows from one breakpoint in `tokens/components.css`, sizes overlay panels to the remaining results height without magic heights, and keeps keyboard focus predictable | #532, #535 |
+| `DisclosureButton` accepts an optional `buttonRef` prop. | Lets the Filters and Rules panels return focus to their shared disclosure buttons without leaving `components/shared/` | #535 |
+| Character, module, and encounter templates render ref tokens as plain names in `print` and `capture` modes (`plain: mode !== 'screen'` on `TextRefs`). | Paper and PNGs aren't interactive, and stacked 9.5pt links on `/print/` fail WCAG 2.2 AA target-size (2.5.8) | #535 |
+

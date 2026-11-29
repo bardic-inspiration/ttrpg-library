@@ -13,6 +13,6 @@ const { ruleset } = Astro.params;
 const { label } = Astro.props;
 ---
 <Base title={`${label} Library · TTRPG Content Library`}>
-  <h1>{label} Library</h1>
+  <h1 class="visually-hidden">{label} Library</h1>
   <GalleryIsland ruleset={ruleset} />
 </Base>

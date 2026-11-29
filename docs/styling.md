@@ -55,10 +55,10 @@ on one page, and tests catch accessibility regressions.
   falls back to `--color-accent`. Tokens built on `--accent` are re-declared on
   `[data-type]` and `[data-rarity]`, so each element takes its own accent.
 - **Layout values are tokens too**: card minimum width, gaps, stat-block column
-  gap, and container-query breakpoints. The gallery's desktop breakpoint is a
-  media query in `tokens/components.css` that switches its layout knobs
-  (`--gallery-columns` and the filter menu's display), since a media query
-  can't read a custom property
+  gap, and container-query breakpoints. The desktop breakpoint (`64rem`) is one
+  media query in `tokens/components.css` that switches the header grid and
+  gallery layout knobs (`--header-columns`, `--gallery-columns`, and the panel
+  toggles' and panels' layout), since a media query can't read a custom property
   ([Gallery](site.md#gallery) "Layout").
 
 ### Palette
@@ -158,19 +158,21 @@ its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
-sets a property a shared rule also sets, as the Filters toggle sets `display`
-to hide on desktop, its selector outranks the shared one on specificity
-(`.gallery__menu > .gallery__filters-toggle` over `.disclosure`), and
-`tests/site/gallery/filters-toggle.test.ts` checks it.
+sets a property a shared rule also sets, as the Filters and Rules toggles set
+`display` to hide on desktop, their selectors outrank the shared one on
+specificity (`.gallery__bar > .gallery__filters-toggle` and
+`.gallery__bar > .gallery__rules-toggle` over `.disclosure`), and
+`tests/site/gallery/filters-toggle.test.ts` checks them.
 
 - **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
   with the same markup). One toggle, with the chevron on its left, pointing
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
-  (`iconOnly`), with its label as its accessible name. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The Filters menu's toggle,
-  accordion sections, a detail page's link lists, and the export report use
-  it.
+  (`iconOnly`), with its label as its accessible name, and takes an optional
+  `buttonRef` so a caller can return focus when its panel closes. `Details` is a
+  `<details>` whose `<summary>` is the toggle. The Filters and Rules panel
+  toggles, accordion sections, a detail page's link lists, and the export report
+  use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the "In cart" checkbox) above

@@ -24,7 +24,6 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 3 | [`layout.md`](layout.md) | #532 | Results that scroll in their own container, a static sidebar on desktop, and a thin bar on phones |
 
 Each area becomes a build milestone, in this order. Each milestone starts with
 a pilot on the area's hardest cases.
