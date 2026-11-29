@@ -22,12 +22,13 @@ import FilterIcon from '../icons/Filter';
 import SortIcon from '../icons/Sort';
 import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
-import ExportButtons from '../components/export/ExportButtons';
+import SetActions from '../components/export/SetActions';
+import CartMenu from '../components/cart/CartMenu';
+import CartIcon from '../icons/Cart';
 import Button from '../components/shared/Button';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
-import { configuredControls } from '../exporters/index';
 import Card from '../components/gallery/Card';
 import { Menu, TypeSelect } from '../components/gallery/Menu';
 import '../components/gallery/gallery.css';
@@ -72,7 +73,7 @@ const label = (slug: string) => slug.replace(/-/g, ' ');
 
 const icons = [
   ['Search', SearchIcon], ['Filter', FilterIcon], ['Sort', SortIcon],
-  ['Download', DownloadIcon], ['Print', PrintIcon],
+  ['Download', DownloadIcon], ['Print', PrintIcon], ['Cart', CartIcon],
 ] as const;
 
 // Cards, filters, and templates render the example fixtures, which have one entry per type. The
@@ -101,6 +102,11 @@ const filterStates = [
   { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
+// The cart menu and Export, as the header shows them, on a sample cart.
+const sampleCart = [
+  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', type: 'Creature' },
+  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', type: 'Spell' },
+];
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
 
 const modes = ['screen', 'capture'] as const;
@@ -231,7 +237,7 @@ const modes = ['screen', 'capture'] as const;
       </div>
 
       <h3>Menu button</h3>
-      <p class="measure">A secondary button that opens a small menu below it, as Download does in the export controls under Samples.</p>
+      <p class="measure">A secondary button that opens a small menu below it, as Export does in the cart and Export samples under Samples.</p>
 
       <h3>Click targets</h3>
       <p class="measure">The whole card opens its entry, through the card link on its title; every other control on the card sits above that link. The gallery cards under Samples show it.</p>
@@ -263,10 +269,12 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <label>Search <input type="search" placeholder="Name" /></label>
       </div>
-      <h3>Export controls</h3>
+      <h3>Cart and Export</h3>
       <div class="cluster sg-exports">
-        <ExportButtons controls={configuredControls('entry')} run={noop} menuId="sg-formats-closed" />
-        <ExportButtons controls={configuredControls('entry')} run={noop} menuId="sg-formats-open" open />
+        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-cart-closed" />
+        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} id="sg-cart-open" open />
+        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-closed" />
+        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-open" open />
       </div>
 
       <h3>Icons</h3>

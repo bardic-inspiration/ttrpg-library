@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [header]
+depends: []
 ---
 
 # Library layout
@@ -24,7 +24,7 @@ collapses into a thin bar that doesn't block the results. It serves P10.
 ### Every width
 
 On a Library, the page fills the viewport: the header row
-([header.md](header.md)) at the top, the footer's links at the bottom, and
+([Page header](../../docs/site.md#page-header)) at the top, the footer's links at the bottom, and
 between them the menu and the results. The results scroll inside their own
 container, with Sort and the result count fixed at its head. The page itself
 doesn't scroll. The results keep `scrollbar-gutter: stable` on their

@@ -137,13 +137,11 @@ shows.
 
   Inside a component (a card, a stat block, a control), its own gaps read
   the `--space-*` scale or its component tokens.
-- **Underlines.** Links in running text (rules text, lore, ref lists, the
-  footer) stay underlined, so they never rely on color alone. Links in
-  headings (card titles among them), in a `nav` (the site nav, the contents
-  list), and in the site header underline only on hover and focus. The link
-  to the current page (`aria-current`, the site nav's) keeps a heavier
-  underline (`--border-width-strong`) at rest, so it isn't marked by color
-  alone. One rule in `base.css` sets this; a component doesn't set a link's
+- **Underlines.** Links in running text (rules text, lore, ref lists) stay
+  underlined, so they never rely on color alone. Links in headings (card
+  titles among them), in a `nav` (the footer's links, the contents list, the
+  Library's Rules list), and in the site header underline only on hover and
+  focus. One rule in `base.css` sets this; a component doesn't set a link's
   underline itself. `tests/site/hierarchy.test.ts` checks the heading sizes,
   the stat block section headings in screen and print, the rhythm tokens, and
   the underline rule.
@@ -182,14 +180,19 @@ to hide on desktop, its selector outranks the shared one on specificity
 
   | Variant | For | Placement |
   |---|---|---|
-  | Primary | A place's one main action: Print | First in its row |
-  | Secondary | Every other action: Download, Clear filters, Empty cart | After the primary, or first when there is none |
+  | Primary | A place's one main action: the print view's Print | First in its row |
+  | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
 
   `MenuButton` is a secondary button that opens a small menu below it, as
-  Download does ([Controls](export.md#controls)). Choosing an item closes the
+  Export does ([Controls](export.md#controls)). Choosing an item closes the
   menu, returns focus to the button, and runs it. Escape closes it and
-  returns focus too, and it closes when focus leaves it.
+  returns focus too, and it closes when focus leaves it. `PopoverButton` is a
+  secondary button that opens a panel of controls below it, as the cart menu
+  does ([Gallery](site.md#gallery) "Cart and set actions"); its caller holds
+  whether it's open and renders the panel, with a `close` that can return
+  focus to the button. Escape closes it and returns focus, and it closes when
+  focus leaves it.
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values, and
@@ -230,7 +233,7 @@ Target: WCAG 2.2 AA.
 - **Automated check.** `npm run a11y` runs axe-core through Playwright on the
   built site and fails on any
   serious or critical violation. It serves `site/dist` under the site base and
-  checks each ruleset's Library and the About page.
+  checks each ruleset's Library.
   From `library.json` it adds the first record's ruleset's Library filtered to its type
   and its first facet value, the first detail page of each type that has an
   entry, and the print view of those entries, checked once loaded (with

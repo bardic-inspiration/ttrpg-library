@@ -14,7 +14,7 @@ import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import FilterIcon from '../../icons/Filter.tsx';
 import SearchIcon from '../../icons/Search.tsx';
 import SortIcon from '../../icons/Sort.tsx';
-import { cartKey, pruneCart, setInCart, writeCart } from '../../lib/cart.ts';
+import { cartKey, pruneCart, setInCart } from '../../lib/cart.ts';
 import { publishView } from '../../lib/library-view.ts';
 import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
@@ -85,10 +85,10 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
 
   const view = useMemo(() => computeView(records ?? [], config, state), [records, config, state]);
 
-  // The header's set export follows the results.
+  // The header's cart menu and Export read the records the gallery loaded.
   useEffect(() => {
-    publishView(all ? { records: all, results: view.results } : {});
-  }, [all, view.results]);
+    publishView(all ? { records: all } : {});
+  }, [all]);
 
   if (failed) return <p class="gallery__status">The library couldn’t be loaded. Try reloading the page.</p>;
   if (!records) return <p class="gallery__status">Loading the library…</p>;
@@ -230,12 +230,6 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             <p role="status" class="gallery__count">
               {resultText(view.results.length)}
             </p>
-            {cart.length > 0 && (
-              <p class="gallery__cart">
-                {cart.length} in cart{' '}
-                <Button onClick={() => writeCart([])}>Empty cart</Button>
-              </p>
-            )}
           </div>
           <ul class="gallery__grid">
             {view.results.map((record) => {

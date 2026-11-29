@@ -2,7 +2,8 @@
 // The print view (docs/site.md#pages-and-navigation, docs/export.md#print): `/print/?ids=a,b` or
 // `/print/?<gallery query>`. The island fetches each entry's print
 // fragment; this page carries their styles, since a fragment has no shell.
-// In print, only the entries and the site footer's full SRD attribution show.
+// In print, only the entries and the full SRD attribution after them show
+// (docs/licensing.md#srd-attribution).
 import Base from '../../layouts/Base.astro';
 import PrintView from '../../components/print/PrintView';
 import { libraryFacetData } from '../../lib/gallery/facet-data';
@@ -16,12 +17,27 @@ void PrintEntry;
   <h1 class="print-page__title">Print</h1>
   <noscript><p>The print view needs JavaScript to load its entries.</p></noscript>
   <PrintView client:load base={url()} facetData={libraryFacetData()} />
+  <p class="print-page__attribution">
+    This work includes material from the System Reference Document 5.2
+    ("SRD 5.2") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">https://www.dndbeyond.com/srd</a>.
+    The SRD 5.2 is licensed under the Creative Commons Attribution 4.0
+    International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.
+    This site adapts that material: it is reformatted for the web and its wording is
+    composed from structured data.
+  </p>
 </Base>
 
 <style>
   @layer components {
+    .print-page__attribution {
+      max-inline-size: var(--measure);
+      color: var(--footer-text-color);
+      font-size: var(--text-small);
+    }
+
     @media print {
       :global(.site-header),
+      :global(.site-footer),
       .print-page__title {
         display: none;
       }

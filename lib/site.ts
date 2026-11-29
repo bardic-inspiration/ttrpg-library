@@ -36,3 +36,9 @@ export function productionPath(pathname: string, base: string = SITE_BASE): stri
 
 /** The repository, for links to source issues (docs/content-model.md#meta, docs/site.md#detail-page). */
 export const REPO_URL = 'https://github.com/bardic-inspiration/ttrpg-library';
+
+/**
+ * The README's Attribution section on GitHub: the SRD statement, the licenses, and a link to the
+ * full credits, which the footer links and `/about/` redirects to (docs/licensing.md#srd-attribution).
+ */
+export const ATTRIBUTION_URL = `${REPO_URL}#attribution`;

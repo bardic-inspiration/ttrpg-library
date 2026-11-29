@@ -193,21 +193,19 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
 | `/<ruleset>/rules/extensions/` | The ruleset's Extensions page |
 | `/print/` | Print view for one or many entries ([export.md](export.md#print)) |
-| `/about/` | What the library is, SRD attribution, licenses |
+| `/about/` | Redirects to the README's Attribution section on GitHub ([Redirects](#redirects)) |
 | `/styleguide/` | The style guide, not linked in navigation ([styling.md](styling.md#refinement-workflow)); only the repo's library has it ([Library root](#library-root)) |
 
-The top bar reads **Library | About | Contribute**
-(`site/src/components/SiteNav.astro`), then the print cart's count ("Cart: 3";
-[Gallery](#gallery) "Cart and set actions"), shown once its script runs.
-Search (off a Library) and the set export follow it in the header ([Page header](#page-header)).
-Library, and the site name before the top bar, open the home ruleset's Library,
-the registry's first ruleset (`homeRuleset` in
-`site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`'s, the library's only
-one. Contribute links to the repository. The current page's link is marked
-`aria-current="page"`; Library is marked current (`aria-current="true"`) on
-every other ruleset's Library and on every rules page, which a Library lists
-([Gallery](#gallery) "Layout"). The
-footer carries the SRD 5.2 attribution statement on every page. The site is
+Every page's header is one row ([Page header](#page-header)): the site name,
+"TTRPG Library", then search (off a Library), then the cart and Export. The
+site name opens the home ruleset's Library, the registry's first ruleset
+(`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`'s,
+the library's only one. There is no top bar. The footer
+(`site/src/components/Footer.astro`) holds two small links: **Attribution**,
+to the Attribution section of the repository's `README.md` on GitHub, which
+holds the SRD 5.2 statement and the licenses
+([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
+repository. The site is
 served under the base `/ttrpg-library/`
 ([architecture.md](architecture.md#technology)); a preview build's pages
 also carry a preview notice above the header ([Deploy](workflow.md#deploy)).
@@ -242,8 +240,8 @@ Each page in a ruleset's `rules/pages.json` builds at
 - **Its extensions**, at the bottom: the extensions whose primitives would
   sit on this page, by type or by group, in a list with a search box that
   narrows it as you type, each linked to its card.
-- **A Print button** after its title, which prints the page, and no Download
-  ([Controls](export.md#controls)). The Extensions page has none.
+- **No export of its own**: a rules page is for reference on the web, and the
+  header's Export acts on the cart ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
 page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
@@ -343,6 +341,12 @@ whole ruleset, homebrew included, as it did.
 ruleset's Library, whose menu lists the ruleset's rules pages
 ([Gallery](#gallery) "Layout").
 
+**The old About page.** `/about/` is a redirect page to the README's
+Attribution section on GitHub (`ATTRIBUTION_URL` in `lib/site.ts`), which
+holds what the page did: what the library is, the SRD statement, and the
+licenses. Its script goes there without the reader's query or fragment, which
+mean nothing on GitHub.
+
 **Old type galleries.** The per-type galleries are gone;
 `/<ruleset>/<type>/` redirects to
 `/<ruleset>/?sort=<defaultSort>&f.ruleset=<ruleset>&f.type=<ruleset>/<type>`
@@ -369,10 +373,10 @@ the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
 
-Every page's header holds the top bar ([Pages and navigation](#pages-and-navigation)),
-then search, except on a Library, and the set export (`site/src/components/header/HeaderActions.tsx`,
-one Preact island in `layouts/Base.astro`). On narrow screens they wrap below
-the top bar.
+Every page's header is one row: the site name on the left, search in the
+middle off a Library, and the cart then Export, right-justified
+(`site/src/components/header/HeaderActions.tsx`, one Preact island in
+`layouts/Base.astro`). On narrow screens the controls wrap below the site name.
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
   opens a ruleset's Library with the query, `/<ruleset>/?q=<query>`, when the
@@ -383,18 +387,18 @@ the top bar.
   default filters. A Library has its own search, which filters as the reader
   types ([Gallery](#gallery) "Layout"), so the header leaves this one out
   there.
-- **The set export** is Print and Download ([Controls](export.md#controls)).
-  On a Library, they act on the cart when it holds anything, and on the
-  filtered results otherwise ([Gallery](#gallery) "Cart and set actions"). On
-  every other page, they act on the cart: Print and Download first load
-  `library.json`, so the cart's entries drop out when the library no longer
-  has them, and are disabled while the cart is empty. Each button's accessible
-  name says what it targets ("Print 3 in cart", "Download 12 entries"). They
-  need JavaScript, so they render once the island hydrates. A detail page's
-  and a rules page's own export controls stay on the page.
+- **The cart** is the cart menu ([Gallery](#gallery) "Cart and set actions"),
+  directly left of Export.
+- **Export** is the one export control on every page
+  ([Controls](export.md#controls)). It acts on the cart, and only the cart:
+  its accessible name says so ("Export 3 in cart"), and it's disabled while
+  the cart is empty, whatever a Library's filters show. Off a Library, Export
+  and the cart menu load `library.json` when they first need the cart's
+  entries, so entries the library no longer has drop out of the cart. They
+  need JavaScript, so they render once the island hydrates.
 - The gallery and the header talk through a window event
-  (`site/src/lib/library-view.ts`): the gallery publishes its records and
-  results as they change, and the set export follows them.
+  (`site/src/lib/library-view.ts`): the gallery publishes the records it
+  loaded, and the header reads the cart's entries from them.
 
 ### Gallery
 
@@ -418,7 +422,7 @@ page.
 labeled "Search" (placeholder "Name", `role="search"`) that filters the results
 as the reader types, keeping the other filters and the sort, and shows the
 query the URL holds; the Type dropdown; Sources; the active type's filters;
-and the Rules list ("Filters" below). The set export sits in the page header
+and the Rules list ("Filters" below). The cart and Export sit in the page header
 ([Page header](#page-header)). On desktop, from a viewport
 of `64rem`, the menu is a sidebar beside the results and always shows. Search heads the sidebar, level with Sort at the head of the results. On
 phones and tablets the menu stacks above the results: search and the Type
@@ -432,7 +436,7 @@ plain list of links, with no bullets, under a "Rules" subheading, in the
 filter menu's text style: the menu's font at body size and the text color,
 the subheading in the weight of a filter's label. The breakpoint and the columns are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)). Sort, the result
-count, and the cart's count head the results. The page keeps the scrollbar's
+and the result count head the results. The page keeps the scrollbar's
 room (`scrollbar-gutter: stable` in `layout.css`) whether or not it scrolls, so
 the menu and results don't shift sideways as filtering makes the page shorter
 or longer than the window.
@@ -453,9 +457,9 @@ cart control sits above that link ([Cart and set actions](#gallery))
   conditions and the custom ones. The card is official, so it shows on a fresh
   Library and has the star; it has no summary or source line, and sorting by
   date added puts it last. It opens the primitive's section on its rules page,
-  since a primitive has no detail page, and refs to it still land there. Print
-  and the cart take it like any other card, and its print fragment is its
-  type's template ([Print](export.md#print)). Without JavaScript, the Library's
+  since a primitive has no detail page, and refs to it still land there. The
+  cart and Export take it like any other card, and its print and capture
+  fragments are its type's template ([Print](export.md#print), [PNG](export.md#png)). Without JavaScript, the Library's
   list links it to that section.
 
 - **Official star.** An official entry's card has a star in the top right
@@ -614,36 +618,40 @@ detail page's type link keep working unchanged.
 **Cart and set actions.**
 
 - **The print cart** gathers entries to print or download
-  (`site/src/lib/cart.ts`). Each card, and each detail page beside its export
-  controls, has the shared checkbox "In cart"
+  (`site/src/lib/cart.ts`). Each card, and each detail page below its
+  summary, has the shared checkbox "In cart"
   (`components/cart/CartToggle.tsx`), named with the entry's name for
   assistive technology. Checking it adds the entry to the end of the cart, and
-  unchecking it removes it. The header shows the cart's count, "Cart: 3",
-  after the top bar's links ([Pages and navigation](#pages-and-navigation)).
+  unchecking it removes it.
 - The cart lives in the browser's local storage under `ttrpg-library:cart`,
   as a list of `<ruleset>/<type>/<id>` keys in the order they were added, so
   it survives page changes and reloads in that browser, and every open tab
   follows it. Every read and write is wrapped: with storage blocked or
   unreadable, the cart lasts only for the page. It isn't in the URL. The
-  cart controls and the count need JavaScript, so they show only once their
-  island or script runs.
-- When the Library loads `library.json`, or the header's Print or Download
-  loads it on another page, entries it no longer has drop out of the cart.
-  A detail page's count can include them until then.
-- The results' summary says "N in cart", with an **Empty cart** button, while
-  the cart holds anything.
-- Print and Download sit in the page header ([Page header](#page-header),
-  [Controls](export.md#controls)); Download's menu offers the set-scope
-  formats.
-- An action targets the cart when it holds anything: its entries in the order
-  they were added, whatever the filters show. Otherwise, on the Library, it
-  targets the whole filtered set in the gallery's order. Each button's accessible name says
-  which ("Print 3 in cart", "Download 12 entries"), and both are disabled
-  when they'd target nothing.
-- An action whose exporter reads entries in full, such as Open5e, first
+  cart controls need JavaScript, so they show only once their island runs.
+- When the Library loads `library.json`, or the header loads it on another
+  page, entries it no longer has drop out of the cart. A detail page's count
+  can include them until then.
+- **The cart menu** (`components/cart/CartMenu.tsx`) is a cart icon with the
+  cart's count beside it, in the page header directly left of Export. It's a
+  popover button (`aria-expanded`, named "Cart, 3 entries"; the shared
+  `PopoverButton`) whose panel lists the cart's entries in the order they
+  were added, each by name and type, with a **Remove** control per entry,
+  then **Clear**, which removes every entry, and **Close**. Close, Escape,
+  and moving focus out of it close it; Close and Escape return focus to the
+  cart. A removed entry stays listed, struck through and its control reading
+  "Removed" (`aria-disabled`, so focus stays on it), until the menu closes;
+  then the cart's contents refresh, and every "In cart" checkbox and the
+  count follow. An empty cart's menu says so.
+- **Export** sits in the page header ([Page header](#page-header),
+  [Controls](export.md#controls)) and acts on the cart alone: its entries in
+  the order they were added, whatever the filters show. The Library's
+  filtered results are no longer an export scope; a reader adds entries to
+  the cart to export them, and a single entry is exported the same way.
+- An export whose exporter reads entries in full, such as Open5e, first
   fetches the export bundles of its entries. If any fails to load, nothing
-  runs, and a polite status region says so. Print and JSON read only the
-  entries' keys, so they fetch no bundles
+  runs, and a polite status region says so. Print, JSON, and PNG read only
+  the entries' keys, so they fetch no bundles
   ([Exporter interface](export.md#exporter-interface)).
 
 **Scale.** The index is loaded once and filtered in memory, sized for a few
@@ -693,15 +701,14 @@ thousand entries. Past about 2,000, revisit the index size.
   links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
 - The type, linked to its ruleset's Library filtered to it ([Redirects](#redirects)).
 - A provenance line: created and updated dates. It doesn't name the entry's
-  source issues: an entry page links nothing on GitHub but the nav's Contribute
-  link. An imported entry's line adds "Adapted from a work by <author>",
+  source issues: an entry page links nothing on GitHub but the footer's
+  links. An imported entry's line adds "Adapted from a work by <author>",
   linked to the source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
-- Export controls below the summary: Print and Download, or Print alone on a
-  page type ([Controls](export.md#controls)), and the "In cart" checkbox
-  ([Cart and set actions](#gallery)). A Preact island renders them once
-  hydrated, since every export needs JavaScript; a failed export shows a
-  message in a polite status region.
+- The "In cart" checkbox below the summary ([Cart and set actions](#gallery)),
+  in a Preact island (`components/cart/EntryCart.tsx`) that renders once
+  hydrated. The page has no export controls of its own: the header's Export
+  acts on the cart ([Controls](export.md#controls)).
 - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
   adds a **Difficulty** section after its template
   ([Difficulty calculator](#difficulty-calculator)). A module's page opens
@@ -911,7 +918,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   `tests/wording-layer.test.ts` fails when a module in `site/src/lib/` or a
   template or rules component defines its own casing, list, plural, or
   article helper, or holds a fixed sentence (four lowercase words in a row
-  in a string). Static page copy, such as the About page, is written, not
+  in a string). Static page copy, such as a redirect page's, is written, not
   composed, and isn't checked.
 
 ## Where the rules live

@@ -111,6 +111,30 @@
     }
   }
 
+  /* The popover button: a panel of controls below its button, such as the cart menu. */
+  .popover {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .popover__panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline-start: 0;
+    z-index: 3;
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-3xs);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-raised);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .menu-button__item {
     inline-size: 100%;
     text-align: start;

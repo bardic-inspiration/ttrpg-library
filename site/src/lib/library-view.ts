@@ -1,6 +1,6 @@
-// The Library's view, shared with the page header (docs/site.md#page-header). The header's set
-// export lives outside the gallery island, so the gallery publishes its records and its results
-// through a window event whenever they change.
+// The Library's records, shared with the page header (docs/site.md#page-header). The header's
+// cart menu and Export live outside the gallery island, so the gallery publishes the records it
+// loaded through a window event, and the header needn't fetch library.json again.
 import type { LibraryRecord } from './gallery/config.ts';
 
 /** Dispatched on `window` when the gallery's view changes. */
@@ -9,8 +9,6 @@ export const VIEW_EVENT = 'ttrpg-library:view';
 export interface LibraryView {
   /** Every entry, once library.json has loaded. */
   records?: LibraryRecord[];
-  /** The filtered results, in the gallery's order, once library.json has loaded. */
-  results?: LibraryRecord[];
 }
 
 let current: LibraryView | undefined;

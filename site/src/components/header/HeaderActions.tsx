@@ -1,15 +1,19 @@
-// The page header's search and set export (docs/site.md#page-header). Search is a form that opens
-// a ruleset's Library with the query (`?q=`) when the reader submits it, so it works without
-// JavaScript; the Library has its own search beside its filters, so the header leaves it out
-// there. Print and Download act on the print cart, or, on the Library, on the filtered results
-// while the cart is empty. They need JavaScript, so they render only once the island hydrates.
+// The page header's controls (docs/site.md#page-header): search, then, right-justified, the cart
+// menu and Export. Search is a form that opens a ruleset's Library with the query (`?q=`) when the
+// reader submits it, so it works without JavaScript; the Library has its own search, so the header
+// leaves it out there. The cart and Export act on the print cart alone, on every page; they need
+// JavaScript, so they render only once the island hydrates. Off the Library, they load
+// library.json when they first need the cart's entries, and entries it no longer has drop out of
+// the cart; on the Library, the gallery publishes the records it loaded.
 import { useEffect, useState } from 'preact/hooks';
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import { cartKey, pruneCart } from '../../lib/cart.ts';
-import type { LibraryRecord } from '../../lib/gallery/config.ts';
-import { cartTarget, setTarget, type SetTarget, type TargetEntry } from '../../lib/gallery/selection.ts';
+import type { LibraryRecord, Registry } from '../../lib/gallery/config.ts';
+import { cartTarget, setTarget, type TargetEntry } from '../../lib/gallery/selection.ts';
 import { currentView, onViewChange, type LibraryView } from '../../lib/library-view.ts';
 import SearchIcon from '../../icons/Search.tsx';
+import CartMenu, { type CartEntry } from '../cart/CartMenu.tsx';
 import { useCart } from '../cart/useCart.ts';
 import SetActions from '../export/SetActions.tsx';
 import './header.css';
@@ -19,25 +23,42 @@ export interface HeaderActionsProps {
   base: string;
   /** The Library search opens: the page's ruleset's, or the home ruleset's. Defaults to `base`. */
   search?: string;
-  /** The page is that Library: the header leaves out search, and the set export follows the gallery. */
+  /** The page is a Library: the header leaves out search, and reads the gallery's records. */
   library?: boolean;
+  /** The page types, as `<ruleset>/<type>`, which have no PNG (docs/export.md#png). */
+  pageTypes?: string[];
   /** Renders before hydration; for tests. */
   ready?: boolean;
 }
 
-/**
- * Off the Library, the cart's entries as library.json has them, in the order they were added.
- * Entries the library no longer has drop out of the cart.
- */
-async function libraryCart(base: string, keys: TargetEntry[]): Promise<TargetEntry[]> {
-  const response = await fetchFresh(`${base}library.json`);
-  if (!response.ok) throw new Error(`Fetching library.json failed with status ${response.status}`);
-  const all = (await response.json()) as LibraryRecord[];
-  pruneCart(new Set(all.map(cartKey)));
-  return setTarget(all, [], keys.map(cartKey)).records;
+const registry = registryJson as unknown as Registry;
+
+/** A type's label, by its ruleset and key. */
+const typeLabel = (ruleset: string, type: string) => registry[ruleset]?.types[type]?.label ?? type;
+
+// Off the Library, library.json loads once per page, when the cart menu or Export first needs it.
+let loading: Promise<LibraryRecord[]> | undefined;
+async function loadLibrary(base: string): Promise<LibraryRecord[]> {
+  loading ??= fetchFresh(`${base}library.json`).then((response) => {
+    if (!response.ok) throw new Error(`Fetching library.json failed with status ${response.status}`);
+    return response.json() as Promise<LibraryRecord[]>;
+  });
+  try {
+    const all = await loading;
+    pruneCart(new Set(all.map(cartKey)));
+    return all;
+  } catch (error) {
+    loading = undefined;
+    throw error;
+  }
 }
 
-export default function HeaderActions({ base, search = base, library = false, ready: initial = false }: HeaderActionsProps) {
+/** Forgets the loaded library; for tests. */
+export const resetHeaderLibrary = () => {
+  loading = undefined;
+};
+
+export default function HeaderActions({ base, search = base, library = false, pageTypes = [], ready: initial = false }: HeaderActionsProps) {
   const [ready, setReady] = useState(initial);
   const [view, setView] = useState<LibraryView | undefined>(() => (library ? currentView() : undefined));
   const cart = useCart();
@@ -50,10 +71,16 @@ export default function HeaderActions({ base, search = base, library = false, re
     return onViewChange(setView);
   }, [library]);
 
-  let target: SetTarget;
-  if (!library) target = cartTarget(cart);
-  else if (view?.records && view.results) target = setTarget(view.records, view.results, cart);
-  else target = { records: [], cart: cart.length > 0 };
+  const records = async (): Promise<LibraryRecord[]> => (library ? (view?.records ?? []) : loadLibrary(base));
+  const describe = async (keys: string[]): Promise<CartEntry[]> => {
+    const byKey = new Map((await records()).map((r) => [cartKey(r), r]));
+    return keys.flatMap((key) => {
+      const r = byKey.get(key);
+      return r ? [{ key, name: r.name, type: typeLabel(r.ruleset, r.type) }] : [];
+    });
+  };
+  const target = library && view?.records ? setTarget(view.records, cart) : cartTarget(cart);
+  const resolve = library ? undefined : async (keys: TargetEntry[]) => setTarget(await records(), keys.map(cartKey)).records;
 
   return (
     <div class="header-actions">
@@ -65,7 +92,12 @@ export default function HeaderActions({ base, search = base, library = false, re
           <input id="site-q" name="q" type="search" placeholder="Name" />
         </form>
       )}
-      {ready && <SetActions target={target} base={base} resolve={library ? undefined : (keys) => libraryCart(base, keys)} />}
+      {ready && (
+        <div class="header-actions__cart">
+          <CartMenu cart={cart} describe={describe} />
+          <SetActions target={target} base={base} resolve={resolve} pageTypes={pageTypes} />
+        </div>
+      )}
     </div>
   );
 }

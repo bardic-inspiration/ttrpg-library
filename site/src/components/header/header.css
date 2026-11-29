@@ -1,13 +1,15 @@
 /*
- * The page header's search and set export (docs/site.md#page-header, docs/styling.md#styling-system:
- * an island's styles sit in one stylesheet beside its components). They wrap below the top bar
- * on narrow screens.
+ * The page header's controls (docs/site.md#page-header, docs/styling.md#styling-system: an
+ * island's styles sit in one stylesheet beside its components): search, then the cart menu and
+ * Export, right-justified.
  */
 @layer components {
   .header-actions {
     display: flex;
+    flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: end;
     gap: var(--space-xs) var(--space-s);
     font-family: var(--control-font);
   }
@@ -17,6 +19,7 @@
     flex: 1 1 var(--header-search-width);
     align-items: center;
     gap: var(--space-2xs);
+    max-inline-size: var(--header-search-max-width);
 
     & input {
       flex: 1;
@@ -24,14 +27,36 @@
     }
   }
 
-  /* Set actions (docs/export.md#controls): export the cart or the filtered set. */
+  .header-actions__cart {
+    display: flex;
+    align-items: start;
+    gap: var(--space-2xs);
+    margin-inline-start: auto;
+  }
+
+  /* Export (docs/export.md#controls): its menu opens aligned to its end, at the page's edge. */
   .set-actions {
+    position: relative;
     display: grid;
+    justify-items: end;
     gap: var(--space-3xs);
+
+    & .menu-button__menu {
+      inset-inline: auto 0;
+    }
+  }
+
+  /* What an export said, below Export: a status line, and the report of what didn't carry over. */
+  .set-actions__feedback {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-3xs);
+    max-inline-size: var(--cart-menu-width);
   }
 
   .set-actions__status {
     color: var(--color-text-muted);
+    font-size: var(--text-small);
   }
 
   @media print {
