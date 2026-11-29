@@ -1,7 +1,6 @@
 // The exporter interface (docs/export.md#exporter-interface). Each exporter is a module in this
-// folder, listed by id in config/export.json; the detail page and the gallery
-// build their Print and Download controls from that list, so adding an
-// exporter needs no gallery code.
+// folder, listed by id in config/export.json; the header's Export menu is built from that list,
+// so adding an exporter needs no site code.
 import type { Entry } from '../lib/library.ts';
 import type { Skip } from '../translators/types.ts';
 
@@ -28,14 +27,28 @@ export interface ExportFile {
   data: string | Blob;
 }
 
-/** An entry's capture source to render as an image (docs/export.md#png). */
+/** An entry's capture fragment to render as an image (docs/export.md#png). */
 export interface CaptureRequest {
-  /** The entry `id`, naming the detail page's capture source. */
-  id: string;
+  /** Where the entry's capture fragment is served, `capture/<ruleset>/<type>/<id>/` under the site base. */
+  url: string;
   /** CSS width in pixels. */
   width: number;
+  /** CSS width for a fragment marked wide (`data-wide`). */
+  wideWidth: number;
   /** Device pixel ratio of the image. */
   scale: number;
+}
+
+/** An export that failed on one entry, so the status can name it (docs/export.md#controls). */
+export class EntryError extends Error {
+  constructor(
+    /** The entry, as `<type>/<id>`. */
+    readonly entry: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'EntryError';
+  }
 }
 
 /** The browser calls an exporter makes, injectable so tests run without a DOM. */
@@ -43,7 +56,7 @@ export interface ExportIO {
   fetch: (url: string) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
   download: (file: ExportFile) => void;
   now: () => Date;
-  /** Renders the entry's capture source off-screen and returns it as a PNG. */
+  /** Loads an entry's capture fragment, renders it off-screen, and returns it as a PNG. */
   capture: (request: CaptureRequest) => Promise<Blob>;
   /** Opens a page of the site, such as the print view. */
   open: (url: string) => void;
@@ -73,11 +86,15 @@ interface ExporterBase {
   label: string;
   scopes: ExportScope[];
   /**
-   * The entry types it offers on an entry's page, as `<ruleset>/<type>` keys, so a type of
-   * another ruleset with the same id isn't offered; every type when absent. A set export
-   * skips and reports the rest.
+   * The entry types it offers, as `<ruleset>/<type>` keys, so a type of another ruleset with the
+   * same id isn't offered; every type when absent. It reports what it can't carry itself.
    */
   types?: string[];
+  /**
+   * It exports card entries only: the Export menu offers it while the cart holds one, and a
+   * page type's entries are skipped and reported before it runs (docs/export.md#png).
+   */
+  cardsOnly?: boolean;
 }
 
 /** An exporter that reads each entry in full, so a set action fetches the entries' export bundles first. */

@@ -165,13 +165,13 @@ describe('detail helpers (docs/site.md#gallery, docs/site.md#detail-page)', () =
     expect(provenance({ ...entry, meta: { ...entry.meta, updatedAt: '2026-12-01' } }).updatedAt).toBe('2026-12-01');
   });
 
-  it('places the page\'s export controls in the intro, after the summary', async () => {
+  it('places the page\'s "In cart" checkbox in the intro, after the summary', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EntryDetail, {
       props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: lib.targets },
-      slots: { export: '<div class="export-slot-probe"></div>' },
+      slots: { cart: '<div class="cart-slot-probe"></div>' },
     });
     const intro = html.slice(html.indexOf('entry-detail__intro'), html.indexOf('</header>'));
-    expect(intro).toMatch(/entry-detail__summary[\s\S]*export-slot-probe/);
+    expect(intro).toMatch(/entry-detail__summary[\s\S]*cart-slot-probe/);
   });
 });

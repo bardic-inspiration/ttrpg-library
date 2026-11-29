@@ -15,3 +15,70 @@
     }
   }
 }
+
+/*
+ * The cart menu (docs/site.md#gallery "Cart and set actions"): the cart icon and its count in the
+ * header, opening a panel below it, aligned to its end, that lists the cart's entries.
+ */
+@layer components {
+  .cart-menu__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * The shared popover's panel, at the header's end, as wide as fits the page. Nested under the
+   * menu, so it outranks the popover's own rule whatever order the stylesheets are bundled in.
+   */
+  .cart-menu .cart-menu__panel {
+    inset-inline: auto 0;
+    gap: var(--space-2xs);
+    inline-size: min(var(--cart-menu-width), calc(100vw - 2 * var(--page-gutter)));
+    padding: var(--space-xs);
+  }
+
+  .cart-menu__list {
+    display: grid;
+    gap: var(--space-3xs);
+    max-block-size: var(--cart-menu-height);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .cart-menu__entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+
+    &[data-removed] .cart-menu__name {
+      color: var(--color-text-muted);
+      text-decoration: line-through;
+    }
+  }
+
+  .cart-menu__name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cart-menu__type {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  .cart-menu__remove[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .cart-menu__empty {
+    color: var(--color-text-muted);
+  }
+
+  .cart-menu__actions {
+    display: flex;
+    justify-content: end;
+    gap: var(--space-2xs);
+  }
+}

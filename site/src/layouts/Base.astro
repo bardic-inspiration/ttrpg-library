@@ -1,7 +1,9 @@
 ---
 // Page shell (docs/site.md#pages-and-navigation, docs/styling.md#styling-system). Loads the fonts and the global styles in
-// cascade-layer order, and wraps every page in the header, main column, and footer. The header
-// holds the top bar, then search (off a Library) and the set export (docs/site.md#page-header).
+// cascade-layer order, and wraps every page in the header, main column, and footer. The header is
+// one row: the site name, then search (off a Library), then the cart and Export
+// (docs/site.md#page-header). Every page carries the capture fragments' styles, since Export can
+// capture the cart's entries as PNG anywhere (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/500.css';
@@ -27,8 +29,9 @@ import '../styles/overrides.css';
 import { isPreview } from '../../../lib/site.ts';
 import Footer from '../components/Footer.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
-import SiteNav from '../components/SiteNav.astro';
+import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions';
+import { isPageType } from '../lib/library';
 import { redirectScript } from '../lib/redirects';
 import { homeRuleset, libraryPath, pageRuleset } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
@@ -54,6 +57,12 @@ const registry = registryJson as unknown as Registry;
 const here = Astro.url.pathname;
 const ruleset = (here.startsWith(url()) && pageRuleset(registry, here.slice(url().length))) || homeRuleset(registry);
 const library = url(libraryPath(ruleset));
+// Imported for its styles, and its templates', which a capture fragment relies on.
+void CaptureSource;
+// The page types, which have no capture fragment (docs/export.md#png).
+const pageTypes = Object.entries(registry).flatMap(([id, config]) =>
+  Object.keys(config.types).filter((type) => isPageType(id, type)).map((type) => `${id}/${type}`),
+);
 // A preview build's pages say so and stay out of search indexes (docs/workflow.md#deploy).
 const preview = isPreview();
 const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
@@ -87,9 +96,8 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
     {preview && <PreviewNotice />}
     <header class="site-header">
       <div class="site-header__inner">
-        <a class="site-header__home" href={url(libraryPath(homeRuleset(registry)))}>TTRPG Content Library</a>
-        <SiteNav />
-        <HeaderActions client:load base={url()} search={library} library={here === library} />
+        <a class="site-header__home" href={url(libraryPath(homeRuleset(registry)))}>TTRPG Library</a>
+        <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
       </div>
     </header>
     <main class="site-main">

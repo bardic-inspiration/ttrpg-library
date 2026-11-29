@@ -55,10 +55,10 @@ on one page, and tests catch accessibility regressions.
   falls back to `--color-accent`. Tokens built on `--accent` are re-declared on
   `[data-type]` and `[data-rarity]`, so each element takes its own accent.
 - **Layout values are tokens too**: card minimum width, gaps, stat-block column
-  gap, and container-query breakpoints. The gallery's desktop breakpoint is a
-  media query in `tokens/components.css` that switches its layout knobs
-  (`--gallery-columns` and the filter menu's display), since a media query
-  can't read a custom property
+  gap, and container-query breakpoints. The desktop breakpoint (`64rem`) is one
+  media query in `tokens/components.css` that switches the header grid and
+  gallery layout knobs (`--header-columns`, `--gallery-columns`, and the panel
+  toggles' and panels' layout), since a media query can't read a custom property
   ([Gallery](site.md#gallery) "Layout").
 
 ### Palette
@@ -137,13 +137,11 @@ shows.
 
   Inside a component (a card, a stat block, a control), its own gaps read
   the `--space-*` scale or its component tokens.
-- **Underlines.** Links in running text (rules text, lore, ref lists, the
-  footer) stay underlined, so they never rely on color alone. Links in
-  headings (card titles among them), in a `nav` (the site nav, the contents
-  list), and in the site header underline only on hover and focus. The link
-  to the current page (`aria-current`, the site nav's) keeps a heavier
-  underline (`--border-width-strong`) at rest, so it isn't marked by color
-  alone. One rule in `base.css` sets this; a component doesn't set a link's
+- **Underlines.** Links in running text (rules text, lore, ref lists) stay
+  underlined, so they never rely on color alone. Links in headings (card
+  titles among them), in a `nav` (the footer's links, the contents list, the
+  Library's Rules list), and in the site header underline only on hover and
+  focus. One rule in `base.css` sets this; a component doesn't set a link's
   underline itself. `tests/site/hierarchy.test.ts` checks the heading sizes,
   the stat block section headings in screen and print, the rhythm tokens, and
   the underline rule.
@@ -160,19 +158,21 @@ its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
-sets a property a shared rule also sets, as the Filters toggle sets `display`
-to hide on desktop, its selector outranks the shared one on specificity
-(`.gallery__menu > .gallery__filters-toggle` over `.disclosure`), and
-`tests/site/gallery/filters-toggle.test.ts` checks it.
+sets a property a shared rule also sets, as the Filters and Rules toggles set
+`display` to hide on desktop, their selectors outrank the shared one on
+specificity (`.gallery__bar > .gallery__filters-toggle` and
+`.gallery__bar > .gallery__rules-toggle` over `.disclosure`), and
+`tests/site/gallery/filters-toggle.test.ts` checks them.
 
 - **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
   with the same markup). One toggle, with the chevron on its left, pointing
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
-  (`iconOnly`), with its label as its accessible name. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The filter tree, the Filters
-  menu's toggle, accordion sections, a detail page's link lists, and the
-  export report use it.
+  (`iconOnly`), with its label as its accessible name, and takes an optional
+  `buttonRef` so a caller can return focus when its panel closes. `Details` is a
+  `<details>` whose `<summary>` is the toggle. The Filters and Rules panel
+  toggles, accordion sections, a detail page's link lists, and the export report
+  use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the "In cart" checkbox) above
@@ -182,14 +182,19 @@ to hide on desktop, its selector outranks the shared one on specificity
 
   | Variant | For | Placement |
   |---|---|---|
-  | Primary | A place's one main action: Print | First in its row |
-  | Secondary | Every other action: Download, Clear filters, Empty cart | After the primary, or first when there is none |
+  | Primary | A place's one main action: the print view's Print | First in its row |
+  | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
 
   `MenuButton` is a secondary button that opens a small menu below it, as
-  Download does ([Controls](export.md#controls)). Choosing an item closes the
+  Export does ([Controls](export.md#controls)). Choosing an item closes the
   menu, returns focus to the button, and runs it. Escape closes it and
-  returns focus too, and it closes when focus leaves it.
+  returns focus too, and it closes when focus leaves it. `PopoverButton` is a
+  secondary button that opens a panel of controls below it, as the cart menu
+  does ([Gallery](site.md#gallery) "Cart and set actions"); its caller holds
+  whether it's open and renders the panel, with a `close` that can return
+  focus to the button. Escape closes it and returns focus, and it closes when
+  focus leaves it.
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values, and
@@ -215,14 +220,13 @@ Target: WCAG 2.2 AA.
   order. Focus is always visible through a shared `--focus-ring`. Escape closes
   popovers.
 - **Semantics.** The gallery's result count is announced in a polite live region.
-  The filter tree, in a section labelled "Filters", is a nested list of
-  disclosure buttons, each with `aria-expanded` and `aria-controls` naming the
-  panel it opens. A type, or a value that holds groups, pairs its checkbox with
-  its own button, named "<type> filters" or "Groups in <value>". A facet's
-  values are a list labelled by its button, each a labelled checkbox whose
-  count reads as "<n> entries"; a range facet's Min and Max inputs are a
-  `role="group"` labelled by its button. Art takes alt text from the entry
-  name.
+  The Library's menu, in a section labelled "Filters", has no disclosures:
+  the Type dropdown is a labelled `<select>`, Sources sits under a heading,
+  and each of the type's filters is a fieldset whose legend names it (a
+  combobox a labelled field, a toggle a chip named for it). Its values are a
+  list of labelled checkboxes or `aria-pressed` chips, each count reading as
+  "<n> entries"; a range filter's Min and Max inputs are labelled inside its
+  fieldset. Art takes alt text from the entry name.
 - **Motion.** Transitions use duration tokens, which become `0ms` under
   `prefers-reduced-motion: reduce`; `tests/site/motion.test.ts` checks every
   one.
@@ -231,7 +235,7 @@ Target: WCAG 2.2 AA.
 - **Automated check.** `npm run a11y` runs axe-core through Playwright on the
   built site and fails on any
   serious or critical violation. It serves `site/dist` under the site base and
-  checks each ruleset's Library and the About page.
+  checks each ruleset's Library.
   From `library.json` it adds the first record's ruleset's Library filtered to its type
   and its first facet value, the first detail page of each type that has an
   entry, and the print view of those entries, checked once loaded (with

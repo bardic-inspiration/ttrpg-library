@@ -2,7 +2,7 @@
 // left, turning down when open. A button disclosure opens a panel the caller renders and names with
 // `controls`; a details disclosure holds its own panel. Disclosure.astro renders the same details
 // markup for Astro pages.
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import './shared.css';
 
 /** The chevron every disclosure shows, on its left. */
@@ -20,11 +20,14 @@ export interface DisclosureButtonProps {
   label: ComponentChildren;
   iconOnly?: boolean;
   class?: string;
+  /** Optional ref to the button element, for returning focus when its panel closes. */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
-export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly = false, class: extra }: DisclosureButtonProps) {
+export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly = false, class: extra, buttonRef }: DisclosureButtonProps) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       class={['disclosure', iconOnly && 'disclosure--icon', extra].filter(Boolean).join(' ')}
       id={id}

@@ -22,19 +22,20 @@ import FilterIcon from '../icons/Filter';
 import SortIcon from '../icons/Sort';
 import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
-import ExportButtons from '../components/export/ExportButtons';
+import SetActions from '../components/export/SetActions';
+import CartMenu from '../components/cart/CartMenu';
+import CartIcon from '../icons/Cart';
 import Button from '../components/shared/Button';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
-import { configuredControls } from '../exporters/index';
 import Card from '../components/gallery/Card';
-import { FilterTree } from '../components/gallery/Filters';
+import { Menu, TypeSelect } from '../components/gallery/Menu';
 import '../components/gallery/gallery.css';
 import sampleArt from '../assets/sample-art.svg';
 import { galleryConfig, type Registry } from '../lib/gallery/config';
 import { parseQuery } from '../lib/gallery/state';
-import { filterTree } from '../lib/gallery/tree';
+import { libraryMenu } from '../lib/gallery/menu';
 import registryJson from '../../../config/types.json';
 import { buildIndex } from '../../../scripts/build-index/index.ts';
 import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
@@ -72,7 +73,7 @@ const label = (slug: string) => slug.replace(/-/g, ' ');
 
 const icons = [
   ['Search', SearchIcon], ['Filter', FilterIcon], ['Sort', SortIcon],
-  ['Download', DownloadIcon], ['Print', PrintIcon],
+  ['Download', DownloadIcon], ['Print', PrintIcon], ['Cart', CartIcon],
 ] as const;
 
 // Cards, filters, and templates render the example fixtures, which have one entry per type. The
@@ -90,17 +91,22 @@ const fixtureEntries = loadLibrary(
 const entryNames = namesOf(fixtureEntries);
 const registry = registryJson as unknown as Registry;
 const home = galleryConfig(registry);
-// The filter tree as the Library opens it, and with filters set, which opens the nodes holding them.
-const treeAt = (query: string) => {
+// The Library's menu as it opens, and with another type and filters set.
+const menuAt = (query: string) => {
   const state = parseQuery(query, home);
-  return { nodes: filterTree(home, state, fixtures.records), filters: state.filters };
+  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters };
 };
 const filterStates = [
-  { title: 'As the Library opens it', ...treeAt('') },
-  { title: 'With a type and a facet value set', ...treeAt('?f.type=spell&f.stats.school=evocation') },
-  { title: 'With a type checked, its default filters open, and a range set', ...treeAt('?f.type=creature&f.stats.cr=1/4..2') },
+  { title: 'As the Library opens it', ...menuAt('') },
+  { title: 'Spells, with a school chosen', ...menuAt('?f.type=spell&f.stats.school=evocation') },
+  { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
+// The cart menu and Export, as the header shows them, on a sample cart.
+const sampleCart = [
+  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', type: 'Creature' },
+  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', type: 'Spell' },
+];
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
 
 const modes = ['screen', 'capture'] as const;
@@ -211,7 +217,7 @@ const modes = ['screen', 'capture'] as const;
     </p>
     <div class="sg-samples">
       <h3>Disclosure</h3>
-      <p class="measure">One toggle, its chevron on the left, turning down when open. The filter tree, the Filters menu, accordion sections, and the export report use it.</p>
+      <p class="measure">One toggle, its chevron on the left, turning down when open. The Filters button on phones, accordion sections, and the export report use it.</p>
       <ul class="sg-list">
         <li><DisclosureButton id="sg-disclosure-closed" controls="sg-disclosure-closed-panel" open={false} onToggle={noop} label="Closed" /><div id="sg-disclosure-closed-panel" hidden></div><code>button, closed</code></li>
         <li><DisclosureButton id="sg-disclosure-open" controls="sg-disclosure-open-panel" open onToggle={noop} label="Open" /><div id="sg-disclosure-open-panel">Its panel.</div><code>button, open</code></li>
@@ -231,7 +237,7 @@ const modes = ['screen', 'capture'] as const;
       </div>
 
       <h3>Menu button</h3>
-      <p class="measure">A secondary button that opens a small menu below it, as Download does in the export controls under Samples.</p>
+      <p class="measure">A secondary button that opens a small menu below it, as Export does in the cart and Export samples under Samples.</p>
 
       <h3>Click targets</h3>
       <p class="measure">The whole card opens its entry, through the card link on its title; every other control on the card sits above that link. The gallery cards under Samples show it.</p>
@@ -263,10 +269,12 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <label>Search <input type="search" placeholder="Name" /></label>
       </div>
-      <h3>Export controls</h3>
+      <h3>Cart and Export</h3>
       <div class="cluster sg-exports">
-        <ExportButtons controls={configuredControls('entry')} run={noop} menuId="sg-formats-closed" />
-        <ExportButtons controls={configuredControls('entry')} run={noop} menuId="sg-formats-open" open />
+        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-cart-closed" />
+        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} id="sg-cart-open" open />
+        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-closed" />
+        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-open" open />
       </div>
 
       <h3>Icons</h3>
@@ -300,10 +308,11 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Filter controls</h3>
       <div class="sg-filters">
-        {filterStates.map(({ title, nodes, filters }) => (
+        {filterStates.map(({ title, menu, filters }) => (
           <>
             <h4>{title}</h4>
-            <FilterTree nodes={nodes} filters={filters} onEnum={noop} onRange={noop} />
+            <TypeSelect types={menu.types} onChange={noop} />
+            <Menu menu={menu} filters={filters} onEnum={noop} onRange={noop} />
           </>
         ))}
       </div>

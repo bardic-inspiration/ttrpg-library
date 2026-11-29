@@ -69,10 +69,10 @@ describe('redirect pages', () => {
   it('the Library reads a redirect’s query as the old gallery’s view', () => {
     const state = parseQuery(libraryQuery(reg, 'dnd-5e-2024', 'creature'), galleryConfig(reg));
     expect(state.sort).toEqual({ path: 'stats.cr', dir: 'asc' });
-    expect([...state.filters]).toEqual([
-      ['ruleset', { kind: 'enum', values: ['dnd-5e-2024'] }],
-      ['type', { kind: 'enum', values: ['dnd-5e-2024/creature'] }],
-    ]);
+    expect(Object.fromEntries(state.filters)).toEqual({
+      ruleset: { kind: 'enum', values: ['dnd-5e-2024'] },
+      type: { kind: 'enum', values: ['dnd-5e-2024/creature'] },
+    });
   });
 });
 

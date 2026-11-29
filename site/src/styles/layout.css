@@ -24,6 +24,8 @@
   }
 
   .site-header {
+    position: relative;
+    z-index: 4;
     background: var(--header-bg);
     border-block-end: var(--border-width) solid var(--header-border-color);
     padding-block: var(--space-xs);
@@ -49,11 +51,17 @@
   }
 
   .site-header__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: var(--header-columns);
+    grid-template-areas: var(--header-areas);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs);
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .site-header__home {
+    grid-area: home;
+    justify-self: start;
+    min-inline-size: 0;
   }
 
   /* A part may grow past its page's measure, up to the main column (`cqi`), as a class page does. */
@@ -63,5 +71,54 @@
 
   .site-main__inner > * + * {
     margin-block-start: var(--flow-block);
+  }
+
+  /*
+   * On a Library (once the gallery island renders), the page fills the viewport and only the
+   * results (and desktop sidebar) scroll inside it; without JS, the plain list scrolls as a page
+   * (docs/site.md#gallery "Layout").
+   */
+  @media screen {
+    html:has(.gallery) {
+      overflow: hidden;
+      scrollbar-gutter: auto;
+    }
+
+    body:has(.gallery) {
+      block-size: 100dvb;
+      min-block-size: 0;
+      overflow: hidden;
+    }
+
+    body:has(.gallery) .site-header {
+      flex: none;
+      padding-block-end: var(--library-header-padding-block-end);
+      border-block-end: var(--library-header-border);
+    }
+
+    body:has(.gallery) .site-main {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      overflow: hidden;
+      padding-block: var(--library-main-padding-block);
+    }
+
+    body:has(.gallery) .site-main__inner {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      inline-size: 100%;
+      min-block-size: 0;
+    }
+
+    body:has(.gallery) .site-main__inner > * + * {
+      margin-block-start: 0;
+    }
+
+    body:has(.gallery) .site-footer {
+      flex: none;
+      padding-block: var(--library-footer-padding-block);
+    }
   }
 }

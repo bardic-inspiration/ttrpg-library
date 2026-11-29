@@ -17,7 +17,10 @@ never decides whether a field displays; the schema does
 ([content-model.md](content-model.md#situational-fields)).
 
 Per ruleset: a `label`, its display name in its Library's heading and title,
-and in the redirects from its old pages. Per type:
+and in the redirects from its old pages, and an optional `defaultType`, the
+type its Library opens on when the URL names none (`dnd-5e-2024`'s is
+`creature`); without one, the Library opens on the ruleset's first type. Per
+type:
 
 | Key | Purpose |
 |---|---|
@@ -26,8 +29,8 @@ and in the redirects from its old pages. Per type:
 | `guideline` | The type's guideline file ([generation.md](generation.md#guidelines)) |
 | `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for its card alone, offered as neither |
 | `cardFields` | Facets shown on gallery cards; whether one reads as a chip is its schema's ([Display](content-model.md#display)) |
-| `defaultSort` | `<path>:<asc|desc>`: the sort the Library opens on from the type's old gallery URL and its detail page's type link ([Redirects](#redirects)) |
-| `defaultFilters` | Filter tree nodes that start open when the Library opens with the type checked; every other facet stays in the tree, closed |
+| `defaultSort` | `<path>:<asc|desc>`: the sort the Library opens on from the type's old gallery URL and its detail page's type link ([Redirects](#redirects)), and returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
+| `filters` | The filters the type's menu shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), and a `control`. A facet left out is still lifted, sorted by, and shown on cards |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
@@ -60,6 +63,19 @@ Without either, a value reads as stored, which keeps free text as written. A
 format reads the value alone, never the field's label: where a value needs
 naming, the display adds the label once ("Level: 3", "CR: 1/8").
 
+A filter's `control` is one of:
+
+| Control | For | Shows |
+|---|---|---|
+| `chips` | A short enum or a short ordered scale | A wrapping row of chips (`aria-pressed`), each with its count |
+| `checkboxes` | An enum whose values need their full names | A vertical list of checkboxes, each with its count; a `groups` facet's groups sit indented under their parents, always open |
+| `range` | A long numeric scale | Min and max inputs |
+| `toggle` | A boolean | One chip, named for the filter, that filters to `true` |
+| `combobox` | A long enum | A type-ahead field that adds the chosen values as removable chips |
+
+A range facet under `chips`, such as a spell's level, filters by its numbers
+as values (`f.stats.level=3`) rather than by a range.
+
 Two flags change what a facet's values are:
 
 - **`ref`:** the values are refs ([References](content-model.md#references)).
@@ -75,7 +91,7 @@ Two flags change what a facet's values are:
   file nests them. Choosing a group matches every leaf group in it, and a
   union group its parts' leaves, so `f.stats.group=martial-weapons` matches a
   `martial-melee-weapons` entry. Equipment's `stats.group` is one, so its
-  category is the tree's top level rather than a facet of its own.
+  category is the filter's top level rather than a facet of its own.
 
 ### Index build
 
@@ -171,27 +187,25 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 |---|---|
 | `/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
 | `/<ruleset>/` | The ruleset's Library: its entries in one gallery ([Gallery](#gallery)) |
-| `/<ruleset>/<type>/` | Redirects to the ruleset's Library with the type checked ([Redirects](#redirects)) |
+| `/<ruleset>/<type>/` | Redirects to the ruleset's Library on that type ([Redirects](#redirects)) |
 | `/<ruleset>/<type>/<id>/` | Detail page |
 | `/rulesets/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
 | `/<ruleset>/rules/extensions/` | The ruleset's Extensions page |
 | `/print/` | Print view for one or many entries ([export.md](export.md#print)) |
-| `/about/` | What the library is, SRD attribution, licenses |
+| `/about/` | Redirects to the README's Attribution section on GitHub ([Redirects](#redirects)) |
 | `/styleguide/` | The style guide, not linked in navigation ([styling.md](styling.md#refinement-workflow)); only the repo's library has it ([Library root](#library-root)) |
 
-The top bar reads **Library | About | Contribute**
-(`site/src/components/SiteNav.astro`), then the print cart's count ("Cart: 3";
-[Gallery](#gallery) "Cart and set actions"), shown once its script runs.
-Search (off a Library) and the set export follow it in the header ([Page header](#page-header)).
-Library, and the site name before the top bar, open the home ruleset's Library,
-the registry's first ruleset (`homeRuleset` in
-`site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`'s, the library's only
-one. Contribute links to the repository. The current page's link is marked
-`aria-current="page"`; Library is marked current (`aria-current="true"`) on
-every other ruleset's Library and on every rules page, which a Library lists
-([Gallery](#gallery) "Layout"). The
-footer carries the SRD 5.2 attribution statement on every page. The site is
+Every page's header is one row ([Page header](#page-header)): the site name,
+"TTRPG Library", then search (off a Library), then the cart and Export. The
+site name opens the home ruleset's Library, the registry's first ruleset
+(`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`'s,
+the library's only one. There is no top bar. The footer
+(`site/src/components/Footer.astro`) holds two small links: **Attribution**,
+to the Attribution section of the repository's `README.md` on GitHub, which
+holds the SRD 5.2 statement and the licenses
+([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
+repository. The site is
 served under the base `/ttrpg-library/`
 ([architecture.md](architecture.md#technology)); a preview build's pages
 also carry a preview notice above the header ([Deploy](workflow.md#deploy)).
@@ -226,8 +240,8 @@ Each page in a ruleset's `rules/pages.json` builds at
 - **Its extensions**, at the bottom: the extensions whose primitives would
   sit on this page, by type or by group, in a list with a search box that
   narrows it as you type, each linked to its card.
-- **A Print button** after its title, which prints the page, and no Download
-  ([Controls](export.md#controls)). The Extensions page has none.
+- **No export of its own**: a rules page is for reference on the web, and the
+  header's Export acts on the cart ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
 page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
@@ -327,13 +341,19 @@ whole ruleset, homebrew included, as it did.
 ruleset's Library, whose menu lists the ruleset's rules pages
 ([Gallery](#gallery) "Layout").
 
+**The old About page.** `/about/` is a redirect page to the README's
+Attribution section on GitHub (`ATTRIBUTION_URL` in `lib/site.ts`), which
+holds what the page did: what the library is, the SRD statement, and the
+licenses. Its script goes there without the reader's query or fragment, which
+mean nothing on GitHub.
+
 **Old type galleries.** The per-type galleries are gone;
 `/<ruleset>/<type>/` redirects to
 `/<ruleset>/?sort=<defaultSort>&f.ruleset=<ruleset>&f.type=<ruleset>/<type>`
 (`typeLibrary` in `site/src/lib/gallery/library-url.ts`), so the view opens as
-the type's gallery did: the whole ruleset, its registry `defaultSort` (left out
-when it is `name:asc`), and its `defaultFilters` open because the page opens
-with the type checked. A detail page's type link goes to the same view.
+the type's gallery did: the whole ruleset, on the type, in its registry
+`defaultSort` (left out when it is `name:asc`). A detail page's type link goes
+to the same view.
 
 **Renamed types.** The registry lists a type's earlier keys under `formerly`,
 such as `item`'s `["magic-item"]`, and from them:
@@ -353,10 +373,13 @@ the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
 
-Every page's header holds the top bar ([Pages and navigation](#pages-and-navigation)),
-then search, except on a Library, and the set export (`site/src/components/header/HeaderActions.tsx`,
-one Preact island in `layouts/Base.astro`). On narrow screens they wrap below
-the top bar.
+Every page's header is one row from `64rem`: the site name on the left, search
+in the middle off a Library, and the cart then Export, right-justified
+(`site/src/components/header/HeaderActions.tsx`, one Preact island in
+`layouts/Base.astro`). Below `64rem`, the header is two rows: the site name with
+the cart and Export right-justified on the first, and search full width on the
+second (on a Library, the gallery's own search and controls form the second and
+third rows; [Gallery](#gallery) "Layout").
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
   opens a ruleset's Library with the query, `/<ruleset>/?q=<query>`, when the
@@ -367,18 +390,18 @@ the top bar.
   default filters. A Library has its own search, which filters as the reader
   types ([Gallery](#gallery) "Layout"), so the header leaves this one out
   there.
-- **The set export** is Print and Download ([Controls](export.md#controls)).
-  On a Library, they act on the cart when it holds anything, and on the
-  filtered results otherwise ([Gallery](#gallery) "Cart and set actions"). On
-  every other page, they act on the cart: Print and Download first load
-  `library.json`, so the cart's entries drop out when the library no longer
-  has them, and are disabled while the cart is empty. Each button's accessible
-  name says what it targets ("Print 3 in cart", "Download 12 entries"). They
-  need JavaScript, so they render once the island hydrates. A detail page's
-  and a rules page's own export controls stay on the page.
+- **The cart** is the cart menu ([Gallery](#gallery) "Cart and set actions"),
+  directly left of Export.
+- **Export** is the one export control on every page
+  ([Controls](export.md#controls)). It acts on the cart, and only the cart:
+  its accessible name says so ("Export 3 in cart"), and it's disabled while
+  the cart is empty, whatever a Library's filters show. Off a Library, Export
+  and the cart menu load `library.json` when they first need the cart's
+  entries, so entries the library no longer has drop out of the cart. They
+  need JavaScript, so they render once the island hydrates.
 - The gallery and the header talk through a window event
-  (`site/src/lib/library-view.ts`): the gallery publishes its records and
-  results as they change, and the set export follows them.
+  (`site/src/lib/library-view.ts`): the gallery publishes the records it
+  loaded, and the header reads the cart's entries from them.
 
 ### Gallery
 
@@ -398,26 +421,46 @@ ruleset's records from it. Without JavaScript, the page shows its Rules list (se
 plain list of each of the ruleset's entries by name, linked to its detail
 page.
 
-**Layout.** The menu starts with search, a field labeled "Search"
-(placeholder "Name", `role="search"`) that filters the results as the reader
-types, keeping the other filters and the sort, and shows the query the URL
-holds. Below it come the filters. The set export sits in the page header
-([Page header](#page-header)). On desktop, from a viewport
-of `64rem`, the menu is a sidebar beside the results and always shows. Search heads the sidebar, level with Sort at the head of the results. On
-phones and tablets the menu stacks above the results: search shows, and the
-filters sit in a container closed by default, so results show on the first
-screen; a Filters button (`aria-expanded`) opens it. Directly below the
-filter menu, and always showing, a **Rules** list links the ruleset's rules
-pages, in its `rules/pages.json` order, then its Extensions page when it has
-one ([Rules pages](#rules-pages)); a ruleset with neither has no list. It's a
-plain list of links, with no bullets, under a "Rules" subheading, in the
-filter menu's text style: the menu's font at body size and the text color,
-the subheading in the weight of a type row's label. The breakpoint and the columns are tokens in
-`tokens/components.css` ([styling.md](styling.md#tokens)). Sort, the result
-count, and the cart's count head the results. The page keeps the scrollbar's
-room (`scrollbar-gutter: stable` in `layout.css`) whether or not it scrolls, so
-the menu and results don't shift sideways as filtering makes the page shorter
-or longer than the window.
+**Layout.** On a Library, once the gallery renders on screen, the page fills the
+viewport (`block-size: 100dvb`, `overflow: hidden` in `layout.css` via
+`:has(.gallery)`): the header at the top, the footer's links at the bottom, and
+between them the menu and the results. The page itself doesn't scroll; without
+JavaScript, the plain list scrolls as a page, as every other page does. The
+Library's `h1` is visually hidden so the header opens directly into the menu and
+results while keeping the heading landmark for assistive technology. The results
+scroll inside their own container (`.gallery__grid`, with
+`scrollbar-gutter: stable`), with Sort and the result count fixed at its head;
+other pages keep `scrollbar-gutter: stable` on `html`.
+
+The menu holds: search, a field labeled "Search" (placeholder "Name",
+`role="search"`) that filters the results as the reader types, keeping the other
+filters and the sort, and shows the query the URL holds; the Type dropdown;
+Sources; the active type's filters; and the **Rules** list ("Filters" below).
+The cart and Export sit in the page header ([Page header](#page-header)). The
+Rules list links the ruleset's rules pages, in its `rules/pages.json` order,
+then its Extensions page when it has one ([Rules pages](#rules-pages)); a
+ruleset with neither has no list or Rules button. It's a plain list of links,
+with no bullets, under a "Rules" subheading, in the filter menu's text style:
+the menu's font at body size and the text color, the subheading in the weight of
+a filter's label.
+
+- **Desktop (from `64rem`).** The menu is a fixed sidebar beside the results
+  that doesn't move while the results scroll; if the menu is taller than the
+  space between header and footer, it scrolls on its own. Search heads the
+  sidebar, level with Sort at the head of the results, and Sources, the type's
+  filters, and Rules all stay in view.
+- **Phones and tablets (below `64rem`).** The header and gallery bar form three
+  thin rows above the scrolling results: (1) "TTRPG Library", with the cart and
+  Export right-justified; (2) Search, full width; (3) the Type dropdown, then a
+  **Filters** button and a **Rules** button (each `aria-expanded`, using the
+  shared `DisclosureButton`). Filters opens a scrollable panel over the results
+  holding Sources and the type's filters; Rules opens one holding the Rules
+  list. At most one panel is open at a time. Opening a panel moves focus into
+  it; closing it by its button or Escape returns focus to its button, and a
+  click or tap outside the menu closes it.
+
+The breakpoint, grid tracks, and panel styles are tokens in
+`tokens/components.css` ([styling.md](styling.md#tokens)).
 
 **Cards.** Each card shows art (only when the entry has it), name, type badge,
 `cardFields`, summary, and source. A module's card fields are its length and
@@ -435,9 +478,9 @@ cart control sits above that link ([Cart and set actions](#gallery))
   conditions and the custom ones. The card is official, so it shows on a fresh
   Library and has the star; it has no summary or source line, and sorting by
   date added puts it last. It opens the primitive's section on its rules page,
-  since a primitive has no detail page, and refs to it still land there. Print
-  and the cart take it like any other card, and its print fragment is its
-  type's template ([Print](export.md#print)). Without JavaScript, the Library's
+  since a primitive has no detail page, and refs to it still land there. The
+  cart and Export take it like any other card, and its print and capture
+  fragments are its type's template ([Print](export.md#print), [PNG](export.md#png)). Without JavaScript, the Library's
   list links it to that section.
 
 - **Official star.** An official entry's card has a star in the top right
@@ -459,28 +502,33 @@ when `false`. A `rarity`-formatted field reads as a badge carrying
 line and its value ("Level" and "2"). One column on phones, up
 to four on wide screens.
 
-**Filters** are a nested accordion checkbox tree built from the registry
-(`site/src/lib/gallery/tree.ts`), in two sections, **Sources**, then
-**Types**, each a top-level node open at the start. Nothing in it groups by
-ruleset, since a Library holds one. Types hold their fields, then any
-subfield, then values, such as Types › Creature › Immunities › Conditions ›
-Poisoned. Sources, with the ruleset filter the page and old links set, are the
-**ruleset set**, which is additive: it chooses which entries are in the
-results at all. The types and their facets narrow those entries. Every filter
-checkbox behaves the same way: it reads checked when its filter holds its
-value, and a click adds or removes that value.
+**Filters.** The Library shows one type at a time. Its menu
+(`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Menu.tsx`)
+holds the Type dropdown, **Sources**, then the active type's filters, flat and
+all in view: no filter, field, or value has a disclosure. Nothing in it groups
+by ruleset, since a Library holds one. Sources, with the ruleset filter the
+page and old links set, are the **ruleset set**, which is additive: it chooses
+which entries are in the results at all. The type and its filters narrow
+those entries. Every filter checkbox behaves the same way: it reads checked
+when its filter holds its value, and a click adds or removes that value.
 
-- **Sources** ([Source and author](content-model.md#source-and-author)):
+- **Type** is a native `<select>` labeled "Type", for the type filter
+  (`f.type`), listing the ruleset's types that have entries, and the active
+  one, by their `plural` label, in registry order. Exactly one type is active.
+  Each option shows its count of entries under the current search and
+  Sources, "Spells (4)", so a name search still shows which types hold
+  matches.
+- **Sources** ([Source and author](content-model.md#source-and-author)), under
+  a "Sources" heading, the same for every type:
   - **Official** is a checkbox for the author filter's `"publisher"`
     (`f.author=publisher`): the ruleset's own material, such as the SRD for
-    `dnd-5e-2024`. It has nothing under it and always shows.
+    `dnd-5e-2024`. It always shows.
   - **Homebrew** is a checkbox for the author filter's `"homebrew"`
-    (`f.author=homebrew`), which stands for every entry that isn't official, and
-    holds the **Source** and **Author** filters (`f.source`, `f.author`) over
-    those entries. Each lists its values like a facet (below), with no official
-    source, no `"publisher"`, and no `"homebrew"`. Homebrew shows when either has a
-    value, and opens around an active filter. Official keeps the chevron's
-    space Homebrew uses, so the two boxes align.
+    (`f.author=homebrew`), which stands for every entry that isn't official,
+    with the **Source** and **Author** filters (`f.source`, `f.author`) over
+    those entries indented under it, always open. Each lists its values as
+    checkboxes, with no official source, no `"publisher"`, and no
+    `"homebrew"`. Homebrew shows when either has a value.
 - **The ruleset set.**
   - **Additive.** An entry is in the results when it matches any checked
     box in Sources, or the ruleset filter (`SCOPE_PATHS` in
@@ -493,71 +541,58 @@ value, and a click adds or removes that value.
     redirects from type galleries do ([Redirects](#redirects)). It has no box,
     so Official reads unchecked while it alone shows the official entries.
   - **Default.** A fresh Library has Official checked, so it shows only
-    official content. Clear filters clears the other filters and returns the
-    set to this default; it shows while either differs from a fresh Library.
+    official content. Clear filters clears the type's filters and returns the
+    set to this default, keeping the type; it shows while either differs from
+    a fresh Library.
   - **Counts.** Official, Homebrew, a source, or an author counts what checking it adds:
     its entries under the search and the other filters, whatever else in the
     set is checked.
-- **Types** holds the ruleset's types, each a checkbox for the type filter
-  (`f.type`) under its key, `<ruleset>/<type>`, with its label, its count, the
-  entries of it among the results (so checking one type leaves the others at
-  0), and a disclosure holding its facets. A type shows when the Library has
-  entries of it, or it's checked.
-- **Fields.** A type's facets follow in registry order. Facets whose paths
-  share a field below `stats` or `derived` sit in a node named for it by the
-  wording layer's `label`: `stats.immunities.damage` and
-  `stats.immunities.conditions` sit in Immunities, the six ability scores in
-  Abilities. A field only one facet sits in adds no node, so `stats.ac.value`
-  reads as AC. A facet shows when some entry of its type has a value for it,
-  or it's active.
-- **Values.** An enum facet lists its values vertically as checkboxes,
-  or, on a chip field ([Display](content-model.md#display)), as a wrapping
-  row of chips (`aria-pressed`) whose values don't nest, each with its count: the entries of its type it matches under the search and
-  every other active filter. Values come in declared order (ordered enums),
-  by name (ref facets), or alphabetically, plus any selected value no entry
-  has. A groups facet's values nest, each group with its own disclosure. A
-  range facet's node holds min and max inputs, which accept fractions such as
-  `1/8` and decimals. Each filters as the reader types, whenever its text reads
-  as a number or is empty, so `1/` and `1.` on the way to `1/8` and `1.5`
-  change nothing. While an input has focus its text stays as typed; when focus
-  leaves, it shows the filter's value (`0.125` reads `1/8` for CR).
-- **Open nodes.** When the tree first shows, from the page's URL, a checked
-  type's registry `defaultFilters` start open, in its node, and every node holding an active filter starts open, down to the value
-  (`openAtStart` in `tree.ts`). From then on, only a node's own disclosure opens
-  or closes it, and only that node: checking or unchecking a type or a value,
-  and Clear filters, never opens or closes any node. A node keeps its state while
-  a node around it is closed.
-- **A shared path** stays in its own type's part of the tree. An enum value
-  shows checked, and starts open, only under the types whose entries have it,
-  so a link checking Feat › Category › Origin leaves Item › Category closed; a
-  selected value no entry has shows under each type, so it can be cleared. A
-  shared range starts open only under a checked type, or under each type when
-  none is checked.
-- Values within a facet combine as OR; facets combine as AND. An entry missing a
-  filter's value never matches it. Matching compares strings
-  case-insensitively; a value displays in its stored case. A path two types share (`stats.level` on
-  spells and feats) is one filter: each type lists its own entries' values, and
-  a value checked under one applies to both. Each type still reads the path by
-  its own facet: its vocabulary's labels, its declared order when sorting, and
-  its own groups when matching (`recordDef` in `config.ts`), so Starships &
-  Galaxies' items and celestial bodies, which share `stats.kind`, keep their
-  own kinds.
-- The tree's ref names and groups come from the build: the gallery island
+- **The type's filters** follow its registry `filters`, in order, each a
+  labeled control in its `control` ([Type registry](#type-registry)): a
+  fieldset whose legend is the filter's label; for a toggle, the chip alone,
+  named for it; for a combobox, a labeled field. A filter shows when some
+  entry of the type has a value for it, or it's active.
+  - **Values.** Chips and checkboxes list the type's values, each with its
+    count: the entries of the type it matches under the search and every
+    other active filter. Values come in declared order (ordered enums), by
+    number (a range facet's values under chips), by name (ref facets), or
+    alphabetically, plus any selected value no entry has, so it can be
+    cleared. A groups facet's groups nest, each indented under its parent and
+    always open.
+  - **Range** inputs accept fractions such as `1/8` and decimals. Each
+    filters as the reader types, whenever its text reads as a number or is
+    empty, so `1/` and `1.` on the way to `1/8` and `1.5` change nothing.
+    While an input has focus its text stays as typed; when focus leaves, it
+    shows the filter's value (`0.125` reads `1/8` for CR).
+  - **A toggle** is one chip that filters to `true`, counting the entries it
+    matches.
+  - **A combobox** is a text field whose suggestions (a `<datalist>`) are the
+    values not yet chosen. Typing a value's whole name, or pressing Enter
+    after the start of one ("poi" for Poisoned), adds it, and each chosen
+    value shows below as a pressed chip that removes it.
+- Values within a filter combine as OR; filters combine as AND. An entry
+  missing a filter's value never matches it. Matching compares strings
+  case-insensitively; a value displays in its stored case. A path two types
+  share (`stats.level` on spells and feats) is read by the active type's
+  facet and control: its vocabulary's labels, its declared order when
+  sorting, and its own groups when matching (`recordDef` in `config.ts`), so
+  Starships & Galaxies' items and celestial bodies, which share `stats.kind`,
+  keep their own kinds.
+- The menu's ref names and groups come from the build: the gallery island
   passes the names of every ref a ref facet holds, and each grouped type's
   groups (`site/src/lib/gallery/facet-data.ts`). A category reads by its
-  `noun` and a group by its `qualifier`, else by name: Equipment › Group ›
-  Weapon › Martial › Martial Melee Weapons.
+  `noun` and a group by its `qualifier`, else by name: Equipment's Group lists
+  Weapon, Martial under it, and Martial Melee Weapons under that.
+
+**Changing type.** Choosing another type clears the filters of the type it
+leaves, and keeps the search and Sources. The sort returns to the new type's
+`defaultSort`, else `name:asc`.
 
 **Sort.** By name, created date, or a facet, ascending or descending. The
-menu offers the facets of the types the ruleset set and type filter allow, in
-registry order (`sortChoices` in `site/src/lib/gallery/config.ts`): with Spell
-checked, it lists name, date added, level, school, and the spell's other
-facets, but not CR. With no type checked, every type's facets are offered.
-The ruleset filter limits the types to its rulesets only while no source or
-author is checked, since those add entries from any ruleset. A path two checked types share (`stats.level` on spells and feats) is one
-choice, labeled as the first of them in registry order labels it. When a
-filter change leaves the chosen sort off the menu, the sort returns to
-`name:asc`. Ordered enums sort by declared order, an array
+menu offers name, date added, and the active type's facets, minus card-only
+ones, in registry order (`sortChoices` in `site/src/lib/gallery/config.ts`):
+on Spells, it lists name, date added, level, school, and the spell's other
+facets, but not CR. A sort the type doesn't offer reads as `name:asc`. Ordered enums sort by declared order, an array
 facet (size) by its first item, a span by its minimum. Ties break by name, then ruleset, type, and id,
 so the order never depends on `library.json` order. Entries missing the sort
 value go last in either direction. The Library starts on `name:asc`.
@@ -573,7 +608,7 @@ records in memory.
 
 **URL state.** Query, sort, and filters live in the query string, so any view
 can be bookmarked or linked:
-`?q=frost&sort=stats.cr:desc&f.stats.creatureType=dragon,fiend&f.stats.cr=2..8`.
+`?q=frost&sort=stats.cr:desc&f.type=dnd-5e-2024/creature&f.stats.cr=2..8&f.stats.creatureType=dragon,fiend`.
 Ranges use `min..max` (either side may be empty). The ruleset set is
 written only when it differs from the default: a query naming any of
 `f.ruleset`, `f.source`, or `f.author` sets the whole set, so `?f.type=spell`
@@ -582,49 +617,62 @@ and `f.ruleset=` with no value is an empty set. Keys and values are
 URL-encoded, so a comma inside a value is `%2C` and a bare comma separates
 values; a `/` stays as is. Enum values are case-folded. The type filter is
 `f.type`, and its values are `<ruleset>/<type>`, as the data nests a type in
-its ruleset (`f.type=dnd-5e-2024/spell`). A bare type id reads as that type
-in the Library's ruleset, so `?f.type=spell` shows its official spells, and
-the gallery writes it back qualified. Unknown
-parameters, filters on paths the Library doesn't have (such as an old
-`f.tags.theme`), a sort the filters
-don't offer (wherever the filters come in the query), and malformed values are
-ignored; of several sorts, the last one offered applies. The gallery rewrites the URL as the view changes,
-replacing the history entry, in one canonical form: the ruleset, source,
-author, and type filters, then the facets in registry order, with the default sort and ignored parameters left out.
+its ruleset (`f.type=dnd-5e-2024/spell`). `f.type` holds one type: a URL
+naming several reads the first the Library has, so an old
+`?f.type=dnd-5e-2024/spell,dnd-5e-2024/creature` opens on Spells, and one
+naming none, or none the Library has, reads the ruleset's `defaultType`. A
+bare type id reads as that type in the Library's ruleset (where a Library
+offers several rulesets, as the style guide does, in a ruleset the link's
+`f.ruleset` names, else the first), so `?f.type=spell` shows its official
+spells, and the gallery writes it back qualified. Filters are read by the
+active type's menu: unknown parameters, filters on paths its `filters` don't
+list (another type's, a facet left out, or an old `f.tags.theme`), a sort the
+type doesn't offer (wherever the filters come in the query), and malformed
+values, such as a range on a filter under chips, are ignored; of several
+sorts, the last one offered applies. The gallery rewrites the URL as the view
+changes, replacing the history entry, in one canonical form: the ruleset,
+source, author, and type filters, then the type's filters in its menu order,
+with the default sort and ignored parameters left out. The type is always
+written, so a link always names it. The redirects from type galleries and a
+detail page's type link keep working unchanged.
 
 **Cart and set actions.**
 
 - **The print cart** gathers entries to print or download
-  (`site/src/lib/cart.ts`). Each card, and each detail page beside its export
-  controls, has the shared checkbox "In cart"
+  (`site/src/lib/cart.ts`). Each card, and each detail page below its
+  summary, has the shared checkbox "In cart"
   (`components/cart/CartToggle.tsx`), named with the entry's name for
   assistive technology. Checking it adds the entry to the end of the cart, and
-  unchecking it removes it. The header shows the cart's count, "Cart: 3",
-  after the top bar's links ([Pages and navigation](#pages-and-navigation)).
+  unchecking it removes it.
 - The cart lives in the browser's local storage under `ttrpg-library:cart`,
   as a list of `<ruleset>/<type>/<id>` keys in the order they were added, so
   it survives page changes and reloads in that browser, and every open tab
   follows it. Every read and write is wrapped: with storage blocked or
   unreadable, the cart lasts only for the page. It isn't in the URL. The
-  cart controls and the count need JavaScript, so they show only once their
-  island or script runs.
-- When the Library loads `library.json`, or the header's Print or Download
-  loads it on another page, entries it no longer has drop out of the cart.
-  A detail page's count can include them until then.
-- The results' summary says "N in cart", with an **Empty cart** button, while
-  the cart holds anything.
-- Print and Download sit in the page header ([Page header](#page-header),
-  [Controls](export.md#controls)); Download's menu offers the set-scope
-  formats.
-- An action targets the cart when it holds anything: its entries in the order
-  they were added, whatever the filters show. Otherwise, on the Library, it
-  targets the whole filtered set in the gallery's order. Each button's accessible name says
-  which ("Print 3 in cart", "Download 12 entries"), and both are disabled
-  when they'd target nothing.
-- An action whose exporter reads entries in full, such as Open5e, first
+  cart controls need JavaScript, so they show only once their island runs.
+- When the Library loads `library.json`, or the header loads it on another
+  page, entries it no longer has drop out of the cart. A detail page's count
+  can include them until then.
+- **The cart menu** (`components/cart/CartMenu.tsx`) is a cart icon with the
+  cart's count beside it, in the page header directly left of Export. It's a
+  popover button (`aria-expanded`, named "Cart, 3 entries"; the shared
+  `PopoverButton`) whose panel lists the cart's entries in the order they
+  were added, each by name and type, with a **Remove** control per entry,
+  then **Clear**, which removes every entry, and **Close**. Close, Escape,
+  and moving focus out of it close it; Close and Escape return focus to the
+  cart. A removed entry stays listed, struck through and its control reading
+  "Removed" (`aria-disabled`, so focus stays on it), until the menu closes;
+  then the cart's contents refresh, and every "In cart" checkbox and the
+  count follow. An empty cart's menu says so.
+- **Export** sits in the page header ([Page header](#page-header),
+  [Controls](export.md#controls)) and acts on the cart alone: its entries in
+  the order they were added, whatever the filters show. The Library's
+  filtered results are no longer an export scope; a reader adds entries to
+  the cart to export them, and a single entry is exported the same way.
+- An export whose exporter reads entries in full, such as Open5e, first
   fetches the export bundles of its entries. If any fails to load, nothing
-  runs, and a polite status region says so. Print and JSON read only the
-  entries' keys, so they fetch no bundles
+  runs, and a polite status region says so. Print, JSON, and PNG read only
+  the entries' keys, so they fetch no bundles
   ([Exporter interface](export.md#exporter-interface)).
 
 **Scale.** The index is loaded once and filtered in memory, sized for a few
@@ -674,15 +722,14 @@ thousand entries. Past about 2,000, revisit the index size.
   links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
 - The type, linked to its ruleset's Library filtered to it ([Redirects](#redirects)).
 - A provenance line: created and updated dates. It doesn't name the entry's
-  source issues: an entry page links nothing on GitHub but the nav's Contribute
-  link. An imported entry's line adds "Adapted from a work by <author>",
+  source issues: an entry page links nothing on GitHub but the footer's
+  links. An imported entry's line adds "Adapted from a work by <author>",
   linked to the source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
-- Export controls below the summary: Print and Download, or Print alone on a
-  page type ([Controls](export.md#controls)), and the "In cart" checkbox
-  ([Cart and set actions](#gallery)). A Preact island renders them once
-  hydrated, since every export needs JavaScript; a failed export shows a
-  message in a polite status region.
+- The "In cart" checkbox below the summary ([Cart and set actions](#gallery)),
+  in a Preact island (`components/cart/EntryCart.tsx`) that renders once
+  hydrated. The page has no export controls of its own: the header's Export
+  acts on the cart ([Controls](export.md#controls)).
 - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
   adds a **Difficulty** section after its template
   ([Difficulty calculator](#difficulty-calculator)). A module's page opens
@@ -892,7 +939,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   `tests/wording-layer.test.ts` fails when a module in `site/src/lib/` or a
   template or rules component defines its own casing, list, plural, or
   article helper, or holds a fixed sentence (four lowercase words in a row
-  in a string). Static page copy, such as the About page, is written, not
+  in a string). Static page copy, such as a redirect page's, is written, not
   composed, and isn't checked.
 
 ## Where the rules live

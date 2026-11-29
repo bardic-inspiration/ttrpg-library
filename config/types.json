@@ -1,6 +1,7 @@
 {
   "dnd-5e-2024": {
     "label": "D&D 5e",
+    "defaultType": "creature",
     "types": {
       "background": {
         "label": "Background",
@@ -14,7 +15,11 @@
         ],
         "cardFields": ["stats.abilities", "stats.feat"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["stats.abilities"]
+        "filters": [
+          { "path": "stats.abilities", "control": "chips" },
+          { "path": "stats.skills", "control": "combobox" },
+          { "path": "stats.feat", "control": "checkboxes" }
+        ]
       },
       "character": {
         "label": "Character",
@@ -29,7 +34,12 @@
         ],
         "cardFields": ["stats.classes.class", "derived.level", "stats.species", "stats.background"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["stats.classes.class", "derived.level"]
+        "filters": [
+          { "path": "stats.classes.class", "control": "checkboxes" },
+          { "path": "derived.level", "control": "range" },
+          { "path": "stats.species", "control": "checkboxes" },
+          { "path": "stats.background", "control": "checkboxes" }
+        ]
       },
       "class": {
         "label": "Class",
@@ -49,7 +59,11 @@
         ],
         "cardFields": ["stats.primaryAbility.abilities", "stats.hitDie"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["stats.primaryAbility.abilities"]
+        "filters": [
+          { "path": "stats.primaryAbility.abilities", "control": "chips" },
+          { "path": "stats.hitDie", "control": "chips" },
+          { "path": "stats.spellcasting.progression", "control": "chips" }
+        ]
       },
       "condition": {
         "label": "Condition",
@@ -59,7 +73,7 @@
         "facets": [],
         "cardFields": [],
         "defaultSort": "name:asc",
-        "defaultFilters": []
+        "filters": []
       },
       "creature": {
         "label": "Creature",
@@ -90,7 +104,13 @@
         ],
         "cardFields": ["stats.cr", "stats.size", "stats.creatureType"],
         "defaultSort": "stats.cr:asc",
-        "defaultFilters": ["stats.cr", "stats.creatureType"],
+        "filters": [
+          { "path": "stats.cr", "control": "range" },
+          { "path": "stats.creatureType", "control": "checkboxes" },
+          { "path": "stats.size", "control": "chips" },
+          { "path": "stats.immunities.damage", "label": "Damage immunities", "control": "combobox" },
+          { "path": "stats.immunities.conditions", "label": "Condition immunities", "control": "combobox" }
+        ],
         "summaryField": "stats.cr",
         "gapBuckets": [{ "path": "stats.cr", "bins": [[0, 1], [2, 4], [5, 10], [11, 16], [17, 30]] }]
       },
@@ -105,7 +125,10 @@
         ],
         "cardFields": ["derived.xp", "derived.creatureTypes"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["derived.xp", "derived.creatureTypes"]
+        "filters": [
+          { "path": "derived.xp", "control": "range" },
+          { "path": "derived.creatureTypes", "control": "checkboxes" }
+        ]
       },
       "equipment": {
         "label": "Equipment",
@@ -121,7 +144,13 @@
         ],
         "cardFields": ["stats.group", "derived.costGp"],
         "defaultSort": "derived.costGp:asc",
-        "defaultFilters": ["stats.group"]
+        "filters": [
+          { "path": "stats.group", "control": "checkboxes" },
+          { "path": "derived.costGp", "control": "range" },
+          { "path": "stats.weapon.damage.type", "control": "chips" },
+          { "path": "stats.weapon.properties", "control": "combobox" },
+          { "path": "stats.weapon.mastery", "control": "chips" }
+        ]
       },
       "feat": {
         "label": "Feat",
@@ -141,7 +170,11 @@
         ],
         "cardFields": ["stats.category", "stats.level"],
         "defaultSort": "stats.category:asc",
-        "defaultFilters": ["stats.category"],
+        "filters": [
+          { "path": "stats.category", "control": "chips" },
+          { "path": "stats.level", "control": "range" },
+          { "path": "derived.repeatable", "control": "toggle" }
+        ],
         "summaryField": "stats.category",
         "gapBuckets": [{ "path": "stats.category", "enum": ["origin", "general", "fighting-style", "epic-boon"] }]
       },
@@ -165,7 +198,12 @@
         ],
         "cardFields": ["stats.rarity", "stats.category", "stats.attunement.required"],
         "defaultSort": "stats.rarity:asc",
-        "defaultFilters": ["stats.rarity", "stats.category"],
+        "filters": [
+          { "path": "stats.rarity", "control": "chips" },
+          { "path": "stats.category", "control": "checkboxes" },
+          { "path": "stats.attunement.required", "control": "toggle" },
+          { "path": "stats.cursed", "control": "toggle" }
+        ],
         "summaryField": "stats.rarity",
         "gapBuckets": [{ "path": "stats.rarity", "enum": ["common", "uncommon", "rare", "very-rare", "legendary"] }]
       },
@@ -179,7 +217,9 @@
         ],
         "cardFields": ["stats.scale"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["stats.scale"]
+        "filters": [
+          { "path": "stats.scale", "control": "chips" }
+        ]
       },
       "module": {
         "label": "Module",
@@ -192,7 +232,7 @@
         ],
         "cardFields": ["stats.length", "stats.levels"],
         "defaultSort": "name:asc",
-        "defaultFilters": []
+        "filters": []
       },
       "species": {
         "label": "Species",
@@ -212,7 +252,11 @@
         ],
         "cardFields": ["derived.sizes", "stats.speed"],
         "defaultSort": "name:asc",
-        "defaultFilters": ["derived.sizes"]
+        "filters": [
+          { "path": "derived.sizes", "control": "chips" },
+          { "path": "stats.speed", "control": "range" },
+          { "path": "stats.creatureType", "control": "chips" }
+        ]
       },
       "spell": {
         "label": "Spell",
@@ -229,7 +273,14 @@
         ],
         "cardFields": ["stats.level", "stats.school", "stats.duration.concentration", "stats.ritual"],
         "defaultSort": "stats.level:asc",
-        "defaultFilters": ["stats.level", "stats.school"],
+        "filters": [
+          { "path": "stats.level", "control": "chips" },
+          { "path": "stats.school", "control": "chips" },
+          { "path": "stats.classes", "control": "checkboxes" },
+          { "path": "stats.duration.concentration", "control": "toggle" },
+          { "path": "stats.ritual", "control": "toggle" },
+          { "path": "stats.castingTime.unit", "control": "chips" }
+        ],
         "summaryField": "stats.level",
         "gapBuckets": [
           { "path": "stats.level", "bins": [[0, 0], [1, 3], [4, 6], [7, 9]] },
@@ -249,7 +300,9 @@
         ],
         "cardFields": ["stats.class"],
         "defaultSort": "stats.class:asc",
-        "defaultFilters": ["stats.class"]
+        "filters": [
+          { "path": "stats.class", "control": "checkboxes" }
+        ]
       }
     }
   }

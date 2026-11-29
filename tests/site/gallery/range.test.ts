@@ -6,26 +6,31 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FilterTree, idFor } from '../../../site/src/components/gallery/Filters.tsx';
+import { Menu, idFor } from '../../../site/src/components/gallery/Menu.tsx';
 import type { FilterDef } from '../../../site/src/lib/gallery/config.ts';
+import type { FilterNode, LibraryMenu } from '../../../site/src/lib/gallery/menu.ts';
 import type { FilterValue } from '../../../site/src/lib/gallery/state.ts';
-import type { TreeNode } from '../../../site/src/lib/gallery/tree.ts';
 
-const CR: FilterDef = { path: 'stats.cr', label: 'CR', kind: 'range', format: 'cr' };
-const HP: FilterDef = { path: 'derived.hp.average', label: 'HP', kind: 'range' };
-const node = (def: FilterDef): TreeNode => ({ kind: 'range', id: def.path, def, open: true, bounds: { min: 0, max: 30 } });
+const CR: FilterDef = { path: 'stats.cr', label: 'CR', kind: 'range', format: 'cr', control: 'range' };
+const HP: FilterDef = { path: 'derived.hp.average', label: 'HP', kind: 'range', control: 'range' };
+const node = (def: FilterDef): FilterNode => ({ kind: 'range', def, bounds: { min: 0, max: 30 } });
+const menu: LibraryMenu = {
+  types: [],
+  sources: { official: { key: 'publisher', label: 'Official', count: 0, selected: true, children: [] } },
+  filters: [node(CR), node(HP)],
+};
 
 let root: HTMLElement;
 /** Every filter value committed, in order, as the gallery's state would hold it; undefined clears it. */
 let commits: Array<{ min?: number; max?: number } | undefined>;
 let clear: () => void;
 
-/** The tree with CR and HP ranges, holding the filters as the gallery does (Gallery.tsx `setFilter`). */
+/** The menu with CR and HP ranges, holding the filters as the gallery does (Gallery.tsx `setFilter`). */
 function Harness() {
   const [filters, setFilters] = useState<Map<string, FilterValue>>(new Map());
   clear = () => setFilters(new Map());
-  return h(FilterTree, {
-    nodes: [node(CR), node(HP)],
+  return h(Menu, {
+    menu,
     filters,
     onEnum: () => {},
     onRange: (path, min, max) => {

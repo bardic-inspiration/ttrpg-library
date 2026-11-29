@@ -5,7 +5,7 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ExportControls from '../../site/src/components/detail/ExportControls.tsx';
+import EntryCart from '../../site/src/components/cart/EntryCart.tsx';
 import Gallery from '../../site/src/components/gallery/Gallery.tsx';
 import HeaderActions from '../../site/src/components/header/HeaderActions.tsx';
 import {
@@ -126,8 +126,8 @@ describe('the cart control', () => {
   const input = (name: string) => root.querySelector<HTMLInputElement>(`#${box(name)!.htmlFor}`)!;
 
   it('adds an entry from its detail page, and the Library shows it in the cart', async () => {
-    const { entry, derived } = lib.byId('frost-lance');
-    await act(() => render(h(ExportControls, { item: { entry, derived }, base: BASE, ready: true }), root));
+    const { entry } = lib.byId('frost-lance');
+    await act(() => render(h(EntryCart, { entry, ready: true }), root));
     expect(input('Frost Lance').checked).toBe(false);
     await act(() => input('Frost Lance').click());
     expect(input('Frost Lance').checked).toBe(true);
@@ -136,25 +136,23 @@ describe('the cart control', () => {
     // A new page: the Library reads the cart back from local storage.
     render(null, root);
     resetPageCart();
-    await act(() => render(library('?f.ruleset=dnd-5e-2024'), root));
+    await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=spell'), root));
     expect(input('Frost Lance').checked).toBe(true);
-    expect(input('Cinder Hound').checked).toBe(false);
-    expect(root.querySelector('.gallery__cart')?.textContent).toContain('1 in cart');
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Print 1 in cart');
+    expect(root.querySelector('.cart-menu > button')?.getAttribute('aria-label')).toBe('Cart, 1 entry');
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in cart');
   });
 
-  it('adds and removes entries from cards, and the set actions target the cart in the order they were added', async () => {
-    await act(() => render(library('?f.ruleset=dnd-5e-2024'), root));
-    expect(root.querySelector('.set-actions')?.textContent).toContain(`Print ${records.length} entries`);
-    await act(() => input('Wand of Frost Lances').click());
-    await act(() => input('Cinder Hound').click());
-    expect(readCart()).toEqual(['Wand of Frost Lances', 'Cinder Hound'].map((name) => cartKey(records.find((r) => r.name === name)!)));
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Print 2 in cart');
-    await act(() => input('Cinder Hound').click());
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Print 1 in cart');
-    const empty = [...root.querySelectorAll('button')].find((button) => button.textContent === 'Empty cart')!;
-    await act(() => empty.click());
-    expect(readCart()).toEqual([]);
-    expect(root.querySelector('.gallery__cart')).toBeNull();
+  it('adds and removes entries from cards, and Export targets the cart in the order they were added', async () => {
+    await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=class'), root));
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 0 in cart');
+    await act(() => input('Wizard').click());
+    await act(() => input('Sorcerer').click());
+    expect(readCart()).toEqual(['Wizard', 'Sorcerer'].map((name) => cartKey(records.find((r) => r.name === name)!)));
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 2 in cart');
+    await act(() => input('Sorcerer').click());
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in cart');
+    // The results' summary no longer counts the cart; the header's cart menu does.
+    expect(root.querySelector('.gallery__summary')?.textContent).not.toContain('in cart');
+    expect([...root.querySelectorAll('button')].some((button) => button.textContent === 'Empty cart')).toBe(false);
   });
 });

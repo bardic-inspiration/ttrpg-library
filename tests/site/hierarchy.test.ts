@@ -44,12 +44,6 @@ describe('text hierarchy (docs/styling.md#hierarchy-and-standards)', () => {
     expect(body).toMatch(/&:hover,\s*&:focus-visible \{\s*text-decoration-line: underline;/);
   });
 
-  it("marks the current page's link with a heavier underline at rest, in the same rule", () => {
-    const body = base.match(/:is\([^)]*\) a \{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
-    expect(body).toMatch(/&\[aria-current\] \{\s*text-decoration-line: underline;\s*text-decoration-thickness: var\(--border-width-strong\);/);
-    // The nav doesn't take it away again.
-    expect(component('SiteNav.astro')).not.toMatch(/text-decoration(-line)?:\s*none/);
-  });
 });
 
 describe('stat block section headings (docs/styling.md#hierarchy-and-standards)', async () => {

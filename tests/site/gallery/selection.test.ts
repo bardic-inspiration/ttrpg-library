@@ -1,10 +1,10 @@
-// Gallery set actions (docs/site.md#gallery "Cart and set actions", docs/export.md#exporter-interface): which entries a set
-// action receives, and the export bundles it loads for them.
+// The Export button (docs/site.md#gallery "Cart and set actions", docs/export.md#exporter-interface): which entries an
+// export receives, its menu, and the export bundles it loads for them.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import SetActions from '../../../site/src/components/export/SetActions.tsx';
-import { configuredControls, modules } from '../../../site/src/exporters/index.ts';
+import { configuredChoices, modules } from '../../../site/src/exporters/index.ts';
 import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '../../../site/src/exporters/io.ts';
 import { cartKey } from '../../../site/src/lib/cart.ts';
 import type { LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
@@ -19,38 +19,21 @@ const keys = (...records: LibraryRecord[]) => records.map(cartKey);
 const ids = (records: { id: string }[]) => records.map((r) => r.id);
 
 describe('setTarget', () => {
-  it('targets the whole filtered set, in the gallery’s order, when the cart is empty', () => {
-    const target = setTarget(all, [c!, a!], []);
-    expect(target.cart).toBe(false);
-    expect(ids(target.records)).toEqual(['c', 'a']);
-  });
-
-  it('targets only the cart when it holds anything, in the order entries were added', () => {
-    const target = setTarget(all, [d!, c!, b!, a!], keys(a!, c!));
-    expect(target.cart).toBe(true);
-    expect(ids(target.records)).toEqual(['a', 'c']);
-  });
-
-  it('keeps cart entries the filters hide, in the order they were added', () => {
-    expect(ids(setTarget(all, [c!], keys(d!, c!, b!)).records)).toEqual(['d', 'c', 'b']);
-  });
-
-  it('targets the cart even when no result is shown', () => {
-    expect(ids(setTarget(all, [], keys(b!)).records)).toEqual(['b']);
+  it('targets the cart, in the order entries were added', () => {
+    expect(ids(setTarget(all, keys(c!, a!)).records)).toEqual(['c', 'a']);
   });
 
   it('leaves out cart keys the library doesn’t have', () => {
-    expect(ids(setTarget(all, all, ['dnd-5e-2024/creature/gone', cartKey(b!)]).records)).toEqual(['b']);
+    expect(ids(setTarget(all, ['dnd-5e-2024/creature/gone', cartKey(b!)]).records)).toEqual(['b']);
   });
 
-  it('targets nothing when nothing matches and the cart is empty', () => {
-    expect(setTarget(all, [], []).records).toEqual([]);
+  it('targets nothing while the cart is empty', () => {
+    expect(setTarget(all, []).records).toEqual([]);
   });
 
   it('says what it targets', () => {
-    expect(targetText(setTarget(all, all, keys(a!, b!, c!)))).toBe('3 in cart');
-    expect(targetText(setTarget(all, all, []))).toBe('4 entries');
-    expect(targetText(setTarget(all, [a!], []))).toBe('1 entry');
+    expect(targetText(setTarget(all, keys(a!, b!, c!)))).toBe('3 in cart');
+    expect(targetText(setTarget(all, []))).toBe('0 in cart');
   });
 });
 
@@ -111,9 +94,9 @@ describe('runSetExport (docs/export.md#exporter-interface)', () => {
     };
   };
 
-  it('marks Print and JSON as reading only entries’ keys, and the rest as reading them in full', () => {
+  it('marks Print, JSON, and PNG as reading only entries’ keys, and Open5e as reading them in full', () => {
     const keysOnly = Object.values(modules).filter((exporter) => exporter.keysOnly).map((exporter) => exporter.id);
-    expect(keysOnly.sort()).toEqual(['json', 'print']);
+    expect(keysOnly.sort()).toEqual(['json', 'png', 'print']);
   });
 
   it('runs Print on the records’ keys, fetching no bundle', async () => {
@@ -142,40 +125,43 @@ describe('runSetExport (docs/export.md#exporter-interface)', () => {
   });
 });
 
-describe('SetActions', () => {
-  const render = (target: ReturnType<typeof setTarget>) => renderToString(h(SetActions, { target, base: BASE }));
+describe('Export (docs/export.md#controls)', () => {
+  const render = (target: ReturnType<typeof setTarget>, props: Record<string, unknown> = {}) => renderToString(h(SetActions, { target, base: BASE, ...props }));
+  const formats = (html: string) => [...html.matchAll(/class="menu-button__item">([^<]+)</g)].map((m) => m[1]);
 
-  it('shows Print and Download, each naming its target (docs/export.md#controls)', () => {
-    const html = render(setTarget(all, all, keys(a!, b!)));
-    expect(html).toContain('Print<span class="visually-hidden"> 2 in cart</span>');
-    expect(html).toContain('Download<span class="visually-hidden"> 2 in cart</span>');
-    expect(html.match(/<button/g)).toHaveLength(2 + configuredControls('set').downloads.length);
+  it('is one menu button, named for the cart, its menu closed', () => {
+    const html = render(setTarget(all, keys(a!, b!, c!)));
+    expect(html).toContain('Export<span class="visually-hidden"> 3 in cart</span>');
+    expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="export-menu"/);
+    expect(html).toMatch(/<ul id="export-menu"[^>]*hidden/);
+    expect(html.match(/<button/g)).toHaveLength(1 + configuredChoices().length);
   });
 
-  it('lists JSON and Open5e, and no PNG, in the Download menu, which starts closed', () => {
-    const closed = render(setTarget(all, all, keys(a!, b!)));
-    expect(closed).toMatch(/aria-expanded="false"[^>]*aria-controls="set-actions-formats"/);
-    expect(closed).toMatch(/<ul id="set-actions-formats"[^>]*hidden/);
-    const open = renderToString(h(SetActions, { target: setTarget(all, all, keys(a!, b!)), base: BASE, open: true }));
+  it('lists Print first, then the download formats in config order, PNG while the cart holds a card entry', () => {
+    const open = render(setTarget(all, keys(a!, b!)), { open: true });
     expect(open).toMatch(/aria-expanded="true"/);
-    expect(open).not.toMatch(/<ul id="set-actions-formats"[^>]*hidden/);
-    const formats = [...open.matchAll(/class="menu-button__item">([^<]+)</g)].map((m) => m[1]);
-    expect(formats).toEqual(['JSON', 'Open5e']);
+    expect(formats(open)).toEqual(['Print', 'PNG', 'JSON', 'Open5e']);
+    const classes = [record({ id: 'wizard', type: 'class' }), record({ id: 'bard', type: 'class' })];
+    const pagesOnly = render(setTarget(classes, keys(...classes)), { open: true, pageTypes: ['dnd-5e-2024/class'] });
+    expect(formats(pagesOnly)).toEqual(['Print', 'JSON', 'Open5e']);
+    const mixed = render(setTarget([...classes, a!], keys(classes[0]!, a!)), { open: true, pageTypes: ['dnd-5e-2024/class'] });
+    expect(formats(mixed)).toContain('PNG');
   });
 
   it('has no page size selector: the reader picks the paper in the print dialog (docs/export.md#print-layout)', () => {
-    const html = render(setTarget(all, all, []));
+    const html = render(setTarget(all, keys(a!)));
     expect(html).not.toContain('<select');
     expect(html).not.toContain('Page size');
   });
 
-  it('disables the actions when they would target nothing', () => {
-    const html = render(setTarget(all, [], []));
-    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(2); // Print and Download; the menu stays closed
-    expect(render(setTarget(all, all, []))).not.toMatch(/<button[^>]*disabled/);
+  it('is disabled, its menu closed, while the cart is empty, whatever the filters show', () => {
+    const html = render(setTarget(all, []), { open: true });
+    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(1);
+    expect(html).toMatch(/<ul id="export-menu"[^>]*hidden/);
+    expect(render(setTarget(all, keys(a!)))).not.toMatch(/<button[^>]*disabled/);
   });
 
   it('reports failures in a polite status region', () => {
-    expect(render(setTarget(all, all, []))).toContain('role="status"');
+    expect(render(setTarget(all, []))).toContain('role="status"');
   });
 });

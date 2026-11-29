@@ -42,17 +42,27 @@ const only = <T>(rules: T[]): T => {
   return rules[0]!;
 };
 
-describe('the Filters toggle', () => {
-  const toggle = displayRules('components/gallery/gallery.css', 'var(--filters-toggle-display)');
+describe('the panel toggles (Filters and Rules)', () => {
+  const toggle = displayRules('components/gallery/gallery.css', 'var(--panel-toggle-display)');
   const disclosure = displayRules('components/shared/shared.css', 'flex').filter((r) => r.selector === '.disclosure');
 
-  it('takes its display from one rule, for the toggle, in the same layer as the disclosure', () => {
-    expect(only(toggle).selector).toMatch(/\.gallery__filters-toggle$/);
+  it('take their display from one rule, for both toggles, in the same layer as the disclosure', () => {
+    const selectors = only(toggle)
+      .selector.split(',')
+      .map((s) => s.trim());
+    expect(selectors).toHaveLength(2);
+    expect(selectors[0]).toMatch(/\.gallery__filters-toggle$/);
+    expect(selectors[1]).toMatch(/\.gallery__rules-toggle$/);
     expect(only(toggle).layer).toBe(only(disclosure).layer);
   });
 
-  it("outranks the disclosure's display on specificity, whatever order the CSS is bundled in", () => {
-    expect(outranks(specificity(only(toggle).selector), specificity(only(disclosure).selector))).toBe(true);
+  it("outrank the disclosure's display on specificity, whatever order the CSS is bundled in", () => {
+    const selectors = only(toggle)
+      .selector.split(',')
+      .map((s) => s.trim());
+    for (const selector of selectors) {
+      expect(outranks(specificity(selector), specificity(only(disclosure).selector)), selector).toBe(true);
+    }
   });
 
   it('counts specificity as the cascade does', () => {

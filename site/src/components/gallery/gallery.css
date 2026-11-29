@@ -6,19 +6,23 @@
  */
 @layer components {
   .gallery {
-    display: grid;
-    gap: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
   }
 
   .gallery__status {
     color: var(--color-text-muted);
   }
 
-  /* Search heads the filter menu, level with Sort at the head of the results. */
+  /* Search heads the desktop sidebar, level with Sort, and spans row 2 of the phone bar. */
   .gallery__search {
+    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
+    min-inline-size: 0;
     font-family: var(--control-font);
 
     & input {
@@ -36,54 +40,99 @@
   }
 
   /*
-   * The filter menu (docs/site.md#gallery "Layout"): a sidebar beside the results on desktop; on
-   * phones and tablets a container above the results, closed until its toggle opens it. The
-   * breakpoint lives in tokens/components.css.
+   * The Library layout (docs/site.md#gallery "Layout"): on desktop, a fixed sidebar beside
+   * scrolling results; on phones and tablets, a thin bar over scrolling results, with Filters and
+   * Rules opening panels over the results. The breakpoint and layout knobs live in
+   * tokens/components.css.
    */
   .gallery__layout {
     display: grid;
+    flex: 1;
+    min-block-size: 0;
     grid-template-columns: var(--gallery-columns);
-    align-items: start;
-    gap: var(--grid-gap);
+    grid-template-rows: var(--gallery-rows);
+    gap: var(--gallery-layout-gap);
   }
 
   .gallery__menu {
-    display: grid;
+    display: var(--gallery-menu-display);
+    align-content: start;
     gap: var(--filters-gap);
     min-inline-size: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: var(--space-3xs);
+    padding-inline-end: var(--space-xs);
   }
 
-  /*
-   * The toggle is a shared disclosure, whose rule sets display in this layer too; nesting it under
-   * the menu outranks that rule whatever order the bundled stylesheets land in.
-   */
-  .gallery__menu > .gallery__filters-toggle {
-    display: var(--filters-toggle-display);
-    justify-self: start;
+  /* On phones and tablets, rows 2 and 3 of the bar (search, then Type, Filters, Rules); contents on desktop. */
+  .gallery__bar {
+    display: var(--gallery-bar-display);
+    grid-row: 1;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-3xs);
-  }
+    gap: var(--space-2xs);
+    background: var(--header-bg);
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+    padding-block: 0 var(--space-xs);
+    border-block-end: var(--border-width) solid var(--header-border-color);
 
-  .gallery__filters {
-    display: grid;
-    gap: var(--filters-gap);
-    font-family: var(--control-font);
-
-    &:not([data-open]) {
-      display: var(--filters-closed-display);
+    &:has(> .gallery__rules-toggle) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
   }
 
   /*
-   * The ruleset's rules pages, below the filter menu and always showing: a plain list of links in
-   * the menu's text style, under a heading styled as a type row's label (docs/site.md#gallery "Layout").
+   * The toggles are shared disclosures, whose rule sets display in this layer too; nesting them
+   * under the bar outranks that rule whatever order the bundled stylesheets land in.
    */
+  .gallery__bar > .gallery__filters-toggle,
+  .gallery__bar > .gallery__rules-toggle {
+    display: var(--panel-toggle-display);
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .gallery__filters,
   .gallery__rules {
     display: grid;
-    gap: var(--space-3xs);
+    align-content: start;
+    align-self: var(--panel-align);
+    grid-row: var(--panel-row);
+    grid-column: var(--panel-column);
+    z-index: var(--panel-z);
+    max-block-size: var(--panel-max-height);
+    min-block-size: var(--panel-min-height);
+    overflow-y: var(--panel-overflow);
+    background: var(--panel-bg);
+    border-block-end: var(--panel-border);
+    box-shadow: var(--panel-shadow);
+    margin-inline: var(--panel-margin-inline);
+    padding: var(--panel-padding);
     font-family: var(--control-font);
 
+    &:not([data-open]) {
+      display: var(--panel-closed-display);
+    }
+  }
+
+  .gallery__filters {
+    gap: var(--filters-gap);
+  }
+
+  /*
+   * The ruleset's rules pages, below the filters on desktop and in the Rules panel on phones and
+   * tablets: a plain list of links in the menu's text style, under a heading styled as a filter's
+   * label (docs/site.md#gallery "Layout").
+   */
+  .gallery__rules {
+    gap: var(--space-3xs);
+
     & a {
+      display: inline-block;
+      padding-block: var(--space-3xs);
       color: var(--color-text);
     }
   }
@@ -97,16 +146,30 @@
 
   .gallery__rules-list {
     display: grid;
-    gap: var(--space-3xs);
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .gallery__results {
+    grid-row: var(--results-row);
+    grid-column: var(--results-column);
     min-inline-size: 0;
+    min-block-size: 0;
     display: grid;
-    gap: var(--space-s);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-xs);
+    padding-block-start: var(--results-padding-block-start);
+  }
+
+  .gallery__results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    padding-block-start: var(--results-head-padding-block-start);
   }
 
   .gallery__summary {
@@ -124,8 +187,13 @@
   .gallery__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+    align-content: start;
     gap: var(--grid-gap);
-    padding: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: var(--space-3xs);
+    padding-block-end: var(--space-s);
     list-style: none;
   }
 
@@ -133,10 +201,52 @@
     justify-self: start;
   }
 
-  /* The filter tree (docs/site.md#gallery "Filters"): nested disclosures, values as checkboxes. */
-  .tree,
-  .tree__children,
-  .tree__values {
+  /*
+   * The menu (docs/site.md#gallery "Filters"): the Type dropdown, Sources, then the active type's
+   * filters, each a labeled control with its values in view.
+   */
+  .menu__type {
+    display: var(--menu-type-display);
+    align-items: center;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    font-family: var(--control-font);
+
+    & label {
+      font-weight: var(--font-weight-label);
+    }
+
+    & select {
+      flex: 1;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+
+  .menu__sources,
+  .menu__filter {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .menu__heading,
+  .menu__label {
+    padding: 0;
+    font-family: var(--control-font);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-label);
+    line-height: inherit;
+  }
+
+  .menu__filter[data-active] > .menu__label {
+    text-decoration: underline;
+  }
+
+  .menu__values {
     display: grid;
     gap: var(--space-3xs);
     margin: 0;
@@ -144,68 +254,71 @@
     list-style: none;
   }
 
-  .tree__children,
-  .tree__values,
-  .tree__panel {
-    padding-inline-start: var(--tree-indent);
+  /* A group's groups, and Homebrew's sources and authors, sit indented under it. */
+  .menu__values .menu__values,
+  .menu__nested {
+    padding-inline-start: var(--menu-indent);
   }
 
-  .tree__children[hidden],
-  .tree__values[hidden],
-  .tree__panel[hidden] {
-    display: none;
+  .menu__nested {
+    display: grid;
+    gap: var(--filters-gap);
+    margin-block-start: var(--space-3xs);
   }
 
-  /* A chip facet's values (docs/content-model.md#display): chips in a wrapping row. */
-  .tree__chips {
+  .menu__value {
     display: flex;
     flex-wrap: wrap;
-  }
-
-  .tree__node--type {
-    padding-block: var(--space-3xs);
-    border-block-end: var(--border-width) solid var(--color-border);
-  }
-
-  .tree__row {
-    display: flex;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: var(--space-3xs) var(--space-2xs);
 
-    & label {
+    & > label {
       flex: 1;
       min-inline-size: 0;
     }
+
+    & > .menu__values,
+    & > .menu__nested {
+      flex-basis: 100%;
+    }
   }
 
-  .tree__node--type > .tree__row label {
-    font-weight: var(--font-weight-label);
+  /* Chip values (docs/content-model.md#display): a wrapping row. */
+  .menu__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  /* A checkable row's chevron, or the slot it keeps for one, leads the row. */
-  .tree__slot {
-    flex: none;
-    inline-size: var(--disclosure-icon-size);
+  .menu__filter--toggle {
+    justify-items: start;
   }
 
-  .tree__node[data-active] > .tree__toggle {
-    text-decoration: underline;
+  .menu__filter--combobox input {
+    inline-size: 100%;
   }
 
-  .tree__count {
+  .menu__count {
     color: var(--filter-count-text);
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }
 
-  .tree__range {
+  /* A chip's count reads on its pressed fill too. */
+  .chip[aria-pressed='true'] .menu__count {
+    color: inherit;
+  }
+
+  .menu__range {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--filters-width) / 3)), 1fr));
     gap: var(--space-2xs);
-    padding-block: var(--space-3xs);
   }
 
-  .tree__bound {
+  .menu__bound {
     display: flex;
     align-items: center;
     gap: var(--space-3xs);

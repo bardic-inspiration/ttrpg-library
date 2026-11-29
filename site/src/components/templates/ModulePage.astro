@@ -23,7 +23,7 @@ import TableOfContents from './parts/TableOfContents.astro';
 type Props = TemplateProps;
 
 const { entry, derived, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded = false } = Astro.props;
-const refs = { names, ruleset: entry.ruleset, paths };
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
 const s = entry.stats as ModuleStats;
 const d = derived as Partial<DerivedModule>;
 const sub = level + 1;

@@ -76,7 +76,7 @@ describe('a rules page', () => {
   it('renders its prose, then every primitive of a type, each in an anchored section with its back-references', async () => {
     const html = await render(RulesPage, { ctx, page: page('glossary') });
     const text = textOf(withoutContents(html));
-    expect(text.trim()).toMatch(/^Glossary Print Conventions Terms are listed alphabetically\. Tags Some terms have tags\. Advantage/);
+    expect(text.trim()).toMatch(/^Glossary Conventions Terms are listed alphabetically\. Tags Some terms have tags\. Advantage/);
     expect(html).toContain('id="term-advantage"');
     expect(html).toContain('id="term-disadvantage"');
     // Advantage links Disadvantage in its text, and the note links Advantage.
@@ -108,9 +108,10 @@ describe('a rules page', () => {
     expect(html).toMatch(/id="gear-ladder"[\s\S]*Used by[\s\S]*Field Notes/);
   });
 
-  it('has Print after its title and no Download (docs/export.md#controls)', async () => {
+  it('has no export of its own: no Print and no Download (docs/export.md#controls)', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<\/h1>\s*<ul class="export-buttons"[^>]*data-page-print[^>]*hidden/);
+    expect(html).not.toContain('export-buttons');
+    expect(html).not.toContain('Print');
     expect(html).not.toContain('Download');
   });
 
@@ -143,7 +144,7 @@ describe('a rules page as text', () => {
 
   it('renders each titled prose section and primitive as text under its heading, its subsections inside it, after its contents', async () => {
     const html = await render(RulesPage, { ctx, page: page('glossary') });
-    expect(html).toMatch(/<h1>Glossary<\/h1><ul class="export-buttons"[^>]*>[\s\S]*?<\/ul>(?:<script[^>]*><\/script>)?<nav class="toc" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>[\s\S]*<\/nav>/);
+    expect(html).toMatch(/<h1>Glossary<\/h1><nav class="toc" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>[\s\S]*<\/nav>/);
     expect(html).toMatch(/<section class="rule-prose" id="section-conventions"><h2>Conventions<\/h2>[\s\S]*<h3>Tags<\/h3>/);
     expect(html).toContain('<section class="text-section rule" id="term-advantage" data-type="term"><h2>Advantage</h2><div class="text-section__body">');
     expect(html).not.toContain('<details');

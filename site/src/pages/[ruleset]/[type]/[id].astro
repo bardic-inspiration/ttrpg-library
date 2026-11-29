@@ -1,17 +1,14 @@
 ---
 // Detail page for one entry (docs/site.md#pages-and-navigation, docs/site.md#detail-page), with Open Graph tags from
-// the entry's name, summary, and art, its export controls, an encounter's Difficulty section
-// (docs/site.md#difficulty-calculator), and the PNG
-// exporter's capture source (docs/export.md). A renamed type's old detail URLs
-// redirect here (docs/site.md#redirects).
+// the entry's name, summary, and art, its "In cart" checkbox, and an encounter's Difficulty section
+// (docs/site.md#difficulty-calculator). The header's Export acts on the cart (docs/export.md#controls).
+// A renamed type's old detail URLs redirect here (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
-import CaptureSource from '../../../components/detail/CaptureSource.astro';
 import EntryDetail from '../../../components/detail/EntryDetail.astro';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import ExportControls from '../../../components/detail/ExportControls';
-import { linkNames } from '../../../exporters/io';
-import { entryNames, isPageType, loadEntries, refPaths, refTargets, type LoadedEntry } from '../../../lib/library';
+import EntryCart from '../../../components/cart/EntryCart';
+import { entryNames, loadEntries, refPaths, refTargets, type LoadedEntry } from '../../../lib/library';
 import { loadRules } from '../../../lib/rules';
 import { hasCalculator } from '../../../lib/encounter';
 import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
@@ -47,8 +44,6 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 
 const props = Astro.props;
-// A page type prints and has no Download, so it needs no PNG capture source (docs/export.md#controls).
-const page = !props.moved && isPageType(props.loaded.entry.ruleset, props.loaded.entry.type);
 ---
 {props.moved ? (
   <Base title={`${props.moved.name} · TTRPG Content Library`} redirect={props.moved.to}>
@@ -65,17 +60,14 @@ const page = !props.moved && isPageType(props.loaded.entry.ruleset, props.loaded
     }}
   >
     <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets}>
-      <ExportControls
-        slot="export"
+      <EntryCart
+        slot="cart"
         client:load
-        item={{ entry: props.loaded.entry, derived: props.loaded.derived, names: linkNames(props.loaded.refs, props.names) }}
-        base={url()}
-        page={page}
+        entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
       />
       {hasCalculator(props.loaded.entry) && (
         <EncounterDifficulty stats={props.loaded.entry.stats as EncounterStats} derived={props.loaded.derived as unknown as DerivedEncounter} />
       )}
     </EntryDetail>
-    {!page && <CaptureSource loaded={props.loaded} names={props.names} paths={props.paths} />}
   </Base>
 )}

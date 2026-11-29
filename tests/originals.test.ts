@@ -11,7 +11,7 @@ import { NO_FACET_DATA, galleryConfig, recordDef, type GalleryConfig, type Libra
 import { homeRuleset, rulesetRegistry } from '../site/src/lib/gallery/library-url.ts';
 import { facetData } from '../site/src/lib/gallery/facet-data.ts';
 import { parseQuery } from '../site/src/lib/gallery/state.ts';
-import { filterTree, type TreeNode } from '../site/src/lib/gallery/tree.ts';
+import { libraryMenu } from '../site/src/lib/gallery/menu.ts';
 import { displayValue } from '../site/src/lib/gallery/values.ts';
 import { computeView } from '../site/src/lib/gallery/view.ts';
 import { entryNames, refPaths } from '../site/src/lib/library.ts';
@@ -149,9 +149,10 @@ describe('the gallery', () => {
   });
 
   it('filters by an enum facet, a derived range, and a ref facet', async () => {
-    expect(await view(`?${BOTH}&f.derived.element=steam`)).toEqual(['hot-spring', 'steam-wraith']);
-    expect(await view(`?${BOTH}&f.ruleset=elementals&f.type=creature&f.derived.totalCost=4..`)).toEqual(['magma-wyrm']);
-    expect(await view(`?f.ruleset=starships-and-galaxies&f.stats.orbits=celestial-body/pale-sun`)).toEqual(['harrow', 'grinder', 'veil']);
+    expect(await view(`?${BOTH}&f.type=elementals/creature&f.derived.element=steam`)).toEqual(['steam-wraith']);
+    expect(await view(`?${BOTH}&f.type=elementals/ward&f.derived.element=steam`)).toEqual(['hot-spring']);
+    expect(await view(`?${BOTH}&f.type=elementals/creature&f.derived.totalCost=4..`)).toEqual(['magma-wyrm']);
+    expect(await view(`?f.ruleset=starships-and-galaxies&f.type=celestial-body&f.stats.orbits=celestial-body/pale-sun`)).toEqual(['harrow', 'grinder', 'veil']);
   });
 
   it('lifts a span as its minimum and maximum, filters a span by overlap, and sorts it by its minimum', async () => {
@@ -180,20 +181,23 @@ describe('the gallery', () => {
     expect(await view('?f.ruleset=starships-and-galaxies&f.type=ship&sort=stats.size:asc')).toEqual(['wren', 'longhaul', 'reaver', 'bastion']);
   });
 
-  it('gives each ruleset a Library of its own: Sources, then only its own types (docs/site.md#gallery "Filters")', async () => {
+  it('gives each ruleset a Library of its own, offering only its own types (docs/site.md#gallery "Filters")', async () => {
     const registry = await originalsRegistry();
     const { config: whole, records } = await setup();
-    const tree = (ruleset: string) => {
+    const menu = (ruleset: string) => {
       const config = galleryConfig(rulesetRegistry(registry, ruleset), { ...NO_FACET_DATA, publishers: whole.publishers }, () => undefined);
-      return filterTree(config, parseQuery('', config), records.filter((r) => r.ruleset === ruleset));
+      return libraryMenu(config, parseQuery('', config), records.filter((r) => r.ruleset === ruleset));
     };
-    const shape = (nodes: TreeNode[]) => nodes.map((n) => (n.kind === 'field' ? [n.label, n.children.map((c) => c.id)] : []));
-    // Each ruleset's creature sits in its own Library, though both rulesets have one.
-    expect(shape(tree('starships-and-galaxies'))).toEqual([
-      ['Sources', ['sources/official', 'sources/homebrew']],
-      ['Types', ['starships-and-galaxies/creature', 'starships-and-galaxies/ship', 'starships-and-galaxies/item', 'starships-and-galaxies/celestial-body']],
+    // Each ruleset's creature sits in its own Library, though both rulesets have one; with no
+    // defaultType, each opens on its first type.
+    expect(menu('starships-and-galaxies').types.map((t) => [t.key, t.selected])).toEqual([
+      ['starships-and-galaxies/creature', true],
+      ['starships-and-galaxies/ship', false],
+      ['starships-and-galaxies/item', false],
+      ['starships-and-galaxies/celestial-body', false],
     ]);
-    expect(shape(tree('elementals'))[1]).toEqual(['Types', ['elementals/creature', 'elementals/invocation', 'elementals/ward']]);
+    expect(menu('elementals').types.map((t) => t.key)).toEqual(['elementals/creature', 'elementals/invocation', 'elementals/ward']);
+    expect(menu('elementals').sources.homebrew).toBeDefined();
     expect(homeRuleset(registry)).toBe('starships-and-galaxies');
   });
 
@@ -206,8 +210,8 @@ describe('the gallery', () => {
     });
     const creatures = (await view(`?${BOTH}&f.type=elementals/creature`)).sort();
     expect(creatures).toEqual(records.filter((r) => r.ruleset === 'elementals' && r.type === 'creature').map((r) => r.id).sort());
-    // A bare type id is that type in every ruleset, so older links keep working.
-    expect((await view(`?${BOTH}&f.type=creature`)).length).toBe(records.filter((r) => r.type === 'creature').length);
+    // A bare type id reads as the first ruleset's type of that id, so older links keep working.
+    expect((await view(`?${BOTH}&f.type=creature`)).sort()).toEqual(records.filter((r) => r.ruleset === 'starships-and-galaxies' && r.type === 'creature').map((r) => r.id).sort());
     // Items and celestial bodies share `stats.kind`; each reads and sorts by its own vocabulary.
     const body = records.find((r) => r.id === 'pale-sun')!;
     expect(displayValue(recordDef(config, body, 'stats.kind')!, body.facets['stats.kind'])).toBe('Star');

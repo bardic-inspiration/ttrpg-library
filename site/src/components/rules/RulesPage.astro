@@ -3,7 +3,8 @@
 // structured summary (docs/site.md#accordion-pages), then its blocks in order (prose, a rules
 // type's primitives, with any cross-listed type's primitives among them as links, or a group's
 // tree), each primitive and group in an anchored section under its own heading, and the
-// extensions it lists at the bottom. Its Print button prints the page (docs/export.md#controls).
+// extensions it lists at the bottom. It has no export of its own: it's for reference on the web
+// (docs/export.md#controls).
 import { entryPath } from '../../lib/library';
 import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import TableOfContents from '../templates/parts/TableOfContents.astro';
@@ -12,7 +13,6 @@ import CrossListed from './CrossListed.astro';
 import GroupSection from './GroupSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import ProseSection from './ProseSection.astro';
-import PagePrint from '../export/PagePrint.astro';
 import SearchableList from './SearchableList.astro';
 import TextSection from './TextSection.astro';
 
@@ -30,7 +30,6 @@ const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entr
 ---
 <article class="rules-page">
   <h1>{page.title}</h1>
-  <PagePrint />
   {intro && <ProseSection ctx={ctx} section={intro} level={2} />}
   <TableOfContents items={pageContents(ctx, page)} />
   {blocks.map((block) => {
