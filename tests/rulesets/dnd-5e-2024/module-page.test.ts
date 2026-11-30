@@ -194,13 +194,16 @@ describe("a module's card", async () => {
   const config = galleryConfig(await loadRegistry());
   const info = config.types.get('dnd-5e-2024/module')!;
 
-  it('shows its length and levels, and offers no filter or sort for them', () => {
+  it('shows its length and levels, and offers them as filters and sorts', () => {
     expect(info.cardFields.map((f) => f.path)).toEqual(['stats.length', 'stats.levels']);
     expect(displayValue(info.cardFields[0]!, 'multi-session')).toBe('Multi-session');
     expect(displayValue(info.cardFields[1]!, { min: 2, max: 4 })).toBe('2–4');
-    expect(info.facets).toEqual([]);
-    expect(config.filters.map((f) => f.path)).not.toContain('stats.length');
-    expect(sortChoices(config).map((c) => c.path)).not.toContain('stats.levels');
+    expect(info.filters.map((f) => [f.path, f.control])).toEqual([
+      ['stats.length', 'chips'],
+      ['stats.levels', 'range'],
+    ]);
+    expect(config.filters.map((f) => f.path)).toContain('stats.length');
+    expect(sortChoices(config, new Map([['type', { kind: 'enum', values: ['dnd-5e-2024/module'] }]])).map((c) => c.path)).toContain('stats.levels');
   });
 });
 

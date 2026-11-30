@@ -345,10 +345,10 @@ describe('in the Library (docs/site.md#type-registry)', { timeout: VALIDATION_TI
     expect(await view('f.derived.creatureTypes=humanoid&f.derived.xp=1000..')).toEqual(['druids-and-stirges']);
   });
 
-  it('offers XP as a range and creature types as checkboxes in the encounter’s menu', () => {
+  it('offers XP as a range and creature types as chips in the encounter’s menu', () => {
     expect(config.types.get('dnd-5e-2024/encounter')!.filters.map((f) => [f.path, f.control])).toEqual([
       ['derived.xp', 'range'],
-      ['derived.creatureTypes', 'checkboxes'],
+      ['derived.creatureTypes', 'chips'],
     ]);
   });
 

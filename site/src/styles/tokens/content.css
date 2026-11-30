@@ -1,29 +1,40 @@
 /*
- * Content tokens (docs/styling.md#tokens): one accent per entry type and per item
- * rarity. Edit this file to change type and rarity colors.
+ * Content tokens (docs/styling.md#tokens): one accent per entry type, per item
+ * rarity, and per spell school. Edit this file to change type, rarity, or school colors.
  *
- * Cards and stat blocks carry data-type (and data-rarity for items); the
- * rules at the end map those attributes to --accent. A new type needs one
- * variable here and one mapping rule; without them, it falls back to
- * --color-accent.
+ * Cards, stat blocks, and filter chips carry data-type, data-rarity, or data-school;
+ * the rules at the end map those attributes to --accent. A new value needs one
+ * variable here and one mapping rule; without them, it falls back to --color-accent.
  */
 @layer tokens {
   :root {
     --accent-creature: var(--red-700);
     --accent-item: var(--violet-700);
     --accent-spell: var(--sea-700);
+
     --rarity-common: var(--ink-600);
     --rarity-uncommon: var(--green-700);
     --rarity-rare: var(--sea-700);
     --rarity-very-rare: var(--violet-700);
     --rarity-legendary: var(--amber-700);
     --rarity-artifact: var(--red-700);
+    --rarity-varies: var(--ink-600);
+
+    --school-abjuration: var(--sea-700);
+    --school-conjuration: var(--amber-700);
+    --school-divination: var(--teal-700);
+    --school-enchantment: var(--rose-700);
+    --school-evocation: var(--red-700);
+    --school-illusion: var(--violet-700);
+    --school-necromancy: var(--ink-600);
+    --school-transmutation: var(--green-700);
   }
 
   /* Attribute → accent. --accent always resolves, so components can use it. */
   :root,
   [data-type],
-  [data-rarity] {
+  [data-rarity],
+  [data-school] {
     --accent: var(--color-accent);
   }
 
@@ -37,4 +48,14 @@
   [data-rarity='very-rare'] { --accent: var(--rarity-very-rare); }
   [data-rarity='legendary'] { --accent: var(--rarity-legendary); }
   [data-rarity='artifact'] { --accent: var(--rarity-artifact); }
+  [data-rarity='varies'] { --accent: var(--rarity-varies); }
+
+  [data-school='abjuration'] { --accent: var(--school-abjuration); }
+  [data-school='conjuration'] { --accent: var(--school-conjuration); }
+  [data-school='divination'] { --accent: var(--school-divination); }
+  [data-school='enchantment'] { --accent: var(--school-enchantment); }
+  [data-school='evocation'] { --accent: var(--school-evocation); }
+  [data-school='illusion'] { --accent: var(--school-illusion); }
+  [data-school='necromancy'] { --accent: var(--school-necromancy); }
+  [data-school='transmutation'] { --accent: var(--school-transmutation); }
 }

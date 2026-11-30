@@ -64,6 +64,12 @@
     gap: var(--space-3xs);
   }
 
+  .gallery__filters-badge {
+    color: var(--accent);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
   .gallery__filters {
     display: grid;
     gap: var(--filters-gap);
@@ -76,7 +82,7 @@
 
   /*
    * The ruleset's rules pages, below the filter menu and always showing: a plain list of links in
-   * the menu's text style, under a heading styled as a type row's label (docs/site.md#gallery "Layout").
+   * the menu's text style, under a heading styled as a filter label (docs/site.md#gallery "Layout").
    */
   .gallery__rules {
     display: grid;
@@ -89,10 +95,12 @@
   }
 
   .gallery__rules-heading {
-    font-family: var(--control-font);
+    font-family: var(--menu-label-font);
     font-size: var(--text-body);
     font-weight: var(--font-weight-label);
     line-height: inherit;
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--menu-rule);
   }
 
   .gallery__rules-list {
@@ -135,7 +143,8 @@
 
   /*
    * The menu (docs/site.md#gallery "Filters"): the Type dropdown, Sources, then the active type's
-   * filters, each a labeled control with its values in view.
+   * filters, each a labeled control with its values in view, styled in the reference-book standard
+   * (docs/styling.md#hierarchy-and-standards).
    */
   .menu__type {
     display: grid;
@@ -143,6 +152,8 @@
     font-family: var(--control-font);
 
     & label {
+      font-family: var(--menu-label-font);
+      font-size: var(--text-body);
       font-weight: var(--font-weight-label);
     }
   }
@@ -150,7 +161,7 @@
   .menu__sources,
   .menu__filter {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-2xs);
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -159,15 +170,25 @@
 
   .menu__heading,
   .menu__label {
+    inline-size: 100%;
     padding: 0;
-    font-family: var(--control-font);
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--menu-rule);
+    font-family: var(--menu-label-font);
     font-size: var(--text-body);
     font-weight: var(--font-weight-label);
     line-height: inherit;
   }
 
-  .menu__filter[data-active] > .menu__label {
-    text-decoration: underline;
+  .menu__filter[data-active] > .menu__label,
+  .menu__filter[data-active] > .multiselect > .menu__label {
+    color: var(--accent);
+    border-block-end: var(--menu-active-rule);
+  }
+
+  .menu__source-dropdowns {
+    display: grid;
+    gap: var(--space-2xs);
   }
 
   .menu__values {
@@ -178,16 +199,9 @@
     list-style: none;
   }
 
-  /* A group's groups, and Homebrew's sources and authors, sit indented under it. */
-  .menu__values .menu__values,
-  .menu__nested {
+  /* A group's nested checkboxes sit indented under it. */
+  .menu__values .menu__values {
     padding-inline-start: var(--menu-indent);
-  }
-
-  .menu__nested {
-    display: grid;
-    gap: var(--filters-gap);
-    margin-block-start: var(--space-3xs);
   }
 
   .menu__value {
@@ -195,19 +209,36 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3xs) var(--space-2xs);
+    padding-block: var(--menu-value-padding-block);
 
     & > label {
       flex: 1;
       min-inline-size: 0;
+      cursor: pointer;
     }
 
-    & > .menu__values,
-    & > .menu__nested {
+    & > .menu__values {
       flex-basis: 100%;
     }
   }
 
-  /* Chip values (docs/content-model.md#display): a wrapping row. */
+  .menu__value--single-line {
+    flex-wrap: nowrap;
+
+    & > label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > label:hover,
+    & > label:focus-within {
+      overflow-x: auto;
+      text-overflow: clip;
+    }
+  }
+
+  /* Chip values (docs/content-model.md#display): a wrapping row, or a fixed two-column grid. */
   .menu__chips {
     display: flex;
     flex-wrap: wrap;
@@ -217,12 +248,23 @@
     list-style: none;
   }
 
+  .menu__chips--cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    & .chip {
+      inline-size: 100%;
+      justify-content: space-between;
+    }
+  }
+
   .menu__filter--toggle {
     justify-items: start;
   }
 
-  .menu__filter--combobox input {
+  .menu__filter--max input {
     inline-size: 100%;
+    min-inline-size: 0;
   }
 
   .menu__count {
@@ -231,26 +273,10 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* A chip's count reads on its pressed fill too. */
+  /* A chip's count reads on its pressed fill while staying visually distinct from the label. */
   .chip[aria-pressed='true'] .menu__count {
     color: inherit;
-  }
-
-  .menu__range {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--filters-width) / 3)), 1fr));
-    gap: var(--space-2xs);
-  }
-
-  .menu__bound {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-    }
+    opacity: var(--menu-count-pressed-opacity);
   }
 
   /* Cards. */

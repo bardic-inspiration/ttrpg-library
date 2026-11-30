@@ -104,6 +104,28 @@
     --control-padding-block: var(--space-3xs);
     --control-padding-inline: var(--space-2xs);
     --chip-radius: var(--radius-chip);
+    --chip-padding-block: var(--control-padding-block);
+    --menu-value-padding-block: 0px;
+
+    /* Filter menu standard (docs/styling.md#hierarchy-and-standards). */
+    --menu-label-font: var(--font-heading);
+    --menu-rule: var(--border-width) solid var(--color-border);
+    --menu-active-rule: var(--border-width-strong) solid var(--accent);
+    --menu-count-pressed-opacity: 0.82;
+    --die-icon-size: 1.5em;
+
+    /* Range slider (two-grip min/max). */
+    --slider-track-height: var(--space-3xs);
+    --slider-thumb-size: var(--space-s);
+    --slider-track-bg: var(--color-border);
+    --slider-fill-bg: var(--accent);
+    --slider-thumb-bg: var(--color-surface);
+    --slider-thumb-border: var(--border-width-strong) solid var(--accent);
+    --slider-height: var(--space-l);
+
+    /* MultiSelect searchable checkbox dropdown. */
+    --multiselect-panel-max-height: 14rem;
+    --multiselect-caret-size: var(--space-2xs);
 
     /* Shared components (docs/styling.md#shared-components). */
     --disclosure-chevron: var(--space-2xs);
@@ -113,11 +135,11 @@
     --button-primary-bg: var(--color-accent);
     --button-primary-text: var(--color-surface);
     --button-primary-hover-bg: var(--color-text);
-    --chip-pressed-bg: var(--color-accent);
+    --chip-pressed-bg: var(--accent);
     --chip-pressed-text: var(--color-surface);
     --toggle-track-width: var(--space-l);
     --toggle-track-height: var(--space-s);
-    --toggle-on-bg: var(--color-accent);
+    --toggle-on-bg: var(--accent);
     --toggle-off-bg: var(--color-control-border);
     --toggle-thumb-bg: var(--color-surface);
 
@@ -136,16 +158,35 @@
   }
 
   /*
-   * Knobs built on --accent are re-declared wherever data-type or data-rarity
-   * sets it (content.css), so a card, badge, or stat block takes its own
-   * accent rather than the one resolved at :root.
+   * Knobs built on --accent are re-declared wherever data-type, data-rarity, or
+   * data-school sets it (content.css), so a card, badge, stat block, or filter
+   * control takes its own accent rather than the one resolved at :root.
    */
   [data-type],
-  [data-rarity] {
+  [data-rarity],
+  [data-school] {
     --statblock-rule-color: var(--accent);
     --table-header-rule: var(--border-width-strong) solid var(--accent);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
+    --chip-pressed-bg: var(--accent);
+    --toggle-on-bg: var(--accent);
+    --slider-fill-bg: var(--accent);
+    --slider-thumb-border: var(--border-width-strong) solid var(--accent);
+    --menu-active-rule: var(--border-width-strong) solid var(--accent);
+  }
+}
+
+/*
+ * Touch-friendly spacing on coarse pointers (phones and tablets).
+ */
+@layer tokens {
+  @media (pointer: coarse) {
+    :root {
+      --chip-padding-block: var(--space-2xs);
+      --menu-value-padding-block: var(--space-3xs);
+      --slider-thumb-size: var(--space-m);
+    }
   }
 }
 

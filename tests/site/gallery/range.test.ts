@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
-// A range facet's min and max inputs (docs/site.md#gallery "Filters"), rendered into happy-dom and typed
-// into as a reader does: fractions and decimals pass through text that doesn't parse yet ("1/", "1."),
-// which must neither clear the filter nor be rewritten under the reader's cursor.
+// Range slider and single max-level input (docs/site.md#gallery "Filters"), rendered into
+// happy-dom and interacted with as a reader does.
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
@@ -12,20 +11,21 @@ import type { FilterNode, LibraryMenu } from '../../../site/src/lib/gallery/menu
 import type { FilterValue } from '../../../site/src/lib/gallery/state.ts';
 
 const CR: FilterDef = { path: 'stats.cr', label: 'CR', kind: 'range', format: 'cr', control: 'range' };
-const HP: FilterDef = { path: 'derived.hp.average', label: 'HP', kind: 'range', control: 'range' };
-const node = (def: FilterDef): FilterNode => ({ kind: 'range', def, bounds: { min: 0, max: 30 } });
+const LEVEL: FilterDef = { path: 'stats.level', label: 'Level', kind: 'range', control: 'max' };
+const CR_STOPS = [0, 0.125, 0.25, 0.5, 1, 2, 5, 10, 20, 30];
 const menu: LibraryMenu = {
   types: [],
   sources: { official: { key: 'publisher', label: 'Official', count: 0, selected: true, children: [] } },
-  filters: [node(CR), node(HP)],
+  filters: [
+    { kind: 'range', def: CR, bounds: { min: 0, max: 30 }, stops: CR_STOPS },
+    { kind: 'max', def: LEVEL, bounds: { min: 4, max: 19 } },
+  ],
 };
 
 let root: HTMLElement;
-/** Every filter value committed, in order, as the gallery's state would hold it; undefined clears it. */
-let commits: Array<{ min?: number; max?: number } | undefined>;
+let commits: Array<{ path: string; value: { min?: number; max?: number } | undefined }>;
 let clear: () => void;
 
-/** The menu with CR and HP ranges, holding the filters as the gallery does (Gallery.tsx `setFilter`). */
 function Harness() {
   const [filters, setFilters] = useState<Map<string, FilterValue>>(new Map());
   clear = () => setFilters(new Map());
@@ -36,7 +36,7 @@ function Harness() {
     onRange: (path, min, max) => {
       const value = { ...(min !== undefined && { min }), ...(max !== undefined && { max }) };
       const active = min !== undefined || max !== undefined;
-      commits.push(active ? value : undefined);
+      commits.push({ path, value: active ? value : undefined });
       const next = new Map(filters);
       if (active) next.set(path, { kind: 'range', ...value });
       else next.delete(path);
@@ -45,25 +45,19 @@ function Harness() {
   });
 }
 
-const input = (def: FilterDef, bound: 'min' | 'max') =>
+const slider = (def: FilterDef, bound: 'min' | 'max') =>
   document.getElementById(`${idFor(def.path)}-${bound}`) as HTMLInputElement;
-/** Types at the end of a text input's value, firing one `input`, as one keystroke does. */
-const typeInto = (el: HTMLInputElement, text: string) => {
-  el.value += text;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-};
-/** Replaces a text input's whole value, as selecting it and typing or deleting does, firing one `input`. */
-const replaceValue = (el: HTMLInputElement, text: string) => {
-  el.value = text;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-};
-/** Types one character per keystroke, letting the page render between keystrokes as a browser does. */
-const typed = (el: HTMLInputElement, text: string) => {
-  for (const char of text) act(() => typeInto(el, char));
-};
-const replaced = (el: HTMLInputElement, text: string) => act(() => replaceValue(el, text));
-const focus = (el: HTMLInputElement) => act(() => el.focus());
-const blur = (el: HTMLInputElement) => act(() => el.blur());
+const maxInput = (def: FilterDef) => document.getElementById(idFor(def.path)) as HTMLInputElement;
+const slide = (el: HTMLInputElement, index: number) =>
+  act(() => {
+    el.value = String(index);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+const setVal = (el: HTMLInputElement, text: string) =>
+  act(() => {
+    el.value = text;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
 beforeEach(() => {
   root = document.body.appendChild(document.createElement('div'));
@@ -76,68 +70,56 @@ afterEach(() => {
   root.remove();
 });
 
-describe('range inputs (docs/site.md#gallery "Filters")', () => {
-  it('takes a fraction typed into CR Min', () => {
-    const min = input(CR, 'min');
-    focus(min);
-    typed(min, '1/8');
-    expect(min.value).toBe('1/8');
-    expect(commits).toEqual([{ min: 1 }, { min: 0.125 }]);
+describe('two-grip range slider (docs/site.md#gallery "Filters")', () => {
+  it('moves discrete min and max stops, formatting fractions and clearing at the outer ends', () => {
+    const min = slider(CR, 'min');
+    const max = slider(CR, 'max');
+    expect(min.getAttribute('aria-valuetext')).toBe('0');
+    expect(max.getAttribute('aria-valuetext')).toBe('30');
+    // Stop 1 is 1/8 (0.125), stop 5 is 2.
+    slide(min, 1);
+    expect(min.getAttribute('aria-valuetext')).toBe('1/8');
+    expect(commits.at(-1)).toEqual({ path: 'stats.cr', value: { min: 0.125 } });
+    slide(max, 5);
+    expect(max.getAttribute('aria-valuetext')).toBe('2');
+    expect(commits.at(-1)).toEqual({ path: 'stats.cr', value: { min: 0.125, max: 2 } });
+    // Returning both thumbs to outer stops clears the filter.
+    slide(min, 0);
+    slide(max, CR_STOPS.length - 1);
+    expect(commits.at(-1)).toEqual({ path: 'stats.cr', value: undefined });
   });
 
-  it('takes a fraction typed into CR Max', () => {
-    const max = input(CR, 'max');
-    focus(max);
-    typed(max, '1/2');
-    expect(max.value).toBe('1/2');
-    expect(commits).toEqual([{ max: 1 }, { max: 0.5 }]);
+  it('clamps min not to exceed max, and max not to drop below min', () => {
+    const min = slider(CR, 'min');
+    const max = slider(CR, 'max');
+    slide(max, 4);
+    slide(min, 7);
+    expect(commits.at(-1)).toEqual({ path: 'stats.cr', value: { min: 1, max: 1 } });
   });
 
-  it('takes a decimal typed into HP Max', () => {
-    const max = input(HP, 'max');
-    focus(max);
-    typed(max, '12.5');
-    expect(max.value).toBe('12.5');
-    expect(commits.at(-1)).toEqual({ max: 12.5 });
-  });
-
-  it('commits only text that parses or is empty, keeping the other bound', () => {
-    const min = input(HP, 'min');
-    const max = input(HP, 'max');
-    focus(max);
-    typed(max, '20');
-    focus(min);
-    typed(min, '-');
-    typed(min, 'x');
-    expect(min.value).toBe('-x');
-    expect(commits).toEqual([{ max: 2 }, { max: 20 }]);
-    replaced(min, '5');
-    replaced(min, '');
-    expect(commits.slice(2)).toEqual([{ min: 5, max: 20 }, { max: 20 }]);
-    replaced(max, '');
-    expect(commits.at(-1)).toBeUndefined();
-  });
-
-  it('never rewrites the input it has focus, and shows the filter’s value once it loses focus', () => {
-    const min = input(CR, 'min');
-    focus(min);
-    typed(min, '0.125');
-    expect(min.value).toBe('0.125');
-    blur(min);
-    expect(min.value).toBe('1/8');
-    focus(min);
-    typed(min, '/');
-    expect(min.value).toBe('1/8/');
-    blur(min);
-    expect(min.value).toBe('1/8');
-  });
-
-  it('follows the filter when it changes from outside the inputs', () => {
-    const min = input(CR, 'min');
-    focus(min);
-    typed(min, '2');
-    blur(min);
+  it('follows external clears', () => {
+    const min = slider(CR, 'min');
+    slide(min, 3);
+    expect(min.getAttribute('aria-valuetext')).toBe('1/2');
     act(() => clear());
-    expect(min.value).toBe('');
+    expect(min.getAttribute('aria-valuetext')).toBe('0');
+  });
+});
+
+describe('single max-level input (docs/site.md#gallery "Filters")', () => {
+  it('commits max when a number is entered and clears when emptied', () => {
+    const input = maxInput(LEVEL);
+    setVal(input, '4');
+    expect(commits.at(-1)).toEqual({ path: 'stats.level', value: { max: 4 } });
+    setVal(input, '');
+    expect(commits.at(-1)).toEqual({ path: 'stats.level', value: undefined });
+  });
+
+  it('follows external clears', () => {
+    const input = maxInput(LEVEL);
+    setVal(input, '19');
+    act(() => input.blur());
+    act(() => clear());
+    expect(input.value).toBe('');
   });
 });

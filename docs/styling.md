@@ -137,6 +137,26 @@ shows.
 
   Inside a component (a card, a stat block, a control), its own gaps read
   the `--space-*` scale or its component tokens.
+- **Filter menu standard.** The Library's filter menu shares the site's
+  reference-book typography and accent system:
+  - Section headings and filter labels use `--menu-label-font` (`--font-heading`,
+    Alegreya SC small caps) with a hairline bottom rule (`--menu-rule`).
+  - The menu container carries `data-type` for the active type, so pressed
+    chips, active range slider fills, toggle tracks, and active filter rules
+    (`--menu-active-rule`) inherit that type's `--accent` instead of underlining
+    labels like links.
+  - Item rarity chips carry `data-rarity` and spell school chips carry
+    `data-school` (`tokens/content.css`), coloring their border, text, and
+    pressed fill with their semantic accent while keeping text labels for
+    WCAG 2.2 AA compliance.
+  - Hit Point Die chips render polyhedral die silhouettes (`site/src/icons/Die.tsx`)
+    containing the die numeral, paired with visually hidden text names.
+  - Counts sit in parentheses (`(42)`) in tabular numerals and reduce opacity
+    slightly (`--menu-count-pressed-opacity`) on pressed chips so numeric labels
+    and counts stay distinct.
+  - On coarse pointers (`@media (pointer: coarse)`), chip vertical padding,
+    checkbox row padding, and slider thumb size step up for comfortable touch
+    targets.
 - **Underlines.** Links in running text (rules text, lore, ref lists) stay
   underlined, so they never rely on color alone. Links in headings (card
   titles among them), in a `nav` (the footer's links, the contents list, the
@@ -197,11 +217,16 @@ to hide on desktop, its selector outranks the shared one on specificity
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values, and
     the "In cart" control on cards and detail pages.
-  - A **chip** (`Chip`, `aria-pressed`) is one value of a small range, such as
-    a spell level, shown as the value alone: a chip facet's filter values
-    ([Display](content-model.md#display)).
-  - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
-    off by itself, not one of a list.
+  - A **chip** (`Chip`, `aria-pressed`) is one value of a small range or
+    category set; it accepts optional `rarity` (`data-rarity`) and `school`
+    (`data-school`) accent keys.
+  - A **toggle** (`Toggle`, `role="switch"`) is a boolean switch whose track
+    fills while it's on.
+  - A **range slider** (`RangeSlider`) is a two-grip min/max slider over
+    discrete sorted stops, with formatted min/max readouts and `aria-valuetext`.
+  - A **multi-select dropdown** (`MultiSelect`) is a button styled like a
+    native `<select>` that opens a popover with a search field and a scrollable
+    single-line checkbox list (truncated, horizontally scrollable on hover).
 
 ### Accessibility
 

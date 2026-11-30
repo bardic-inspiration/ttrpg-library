@@ -9,16 +9,21 @@
         "template": "background-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/background.md",
         "facets": [
-          { "path": "stats.abilities", "label": "Ability scores", "kind": "enum", "vocabulary": "ability" },
+          {
+            "path": "stats.abilities",
+            "label": "Ability scores",
+            "kind": "enum",
+            "vocabulary": "ability",
+            "order": ["str", "dex", "con", "int", "wis", "cha"]
+          },
           { "path": "stats.skills", "label": "Skills", "kind": "enum", "vocabulary": "skill" },
           { "path": "stats.feat", "label": "Feat", "kind": "enum", "ref": true }
         ],
         "cardFields": ["stats.abilities", "stats.feat"],
         "defaultSort": "name:asc",
         "filters": [
-          { "path": "stats.abilities", "control": "chips" },
-          { "path": "stats.skills", "control": "combobox" },
-          { "path": "stats.feat", "control": "checkboxes" }
+          { "path": "stats.abilities", "control": "chips", "vocabulary": "abilityShort" },
+          { "path": "stats.skills", "control": "checkboxes" }
         ]
       },
       "character": {
@@ -35,10 +40,10 @@
         "cardFields": ["stats.classes.class", "derived.level", "stats.species", "stats.background"],
         "defaultSort": "name:asc",
         "filters": [
-          { "path": "stats.classes.class", "control": "checkboxes" },
+          { "path": "stats.classes.class", "control": "chips" },
           { "path": "derived.level", "control": "range" },
-          { "path": "stats.species", "control": "checkboxes" },
-          { "path": "stats.background", "control": "checkboxes" }
+          { "path": "stats.species", "control": "chips" },
+          { "path": "stats.background", "control": "chips" }
         ]
       },
       "class": {
@@ -47,7 +52,13 @@
         "template": "class-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/class.md",
         "facets": [
-          { "path": "stats.primaryAbility.abilities", "label": "Primary ability", "kind": "enum", "vocabulary": "ability" },
+          {
+            "path": "stats.primaryAbility.abilities",
+            "label": "Primary ability",
+            "kind": "enum",
+            "vocabulary": "ability",
+            "order": ["str", "dex", "con", "int", "wis", "cha"]
+          },
           { "path": "stats.hitDie", "label": "Hit Point Die", "kind": "enum", "vocabulary": "hitDie", "order": ["d6", "d8", "d10", "d12"] },
           {
             "path": "stats.spellcasting.progression",
@@ -60,7 +71,7 @@
         "cardFields": ["stats.primaryAbility.abilities", "stats.hitDie"],
         "defaultSort": "name:asc",
         "filters": [
-          { "path": "stats.primaryAbility.abilities", "control": "chips" },
+          { "path": "stats.primaryAbility.abilities", "control": "chips", "vocabulary": "abilityShort" },
           { "path": "stats.hitDie", "control": "chips" },
           { "path": "stats.spellcasting.progression", "control": "chips" }
         ]
@@ -106,7 +117,7 @@
         "defaultSort": "stats.cr:asc",
         "filters": [
           { "path": "stats.cr", "control": "range" },
-          { "path": "stats.creatureType", "control": "checkboxes" },
+          { "path": "stats.creatureType", "control": "chips" },
           { "path": "stats.size", "control": "chips" },
           { "path": "stats.immunities.damage", "label": "Damage immunities", "control": "combobox" },
           { "path": "stats.immunities.conditions", "label": "Condition immunities", "control": "combobox" }
@@ -127,7 +138,7 @@
         "defaultSort": "name:asc",
         "filters": [
           { "path": "derived.xp", "control": "range" },
-          { "path": "derived.creatureTypes", "control": "checkboxes" }
+          { "path": "derived.creatureTypes", "control": "chips" }
         ]
       },
       "equipment": {
@@ -145,11 +156,18 @@
         "cardFields": ["stats.group", "derived.costGp"],
         "defaultSort": "derived.costGp:asc",
         "filters": [
-          { "path": "stats.group", "control": "checkboxes" },
-          { "path": "derived.costGp", "control": "range" },
-          { "path": "stats.weapon.damage.type", "control": "chips" },
-          { "path": "stats.weapon.properties", "control": "combobox" },
-          { "path": "stats.weapon.mastery", "control": "chips" }
+          {
+            "path": "stats.group",
+            "control": "chips",
+            "labels": {
+              "weapons": "Weapons",
+              "armor": "Armor",
+              "tools": "Tools",
+              "adventuring-gear": "Gear",
+              "mounts-and-vehicles": "Vehicles"
+            }
+          },
+          { "path": "derived.costGp", "control": "range" }
         ]
       },
       "feat": {
@@ -172,7 +190,7 @@
         "defaultSort": "stats.category:asc",
         "filters": [
           { "path": "stats.category", "control": "chips" },
-          { "path": "stats.level", "control": "range" },
+          { "path": "stats.level", "label": "Level", "control": "max" },
           { "path": "derived.repeatable", "control": "toggle" }
         ],
         "summaryField": "stats.category",
@@ -200,7 +218,7 @@
         "defaultSort": "stats.rarity:asc",
         "filters": [
           { "path": "stats.rarity", "control": "chips" },
-          { "path": "stats.category", "control": "checkboxes" },
+          { "path": "stats.category", "control": "chips" },
           { "path": "stats.attunement.required", "control": "toggle" },
           { "path": "stats.cursed", "control": "toggle" }
         ],
@@ -227,12 +245,15 @@
         "template": "module-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/module.md",
         "facets": [
-          { "path": "stats.length", "label": "Length", "kind": "enum", "vocabulary": "moduleLength", "order": ["one-shot", "delve", "multi-session"], "cardOnly": true },
-          { "path": "stats.levels", "label": "Levels", "kind": "range", "cardOnly": true }
+          { "path": "stats.length", "label": "Length", "kind": "enum", "vocabulary": "moduleLength", "order": ["one-shot", "delve", "multi-session"] },
+          { "path": "stats.levels", "label": "Levels", "kind": "range" }
         ],
         "cardFields": ["stats.length", "stats.levels"],
         "defaultSort": "name:asc",
-        "filters": []
+        "filters": [
+          { "path": "stats.length", "control": "chips" },
+          { "path": "stats.levels", "control": "range" }
+        ]
       },
       "species": {
         "label": "Species",
@@ -253,9 +274,7 @@
         "cardFields": ["derived.sizes", "stats.speed"],
         "defaultSort": "name:asc",
         "filters": [
-          { "path": "derived.sizes", "control": "chips" },
-          { "path": "stats.speed", "control": "range" },
-          { "path": "stats.creatureType", "control": "chips" }
+          { "path": "derived.sizes", "control": "chips" }
         ]
       },
       "spell": {
@@ -269,14 +288,20 @@
           { "path": "stats.classes", "label": "Classes", "kind": "enum", "ref": true },
           { "path": "stats.duration.concentration", "label": "Concentration", "kind": "enum" },
           { "path": "stats.ritual", "label": "Ritual", "kind": "enum" },
-          { "path": "stats.castingTime.unit", "label": "Casting time", "kind": "enum", "format": "title" }
+          {
+            "path": "stats.castingTime.unit",
+            "label": "Casting time",
+            "kind": "enum",
+            "format": "title",
+            "order": ["action", "bonus-action", "reaction", "minute", "hour"]
+          }
         ],
         "cardFields": ["stats.level", "stats.school", "stats.duration.concentration", "stats.ritual"],
         "defaultSort": "stats.level:asc",
         "filters": [
-          { "path": "stats.level", "control": "chips" },
-          { "path": "stats.school", "control": "chips" },
-          { "path": "stats.classes", "control": "checkboxes" },
+          { "path": "stats.level", "control": "range" },
+          { "path": "stats.school", "control": "chips", "columns": 2 },
+          { "path": "stats.classes", "control": "chips" },
           { "path": "stats.duration.concentration", "control": "toggle" },
           { "path": "stats.ritual", "control": "toggle" },
           { "path": "stats.castingTime.unit", "control": "chips" }
@@ -301,7 +326,7 @@
         "cardFields": ["stats.class"],
         "defaultSort": "stats.class:asc",
         "filters": [
-          { "path": "stats.class", "control": "checkboxes" }
+          { "path": "stats.class", "control": "chips" }
         ]
       }
     }

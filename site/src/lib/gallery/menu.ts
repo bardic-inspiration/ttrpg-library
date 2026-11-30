@@ -6,7 +6,7 @@ import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts'
 import { AUTHOR, SOURCE, activeType, filterDef, isScopePath, type FilterDef, type GalleryConfig, type LibraryRecord, type TypeInfo, typeKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, valueAt } from './values.ts';
-import { applyFilters, bounds, chips, hasValues, matchedFilters, searchNames, withoutFilter } from './view.ts';
+import { applyFilters, bounds, chips, hasValues, matchedFilters, searchNames, stops, withoutFilter } from './view.ts';
 
 /** One checkable value: a filter's value, or a group with the groups nested in it. */
 export interface ValueNode {
@@ -28,13 +28,16 @@ export interface TypeOption {
 /** One of the active type's filters, in its control. */
 export type FilterNode =
   | { kind: 'chips' | 'checkboxes' | 'combobox'; def: FilterDef; values: ValueNode[] }
-  /** One chip that filters to `true`. */
+  /** One switch that filters to `true`. */
   | { kind: 'toggle'; def: FilterDef; value: ValueNode }
-  | { kind: 'range'; def: FilterDef; bounds: { min: number; max: number } | undefined };
+  /** A two-grip min/max slider over discrete sorted stops. */
+  | { kind: 'range'; def: FilterDef; bounds: { min: number; max: number } | undefined; stops: number[] }
+  /** A single max-value input (e.g. feats available at a given character level). */
+  | { kind: 'max'; def: FilterDef; bounds: { min: number; max: number } | undefined };
 
 export interface SourcesMenu {
   official: ValueNode;
-  /** Homebrew, with the Source and Author filters over the homebrew entries; absent when there are none. */
+  /** Homebrew, with the Source and Author dropdowns when Homebrew (or a specific source/author) is active; absent when there are no homebrew entries. */
   homebrew?: { value: ValueNode; filters: FilterNode[] };
 }
 
@@ -53,13 +56,17 @@ const selectedValues = (value: FilterValue | undefined): string[] => (value?.kin
 
 const ofType = (records: LibraryRecord[], info: TypeInfo) => records.filter((r) => r.ruleset === info.ruleset && r.type === info.type);
 
-/** A groups facet's values: the groups with a member here (or selected), nested as the groups file nests them. */
+/**
+ * A groups facet's values: under `chips`, only top-level categories (with any per-filter label
+ * overrides); under `checkboxes`, nested as the groups file nests them.
+ */
 function groupValues(def: FilterDef, scoped: LibraryRecord[], others: LibraryRecord[], active: FilterValue | undefined): ValueNode[] {
   const groups = def.groups ?? [];
   const selected = selectedValues(active);
   const leafOf = (records: LibraryRecord[]) => records.flatMap((r) => enumValues(valueAt(r, def.path)).map((v) => v.key));
   const present = new Set(leafOf(scoped));
   const counted = leafOf(others);
+  const topOnly = def.control === 'chips';
   const build = (parent: string | undefined): ValueNode[] =>
     groups
       .filter((g) => g.parent === parent)
@@ -67,7 +74,16 @@ function groupValues(def: FilterDef, scoped: LibraryRecord[], others: LibraryRec
         const key = g.id.toLowerCase();
         const leaves = new Set(g.leaves.map((l) => l.toLowerCase()));
         if (!selected.includes(key) && ![...leaves].some((l) => present.has(l))) return [];
-        return [{ key, label: g.label, count: counted.filter((leaf) => leaves.has(leaf)).length, selected: selected.includes(key), children: build(g.id) }];
+        const label = def.labels?.[g.id] ?? g.label;
+        return [
+          {
+            key,
+            label,
+            count: counted.filter((leaf) => leaves.has(leaf)).length,
+            selected: selected.includes(key),
+            children: topOnly ? [] : build(g.id),
+          },
+        ];
       });
   return build(undefined);
 }
@@ -79,7 +95,8 @@ function groupValues(def: FilterDef, scoped: LibraryRecord[], others: LibraryRec
 function filterNode(def: FilterDef, records: LibraryRecord[], others: LibraryRecord[], active: FilterValue | undefined): FilterNode | undefined {
   if (!isActive(active) && !hasValues(def.path, records)) return undefined;
   const control = def.control ?? (def.kind === 'range' ? 'range' : 'checkboxes');
-  if (control === 'range') return { kind: 'range', def, bounds: bounds(def.path, records) };
+  if (control === 'range') return { kind: 'range', def, bounds: bounds(def.path, records), stops: stops(def.path, records, active) };
+  if (control === 'max') return { kind: 'max', def, bounds: bounds(def.path, records) };
   const selected = selectedValues(active);
   const values = def.groups
     ? groupValues(def, records, others, active)
@@ -100,8 +117,8 @@ function filterNode(def: FilterDef, records: LibraryRecord[], others: LibraryRec
 /**
  * Sources: Official, a checkbox for the author filter's `"publisher"`, the ruleset's own material
  * (docs/content-model.md#source-and-author), and Homebrew, a checkbox for its `"homebrew"`, every
- * other entry, holding the Source and Author filters over those entries. They add entries, so each
- * counts what checking it adds.
+ * other entry. When Homebrew is checked (or a specific homebrew source or author is selected),
+ * Source and Author show as searchable checkbox dropdowns.
  */
 function sourcesMenu(config: GalleryConfig, state: GalleryState, records: LibraryRecord[], others: (path: string) => LibraryRecord[]): SourcesMenu {
   const authors = selectedValues(state.filters.get(AUTHOR));
@@ -113,25 +130,28 @@ function sourcesMenu(config: GalleryConfig, state: GalleryState, records: Librar
     children: [],
   };
   const homebrew = records.filter((r) => !isOfficial(r));
-  const filters = [filterDef(config, SOURCE), filterDef(config, AUTHOR)]
+  const allFilters = [filterDef(config, SOURCE), filterDef(config, AUTHOR)]
     .filter((d): d is FilterDef => d !== undefined)
     .map((def) => {
       const active = state.filters.get(def.path);
       // The Homebrew box's own value is no author to list, and neither is the publisher.
       const own = def.path === AUTHOR && active?.kind === 'enum' ? { ...active, values: active.values.filter((v) => v !== HOMEBREW && v !== PUBLISHER) } : active;
-      const node = filterNode({ ...def, control: 'checkboxes' }, homebrew, others(def.path), own);
-      return node?.kind === 'checkboxes' && def.path === AUTHOR ? { ...node, values: node.values.filter((v) => v.key !== PUBLISHER) } : node;
+      const node = filterNode({ ...def, control: 'combobox' }, homebrew, others(def.path), own);
+      return node?.kind === 'combobox' && def.path === AUTHOR ? { ...node, values: node.values.filter((v) => v.key !== PUBLISHER) } : node;
     })
-    .filter((node): node is FilterNode => node !== undefined && (node.kind !== 'checkboxes' || node.values.length > 0));
-  if (filters.length === 0) return { official };
+    .filter((node): node is FilterNode => node !== undefined && (node.kind !== 'combobox' || node.values.length > 0));
+  if (allFilters.length === 0) return { official };
+  const homebrewSelected = authors.includes(HOMEBREW);
+  const specificSelected =
+    selectedValues(state.filters.get(SOURCE)).length > 0 || authors.some((a) => a !== HOMEBREW && a !== PUBLISHER);
   const value: ValueNode = {
     key: HOMEBREW,
     label: HOMEBREW_LABEL,
     count: others(AUTHOR).filter((r) => !isOfficial(r)).length,
-    selected: authors.includes(HOMEBREW),
+    selected: homebrewSelected,
     children: [],
   };
-  return { official, homebrew: { value, filters } };
+  return { official, homebrew: { value, filters: homebrewSelected || specificSelected ? allFilters : [] } };
 }
 
 /**
@@ -162,4 +182,3 @@ export function libraryMenu(config: GalleryConfig, state: GalleryState, records:
     : [];
   return { types, sources: sourcesMenu(config, state, records, others), filters };
 }
-

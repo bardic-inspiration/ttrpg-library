@@ -124,6 +124,14 @@
       "wis": "Wisdom",
       "cha": "Charisma"
     },
+    "abilityShort": {
+      "str": "STR",
+      "dex": "DEX",
+      "con": "CON",
+      "int": "INT",
+      "wis": "WIS",
+      "cha": "CHA"
+    },
     "skill": {
       "acrobatics": "Acrobatics",
       "animal-handling": "Animal Handling",
@@ -233,7 +241,7 @@
       "very-rare": "Very Rare",
       "legendary": "Legendary",
       "artifact": "Artifact",
-      "varies": "Varies"
+      "varies": "Variable"
     },
     "featCategory": {
       "origin": "Origin",

@@ -36,25 +36,33 @@ export interface FilterDef {
   cardOnly?: boolean;
   /** In a type's menu, the control its values show in (docs/site.md#type-registry `filters`). */
   control?: Control;
+  /** Fixed column count for a chips filter (e.g. 2 for spell schools). */
+  columns?: number;
 }
 
 /** A menu filter's control (docs/site.md#type-registry `filters`). */
-export type Control = 'chips' | 'checkboxes' | 'range' | 'toggle' | 'combobox';
+export type Control = 'chips' | 'checkboxes' | 'range' | 'max' | 'toggle' | 'combobox';
 
-export const CONTROLS: readonly Control[] = ['chips', 'checkboxes', 'range', 'toggle', 'combobox'];
+export const CONTROLS: readonly Control[] = ['chips', 'checkboxes', 'range', 'max', 'toggle', 'combobox'];
 
 /**
- * The kind of value a filter holds: a range control's min and max, else a list of values. A range
- * facet under chips, such as a spell's level, holds its numbers as values.
+ * The kind of value a filter holds: a range or max control's min and max, else a list of values.
+ * A range facet under chips holds its numbers as values.
  */
 export const valueKind = (def: Pick<FilterDef, 'kind' | 'control'>): 'range' | 'enum' =>
-  def.control === undefined ? def.kind : def.control === 'range' ? 'range' : 'enum';
+  def.control === undefined ? def.kind : def.control === 'range' || def.control === 'max' ? 'range' : 'enum';
 
 /** One entry of a type's `filters` in config/types.json. */
 export interface FilterConfig {
   path: string;
   label?: string;
   control: Control;
+  /** Optional phrase-book vocabulary override for this filter's labels (e.g. abbreviated abilities). */
+  vocabulary?: string;
+  /** Optional display label overrides by value key (e.g. shortened top-level equipment group names). */
+  labels?: Record<string, string>;
+  /** Fixed column count for a chips filter. */
+  columns?: number;
 }
 
 /** One group a groups facet offers (docs/rulesets.md#rules-groups). */
@@ -184,7 +192,19 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         .filter((facet): facet is FilterDef => facet !== undefined);
       const menu = ((type.filters as FilterConfig[] | undefined) ?? []).flatMap((filter) => {
         const facet = facets.find((f) => f.path === filter.path);
-        return facet ? [{ ...facet, label: filter.label ?? facet.label, control: filter.control }] : [];
+        if (!facet) return [];
+        const vocab = filter.vocabulary === undefined ? undefined : books(rulesetId)?.vocabulary[filter.vocabulary];
+        const labels = vocab || filter.labels ? { ...facet.labels, ...vocab, ...filter.labels } : facet.labels;
+        return [
+          {
+            ...facet,
+            label: filter.label ?? facet.label,
+            control: filter.control,
+            ...(filter.vocabulary !== undefined && { vocabulary: filter.vocabulary }),
+            ...(labels !== undefined && { labels }),
+            ...(filter.columns !== undefined && { columns: filter.columns }),
+          },
+        ];
       });
       types.set(typeKey(rulesetId, typeId), {
         ruleset: rulesetId,

@@ -89,17 +89,17 @@ describe('Gallery', () => {
     expect(html).not.toContain('Level: Level');
     expect(html).not.toContain('<dt>Level</dt>');
     expect(html).not.toContain('<dt>School</dt>');
-    // The menu's control is the registry's, whatever the card's display.
-    expect(html).toMatch(/<fieldset class="menu__filter menu__filter--chips"><legend class="menu__label">School<\/legend><ul class="menu__chips"><li><button type="button" class="chip" aria-pressed="false">/);
+    // School renders in a two-column grid of color-coded chips.
+    expect(html).toMatch(/<fieldset class="menu__filter menu__filter--chips"><legend class="menu__label">School<\/legend><ul class="menu__chips menu__chips--cols-2"><li><button type="button" class="chip" aria-pressed="false" data-school="evocation">/);
     expect(html).not.toContain('<input type="checkbox" id="filter-stats-school-');
   });
 
-  it('reads CR as a chip with its label, and keeps its range inputs', () => {
+  it('reads CR as a chip with its label, and keeps its range slider', () => {
     const facetData = { ...NO_FACET_DATA, chips: { 'dnd-5e-2024/creature': ['stats.cr'] } };
     const html = render({ initialQuery: '?f.type=creature', facetData });
     expect(html).toContain('<li class="badge">CR: 2</li>');
     expect(html).not.toContain('<dt>CR</dt>');
-    expect(html).toContain('menu__range');
+    expect(html).toContain('range-slider');
   });
 
   it('announces the result count in a polite live region', () => {
@@ -108,34 +108,42 @@ describe('Gallery', () => {
     expect(render({ initialQuery: '?q=zzzzqqq' })).toContain('>No entries match.</p>');
   });
 
-  it('renders the menu flat: the Type dropdown, Sources, then the type’s filters, each labeled, with no disclosure', () => {
+  it('renders the menu flat: the Type dropdown, Sources, then the type’s filters, each labeled', () => {
     const html = render({ initialQuery: '?f.type=creature' });
     const menu = html.slice(html.indexOf('<div class="gallery__menu"'), html.indexOf('<section class="gallery__results"'));
+    expect(menu).toContain('data-type="creature"');
     expect(menu).toMatch(/<div class="menu__type"><label for="gallery-type">Type<\/label><select id="gallery-type"><option value="dnd-5e-2024\/class">Classes \(2\)<\/option><option selected value="dnd-5e-2024\/creature">Creatures \(1\)<\/option>/);
     expect(menu.indexOf('gallery-type')).toBeLessThan(menu.indexOf('menu__sources'));
     expect(menu).toMatch(/<h2 id="menu-sources" class="menu__heading">Sources<\/h2>/);
-    expect(menu).toContain(
-      '<fieldset class="menu__filter menu__filter--checkboxes"><legend class="menu__label">Creature type</legend><ul class="menu__values"><li class="menu__value"><input type="checkbox" id="filter-stats-creatureType-monstrosity"/><label for="filter-stats-creatureType-monstrosity">Monstrosity <span class="menu__count">1',
-    );
+    expect(menu).toContain('<fieldset class="menu__filter menu__filter--chips"><legend class="menu__label">Creature type</legend>');
     const legends = [...menu.matchAll(/<(?:legend|label) class="menu__label"[^>]*>([^<]+)</g)].map((m) => m[1]);
-    expect(legends).toEqual(['Author', 'CR', 'Creature type', 'Size', 'Damage immunities']);
-    expect(menu).not.toContain('aria-expanded="true"');
+    expect(legends).toEqual(['CR', 'Creature type', 'Size', 'Damage immunities']);
     expect(menu).not.toContain('chevron" aria-hidden="true"></span>Creature');
   });
 
   it('heads the menu with search, the Type dropdown, then a toggle that opens the filters on phones and tablets', () => {
     const html = render({ initialQuery: '?q=frost' });
-    expect(html).toMatch(/class="gallery__menu"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><div class="menu__type">.*<\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<section id="gallery-filters" class="gallery__filters" aria-label="Filters">/);
+    expect(html).toMatch(/class="gallery__menu" data-type="creature"><div class="gallery__search" role="search"><label for="gallery-q">.*Search<\/label><input id="gallery-q" type="search" placeholder="Name" value="frost"\/><\/div><div class="menu__type">.*<\/div><button type="button" class="disclosure gallery__filters-toggle" aria-expanded="false" aria-controls="gallery-filters"><span class="chevron" aria-hidden="true"><\/span>.*<section id="gallery-filters" class="gallery__filters" aria-label="Filters">/);
     expect(html).not.toContain('data-open');
   });
 
   it('labels every control', () => {
     const html = render({ initialQuery: '?f.stats.cr=1..' });
-    for (const id of ['gallery-q', 'gallery-type', 'gallery-sort', 'gallery-dir', 'filter-stats-cr-min', 'filter-stats-cr-max', 'filter-stats-immunities-damage-input']) {
+    for (const id of ['gallery-q', 'gallery-type', 'gallery-sort', 'gallery-dir', 'filter-stats-immunities-damage-trigger']) {
       expect(html).toContain(`for="${id}"`);
       expect(html).toContain(`id="${id}"`);
     }
+    expect(html).toContain('aria-label="Minimum CR"');
+    expect(html).toContain('aria-label="Maximum CR"');
     expect(html).toContain('In cart<span class="visually-hidden">: Cinder Hound</span>');
+  });
+
+  it('renders die icons for Hit Point Die chips and rarity accents for Rarity chips', () => {
+    const cls = render({ initialQuery: '?f.type=class' });
+    expect(cls).toContain('chip--die');
+    expect(cls).toContain('icon--die');
+    const item = render({ initialQuery: '?f.type=item' });
+    expect(item).toContain('data-rarity="uncommon"');
   });
 
   it('leaves the set export to the page header (docs/site.md#page-header)', () => {
@@ -148,10 +156,15 @@ describe('Gallery', () => {
     expect(render({})).toContain('href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/"');
   });
 
-  it('puts Official and Homebrew in Sources, with no Ruleset filter', () => {
+  it('puts Official and Homebrew in Sources, showing Author/Source dropdowns only when Homebrew is checked, with no Ruleset filter', () => {
     const html = render({});
     const sources = html.slice(html.indexOf('<section class="menu__sources"'), html.indexOf('</section>', html.indexOf('<section class="menu__sources"')));
-    expect(sources).toMatch(/Sources.*Official.*Homebrew.*menu__nested.*Author/);
+    expect(sources).toMatch(/Sources.*Official.*Homebrew/);
+    expect(sources).not.toContain('menu__source-dropdowns');
+    const withHb = render({ initialQuery: '?f.author=publisher,homebrew' });
+    const hbSources = withHb.slice(withHb.indexOf('<section class="menu__sources"'), withHb.indexOf('</section>', withHb.indexOf('<section class="menu__sources"')));
+    expect(hbSources).toContain('menu__source-dropdowns');
+    expect(hbSources).toContain('Author');
     expect(html).not.toContain('Ruleset');
   });
 

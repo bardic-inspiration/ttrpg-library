@@ -9,17 +9,25 @@ import { displayValue, enumValues, isSpan, spanAt, valueAt } from './values.ts';
 /**
  * A filter as matched: its values, and for a groups facet the leaf groups each type's groups
  * stand for, by `<ruleset>/<type>`, since a path two types share keeps each type's groups.
+ * A `max` range filter marks which types include entries with no value (e.g. feats with no level prerequisite).
  */
-export type MatchedValue = FilterValue | { kind: 'enum'; values: string[]; byType: Map<string, string[]> };
+export type MatchedValue =
+  | FilterValue
+  | { kind: 'enum'; values: string[]; byType: Map<string, string[]> }
+  | { kind: 'range'; min?: number; max?: number; includeMissingTypes?: Set<string> };
 
 /**
- * Whether one record passes one filter. A record missing the value never matches. A range filter
- * matches a number in it, or a span that overlaps it.
+ * Whether one record passes one filter. A record missing the value never matches, except for a
+ * `max` availability filter where an omitted prerequisite means available at every level. A range
+ * filter matches a number in it, or a span that overlaps it.
  */
 export function matches(record: LibraryRecord, path: string, value: MatchedValue): boolean {
   if (value.kind === 'range') {
     const span = spanAt(record, path);
-    return span !== undefined && (value.min === undefined || span.max >= value.min) && (value.max === undefined || span.min <= value.max);
+    if (span === undefined) {
+      return 'includeMissingTypes' in value && value.includeMissingTypes?.has(typeKey(record.ruleset, record.type)) === true;
+    }
+    return (value.min === undefined || span.max >= value.min) && (value.max === undefined || span.min <= value.max);
   }
   // The author filter's "homebrew" stands for every entry that isn't official.
   if (path === AUTHOR && value.values.includes(HOMEBREW) && !isOfficial(record)) return true;
@@ -31,16 +39,25 @@ export function matches(record: LibraryRecord, path: string, value: MatchedValue
 /**
  * The filters as matched: a group of a groups facet stands for every leaf group in it
  * (docs/rulesets.md#rules-groups), since entries name only their leaf, and each type reads
- * the group by its own groups.
+ * the group by its own groups. A `max` filter marks the types whose missing values pass it.
  */
 export function matchedFilters(config: GalleryConfig, filters: Map<string, FilterValue>): Map<string, MatchedValue> {
   const out = new Map<string, MatchedValue>();
   for (const [path, value] of filters) {
+    if (value.kind === 'range') {
+      const includeMissingTypes = new Set(
+        [...config.types.values()]
+          .filter((info) => info.filters.some((f) => f.path === path && f.control === 'max'))
+          .map((info) => typeKey(info.ruleset, info.type)),
+      );
+      out.set(path, includeMissingTypes.size > 0 ? { ...value, includeMissingTypes } : value);
+      continue;
+    }
     const grouped = [...config.types.values()].flatMap((info) => {
       const groups = info.facets.find((f) => f.path === path)?.groups;
       return groups ? [{ key: typeKey(info.ruleset, info.type), groups }] : [];
     });
-    if (grouped.length === 0 || value.kind !== 'enum') {
+    if (grouped.length === 0) {
       out.set(path, value);
       continue;
     }
@@ -163,6 +180,27 @@ export function chips(def: FilterDef, scoped: LibraryRecord[], others: LibraryRe
 export function bounds(path: string, scoped: LibraryRecord[]): { min: number; max: number } | undefined {
   const spans = scoped.map((r) => spanAt(r, path)).filter((s) => s !== undefined);
   return spans.length > 0 ? { min: Math.min(...spans.map((s) => s.min)), max: Math.max(...spans.map((s) => s.max)) } : undefined;
+}
+
+/**
+ * The sorted distinct numeric stops of a range filter among the records (plus any active URL
+ * bounds), so a two-grip slider gives every discrete value (fractions like 1/8, skewed GP costs)
+ * an even detent.
+ */
+export function stops(path: string, scoped: LibraryRecord[], active?: FilterValue): number[] {
+  const set = new Set<number>();
+  for (const record of scoped) {
+    const span = spanAt(record, path);
+    if (span) {
+      set.add(span.min);
+      set.add(span.max);
+    }
+  }
+  if (active?.kind === 'range') {
+    if (active.min !== undefined) set.add(active.min);
+    if (active.max !== undefined) set.add(active.max);
+  }
+  return [...set].sort((a, b) => a - b);
 }
 
 /** Whether any record has a value at this path, a span included. */

@@ -107,22 +107,34 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     });
 
   const menu = libraryMenu(config, state, records);
+  const currentType = activeType(config, state.filters);
   // Changing type clears the filters of the type it leaves, keeps the search and Sources, and
-  // returns the sort to the new type's default (docs/site.md#gallery "Changing type").
+  // returns the sort to the new type's default (docs/site.md#gallery "Changing type"). When
+  // switching from the default Official-only scope to a type that has only homebrew entries,
+  // include Homebrew so the reader doesn't land on an empty view.
   const changeType = (key: string) =>
     update((next) => {
       next.filters = new Map([...next.filters].filter(([path]) => isScopePath(path)));
       next.filters.set(TYPE, typeValue(key));
-      next.sort = activeType(config, next.filters)?.defaultSort ?? config.defaultSort;
+      const target = activeType(config, next.filters);
+      if (target && isDefaultScope(next.filters)) {
+        const ofTarget = records.filter((r) => r.ruleset === target.ruleset && r.type === target.type);
+        if (ofTarget.length > 0 && ofTarget.every((r) => r.author !== 'publisher')) {
+          next.filters.set('author', { kind: 'enum', values: ['publisher', 'homebrew'] });
+        }
+      }
+      next.sort = target?.defaultSort ?? config.defaultSort;
     });
-  const clearable = !isDefaultScope(state.filters) || [...state.filters.keys()].some((path) => !isScopePath(path) && path !== TYPE);
+  const activeTypeFilters = [...state.filters.keys()].filter((path) => !isScopePath(path) && path !== TYPE).length;
+  const activeFilterCount = activeTypeFilters + (isDefaultScope(state.filters) ? 0 : 1);
+  const clearable = activeFilterCount > 0;
   const inCart = new Set(cart);
   const choices = sortChoices(config, state.filters);
 
   return (
     <div class="gallery">
       <div class="gallery__layout">
-        <div class="gallery__menu">
+        <div class="gallery__menu" data-type={currentType?.type}>
           <div class="gallery__search" role="search">
             <label for="gallery-q">
               <SearchIcon /> Search
@@ -147,6 +159,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             label={
               <>
                 <FilterIcon /> Filters
+                {activeFilterCount > 0 && <span class="gallery__filters-badge">({activeFilterCount})</span>}
               </>
             }
           />

@@ -67,14 +67,14 @@ A filter's `control` is one of:
 
 | Control | For | Shows |
 |---|---|---|
-| `chips` | A short enum or a short ordered scale | A wrapping row of chips (`aria-pressed`), each with its count |
-| `checkboxes` | An enum whose values need their full names | A vertical list of checkboxes, each with its count; a `groups` facet's groups sit indented under their parents, always open |
-| `range` | A long numeric scale | Min and max inputs |
-| `toggle` | A boolean | One chip, named for the filter, that filters to `true` |
-| `combobox` | A long enum | A type-ahead field that adds the chosen values as removable chips |
+| `chips` | A short enum, an ordered scale, or top-level groups | A wrapping row (or fixed column grid via `columns`) of chips (`aria-pressed`), each with its count; `hitDie` chips render die-shaped icons with numerals, and `rarity` / `school` chips carry their accent attributes |
+| `checkboxes` | An enum whose values need their full names | A vertical list of checkboxes, one non-wrapping line per entry (truncated, horizontally scrollable on hover), each with its count |
+| `range` | A numeric scale or span | A two-grip min/max slider over discrete sorted stops |
+| `max` | A prerequisite ceiling (e.g., feat level) | A single numeric input matching entries at or below the entered value, including entries with no prerequisite |
+| `toggle` | A boolean | A shared switch (`role="switch"`), named for the filter, that filters to `true` |
+| `combobox` | A long enum | A searchable checkbox dropdown styled like native `<select>` controls, showing chosen values below as removable chips |
 
-A range facet under `chips`, such as a spell's level, filters by its numbers
-as values (`f.stats.level=3`) rather than by a range.
+A filter in `filters` may also override the facet's display `vocabulary` (such as `abilityShort` for abbreviated ability chips), `labels` (such as shortened top-level equipment group names), or `columns` (such as `2` for spell schools). A range facet under `chips` filters by its numbers as values (`f.stats.level=3`) rather than by a range.
 
 Two flags change what a facet's values are:
 
@@ -443,8 +443,7 @@ or longer than the window.
 
 **Cards.** Each card shows art (only when the entry has it), name, type badge,
 `cardFields`, summary, and source. A module's card fields are its length and
-levels, card-only facets ([Type registry](#type-registry)), so the Library
-filters and sorts modules by neither. A map's card shows its diagram in the art's
+levels, which the Library also offers as filters and sorts. A map's card shows its diagram in the art's
 place, as a thumbnail from its record's `diagram`: the shapes colored as on
 its page, without the labels, which are too small to read, and hidden from
 assistive technology, since the card's name says what it is. The whole card opens its entry, and its
@@ -484,12 +483,14 @@ to four on wide screens.
 **Filters.** The Library shows one type at a time. Its menu
 (`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Menu.tsx`)
 holds the Type dropdown, **Sources**, then the active type's filters, flat and
-all in view: no filter, field, or value has a disclosure. Nothing in it groups
-by ruleset, since a Library holds one. Sources, with the ruleset filter the
-page and old links set, are the **ruleset set**, which is additive: it chooses
-which entries are in the results at all. The type and its filters narrow
-those entries. Every filter checkbox behaves the same way: it reads checked
-when its filter holds its value, and a click adds or removes that value.
+all in view. On phones and tablets, the collapsed Filters toggle shows the
+active filter count (`Filters (2)`) when any filter or non-default scope is
+active. Nothing in the menu groups by ruleset, since a Library holds one.
+Sources, with the ruleset filter the page and old links set, are the **ruleset
+set**, which is additive: it chooses which entries are in the results at all.
+The type and its filters narrow those entries. Every filter checkbox behaves
+the same way: it reads checked when its filter holds its value, and a click
+adds or removes that value.
 
 - **Type** is a native `<select>` labeled "Type", for the type filter
   (`f.type`), listing the ruleset's types that have entries, and the active
@@ -503,11 +504,13 @@ when its filter holds its value, and a click adds or removes that value.
     (`f.author=publisher`): the ruleset's own material, such as the SRD for
     `dnd-5e-2024`. It always shows.
   - **Homebrew** is a checkbox for the author filter's `"homebrew"`
-    (`f.author=homebrew`), which stands for every entry that isn't official,
-    with the **Source** and **Author** filters (`f.source`, `f.author`) over
-    those entries indented under it, always open. Each lists its values as
-    checkboxes, with no official source, no `"publisher"`, and no
-    `"homebrew"`. Homebrew shows when either has a value.
+    (`f.author=homebrew`), which stands for every entry that isn't official.
+    Homebrew shows when any homebrew entry exists. When Homebrew is checked (or
+    a specific homebrew source or author is selected), **Source** and **Author**
+    (`f.source`, `f.author`) appear directly below it without indentation as
+    one-line searchable checkbox dropdowns (`MultiSelect`), listing only
+    homebrew sources and authors; when Homebrew is unchecked and no specific
+    source or author is active, they stay hidden.
 - **The ruleset set.**
   - **Additive.** An entry is in the results when it matches any checked
     box in Sources, or the ruleset filter (`SCOPE_PATHS` in
@@ -528,29 +531,34 @@ when its filter holds its value, and a click adds or removes that value.
     set is checked.
 - **The type's filters** follow its registry `filters`, in order, each a
   labeled control in its `control` ([Type registry](#type-registry)): a
-  fieldset whose legend is the filter's label; for a toggle, the chip alone,
-  named for it; for a combobox, a labeled field. A filter shows when some
-  entry of the type has a value for it, or it's active.
+  fieldset whose legend is the filter's label; for a toggle, the shared switch
+  named for it; for a combobox or max input, a labeled field. A filter shows
+  when some entry of the type has a value for it, or it's active.
   - **Values.** Chips and checkboxes list the type's values, each with its
-    count: the entries of the type it matches under the search and every
-    other active filter. Values come in declared order (ordered enums), by
-    number (a range facet's values under chips), by name (ref facets), or
-    alphabetically, plus any selected value no entry has, so it can be
-    cleared. A groups facet's groups nest, each indented under its parent and
-    always open.
-  - **Range** inputs accept fractions such as `1/8` and decimals. Each
-    filters as the reader types, whenever its text reads as a number or is
-    empty, so `1/` and `1.` on the way to `1/8` and `1.5` change nothing.
-    While an input has focus its text stays as typed; when focus leaves, it
-    shows the filter's value (`0.125` reads `1/8` for CR).
-  - **A toggle** is one chip that filters to `true`, counting the entries it
-    matches.
-  - **A combobox** is a text field whose suggestions (a `<datalist>`) are the
-    values not yet chosen. Typing a value's whole name, or pressing Enter
-    after the start of one ("poi" for Poisoned), adds it, and each chosen
-    value shows below as a pressed chip that removes it.
+    count in parentheses: the entries of the type it matches under the search
+    and every other active filter. Values come in declared order (ordered
+    enums), by number, by name (ref facets), or alphabetically, plus any
+    selected value no entry has, so it can be cleared. A groups facet under
+    `chips` shows only its top-level categories (such as Equipment's Weapons,
+    Armor, Tools, Gear, Vehicles); under `checkboxes`, groups nest under their
+    parents. Each checkbox row sits on one non-wrapping line, truncating and
+    scrolling horizontally on hover if needed.
+  - **Range** renders a shared two-grip min/max slider (`RangeSlider`) over the
+    type's discrete sorted stops, so fractions (`1/8`, `1/4`, `1/2`), spell
+    levels (`Cantrip`–`9`), and wide GP scales each get even detents with no
+    typing required. Returning both grips to the outer stops clears the filter.
+  - **Max** renders a single numeric input (`Level` on Feats) that filters for
+    entries available at or below the entered number, including entries with no
+    prerequisite, written in the URL as `..max`.
+  - **A toggle** is a shared switch (`Toggle`, `role="switch"`) that filters to
+    `true`, counting the entries it matches.
+  - **A combobox** is a shared searchable checkbox dropdown (`MultiSelect`)
+    styled like native `<select>` controls: clicking or tapping opens a panel
+    with a search input at the top and a single-line checkbox list below, and
+    chosen values also show below as removable pressed chips.
 - Values within a filter combine as OR; filters combine as AND. An entry
-  missing a filter's value never matches it. Matching compares strings
+  missing a filter's value never matches it, except for a `max` availability
+  filter where an omitted prerequisite passes. Matching compares strings
   case-insensitively; a value displays in its stored case. A path two types
   share (`stats.level` on spells and feats) is read by the active type's
   facet and control: its vocabulary's labels, its declared order when
@@ -559,12 +567,13 @@ when its filter holds its value, and a click adds or removes that value.
   keep their own kinds.
 - The menu's ref names and groups come from the build: the gallery island
   passes the names of every ref a ref facet holds, and each grouped type's
-  groups (`site/src/lib/gallery/facet-data.ts`). A category reads by its
-  `noun` and a group by its `qualifier`, else by name: Equipment's Group lists
-  Weapon, Martial under it, and Martial Melee Weapons under that.
+  groups (`site/src/lib/gallery/facet-data.ts`).
 
 **Changing type.** Choosing another type clears the filters of the type it
-leaves, and keeps the search and Sources. The sort returns to the new type's
+leaves, and keeps the search and Sources—except when switching from the default
+Official-only scope to a type that has only homebrew entries (such as
+Characters, Encounters, Maps, or Modules), in which case Homebrew is included
+so the reader doesn't land on an empty view. The sort returns to the new type's
 `defaultSort`, else `name:asc`.
 
 **Sort.** By name, created date, or a facet, ascending or descending. The

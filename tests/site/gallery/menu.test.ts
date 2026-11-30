@@ -57,7 +57,7 @@ describe('the active type’s filters (spec cases)', () => {
     const { filters } = menuAt(query);
     expect(filters.map((n) => [n.def.label, n.kind])).toEqual([
       ['CR', 'range'],
-      ['Creature type', 'checkboxes'],
+      ['Creature type', 'chips'],
       ['Size', 'chips'],
       ['Damage immunities', 'combobox'],
       ['Condition immunities', 'combobox'],
@@ -72,42 +72,60 @@ describe('the active type’s filters (spec cases)', () => {
     expect(results('?f.type=creature&f.stats.immunities.conditions=condition/poisoned')).toContain('lich');
   });
 
-  it('finds spell/fireball under Level › 3 and School › Evocation, and spell/bless under Concentration', () => {
+  it('finds spell/fireball under Level 3–3 and School › Evocation, orders Casting time chronologically, and finds spell/bless under Concentration', () => {
     const { filters } = menuAt('?f.type=spell');
     const level = filter(filters, 'Level');
-    expect(level?.kind).toBe('chips');
-    expect(labels(level).slice(0, 4)).toEqual(['Cantrip', '1', '2', '3']);
+    expect(level?.kind).toBe('range');
+    if (level?.kind === 'range') expect(level.stops.slice(0, 4)).toEqual([0, 1, 2, 3]);
+    expect(filter(filters, 'School')?.def.columns).toBe(2);
+    expect(labels(filter(filters, 'Casting time'))).toEqual(['Action', 'Bonus Action', 'Reaction', 'Minute', 'Hour']);
     expect(filter(filters, 'Concentration')).toMatchObject({ kind: 'toggle', value: { key: 'true', label: 'Concentration', selected: false } });
-    expect(results('?f.type=spell&f.stats.level=3&f.stats.school=evocation')).toContain('fireball');
-    expect(results('?f.type=spell&f.stats.level=3&f.stats.school=evocation')).not.toContain('bless');
+    expect(results('?f.type=spell&f.stats.level=3..3&f.stats.school=evocation')).toContain('fireball');
+    expect(results('?f.type=spell&f.stats.level=3..3&f.stats.school=evocation')).not.toContain('bless');
     expect(results('?f.type=spell&f.stats.duration.concentration=true')).toContain('bless');
     expect(results('?f.type=spell&f.stats.duration.concentration=true')).not.toContain('fireball');
   });
 
-  it('finds feat/alert under Category › Origin, with no other type’s values offered', () => {
-    const category = filter(menuAt('?f.type=feat&f.stats.category=origin').filters, 'Category');
+  it('finds feat/alert under Category › Origin and includes feats with no prerequisite under Level <= 4', () => {
+    const { filters } = menuAt('?f.type=feat&f.stats.category=origin');
+    const category = filter(filters, 'Category');
     expect(category?.kind).toBe('chips');
     expect(valuesOf(category).map((v) => v.key)).toEqual(expect.arrayContaining(['origin', 'general']));
-    // An item's categories share the path but aren't offered.
     expect(valuesOf(category).map((v) => v.key)).not.toContain('wondrous-item');
+    expect(filter(filters, 'Level')?.kind).toBe('max');
     expect(results('?f.type=feat&f.stats.category=origin')).toContain('alert');
+    // At level 4, Origin feats (no prerequisite) and Level 4 General feats are available; Level 19 Epic Boons are not.
+    const atFour = results('?f.type=feat&f.stats.level=..4');
+    expect(atFour).toContain('alert');
+    expect(atFour).toContain('grappler');
+    expect(atFour).not.toContain('boon-of-fate');
   });
 
-  it('finds equipment/astronomers-tools under Group, its groups nested and open', () => {
-    const group = filter(menuAt('?f.type=equipment').filters, 'Group');
-    expect(group?.kind).toBe('checkboxes');
-    const tools = valuesOf(group).find((v) => v.label === 'Tools');
-    expect(tools?.children.length).toBeGreaterThan(0);
-    const artisan = tools!.children.find((v) => v.key === 'artisans-tools');
-    expect(artisan?.label).toBe("Artisan's Tools");
+  it('offers the 5 top-level Equipment categories as chips and matches leaf groups underneath', () => {
+    const { filters } = menuAt('?f.type=equipment');
+    expect(filters.map((n) => [n.def.label, n.kind])).toEqual([
+      ['Group', 'chips'],
+      ['Cost (GP)', 'range'],
+    ]);
+    const group = filter(filters, 'Group');
+    expect(labels(group)).toEqual(['Weapons', 'Armor', 'Tools', 'Gear', 'Vehicles']);
     expect(results('?f.type=equipment&f.ruleset=dnd-5e-2024&f.stats.group=tools')).toContain('astronomers-tools');
     expect(results('?f.type=equipment&f.ruleset=dnd-5e-2024&f.stats.group=other-tools')).toContain('astronomers-tools');
   });
 
-  it('shows only Sources for module/library-anomalies, a type with no filters', () => {
+  it('exposes Length and Levels filters for Modules', () => {
     const menu = menuAt('?f.type=module&f.ruleset=dnd-5e-2024');
-    expect(menu.filters).toEqual([]);
+    expect(menu.filters.map((n) => [n.def.label, n.kind])).toEqual([
+      ['Length', 'chips'],
+      ['Levels', 'range'],
+    ]);
     expect(results('?f.type=module&f.ruleset=dnd-5e-2024')).toContain('library-anomalies');
+  });
+
+  it('abbreviates ability score chips on Backgrounds and Classes, and renames Varies rarity to Variable on Items', () => {
+    expect(labels(filter(menuAt('?f.type=background').filters, 'Ability scores'))).toEqual(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
+    expect(labels(filter(menuAt('?f.type=class').filters, 'Primary ability'))).toEqual(['STR', 'DEX', 'INT', 'WIS', 'CHA']);
+    expect(labels(filter(menuAt('?f.type=item').filters, 'Rarity'))).toContain('Variable');
   });
 
   it('opens an old link naming several types on the first, Spells', () => {
@@ -134,7 +152,7 @@ describe('each control', () => {
     ]);
   });
 
-  it('checkboxes: each value with its count, and a selected value no entry has kept so it can be cleared', () => {
+  it('chips: keeps a selected value no entry has so it can be cleared', () => {
     const type = filter(at('?f.stats.creatureType=celestial').filters, 'Creature type');
     expect(valuesOf(type).map((v) => [v.key, v.count, v.selected])).toEqual([
       ['celestial', 0, true],
@@ -143,8 +161,8 @@ describe('each control', () => {
     ]);
   });
 
-  it('range: its bounds from the type’s entries', () => {
-    expect(filter(at('').filters, 'CR')).toMatchObject({ kind: 'range', bounds: { min: 1, max: 9 } });
+  it('range: its bounds and discrete stops from the type’s entries', () => {
+    expect(filter(at('').filters, 'CR')).toMatchObject({ kind: 'range', bounds: { min: 1, max: 9 }, stops: [1, 5, 9] });
   });
 
   it('combobox: the values to choose from, with the chosen ones selected', () => {
@@ -174,18 +192,20 @@ describe('Sources (docs/site.md#gallery "Filters")', () => {
   const ids = (query: string) => results(query, records(), galleryConfig(reg, data)).sort();
   const sources = (query: string) => menuAt(query, records(), galleryConfig(reg, data)).sources;
 
-  it('starts on the official content alone, with Official checked', () => {
+  it('starts on the official content alone, with Official checked and Source/Author hidden', () => {
     expect(ids('')).toEqual(['goblin']);
     expect(ids('?f.type=spell')).toEqual(['fireball']);
     expect(sources('').official).toMatchObject({ key: 'publisher', selected: true, count: 1 });
+    expect(sources('').homebrew?.value).toMatchObject({ key: 'homebrew', selected: false, count: 2 });
+    expect(sources('').homebrew?.filters).toEqual([]);
   });
 
-  it('puts the homebrew sources and authors under Homebrew, without the official ones', () => {
-    const { homebrew } = sources('');
-    expect(homebrew?.value).toMatchObject({ key: 'homebrew', selected: false, count: 2 });
+  it('shows Source and Author as searchable dropdowns when Homebrew is checked, without the official ones', () => {
+    const { homebrew } = sources('?f.author=publisher,homebrew');
+    expect(homebrew?.value).toMatchObject({ key: 'homebrew', selected: true, count: 2 });
     expect(homebrew?.filters.map((n) => [n.def.label, n.kind])).toEqual([
-      ['Source', 'checkboxes'],
-      ['Author', 'checkboxes'],
+      ['Source', 'combobox'],
+      ['Author', 'combobox'],
     ]);
     expect(labels(homebrew?.filters[0])).toEqual(['Ember Codex', 'Moss Notes']);
     expect(valuesOf(homebrew?.filters[1]).map((v) => v.key)).toEqual(['bardic-inspiration', 'someone']);

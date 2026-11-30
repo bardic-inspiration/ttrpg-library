@@ -15,12 +15,16 @@ describe('defaults', () => {
     expect(creature.defaultSort).toEqual({ path: 'stats.cr', dir: 'asc' });
     expect(creature.filters.map((f) => [f.path, f.label, f.control])).toEqual([
       ['stats.cr', 'CR', 'range'],
-      ['stats.creatureType', 'Creature type', 'checkboxes'],
+      ['stats.creatureType', 'Creature type', 'chips'],
       ['stats.size', 'Size', 'chips'],
       ['stats.immunities.damage', 'Damage immunities', 'combobox'],
       ['stats.immunities.conditions', 'Condition immunities', 'combobox'],
     ]);
-    expect(library.types.get('dnd-5e-2024/module')!.filters).toEqual([]);
+    expect(library.types.get('dnd-5e-2024/module')!.filters.map((f) => [f.path, f.control])).toEqual([
+      ['stats.length', 'chips'],
+      ['stats.levels', 'range'],
+    ]);
+    expect(library.types.get('dnd-5e-2024/condition')!.filters).toEqual([]);
   });
 
   it('opens on the ruleset’s defaultType, else its first type', () => {
@@ -115,10 +119,10 @@ describe('one type at a time (docs/site.md#gallery "URL state")', () => {
   });
 
   it('reads a path two types share by the active type’s control', () => {
-    // A spell's level is chips, so its values are numbers; a feat's is a range.
-    expect(parseQuery('?f.type=spell&f.stats.level=3,0', library).filters.get('stats.level')).toEqual({ kind: 'enum', values: ['3', '0'] });
-    expect(parseQuery('?f.type=spell&f.stats.level=1..3', library).filters.has('stats.level')).toBe(false);
-    expect(parseQuery('?f.type=feat&f.stats.level=4..', library).filters.get('stats.level')).toEqual({ kind: 'range', min: 4 });
+    // Both spell level (range) and feat level (max) parse as ranges; a custom chips-on-range control parses numbers.
+    expect(parseQuery('?f.type=spell&f.stats.level=1..3', library).filters.get('stats.level')).toEqual({ kind: 'range', min: 1, max: 3 });
+    expect(parseQuery('?f.type=spell&f.stats.level=3', library).filters.has('stats.level')).toBe(false);
+    expect(parseQuery('?f.type=feat&f.stats.level=..4', library).filters.get('stats.level')).toEqual({ kind: 'range', max: 4 });
     expect(parseQuery('?f.type=feat&f.stats.level=4', library).filters.has('stats.level')).toBe(false);
   });
 });
@@ -159,7 +163,20 @@ describe('sort choices follow the filters', () => {
 
   it('offers the default type’s facets when no type is set, and never a card-only one', () => {
     expect(paths(new Map())).toEqual(['name', 'createdAt', ...facetsOf('creature')]);
-    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/module'])]]))).toEqual(['name', 'createdAt']);
+    const custom = galleryConfig({
+      r: {
+        label: 'R',
+        types: {
+          a: {
+            label: 'A',
+            plural: 'As',
+            template: 't',
+            facets: [{ path: 'stats.hidden', label: 'Hidden', kind: 'enum', cardOnly: true }],
+          },
+        },
+      },
+    });
+    expect(sortChoices(custom, new Map([['type', enumFilter(['r/a'])]])).map((c) => c.path)).toEqual(['name', 'createdAt']);
   });
 
   it('falls back to the default sort when the filters no longer offer the chosen one', () => {

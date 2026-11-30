@@ -184,14 +184,30 @@
 
   /* Chip: a pressable pill for one value of a small range. */
   .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3xs);
     border-radius: var(--chip-radius);
+    padding-block: var(--chip-padding-block);
     padding-inline: var(--space-2xs);
+
+    &[data-rarity],
+    &[data-school] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
     &[aria-pressed='true'] {
       background: var(--chip-pressed-bg);
       color: var(--chip-pressed-text);
       border-color: var(--chip-pressed-bg);
     }
+  }
+
+  .chip--die .icon--die {
+    inline-size: var(--die-icon-size);
+    block-size: var(--die-icon-size);
   }
 
   /* Toggle: a switch whose track fills when it's on. */
@@ -231,5 +247,208 @@
     &::after {
       transform: translateX(calc(var(--toggle-track-width) - var(--toggle-track-height)));
     }
+  }
+
+  /* Two-grip min/max range slider over discrete stops. */
+  .range-slider {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .range-slider__readout {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .range-slider__track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    block-size: var(--slider-height);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      block-size: var(--slider-track-height);
+      border-radius: var(--chip-radius);
+      background: var(--slider-track-bg);
+    }
+  }
+
+  .range-slider__fill {
+    position: absolute;
+    inset-inline-start: var(--range-start);
+    inline-size: calc(var(--range-end) - var(--range-start));
+    block-size: var(--slider-track-height);
+    border-radius: var(--chip-radius);
+    background: var(--slider-fill-bg);
+  }
+
+  .range-slider__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    appearance: none;
+    pointer-events: none;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      pointer-events: auto;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border-radius: var(--chip-radius);
+      background: var(--slider-thumb-bg);
+      border: var(--slider-thumb-border);
+      cursor: pointer;
+    }
+
+    &::-moz-range-thumb {
+      pointer-events: auto;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border-radius: var(--chip-radius);
+      background: var(--slider-thumb-bg);
+      border: var(--slider-thumb-border);
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: 0;
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    &:focus-visible::-moz-range-thumb {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  /* Searchable multi-select dropdown styled to match native <select> controls. */
+  .multiselect {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .multiselect--inline {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .multiselect__label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+    color: var(--color-text-muted);
+  }
+
+  .multiselect__control {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .multiselect__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  .multiselect__summary {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .multiselect__caret {
+    flex: none;
+    inline-size: var(--multiselect-caret-size);
+    block-size: var(--multiselect-caret-size);
+    border-block-end: var(--border-width-strong) solid currentcolor;
+    border-inline-end: var(--border-width-strong) solid currentcolor;
+    transform: translateY(calc(var(--multiselect-caret-size) * -0.25)) rotate(45deg);
+    transition: transform var(--duration-quick);
+  }
+
+  .multiselect__trigger[aria-expanded='true'] > .multiselect__caret {
+    transform: translateY(calc(var(--multiselect-caret-size) * 0.15)) rotate(-135deg);
+  }
+
+  .multiselect__panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline: 0;
+    z-index: 3;
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-raised);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .multiselect__search {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .multiselect__list {
+    display: grid;
+    gap: var(--space-3xs);
+    max-block-size: var(--multiselect-panel-max-height);
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .multiselect__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    padding-block: var(--menu-value-padding-block);
+
+    & > label {
+      flex: 1;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    & > label:hover,
+    & > label:focus-within {
+      overflow-x: auto;
+      text-overflow: clip;
+    }
+  }
+
+  .multiselect__empty {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
 }

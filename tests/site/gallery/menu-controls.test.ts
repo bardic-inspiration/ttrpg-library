@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The Library's menu as a reader uses it (docs/site.md#gallery "Filters"): changing type, a chip,
-// a toggle, and the type-ahead field, rendered into happy-dom and clicked and typed into.
+// a toggle switch, a two-grip range slider, and a searchable multi-select dropdown.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -11,8 +11,9 @@ import { record } from './helpers.ts';
 const records: LibraryRecord[] = [
   record({ id: 'lich', name: 'Lich', author: 'publisher', facets: { 'stats.cr': 21, 'stats.size': ['medium'], 'stats.immunities.conditions': ['condition/poisoned', 'condition/charmed'] } }),
   record({ id: 'goblin', name: 'Goblin', author: 'publisher', facets: { 'stats.cr': 0.25, 'stats.size': ['small'] } }),
-  record({ id: 'fireball', name: 'Fireball', type: 'spell', author: 'publisher', facets: { 'stats.level': 3, 'stats.duration.concentration': false } }),
-  record({ id: 'bless', name: 'Bless', type: 'spell', author: 'publisher', facets: { 'stats.level': 1, 'stats.duration.concentration': true } }),
+  record({ id: 'fireball', name: 'Fireball', type: 'spell', author: 'publisher', facets: { 'stats.level': 3, 'stats.school': 'evocation', 'stats.duration.concentration': false } }),
+  record({ id: 'bless', name: 'Bless', type: 'spell', author: 'publisher', facets: { 'stats.level': 1, 'stats.school': 'enchantment', 'stats.duration.concentration': true } }),
+  record({ id: 'alric', name: 'Alric', type: 'character', author: 'bardic-inspiration', source: 'Test Book', facets: { 'derived.level': 5 } }),
 ];
 const facetData: FacetData = { names: { 'condition/poisoned': 'Poisoned', 'condition/charmed': 'Charmed' }, groups: {}, publishers: {}, chips: {} };
 
@@ -29,13 +30,14 @@ const mount = (initialQuery = '') => act(() => render(h(Gallery, { indexUrl: '/l
 const names = () => [...root.querySelectorAll('.card__name')].map((n) => n.textContent?.trim());
 const select = () => root.querySelector<HTMLSelectElement>('#gallery-type')!;
 const chip = (text: string) => [...root.querySelectorAll<HTMLButtonElement>('button.chip')].find((b) => b.textContent?.trim().startsWith(text))!;
+const switchBtn = (text: string) => [...root.querySelectorAll<HTMLButtonElement>('button[role="switch"]')].find((b) => b.textContent?.trim().startsWith(text))!;
 const legends = () => [...root.querySelectorAll('.menu__filter .menu__label')].map((l) => l.textContent?.trim());
 
 describe('the Type dropdown', () => {
   it('opens on the default type, and lists each type with its count', () => {
     mount();
     expect(select().value).toBe('dnd-5e-2024/creature');
-    expect([...select().options].map((o) => o.textContent)).toEqual(['Creatures (2)', 'Spells (2)']);
+    expect([...select().options].map((o) => o.textContent)).toEqual(['Characters (0)', 'Creatures (2)', 'Spells (2)']);
     expect(names()).toEqual(['Goblin', 'Lich']);
   });
 
@@ -47,60 +49,74 @@ describe('the Type dropdown', () => {
       select().dispatchEvent(new Event('change', { bubbles: true }));
     });
     expect(names()).toEqual(['Bless', 'Fireball']);
-    expect(legends()).toEqual(['Level']);
+    expect(legends()).toEqual(['Level', 'School']);
     expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('l');
-    expect(root.querySelector<HTMLInputElement>('#filter-sources-homebrew')).toBeNull();
-    // The spell's default sort, its level.
     expect(root.querySelector<HTMLSelectElement>('#gallery-sort')!.value).toBe('stats.level');
+  });
+
+  it('includes Homebrew automatically when switching from Official-only to a homebrew-only type', () => {
+    mount();
+    act(() => {
+      select().value = 'dnd-5e-2024/character';
+      select().dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(names()).toEqual(['Alric']);
   });
 });
 
 describe('the controls', () => {
   it('a chip filters to its value, and pressing it again clears it', () => {
     mount('?f.type=spell');
-    act(() => chip('3').click());
-    expect(chip('3').getAttribute('aria-pressed')).toBe('true');
+    act(() => chip('Evocation').click());
+    expect(chip('Evocation').getAttribute('aria-pressed')).toBe('true');
     expect(names()).toEqual(['Fireball']);
-    act(() => chip('3').click());
+    act(() => chip('Evocation').click());
     expect(names()).toEqual(['Bless', 'Fireball']);
   });
 
-  it('a toggle filters to true', () => {
+  it('a toggle switch filters to true', () => {
     mount('?f.type=spell');
-    act(() => chip('Concentration').click());
+    const toggle = switchBtn('Concentration');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    act(() => toggle.click());
+    expect(switchBtn('Concentration').getAttribute('aria-checked')).toBe('true');
     expect(names()).toEqual(['Bless']);
   });
 
-  it('the type-ahead field adds the value Enter picks from what’s typed, as a removable chip', () => {
+  it('a searchable multi-select dropdown filters options, toggles checkboxes, and shows removable chips', () => {
     mount();
-    const field = root.querySelector<HTMLInputElement>('#filter-stats-immunities-conditions-input')!;
-    expect(root.querySelector('label[for="filter-stats-immunities-conditions-input"]')?.textContent?.trim()).toBe('Condition immunities');
-    expect([...root.querySelectorAll('#filter-stats-immunities-conditions-options option')].map((o) => o.getAttribute('value'))).toEqual(['Charmed', 'Poisoned']);
+    const trigger = root.querySelector<HTMLButtonElement>('#filter-stats-immunities-conditions-trigger')!;
+    expect(root.querySelector('label[for="filter-stats-immunities-conditions-trigger"]')?.textContent?.trim()).toBe('Condition immunities');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    act(() => trigger.click());
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const search = root.querySelector<HTMLInputElement>('#filter-stats-immunities-conditions-search')!;
     act(() => {
-      field.value = 'poi';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
+      search.value = 'poi';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    act(() => void field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    const checkboxes = [...root.querySelectorAll<HTMLInputElement>('#filter-stats-immunities-conditions-panel input[type="checkbox"]')];
+    expect(checkboxes).toHaveLength(1);
+    act(() => {
+      checkboxes[0]!.checked = true;
+      checkboxes[0]!.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     expect(names()).toEqual(['Lich']);
-    expect(field.value).toBe('');
     expect(chip('Poisoned').getAttribute('aria-pressed')).toBe('true');
-    expect([...root.querySelectorAll('#filter-stats-immunities-conditions-options option')].map((o) => o.getAttribute('value'))).toEqual(['Charmed']);
     act(() => chip('Poisoned').click());
     expect(names()).toEqual(['Goblin', 'Lich']);
   });
 
-  it('the type-ahead field adds a value chosen by its whole name', () => {
+  it('hides Source and Author dropdowns until Homebrew is checked', () => {
     mount();
-    const field = root.querySelector<HTMLInputElement>('#filter-stats-immunities-conditions-input')!;
+    expect(root.querySelector('#filter-source-trigger')).toBeNull();
+    expect(root.querySelector('#filter-author-trigger')).toBeNull();
+    const hb = root.querySelector<HTMLInputElement>('#filter-sources-homebrew')!;
     act(() => {
-      field.value = 'Charmed';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
+      hb.checked = true;
+      hb.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(names()).toEqual(['Lich']);
-  });
-
-  it('has no disclosure anywhere in the menu', () => {
-    mount('?f.type=creature&f.stats.cr=1..');
-    expect(root.querySelector('.gallery__filters [aria-expanded]')).toBeNull();
+    expect(root.querySelector('#filter-source-trigger')).not.toBeNull();
+    expect(root.querySelector('#filter-author-trigger')).not.toBeNull();
   });
 });
