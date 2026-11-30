@@ -270,6 +270,12 @@ Target: WCAG 2.2 AA.
   UI PR shows ([UI screenshots](workflow.md#ui-screenshots)). A label is one
   plain folder name; without one it's the current UTC time. It's not a CI
   gate, so deliberate design changes never fight a failing snapshot test.
+- **Audits.** The [`ui-review`](../.claude/skills/ui-review/SKILL.md) skill
+  judges chosen page types on the built site at the same three widths, scores
+  each component from 1 to 10 on consistency, clarity, mobile and desktop
+  legibility, navigation, and aesthetics, and files one `ui` issue per page
+  type, a table of scores, issues, and suggestions, for the owner to direct.
+  It builds nothing; each direction becomes its own issue or spec amendment.
 - **UI changes are dev work**, on `dev/` branches, labeled `ui` automatically.
   Routines never touch `site/`; the lane check rejects it.
 
