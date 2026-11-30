@@ -70,3 +70,7 @@ find a task's parent with `get_parent`.
 - [`ask-me`](.claude/skills/ask-me/SKILL.md) interviews the user when a goal
   is still fuzzy. [`grill-me`](.claude/skills/grill-me/SKILL.md)
   stress-tests a plan before it's built.
+- [`ui-review`](.claude/skills/ui-review/SKILL.md) audits page types on the
+  built site, scores each component against five criteria, and files one
+  `ui` issue per page type for the owner to direct
+  ([Refinement workflow](docs/styling.md#refinement-workflow)).

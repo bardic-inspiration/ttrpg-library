@@ -833,6 +833,7 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | Decision | Why | Source |
 |---|---|---|
 | v1.3.0 is a UX revision of the Library and the site's chrome, with its unbuilt design in `spec/v1.3.0/`. It builds, in order: one type at a time with a flat filter list per type, a one-row header with the cart menu and one Export button and a footer of two links, and a Library whose results scroll in their own container. | v1.2.0's release PR has merged, so new work takes the next minor version; the menu comes first, since the layout lays it out | #532 |
+| A UI/UX audit follows the `ui-review` skill: it scores each component 1–10 on each of five criteria from the built site at 390, 820, and 1440px, and files one `ui` issue per page type as a sub-issue of the open version's Spec Considerations issue. It builds nothing until the owner gives direction. | P12: the first audit's process (#540–#544) is kept in the repo, so a later session can repeat it with comparable scores; findings are design input for a version, so they sit with its considerations | Owner request |
 
 ### The Library menu
 
