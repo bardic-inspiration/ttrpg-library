@@ -935,6 +935,24 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | A landing page source card is one link to its page, as a chapter tile is, and its type bar spans the card. The type bar is one component the card and the source page share. | The card is the source's entry point; one bar keeps the two drawings alike | #551 |
 | `npm run a11y` checks every built source page. | The milestone added the pages | #551 |
 
+### Prototype alignment
+
+| Decision | Why | Source |
+|---|---|---|
+| A new area, `look.md`, restyles the built frame, landing page, and source pages to the prototype and is built before the Collection; the later areas take the prototype's look in their own files. | The owner's review found the built pages plainer than the prototype; every later area uses its display face, entry rows, key lines, and toast, so they come first | Owner request |
+| Page titles and the titles of tiles, cards, previews, and the drawer use a display face, Alegreya at weight 500; small caps stay for section heads, stat-block labels, rules sections, and the site name. | The prototype's hierarchy: small caps on every title read as a wall of labels | Owner request, prototype |
+| Lists of entries are entry rows: the name in ink, its key line in the type's accent, no underline until hover. Links in running text read in the text's color with an underline in the accent. This narrows the underline rule to running text. | The prototype's rows scan as a table of contents; red underlined lists read as a wall of links. Running text keeps its underline, so links never rely on color alone | Owner request, prototype |
+| The key line moves from the type-list area to `look.md`, and a character's reads as its class and level ("Wizard 6"). | Rows on the landing and source pages, built first, use it; a character has no subclass facet for the prototype's "(Chronicler)" | Prototype |
+| What a reader did (collecting, Add many, Copy link, Reset filters) is confirmed by a visible toast, one polite `role="status"` region. | The prototype's toast; a status only assistive technology hears leaves a sighted reader unsure the click worked | Prototype |
+| The muted ink is a step darker than the prototype's `#6f685c`. | The prototype's value reaches 4.43:1 on the desk, under the 4.5:1 the site holds to | Prototype review |
+| A source card's spine reads its status word, "Official" or "Homebrew". | The prototype's "SRD" named its one official source; a status word works for any source | Prototype review |
+| The landing page keeps its Rules section, as entry rows, and source pages keep the counts in words under the type bar. | The prototype has neither, but breadcrumbs link to `#rules`, and the bar is hidden from assistive technology | Prototype review |
+| The landing page's search reads "Look up anything: “grappled”, “fireball”, “aboleth”…" once the palette is built. | The prototype's "CR 5 undead" finds nothing in a palette that searches names | Prototype review |
+| The top bar's palette button shows on type pages too. | The prototype's; the palette searches everything, so it no longer repeats the list's name filter | Prototype |
+| The source band is bordered all round in a mid tint, with a solid status badge, in place of the rule on its start edge. | The prototype's band | Prototype |
+| A rules page opens with a hero like a detail page's, and the contents list replaces the page's own Contents block. | The prototype's rules pages; two contents lists on one page would repeat each other | Prototype |
+| Whether conditions leave the sidebar's chapters, as in the prototype, is an open question in `look.md`. | Dropping the entry type changes where homebrew conditions are found | Prototype review |
+
 ### Orchestration
 
 | Decision | Why | Source |
