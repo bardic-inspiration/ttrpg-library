@@ -19,6 +19,9 @@ import EntryRow from '../../site/src/components/shared/EntryRow.astro';
 import SectionHead from '../../site/src/components/shared/SectionHead.astro';
 import StatusTag from '../../site/src/components/shared/StatusTag.astro';
 import TermChip from '../../site/src/components/shared/TermChip.astro';
+import Kbd from '../../site/src/components/shared/Kbd.tsx';
+import KbdAstro from '../../site/src/components/shared/Kbd.astro';
+import Toast from '../../site/src/components/shared/Toast.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -39,6 +42,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a disclosure', /<details\b|<summary\b|aria-expanded/],
   ['a button', /<button\b/],
   ['a checkbox', /type=["']checkbox["']/],
+  ['a keyboard hint', /<kbd\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -70,11 +74,12 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, or card link', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
+    expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
@@ -119,6 +124,34 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     const icon = renderToString(h(Button, { variant: 'ghost', label: 'Contents', children: '≡' }));
     expect(icon).toBe('<button type="button" class="button button--ghost button--icon" aria-label="Contents">≡</button>');
     expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost', label: 'Contents' }, slots: { default: '≡' } })).toBe(icon);
+  });
+
+  it('renders a count badge after a button’s content, from Preact and from Astro alike, marking a zero count', async () => {
+    const container = await AstroContainer.create();
+    for (const count of [3, 0]) {
+      const preact = renderToString(h(Button, { variant: 'primary', count, children: 'Collection' }));
+      expect(preact).toBe(`<button type="button" class="button button--primary">Collection<span class="button__count" data-count="${count}">${count}</span></button>`);
+      expect(await container.renderToString(ButtonAstro, { props: { variant: 'primary', count }, slots: { default: 'Collection' } })).toBe(preact);
+    }
+  });
+
+  it('renders a pressed primary button with aria-pressed', () => {
+    expect(renderToString(h(Button, { variant: 'primary', 'aria-pressed': true, children: 'In collection' }))).toBe(
+      '<button type="button" class="button button--primary" aria-pressed="true">In collection</button>',
+    );
+  });
+
+  it('renders a keyboard hint, from Preact and from Astro alike', async () => {
+    const container = await AstroContainer.create();
+    const preact = renderToString(h(Kbd, { children: 'Esc' }));
+    expect(preact).toBe('<kbd class="kbd">Esc</kbd>');
+    expect(await container.renderToString(KbdAstro, { slots: { default: 'Esc' } })).toBe(preact);
+  });
+
+  it('renders the toast as one polite status region, and its style guide sample as no live region', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(Toast)).toBe('<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>');
+    expect(await container.renderToString(Toast, { props: { sample: 'Link copied' } })).toBe('<p class="toast toast--sample">Link copied</p>');
   });
 
   it('marks a card link and the card it covers', () => {

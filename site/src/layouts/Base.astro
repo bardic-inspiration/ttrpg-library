@@ -37,6 +37,7 @@ import Contents from '../components/shell/Contents.astro';
 import Breadcrumb from '../components/shell/Breadcrumb.astro';
 import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button.astro';
+import Toast from '../components/shared/Toast.astro';
 import { isPageType } from '../lib/library';
 import { breadcrumbTrail } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
@@ -132,6 +133,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
         </main>
       </div>
     </div>
+    <Toast />
   </body>
 </html>
 

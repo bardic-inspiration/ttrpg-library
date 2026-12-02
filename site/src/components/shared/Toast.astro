@@ -1,0 +1,15 @@
+---
+// The toast (docs/styling.md#shared-components "Toast"): the page's one polite status region, at the
+// bottom center above the safe area, which showToast in site/src/lib/toast.ts fills. With `sample`,
+// a still copy showing that message in place, for the style guide; it's no live region.
+import { TOAST_ID } from '../../lib/toast';
+import './shared.css';
+
+interface Props {
+  /** A message to show as a still sample, in place. */
+  sample?: string;
+}
+
+const { sample } = Astro.props;
+---
+{sample === undefined ? <div id={TOAST_ID} class="toast" role="status" aria-live="polite" aria-atomic="true"></div> : <p class="toast toast--sample">{sample}</p>}

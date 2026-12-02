@@ -50,8 +50,11 @@
     /* A source band's border: a mid tint of its status color. */
     --color-official-rule: var(--forest-200);
     --color-homebrew-rule: var(--rust-200);
-    /* The word on a solid status badge. */
+    /* The word on a solid status badge, and the number on a count badge. */
     --color-on-status: var(--white);
+    --color-on-accent: var(--white);
+    /* The deepest ink: a hovered primary button. */
+    --color-ink-deep: var(--black);
     /* A homebrew source card's spine; an official one is the binding. */
     --color-homebrew-spine: var(--walnut-900);
   }
@@ -132,6 +135,7 @@
     --radius-sheet: var(--radius-3);
     --radius-popover: var(--radius-6);
     --radius-tag: var(--radius-2);
+    --radius-key: var(--radius-3);
     --radius-chip: var(--radius-pill);
 
     /* The sheet shadow under sheets, tiles, and cards; the float shadow under popovers, panes, and drawers. */

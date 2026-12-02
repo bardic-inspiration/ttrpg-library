@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [look]
+depends: []
 ---
 
 # The Collection
@@ -42,12 +42,12 @@ The "In cart" checkbox becomes a bookmark toggle (`aria-pressed`), named "Add
   border on the sheet and reads in ink.
 - **Detail pages** ([entry-page.md](entry-page.md)): the hero's primary
   button, "Add to collection" with a plus, which reads "In collection" with a
-  check on the confirm green when pressed ([look.md](look.md) "Shared
-  components" "Buttons"). The preview pane's is the same button as a
+  check on the confirm green when pressed ([Shared
+  components](../../docs/styling.md#shared-components) "Buttons"). The preview pane's is the same button as a
   secondary one.
 
 Toggling adds the entry to the end of the Collection or removes it, and the
-toast says so ([look.md](look.md) "Shared components"): "Added Aboleth to your
+toast says so ([Shared components](../../docs/styling.md#shared-components)): "Added Aboleth to your
 collection", or "Removed Aboleth".
 
 ### The Collection button and drawer

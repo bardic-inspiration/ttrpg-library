@@ -254,6 +254,10 @@ and the page. The page scrolls as a page, the Library included
 - **Sheets**, the paper lists, detail pages, and rules pages sit on, read
   `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
   `--sheet-shadow`.
+- **The toast** region closes the page, after the frame: the one polite
+  status region `showToast` fills
+  ([Shared components](styling.md#shared-components) "Toast"), above every
+  other layer (`--toast-z`).
 - **In print** the sidebar and top bar are hidden on every page.
 
 The breakpoint and the frame's knobs (`--shell-columns`, the drawer's position

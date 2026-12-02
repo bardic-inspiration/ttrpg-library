@@ -171,10 +171,23 @@
     --disclosure-chevron: var(--space-2xs);
     --disclosure-gap: var(--space-2xs);
     --disclosure-icon-size: var(--icon-size);
-    --button-gap: var(--space-3xs);
-    --button-primary-bg: var(--color-accent);
-    --button-primary-text: var(--color-surface);
-    --button-primary-hover-bg: var(--color-text);
+    /* Buttons: the prototype's shape; primary in paper on ink, pressed on the confirm green. */
+    --button-gap: var(--space-2xs);
+    --button-height: var(--size-button);
+    --button-padding-inline: var(--space-s);
+    --button-radius: var(--radius-control);
+    --button-size: var(--font-size-control);
+    --button-primary-bg: var(--color-text);
+    --button-primary-text: var(--color-sheet);
+    --button-primary-hover-bg: var(--color-ink-deep);
+    --button-primary-pressed-bg: var(--color-confirm);
+    /* A count badge: white on the accent, muted (the inset sheet, the muted ink) at zero. */
+    --button-count-size: var(--size-badge);
+    --button-count-text-size: var(--font-size-badge);
+    --button-count-bg: var(--color-accent);
+    --button-count-text: var(--color-on-accent);
+    --button-count-zero-bg: var(--color-sheet-inset);
+    --button-count-zero-text: var(--color-text-muted);
     --chip-pressed-bg: var(--color-accent);
     --chip-pressed-text: var(--color-surface);
     --toggle-track-width: var(--space-l);
@@ -201,6 +214,26 @@
 
     /* Source bands (docs/styling.md#shared-components "Source band"). */
     --source-band-radius: var(--radius-control);
+
+    /* The toast: paper on ink with the float shadow, lifted off the bottom edge above the safe area. */
+    --toast-bg: var(--color-text);
+    --toast-text: var(--color-sheet);
+    --toast-shadow: var(--shadow-float);
+    --toast-radius: var(--radius-control);
+    --toast-size: var(--font-size-control);
+    --toast-offset: var(--size-toast-offset);
+    --toast-rise: var(--space-s);
+    /* Above the drawer and its scrim, the highest of the frame's layers. */
+    --toast-z: 10;
+
+    /* Keyboard hints: a key in Alegreya Sans, its border the strong rule, thicker under it. */
+    --kbd-size: var(--font-size-kbd);
+    --kbd-border: var(--border-width) solid var(--color-rule-strong);
+    --kbd-border-bottom: var(--border-width-strong);
+    --kbd-radius: var(--radius-key);
+    --kbd-bg: var(--color-sheet);
+    --kbd-text: var(--color-text-secondary);
+    --kbd-padding: var(--size-kbd-block) var(--size-kbd-inline);
 
     /* Term chips: a rule as a pill on the sheet, taking the rules accent when hovered. */
     --term-chip-size: var(--font-size-chip);
