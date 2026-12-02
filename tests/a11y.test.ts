@@ -48,6 +48,18 @@ describe('a11yPages (docs/styling.md#accessibility)', () => {
     ]);
   });
 
+  it('checks every source page last', () => {
+    const pages = a11yPages([record('creature', 'cinder-hound', {})], [{ ruleset: 'dnd-5e-2024', id: 'glossary', title: 'Glossary', extensions: false }], [
+      { ruleset: 'dnd-5e-2024', slug: 'srd-5-2' },
+      { ruleset: 'dnd-5e-2024', slug: 'uncollected-bardic-inspiration' },
+    ]);
+    expect(pages.slice(-3)).toEqual([
+      { label: 'rules page: Glossary', path: 'dnd-5e-2024/rules/glossary/' },
+      { label: 'source page: srd-5-2', path: 'dnd-5e-2024/sources/srd-5-2/' },
+      { label: 'source page: uncollected-bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' },
+    ]);
+  });
+
   it('checks only the home URL of an empty library', () => {
     expect(a11yPages([])).toEqual([{ label: 'Library', path: '' }]);
   });

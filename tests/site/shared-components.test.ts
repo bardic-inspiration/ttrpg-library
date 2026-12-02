@@ -13,6 +13,8 @@ import ButtonAstro from '../../site/src/components/shared/Button.astro';
 import CardLink, { linkedCard } from '../../site/src/components/shared/CardLink.tsx';
 import { Details, DisclosureButton } from '../../site/src/components/shared/Disclosure.tsx';
 import DisclosureAstro from '../../site/src/components/shared/Disclosure.astro';
+import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
+import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -108,5 +110,20 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   it('marks a card link and the card it covers', () => {
     expect(linkedCard).toBe('linked-card');
     expect(renderToString(h(CardLink, { href: '/x/', children: 'Name' }))).toBe('<a class="card-link" href="/x/">Name</a>');
+  });
+
+  it('renders the same source band from Preact and Astro, official in green and homebrew in brown, linking to its source page', async () => {
+    const container = await AstroContainer.create();
+    const official = { official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' };
+    const preact = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
+    expect(preact).toBe(
+      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="source-band__badge">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
+    );
+    expect(await container.renderToString(SourceBandAstro, { props: { band: official } })).toBe(preact);
+    const homebrew = { official: false, name: 'Uncollected homebrew', author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' };
+    const brown = renderToString(h(SourceBand, { band: homebrew, href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/' }));
+    expect(brown).toContain('class="source-band source-band--homebrew"');
+    expect(brown).toContain('<span class="source-band__badge">Homebrew</span>');
+    expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
   });
 });

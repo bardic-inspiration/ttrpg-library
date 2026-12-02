@@ -37,7 +37,7 @@ const title = `${plural} · ${rulesetLabel} · TTRPG Content Library`;
     <p>{plural} are at <a href={moved}>{plural}</a>.</p>
   </Base>
 ) : (
-  <Base title={title}>
+  <Base title={title} crumb={plural}>
     <h1 class="visually-hidden">{plural}</h1>
     <GalleryIsland ruleset={ruleset} type={type} />
   </Base>

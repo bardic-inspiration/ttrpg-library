@@ -1,12 +1,13 @@
 ---
 // The contents sidebar (docs/site.md#contents-sidebar): the site name and the ruleset, Library
-// home, the ruleset's chapters by its registry `chapters` groups, its rules pages, its sources, and
+// home, the ruleset's chapters by its registry `chapters` groups, its rules pages, its sources (each
+// linking to its page), and
 // the Attribution and GitHub links at its foot. Static: the frame (layouts/Base.astro) places it as
 // a column from the breakpoint, and the drawer script opens it over the page below it. The link to
 // the current page carries `aria-current="page"`; on a detail page, its type's.
 import { ATTRIBUTION_URL, REPO_URL } from '../../../../lib/site.ts';
 import type { Registry } from '../../lib/gallery/config';
-import { currentLink } from '../../lib/contents';
+import { currentLink, sourcePath } from '../../lib/contents';
 import { loadContents } from '../../lib/contents-load';
 import { url } from '../../lib/url';
 
@@ -72,13 +73,18 @@ const here = (link: string) => (link === current ? 'page' : undefined);
     <section class="contents__group" aria-label="Sources">
       <h2 class="contents__heading">Sources</h2>
       <ul class="contents__list">
-        {sources.map((source) => (
-          <li class="contents__source">
-            <span class="contents__label">{source.name}</span>
-            <span class="contents__count">{source.count}<span class="visually-hidden"> {source.count === 1 ? 'entry' : 'entries'}</span></span>
-            <span class="contents__by">{source.official ? 'Official' : 'Homebrew'} · {source.author}</span>
-          </li>
-        ))}
+        {sources.map((source) => {
+          const target = sourcePath(ruleset, source.slug);
+          return (
+            <li>
+              <a class="contents__link" href={url(target)} aria-current={here(target)}>
+                <span class="contents__label">{source.name}</span>
+                <span class="contents__count">{source.count}<span class="visually-hidden"> {source.count === 1 ? 'entry' : 'entries'}</span></span>
+                <span class="contents__by">{source.official ? 'Official' : 'Homebrew'} · {source.author}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}
@@ -148,8 +154,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
       list-style: none;
     }
 
-    .contents__link,
-    .contents__source {
+    .contents__link {
       position: relative;
       display: flex;
       flex-wrap: wrap;

@@ -2,7 +2,7 @@
 // build: every page renders the sidebar, so the library is read and counted once, not per page.
 
 import type { Registry } from './gallery/config.ts';
-import { chapterGroups, rulesetHeading, sourceList, type ChapterGroup, type ContentsRecord, type SourceItem } from './contents.ts';
+import { chapterGroups, rulesetHeading, sourceKey, sourceList, type ChapterGroup, type ContentsRecord, type SourceItem } from './contents.ts';
 import { rawEntries } from './library.ts';
 import { loadRules, pageContents, primitiveCards, rulesetPublishers } from './rules.ts';
 import { url } from './url.ts';
@@ -62,4 +62,16 @@ export function loadContents(registry: Registry, ruleset: string): Contents {
     cache.set(ruleset, contents);
   }
   return contents;
+}
+
+/**
+ * The sidebar source an entry counts under. An entry outside the library, as a test's fixture is,
+ * gets a source of its own, counted alone.
+ */
+export function entrySource(registry: Registry, record: ContentsRecord): SourceItem | undefined {
+  const key = sourceKey(registry, record);
+  return (
+    loadContents(registry, record.ruleset).sources.find((source) => source.key === key) ??
+    sourceList(registry, record.ruleset, rulesetPublishers()[record.ruleset] ?? '', [record])[0]
+  );
 }

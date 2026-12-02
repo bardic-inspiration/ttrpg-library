@@ -203,6 +203,7 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 | `/rulesets/` | Redirects to the Rules section of the home ruleset's landing page ([Redirects](#redirects)) |
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
 | `/<ruleset>/rules/extensions/` | The ruleset's Extensions page |
+| `/<ruleset>/sources/<source>/` | A source's page ([Source pages](#source-pages)) |
 | `/print/` | Print view for one or many entries ([export.md](export.md#print)) |
 | `/about/` | Redirects to the README's Attribution section on GitHub ([Redirects](#redirects)) |
 | `/styleguide/` | The style guide, not linked in navigation ([styling.md](styling.md#refinement-workflow)); only the repo's library has it ([Library root](#library-root)) |
@@ -210,7 +211,8 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 Every page but the print and capture fragments sits in the frame
 ([The frame](#the-frame)): the contents sidebar, which names every chapter,
 rules page, and source, beside a main column with a sticky top bar and the
-page. The site name, at the head of the sidebar, opens the ruleset's landing page;
+page. Every page below a ruleset's landing page opens with a breadcrumb
+([Breadcrumbs](#breadcrumbs)). The site name, at the head of the sidebar, opens the ruleset's landing page;
 off a ruleset's pages, the sidebar shows the home ruleset, the registry's first
 (`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`, the
 library's only one. There is no site footer: the sidebar's foot holds its two
@@ -279,12 +281,13 @@ carded primitive. It holds, in order:
    "Homebrew" and its author: the ruleset's publisher for official content. An
    entry with no `source` counts under "Uncollected homebrew" by its author,
    or under the ruleset's `label` by its publisher when it's official, as a
-   primitive is. Sources aren't links.
+   primitive is. Each links to its page ([Source pages](#source-pages)).
 6. **Attribution and GitHub**, at its foot.
 
 The link to the current page carries `aria-current="page"` and a gilt bar at
 the sidebar's left edge: Library home on the landing page, a type on any of its
-detail pages and on `/<ruleset>/<type>/`, a rules page on itself. Counts read
+detail pages and on `/<ruleset>/<type>/`, a rules page or a source on its own
+page. Counts read
 "<n> entries" or "<n> sections" to assistive technology.
 
 ### Landing page
@@ -320,7 +323,8 @@ to bottom:
    brown, with an "Official" or "Homebrew" badge, its name, "by <author> ·
    <n> entries", a bar of its entries by type in their accents (hidden from
    assistive technology), and the same counts in words, "329 creatures · 339
-   spells", in chapter order. Cards aren't links.
+   spells", in chapter order. A card links to the source's page
+   ([Source pages](#source-pages)).
 7. **Recently added**: the twelve entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
    have no creation date, are left out. Each shows its name, linking to its
@@ -328,6 +332,58 @@ to bottom:
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](#redirects)); it isn't a redirect page, so it's indexed.
+
+### Source pages
+
+`/<ruleset>/sources/<source>/` (`site/src/components/source/SourcePage.astro`,
+data in `site/src/lib/source-page.ts` and `loadSourcePages` in
+`site/src/lib/landing-load.ts`), static, one per source in the contents
+sidebar ([Contents sidebar](#contents-sidebar)). `<source>` is the source's
+name as a slug (lower case, accents dropped, each run of other characters a
+hyphen: `srd-5-2`); the Uncollected group's is `uncollected-<author>`. A slug a
+source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
+every source has its own page. Top to bottom, after the breadcrumb:
+
+1. **The status badge**, a solid "Official" in green or "Homebrew" in brown.
+2. **The source's name** as the `h1`.
+3. **"by <author> · <n> entries in <k> chapters"**, a chapter being a type it
+   has entries of.
+4. **The type bar** and its counts in words, as the landing page's source card
+   draws them (`components/shell/TypeBar.astro`).
+5. **A section per type** the source has entries of, in chapter order, on a
+   sheet with a rule in the type's accent: its `plural` as an `h2`, its count,
+   its first twelve entries and carded primitives by name, each linking to its
+   page or section, and **Browse in the Library**, which opens the type's page
+   with Sources set to this source: an official source is the Official box
+   (`f.author=publisher`), a homebrew source its Source value
+   (`f.source=<name>`), and the Uncollected group its author's Author value
+   (`f.author=<author>`). The Library has no filter for entries with no
+   `source`, so the Uncollected group's link also shows that author's
+   collected entries ([Gallery](#gallery) "Filters").
+
+### Breadcrumbs
+
+Every page below a ruleset's landing page opens with a breadcrumb
+(`site/src/components/shell/Breadcrumb.astro`, the trail from
+`site/src/lib/breadcrumb.ts`): a `nav` labelled "Breadcrumb" holding an
+ordered list, every item but the current page a link, the current page marked
+`aria-current="page"`, with a drawn `›` between items that assistive
+technology skips.
+
+| Page | Breadcrumb |
+|---|---|
+| A type's page | Library › <Plural> |
+| A detail page | Library › <Plural> › <name> |
+| A rules page, the Extensions page | Library › Rules › <page> |
+| A source page | Library › Sources › <source> |
+
+Library links to the landing page, a type's `plural` to its page, Rules to the
+landing page's `#rules`, and Sources to its `#sources`. `layouts/Base.astro`
+draws the trail from the page's path and the name the page gives it (its
+`crumb`), and fails the build of a page below a landing page that gives none,
+so a new route can't leave one out. The landing page, pages outside a ruleset
+(`/print/`, the style guide), and redirect pages have none. The breadcrumb is
+hidden in print.
 
 ### Rules pages
 
@@ -799,13 +855,14 @@ thousand entries. Past about 2,000, revisit the index size.
 
 ### Detail page
 
-- Art (only when the entry has it), name, and summary, with a line of chips
-  under the name: the type, then the entry's source (left out when it has
-  none), its author, and "Official" or "Homebrew"
-  ([Source and author](content-model.md#source-and-author)). An author of
-  `"publisher"` reads as the ruleset's publisher ("SRD 5.2 · Wizards of the
-  Coast · Official"). The source, author, and status chips are neutral, like a
-  card's source badge, and a long one wraps inside its chip.
+- Art (only when the entry has it), name, and summary. Under the name: the
+  type, then the source band
+  ([Shared components](styling.md#shared-components) "Source band"), naming
+  the source the entry counts under in the contents sidebar, with its status
+  and who it's by, and linking to the source's page
+  ([Source and author](content-model.md#source-and-author),
+  [Source pages](#source-pages)). An author of `"publisher"` reads as the
+  ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
 - The full stat block or card from the type's template, then a page type's
   components, in its order: each a section with its name as a heading one
   level below the entry's, anchored at `#<type>-<id>`, holding its rules text

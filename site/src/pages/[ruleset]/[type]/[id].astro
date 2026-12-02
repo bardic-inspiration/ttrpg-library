@@ -52,6 +52,7 @@ const props = Astro.props;
 ) : (
   <Base
     title={`${props.loaded.entry.name} · TTRPG Content Library`}
+    crumb={props.loaded.entry.name}
     og={{
       title: props.loaded.entry.name,
       description: props.loaded.entry.summary,

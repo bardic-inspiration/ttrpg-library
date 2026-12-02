@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [shell, collection]
+depends: [collection]
 ---
 
 # Type lists
@@ -46,7 +46,11 @@ records in `library.json`. Its parts, top to bottom:
 
 The Library's menu, its Type dropdown, and its Filters and Rules buttons are
 removed: types and rules are in the contents sidebar
-([shell.md](shell.md)). The page has a visible `h1`.
+([Contents sidebar](../../docs/site.md#contents-sidebar)). The page has a
+visible `h1`, under the breadcrumb ([Breadcrumbs](../../docs/site.md#breadcrumbs)).
+The toolbar and results sit on a sheet (`--color-sheet`) with a thin border
+and a soft shadow, on the desk, and the head's eyebrow reads the type's
+accent.
 
 Without JavaScript, the page renders the table of the type's entries, every
 source, each marked by its source, in the type's `defaultSort`, each name
@@ -117,7 +121,10 @@ its source, a "Homebrew" tag and the author for homebrew. Clicking a card
 outside its links opens the preview, as a row does.
 
 **Key line.** A short line per entry that names its key stats, used on
-cards, in the sidebar's lists, recent lists, the margin, and search results.
+cards, in the sidebar's lists, the landing page's Recently added (in place of
+the type's label it shows now), a source page's entry lists
+([Source pages](../../docs/site.md#source-pages), after each name), the
+margin, and search results.
 Each type's is a sentence in the ruleset's phrase book, `keyLine.<type>`, with
 facet slots read through the facets' formats
 ([Wording](../../docs/site.md#wording)): "CR 14 · Dragon", "Level 2
@@ -178,7 +185,7 @@ opens the entry in the preview pane:
 - **Below `40rem`:** a row opens the entry's page instead.
 
 The pane holds the entry's key line, name, subtitle, its source band
-([shell.md](shell.md) "The source band"), **Open page** and the Collection
+([Shared components](../../docs/styling.md#shared-components) "Source band"), **Open page** and the Collection
 button, then its stat block from its preview fragment, and a foot line with
 its source and "Esc closes".
 

@@ -58,6 +58,7 @@ const rec = (type: string, name: string, createdAt: string | null = null, rulese
   path: `${ruleset}/${type}/${name.toLowerCase()}/`,
   createdAt,
   source: 'S',
+  sourceKey: 'k',
 });
 
 describe('the landing page’s data', () => {
@@ -76,7 +77,7 @@ describe('the landing page’s data', () => {
       },
     } as unknown as Registry;
     const groups = [{ label: 'G', chapters: [{ type: 'spell', plural: 'Spells', count: 1 }, { type: 'creature', plural: 'Creatures', count: 1200 }] }];
-    const source = { name: 'S', official: false, author: 'a', count: 1201, types: { creature: 1200, spell: 1 } } satisfies SourceItem;
+    const source = { key: 'k', name: 'S', slug: 's', official: false, author: 'a', count: 1201, types: { creature: 1200, spell: 1 } } satisfies SourceItem;
     expect(sourceParts(reg, 'r', groups, source)).toEqual([
       { type: 'spell', count: 1, words: '1 spell' },
       { type: 'creature', count: 1200, words: '1,200 creatures' },
@@ -141,11 +142,11 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     expect(main).toMatch(/<li data-type="creature"[^>]*><a class="landing__tile"[^>]*href="\/dnd-5e-2024\/creature\/"/);
   });
 
-  it('draws each source as a book with its status, author and count, and its types in words', () => {
+  it('draws each source as a book with its status, author and count, and its types in words, linking to its page', () => {
     const sources = main.slice(main.indexOf('id="sources"'));
-    expect(sources).toMatch(/<li class="book"[^>]*data-status="official"/);
-    expect(sources).toMatch(/<span class="book__badge"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<p class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
-    expect(sources).toMatch(/data-status="homebrew"/);
+    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/srd-5-2\/"[^>]*data-status="official"/);
+    expect(sources).toMatch(/<span class="book__badge"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
+    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"[^>]*data-status="homebrew"/);
   });
 
   it('lists twelve recent entries, each with its type and its source', () => {

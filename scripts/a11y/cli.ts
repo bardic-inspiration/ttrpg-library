@@ -8,7 +8,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { launchChromium } from '../browser/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
 import { serveSite } from '../serve/index.ts';
-import { a11yPages, type IndexRecord, type RulesPageRef } from './index.ts';
+import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
 const BLOCKING = new Set(['serious', 'critical']);
@@ -28,7 +28,13 @@ for (const dir of (await readdir(RULESETS, { withFileTypes: true })).filter((d) 
   const extensions = (definition.rules ?? []).some((r) => r.extensions);
   for (const page of JSON.parse(listed) as { id: string; title: string }[]) rulesPages.push({ ruleset: definition.id, id: page.id, title: page.title, extensions });
 }
-const pages = a11yPages(records, rulesPages);
+// Each ruleset's source pages, as built.
+const sourcePages: SourcePageRef[] = [];
+for (const ruleset of new Set(records.map((r) => r.ruleset))) {
+  const built = await readdir(join(DIST, ruleset, 'sources'), { withFileTypes: true }).catch(() => []);
+  for (const dir of built.filter((d) => d.isDirectory())) sourcePages.push({ ruleset, slug: dir.name });
+}
+const pages = a11yPages(records, rulesPages, sourcePages);
 const server = await serveSite(DIST);
 const browser = await launchChromium();
 let failures = 0;

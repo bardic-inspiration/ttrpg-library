@@ -221,6 +221,15 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
     ([Display](content-model.md#display)).
   - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
     off by itself, not one of a list.
+- **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
+  with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
+  entry is: a band tinted official green (`--color-official-bg`) or homebrew
+  brown (`--color-homebrew-bg`), ruled on its start edge, holding a solid
+  "Official" or "Homebrew" badge, the source's name in bold ("SRD 5.2", or
+  "Uncollected homebrew"), and "by <publisher or author>", all one link to the
+  source's page ([Source pages](site.md#source-pages)). It wraps inside its
+  band, never widening the page. A detail page shows it under the name
+  ([Detail page](site.md#detail-page)).
 
 ### Accessibility
 
@@ -260,7 +269,8 @@ Target: WCAG 2.2 AA.
   first facet value, the first detail page of each type that has an
   entry, and the print view of those entries, checked once loaded (with
   `window.print` stubbed). Then it checks every rules page in each ruleset's
-  `rules/pages.json`, plus its Extensions page when it has one. It launches
+  `rules/pages.json`, plus its Extensions page when it has one, and every
+  source page `site/dist` holds ([Source pages](site.md#source-pages)). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
   ([Milestone PRs](workflow.md#milestone-prs)).

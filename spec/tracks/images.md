@@ -148,6 +148,9 @@ the processing.
   the request issue's template field for art submitted with content.
 - **Display size and aspect:** the exact crop and pixel sizes, set when the
   UI's art frame is built.
+- **Art on chapter tiles and source covers:** whether the landing page's tiles
+  and source cards ([Landing page](../../docs/site.md#landing-page)) and source
+  pages ([Source pages](../../docs/site.md#source-pages)) show art, and whose.
 
 ## Out of scope
 
