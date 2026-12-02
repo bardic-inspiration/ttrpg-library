@@ -12,7 +12,7 @@ const record = (type: string, id: string, facets: Record<string, unknown>) => ({
 });
 
 describe('a11yPages (docs/styling.md#accessibility)', () => {
-  it('checks each ruleset’s Library, a Library filtered to a type, one detail page per type with entries, and the print view', () => {
+  it('checks each ruleset’s landing page, a type’s page filtered, one detail page per type with entries, and the print view', () => {
     const pages = a11yPages([
       record('creature', 'cinder-hound', { 'stats.cr': 2, 'stats.size': ['medium'] }),
       record('creature', 'ash-wolf', { 'stats.cr': 1 }),
@@ -20,17 +20,17 @@ describe('a11yPages (docs/styling.md#accessibility)', () => {
     ]);
     expect(pages.map((p) => p.path)).toEqual([
       'dnd-5e-2024/',
-      'dnd-5e-2024/?f.type=creature&f.stats.cr=2..2',
+      'dnd-5e-2024/creature/?f.stats.cr=2..2',
       'dnd-5e-2024/creature/cinder-hound/',
       'dnd-5e-2024/spell/frost-lance/',
       'print/?ids=creature/cinder-hound,spell/frost-lance',
     ]);
     expect(pages.at(-1)).toMatchObject({ label: 'print view: cinder-hound, frost-lance', ready: '.print-entry' });
-    expect(pages[0]).toEqual({ label: 'Library: dnd-5e-2024', path: 'dnd-5e-2024/' });
+    expect(pages[0]).toEqual({ label: 'Landing page: dnd-5e-2024', path: 'dnd-5e-2024/' });
   });
 
   it('filters by an enum facet value when the first facet is one', () => {
-    expect(a11yPages([record('item', 'wand', { 'stats.rarity': 'very-rare' })])[1]!.path).toBe('dnd-5e-2024/?f.type=item&f.stats.rarity=very-rare');
+    expect(a11yPages([record('item', 'wand', { 'stats.rarity': 'very-rare' })])[1]!.path).toBe('dnd-5e-2024/item/?f.stats.rarity=very-rare');
   });
 
   it('checks each rules page, then the Extensions page of a ruleset that has one', () => {
@@ -48,7 +48,7 @@ describe('a11yPages (docs/styling.md#accessibility)', () => {
     ]);
   });
 
-  it('checks only the Library of an empty library', () => {
+  it('checks only the home URL of an empty library', () => {
     expect(a11yPages([])).toEqual([{ label: 'Library', path: '' }]);
   });
 });

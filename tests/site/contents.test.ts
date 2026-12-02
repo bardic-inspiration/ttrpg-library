@@ -72,11 +72,11 @@ describe('sourceList', () => {
       rec('class-feature', 'bo'),
     ]);
     expect(sources).toEqual([
-      { name: 'Test', official: true, author: 'The Publisher', count: 2 },
-      { name: 'SRD', official: true, author: 'The Publisher', count: 1 },
-      { name: UNCOLLECTED, official: false, author: 'ann', count: 2 },
-      { name: 'Ann’s Book', official: false, author: 'ann', count: 1 },
-      { name: UNCOLLECTED, official: false, author: 'bo', count: 1 },
+      { name: 'Test', official: true, author: 'The Publisher', count: 2, types: { condition: 2 } },
+      { name: 'SRD', official: true, author: 'The Publisher', count: 1, types: { creature: 1 } },
+      { name: UNCOLLECTED, official: false, author: 'ann', count: 2, types: { creature: 1, spell: 1 } },
+      { name: 'Ann’s Book', official: false, author: 'ann', count: 1, types: { creature: 1 } },
+      { name: UNCOLLECTED, official: false, author: 'bo', count: 1, types: { spell: 1 } },
     ]);
   });
 

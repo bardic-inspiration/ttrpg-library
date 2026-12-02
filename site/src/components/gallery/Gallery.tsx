@@ -6,8 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { TYPE, activeType, defaultScope, galleryConfig, isScopePath, sortChoices, validSort, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
-import { isActive, isDefaultScope, parseQuery, toQuery, typeValue, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
+import { TYPE, activeType, defaultScope, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
+import { isActive, isDefaultScope, parseQuery, toQuery, typeConfig, typeValue, withoutType, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
 import { libraryMenu } from '../../lib/gallery/menu.ts';
 import { computeView } from '../../lib/gallery/view.ts';
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
@@ -36,6 +36,8 @@ export interface GalleryProps {
   facetData?: FacetData;
   /** The ruleset whose Library this is; every ruleset's entries when it's left out, as in the style guide. */
   ruleset?: string;
+  /** The type whose page this is: the gallery shows it alone, with no Type dropdown, and leaves it out of the URL. */
+  type?: string;
 }
 
 const registry = registryJson as unknown as Registry;
@@ -43,15 +45,20 @@ const FOCUSABLE = 'input:not(:disabled), select:not(:disabled), button:not(:disa
 
 const resultText = (n: number) => (n === 0 ? 'No entries match.' : n === 1 ? '1 entry' : `${n} entries`);
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
-  const config = useMemo(() => galleryConfig(own, facetData), [own, facetData]);
+  const config = useMemo(() => {
+    const library = galleryConfig(own, facetData);
+    return fixed !== undefined && ruleset !== undefined ? typeConfig(library, typeKey(ruleset, fixed)) : library;
+  }, [own, facetData, ruleset, fixed]);
+  // A type page reads and writes its query without the type, which its route names.
+  const pageQuery = (query: string) => (fixed === undefined ? query : withoutType(query));
   // Every ruleset's records, which the cart reads; the gallery shows only its ruleset's.
   const [all, setRecords] = useState<LibraryRecord[] | undefined>(given);
   const records = useMemo(() => all?.filter((r) => Object.hasOwn(own, r.ruleset)), [all, own]);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<GalleryState>(() =>
-    parseQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search), config),
+    parseQuery(pageQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search)), config),
   );
   const cart = useCart();
   // On phones and tablets, Filters opens a panel over the results; on desktop the filters show in
@@ -102,9 +109,9 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   // Keep the URL in step with the view, without adding a history entry per keystroke.
   useEffect(() => {
     if (initialQuery !== undefined || typeof window === 'undefined') return;
-    const query = toQuery(state, config);
+    const query = pageQuery(toQuery(state, config));
     if (query !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${query}${window.location.hash}`);
-  }, [state, config, initialQuery]);
+  }, [state, config, initialQuery, fixed]);
 
   const view = useMemo(() => computeView(records ?? [], config, state), [records, config, state]);
 
@@ -172,7 +179,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 }}
               />
             </div>
-            <TypeSelect types={menu.types} onChange={changeType} />
+            {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
             <DisclosureButton
               class="gallery__filters-toggle"
               controls="gallery-filters"

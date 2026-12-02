@@ -8,6 +8,24 @@
       { "label": "Character options", "types": ["class", "subclass", "species", "background", "feat"] },
       { "label": "Adventures", "types": ["encounter", "map", "module", "character"] }
     ],
+    "quickReference": [
+      { "label": "Conditions", "type": "condition" },
+      {
+        "label": "Actions in combat",
+        "refs": [
+          "glossary/attack", "glossary/dash", "glossary/disengage", "glossary/dodge", "glossary/help", "glossary/hide",
+          "glossary/influence", "glossary/magic", "glossary/ready", "glossary/search", "glossary/study", "glossary/utilize"
+        ]
+      },
+      {
+        "label": "Often looked up",
+        "refs": [
+          "glossary/advantage", "glossary/disadvantage", "glossary/concentration", "glossary/cover", "glossary/difficult-terrain",
+          "glossary/opportunity-attacks", "glossary/grappling", "glossary/bloodied", "glossary/short-rest", "glossary/long-rest",
+          "glossary/death-saving-throw", "glossary/temporary-hit-points"
+        ]
+      }
+    ],
     "types": {
       "background": {
         "label": "Background",

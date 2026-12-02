@@ -1,0 +1,163 @@
+// A ruleset's landing page (docs/site.md#landing-page): the registry's `quickReference`, the
+// chapter tiles' names, the sources' type bars, Recently added, and the rendered page's sections.
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import { describe, expect, it } from 'vitest';
+import registryJson from '../../config/types.json' with { type: 'json' };
+import type { Registry } from '../../site/src/lib/gallery/config.ts';
+import { ruleNames } from '../../lib/rules.ts';
+import { loadRules } from '../../site/src/lib/rules.ts';
+import { quickReference, recentlyAdded, sourceParts, tileNames, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
+import { loadLanding } from '../../site/src/lib/landing-load.ts';
+import type { SourceItem } from '../../site/src/lib/contents.ts';
+
+const registry = registryJson as unknown as Registry;
+const rules = loadRules();
+
+describe('the registry’s quickReference (docs/site.md#type-registry)', () => {
+  it.each(Object.keys(registry))('%s names only rules types and rules that exist', (ruleset) => {
+    const data = rules.find((d) => d.ruleset === ruleset);
+    const groups = registry[ruleset]!.quickReference ?? [];
+    if (groups.length > 0) expect(data, 'a ruleset with a quick reference has rules').toBeDefined();
+    const names = data ? ruleNames(data) : new Map<string, string>();
+    for (const group of groups) {
+      if ('type' in group) expect(data!.types.map((t) => t.type), group.label).toContain(group.type);
+      else for (const ref of group.refs) expect(names.has(ref), `${group.label}: ${ref}`).toBe(true);
+    }
+  });
+
+  it('gives dnd-5e-2024 Conditions, Actions in combat, and Often looked up, each linking to its rule’s section', () => {
+    const groups = quickReference(registry, 'dnd-5e-2024', rules.find((d) => d.ruleset === 'dnd-5e-2024'));
+    expect(groups.map((g) => g.label)).toEqual(['Conditions', 'Actions in combat', 'Often looked up']);
+    expect(groups[1]!.chips[1]).toEqual({ key: 'glossary/dash', name: 'Dash', path: 'dnd-5e-2024/rules/glossary/#glossary-dash' });
+    expect(groups[0]!.chips[0]).toMatchObject({ key: 'condition/blinded', name: 'Blinded', path: 'dnd-5e-2024/rules/conditions/#condition-blinded' });
+  });
+
+  it('lists only the SRD’s conditions, not a homebrew condition such as condition/fading', () => {
+    const conditions = quickReference(registry, 'dnd-5e-2024', rules.find((d) => d.ruleset === 'dnd-5e-2024'))[0]!;
+    expect(conditions.chips.map((c) => c.name)).not.toContain('Fading');
+    expect(conditions.chips).toHaveLength(rules.find((d) => d.ruleset === 'dnd-5e-2024')!.primitives.filter((p) => p.type === 'condition').length);
+  });
+
+  it('leaves out a key the rules don’t have and a group left empty, and a ruleset with no rules', () => {
+    const data = rules.find((d) => d.ruleset === 'dnd-5e-2024')!;
+    const reg = {
+      ...registry,
+      'dnd-5e-2024': { ...registry['dnd-5e-2024']!, quickReference: [{ label: 'A', refs: ['glossary/dash', 'glossary/nope'] }, { label: 'B', refs: ['x/y'] }] },
+    } as Registry;
+    expect(quickReference(reg, 'dnd-5e-2024', data).map((g) => [g.label, g.chips.map((c) => c.key)])).toEqual([['A', ['glossary/dash']]]);
+    expect(quickReference(registry, 'dnd-5e-2024', undefined)).toEqual([]);
+  });
+});
+
+const rec = (type: string, name: string, createdAt: string | null = null, ruleset = 'r'): LandingRecord => ({
+  ruleset,
+  type,
+  name,
+  path: `${ruleset}/${type}/${name.toLowerCase()}/`,
+  createdAt,
+  source: 'S',
+});
+
+describe('the landing page’s data', () => {
+  it('names three of a chapter’s entries, spread through them by name', () => {
+    const records = ['F', 'b', 'A', 'e', 'C', 'D'].map((n) => rec('creature', n));
+    expect(tileNames('r', 'creature', records)).toEqual(['A', 'C', 'e']);
+    expect(tileNames('r', 'creature', records.slice(0, 2))).toEqual(['b', 'F']);
+    expect(tileNames('r', 'spell', records)).toEqual([]);
+  });
+
+  it('words a source’s types in chapter order, singular for one', () => {
+    const reg = {
+      r: {
+        label: 'R',
+        types: { creature: { label: 'Creature', plural: 'Creatures' }, spell: { label: 'Spell', plural: 'Spells' } },
+      },
+    } as unknown as Registry;
+    const groups = [{ label: 'G', chapters: [{ type: 'spell', plural: 'Spells', count: 1 }, { type: 'creature', plural: 'Creatures', count: 1200 }] }];
+    const source = { name: 'S', official: false, author: 'a', count: 1201, types: { creature: 1200, spell: 1 } } satisfies SourceItem;
+    expect(sourceParts(reg, 'r', groups, source)).toEqual([
+      { type: 'spell', count: 1, words: '1 spell' },
+      { type: 'creature', count: 1200, words: '1,200 creatures' },
+    ]);
+  });
+
+  it('lists the twelve newest entries of the ruleset, then by name, and no primitive', () => {
+    const records = [
+      ...Array.from({ length: 14 }, (_, i) => rec('creature', `C${String(i).padStart(2, '0')}`, `2026-01-${String(i + 1).padStart(2, '0')}`)),
+      rec('creature', 'B', '2026-01-14'),
+      rec('condition', 'Blinded'),
+      rec('creature', 'Other', '2027-01-01', 'other'),
+    ];
+    const recent = recentlyAdded('r', records);
+    expect(recent).toHaveLength(RECENT);
+    expect(recent.slice(0, 3).map((r) => r.name)).toEqual(['B', 'C13', 'C12']);
+    expect(recent.map((r) => r.name)).not.toContain('Blinded');
+    expect(recent.map((r) => r.name)).not.toContain('Other');
+  });
+
+  it('counts module/library-anomalies, with no source, under Uncollected homebrew, and counts by type sum to each source’s count', () => {
+    const landing = loadLanding(registry, 'dnd-5e-2024');
+    for (const source of landing.sources) expect(source.parts.reduce((n, p) => n + p.count, 0), source.name).toBe(source.count);
+    const uncollected = landing.sources.find((s) => s.name === 'Uncollected homebrew' && s.author === 'bardic-inspiration');
+    expect(uncollected?.types.module).toBeGreaterThan(0);
+  });
+});
+
+describe('the landing page (docs/site.md#landing-page)', async () => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+    },
+  });
+  const page = (await import('../../site/src/pages/[ruleset]/index.astro')).default;
+  const html = await container.renderToString(page, {
+    params: { ruleset: 'dnd-5e-2024' },
+    props: { label: 'D&D 5e' },
+    request: new Request('https://bardic-inspiration.github.io/dnd-5e-2024/'),
+  });
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+
+  it('heads the page with the site name and the ruleset, then a search that opens the defaultType page', () => {
+    expect(main).toMatch(/<h1 class="landing__title"[^>]*>TTRPG Library<\/h1>\s*<p class="landing__ruleset"[^>]*>D&amp;D 5e · 2024 rules<\/p>/);
+    expect(main).toMatch(/<form class="landing__search"[^>]*role="search"[^>]*action="\/dnd-5e-2024\/creature\/"[^>]*method="get"/);
+    expect(main).toMatch(/<input id="landing-q" name="q" type="search"/);
+  });
+
+  it('renders every section in order, with Rules at #rules and Sources at #sources', () => {
+    const headings = [...main.matchAll(/<h2 id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
+    expect(headings).toEqual(['Quick reference', 'Chapters', 'Rules', 'Sources', 'Recently added']);
+    expect(main).toMatch(/<section[^>]*id="rules"/);
+    expect(main).toMatch(/<section[^>]*id="sources"/);
+  });
+
+  it('links each quick-reference chip to its rule’s section, and each chapter tile to its type’s page', () => {
+    expect(main).toContain('<a class="landing__chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
+    expect(main).toMatch(/<li data-type="creature"[^>]*><a class="landing__tile"[^>]*href="\/dnd-5e-2024\/creature\/"/);
+  });
+
+  it('draws each source as a book with its status, author and count, and its types in words', () => {
+    const sources = main.slice(main.indexOf('id="sources"'));
+    expect(sources).toMatch(/<li class="book"[^>]*data-status="official"/);
+    expect(sources).toMatch(/<span class="book__badge"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<p class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
+    expect(sources).toMatch(/data-status="homebrew"/);
+  });
+
+  it('lists twelve recent entries, each with its type and its source', () => {
+    const recent = main.slice(main.indexOf('id="recently-added"'));
+    expect([...recent.matchAll(/<li data-type=/g)]).toHaveLength(RECENT);
+    expect(recent).toMatch(/<span class="landing__key"[^>]*>[^<]+<\/span>\s*<span class="landing__source"[^>]*>[^<]+<\/span>/);
+  });
+
+  it('leaves the top bar’s search out, and sends an old Library link on from the head', () => {
+    expect(html).not.toContain('header-search');
+    const head = html.slice(0, html.indexOf('</head>'));
+    expect(head).toContain('location.replace("/dnd-5e-2024/"');
+    expect(head).not.toContain('noindex');
+  });
+});

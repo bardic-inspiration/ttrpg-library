@@ -1,10 +1,10 @@
 // The page header's controls (docs/site.md#page-header): search, then, right-justified, the cart
-// menu and Export. Search is a form that opens a ruleset's Library with the query (`?q=`) when the
-// reader submits it, so it works without JavaScript; the Library has its own search, so the header
-// leaves it out there. The cart and Export act on the print cart alone, on every page; they need
-// JavaScript, so they render only once the island hydrates. Off the Library, they load
-// library.json when they first need the cart's entries, and entries it no longer has drop out of
-// the cart; on the Library, the gallery publishes the records it loaded.
+// menu and Export. Search is a form that opens a type's page with the query (`?q=`) when the
+// reader submits it, so it works without JavaScript; a landing page and a type's page have their
+// own search, so the header leaves it out there. The cart and Export act on the print cart alone,
+// on every page; they need JavaScript, so they render only once the island hydrates. Off a type's
+// page, they load library.json when they first need the cart's entries, and entries it no longer
+// has drop out of the cart; on a type's page, the gallery publishes the records it loaded.
 import { useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
@@ -21,9 +21,9 @@ import './header.css';
 export interface HeaderActionsProps {
   /** The site base URL, ending in `/`, where library.json is. */
   base: string;
-  /** The Library search opens: the page's ruleset's, or the home ruleset's. Defaults to `base`. */
+  /** The type's page search opens: the `defaultType` page of the page's ruleset, or of the home ruleset. Search is left out without it. */
   search?: string;
-  /** The page is a Library: the header leaves out search, and reads the gallery's records. */
+  /** The page is a type's page: the header reads the gallery's records. */
   library?: boolean;
   /** The page types, as `<ruleset>/<type>`, which have no PNG (docs/export.md#png). */
   pageTypes?: string[];
@@ -58,7 +58,7 @@ export const resetHeaderLibrary = () => {
   loading = undefined;
 };
 
-export default function HeaderActions({ base, search = base, library = false, pageTypes = [], ready: initial = false }: HeaderActionsProps) {
+export default function HeaderActions({ base, search, library = false, pageTypes = [], ready: initial = false }: HeaderActionsProps) {
   const [ready, setReady] = useState(initial);
   const [view, setView] = useState<LibraryView | undefined>(() => (library ? currentView() : undefined));
   const cart = useCart();
@@ -84,7 +84,7 @@ export default function HeaderActions({ base, search = base, library = false, pa
 
   return (
     <div class="header-actions">
-      {!library && (
+      {search !== undefined && (
         <form class="header-search" role="search" action={search} method="get">
           <label for="site-q">
             <SearchIcon /> Search
