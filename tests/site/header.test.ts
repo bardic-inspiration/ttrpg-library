@@ -47,9 +47,11 @@ const type = async (input: HTMLInputElement, value: string) => {
 };
 
 describe('the header search', () => {
-  it('is a labeled form that opens the Library with the query, so it works without JavaScript', () => {
-    const html = renderToString(h(HeaderActions, { base: BASE }));
-    expect(html).toContain('<form class="header-search" role="search" action="/ttrpg-library/" method="get">');
+  const SEARCH = `${BASE}dnd-5e-2024/creature/`;
+
+  it('is a labeled form that opens the defaultType page with the query, so it works without JavaScript', () => {
+    const html = renderToString(h(HeaderActions, { base: BASE, search: SEARCH }));
+    expect(html).toContain('<form class="header-search" role="search" action="/ttrpg-library/dnd-5e-2024/creature/" method="get">');
     expect(html).toMatch(/<label for="site-q">.*Search<\/label><input id="site-q" name="q" type="search" placeholder="Name"/);
   });
 
@@ -59,15 +61,16 @@ describe('the header search', () => {
     expect(html).not.toContain('cart-menu');
   });
 
-  it('submits to the Library from any other page', async () => {
-    await act(() => render(h(HeaderActions, { base: BASE }), root));
+  it('submits to the type’s page from any other page', async () => {
+    await act(() => render(h(HeaderActions, { base: BASE, search: SEARCH }), root));
     const submit = new Event('submit', { cancelable: true });
     root.querySelector('form')!.dispatchEvent(submit);
     expect(submit.defaultPrevented).toBe(false);
   });
 
-  it('leaves search out on the Library, whose gallery has its own', () => {
+  it('leaves search out when the page gives it no target: a landing page or a type’s page, which have their own', () => {
     expect(renderToString(h(HeaderActions, { base: BASE, library: true }))).not.toContain('header-search');
+    expect(renderToString(h(HeaderActions, { base: BASE }))).not.toContain('header-search');
   });
 });
 

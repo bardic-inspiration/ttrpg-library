@@ -16,15 +16,22 @@ Validation reads it only to confirm a ruleset and type are registered, and it
 never decides whether a field displays; the schema does
 ([content-model.md](content-model.md#situational-fields)).
 
-Per ruleset: a `label`, its display name in its Library's heading and title,
-and in the redirects from its old pages; an optional `edition`, shown after
-the label under the site name in the contents sidebar (`dnd-5e-2024`'s is
-"2024 rules"); an optional `defaultType`, the
-type its Library opens on when the URL names none (`dnd-5e-2024`'s is
-`creature`), without which the Library opens on the ruleset's first type; and
-an optional `chapters`, the contents sidebar's groups of types, in order, each
-`{ "label": …, "types": […] }` ([Contents sidebar](#contents-sidebar)). Per
-type:
+Per ruleset: a `label`, its display name in its landing page's title and in
+the redirects from its old pages; an optional `edition`, shown after the label
+under the site name in the contents sidebar and on the landing page
+(`dnd-5e-2024`'s is "2024 rules"); an optional `defaultType`, the type whose
+page search opens and an old Library link with no type goes to
+(`dnd-5e-2024`'s is `creature`), else the ruleset's first type; an optional
+`chapters`, the contents sidebar's and the landing page's groups of types, in
+order, each `{ "label": …, "types": […] }`
+([Contents sidebar](#contents-sidebar)); and an optional `quickReference`,
+the landing page's groups of rule chips, in order, each
+`{ "label": …, "type": … }`, every primitive of a rules type by name, or
+`{ "label": …, "refs": [ "glossary/dash", … ] }`, the named primitives and
+groups in order ([Landing page](#landing-page)). `dnd-5e-2024`'s are
+Conditions (`type: condition`), Actions in combat, and Often looked up;
+`tests/site/landing.test.ts` checks that every rules type and ref a
+`quickReference` names exists. Per type:
 
 | Key | Purpose |
 |---|---|
@@ -33,7 +40,7 @@ type:
 | `guideline` | The type's guideline file ([generation.md](generation.md#guidelines)) |
 | `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for its card alone, offered as neither |
 | `cardFields` | Facets shown on gallery cards; whether one reads as a chip is its schema's ([Display](content-model.md#display)) |
-| `defaultSort` | `<path>:<asc|desc>`: the sort the Library opens on from the type's old gallery URL and its detail page's type link ([Redirects](#redirects)), and returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
+| `defaultSort` | `<path>:<asc|desc>`: the sort the type's page opens on, and the style guide's gallery returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
 | `filters` | The filters the type's menu shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), and a `control`. A facet left out is still lifted, sorted by, and shown on cards |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
@@ -189,11 +196,11 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 
 | Route | Content |
 |---|---|
-| `/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
-| `/<ruleset>/` | The ruleset's Library: its entries in one gallery ([Gallery](#gallery)) |
-| `/<ruleset>/<type>/` | Redirects to the ruleset's Library on that type ([Redirects](#redirects)) |
+| `/` | Redirects to the home ruleset's landing page ([Redirects](#redirects)) |
+| `/<ruleset>/` | The ruleset's landing page ([Landing page](#landing-page)) |
+| `/<ruleset>/<type>/` | The type's page: the ruleset's gallery fixed to the type ([Gallery](#gallery)) |
 | `/<ruleset>/<type>/<id>/` | Detail page |
-| `/rulesets/` | Redirects to the home ruleset's Library ([Redirects](#redirects)) |
+| `/rulesets/` | Redirects to the Rules section of the home ruleset's landing page ([Redirects](#redirects)) |
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
 | `/<ruleset>/rules/extensions/` | The ruleset's Extensions page |
 | `/print/` | Print view for one or many entries ([export.md](export.md#print)) |
@@ -203,7 +210,7 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 Every page but the print and capture fragments sits in the frame
 ([The frame](#the-frame)): the contents sidebar, which names every chapter,
 rules page, and source, beside a main column with a sticky top bar and the
-page. The site name, at the head of the sidebar, opens the ruleset's Library;
+page. The site name, at the head of the sidebar, opens the ruleset's landing page;
 off a ruleset's pages, the sidebar shows the home ruleset, the registry's first
 (`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`, the
 library's only one. There is no site footer: the sidebar's foot holds its two
@@ -254,8 +261,8 @@ carded primitive. It holds, in order:
 
 1. **The site name**, "TTRPG Library", with the ruleset's `label` and
    `edition` under it ("D&D 5e · 2024 rules"), linking to the ruleset's
-   Library.
-2. **Library home**, linking to the ruleset's Library.
+   landing page.
+2. **Library home**, linking to the ruleset's landing page.
 3. **The chapters**: the ruleset's types with entries, under the registry's
    `chapters` groups, each heading in letter-spaced capitals, each type by its
    `plural` with a swatch of its accent and its count of entries (every
@@ -276,9 +283,51 @@ carded primitive. It holds, in order:
 6. **Attribution and GitHub**, at its foot.
 
 The link to the current page carries `aria-current="page"` and a gilt bar at
-the sidebar's left edge: Library home on the Library, a type on any of its
+the sidebar's left edge: Library home on the landing page, a type on any of its
 detail pages and on `/<ruleset>/<type>/`, a rules page on itself. Counts read
 "<n> entries" or "<n> sections" to assistive technology.
+
+### Landing page
+
+`/<ruleset>/` (`site/src/components/landing/Landing.astro`), static, on the
+desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
+in `site/src/lib/landing.ts`) from the sidebar's data and the same records. Top
+to bottom:
+
+1. **"TTRPG Library"** as the `h1`, and under it the ruleset's `label` and
+   `edition`, as the sidebar heads ("D&D 5e · 2024 rules").
+2. **Search**, a wide field (`role="search"`, labelled "Search") that opens
+   the `defaultType` page with the query, `/<ruleset>/<defaultType>/?q=…`,
+   so it works without JavaScript. Its placeholder says what it searches:
+   "Search creatures by name". The top bar leaves its own search out here
+   ([Page header](#page-header)).
+3. **Quick reference**: the registry's `quickReference` groups
+   ([Type registry](#type-registry)), each under its label in letter-spaced
+   capitals, its rules as chips linking to their sections on the rules pages.
+   A `type` group lists only the rules type's primitives, so the Conditions
+   group lists the SRD's conditions and no homebrew condition. A key the rules
+   don't have, and a group left with none, are left out; a ruleset with no
+   `quickReference` has no section.
+4. **Chapters**: the sidebar's chapter groups, each a grid of tiles under its
+   label. A tile, carrying the type's `data-type`, shows its `plural`, its
+   count, and three of its entries' names, spread evenly through them in name
+   order, on a sheet with a rule in the type's accent, and links to the type's
+   page.
+5. **Rules**, anchored at `#rules`: the sidebar's rules pages, each with its
+   count of sections, then Extensions.
+6. **Sources**, anchored at `#sources`: the sidebar's sources, in its order,
+   each a card drawn as a book, a spine in the official green or homebrew
+   brown, with an "Official" or "Homebrew" badge, its name, "by <author> ·
+   <n> entries", a bar of its entries by type in their accents (hidden from
+   assistive technology), and the same counts in words, "329 creatures · 339
+   spells", in chapter order. Cards aren't links.
+7. **Recently added**: the twelve entries of the ruleset created most
+   recently (`meta.createdAt`), newest first, then by name; primitives, which
+   have no creation date, are left out. Each shows its name, linking to its
+   page, its type's `label`, and the name of the source it counts under.
+
+The page's head runs the script that sends an old Library link on
+([Redirects](#redirects)); it isn't a redirect page, so it's indexed.
 
 ### Rules pages
 
@@ -315,8 +364,9 @@ Each page in a ruleset's `rules/pages.json` builds at
 
 A ruleset with a rules type that takes extensions also builds an Extensions
 page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
-A ruleset's Library lists its rules pages in `pages.json` order, then its
-Extensions page when it has one ([Gallery](#gallery) "Layout").
+The contents sidebar and the landing page list a ruleset's rules pages in
+`pages.json` order, then its Extensions page when it has one
+([Contents sidebar](#contents-sidebar), [Landing page](#landing-page)).
 
 A link to a primitive or group, from any entry or rules page, renders as its
 name linked to its anchor; refs carry the anchors' paths alongside the names
@@ -398,18 +448,34 @@ script that sends the reader on with their own query added after the target's,
 so a parameter they brought wins, and the fragment kept
 (`redirectScript` in `site/src/lib/redirects.ts`).
 
-**The home URL.** `/` is a redirect page to the home ruleset's Library
+**The home URL.** `/` is a redirect page to the home ruleset's landing page
 ([Pages and navigation](#pages-and-navigation)). Its script (`homeScript` in
 `site/src/lib/gallery/library-url.ts`) reads an old Library link's
 `f.ruleset`: when its first value is a registered ruleset, the reader goes to
-that ruleset's Library instead. The query and fragment come along, so
-`/?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell` opens
-`/dnd-5e-2024/?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell`, showing the
-whole ruleset, homebrew included, as it did.
+that ruleset's landing page instead. The query and fragment come along, and
+the landing page sends the link on to a type's page ("Old Library links"
+below), so `/?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell` opens
+`/dnd-5e-2024/spell/?f.ruleset=dnd-5e-2024`, showing every spell, homebrew
+included, as it did.
 
-**The old Rulesets page.** `/rulesets/` is a redirect page to the home
-ruleset's Library, whose menu lists the ruleset's rules pages
-([Gallery](#gallery) "Layout").
+**Old Library links.** The ruleset's Library was one gallery at
+`/<ruleset>/`, which is now the landing page. The landing page's head script
+(`landingScript` in `site/src/lib/gallery/library-url.ts`) sends a link whose
+query names `q`, `sort`, or any filter (`f.…`) to a type's page, with the rest
+of the query and the fragment:
+
+- **With `f.type`**, to the first type it names that the ruleset has: bare,
+  with the ruleset, in any case, encoded, or by a former key. So
+  `/dnd-5e-2024/?f.type=dnd-5e-2024/spell&f.stats.level=3` opens
+  `/dnd-5e-2024/spell/?f.stats.level=3`, the spells on level 3.
+- **Without one it knows**, such as `?q=frost`, to the ruleset's
+  `defaultType` page.
+
+A landing URL with none of those parameters, bare or with a fragment, stays.
+
+**The old Rulesets page.** `/rulesets/` is a redirect page to the Rules
+section of the home ruleset's landing page, `/<ruleset>/#rules`. Its script
+goes there without the reader's query or fragment.
 
 **The old About page.** `/about/` is a redirect page to the README's
 Attribution section on GitHub (`ATTRIBUTION_URL` in `lib/site.ts`), which
@@ -417,21 +483,12 @@ holds what the page did: what the library is, the SRD statement, and the
 licenses. Its script goes there without the reader's query or fragment, which
 mean nothing on GitHub.
 
-**Old type galleries.** The per-type galleries are gone;
-`/<ruleset>/<type>/` redirects to
-`/<ruleset>/?sort=<defaultSort>&f.ruleset=<ruleset>&f.type=<ruleset>/<type>`
-(`typeLibrary` in `site/src/lib/gallery/library-url.ts`), so the view opens as
-the type's gallery did: the whole ruleset, on the type, in its registry
-`defaultSort` (left out when it is `name:asc`). A detail page's type link goes
-to the same view.
-
 **Renamed types.** The registry lists a type's earlier keys under `formerly`,
 such as `item`'s `["magic-item"]`, and from them:
 
 - **The old pages** are built as redirect pages:
   `/<ruleset>/<old>/<id>/` sends the reader to the same page under the
-  current key, and `/<ruleset>/<old>/` to the ruleset's Library filtered to the
-  current type.
+  current key, and `/<ruleset>/<old>/` to the current type's page.
 - **Print and gallery queries** read an old key as the current one: an
   `ids` key such as `magic-item/wand-of-wonder`, and an old value of the
   `type` filter, bare or with its ruleset (`f.type=magic-item`,
@@ -448,20 +505,22 @@ Export, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
-  opens a ruleset's Library with the query, `/<ruleset>/?q=<query>`, when the
-  reader submits it, so it works without JavaScript: on one of a ruleset's
-  entries' or rules pages, that ruleset's; on every other page, the home
-  ruleset's (`pageRuleset` in `site/src/lib/gallery/library-url.ts`). The
-  query reads as the Library's search ([Gallery](#gallery) "Search") under the
-  default filters. A Library has its own search, which filters as the reader
-  types ([Gallery](#gallery) "Layout"), so the header leaves this one out
-  there.
+  opens a ruleset's `defaultType` page with the query,
+  `/<ruleset>/<defaultType>/?q=<query>`, when the reader submits it, so it
+  works without JavaScript: on one of a ruleset's entries' or rules pages,
+  that ruleset's; on every other page, the home ruleset's (`pageRuleset` and
+  `defaultType` in `site/src/lib/gallery/library-url.ts`). The query reads as
+  the gallery's search ([Gallery](#gallery) "Search") under the default
+  filters. A landing page leads with its own search
+  ([Landing page](#landing-page)), and a type's page has its gallery's, which
+  filters as the reader types ([Gallery](#gallery) "Layout"), so the header
+  leaves this one out on both (`pageType` reads a type's page from its path).
 - **The cart** is the cart menu ([Gallery](#gallery) "Cart and set actions"),
   directly left of Export.
 - **Export** is the one export control on every page
   ([Controls](export.md#controls)). It acts on the cart, and only the cart:
   its accessible name says so ("Export 3 in cart"), and it's disabled while
-  the cart is empty, whatever a Library's filters show. Off a Library, Export
+  the cart is empty, whatever a gallery's filters show. Off a type's page, Export
   and the cart menu load `library.json` when they first need the cart's
   entries, so entries the library no longer has drop out of the cart. They
   need JavaScript, so they render once the island hydrates.
@@ -471,31 +530,35 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
 ### Gallery
 
-**One Library per ruleset.** Each ruleset's Library, at `/<ruleset>/`, is one
+**One gallery per type.** Each type's page, `/<ruleset>/<type>/`, is one
 Preact island (`site/src/components/gallery/`, logic in
-`site/src/lib/gallery/`) over that ruleset's entries alone, so types and
-content never mix between rulesets: its filters, sorts, and types are the
-ruleset's part of the registry (`rulesetRegistry` in
-`site/src/lib/gallery/library-url.ts`). The ruleset stays part of the view's
-filter state (`f.ruleset`, see "Filters"), set by the page and old links
-rather than in the menu. The cart is one across rulesets
+`site/src/lib/gallery/`), the ruleset's Library, fixed to that type: it shows
+the type's entries alone, with no Type dropdown, since the contents sidebar
+changes type, and it opens on the type's registry `defaultSort`
+(`typeConfig` in `site/src/lib/gallery/state.ts`). Its filters and sorts are
+the ruleset's part of the registry (`rulesetRegistry` in
+`site/src/lib/gallery/library-url.ts`), so content never mixes between
+rulesets. The ruleset stays part of the view's filter state (`f.ruleset`, see
+"Filters"), set by old links rather than in the menu. The style guide's
+gallery, over every ruleset's fixtures, isn't fixed to a type and keeps the
+Type dropdown. The cart is one across rulesets
 ([Cart and set actions](#gallery)).
 
 **Loading.** The island fetches `library.json` once per page load, revalidated
 ([Fresh data](#fresh-data)), and filters it in memory; the cart reads every
 ruleset's records from it. Without JavaScript, the page shows a
-plain list of each of the ruleset's entries by name, linked to its detail
+plain list of each of the type's entries by name, linked to its detail
 page.
 
-**Layout.** The Library scrolls as a page, in the frame
-([The frame](#the-frame)). The Library's `h1` is visually hidden so the top
-bar opens directly into the menu and results while keeping the heading
-landmark for assistive technology.
+**Layout.** A type's page scrolls as a page, in the frame
+([The frame](#the-frame)). Its `h1`, the type's `plural`, is visually hidden
+so the top bar opens directly into the menu and results while keeping the
+heading landmark for assistive technology.
 
 The menu holds: search, a field labeled "Search" (placeholder "Name",
 `role="search"`) that filters the results as the reader types, keeping the other
-filters and the sort, and shows the query the URL holds; the Type dropdown;
-Sources; and the active type's filters ("Filters" below). The cart and Export
+filters and the sort, and shows the query the URL holds; the Type dropdown,
+off a type's page; Sources; and the active type's filters ("Filters" below). The cart and Export
 sit in the top bar ([Page header](#page-header)), and the ruleset's rules
 pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
 
@@ -505,8 +568,8 @@ pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
   it, level with Sort at the head of the results, and Sources and the type's
   filters stay in view.
 - **Phones and tablets (below `64rem`).** The gallery bar is two thin rows
-  above the results: (1) Search, full width; (2) the Type dropdown, then a
-  **Filters** button (`aria-expanded`, using the shared `DisclosureButton`).
+  above the results: (1) Search, full width; (2) the Type dropdown, where
+  there is one, then a **Filters** button (`aria-expanded`, using the shared `DisclosureButton`).
   Filters opens a scrollable panel over the results holding Sources and the
   type's filters. Opening it moves focus into it; closing it by its button or
   Escape returns focus to the button, and a click or tap outside the menu
@@ -565,7 +628,7 @@ which entries are in the results at all. The type and its filters narrow
 those entries. Every filter checkbox behaves the same way: it reads checked
 when its filter holds its value, and a click adds or removes that value.
 
-- **Type** is a native `<select>` labeled "Type", for the type filter
+- **Type**, off a type's page, is a native `<select>` labeled "Type", for the type filter
   (`f.type`), listing the ruleset's types that have entries, and the active
   one, by their `plural` label, in registry order. Exactly one type is active.
   Each option shows its count of entries under the current search and
@@ -637,7 +700,7 @@ when its filter holds its value, and a click adds or removes that value.
   `noun` and a group by its `qualifier`, else by name: Equipment's Group lists
   Weapon, Martial under it, and Martial Melee Weapons under that.
 
-**Changing type.** Choosing another type clears the filters of the type it
+**Changing type.** In the style guide's gallery, choosing another type clears the filters of the type it
 leaves, and keeps the search and Sources. The sort returns to the new type's
 `defaultSort`, else `name:asc`.
 
@@ -648,7 +711,8 @@ on Spells, it lists name, date added, level, school, and the spell's other
 facets, but not CR. A sort the type doesn't offer reads as `name:asc`. Ordered enums sort by declared order, an array
 facet (size) by its first item, a span by its minimum. Ties break by name, then ruleset, type, and id,
 so the order never depends on `library.json` order. Entries missing the sort
-value go last in either direction. The Library starts on `name:asc`.
+value go last in either direction. A type's page starts on its registry
+`defaultSort`; the style guide's gallery on `name:asc`.
 
 **Search.** A filter on names: an entry matches when its `name` contains the
 query, ignoring case and accents, so "barb" and "BARB" find the Barbarian and
@@ -685,9 +749,11 @@ values, such as a range on a filter under chips, are ignored; of several
 sorts, the last one offered applies. The gallery rewrites the URL as the view
 changes, replacing the history entry, in one canonical form: the ruleset,
 source, author, and type filters, then the type's filters in its menu order,
-with the default sort and ignored parameters left out. The type is always
-written, so a link always names it. The redirects from type galleries and a
-detail page's type link keep working unchanged.
+with the default sort and ignored parameters left out. A type's page neither
+reads nor writes `f.type`, since its route names the type, so
+`/dnd-5e-2024/spell/?f.stats.level=3` is the spells on level 3; the style
+guide's gallery always writes it. An old Library link's query reads the same
+on the type's page it's sent to ([Redirects](#redirects)).
 
 **Cart and set actions.**
 
@@ -773,7 +839,7 @@ thousand entries. Past about 2,000, revisit the index size.
   spell list. A label with links on both sides shows in both sections, and
   a page without homebrew links has no Homebrew section. A homebrew page's
   links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
-- The type, linked to its ruleset's Library filtered to it ([Redirects](#redirects)).
+- The type, linked to its page ([Gallery](#gallery)).
 - A provenance line: created and updated dates. It doesn't name the entry's
   source issues: an entry page links nothing on GitHub but the contents
   sidebar's foot. An imported entry's line adds "Adapted from a work by <author>",
@@ -1000,7 +1066,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
 - `config/types.json`: the registry.
 - `lib/wording/` and `rulesets/<ruleset>/phrases.json`: the wording layer.
 - `scripts/build-index/`: the index builder.
-- `site/src/pages/`: routes. `site/src/components/`: the gallery, detail,
+- `site/src/pages/`: routes. `site/src/components/`: the landing page, gallery, detail,
   print, and template components. `site/src/lib/`: their logic, including
   `gallery/`, `display.ts`, `markdown.ts`, `format.ts`, and `fetch-fresh.ts`.
 

@@ -41,6 +41,13 @@ describe('Gallery', () => {
     expect(render({ initialQuery: '?f.type=item' })).toContain('data-rarity="uncommon"');
   });
 
+  it('on a type’s page, shows that type alone, whatever the query names, with no Type dropdown', () => {
+    const html = render({ ruleset: 'dnd-5e-2024', type: 'spell', initialQuery: '?f.type=creature' });
+    expect(html).not.toContain('gallery-type');
+    expect(html).toContain('<dt>Level</dt><dd>1</dd>');
+    expect(html).not.toContain('<dt>CR</dt>');
+  });
+
   it('shows art on a card only when the entry has it', () => {
     const withArt = records.map((r) =>
       r.id === 'cinder-hound' ? { ...r, image: 'assets/images/dnd-5e-2024/creature/cinder-hound.webp' } : r,

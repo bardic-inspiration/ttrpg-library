@@ -22,8 +22,9 @@ where it's licensed).
 - [Source and author](../../docs/content-model.md#source-and-author):
   official content and each ruleset's publisher.
 - [Licenses](../../docs/licensing.md#licenses).
-- [Gallery](../../docs/site.md#gallery) "Layout": each ruleset's Library
-  lists its rules pages and its Extensions page below the filter menu.
+- [Contents sidebar](../../docs/site.md#contents-sidebar) and
+  [Landing page](../../docs/site.md#landing-page): each ruleset's rules pages
+  and its Extensions page.
 
 ## Design
 

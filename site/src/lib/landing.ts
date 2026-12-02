@@ -1,0 +1,106 @@
+// A ruleset's landing page data (docs/site.md#landing-page): its quick reference, its chapter
+// tiles, its sources' type bars, and its recently added entries. Pure functions over the
+// registry, the rules data, and the library's records, so the page and its tests read the same rules.
+
+import { ruleKey, ruleNames, rulePaths, type RulesData } from '../../../lib/rules.ts';
+import type { ChapterGroup, SourceItem } from './contents.ts';
+import type { Registry } from './gallery/config.ts';
+
+/** One rule chip: the rule's name, and its section's path under the site base. */
+export interface RuleChip {
+  key: string;
+  name: string;
+  path: string;
+}
+
+export interface QuickReferenceGroup {
+  label: string;
+  chips: RuleChip[];
+}
+
+/**
+ * A ruleset's quick reference, from its registry `quickReference`: each group's rules, as chips.
+ * A `type` group lists every primitive of that rules type, by name (not its extensions, which are
+ * entries); a `refs` group lists the named primitives and groups in its order. A key the rules
+ * data doesn't have is left out, and so is a group left with none.
+ */
+export function quickReference(registry: Registry, ruleset: string, data: RulesData | undefined): QuickReferenceGroup[] {
+  const groups = registry[ruleset]?.quickReference ?? [];
+  if (!data) return [];
+  const names = ruleNames(data);
+  const paths = rulePaths(data);
+  const chip = (key: string): RuleChip[] => {
+    const name = names.get(key);
+    const path = paths.get(key);
+    return name !== undefined && path !== undefined ? [{ key, name, path }] : [];
+  };
+  return groups
+    .map((group) => ({
+      label: group.label,
+      chips: 'type' in group ? data.primitives.filter((p) => p.type === group.type).flatMap((p) => chip(ruleKey(p))) : group.refs.flatMap(chip),
+    }))
+    .filter((group) => group.chips.length > 0);
+}
+
+/** What the landing page reads of one entry or carded primitive. */
+export interface LandingRecord {
+  ruleset: string;
+  type: string;
+  name: string;
+  /** Its page, or a primitive's section, under the site base. */
+  path: string;
+  /** Null for a primitive, which has no `meta`. */
+  createdAt: string | null;
+  /** The name of the source it counts under in the sidebar (docs/site.md#contents-sidebar). */
+  source: string;
+}
+
+/** How many of a chapter's entries its tile names. */
+export const TILE_NAMES = 3;
+
+/**
+ * The names a chapter's tile shows: three of its entries and carded primitives, spread evenly
+ * through them in name order, so a tile doesn't read as the start of the alphabet.
+ */
+export function tileNames(ruleset: string, type: string, records: LandingRecord[]): string[] {
+  const names = records
+    .filter((r) => r.ruleset === ruleset && r.type === type)
+    .map((r) => r.name)
+    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  if (names.length <= TILE_NAMES) return names;
+  return Array.from({ length: TILE_NAMES }, (_, i) => names[Math.floor((i * names.length) / TILE_NAMES)]!);
+}
+
+/** One part of a source's type bar: a type with entries in it, and how many. */
+export interface SourcePart {
+  type: string;
+  count: number;
+  /** "12 creatures", "1 spell": the count and the type's plural or label, in lower case. */
+  words: string;
+}
+
+/**
+ * A source's entries by type, in the chapters' order (the order of the landing page's tiles), each
+ * worded by its count.
+ */
+export function sourceParts(registry: Registry, ruleset: string, groups: ChapterGroup[], source: SourceItem): SourcePart[] {
+  const types = registry[ruleset]?.types ?? {};
+  const order = groups.flatMap((group) => group.chapters.map((c) => c.type));
+  return order.flatMap((type) => {
+    const count = source.types[type];
+    if (!count) return [];
+    const noun = count === 1 ? types[type]!.label : types[type]!.plural;
+    return [{ type, count, words: `${count.toLocaleString('en')} ${noun.toLowerCase()}` }];
+  });
+}
+
+/** How many entries Recently added lists. */
+export const RECENT = 12;
+
+/** A ruleset's twelve most recently created entries, newest first, then by name; primitives, with no creation date, are left out. */
+export function recentlyAdded(ruleset: string, records: LandingRecord[]): LandingRecord[] {
+  return records
+    .filter((r): r is LandingRecord & { createdAt: string } => r.ruleset === ruleset && r.createdAt !== null)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+    .slice(0, RECENT);
+}

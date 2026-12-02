@@ -1,6 +1,7 @@
 ---
-// The old Rulesets page (docs/site.md#redirects): it redirects to the home ruleset's Library, whose
-// menu lists the ruleset's rules pages (docs/site.md#gallery "Layout").
+// The old Rulesets page (docs/site.md#redirects): it redirects to the Rules section of the home
+// ruleset's landing page, which lists the ruleset's rules pages, without the reader's query or
+// fragment, since the target has its own.
 import Base from '../layouts/Base.astro';
 import { homeRuleset, libraryPath } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
@@ -8,8 +9,8 @@ import { url } from '../lib/url';
 import registryJson from '@library/config/types.json';
 
 const registry = registryJson as unknown as Registry;
-const moved = url(libraryPath(homeRuleset(registry)));
+const moved = `${url(libraryPath(homeRuleset(registry)))}#rules`;
 ---
-<Base title="Rules · TTRPG Content Library" redirect={moved}>
-  <p>Each ruleset's rules pages are listed in its Library: <a href={moved}>{registry[homeRuleset(registry)]?.label} Library</a>.</p>
+<Base title="Rules · TTRPG Content Library" redirect={moved} redirectWith={`location.replace(${JSON.stringify(moved)});`}>
+  <p>Each ruleset's rules pages are listed on its landing page: <a href={moved}>{registry[homeRuleset(registry)]?.label} rules</a>.</p>
 </Base>

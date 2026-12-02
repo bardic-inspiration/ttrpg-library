@@ -48,9 +48,22 @@ export interface ChapterGroupConfig {
   types: string[];
 }
 
+/**
+ * A group of rule chips on a ruleset's landing page (docs/site.md#type-registry): every primitive
+ * of a rules type, by name, or the rules named by key (`glossary/dash`), in order.
+ */
+export type QuickReferenceGroup = { label: string; type: string } | { label: string; refs: string[] };
+
 export type Registry = Record<
   string,
-  { label: string; edition?: string; defaultType?: string; chapters?: ChapterGroupConfig[]; types: Record<string, TypeConfig> }
+  {
+    label: string;
+    edition?: string;
+    defaultType?: string;
+    chapters?: ChapterGroupConfig[];
+    quickReference?: QuickReferenceGroup[];
+    types: Record<string, TypeConfig>;
+  }
 >;
 
 /** One record of library.json, in the docs/site.md#index-build shape and key order. */

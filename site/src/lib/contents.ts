@@ -31,6 +31,8 @@ export interface SourceItem {
   /** Who it's by: the ruleset's publisher for official content, else the entries' author. */
   author: string;
   count: number;
+  /** Its count of entries by type. */
+  types: Record<string, number>;
 }
 
 /** The label of the group that holds every type with entries that no `chapters` group names. */
@@ -65,6 +67,10 @@ export function chapterGroups(registry: Registry, ruleset: string, records: Cont
   return [...groups, more].filter((group) => group.chapters.length > 0);
 }
 
+/** The name of the source an entry counts under: its `source`, else the ruleset's label when it's official, else "Uncollected homebrew". */
+export const sourceName = (registry: Registry, record: Pick<ContentsRecord, 'ruleset' | 'source' | 'author'>): string =>
+  record.source ?? (record.author === PUBLISHER ? (registry[record.ruleset]?.label ?? record.ruleset) : UNCOLLECTED);
+
 /**
  * A ruleset's sources, one per `source` with entries. An entry with no `source` counts under
  * "Uncollected homebrew" by its author, or under the ruleset's own label by its publisher when
@@ -77,11 +83,12 @@ export function sourceList(registry: Registry, ruleset: string, publisher: strin
   for (const record of records) {
     if (record.ruleset !== ruleset || !config.types[record.type]) continue;
     const official = record.author === PUBLISHER;
-    const name = record.source ?? (official ? config.label : UNCOLLECTED);
+    const name = sourceName(registry, record);
     const author = official ? publisher : record.author;
     const key = `${official}\u0000${name}\u0000${author}`;
-    const item = sources.get(key) ?? { name, official, author, count: 0 };
+    const item = sources.get(key) ?? { name, official, author, count: 0, types: {} };
     item.count += 1;
+    item.types[record.type] = (item.types[record.type] ?? 0) + 1;
     sources.set(key, item);
   }
   return [...sources.values()].sort(

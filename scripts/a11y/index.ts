@@ -44,17 +44,17 @@ export interface RulesPageRef {
 }
 
 export function a11yPages(records: IndexRecord[], rulesPages: RulesPageRef[] = []): A11yPage[] {
-  // Each ruleset's Library, from the rulesets the entries and rules pages name; the home URL when none does.
+  // Each ruleset's landing page, from the rulesets the entries and rules pages name; the home URL when none does.
   const rulesets = [...new Set([...records.map((r) => r.ruleset), ...rulesPages.map((p) => p.ruleset)])];
   const pages: A11yPage[] = [
-    ...(rulesets.length === 0 ? [{ label: 'Library', path: '' }] : rulesets.map((ruleset) => ({ label: `Library: ${ruleset}`, path: `${ruleset}/` }))),
+    ...(rulesets.length === 0 ? [{ label: 'Library', path: '' }] : rulesets.map((ruleset) => ({ label: `Landing page: ${ruleset}`, path: `${ruleset}/` }))),
   ];
   const first = records[0];
   if (first) {
     const filter = filterFor(first);
     pages.push({
-      label: `Library, filtered to ${first.type}`,
-      path: `${first.ruleset}/?f.type=${encodeURIComponent(first.type)}${filter ? `&${filter}` : ''}`,
+      label: `${first.type} page, filtered`,
+      path: `${first.ruleset}/${first.type}/${filter ? `?${filter}` : ''}`,
     });
   }
   const firsts = firstOfEachType(records);

@@ -67,11 +67,11 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(html).toMatch(/<div class="shell"><nav id="contents" class="contents"[^>]*aria-label="Contents"[\s\S]*<\/nav>\s*<div class="shell__scrim" hidden><\/div>\s*<div class="shell__main"><header class="site-header">[\s\S]*<\/header>\s*<main class="site-main">/);
   });
 
-  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search off a Library (docs/site.md#page-header)', async () => {
+  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site.md#page-header)', async () => {
     const html = await renderBase({ title: 'Test' });
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
     expect(header).toMatch(/<button type="button" class="button button--icon site-header__menu" aria-label="Contents" aria-controls="contents" hidden>/);
-    expect(header).toMatch(/<div class="header-actions"><form class="header-search" role="search" action="\/dnd-5e-2024\/" method="get">/);
+    expect(header).toMatch(/<div class="header-actions"><form class="header-search" role="search" action="\/dnd-5e-2024\/creature\/" method="get">/);
     expect(header).toContain('name="q"');
     expect(header).not.toContain('TTRPG Library');
     expect(header).not.toContain('<nav');
@@ -126,20 +126,21 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(contents(await renderBase({ title: 'Test' }))).not.toContain('aria-current');
   });
 
-  it('leaves the header search out on a ruleset’s Library', async () => {
-    const html = await renderBase({ title: 'Test' }, '/dnd-5e-2024/');
+  it.each(['/dnd-5e-2024/', '/dnd-5e-2024/spell/'])('leaves the header search out on %s, a landing page or a type’s page, which have their own', async (path) => {
+    const html = await renderBase({ title: 'Test' }, path);
     expect(html).not.toContain('header-search');
   });
 
-  it('sends the old Rulesets page on to the home ruleset’s Library, which lists its rules pages (docs/site.md#redirects)', async () => {
+  it('sends the old Rulesets page on to the Rules section of the home ruleset’s landing page (docs/site.md#redirects)', async () => {
     const page = (await import('../../site/src/pages/rulesets.astro')).default;
     const html = await renderBase({}, '/rulesets/', page);
-    expect(html).toContain('<meta http-equiv="refresh" content="0; url=/dnd-5e-2024/">');
+    expect(html).toContain('<meta http-equiv="refresh" content="0; url=/dnd-5e-2024/#rules">');
+    expect(html).toContain('location.replace("/dnd-5e-2024/#rules");');
   });
 
-  it('opens the page’s own ruleset’s Library from search on its entries’ pages', async () => {
+  it('opens the page’s own ruleset’s defaultType page from search on its entries’ pages', async () => {
     const html = await renderBase({ title: 'Test' }, '/dnd-5e-2024/spell/fireball/');
-    expect(html).toContain('action="/dnd-5e-2024/"');
+    expect(html).toContain('action="/dnd-5e-2024/creature/"');
   });
 
   it('writes Open Graph tags when a page gives them', async () => {

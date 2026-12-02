@@ -22,40 +22,19 @@ This area serves P9 (stable URLs, an original look) and P10.
   and the top bar.
 - [Page header](../../docs/site.md#page-header): the top bar's search form, the
   cart, and Export.
-- [Redirects](../../docs/site.md#redirects): the home URL and old type
-  galleries.
+- [Landing page](../../docs/site.md#landing-page): each ruleset's landing
+  page.
+- [Redirects](../../docs/site.md#redirects): the home URL and old Library
+  links.
 - [Palette](../../docs/styling.md#palette): the binding, desk, sheet, official,
   and homebrew colors, and an accent per type.
 - Code: `site/src/layouts/Base.astro`, `components/shell/Contents.astro`,
   `components/header/HeaderActions.tsx`, `pages/index.astro`,
   `pages/[ruleset]/index.astro`, `pages/[ruleset]/[type]/index.astro`,
-  `lib/gallery/library-url.ts`, `lib/contents.ts`.
+  `components/landing/Landing.astro`, `lib/gallery/library-url.ts`,
+  `lib/contents.ts`, `lib/landing.ts`.
 
 ## Design
-
-### Routes
-
-| Route | Content |
-|---|---|
-| `/` | Redirects to the home ruleset's landing page, as it redirects to its Library now |
-| `/<ruleset>/` | The ruleset's landing page ("The landing page" below) |
-| `/<ruleset>/<type>/` | The type's list ([library.md](library.md)); no longer a redirect |
-| `/<ruleset>/<type>/<id>/` | Detail page ([entry-page.md](entry-page.md)) |
-| `/<ruleset>/rules/<page>/` | A rules page ([lookup.md](lookup.md)) |
-| `/<ruleset>/sources/<source>/` | A source page ("Source pages" below) |
-
-Other routes keep their content. Old links keep working (P9):
-
-- **An old Library link**, `/<ruleset>/?…` with `f.type`, goes to that type's
-  list with the rest of the query, so
-  `/dnd-5e-2024/?f.type=dnd-5e-2024/spell&f.stats.level=3` opens
-  `/dnd-5e-2024/spell/?f.stats.level=3`. One with `q` and no `f.type` goes to
-  the ruleset's `defaultType` list with it. The landing page's script reads
-  them (`homeScript` and `typeLibrary` in `library-url.ts` move with it); a
-  bare landing URL stays.
-- **The home URL's** `f.ruleset` rule is kept: it picks the ruleset, then the
-  rule above applies.
-- **Renamed types' pages** (`formerly`) redirect to the current type's list.
 
 ### The top bar
 
@@ -64,36 +43,21 @@ The frame and its contents sidebar are built
 
 - **Search:** a button styled as a field, "Search creatures, spells, items,
   rules…", with a `/` key hint, that opens the search palette
-  ([lookup.md](lookup.md)). Until the palette is built, and without
-  JavaScript, it is the current search form, which opens the `defaultType`
-  list with `?q=`. The landing page leaves it out, since its own search leads
-  the page.
+  ([lookup.md](lookup.md)). Without JavaScript, it stays the search form
+  ([Page header](../../docs/site.md#page-header)).
 
 ### The landing page
 
-`/<ruleset>/` (`pages/[ruleset]/index.astro`), static, top to bottom:
+The landing page is built ([Landing page](../../docs/site.md#landing-page)).
+What's left of it:
 
-1. **"TTRPG Library"** as the `h1`, and under it the ruleset's label as a
-   subheading ("D&D 5e 2024 Rules"). No slogan or paragraph.
-2. **Search**, a wide field-styled button that opens the palette, with
-   example queries as its placeholder.
-3. **Quick reference**: groups of rule chips, each linking to the rule's
-   section; [lookup.md](lookup.md) "Rule and entry previews" makes them open
-   the rule's text in place. The groups are registry data: the ruleset gains `quickReference`, a
-   list of `{ "label": …, "type": … }` (every primitive of a rules type, by
-   name) or `{ "label": …, "refs": [ "glossary/dash", … ] }`. `dnd-5e-2024`'s
-   are Conditions (`type: condition`), Actions in combat, and Often looked up.
-4. **Chapters**: one tile per type, under the `chapters` groups: its `plural`,
-   its count, and three of its entries' names. A tile links to the type's
-   list.
-5. **Rules**, anchored at `#rules`: the rules pages, as in the sidebar.
-6. **Sources**, anchored at `#sources`: one card per source, drawn as a book
-   with a spine: "Official" or "Homebrew", its name, "by <author> · <n>
-   entries", a bar of its entries by type in their accent colors, and the counts
-   by type in words. A card links to its source page.
-7. **Recently added**: the twelve most recently created entries (no
-   primitives), each with its key line ([library.md](library.md) "Key
-   line") and its source.
+- **Search** becomes a wide field-styled button that opens the palette, with
+  example queries as its placeholder.
+- **Quick reference** chips open the rule's text in place
+  ([lookup.md](lookup.md) "Rule and entry previews").
+- **Sources**: a card links to its source page ("Source pages" below).
+- **Recently added**: each entry shows its key line ([library.md](library.md)
+  "Key line") in place of its type's label.
 
 ### Source pages
 
@@ -147,23 +111,13 @@ and stat-block headings read the type's accent.
   the breadcrumb is Library › Creatures › Adult Black Dragon, each a link but
   the last.
 - `condition/fading`, a homebrew condition: the sidebar counts it under
-  Bardic's Compendium of Test Fixtures; the Conditions quick-reference group
-  lists only the SRD's primitives.
+  Bardic's Compendium of Test Fixtures.
 - `module/library-anomalies`, with no `source`: it counts under "Uncollected
   homebrew" by bardic-inspiration, whose source page lists it.
-- The old link `/dnd-5e-2024/?f.type=dnd-5e-2024/spell&f.stats.level=3` opens
-  the spell list on level 3.
 
 ## Done when
 
-- `/<ruleset>/` builds the landing page with the sections above, and
-  `/<ruleset>/<type>/` and `/<ruleset>/sources/<source>/` build for every type
-  with entries and every source.
-- A test checks the `quickReference` registry key: every type and ref it
-  names exists.
-- Tests check the old-link rules: `f.type` and `q` queries on `/<ruleset>/`
-  resolve to the type's list with the rest of the query, and `/` keeps its
-  `f.ruleset` rule.
+- `/<ruleset>/sources/<source>/` builds for every source.
 - Every page has one breadcrumb whose items but the last are links.
 
 ## Out of scope

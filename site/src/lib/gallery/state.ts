@@ -20,6 +20,31 @@ export interface GalleryState {
 /** The type filter's value for one type. */
 export const typeValue = (key: string): FilterValue => ({ kind: 'enum', values: [key.toLowerCase()] });
 
+/**
+ * A type page's gallery (docs/site.md#gallery): fixed to one type, `<ruleset>/<type>`, which it
+ * opens on in the type's registry `defaultSort`.
+ */
+export function typeConfig(config: GalleryConfig, key: string): GalleryConfig {
+  return { ...config, defaultType: key, defaultSort: config.types.get(key)?.defaultSort ?? config.defaultSort };
+}
+
+/** A query string without its type parameters, which a type page's gallery neither reads nor writes. */
+export function withoutType(search: string): string {
+  const kept = search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter((pair) => {
+      if (pair === '') return false;
+      const key = pair.split('=')[0]!;
+      try {
+        return decodeURIComponent(key) !== `f.${TYPE}`;
+      } catch {
+        return true;
+      }
+    });
+  return kept.length > 0 ? `?${kept.join('&')}` : '';
+}
+
 /** A fresh Library: no query, the default sort, the default ruleset set, and the default type. */
 export const initialState = (config: GalleryConfig): GalleryState => ({
   q: '',
