@@ -213,6 +213,15 @@ a version being built is an amendment to its spec.
   review, stop and say so. A milestone waiting only on a human check doesn't
   block the next one.
 
+### Orchestration
+
+An orchestrator session may work the queue by spawning one worker session per
+issue ([`docs/orchestration.md`](docs/orchestration.md)). It follows rules and
+interprets nothing: it edits no file, pushes nothing, and decides nothing an
+issue or the spec leaves open. A worker is an ordinary dev session doing one
+issue. It follows everything in this file, and ends its turn with the report
+its prompt names.
+
 ## Commands
 
 The npm scripts are listed in
