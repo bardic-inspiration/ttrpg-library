@@ -1,0 +1,161 @@
+# Orchestration
+
+An orchestrator is a Claude Code cloud session that works the dev queue by
+spawning one worker session per issue. It follows rules and interprets
+nothing. Its workers do what any dev session does: read the issue and the
+spec, decide, build, and open the PR ([`AGENTS.md`](../AGENTS.md#dev-workflow)
+"Dev workflow"). This file holds the prompts, the model for each role, and the
+run order. `AGENTS.md` is the source of truth for the queue
+([Dev Queue](../AGENTS.md#dev-queue)); where this file and `AGENTS.md`
+disagree, `AGENTS.md` wins and this file is fixed.
+
+The prompts are short on purpose. They tell the session to follow this file,
+which it reads from `main`, so a change to how orchestration works lands
+through a reviewed PR here.
+
+## Scope
+
+The orchestrator works only the dev lane ([Work lanes](workflow.md#work-lanes)).
+The content lane stays with the routines ([Routines](routines.md)); the
+orchestrator takes no `request`, `import`, or `revise` issue.
+
+**It may:** read issues, PRs, and the Areas table of the open version spec;
+comment on an issue to claim it; move the `queue` label; spawn, message, and
+archive worker sessions; and schedule its next check-in.
+
+**It never:** edits or commits a file, pushes, opens or comments on a PR,
+files or places an issue, answers an open question, or decides what an issue
+or the spec means. A step that needs any of these goes to a worker or to the
+owner.
+
+## Roles
+
+| Role | Model | Effort | Does |
+|---|---|---|---|
+| Orchestrator | `sonnet` | `medium` | The [Run order](#run-order) |
+| Worker | `opus` | `high` | One task issue, through to an open PR |
+| Planning worker | `opus` | `high` | One spec area, into a milestone issue and its task sub-issues |
+
+Models are named by family, so a role takes the latest model of its family.
+These are the standing instructions for `create_session`'s `model` and
+`effort`. The orchestrator's own model and effort are set by whoever starts
+it.
+
+### State
+
+Sessions share no memory, so the orchestrator keeps no state of its own. Each
+claim is a comment on an issue, ending with a marker that names the session:
+
+```text
+<!-- orchestrator:claim role=worker session=<session id> -->
+```
+
+A task's claim goes on the task issue. A planning worker's claim goes on the
+design issue the version spec's Areas table names for the area, with
+`area=<file>` added to the marker. The latest claim on an issue is the live
+one. A fresh orchestrator rebuilds everything from these claims, the queue,
+and the open PRs.
+
+## Orchestrator prompt
+
+```text
+Orchestrate the dev queue for this repository. Read docs/orchestration.md on main and follow its "Run order" section exactly, step by step. Edit no files, push nothing, and decide nothing an issue or the spec leaves open: that is a worker's or the owner's. If a step fails in a way you can't recover from, stop and report which step and why. End each run with a short report: workers spawned, PRs opened, PRs waiting on the owner, questions for the owner, and steps skipped.
+```
+
+## Worker prompt
+
+```text
+Work issue #<n> in this repository. Follow AGENTS.md "Dev workflow" from step 1 through to the open PR, and CLAUDE.md, including "Watching PRs". This session does only #<n>. An orchestrator spawned you, but you interpret the issue and the spec, decide, and build, as any dev session does. When the PR is open, or you stop, end your turn with this report and nothing after it:
+
+Issue: #<n>
+PR: <link, or none>
+Status: opened | blocked | failed
+Decisions: <one line each, or none>
+Open questions: <links to the spec PRs or issue comments that hold them, or none>
+```
+
+When the issue is the last open task of the active milestone, the
+orchestrator adds this line after the first paragraph:
+
+```text
+This is the last open task of #<milestone>: its PR is the milestone PR (docs/workflow.md "Milestone PRs" and "Milestone review").
+```
+
+## Planning worker prompt
+
+```text
+Plan a milestone for this repository: the area `<file>` in the Areas table of spec/<version>/README.md. Read the area file and AGENTS.md "Tracking work". File the milestone's tracking issue, titled and shaped as the earlier milestone issues are, with its "done when". File its tasks as ordered sub-issues, starting with a pilot on the area's hardest cases. Each task states what to do, the spec section it builds, and how to tell it's done. An open question in the area stops the tasks that depend on it: leave those out and list them. Build nothing, push nothing, and move no labels. End your turn with this report and nothing after it:
+
+Milestone: #<n>
+Tasks: #<n>, #<n>, ...
+Status: planned | blocked | failed
+Open questions: <the area's open questions that stop tasks, or none>
+```
+
+## Run order
+
+Every run follows these steps in order, and ends with the report the prompt
+names.
+
+### 1. Sync
+
+Read the active queue (the open issue labeled `queue`) and its sub-issues in
+order, the track issues and theirs in the order
+[`spec/tracks/`](../spec/tracks/README.md#tracks) lists them, the open PRs on
+`dev/` branches, and the live claims ([State](#state)).
+
+### 2. Workers
+
+For each live claim, read its session (`get_session`, and `list_events` for the
+final report):
+
+- **A PR is merged or closed:** archive the session.
+- **Status `opened`:** nothing to do. The worker watches its own PR; a PR
+  waiting only on owner review goes in the report.
+- **Status `blocked`:** put its open questions in the report, and leave the
+  claim.
+- **Status `failed`, a failed session, or an idle session with no report and
+  no PR:** archive it and spawn a new worker for the issue, with a new claim.
+  An issue whose worker failed twice goes in the report and gets no third.
+- **A planning worker reported `planned`:** move the `queue` label to its
+  milestone issue.
+
+### 3. Queue
+
+- **No issue is labeled `queue`, or the labeled one is closed:** take the
+  label off a closed one. If the next area in the version spec's Areas table
+  has an open milestone issue, move the label to it. Otherwise spawn a planning
+  worker for that area, unless it has a live claim. With no area left, the
+  version is ready for its close-out: report it, and spawn nothing for the
+  active queue.
+- **The active milestone has no sub-issues:** spawn a planning worker for its
+  area, unless it has a live claim.
+- **Every sub-issue of the active queue is closed, but it's open:** closing it
+  is the owner's. Report it.
+- **An open dev issue with no parent:** report it for the owner to place.
+
+### 4. Pick
+
+Take tasks by [Pick](../AGENTS.md#dev-queue), with these limits, until two
+workers are running:
+
+- **One task at a time per tracking issue, in order.** A task starts only when
+  every task before it in its tracking issue is closed.
+- **Skip a task with a live claim** or an open PR.
+
+For each task taken, spawn a worker on the [Worker prompt](#worker-prompt) with
+`create_session`, then comment the claim on the issue with the session's
+link.
+
+### 5. Check-in
+
+If a worker is running or a dev PR is open, schedule the next run with
+`send_later`, 60 minutes out, on the [Orchestrator prompt](#orchestrator-prompt).
+Otherwise schedule nothing, and report the queue idle.
+
+## Where the rules live
+
+- [`AGENTS.md`](../AGENTS.md): the queue, the dev workflow, and the rules every
+  worker follows.
+- [`CLAUDE.md`](../CLAUDE.md): branch names, watching PRs, and sub-issues.
+- [Routines](routines.md): the content lane's prompts and run order.

@@ -23,6 +23,7 @@ What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
 | [`licensing.md`](licensing.md) | Licenses, SRD attribution, the blocklist, new rulesets | Adding content sources, art, or a ruleset |
 | [`decisions.md`](decisions.md) | What each version decided and why, and the principles that carry forward | Weighing a design, or asking why something is the way it is |
 | [`routines.md`](routines.md) | Routine prompts and run order | Setting up or changing a routine; a routine reads it on every run |
+| [`orchestration.md`](orchestration.md) | The orchestrator's scope, the model for each role, the orchestrator, worker, and planning worker prompts, and the run order | Setting up or changing orchestration; an orchestrator reads it on every run |
 | [`SRD_CC_v5.2.pdf`](SRD_CC_v5.2.pdf) | The SRD 5.2 reference copy | Transcribing or checking an SRD entry |
 
 ## Conventions

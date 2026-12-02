@@ -934,3 +934,15 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | The band is the tint (`--color-official-bg`, `--color-homebrew-bg`) with a rule on its start edge in the status color, and the badge is the status color with the tint as its text. | Both pairs are the ones `tests/site/accents.test.ts` checks at 4.5:1, so the band adds no unchecked color | #551 |
 | A landing page source card is one link to its page, as a chapter tile is, and its type bar spans the card. The type bar is one component the card and the source page share. | The card is the source's entry point; one bar keeps the two drawings alike | #551 |
 | `npm run a11y` checks every built source page. | The milestone added the pages | #551 |
+
+### Orchestration
+
+| Decision | Why | Source |
+|---|---|---|
+| An orchestrator session may work the dev queue by spawning one worker session per issue. It edits no file, pushes nothing, and decides nothing an issue or the spec leaves open; workers interpret and build as any dev session does. Its prompts and run order are in `docs/orchestration.md`, shaped as `docs/routines.md` is. | The owner's direction: interpretation stays with sessions that read the spec in full, and a change to the run order lands through a reviewed PR | #558 |
+| The orchestrator runs on `sonnet` at `medium` effort, and workers and planning workers on `opus` at `high`, named by family. | Orchestration follows rules over many turns on a growing context, so a cheaper model per turn pays; spec interpretation is where capability pays. A family name takes the latest model without a doc change | #558 |
+| A planning worker turns a spec area into its milestone issue and ordered task sub-issues; the orchestrator only reads the Areas table's order. | Splitting an area into tasks is interpretation | #558 |
+| Orchestration state is a claim comment with an `orchestrator:claim` marker on the issue, naming the session. | P12: sessions have no memory, so a fresh orchestrator rebuilds from GitHub | #558 |
+| Workers watch their own PRs; the orchestrator learns of merges on hourly check-ins and archives the worker. | A PR's events reach only one session, and routing them through the orchestrator would cost it a turn each | #558 |
+| Tasks in one tracking issue run one at a time, in order, and at most two workers run at once. | A task's place in the order is read without judgment, its dependencies aren't; the cap bounds spend | #558 |
+| The orchestrator reports unparented issues and twice-failed workers to the owner instead of placing or retrying them. | Placing an issue is judgment (`AGENTS.md` "Dev Queue"); a second failure suggests a problem a retry won't fix | #558 |

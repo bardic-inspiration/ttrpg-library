@@ -46,6 +46,15 @@ then move it into place with `reprioritize` ([`AGENTS.md`](AGENTS.md) "Dev
 Queue"). Read progress and order with `issue_read` (`get_sub_issues`), and
 find a task's parent with `get_parent`.
 
+## Orchestration
+
+An orchestrator ([`docs/orchestration.md`](docs/orchestration.md)) never
+pushes, so the branch rules above bind only its workers. Each worker watches
+its own PR, as "Watching PRs" says; the orchestrator doesn't subscribe to
+worker PRs, since a PR's events reach only one session. The model and effort
+for each role in [Roles](docs/orchestration.md#roles) are the standing
+instructions for `create_session`.
+
 ## Configuration and skills
 
 - [`.claude/settings.json`](.claude/settings.json) pre-approves every npm
