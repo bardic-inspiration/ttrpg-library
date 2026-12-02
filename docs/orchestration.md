@@ -21,11 +21,11 @@ orchestrator takes no `request`, `import`, or `revise` issue.
 
 **It may:** read issues, PRs, and the Areas table of the open version spec;
 comment on an issue to claim it; move the `queue` label; spawn, message,
-resume, and archive worker sessions; squash-merge a worker's PR once its CI is
-green and it has no unresolved review thread or requested change; and schedule its next check-in.
+resume, and archive worker sessions; squash-merge a worker's open PR that is ready to merge (a fallback for a
+worker that didn't); and schedule its next check-in.
 
 **It never:** edits or commits a file, pushes, opens or comments on a PR,
-merges a PR whose CI isn't green or that has an unresolved review thread or a review requesting changes, files or places an issue, answers an open question, or decides what an issue
+merges a PR that isn't ready to merge ([Ready to merge](#ready-to-merge)), files or places an issue, answers an open question, or decides what an issue
 or the spec means. A step that needs any of these goes to a worker or to the
 owner.
 
@@ -66,7 +66,7 @@ Orchestrate the dev queue for this repository. Read docs/orchestration.md on mai
 ## Worker prompt
 
 ```text
-Work issue #<n> in this repository. Follow AGENTS.md "Dev workflow" from step 1 through to the open PR, and CLAUDE.md, including "Watching PRs". This session does only #<n>. An orchestrator spawned you, but you interpret the issue and the spec, decide, and build, as any dev session does. When the PR is open, or you stop, end your turn with this report and nothing after it:
+Work issue #<n> in this repository. Follow AGENTS.md "Dev workflow" from step 1 through to the open PR, and CLAUDE.md, including "Watching PRs". This session does only #<n>. An orchestrator spawned you, but you interpret the issue and the spec, decide, and build, as any dev session does. Own the PR through to the merge: when it has a merge conflict, merge main into the branch, resolve the conflict, run the checks, and push, with no rebase; when docs/orchestration.md "Ready to merge" holds, squash-merge it yourself and unsubscribe. When the PR is open, or you stop, end your turn with this report and nothing after it:
 
 Issue: #<n>
 PR: <link, or none>
@@ -93,6 +93,14 @@ Status: planned | blocked | failed
 Open questions: <the area's open questions that stop tasks, or none>
 ```
 
+## Ready to merge
+
+A worker's PR is ready to merge when its CI is green, it has no merge
+conflict, every review thread on it is resolved, and no review requests
+changes. The worker merges it, squash, as soon as it is ready. The
+orchestrator merges it only when it finds a ready PR still open at a check-in.
+Neither merges a PR that isn't ready.
+
 ## Run order
 
 Every run follows these steps in order, and ends with the report the prompt
@@ -115,13 +123,12 @@ final report):
   or not it has opened a PR: resume it with `send_message`, telling it to
   continue issue #<n> from where it stopped. Don't archive it, spawn another
   worker, or count the pause as a failure.
-- **Status `opened`:** the worker watches its own PR. When the PR's CI is green,
-  it has no merge conflict, every review thread on it is resolved, and no
-  review is requesting changes, squash-merge it, then archive the session. A PR
-  still running CI is left for the next run, and a red one, or one with an
-  unresolved thread or a review requesting changes, is the worker's to fix.
-  Report a PR that stays red, conflicted, or held by a review across two
-  runs.
+- **Status `opened`:** the worker watches its own PR, fixes its conflicts, and
+  merges it when it is [ready to merge](#ready-to-merge). A PR that is ready
+  and still open at a check-in is one the worker didn't merge: squash-merge it,
+  then archive the session. A PR still running CI is left for the next run,
+  and one that isn't ready is the worker's to fix. Report a PR that stays red,
+  conflicted, or held by a review across two runs.
 - **Status `blocked`:** put its open questions in the report, and leave the
   claim.
 - **Status `failed`, a failed session, or an idle session with no report and
