@@ -39,7 +39,7 @@ on one page, and tests catch accessibility regressions.
 | `tokens/primitives.css` | Raw values: palette, font families, type scale, spacing, radii, shadows, durations | The palette or the scales |
 | `tokens/semantic.css` | Meanings mapped to primitives: `--color-bg`, `--color-text`, `--color-accent`, `--font-heading`, `--space-card`, … | What a role looks like |
 | `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, … | One component's look without touching its code |
-| `tokens/content.css` | Data-driven accents: one variable per entry type and item rarity | Type and rarity colors |
+| `tokens/content.css` | Data-driven accents: one variable per registered entry type and item rarity | Type and rarity colors |
 | `tokens/print.css` | Print sizing and margins for the wide and narrow print layouts, and the page-width breakpoint between them ([Print layout](export.md#print-layout)) | Print density, margins, or the breakpoint |
 
 - **Components use only semantic, component, and content tokens**, never
@@ -51,15 +51,19 @@ on one page, and tests catch accessibility regressions.
   `tests/stylelint.test.ts` proves each rule fires.
 - **Accents come from data attributes**, not per-type CSS. Cards and stat
   blocks carry `data-type` (and `data-rarity` for items), and one rule maps each
-  to `--accent`. A new type needs one variable in `content.css`; without one it
-  falls back to `--color-accent`. Tokens built on `--accent` are re-declared on
+  to `--accent`. Every registered type has its accent in `content.css`, and its
+  mapping rule; `tests/site/accents.test.ts` fails when one is missing. The
+  contents sidebar's swatches read it too. Tokens built on `--accent` are re-declared on
   `[data-type]` and `[data-rarity]`, so each element takes its own accent.
 - **Layout values are tokens too**: card minimum width, gaps, stat-block column
-  gap, and container-query breakpoints. The desktop breakpoint (`64rem`) is one
-  media query in `tokens/components.css` that switches the header grid and
-  gallery layout knobs (`--header-columns`, `--gallery-columns`, and the panel
-  toggles' and panels' layout), since a media query can't read a custom property
-  ([Gallery](site.md#gallery) "Layout").
+  gap, and container-query breakpoints. The frame's breakpoint (`56rem`) is one
+  media query in `tokens/components.css` that switches the frame's knobs
+  (`--shell-columns`, the contents sidebar's and drawer's position, the menu
+  button's display, and the top bar's grid; [The frame](site.md#the-frame)),
+  and the gallery's (`64rem`) is another that switches its layout knobs
+  (`--gallery-columns`, and the Filters toggle's and panel's layout), since a
+  media query can't read a custom property ([Gallery](site.md#gallery)
+  "Layout").
 
 ### Palette
 
@@ -69,6 +73,18 @@ on one page, and tests catch accessibility regressions.
   print, and PNG capture all render with it. `tests/site/palette.test.ts`
   fails if a theme attribute or color-scheme query returns to the site's
   source.
+- **The frame's colors** ([The frame](site.md#the-frame)): the **binding**,
+  the contents sidebar's dark ground (`--color-binding`), its raised ground for
+  hover and the current link, its rule, ink, muted ink, title ink, a focus color
+  that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar
+  and the ruleset line; the **desk** (`--color-desk`), the main column's
+  ground, a step darker than the page surface; the **sheet**
+  (`--color-sheet`), the lighter paper lists, detail pages, and rules pages
+  sit on; and the **official** and **homebrew** colors, a green and a brown,
+  each with its tinted ground (`--color-official-bg`,
+  `--color-homebrew-bg`), for source badges and cross-source tags.
+- **Type accents:** every registered type has its own accent, each a darker
+  hue that reaches 4.5:1 on the sheet and the desk.
 
 ### Visual direction
 
@@ -78,8 +94,10 @@ on one page, and tests catch accessibility regressions.
   logos.
 - **Typefaces:** the Alegreya superfamily (OFL), self-hosted via `@fontsource`:
   Alegreya SC for headings and stat-block labels, Alegreya for body and rules
-  text, Alegreya Sans for controls and badges. Only weights 400, 500, 700, and
-  400 italic load. Self-hosting keeps PNG captures faithful.
+  text, Alegreya Sans for controls, badges, counts, and labels. Uppercase
+  labels, such as the contents sidebar's group headings, are Alegreya Sans at
+  the small step, letter-spaced (`--label-tracking`). Only weights 400, 500,
+  700, and 400 italic load. Self-hosting keeps PNG captures faithful.
 - **Type scale:** a modular scale (ratio 1.2), `--font-size--1` to
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
   print.
@@ -139,8 +157,8 @@ shows.
   the `--space-*` scale or its component tokens.
 - **Underlines.** Links in running text (rules text, lore, ref lists) stay
   underlined, so they never rely on color alone. Links in headings (card
-  titles among them), in a `nav` (the footer's links, the contents list, the
-  Library's Rules list), and in the site header underline only on hover and
+  titles among them), in a `nav` (the contents sidebar, a page's table of
+  contents), and in the top bar underline only on hover and
   focus. One rule in `base.css` sets this; a component doesn't set a link's
   underline itself. `tests/site/hierarchy.test.ts` checks the heading sizes,
   the stat block section headings in screen and print, the rhythm tokens, and
@@ -158,10 +176,9 @@ its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
-sets a property a shared rule also sets, as the Filters and Rules toggles set
-`display` to hide on desktop, their selectors outrank the shared one on
-specificity (`.gallery__bar > .gallery__filters-toggle` and
-`.gallery__bar > .gallery__rules-toggle` over `.disclosure`), and
+sets a property a shared rule also sets, as the Filters toggle sets
+`display` to hide on desktop, its selector outranks the shared one on
+specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
 `tests/site/gallery/filters-toggle.test.ts` checks them.
 
 - **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
@@ -170,8 +187,8 @@ specificity (`.gallery__bar > .gallery__filters-toggle` and
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The Filters and Rules panel
-  toggles, accordion sections, a detail page's link lists, and the export report
+  `<details>` whose `<summary>` is the toggle. The Filters panel
+  toggle, accordion sections, a detail page's link lists, and the export report
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
@@ -211,9 +228,12 @@ Target: WCAG 2.2 AA.
 
 - **Contrast.** Text, muted text, accent, and every type and rarity color
   reach 4.5:1 or more on `--color-bg` and `--color-surface`;
-  `--color-control-border` and `--color-focus` reach 3:1 or more. No unit test
-  checks the pairs: axe checks rendered contrast on milestone PRs, and the
-  milestone review checks the pairs ([Milestone review](workflow.md#milestone-review)).
+  `--color-control-border` and `--color-focus` reach 3:1 or more. Every type's
+  accent, text, and muted text reach 4.5:1 on the sheet and the desk, the
+  official and homebrew colors on their tinted grounds, and the binding's inks
+  on the sidebar, with its focus color at 3:1; `tests/site/accents.test.ts`
+  checks these. Axe checks rendered contrast on milestone PRs, and the
+  milestone review checks the rest ([Milestone review](workflow.md#milestone-review)).
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
 - **Keyboard.** Every control is reachable and operable by keyboard, in visual

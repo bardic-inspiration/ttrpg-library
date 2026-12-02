@@ -42,21 +42,16 @@ const only = <T>(rules: T[]): T => {
   return rules[0]!;
 };
 
-describe('the panel toggles (Filters and Rules)', () => {
+describe('the Filters panel toggle', () => {
   const toggle = displayRules('components/gallery/gallery.css', 'var(--panel-toggle-display)');
   const disclosure = displayRules('components/shared/shared.css', 'flex').filter((r) => r.selector === '.disclosure');
 
-  it('take their display from one rule, for both toggles, in the same layer as the disclosure', () => {
-    const selectors = only(toggle)
-      .selector.split(',')
-      .map((s) => s.trim());
-    expect(selectors).toHaveLength(2);
-    expect(selectors[0]).toMatch(/\.gallery__filters-toggle$/);
-    expect(selectors[1]).toMatch(/\.gallery__rules-toggle$/);
+  it('takes its display from one rule, in the same layer as the disclosure', () => {
+    expect(only(toggle).selector).toMatch(/\.gallery__filters-toggle$/);
     expect(only(toggle).layer).toBe(only(disclosure).layer);
   });
 
-  it("outrank the disclosure's display on specificity, whatever order the CSS is bundled in", () => {
+  it("outranks the disclosure's display on specificity, whatever order the CSS is bundled in", () => {
     const selectors = only(toggle)
       .selector.split(',')
       .map((s) => s.trim());

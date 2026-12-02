@@ -36,23 +36,14 @@ export interface GalleryProps {
   facetData?: FacetData;
   /** The ruleset whose Library this is; every ruleset's entries when it's left out, as in the style guide. */
   ruleset?: string;
-  /** The ruleset's rules pages, listed under the filter menu (docs/site.md#gallery "Layout"). */
-  rules?: RulesLink[];
 }
-
-export interface RulesLink {
-  title: string;
-  href: string;
-}
-
-type Panel = 'filters' | 'rules';
 
 const registry = registryJson as unknown as Registry;
 const FOCUSABLE = 'input:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
 const resultText = (n: number) => (n === 0 ? 'No entries match.' : n === 1 ? '1 entry' : `${n} entries`);
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, rules = [] }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => galleryConfig(own, facetData), [own, facetData]);
   // Every ruleset's records, which the cart reads; the gallery shows only its ruleset's.
@@ -63,31 +54,25 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     parseQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search), config),
   );
   const cart = useCart();
-  // On phones and tablets, Filters and Rules each open a panel over the results, one at a time;
-  // on desktop both show in the sidebar (docs/site.md#gallery "Layout").
-  const [openPanel, setOpenPanel] = useState<Panel | null>(null);
+  // On phones and tablets, Filters opens a panel over the results; on desktop the filters show in
+  // the sidebar (docs/site.md#gallery "Layout").
+  const [openPanel, setOpenPanel] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const filtersButton = useRef<HTMLButtonElement>(null);
-  const rulesButton = useRef<HTMLButtonElement>(null);
   const filtersPanel = useRef<HTMLElement>(null);
-  const rulesPanel = useRef<HTMLElement>(null);
 
   const closePanel = (refocus: boolean) => {
-    const closing = openPanel;
-    setOpenPanel(null);
-    if (refocus) {
-      if (closing === 'filters') filtersButton.current?.focus();
-      else if (closing === 'rules') rulesButton.current?.focus();
-    }
+    setOpenPanel(false);
+    if (refocus) filtersButton.current?.focus();
   };
-  const togglePanel = (panel: Panel, next: boolean) => {
-    if (next) setOpenPanel(panel);
+  const togglePanel = (next: boolean) => {
+    if (next) setOpenPanel(true);
     else closePanel(true);
   };
 
   useEffect(() => {
     if (!openPanel) return;
-    const panel = openPanel === 'filters' ? filtersPanel.current : rulesPanel.current;
+    const panel = filtersPanel.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panel)?.focus();
   }, [openPanel]);
@@ -191,8 +176,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             <DisclosureButton
               class="gallery__filters-toggle"
               controls="gallery-filters"
-              open={openPanel === 'filters'}
-              onToggle={(next) => togglePanel('filters', next)}
+              open={openPanel}
+              onToggle={togglePanel}
               buttonRef={filtersButton}
               label={
                 <>
@@ -200,16 +185,6 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 </>
               }
             />
-            {rules.length > 0 && (
-              <DisclosureButton
-                class="gallery__rules-toggle"
-                controls="gallery-rules-panel"
-                open={openPanel === 'rules'}
-                onToggle={(next) => togglePanel('rules', next)}
-                buttonRef={rulesButton}
-                label="Rules"
-              />
-            )}
           </div>
           <section
             id="gallery-filters"
@@ -217,7 +192,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             tabIndex={-1}
             class="gallery__filters"
             aria-label="Filters"
-            data-open={openPanel === 'filters' || undefined}
+            data-open={openPanel || undefined}
           >
             <Menu
               menu={menu}
@@ -240,27 +215,6 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               </Button>
             )}
           </section>
-          {rules.length > 0 && (
-            <nav
-              id="gallery-rules-panel"
-              ref={rulesPanel}
-              tabIndex={-1}
-              class="gallery__rules"
-              aria-labelledby="gallery-rules"
-              data-open={openPanel === 'rules' || undefined}
-            >
-              <h2 id="gallery-rules" class="gallery__rules-heading">
-                Rules
-              </h2>
-              <ul class="gallery__rules-list">
-                {rules.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href}>{link.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
         </div>
 
         <section class="gallery__results" aria-label="Results">

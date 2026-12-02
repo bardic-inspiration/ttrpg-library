@@ -6,10 +6,7 @@
  */
 @layer components {
   .gallery {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-block-size: 0;
+    display: block;
   }
 
   .gallery__status {
@@ -40,15 +37,13 @@
   }
 
   /*
-   * The Library layout (docs/site.md#gallery "Layout"): on desktop, a fixed sidebar beside
-   * scrolling results; on phones and tablets, a thin bar over scrolling results, with Filters and
-   * Rules opening panels over the results. The breakpoint and layout knobs live in
+   * The Library layout (docs/site.md#gallery "Layout"): the page scrolls. On desktop, a sticky
+   * sidebar beside the results, under the top bar; on phones and tablets, a thin bar over the
+   * results, with Filters opening a panel over them. The breakpoint and layout knobs live in
    * tokens/components.css.
    */
   .gallery__layout {
     display: grid;
-    flex: 1;
-    min-block-size: 0;
     grid-template-columns: var(--gallery-columns);
     grid-template-rows: var(--gallery-rows);
     gap: var(--gallery-layout-gap);
@@ -56,16 +51,19 @@
 
   .gallery__menu {
     display: var(--gallery-menu-display);
+    position: sticky;
+    inset-block-start: var(--gallery-menu-top);
+    align-self: start;
     align-content: start;
     gap: var(--filters-gap);
     min-inline-size: 0;
-    min-block-size: 0;
+    max-block-size: var(--gallery-menu-max-height);
     overflow-y: auto;
     padding: var(--space-3xs);
     padding-inline-end: var(--space-xs);
   }
 
-  /* On phones and tablets, rows 2 and 3 of the bar (search, then Type, Filters, Rules); contents on desktop. */
+  /* On phones and tablets, the bar's two rows (search, then Type and Filters); contents on desktop. */
   .gallery__bar {
     display: var(--gallery-bar-display);
     grid-row: 1;
@@ -73,30 +71,19 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-2xs);
-    background: var(--header-bg);
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding-inline: var(--page-gutter);
-    padding-block: 0 var(--space-xs);
-    border-block-end: var(--border-width) solid var(--header-border-color);
-
-    &:has(> .gallery__rules-toggle) {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-    }
   }
 
   /*
    * The toggles are shared disclosures, whose rule sets display in this layer too; nesting them
    * under the bar outranks that rule whatever order the bundled stylesheets land in.
    */
-  .gallery__bar > .gallery__filters-toggle,
-  .gallery__bar > .gallery__rules-toggle {
+  .gallery__bar > .gallery__filters-toggle {
     display: var(--panel-toggle-display);
     align-items: center;
     gap: var(--space-3xs);
   }
 
-  .gallery__filters,
-  .gallery__rules {
+  .gallery__filters {
     display: grid;
     align-content: start;
     align-self: var(--panel-align);
@@ -122,43 +109,12 @@
     gap: var(--filters-gap);
   }
 
-  /*
-   * The ruleset's rules pages, below the filters on desktop and in the Rules panel on phones and
-   * tablets: a plain list of links in the menu's text style, under a heading styled as a filter's
-   * label (docs/site.md#gallery "Layout").
-   */
-  .gallery__rules {
-    gap: var(--space-3xs);
-
-    & a {
-      display: inline-block;
-      padding-block: var(--space-3xs);
-      color: var(--color-text);
-    }
-  }
-
-  .gallery__rules-heading {
-    font-family: var(--control-font);
-    font-size: var(--text-body);
-    font-weight: var(--font-weight-label);
-    line-height: inherit;
-  }
-
-  .gallery__rules-list {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .gallery__results {
     grid-row: var(--results-row);
     grid-column: var(--results-column);
     min-inline-size: 0;
-    min-block-size: 0;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     gap: var(--space-xs);
     padding-block-start: var(--results-padding-block-start);
   }
@@ -189,9 +145,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
     align-content: start;
     gap: var(--grid-gap);
-    min-block-size: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
     padding: var(--space-3xs);
     padding-block-end: var(--space-s);
     list-style: none;

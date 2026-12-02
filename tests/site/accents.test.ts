@@ -1,0 +1,53 @@
+// Every registered type has an accent token in content.css (docs/styling.md#tokens), and each
+// reaches 4.5:1 on the sheet and the desk (docs/styling.md#accessibility), as do the official and
+// homebrew colors on their tinted grounds and the binding's inks on the sidebar.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import registry from '../../config/types.json' with { type: 'json' };
+import { readTokens, resolveToken, tokensIn } from '../../site/src/lib/design-tokens.ts';
+
+const read = (file: string) => readTokens(readFileSync(new URL(`../../site/src/styles/tokens/${file}`, import.meta.url), 'utf8'));
+const content = readFileSync(new URL('../../site/src/styles/tokens/content.css', import.meta.url), 'utf8');
+const tokens = tokensIn([...read('primitives.css'), ...read('semantic.css'), ...read('content.css')], 'base');
+
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(resolveToken(tokens, a)), luminance(resolveToken(tokens, b))].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+const types = [...new Set(Object.values(registry).flatMap((ruleset) => Object.keys(ruleset.types)))].sort();
+
+describe('type accents (docs/styling.md#tokens)', () => {
+  it.each(types)('%s has an accent token and a data-type mapping', (type) => {
+    expect(tokens.has(`--accent-${type}`)).toBe(true);
+    expect(content).toContain(`[data-type='${type}'] { --accent: var(--accent-${type}); }`);
+  });
+
+  it.each(types)('%s reaches 4.5:1 on the sheet and the desk', (type) => {
+    expect(contrast(`--accent-${type}`, '--color-sheet')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(`--accent-${type}`, '--color-desk')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('the frame’s colors (docs/styling.md#palette)', () => {
+  it.each([
+    ['--color-official', '--color-official-bg'],
+    ['--color-homebrew', '--color-homebrew-bg'],
+    ['--color-binding-text', '--color-binding'],
+    ['--color-binding-muted', '--color-binding'],
+    ['--color-binding-muted', '--color-binding-raised'],
+    ['--color-binding-title', '--color-binding-raised'],
+    ['--color-gilt', '--color-binding'],
+    ['--color-text', '--color-desk'],
+    ['--color-text-muted', '--color-desk'],
+  ])('%s reaches 4.5:1 on %s', (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps focus visible on the binding at 3:1', () => {
+    expect(contrast('--color-binding-focus', '--color-binding')).toBeGreaterThanOrEqual(3);
+  });
+});

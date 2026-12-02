@@ -1,0 +1,64 @@
+// The contents drawer (docs/site.md#contents-sidebar): below the frame's breakpoint, the top bar's
+// menu button opens the contents sidebar over the page, with a scrim. Escape, the scrim, and
+// following a link close it, and focus returns to the button. While it's open, the main column is
+// inert. Without JavaScript the button stays hidden and the sidebar follows the page.
+
+export interface DrawerParts {
+  /** The frame; `data-drawer` on it turns the sidebar into a drawer. */
+  shell: HTMLElement;
+  button: HTMLButtonElement;
+  contents: HTMLElement;
+  scrim: HTMLElement;
+  /** The main column, inert while the drawer is open. */
+  main: HTMLElement;
+}
+
+/** Wires the drawer up, returning a function that undoes it. */
+export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts): () => void {
+  const isOpen = () => contents.hasAttribute('data-open');
+  const set = (open: boolean, refocus: boolean) => {
+    contents.toggleAttribute('data-open', open);
+    scrim.hidden = !open;
+    main.inert = open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) contents.querySelector<HTMLElement>('a[href], button')?.focus();
+    else if (refocus) button.focus();
+  };
+  // From the breakpoint up the button is hidden and the sidebar is a column, so a drawer left
+  // open by widening the window closes.
+  const shown = () => button.getClientRects().length > 0;
+
+  const onButton = () => set(!isOpen(), true);
+  const onScrim = () => set(false, true);
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && isOpen()) {
+      event.preventDefault();
+      set(false, true);
+    }
+  };
+  const onLink = (event: MouseEvent) => {
+    if (isOpen() && (event.target as Element).closest('a[href]')) set(false, false);
+  };
+  const onResize = () => {
+    if (isOpen() && !shown()) set(false, false);
+  };
+
+  shell.setAttribute('data-drawer', '');
+  button.hidden = false;
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', onButton);
+  scrim.addEventListener('click', onScrim);
+  document.addEventListener('keydown', onKey);
+  contents.addEventListener('click', onLink);
+  window.addEventListener('resize', onResize);
+  return () => {
+    set(false, false);
+    shell.removeAttribute('data-drawer');
+    button.hidden = true;
+    button.removeEventListener('click', onButton);
+    scrim.removeEventListener('click', onScrim);
+    document.removeEventListener('keydown', onKey);
+    contents.removeEventListener('click', onLink);
+    window.removeEventListener('resize', onResize);
+  };
+}

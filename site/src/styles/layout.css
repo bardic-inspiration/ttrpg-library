@@ -1,31 +1,86 @@
 /*
- * Page shell (docs/styling.md#styling-system): header, main column, footer. Widths and gutters
- * come from components.css.
+ * Page shell (docs/styling.md#styling-system, docs/site.md#the-frame): the frame of every page, the
+ * contents sidebar beside a main column that holds the sticky top bar and the page. Widths,
+ * gutters, and the breakpoint's knobs come from components.css.
  */
 @layer layout {
   /*
    * Keep the scrollbar's room whether or not the page scrolls, so the shell doesn't shift sideways
-   * when a page grows or shrinks past the viewport, as the Library does as its filters change
-   * (docs/site.md#gallery "Layout").
+   * when a page grows or shrinks past the viewport, as the Library does as its filters change.
    */
   html {
     scrollbar-gutter: stable;
   }
 
   body {
+    background: var(--desk-bg);
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: var(--shell-columns);
+    align-items: start;
+    min-block-size: 100dvb;
+  }
+
+  /* Without JavaScript, below the breakpoint, the sidebar follows the page; from it, a column. */
+  .contents {
+    order: var(--contents-order);
+    position: var(--contents-position);
+    inset-block-start: 0;
+    block-size: var(--contents-block-size);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* With JavaScript, below the breakpoint, the sidebar is a drawer over the page, closed until opened. */
+  .shell[data-drawer] .contents {
+    position: var(--drawer-position);
+    inset-inline-start: 0;
+    z-index: 6;
+    inline-size: var(--drawer-width);
+    block-size: 100dvb;
+    transform: var(--drawer-closed-transform);
+    transition: transform var(--duration-base) ease;
+
+    &[data-open] {
+      transform: none;
+      box-shadow: var(--drawer-shadow);
+    }
+  }
+
+  .shell__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: var(--scrim-display);
+    background: var(--scrim-bg);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .shell__main {
+    order: 1;
     display: flex;
     flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 100dvb;
   }
 
   .site-header,
-  .site-main,
-  .site-footer {
+  .site-main {
     padding-inline: var(--page-gutter);
   }
 
+  /* The top bar: sticky at the top of the main column as the page scrolls under it. */
   .site-header {
-    position: relative;
+    position: sticky;
+    inset-block-start: 0;
     z-index: 4;
+    box-sizing: border-box;
+    min-block-size: var(--top-bar-block-size);
     background: var(--header-bg);
     border-block-end: var(--border-width) solid var(--header-border-color);
     padding-block: var(--space-xs);
@@ -36,16 +91,8 @@
     padding-block: var(--space-l);
   }
 
-  .site-footer {
-    color: var(--footer-text-color);
-    font-size: var(--text-small);
-    border-block-start: var(--border-width) solid var(--header-border-color);
-    padding-block: var(--space-m);
-  }
-
   .site-header__inner,
-  .site-main__inner,
-  .site-footer__inner {
+  .site-main__inner {
     max-inline-size: var(--page-width);
     margin-inline: auto;
   }
@@ -58,12 +105,6 @@
     gap: var(--space-2xs) var(--space-xs);
   }
 
-  .site-header__home {
-    grid-area: home;
-    justify-self: start;
-    min-inline-size: 0;
-  }
-
   /* A part may grow past its page's measure, up to the main column (`cqi`), as a class page does. */
   .site-main__inner {
     container-type: inline-size;
@@ -73,52 +114,19 @@
     margin-block-start: var(--flow-block);
   }
 
-  /*
-   * On a Library (once the gallery island renders), the page fills the viewport and only the
-   * results (and desktop sidebar) scroll inside it; without JS, the plain list scrolls as a page
-   * (docs/site.md#gallery "Layout").
-   */
-  @media screen {
-    html:has(.gallery) {
-      overflow: hidden;
-      scrollbar-gutter: auto;
+  @media print {
+    body {
+      background: none;
     }
 
-    body:has(.gallery) {
-      block-size: 100dvb;
-      min-block-size: 0;
-      overflow: hidden;
+    .shell {
+      display: block;
     }
 
-    body:has(.gallery) .site-header {
-      flex: none;
-      padding-block-end: var(--library-header-padding-block-end);
-      border-block-end: var(--library-header-border);
-    }
-
-    body:has(.gallery) .site-main {
-      display: flex;
-      flex-direction: column;
-      min-block-size: 0;
-      overflow: hidden;
-      padding-block: var(--library-main-padding-block);
-    }
-
-    body:has(.gallery) .site-main__inner {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      inline-size: 100%;
-      min-block-size: 0;
-    }
-
-    body:has(.gallery) .site-main__inner > * + * {
-      margin-block-start: 0;
-    }
-
-    body:has(.gallery) .site-footer {
-      flex: none;
-      padding-block: var(--library-footer-padding-block);
+    .contents,
+    .shell__scrim,
+    .site-header {
+      display: none;
     }
   }
 }
