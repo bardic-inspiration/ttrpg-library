@@ -1,0 +1,199 @@
+---
+issue: 532
+depends: [shell, collection, library]
+---
+
+# Entry pages
+
+## Goal
+
+Make a detail page a beautiful, full representation of its entry, and keep a
+DM inside the set they were browsing. The stat block becomes a full sheet,
+with its name once; the margin beside it holds what the entry links to and
+what's like it; a band at the top says whether it's official or homebrew and
+where it's from, so a phone reader never mistakes one for the other; and
+previous and next step through the list or source the reader came from, never
+into content their filters left out. It serves P5 (official and custom
+content kept distinct), P6, and P9.
+
+## Current
+
+- [Detail page](../../docs/site.md#detail-page): the chips line, the stat
+  block, Links and Homebrew links, the type link, provenance, and "In cart".
+- [Templates](../../docs/site.md#templates) and
+  [Accordion pages](../../docs/site.md#accordion-pages): the stat blocks and
+  page types.
+- [Hierarchy and standards](../../docs/styling.md#hierarchy-and-standards):
+  headings, stat-block sections, and underlines.
+- Code: `site/src/components/detail/EntryDetail.astro`,
+  `components/templates/`, `components/cart/EntryCart.tsx`,
+  `site/src/lib/refs.ts`, `pages/[ruleset]/[type]/[id].astro`.
+
+## Design
+
+### Layout
+
+From `74rem`, two columns: the **sheet** (the entry) and the **margin**
+(17.5rem), which sticks under the top bar and scrolls on its own. Below
+`74rem`, the margin follows the sheet, its sections flowing in as many columns
+as fit. Above both: the breadcrumb and the pager ("The set").
+
+### The sheet
+
+The sheet opens with the hero, then the entry's body.
+
+**The hero**, in order:
+
+1. **The source band** ([shell.md](shell.md) "The source band"). It replaces
+   the chips line under the name.
+2. **An eyebrow** in the type's accent: the type's label and its key line
+   ([library.md](library.md) "Key line"), "Creature · Challenge 14 · Dragon".
+3. **The name**, the page's `h1`, set large.
+4. **The subtitle** (the stat block's header subtitle), in italics.
+5. **The summary**, in a larger text size.
+6. **Actions:** the Collection button ([collection.md](collection.md)) and
+   **Copy link**, which copies the page's URL and says so in a polite status.
+   On phones they share the row's width.
+
+A short bar in the type's accent marks the hero's bottom rule.
+
+**The body** is the type's template in `screen` mode, with its own name header
+left out (the hero names it): the stat block's name is not repeated. Then:
+
+- **Creatures:** when the sheet is at least `42rem` wide, the stat block flows
+  in two columns with a rule between them, no trait or action split across
+  columns.
+- **Ability scores** read as a strip of six boxes, each with the ability, its
+  score, its modifier, and its save under them ("Save +7"), a proficient save
+  in the accent and bold; three across in two-column mode and on narrow sheets.
+  This replaces the ability table on screen; print and capture keep theirs.
+- **Lore** (`description`) opens with a drop cap in the type's accent.
+- **Page types** keep their accordion sections and contents
+  ([Accordion pages](../../docs/site.md#accordion-pages)).
+- **The provenance line** (created and updated dates, and the adaptation note)
+  sits at the foot of the sheet, under a rule.
+
+### The margin
+
+The margin's sections, each under a small uppercase label, in order, each left
+out when empty:
+
+1. **On this page:** links to the body's top-level section headings (Traits,
+   Actions, Legendary Actions; a class's sections), when there are two or more.
+2. **Each label's links** ([Detail page](../../docs/site.md#detail-page)
+   "Forward refs and back-refs"), under the ruleset's labels:
+   - Links to rules (glossary terms, conditions, equipment) as chips linking
+     to the rule's section, which [lookup.md](lookup.md) "Rule and entry
+     previews" makes open in place; "Rules referenced" for the generic
+     references label.
+   - Links to entries as rows: name and key line, "Mentions" for the generic
+     references label, with its count. The first eight show, then "Show all
+     <n>".
+3. **Similar <plural>:** up to six entries like this one ("Similar entries").
+
+**One list per label.** The Homebrew section after Links goes. A label's
+links are one list: the page's own source's entries first, then the others.
+An entry from a different source than the page's reads in that source's
+color (green for official, brown for homebrew), with a second line holding an
+"Official" or "Homebrew" tag and the source's name.
+
+### Similar entries
+
+Each type may declare `similar` in the registry:
+`{ "match": [paths], "prefer": [paths], "near": path }`. Candidates are the
+type's other entries whose `match` facets equal this one's; those whose
+`prefer` facets also match come first, then by distance on `near`, then by
+name. The build computes the first six per entry. A type without `similar`
+lists entries from the same source, by name.
+
+| Type | match | prefer | near |
+|---|---|---|---|
+| creature | creature type | | CR |
+| spell | level | school | |
+| item | category | rarity | |
+| subclass | class | | |
+
+### The set
+
+A detail page steps through a **set**: the list it was opened from.
+
+- **From a type's list:** its results in their order, under its filters
+  ([library.md](library.md) "Opening an entry").
+- **From a source page:** that source's entries of the type, by name.
+- **From a detail page in the set**, by previous or next: the same set. The
+  set lasts while the reader moves between detail pages; any other page ends
+  it.
+- **From anywhere else** (search, a margin link, a recent list, a direct
+  visit): the type's list under its current filters (the session's saved
+  query for the type, else the defaults).
+
+The set is kept in session storage (`ttrpg-library:set`): its keys, the href
+of its list or source page, and its label. Every page that isn't a detail page
+clears it on load. It needs JavaScript; without it the page has no pager.
+
+**The pager**, beside the breadcrumb: **previous** and **next** buttons, each
+with a chevron and the neighbor's name, ellipsized; a button is left out at
+either end. From `40rem` they sit at the breadcrumb's right; below `40rem`
+they take a row of two equal columns filling the width, a lone button keeping
+its own column (next on the right).
+
+**The set line**, on its own line under the breadcrumb, wrapping: a link back
+to the set, "27 of 45 creatures · SRD 5.2, Dragon" for a list (its active
+filters, the first two then "+n") or "2 of 73 creatures in Bardic's
+Compendium of Test Fixtures" for a source.
+
+**Outside the set.** When the entry isn't in the type's current filters, the
+page has no pager, and the set line reads "Not in your current filters (<the
+filters>)" with a **Reset filters** button. Reset clears the type's saved
+filters to the defaults; if the entry is still outside (a homebrew entry under
+the official-only default), Sources also take the entry's source, so the set
+holds it. The page then shows its pager in the new set.
+
+**Swipe and keys.** On a detail page, a quick horizontal swipe (over 70px,
+twice as far as it moves vertically, within 0.7s, not starting in a table
+that scrolls sideways) goes to the next entry leftward and the previous
+rightward. ← and → do the same, unless focus is in a field or an overlay is
+open.
+
+### Breadcrumb
+
+As in [shell.md](shell.md) "Breadcrumbs", with the set as its middle item:
+Library › Creatures › Adult Black Dragon from a list, Library › Bardic's
+Compendium of Test Fixtures › Creatures › Blindclaw Crayfish from a source.
+Every item but the entry is a link.
+
+## Cases
+
+- `creature/adult-black-dragon`: two-column stat block; ability strip with DEX
+  and WIS saves marked; margin lists On this page (Traits, Actions, Legendary
+  Actions), Rules referenced (Disadvantage, Concentration, Speed), Casts (five
+  spells), and Similar creatures (dragons nearest CR 14).
+- `item/adamantine-armor`: official band; Similar items lists homebrew armors
+  in brown with Homebrew tags.
+- `item/cantor-s-chain-mail`: homebrew band naming Bardic's Compendium of Test
+  Fixtures, linking to its source page.
+- `creature/blindclaw-crayfish` opened from its source page: "2 of 73 creatures
+  in Bardic's Compendium of Test Fixtures"; next is the third creature by name.
+- `creature/scree-pika` opened from search with the creature list on official
+  only: "Not in your current filters (Official)"; Reset filters gives it a set
+  with Official and its source.
+- `item/arrow-catching-shield` on a phone: previous and next fill the width in
+  two equal columns.
+- `class/wizard`: its contents and accordion sections stay; On this page lists
+  its top-level sections.
+
+## Done when
+
+- Tests cover the set: its choice by where the page was opened, its kept and
+  cleared states, the outside case, and Reset filters adding the entry's
+  source.
+- Tests cover `similar` for each declared type, and the fallback.
+- A test checks a label's links list the page's source first and tag the rest.
+- Detail pages have one `h1`, and no stat block repeats the name on screen.
+- `npm run a11y` passes on the first detail page of each type.
+
+## Out of scope
+
+- Art in the hero: the Images track (#316).
+- Export from a detail page: an open question in
+  [collection.md](collection.md).

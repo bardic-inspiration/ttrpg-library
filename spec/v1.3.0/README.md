@@ -24,6 +24,14 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
+| 2 | [`shell.md`](shell.md) | #532 | The contents sidebar, a top bar with search and the Collection, a landing page per ruleset, source pages, breadcrumbs, and the sourcebook look |
+| 3 | [`collection.md`](collection.md) | #532 | The cart renamed the Collection: a bookmark everywhere, and a drawer that lists, clears, and exports it |
+| 4 | [`library.md`](library.md) | #532 | A list page per type: a sortable table or cards, filter buttons with popovers, active filter chips, and a preview pane |
+| 5 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
+| 6 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
+
+The prototype these areas describe is on the `spike/sourcebook-prototype`
+branch (`prototype/README.md`), which never merges.
 
 Each area becomes a build milestone, in this order. Each milestone starts with
 a pilot on the area's hardest cases.

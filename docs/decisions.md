@@ -833,6 +833,7 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | Decision | Why | Source |
 |---|---|---|
 | v1.3.0 is a UX revision of the Library and the site's chrome, with its unbuilt design in `spec/v1.3.0/`. It builds, in order: one type at a time with a flat filter list per type, a one-row header with the cart menu and one Export button and a footer of two links, and a Library whose results scroll in their own container. | v1.2.0's release PR has merged, so new work takes the next minor version; the menu comes first, since the layout lays it out | #532 |
+| v1.3.0 continues with a sourcebook redesign of the whole site, in `spec/v1.3.0/`, built in order: the site shell and landing page, the Collection, type lists, entry pages, and lookup at the table. A clickable prototype on the `spike/sourcebook-prototype` branch shows it. | The owner's direction: a polished, interactive sourcebook rather than an overstuffed wiki; the frame comes first, since every later area sits in it | Owner request |
 | A UI/UX audit follows the `ui-review` skill: it scores each component 1–10 on each of five criteria from the built site at 390, 820, and 1440px, and files one `ui` issue per page type as a sub-issue of the open version's Spec Considerations issue. It builds nothing until the owner gives direction. | P12: the first audit's process (#540–#544) is kept in the repo, so a later session can repeat it with comparable scores; findings are design input for a version, so they sit with its considerations | Owner request |
 
 ### The Library menu
@@ -876,3 +877,16 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | `DisclosureButton` accepts an optional `buttonRef` prop. | Lets the Filters and Rules panels return focus to their shared disclosure buttons without leaving `components/shared/` | #535 |
 | Character, module, and encounter templates render ref tokens as plain names in `print` and `capture` modes (`plain: mode !== 'screen'` on `TextRefs`). | Paper and PNGs aren't interactive, and stacked 9.5pt links on `/print/` fail WCAG 2.2 AA target-size (2.5.8) | #535 |
 
+
+### The sourcebook redesign
+
+| Decision | Why | Source |
+|---|---|---|
+| `/<ruleset>/` becomes a landing page and each type gets a list page at `/<ruleset>/<type>/`; old Library links with `f.type` or `q` go to the type's list with the rest of their query. | Each chapter has its own stable URL (P9), and the landing page is the owner's design; old links keep working | #532, prototype review |
+| A fresh list still shows official entries only. Reset filters on an entry outside the reader's filters returns them to that default and, if the entry is still outside, adds its source to Sources. | The owner's concern that a reader looking for official content not run into homebrew; Reset must never leave the reader stuck | #532, prototype review |
+| The cart is the Collection to readers; code and the `ttrpg-library:cart` key keep their name. Export moves from the header into the Collection's drawer and still acts on it alone. Whether a detail page gets its own Export is an open question. | Readers keep what they collected; export stays in one place, as #532 decided | #532, prototype review |
+| A type's table columns, its opening view, a range filter's presets, similar-entry rules, the sidebar's chapter groups, and the landing page's quick reference are registry data; a type's key line is a phrase-book sentence. | P4: a new type or ruleset configures them; P6: wording lives in the phrase book | #532 |
+| A detail page's links are one list per label, the page's own source first; entries from another source read in that source's color with an Official or Homebrew tag. This replaces the separate Homebrew links section. | The owner's review: cross-source entries stand out wherever they're listed, without hiding them | #532, prototype review |
+| A detail page's set lives in session storage and every page that isn't a detail page clears it. | Pages are static, so the set has to travel with the reader's tab; leaving detail pages ends it, as the owner asked | #532, prototype review |
+| Rule links are underlined dotted, entry links solid. | Marks which links open a preview in place without relying on color | #532 |
+| The landing page has Rules and Sources sections, anchored at `#rules` and `#sources`. | Every breadcrumb item is a link, as the owner asked, and Rules and Sources need a target | #532, prototype review |
