@@ -177,6 +177,22 @@
     --toggle-off-bg: var(--color-control-border);
     --toggle-thumb-bg: var(--color-surface);
 
+    /* Eyebrows (docs/styling.md#visual-direction): the muted ink unless a caller sets its accent. */
+    --eyebrow-color: var(--color-text-muted);
+
+    /* Section heads, entry rows, and status tags (docs/styling.md#shared-components). */
+    --section-head-title-size: var(--text-section-head);
+    --section-head-rule: var(--border-width) solid var(--color-rule-strong);
+    --entry-row-rule: var(--border-width) solid var(--color-rule);
+    --entry-row-key-size: var(--text-key-line);
+    --entry-rows-min-width: var(--size-row-column);
+    --entry-rows-gap: var(--space-l);
+    --status-tag-size: var(--text-tag);
+    --status-tag-radius: var(--radius-tag);
+
+    /* The type bar's widest on a source page. */
+    --source-type-bar-width: var(--size-type-bar);
+
     /* Badges. */
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);

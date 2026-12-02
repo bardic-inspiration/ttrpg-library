@@ -15,6 +15,9 @@ import { Details, DisclosureButton } from '../../site/src/components/shared/Disc
 import DisclosureAstro from '../../site/src/components/shared/Disclosure.astro';
 import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
 import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
+import EntryRow from '../../site/src/components/shared/EntryRow.astro';
+import SectionHead from '../../site/src/components/shared/SectionHead.astro';
+import StatusTag from '../../site/src/components/shared/StatusTag.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -125,5 +128,32 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(brown).toContain('class="source-band source-band--homebrew"');
     expect(brown).toContain('<span class="source-band__badge">Homebrew</span>');
     expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
+  });
+
+  it('renders a section head: its h2, its description, and its action naming its section for assistive technology', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SectionHead, {
+      props: { id: 's-creature', title: 'Creatures', description: '329', action: { href: '/c/', label: 'Browse in the Library', context: 'Creatures' }, accent: true },
+    });
+    expect(html).toBe(
+      '<div class="section-head section-head--accent"><h2 class="section-head__title" id="s-creature">Creatures</h2><span class="section-head__description">329</span><a class="section-head__action" href="/c/">Browse in the Library<span class="visually-hidden">: Creatures</span><span aria-hidden="true"> →</span></a></div>',
+    );
+    expect(await container.renderToString(SectionHead, { props: { id: 'r', title: 'Recently added' } })).toBe('<div class="section-head"><h2 class="section-head__title" id="r">Recently added</h2></div>');
+  });
+
+  it('renders an entry row: its name, its key line, and its second line, in its type’s accent', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(EntryRow, { props: { href: '/a/', name: 'Aboleth', keyLine: 'CR 10 · Aberration' } })).toBe(
+      '<li class="entry-row"><a href="/a/"><span class="entry-row__name">Aboleth</span><span class="entry-row__key">CR 10 · Aberration</span></a></li>',
+    );
+    expect(await container.renderToString(EntryRow, { props: { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew · bardic-inspiration', type: 'character' } })).toBe(
+      '<li class="entry-row" data-type="character"><a href="/b/"><span class="entry-row__name">Aldric</span><span class="entry-row__key">Wizard 6</span><span class="entry-row__line">Uncollected homebrew · bardic-inspiration</span></a></li>',
+    );
+  });
+
+  it('renders a status tag, official in green and homebrew in brown', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(StatusTag, { props: { official: true } })).toBe('<span class="status-tag status-tag--official">Official</span>');
+    expect(await container.renderToString(StatusTag, { props: { official: false } })).toBe('<span class="status-tag status-tag--homebrew">Homebrew</span>');
   });
 });

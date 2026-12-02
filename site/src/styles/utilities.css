@@ -18,6 +18,16 @@
     gap: var(--space-2xs);
   }
 
+  /* An eyebrow: a small uppercase label above a title, in the element's accent or the muted ink. */
+  .eyebrow {
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--eyebrow-color);
+  }
+
   .measure {
     max-inline-size: var(--measure);
   }

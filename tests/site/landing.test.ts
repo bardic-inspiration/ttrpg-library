@@ -59,6 +59,7 @@ const rec = (type: string, name: string, createdAt: string | null = null, rulese
   createdAt,
   source: 'S',
   sourceKey: 'k',
+  keyLine: type,
 });
 
 describe('the landing page’s data', () => {

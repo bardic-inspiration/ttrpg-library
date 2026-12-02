@@ -1,0 +1,20 @@
+---
+// An entry row (docs/styling.md#shared-components "Entry row"): one link per entry or rule, its name
+// ellipsized, its key line at the right in its type's accent, and an optional second line in the
+// muted ink. Rows sit in a `<ul class="entry-rows">`, which flows them in as many columns as fit.
+import './shared.css';
+
+interface Props {
+  href: string;
+  name: string;
+  /** Its key line (docs/site.md#key-lines). */
+  keyLine?: string;
+  /** A second line, such as its source. */
+  line?: string;
+  /** Its type, for the accent; a row inside an element with data-type takes that one's. */
+  type?: string;
+}
+
+const { href, name, keyLine, line, type } = Astro.props;
+---
+<li class="entry-row" data-type={type}><a href={href}><span class="entry-row__name">{name}</span>{keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}{line !== undefined && <span class="entry-row__line">{line}</span>}</a></li>

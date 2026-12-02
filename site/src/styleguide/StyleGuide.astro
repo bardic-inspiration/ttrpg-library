@@ -27,6 +27,9 @@ import CartMenu from '../components/cart/CartMenu';
 import CartIcon from '../icons/Cart';
 import Button from '../components/shared/Button';
 import SourceBand from '../components/shared/SourceBand.astro';
+import SectionHead from '../components/shared/SectionHead.astro';
+import EntryRow from '../components/shared/EntryRow.astro';
+import StatusTag from '../components/shared/StatusTag.astro';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
@@ -164,11 +167,20 @@ const modes = ['screen', 'capture'] as const;
         <li><p class="sg-heading" style={`font-size: var(--text-h${level})`}>Heading level {level}</p><code>h{level} · --text-h{level}</code></li>
       ))}
     </ul>
+    <h3>Titles and eyebrows</h3>
+    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. An eyebrow sits above a title in the muted ink or its accent.</p>
+    <ul class="sg-list">
+      {['--title-landing', '--title-page', '--title-detail'].map((name) => (
+        <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
+      ))}
+      <li><p class="eyebrow">Creature · CR 2 · Beast</p><code>.eyebrow</code></li>
+    </ul>
     <h3>Links</h3>
     <ul class="sg-list">
-      <li><p>Rules text keeps its underline: the target has the <a href="#sg-type">Grappled</a> condition.</p><code>running text</code></li>
-      <li><nav aria-label="Sample navigation"><a href="#sg-type">Library</a></nav><code>nav and the site header: underline on hover and focus</code></li>
-      <li><h4><a href="#sg-type">Cinder Hound</a></h4><code>headings and card titles: underline on hover and focus</code></li>
+      <li data-type="creature"><p>Running text reads in its own color, underlined in the entry's accent: the hound bays at <a href="#sg-type">Cinder Hound</a>'s call.</p><code>running text</code></li>
+      <li><p>A rules link is dotted in the rules accent: the target has the <a href="#sg-type/rules/">Grappled</a> condition.</p><code>a link to a rules page</code></li>
+      <li><nav aria-label="Sample navigation"><a href="#sg-type">Library</a></nav><code>nav and the site header: ink, underline on hover and focus</code></li>
+      <li><h4><a href="#sg-type">Cinder Hound</a></h4><code>headings and card titles: ink, underline on hover and focus</code></li>
     </ul>
   </section>
 
@@ -257,6 +269,26 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <Toggle checked={false} onChange={noop}>Off</Toggle>
         <Toggle checked onChange={noop}>On</Toggle>
+      </div>
+
+      <h3>Section head</h3>
+      <p class="measure">A small-caps title, a muted description, an optional action at the far end, and a strong rule under them. With <code>accent</code>, the title takes the section's type accent.</p>
+      <SectionHead id="sg-section-head" title="Recently added" description="12 entries" />
+      <div data-type="creature"><SectionHead id="sg-section-head-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+
+      <h3>Entry rows</h3>
+      <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>
+      <ul class="entry-rows">
+        <EntryRow href="#sg-shared" name="Aboleth" keyLine="CR 10 · Aberration" type="creature" />
+        <EntryRow href="#sg-shared" name="Acid Arrow" keyLine="Level 2 Evocation" type="spell" />
+        <EntryRow href="#sg-shared" name="Aldric Marrowquill" keyLine="Wizard 6" line="Uncollected homebrew · bardic-inspiration" type="character" />
+        <EntryRow href="#sg-shared" name="The Exceedingly Long-Named Gargantuan Clockwork Leviathan of the Sunken Archive" keyLine="CR 23 · Construct" type="creature" />
+      </ul>
+
+      <h3>Status tag</h3>
+      <div class="cluster">
+        <StatusTag official />
+        <StatusTag official={false} />
       </div>
 
       <h3>Source band</h3>
@@ -436,6 +468,13 @@ const modes = ['screen', 'capture'] as const;
     .sg-heading {
       font-family: var(--font-heading);
       font-weight: var(--font-weight-label);
+      line-height: var(--leading-heading);
+    }
+
+    .sg-title {
+      font-family: var(--font-display);
+      font-weight: var(--font-weight-display);
+      letter-spacing: var(--display-tracking);
       line-height: var(--leading-heading);
     }
 

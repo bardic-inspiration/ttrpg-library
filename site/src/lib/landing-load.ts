@@ -8,7 +8,13 @@ import type { ChapterGroup, SourceItem } from './contents.ts';
 import { sourceKey, sourceName } from './contents.ts';
 import { counted, loadContents, type RulesLink } from './contents-load.ts';
 import { quickReference, recentlyAdded, sourceParts, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
-import { entryPath, rawEntries } from './library.ts';
+import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
+import { galleryConfig } from './gallery/config.ts';
+import { libraryFacetData } from './gallery/facet-data.ts';
+import { keyLine } from './key-line.ts';
+import { entryPath, loadEntries } from './library.ts';
+import { phraseBook } from './phrases.ts';
+import { typeKey } from './type-key.ts';
 import { loadRules, primitiveCards } from './rules.ts';
 import { sourceSections, type SourceSection } from './source-page.ts';
 
@@ -29,22 +35,35 @@ export interface Landing {
 
 let records: LandingRecord[] | undefined;
 
-/** The library's entries and carded primitives of registered types, the records library.json lists, read once per build. */
+/**
+ * The library's entries and carded primitives of registered types, the records library.json lists,
+ * read once per build, each with its key line (docs/site.md#key-lines).
+ */
 export function landingRecords(registry: Registry): LandingRecord[] {
   if (records) return records;
-  const entries = rawEntries().map((entry) => ({ entry, path: entryPath(entry), createdAt: entry.meta.createdAt }));
-  const primitives = primitiveCards(loadRules()).map(({ loaded, path }) => ({ entry: loaded.entry, path, createdAt: null }));
-  records = [...entries, ...primitives]
-    .filter(({ entry }) => registry[entry.ruleset]?.types[entry.type] !== undefined)
-    .map(({ entry, path, createdAt }) => ({
-      ruleset: entry.ruleset,
-      type: entry.type,
-      name: entry.name,
-      path,
-      createdAt,
-      source: sourceName(registry, counted(entry)),
-      sourceKey: sourceKey(registry, counted(entry)),
-    }));
+  const rules = loadRules();
+  const all = loadEntries(rules);
+  const config = galleryConfig(registry, libraryFacetData(rules, all));
+  const entries = all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt }));
+  const primitives = primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null }));
+  records = [...entries, ...primitives].flatMap(({ entry, derived, path, createdAt }) => {
+    const info = config.types.get(typeKey(entry.ruleset, entry.type));
+    if (!info) return [];
+    const source = { stats: entry.stats, derived };
+    const facets = Object.fromEntries(info.fields.map((def) => [def.path, def.ref ? refKeys(at(source, def.path)) : at(source, def.path)]));
+    return [
+      {
+        ruleset: entry.ruleset,
+        type: entry.type,
+        name: entry.name,
+        path,
+        createdAt,
+        source: sourceName(registry, counted(entry)),
+        sourceKey: sourceKey(registry, counted(entry)),
+        keyLine: keyLine(phraseBook(entry.ruleset), info, facets),
+      },
+    ];
+  });
   return records;
 }
 

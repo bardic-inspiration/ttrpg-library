@@ -24,6 +24,8 @@
     --accent-species: var(--rust-700);
     --accent-spell: var(--sea-700);
     --accent-subclass: var(--pine-700);
+    /* The rules accent: rule links, term chips, and rules pages (the condition slate). */
+    --accent-rule: var(--slate-700);
     --rarity-common: var(--ink-600);
     --rarity-uncommon: var(--green-700);
     --rarity-rare: var(--sea-700);

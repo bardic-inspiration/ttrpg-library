@@ -952,6 +952,14 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | The source band is bordered all round in a mid tint, with a solid status badge, in place of the rule on its start edge. | The prototype's band | Prototype |
 | A rules page opens with a hero like a detail page's, and the contents list replaces the page's own Contents block. | The prototype's rules pages; two contents lists on one page would repeat each other | Prototype |
 | Whether conditions leave the sidebar's chapters, as in the prototype, is an open question in `look.md`. | Dropping the entry type changes where homebrew conditions are found | Prototype review |
+| A key line's slots are its type's facets, each named by the last part of its path (`{creatureType}`); `{slot:lower}` reads a value in lower case, and a variant sentence `keyLine.<type>.<slot>.<value>` reads a cantrip. A plain number in a key line is grouped by thousands. | The phrase book holds the wording, so "Rare armor", "d6 hit die", and "Evocation cantrip" need a case and a variant without code per type; the vocabulary's names stay title case for cards and filters | #562 |
+| An item whose rarity varies reads "Armor, rarity varies" (`keyLine.item.rarity.varies`). | "Varies armor", the type's sentence filled as is, doesn't read as English | #562 |
+| The muted ink is `#6b6458`, and the old muted ink (`#5b5246`) stays a primitive for map strokes and the common rarity. | The first step darker than `#6f685c` that clears 4.5:1 on the desk (4.71:1) | #562 |
+| The card and control radii, the card and raised shadows, the focus color, the sheet, and the ink take the prototype's values in place, so every surface that reads them changes now. | They are the same roles the prototype names; a second set of tokens beside them would leave two looks until every area is restyled | #562 |
+| The page, landing, and detail title sizes are applied to the source pages, the landing title, and a detail page's name now. | Every `h1` takes the display face in this change, and the tokens are what size it | #562 |
+| A link to a rules page is any link whose address holds `/rules/`. | Rules sections and carded primitives live under each ruleset's `rules/` path; the markdown renderer marks no other difference | #562 |
+| A source page's section head reads its count as a bare number ("329"), and Browse and See all carry a hidden context naming the section. | The spec's case; several sections share each link's words, so assistive technology needs the type to tell them apart | #562 |
+| The status tag is built with the source pages, ahead of the source cards. | A source page's head shows it, and a restyle that kept the pill badge would be built twice | #562 |
 
 ### Orchestration
 
