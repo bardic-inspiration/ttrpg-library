@@ -58,6 +58,7 @@ describe('a source page’s data', () => {
     createdAt: null,
     source: 'S',
     sourceKey,
+    author: 'publisher',
     keyLine: type,
   });
 

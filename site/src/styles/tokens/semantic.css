@@ -47,6 +47,11 @@
     --color-official-bg: var(--forest-50);
     --color-homebrew: var(--rust-700);
     --color-homebrew-bg: var(--rust-50);
+    /* A source band's border: a mid tint of its status color. */
+    --color-official-rule: var(--forest-200);
+    --color-homebrew-rule: var(--rust-200);
+    /* The word on a solid status badge. */
+    --color-on-status: var(--white);
     /* A homebrew source card's spine; an official one is the binding. */
     --color-homebrew-spine: var(--walnut-900);
   }
@@ -92,6 +97,8 @@
     /* Uppercase labels (eyebrows, group headings): letter-spaced. The display face: tightened. */
     --label-tracking: var(--tracking-wide);
     --display-tracking: var(--tracking-tight);
+    /* A lede under a title, as the landing page's ruleset line: tracked a little. */
+    --lede-tracking: var(--tracking-lede);
 
     --space-3xs: var(--size-1);
     --space-2xs: var(--size-2);
@@ -119,9 +126,10 @@
     --border-width: var(--stroke-thin);
     --border-width-strong: var(--stroke-medium);
 
-    /* Controls, tiles and cards, popovers and joined list sheets, and status tags. */
+    /* Controls, tiles and cards, sheets, popovers and joined list sheets, and status tags. */
     --radius-control: var(--radius-5);
     --radius-card: var(--radius-4);
+    --radius-sheet: var(--radius-3);
     --radius-popover: var(--radius-6);
     --radius-tag: var(--radius-2);
     --radius-chip: var(--radius-pill);

@@ -2,17 +2,17 @@
 // A button for Astro pages (docs/styling.md#shared-components "Buttons"): the same markup and
 // variants as Button.tsx, so Astro pages render it without Preact. Its content is the slot, and
 // other attributes (`hidden`, `aria-controls`) pass through to the button, as in Button.tsx.
-import { buttonClass, type ButtonVariant } from './Button';
+import { buttonClass, iconOnly, type ButtonVariant } from './Button';
 import './shared.css';
 
 interface Props {
   variant?: ButtonVariant;
   class?: string;
-  /** The accessible name of an icon button. */
+  /** The accessible name of an icon button, or of a ghost button whose content is only an icon. */
   label?: string;
   [attribute: string]: unknown;
 }
 
 const { variant = 'secondary', class: extra, label, ...rest } = Astro.props;
 ---
-<button type="button" class={buttonClass(variant, extra)} aria-label={variant === 'icon' ? label : undefined} {...rest}><slot /></button>
+<button type="button" class={buttonClass(variant, extra, label)} aria-label={iconOnly(variant, label) ? label : undefined} {...rest}><slot /></button>
