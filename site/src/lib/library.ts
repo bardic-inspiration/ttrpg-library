@@ -62,6 +62,9 @@ export function rulesetModule(id: string): RulesetModule {
   return module.ruleset;
 }
 
+/** Every file under content/ as written, components included: neither derived nor linked. */
+export const rawEntries = (): Entry[] => Object.values(files);
+
 /** Every entry under content/, derived and linked, sorted by name. */
 export const loadEntries = (rules: RulesData[] = []): LoadedEntry[] => loadLibrary(Object.values(files), rules);
 

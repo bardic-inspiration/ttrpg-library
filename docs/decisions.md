@@ -890,3 +890,17 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | A detail page's set lives in session storage and every page that isn't a detail page clears it. | Pages are static, so the set has to travel with the reader's tab; leaving detail pages ends it, as the owner asked | #532, prototype review |
 | Rule links are underlined dotted, entry links solid. | Marks which links open a preview in place without relying on color | #532 |
 | The landing page has Rules and Sources sections, anchored at `#rules` and `#sources`. | Every breadcrumb item is a link, as the owner asked, and Rules and Sources need a target | #532, prototype review |
+
+### Site shell
+
+| Decision | Why | Source |
+|---|---|---|
+| The ruleset gains an optional `edition` registry key (`dnd-5e-2024`'s "2024 rules"), shown after its `label` under the site name. | The spec names the ruleset's edition without a place for it; the registry already holds the ruleset's display data (P4) | #549 |
+| The frame's pilot removes the Library menu's Rules list and Rules panel; the gallery keeps only the Filters panel. | The contents sidebar replaces the list, as the spec says, and two lists of the same links would drift | #549 |
+| Sources in the contents sidebar aren't links until source pages are built. | Their pages don't exist yet, and an interim link to a filtered Library would be behavior the source pages then undo | #549 |
+| A rules page's count of sections is the top-level items of its table of contents, its Extensions section included; the Extensions page shows no count. | The table of contents is the page's one list of sections; the Extensions page is a list of entries, not sections | #549 |
+| Without JavaScript the menu button stays hidden and, below `56rem`, the sidebar follows the page. With it, the drawer moves focus to its first link and makes the main column inert while open, and closes if the window widens past the breakpoint. | The sidebar stays reachable without the script; an inert page behind the drawer keeps keyboard focus inside it | #549 |
+| Below `56rem`, search takes a second row of the top bar, under the menu button, cart, and Export. | Four controls don't fit one row at phone widths without squeezing the field; one row holds from the breakpoint up | #549 |
+| "Print and capture" pages are the print and capture fragments; the print view (`/print/`) sits in the frame on screen. In print, the sidebar and top bar are hidden on every page. | The fragments have no shell; the print view is a page the reader navigates to and from | #549 |
+| On desktop the gallery's filter menu sticks under the top bar, offset by `--top-bar-block-size`, the top bar's least height (`3.75rem`). The Library's viewport lock is gone. | Pages scroll as pages again, so the menu needs a known offset to stay in view; a token keeps it one value | #549 |
+| Type accents: background olive, character walnut, class and subclass pine, condition slate, creature red, encounter brick, equipment umber, feat plum, item violet, map teal, module indigo, species rust, spell sea, from the prototype; `tests/site/accents.test.ts` checks each reaches 4.5:1 on the sheet and the desk, and the frame's colors on their grounds. | Every type needs an accent the sidebar swatches read; a unit test holds the contrast the spec requires | #549 |

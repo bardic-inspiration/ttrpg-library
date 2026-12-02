@@ -17,6 +17,26 @@
     --color-border: var(--parchment-400);
     --color-control-border: var(--ink-400);
     --color-focus: var(--blue-700);
+
+    /* The frame (docs/styling.md#palette): the desk under the main column, and the sheets on it. */
+    --color-desk: var(--parchment-200);
+    --color-sheet: var(--parchment-50);
+
+    /* The binding: the contents sidebar's ground, its inks, and the gilt of its current link. */
+    --color-binding: var(--binding-900);
+    --color-binding-raised: var(--binding-800);
+    --color-binding-rule: var(--binding-700);
+    --color-binding-text: var(--binding-100);
+    --color-binding-muted: var(--binding-300);
+    --color-binding-title: var(--parchment-50);
+    --color-gilt: var(--gilt-400);
+    --color-binding-focus: var(--sky-300);
+
+    /* Official and homebrew content: each color on its tinted ground. */
+    --color-official: var(--forest-700);
+    --color-official-bg: var(--forest-50);
+    --color-homebrew: var(--rust-700);
+    --color-homebrew-bg: var(--rust-50);
   }
 
   /* Type, space, shape, motion, and focus roles. */
@@ -42,6 +62,9 @@
     --leading-body: var(--leading-normal);
     --leading-heading: var(--leading-tight);
     --leading-ui: var(--leading-snug);
+
+    /* Uppercase labels (eyebrows, group headings): letter-spaced. */
+    --label-tracking: var(--tracking-wide);
 
     --space-3xs: var(--size-1);
     --space-2xs: var(--size-2);

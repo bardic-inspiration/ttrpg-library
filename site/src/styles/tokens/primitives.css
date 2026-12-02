@@ -12,6 +12,19 @@
     --ink-400: #857865;
     --ink-600: #5b5246;
     --ink-900: #1f1a14;
+    /* The desk: the main column's ground, a step darker than the sheets on it. */
+    --parchment-200: #ece6da;
+
+    /* The binding: the contents sidebar's dark ground and its inks. */
+    --binding-900: #1c2624;
+    --binding-800: #24302d;
+    --binding-700: #34413d;
+    --binding-300: #a3aba2;
+    --binding-100: #e6dfd1;
+    --gilt-400: #d9b56c;
+    --sky-300: #8ab4f8;
+    /* The scrim over the page while a drawer is open. */
+    --ink-scrim: rgb(28 22 14 / 0.42);
 
     /* Hues: -700 reads on the paper surfaces. */
     --red-700: #8a1c1c;
@@ -20,6 +33,21 @@
     --green-700: #2f6b2f;
     --amber-700: #9a5200;
     --blue-700: #1d4ed8;
+    --umber-700: #6a542c;
+    --pine-700: #2b6748;
+    --rust-700: #7a4719;
+    --olive-700: #5b5a24;
+    --plum-700: #7a3858;
+    --slate-700: #3b4e69;
+    --brick-700: #8a3926;
+    --teal-700: #335d57;
+    --indigo-700: #4a4a7c;
+    --walnut-700: #6b3e28;
+    --forest-700: #24563a;
+
+    /* Tints: the grounds the official and homebrew colors sit on. */
+    --forest-50: #eef4ef;
+    --rust-50: #f8eee1;
 
     /* Font families: the Alegreya superfamily, self-hosted (docs/architecture.md#technology). */
     --family-serif: 'Alegreya', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -64,6 +92,12 @@
     --size-card-min: 16rem;
     --size-filters: 16rem;
     --size-icon: 1.25em;
+    --size-contents: 16.5rem;
+    --size-swatch: 0.55rem;
+    --size-top-bar: 3.75rem;
+
+    /* Letter spacing. */
+    --tracking-wide: 0.09em;
 
     /* Line widths. */
     --stroke-thin: 1px;

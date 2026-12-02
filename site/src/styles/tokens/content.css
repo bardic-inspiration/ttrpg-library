@@ -1,6 +1,7 @@
 /*
- * Content tokens (docs/styling.md#tokens): one accent per entry type and per item
- * rarity. Edit this file to change type and rarity colors.
+ * Content tokens (docs/styling.md#tokens): one accent per registered entry type and per
+ * item rarity, each reaching 4.5:1 on the sheet and the desk. Edit this file to change type and
+ * rarity colors.
  *
  * Cards and stat blocks carry data-type (and data-rarity for items); the
  * rules at the end map those attributes to --accent. A new type needs one
@@ -9,9 +10,20 @@
  */
 @layer tokens {
   :root {
+    --accent-background: var(--olive-700);
+    --accent-character: var(--walnut-700);
+    --accent-class: var(--pine-700);
+    --accent-condition: var(--slate-700);
     --accent-creature: var(--red-700);
+    --accent-encounter: var(--brick-700);
+    --accent-equipment: var(--umber-700);
+    --accent-feat: var(--plum-700);
     --accent-item: var(--violet-700);
+    --accent-map: var(--teal-700);
+    --accent-module: var(--indigo-700);
+    --accent-species: var(--rust-700);
     --accent-spell: var(--sea-700);
+    --accent-subclass: var(--pine-700);
     --rarity-common: var(--ink-600);
     --rarity-uncommon: var(--green-700);
     --rarity-rare: var(--sea-700);
@@ -27,9 +39,20 @@
     --accent: var(--color-accent);
   }
 
+  [data-type='background'] { --accent: var(--accent-background); }
+  [data-type='character'] { --accent: var(--accent-character); }
+  [data-type='class'] { --accent: var(--accent-class); }
+  [data-type='condition'] { --accent: var(--accent-condition); }
   [data-type='creature'] { --accent: var(--accent-creature); }
+  [data-type='encounter'] { --accent: var(--accent-encounter); }
+  [data-type='equipment'] { --accent: var(--accent-equipment); }
+  [data-type='feat'] { --accent: var(--accent-feat); }
   [data-type='item'] { --accent: var(--accent-item); }
+  [data-type='map'] { --accent: var(--accent-map); }
+  [data-type='module'] { --accent: var(--accent-module); }
+  [data-type='species'] { --accent: var(--accent-species); }
   [data-type='spell'] { --accent: var(--accent-spell); }
+  [data-type='subclass'] { --accent: var(--accent-subclass); }
 
   [data-rarity='common'] { --accent: var(--rarity-common); }
   [data-rarity='uncommon'] { --accent: var(--rarity-uncommon); }

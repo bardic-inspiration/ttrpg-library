@@ -1,7 +1,13 @@
 {
   "dnd-5e-2024": {
     "label": "D&D 5e",
+    "edition": "2024 rules",
     "defaultType": "creature",
+    "chapters": [
+      { "label": "Bestiary & magic", "types": ["creature", "spell", "item", "equipment"] },
+      { "label": "Character options", "types": ["class", "subclass", "species", "background", "feat"] },
+      { "label": "Adventures", "types": ["encounter", "map", "module", "character"] }
+    ],
     "types": {
       "background": {
         "label": "Background",

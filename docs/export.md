@@ -186,8 +186,8 @@ computed numbers, so translators read `derived` rather than recomputing.
   actions and traits, so no action is split.
 - Each page's footer, in the `@page` bottom margin, carries the short SRD
   attribution only; it names no entry. The print view carries the full
-  statement itself, after the last entry, and it prints there. The header,
-  the site footer, and the print controls don't print, and print has no art.
+  statement itself, after the last entry, and it prints there. The contents
+  sidebar, the top bar, and the print controls don't print, and print has no art.
 - The reader saves as PDF from the browser's print dialog, which opens once the
   entries are in and fonts load.
 - The print exporter (entry and set scope) opens the print view in a new tab

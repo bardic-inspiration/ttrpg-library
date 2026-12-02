@@ -1,9 +1,11 @@
 ---
-// Page shell (docs/site.md#pages-and-navigation, docs/styling.md#styling-system). Loads the fonts and the global styles in
-// cascade-layer order, and wraps every page in the header, main column, and footer. The header is
-// one row: the site name, then search (off a Library), then the cart and Export
-// (docs/site.md#page-header). Every page carries the capture fragments' styles, since Export can
-// capture the cart's entries as PNG anywhere (docs/export.md#png).
+// Page shell (docs/site.md#the-frame, docs/styling.md#styling-system). Loads the fonts and the global styles in
+// cascade-layer order, and wraps every page in the frame: the contents sidebar
+// (docs/site.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
+// The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
+// search (off a Library), then the cart and Export (docs/site.md#page-header). Every page carries
+// the capture fragments' styles, since Export can capture the cart's entries as PNG anywhere
+// (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/500.css';
@@ -27,10 +29,12 @@ import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
 import { isPreview } from '../../../lib/site.ts';
-import Footer from '../components/Footer.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions';
+import Contents from '../components/shell/Contents.astro';
+import MenuIcon from '../icons/Menu';
+import Button from '../components/shared/Button.astro';
 import { isPageType } from '../lib/library';
 import { redirectScript } from '../lib/redirects';
 import { homeRuleset, libraryPath, pageRuleset } from '../lib/gallery/library-url';
@@ -55,7 +59,8 @@ const { title, noindex = false, og, redirect, redirectWith } = Astro.props;
 // ruleset off every ruleset's pages (docs/site.md#page-header).
 const registry = registryJson as unknown as Registry;
 const here = Astro.url.pathname;
-const ruleset = (here.startsWith(url()) && pageRuleset(registry, here.slice(url().length))) || homeRuleset(registry);
+const path = here.startsWith(url()) ? here.slice(url().length) : '';
+const ruleset = pageRuleset(registry, path) || homeRuleset(registry);
 const library = url(libraryPath(ruleset));
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
@@ -94,28 +99,33 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   </head>
   <body>
     {preview && <PreviewNotice />}
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="site-header__home" href={url(libraryPath(homeRuleset(registry)))}>TTRPG Library</a>
-        <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
+    <div class="shell">
+      <Contents registry={registry} ruleset={ruleset} path={path} />
+      <div class="shell__scrim" hidden></div>
+      <div class="shell__main">
+        <header class="site-header">
+          <div class="site-header__inner">
+            <Button variant="icon" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
+            <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
+          </div>
+        </header>
+        <main class="site-main">
+          <div class="site-main__inner">
+            <slot />
+          </div>
+        </main>
       </div>
-    </header>
-    <main class="site-main">
-      <div class="site-main__inner">
-        <slot />
-      </div>
-    </main>
-    <Footer />
+    </div>
   </body>
 </html>
 
-<style>
-  @layer components {
-    .site-header__home {
-      font-family: var(--font-heading);
-      font-size: var(--site-title-size);
-      font-weight: var(--font-weight-label);
-      color: var(--color-text);
-    }
-  }
-</style>
+<script>
+  import { initDrawer } from '../lib/drawer';
+
+  const shell = document.querySelector<HTMLElement>('.shell');
+  const button = document.querySelector<HTMLButtonElement>('.site-header__menu');
+  const contents = document.querySelector<HTMLElement>('#contents');
+  const scrim = document.querySelector<HTMLElement>('.shell__scrim');
+  const main = document.querySelector<HTMLElement>('.shell__main');
+  if (shell && button && contents && scrim && main) initDrawer({ shell, button, contents, scrim, main });
+</script>
