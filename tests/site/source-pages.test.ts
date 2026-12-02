@@ -58,6 +58,7 @@ describe('a source page’s data', () => {
     createdAt: null,
     source: 'S',
     sourceKey,
+    keyLine: type,
   });
 
   it('gives a section per type in the chapters’ order, naming its first twelve entries by name', () => {
@@ -71,7 +72,7 @@ describe('a source page’s data', () => {
       ['spell', 'Spells', 1],
       ['creature', 'Creatures', 14],
     ]);
-    expect(sections[0]!.entries).toEqual([{ name: 'Zap', path: 'dnd-5e-2024/spell/zap/' }]);
+    expect(sections[0]!.entries).toEqual([{ name: 'Zap', path: 'dnd-5e-2024/spell/zap/', keyLine: 'spell' }]);
     expect(sections[1]!.entries.map((e) => e.name)).toEqual(Array.from({ length: SECTION_ENTRIES }, (_, i) => `C${String(i).padStart(2, '0')}`));
     expect(sections[1]!.browse).toBe('dnd-5e-2024/creature/?f.author=ann');
   });
@@ -109,20 +110,39 @@ describe('a rendered source page', async () => {
     return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   };
 
-  it('opens with its badge, its name as the h1, who it’s by with its counts, and its type bar', async () => {
+  it('opens with its status tag, its name as the h1, who it’s by with its counts, and its type bar', async () => {
     const main = await render('srd-5-2');
-    expect(main).toMatch(/data-status="official"/);
-    expect(main).toMatch(/<span class="source-page__badge"[^>]*>Official<\/span>\s*<h1 class="source-page__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-page__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
+    expect(main).toMatch(/<span class="status-tag status-tag--official"[^>]*>Official<\/span>\s*<h1 class="source-page__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-page__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
     expect(main).toMatch(/<span class="type-bar" aria-hidden="true"/);
     expect([...main.matchAll(/<h1\b/g)]).toHaveLength(1);
   });
 
-  it('gives each type a section with its count, its entries, and Browse in the Library on this source', async () => {
-    const main = await render('bardic-s-compendium-of-test-fixtures');
-    expect(main).toMatch(/data-status="homebrew"/);
+  it('gives creature/aboleth its key line under Creatures’ section head, and See all 329 under the twelve rows', async () => {
+    const main = (await render('srd-5-2')).replace(/ data-astro-cid-\w+/g, '');
     const section = main.slice(main.indexOf('<section class="source-page__section" data-type="creature"'));
-    expect(section).toMatch(/<h2 id="section-creature"[^>]*>Creatures<\/h2>\s*<span class="source-page__count"[^>]*>73 entries<\/span>/);
-    expect([...section.slice(0, section.indexOf('</section>')).matchAll(/<li[^>]*><a href="\/dnd-5e-2024\/creature\//g)]).toHaveLength(SECTION_ENTRIES);
-    expect(section).toMatch(/<a class="source-page__browse"[^>]*href="\/dnd-5e-2024\/creature\/\?f\.source=Bardic's%20Compendium%20of%20Test%20Fixtures"[^>]*>Browse in the Library/);
+    const own = section.slice(0, section.indexOf('</section>'));
+    expect(own).toMatch(
+      /<div class="section-head section-head--accent"><h2 class="section-head__title" id="section-creature">Creatures<\/h2><span class="section-head__description">329<\/span><a class="section-head__action" href="\/dnd-5e-2024\/creature\/\?f\.author=publisher">Browse in the Library<span class="visually-hidden">: Creatures<\/span>/,
+    );
+    expect(own).toContain('<li class="entry-row"><a href="/dnd-5e-2024/creature/aboleth/"><span class="entry-row__name">Aboleth</span><span class="entry-row__key">CR 10 · Aberration</span></a></li>');
+    expect([...own.matchAll(/<li class="entry-row">/g)]).toHaveLength(SECTION_ENTRIES);
+    expect(own).not.toContain('entry-row__line');
+    expect(own).toMatch(/<\/ul>\s*<a class="source-page__all" href="\/dnd-5e-2024\/creature\/\?f\.author=publisher">See all 329<span class="visually-hidden"> Creatures<\/span><\/a>/);
+  });
+
+  it('gives each type a section with its count, its entries, and Browse in the Library on this source, and no See all at twelve or fewer', async () => {
+    const main = (await render('bardic-s-compendium-of-test-fixtures')).replace(/ data-astro-cid-\w+/g, '');
+    expect(main).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    const section = main.slice(main.indexOf('<section class="source-page__section" data-type="creature"'));
+    const own = section.slice(0, section.indexOf('</section>'));
+    expect(own).toMatch(/<h2 class="section-head__title" id="section-creature">Creatures<\/h2><span class="section-head__description">73<\/span>/);
+    expect([...own.matchAll(/<li class="entry-row"><a href="\/dnd-5e-2024\/creature\//g)]).toHaveLength(SECTION_ENTRIES);
+    expect(own).toMatch(/<a class="section-head__action" href="\/dnd-5e-2024\/creature\/\?f\.source=Bardic's%20Compendium%20of%20Test%20Fixtures">Browse in the Library/);
+    const page = loadSourcePages(registry, 'dnd-5e-2024').find((p) => p.source.slug === 'bardic-s-compendium-of-test-fixtures')!;
+    expect(page.sections.some((s) => s.count <= SECTION_ENTRIES)).toBe(true);
+    for (const { type, count } of page.sections) {
+      const part = main.slice(main.indexOf(`<section class="source-page__section" data-type="${type}"`));
+      expect(part.slice(0, part.indexOf('</section>')).includes('class="source-page__all"'), type).toBe(count > SECTION_ENTRIES);
+    }
   });
 });

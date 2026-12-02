@@ -107,6 +107,8 @@ export interface TypeInfo {
   plural: string;
   cardFields: FilterDef[];
   facets: FilterDef[];
+  /** Every facet in registry order, card-only ones included: what its key line reads (docs/site.md#key-lines). */
+  fields: FilterDef[];
   /** The registry's `filters`: the facets its menu offers, in order, each with its label and control. */
   filters: FilterDef[];
   /** The registry's `defaultSort`, which the redirect from the type's old gallery carries. */
@@ -193,6 +195,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         plural: type.plural,
         cardFields,
         facets,
+        fields: defs,
         filters: menu,
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
       });

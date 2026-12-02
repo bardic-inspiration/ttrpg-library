@@ -1,6 +1,7 @@
 // Every registered type has an accent token in content.css (docs/styling.md#tokens), and each
 // reaches 4.5:1 on the sheet and the desk (docs/styling.md#accessibility), as do the official and
-// homebrew colors on their tinted grounds and the binding's inks on the sidebar.
+// homebrew colors on their tinted grounds (the status tags), the inks, the focus color, and the rules
+// accent on the desk and the sheets, and the binding's inks on the sidebar.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import registry from '../../config/types.json' with { type: 'json' };
@@ -45,6 +46,15 @@ describe('the frame’s colors (docs/styling.md#palette)', () => {
     ['--color-text-muted', '--color-desk'],
   ])('%s reaches 4.5:1 on %s', (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(['--color-text', '--color-text-secondary', '--color-text-muted', '--color-focus', '--accent-rule'])('%s reaches 4.5:1 on the desk, the sheet, and the raised sheet', (fg) => {
+    for (const bg of ['--color-desk', '--color-sheet', '--color-sheet-raised']) expect(contrast(fg, bg), bg).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('sets a pressed primary button’s paper on the confirm green, and the spine’s gilt on the homebrew spine, at 4.5:1', () => {
+    expect(contrast('--color-sheet', '--color-confirm')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--color-gilt', '--color-homebrew-spine')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps focus visible on the binding at 3:1', () => {

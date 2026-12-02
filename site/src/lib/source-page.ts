@@ -15,8 +15,8 @@ export interface SourceSection {
   type: string;
   plural: string;
   count: number;
-  /** Its first entries by name, each with its page or a primitive's section under the site base. */
-  entries: { name: string; path: string }[];
+  /** Its first entries by name, each with its page or a primitive's section under the site base, and its key line. */
+  entries: { name: string; path: string; keyLine: string }[];
   /** The type's page with Sources set to this source, under the site base. */
   browse: string;
 }
@@ -58,7 +58,7 @@ export function sourceSections(registry: Registry, ruleset: string, groups: Chap
         .filter((r) => r.type === type)
         .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
         .slice(0, SECTION_ENTRIES)
-        .map(({ name, path }) => ({ name, path }));
+        .map(({ name, path, keyLine }) => ({ name, path, keyLine }));
       return [{ type, plural: types[type]!.plural, count, entries, browse: `${typePath(ruleset, type)}?${query}` }];
     });
 }

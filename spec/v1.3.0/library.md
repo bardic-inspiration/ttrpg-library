@@ -49,7 +49,7 @@ removed: types and rules are in the contents sidebar
 ([Contents sidebar](../../docs/site.md#contents-sidebar)). The page has a
 visible `h1`, under the breadcrumb ([Breadcrumbs](../../docs/site.md#breadcrumbs)).
 **Look.** The head's eyebrow reads the type's accent, the `h1` is in the
-display face at the page size ([look.md](look.md) "Faces and text"), and the
+display face at the page size ([Visual direction](../../docs/styling.md#visual-direction)), and the
 count line is Alegreya Sans in the muted ink. The Table | Cards switch is a
 segmented control: two buttons with icons in one bordered group on the sheet,
 the pressed one paper on ink. The toolbar, the active filters bar, and the
@@ -140,7 +140,7 @@ more than the type's label; its summary, up to three lines; and a footer with
 its source, a "Homebrew" tag and the author for homebrew. Clicking a card
 outside its links opens the preview, as a row does.
 
-The key line is [look.md](look.md) "Key line".
+The key line is [Key lines](../../docs/site.md#key-lines).
 
 **Look.** A card is a sheet with a thin-rule border, the `6px` radius, and
 the sheet shadow, padded about `1rem`. Its key line is an eyebrow in the
