@@ -50,7 +50,7 @@ read the type's accent.
    "Source band"), moved up from under the name and the type, where the
    detail page shows it now ([Detail page](../../docs/site.md#detail-page)).
 2. **An eyebrow** in the type's accent: the type's label and its key line
-   ([library.md](library.md) "Key line"), "Creature · Challenge 14 · Dragon".
+   ([Key lines](../../docs/site.md#key-lines)), "Creature · Challenge 14 · Dragon".
 3. **The name**, the page's `h1`, set large.
 4. **The subtitle** (the stat block's header subtitle), in italics.
 5. **The summary**, in a larger text size.
@@ -60,8 +60,8 @@ read the type's accent.
    copied", or "Copying isn't allowed here" when the browser refuses. On
    phones they share the row's width.
 
-**Look.** The name is in the display face at the detail size ([look.md](look.md)
-"Faces and text"); the subtitle in italics at `1.15rem` in the secondary ink;
+**Look.** The name is in the display face at the detail size
+([Visual direction](../../docs/styling.md#visual-direction)); the subtitle in italics at `1.15rem` in the secondary ink;
 the summary at `1.12rem` in the secondary ink, up to `44rem` wide. The hero
 ends in a strong rule with a `4.5rem` by `3px` bar in the type's accent at its
 start. The sheet is padded `clamp(1.25rem, 3.5vw, 2.75rem)` above and

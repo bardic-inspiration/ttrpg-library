@@ -1,6 +1,7 @@
 /*
  * The shared interaction components (docs/styling.md#shared-components): the disclosure, buttons,
- * the menu button, the card link, and the checkbox, chip, and toggle controls. Every page builds
+ * the menu button, the card link, the checkbox, chip, and toggle controls, the source band, the
+ * section head, entry rows, and the status tag. Every page builds
  * these through the components beside this file, never on its own, so each pattern has one look
  * and one behavior. Tokens only; knobs live in tokens/components.css.
  */
@@ -287,5 +288,105 @@
     min-inline-size: 0;
     font-size: var(--text-small);
     overflow-wrap: anywhere;
+  }
+
+  /* Section head: a small-caps title and its description, an action at the far end, ruled under. */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-s);
+    padding-block-end: var(--space-2xs);
+    border-block-end: var(--section-head-rule);
+  }
+
+  .section-head__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--section-head-title-size);
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .section-head--accent .section-head__title {
+    color: var(--accent);
+  }
+
+  .section-head__description {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .section-head__action {
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-label);
+  }
+
+  /* Entry rows: a list that flows in as many columns as fit, each row ruled under. */
+  .entry-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--entry-rows-min-width)), 1fr));
+    column-gap: var(--entry-rows-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry-row {
+    min-inline-size: 0;
+    border-block-end: var(--entry-row-rule);
+
+    & > a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      column-gap: var(--space-xs);
+      padding-block: var(--space-2xs);
+    }
+  }
+
+  .entry-row__name {
+    overflow: hidden;
+    font-weight: var(--font-weight-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .entry-row__key {
+    font-family: var(--font-ui);
+    font-size: var(--entry-row-key-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .entry-row__line {
+    grid-column: 1 / -1;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  /* Status tag: the status word, uppercase and tracked, in its color on its tint. */
+  .status-tag {
+    display: inline-block;
+    padding-inline: var(--space-2xs);
+    border-radius: var(--status-tag-radius);
+    background: var(--color-official-bg);
+    color: var(--color-official);
+    font-family: var(--font-ui);
+    font-size: var(--status-tag-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--leading-ui);
+    text-transform: uppercase;
+  }
+
+  .status-tag--homebrew {
+    background: var(--color-homebrew-bg);
+    color: var(--color-homebrew);
   }
 }

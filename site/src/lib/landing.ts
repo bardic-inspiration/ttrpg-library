@@ -55,6 +55,8 @@ export interface LandingRecord {
   source: string;
   /** That source's key (`sourceKey` in lib/contents.ts). */
   sourceKey: string;
+  /** Its key line (docs/site.md#key-lines): "CR 10 · Aberration", or its type's label. */
+  keyLine: string;
 }
 
 /** How many of a chapter's entries its tile names. */

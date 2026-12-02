@@ -79,10 +79,31 @@ on one page, and tests catch accessibility regressions.
   that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar
   and the ruleset line; the **desk** (`--color-desk`), the main column's
   ground, a step darker than the page surface; the **sheet**
-  (`--color-sheet`), the lighter paper lists, detail pages, and rules pages
-  sit on; and the **official** and **homebrew** colors, a green and a brown,
-  each with its tinted ground (`--color-official-bg`,
-  `--color-homebrew-bg`), for source badges and cross-source tags.
+  (`--color-sheet`, `#fdfbf6`), the lighter paper lists, detail pages, and
+  rules pages sit on, with a **raised sheet** (`--color-sheet-raised`) for
+  bars and feet on it and an **inset sheet** (`--color-sheet-inset`) for empty
+  badges and tracks; and the **official** and **homebrew** colors, a green
+  and a brown, each with its tinted ground (`--color-official-bg`,
+  `--color-homebrew-bg`), for status tags, source badges, and cross-source
+  tags, with the **homebrew spine** (`--color-homebrew-spine`) for a homebrew
+  source card's spine.
+- **Inks and rules:** the ink (`--color-text`, `#1f1c18`) for body text; the
+  **secondary ink** (`--color-text-secondary`) for summaries, sample names,
+  and table cells; the **muted ink** (`--color-text-muted`) for counts,
+  descriptions, and second lines, which reaches 4.5:1 on the desk and the
+  sheet; the **thin rule** (`--color-rule`) between rows and around sheets,
+  and the **strong rule** (`--color-rule-strong`) under section heads.
+- **Focus and confirm:** the focus color (`--color-focus`, `#2b67a8`) rings
+  focus on the desk and the sheet; the **confirm** green (`--color-confirm`)
+  grounds a pressed primary button.
+- **The rules accent** (`--accent-rule`, the condition slate) marks rule
+  links, and is the accent for term chips and rules pages.
+- **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
+  `--shadow-card` reads) under sheets, tiles, and cards, and the **float
+  shadow** (`--shadow-float`, which `--shadow-raised` reads) under popovers,
+  panes, and drawers. Tiles and cards take `--radius-card` (`6px`), controls
+  `--radius-control` (`7px`), popovers and joined list sheets
+  `--radius-popover` (`10px`), and status tags `--radius-tag` (`3px`).
 - **Type accents:** every registered type has its own accent, each a darker
   hue that reaches 4.5:1 on the sheet and the desk.
 
@@ -93,11 +114,25 @@ on one page, and tests catch accessibility regressions.
   original; it doesn't reproduce official book art, textures, ornaments, or
   logos.
 - **Typefaces:** the Alegreya superfamily (OFL), self-hosted via `@fontsource`:
-  Alegreya SC for headings and stat-block labels, Alegreya for body and rules
-  text, Alegreya Sans for controls, badges, counts, and labels. Uppercase
-  labels, such as the contents sidebar's group headings, are Alegreya Sans at
-  the small step, letter-spaced (`--label-tracking`). Only weights 400, 500,
-  700, and 400 italic load. Self-hosting keeps PNG captures faithful.
+  - the **display face** (`--font-display`): Alegreya at weight 500
+    (`--font-weight-display`), tight leading, tracked `-0.01em`
+    (`--display-tracking`), for page titles: every `h1`;
+  - **small caps** (`--font-heading`, Alegreya SC): other headings, section
+    heads, and stat-block labels;
+  - Alegreya for body and rules text, and Alegreya Sans for controls, badges,
+    counts, key lines, and labels.
+
+  Uppercase labels, such as the contents sidebar's group headings, are
+  Alegreya Sans at the small step, letter-spaced (`--label-tracking`). Only
+  weights 400, 500, 700, and 400 italic load. Self-hosting keeps PNG captures
+  faithful.
+- **Title sizes** are tokens: the landing page's title (`--title-landing`), a
+  list, source, or rules page's (`--title-page`, which `--text-h1` reads), and
+  a detail page's name (`--title-detail`).
+- **Eyebrow:** the `eyebrow` utility, a small label above a title in Alegreya
+  Sans 700 at `--text-eyebrow`, uppercase and letter-spaced, in
+  `--eyebrow-color`: the muted ink unless a caller sets its accent.
+- **Numbers** in counts and key lines are tabular.
 - **Type scale:** a modular scale (ratio 1.2), `--font-size--1` to
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
   print.
@@ -112,16 +147,16 @@ shows.
 
 - **Text roles.** Each role reads one semantic token:
 
-  | Role | Token | Step |
+  | Role | Token | Size |
   |---|---|---|
-  | Display (unused by pages today) | `--text-display` | 5 |
-  | Page title, `h1` | `--text-h1` | 4 |
-  | Page section, `h2` | `--text-h2` | 3 |
-  | Subsection, `h3` | `--text-h3` | 2 |
-  | Minor heading, `h4` | `--text-h4` | 1 |
-  | `h5` and `h6` | `--text-h5`, `--text-h6` | 0 |
-  | Body and rules text | `--text-body` | 0 |
-  | Labels, counts, badges, notes, the footer | `--text-small` | −1 |
+  | Display (unused by pages today) | `--text-display` | Step 5 |
+  | Page title, `h1` | `--text-h1` | `--title-page` |
+  | Page section, `h2` | `--text-h2` | Step 3 |
+  | Subsection, `h3` | `--text-h3` | Step 2 |
+  | Minor heading, `h4` | `--text-h4` | Step 1 |
+  | `h5` and `h6` | `--text-h5`, `--text-h6` | Step 0 |
+  | Body and rules text | `--text-body` | `1.0625rem` on screen |
+  | Labels, counts, badges, notes, the footer | `--text-small` | Step −1 |
 
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
@@ -130,7 +165,8 @@ shows.
   token instead: `--card-title-size`, `--statblock-title-size`,
   `--statblock-heading-size`. The site title and a detail page's summary line
   read `--site-title-size` and `--entry-summary-size`. Headings use
-  `--font-heading` (small caps) at the label weight and the tight leading.
+  `--font-heading` (small caps) at the label weight and the tight leading,
+  but an `h1`, which is in the display face.
 - **Stat block sections.** Every section heading inside a stat block carries
   the `statblock-heading` class, which `StatBlock.astro` styles once: the
   stat block heading font, the entry's accent, and `--statblock-heading-size`.
@@ -155,21 +191,26 @@ shows.
 
   Inside a component (a card, a stat block, a control), its own gaps read
   the `--space-*` scale or its component tokens.
-- **Underlines.** Links in running text (rules text, lore, ref lists) stay
-  underlined, so they never rely on color alone. Links in headings (card
-  titles among them), in a `nav` (the contents sidebar, a page's table of
-  contents), and in the top bar underline only on hover and
-  focus. One rule in `base.css` sets this; a component doesn't set a link's
-  underline itself. `tests/site/hierarchy.test.ts` checks the heading sizes,
-  the stat block section headings in screen and print, the rhythm tokens, and
-  the underline rule.
+- **Underlines.** A link in running text (rules text, lore, summaries, ref
+  lists) reads in the text's own color, underlined in its accent at 60%
+  (`--link-accent`: the nearest `data-type`'s accent), so it never relies on
+  color alone; a link to a rules page is underlined dotted in the rules
+  accent. Hovered, it takes its accent with a faint tint of it behind. Links
+  in headings (card titles among them), in a `nav` (the contents sidebar, the
+  breadcrumb, a page's table of contents), in the top bar, and in entry rows
+  read in ink and underline only on hover and focus; an entry row underlines
+  its name alone, in its type's accent. One rule in `base.css` sets this; a
+  component doesn't set a link's underline itself.
+  `tests/site/hierarchy.test.ts` checks the heading sizes, the display face
+  on every `h1`, the stat block section headings in screen and print, the
+  rhythm tokens, and the underline rule.
 
 ### Shared components
 
 Every interactive pattern has one rule and one component, in
 `site/src/components/shared/`, styled by `shared.css` beside them. Pages and
 other components build these patterns only through them.
-`tests/site/shared-components.test.ts` scans `site/src/` and fails when a file
+`tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
 `<button>`, or checkbox, renders a card without `CardLink` (or with an `<a>` of
 its own), or restyles the chevron, the disclosure, or the card link.
@@ -230,6 +271,24 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   source's page ([Source pages](site.md#source-pages)). It wraps inside its
   band, never widening the page. A detail page shows it under the name
   ([Detail page](site.md#detail-page)).
+- **Section head** (`SectionHead.astro`). A small-caps `h2` at
+  `--section-head-title-size`, a muted description beside it ("329"), an
+  optional action link at the far end ("Browse in the Library →", with a
+  hidden context naming its section), and a strong rule under them all. On a
+  narrow screen the action wraps under the title. With `accent`, the title
+  takes the nearest `data-type`'s accent. Source pages use it
+  ([Source pages](site.md#source-pages)).
+- **Entry row** (`EntryRow.astro`). One link per entry or rule: its name in
+  the body face at weight 500, ellipsized; its key line
+  ([Key lines](site.md#key-lines)) at the right in its type's accent, in
+  Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
+  muted ink. Rows sit in a `<ul class="entry-rows">` with a thin rule under
+  each, flowing in as many columns as fit at `--entry-rows-min-width` with
+  `--entry-rows-gap` between them. Source pages use it.
+- **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
+  Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
+  color on its tint, with `--status-tag-radius`. A source page's head shows
+  it.
 
 ### Accessibility
 
@@ -239,9 +298,11 @@ Target: WCAG 2.2 AA.
   reach 4.5:1 or more on `--color-bg` and `--color-surface`;
   `--color-control-border` and `--color-focus` reach 3:1 or more. Every type's
   accent, text, and muted text reach 4.5:1 on the sheet and the desk, the
-  official and homebrew colors on their tinted grounds, and the binding's inks
-  on the sidebar, with its focus color at 3:1; `tests/site/accents.test.ts`
-  checks these. Axe checks rendered contrast on milestone PRs, and the
+  official and homebrew colors on their tinted grounds (the status tags), and
+  the binding's inks on the sidebar, with its focus color at 3:1. The ink,
+  secondary and muted inks, focus color, and rules accent reach 4.5:1 on the
+  desk, the sheet, and the raised sheet, the sheet on the confirm green, and
+  the gilt on the homebrew spine. `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the
   milestone review checks the rest ([Milestone review](workflow.md#milestone-review)).
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
@@ -335,5 +396,6 @@ Target: WCAG 2.2 AA.
 | Card size, grid density, gaps | `tokens/components.css` |
 | Print density, margins, or the page-width breakpoint | `tokens/print.css` |
 | Stat-block structure or order | The template's parts in `site/src/components/templates/` |
-| A disclosure, button, card link, or control, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`) |
+| A disclosure, button, card link, control, section head, entry row, or status tag, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`, `--section-head-*`, `--entry-row*`, `--status-tag-*`) |
+| A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site.md#key-lines)) |
 | A quick experiment | `overrides.css`, then move the result into tokens or the component |

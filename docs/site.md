@@ -349,22 +349,30 @@ hyphen: `srd-5-2`); the Uncollected group's is `uncollected-<author>`. A slug a
 source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
-1. **The status badge**, a solid "Official" in green or "Homebrew" in brown.
-2. **The source's name** as the `h1`.
-3. **"by <author> · <n> entries in <k> chapters"**, a chapter being a type it
-   has entries of.
-4. **The type bar** and its counts in words, as the landing page's source card
-   draws them (`components/shell/TypeBar.astro`).
-5. **A section per type** the source has entries of, in chapter order, on a
-   sheet with a rule in the type's accent: its `plural` as an `h2`, its count,
-   its first twelve entries and carded primitives by name, each linking to its
-   page or section, and **Browse in the Library**, which opens the type's page
-   with Sources set to this source: an official source is the Official box
+1. **The status tag**, "Official" in green or "Homebrew" in brown
+   ([Shared components](styling.md#shared-components) "Status tag").
+2. **The source's name** as the `h1`, in the display face at the page title
+   size.
+3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
+   being a type it has entries of.
+4. **The type bar**, up to `--source-type-bar-width` wide, and its counts in
+   words, as the landing page's source card draws them
+   (`components/shell/TypeBar.astro`).
+5. **A section per type** the source has entries of, in chapter order, on the
+   desk rather than a sheet. A section head
+   ([Shared components](styling.md#shared-components) "Section head") holds
+   its `plural` in the type's accent, its count as the description, and
+   **Browse in the Library →**, which opens the type's page with Sources set
+   to this source: an official source is the Official box
    (`f.author=publisher`), a homebrew source its Source value
    (`f.source=<name>`), and the Uncollected group its author's Author value
    (`f.author=<author>`). The Library has no filter for entries with no
    `source`, so the Uncollected group's link also shows that author's
-   collected entries ([Gallery](#gallery) "Filters").
+   collected entries ([Gallery](#gallery) "Filters"). Under it, its first
+   twelve entries and carded primitives by name, as entry rows with their key
+   lines ([Key lines](#key-lines)) and no second line, each linking to its
+   page or section. A type with more than twelve ends with **See all <n>**, a
+   link to the same place as Browse.
 
 ### Breadcrumbs
 
@@ -1087,6 +1095,43 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   follows the parts. A module prints no summary, as an accordion page
   doesn't, and no anchors.
 
+### Key lines
+
+An entry's **key line** names its key stats in a few words, "CR 10 ·
+Aberration" (`site/src/lib/key-line.ts`). Entry rows show it
+([Source pages](#source-pages)). Each type's is the sentence
+`keyLine.<type>` in the ruleset's phrase book ([Wording](#wording)), whose
+slots are the type's facets ([Type registry](#type-registry)), each named by
+the last part of its path (`stats.creatureType` is `{creatureType}`).
+
+- **A slot reads its facet as a card does:** by its vocabulary, its refs'
+  names, its groups, or its `format`. A number with none of those is grouped
+  by thousands ("1,250"), a span reads as its bounds ("5–7", or one number
+  when they're equal), and a list of values is joined with "and".
+- **A variant**, `keyLine.<type>.<slot>.<value>`, takes the type's place when
+  that facet's stored value matches: `keyLine.spell.level.0` reads a cantrip
+  as "Evocation cantrip" rather than "Level 0 Evocation".
+- **A type without one**, or an entry missing a slot's facet, reads as the
+  type's label. So does a carded primitive of a type with none
+  ("Condition").
+
+`dnd-5e-2024`'s key lines:
+
+| Type | Sentence | Reads |
+|---|---|---|
+| creature | `CR {cr} · {creatureType}` | "CR 14 · Dragon" |
+| spell | `Level {level} {school}`, or `{school} cantrip` at level 0 | "Level 2 Evocation", "Evocation cantrip" |
+| item | `{rarity} {category:lower}`, or `{category}, rarity varies` when its rarity varies | "Rare armor", "Armor, rarity varies" |
+| equipment | `{group} · {costGp} gp` | "Adventuring Gear · 25 gp" |
+| feat | `{category} feat` | "General feat" |
+| subclass | `{class} subclass` | "Fighter subclass" |
+| class | `{hitDie:lower} hit die` | "d6 hit die" |
+| encounter | `{xp} XP` | "1,250 XP" |
+| module | `Levels {levels}` | "Levels 5–7" |
+| character | `{class} {level}` | "Wizard 6" |
+
+`tests/site/key-line.test.ts` checks each against an entry.
+
 ### Wording
 
 Every string a reader sees is **stored text**, written in an entry (rules text
@@ -1114,7 +1159,9 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   vocabulary (`ability`, `skill`, `creatureType`, `rarity`, …), and its
   irregular plurals and articles. `sentence` fails when a slot is missing or
   unused, and a vocabulary lookup fails on an unknown value, so the book and
-  its callers can't drift. The ruleset module exports it as `phrases`.
+  its callers can't drift. A slot written `{slot:lower}` reads its value in
+  lower case: `"{rarity} {category:lower}"` is "Rare armor". The ruleset
+  module exports it as `phrases`.
 - **Composers** (`site/src/lib/<type>.ts`, through `site/src/lib/wording.ts`)
   only compose: they pick fields, fill sentences, and look up names.
   `tests/wording-layer.test.ts` fails when a module in `site/src/lib/` or a

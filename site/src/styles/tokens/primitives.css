@@ -6,12 +6,18 @@
 @layer tokens {
   :root {
     /* Palette: warm paper and ink. */
-    --parchment-50: #fffaf0;
+    --parchment-50: #fdfbf6;
+    --parchment-75: #f5f0e5;
     --parchment-100: #f6f0e1;
+    --parchment-150: #ede6d7;
+    --parchment-250: #e4dccd;
+    --parchment-300: #cdc2ad;
     --parchment-400: #b9ab90;
     --ink-400: #857865;
+    --ink-500: #6b6458;
     --ink-600: #5b5246;
-    --ink-900: #1f1a14;
+    --ink-700: #554f46;
+    --ink-900: #1f1c18;
     /* The desk: the main column's ground, a step darker than the sheets on it. */
     --parchment-200: #ece6da;
 
@@ -32,7 +38,7 @@
     --sea-700: #1f5f8b;
     --green-700: #2f6b2f;
     --amber-700: #9a5200;
-    --blue-700: #1d4ed8;
+    --blue-700: #2b67a8;
     --umber-700: #6a542c;
     --pine-700: #2b6748;
     --rust-700: #7a4719;
@@ -44,6 +50,8 @@
     --indigo-700: #4a4a7c;
     --walnut-700: #6b3e28;
     --forest-700: #24563a;
+    --moss-700: #2f6b3a;
+    --walnut-900: #5a2f22;
 
     /* Tints: the grounds the official and homebrew colors sit on. */
     --forest-50: #eef4ef;
@@ -71,6 +79,18 @@
     --font-size-4: clamp(2.0736rem, 1.9872rem + 0.432vw, 2.3328rem);
     --font-size-5: clamp(2.4883rem, 2.3846rem + 0.5184vw, 2.7994rem);
 
+    /* Fixed sizes: body text on screen, eyebrows, key lines, and the section head's title. */
+    --font-size-body: 1.0625rem;
+    --font-size-eyebrow: 0.8rem;
+    --font-size-key: 0.82rem;
+    --font-size-tag: 0.72rem;
+    --font-size-section: 1.35rem;
+
+    /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
+    --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
+    --font-size-title-page: clamp(2rem, 3.6vw, 2.75rem);
+    --font-size-title-detail: clamp(2.2rem, 4.6vw, 3.25rem);
+
     /* Line heights. */
     --leading-tight: 1.15;
     --leading-snug: 1.3;
@@ -95,8 +115,11 @@
     --size-contents: 16.5rem;
     --size-swatch: 0.55rem;
     --size-top-bar: 3.75rem;
+    --size-row-column: 19rem;
+    --size-type-bar: 30rem;
 
     /* Letter spacing. */
+    --tracking-tight: -0.01em;
     --tracking-wide: 0.09em;
 
     /* Line widths. */
@@ -106,13 +129,16 @@
 
     /* Radii. */
     --radius-1: 2px;
-    --radius-2: 4px;
-    --radius-3: 8px;
+    --radius-2: 3px;
+    --radius-3: 4px;
+    --radius-4: 6px;
+    --radius-5: 7px;
+    --radius-6: 10px;
     --radius-pill: 999px;
 
-    /* Shadows. */
-    --shadow-1: 0 1px 2px rgb(31 26 20 / 0.12);
-    --shadow-2: 0 2px 8px rgb(31 26 20 / 0.16);
+    /* Shadows: a sheet's on the desk, and a float's over the page. */
+    --shadow-1: 0 1px 0 rgb(60 45 20 / 0.06), 0 10px 30px -18px rgb(60 45 20 / 0.35);
+    --shadow-2: 0 18px 50px -12px rgb(30 22 10 / 0.38), 0 2px 6px rgb(30 22 10 / 0.12);
 
     /* Durations. Every one becomes 0ms under reduced motion (docs/styling.md#accessibility). */
     --duration-fast: 120ms;

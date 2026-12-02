@@ -30,84 +30,22 @@ It serves P9 and the owner's direction for a polished sourcebook (#532).
 
 ## Design
 
-### Palette
-
-The tokens take the prototype's values. Contrast tests cover the new pairs.
-
-| Role | Value | Notes |
-|---|---|---|
-| Sheet | `#fdfbf6` | Was `#fffaf0`, which reads cream beside the prototype |
-| Raised sheet | `#f5f0e5` | Bars, table headers, and feet on a sheet: the active filters bar, the drawer's foot, a preview's foot |
-| Inset sheet | `#ede6d7` | Empty count badges, the type bar's track |
-| Thin rule | `#e4dccd` | Between rows and around sheets |
-| Strong rule | `#cdc2ad` | Under section heads and margin labels, control borders |
-| Ink | `#1f1c18` | Body text |
-| Secondary ink | `#554f46` | Summaries, sample names, table cells |
-| Muted ink | a step darker than `#6f685c` | Counts, descriptions, second lines. The prototype's value reaches only 4.43:1 on the desk, so this must reach 4.5:1 on the desk and the sheet |
-| Focus | `#2b67a8` | Focus rings on the desk and the sheet |
-| Confirm | `#2f6b3a` | A pressed primary button ("In collection") |
-| Homebrew spine | `#5a2f22` | A homebrew source card's spine; an official one is the binding |
-| Rules accent | the condition slate, `#3b4e69` | A token of its own (`--accent-rule`) for rule links, term chips, and rules pages |
-
-Two shadows: the **sheet shadow** (`0 1px 0 rgb(60 45 20 / .06), 0 10px 30px -18px rgb(60 45 20 / .35)`)
-under sheets, tiles, cards, and the landing page's search, and the **float
-shadow** (`0 18px 50px -12px rgb(30 22 10 / .38), 0 2px 6px rgb(30 22 10 / .12)`)
-under popovers, the preview pane, the drawer, the palette, and the toast.
-Tiles, cards, and source cards take a `6px` radius, controls `7px`, and
-popovers and joined list sheets `10px`.
-
 ### Faces and text
 
-- **Display face.** A new `--font-display` (Alegreya, weight 500, tight
-  leading, `-0.01em` tracking) sets page titles (every `h1`), chapter tiles,
-  source cards, list cards, and the titles of the preview pane, the palette's
-  preview, rule previews, and the drawer. Small caps (`--font-heading`,
-  Alegreya SC 700) stay for section heads, stat-block labels and section
-  headings, rules sections, and the site name. This replaces "Alegreya SC for
-  headings" in [Visual direction](../../docs/styling.md#visual-direction).
-- **Title sizes** are tokens: the landing title `clamp(2.3rem, 4.5vw, 3.4rem)`;
-  a list, source, or rules page title `clamp(2rem, 3.6vw, 2.75rem)`; a detail
-  page's name `clamp(2.2rem, 4.6vw, 3.25rem)`.
-- **Body text** is `1.0625rem` on screen, at a line height of 1.5.
-- **Eyebrow:** a small label above a title: Alegreya Sans 700 at `0.8rem`,
-  uppercase, tracked `0.09em`, in the element's accent or the muted ink. A
-  type page's chapter group, a detail page's type and key line, and a
-  preview's key line use it.
-- **Numbers** in counts, tables, and stats are tabular.
-
-### Links
-
-The underline rule ([Hierarchy and standards](../../docs/styling.md#hierarchy-and-standards)
-"Underlines") changes:
-
-- **Links in running text** (rules text, lore, summaries) read in the text's
-  own color, underlined in the entry's accent at 60% (the rules accent,
-  dotted, for rule links, as decided). Hovered, a link takes the accent and a
-  faint tint of it behind.
-- **Entry rows, tiles, cards, chips, breadcrumbs, and navs** read in ink, not
-  the link red, and underline only on hover and focus. A row's name
-  underlines in its type's accent.
+The display face, title sizes, body text, eyebrow, and tabular counts are
+built ([Visual direction](../../docs/styling.md#visual-direction)). Still to
+take the display face: chapter tiles, source cards, list cards, and the
+titles of the preview pane, the palette's preview, rule previews, and the
+drawer, each in its area.
 
 ### Shared components
 
 New patterns, each one component in `components/shared/` and shown in
-`/styleguide/`:
+`/styleguide/`. The section head, entry row, and status tag are built
+([Shared components](../../docs/styling.md#shared-components)); the landing
+page and the drawer still take the section head and entry rows, and the
+source cards the status tag.
 
-- **Section head** (`SectionHead`): a small-caps `h2` (`1.35rem`), a muted
-  description beside it ("1,530 entries and 279 rules"), an optional action
-  link at the far end ("Browse in the Library →"), and a strong rule under
-  all of them. The landing page, source pages, and the drawer use it.
-- **Entry row** (`EntryRow`): one link per entry or rule. Its name in the body
-  face at weight 500, ellipsized; its key line ("Key line") at the right in
-  the type's accent, in Alegreya Sans at `0.82rem`; and an optional second
-  line in the muted ink ("SRD 5.2", or "Uncollected homebrew ·
-  bardic-inspiration": a homebrew source adds its author). Rows sit in a list
-  with a thin rule under each, and a list of rows flows in as many columns as
-  fit at a `19rem` minimum with a `2rem` gap. Recently added, the landing
-  page's Rules section, source pages, the margin, and the drawer use it.
-- **Status tag** (`StatusTag`): "Official" or "Homebrew" in Alegreya Sans 700
-  at `0.72rem`, uppercase and tracked, in the status color on its tint, with a
-  `3px` radius. It replaces the pill badge on source cards and source pages.
 - **Source band** ([Shared components](../../docs/styling.md#shared-components)
   "Source band"): a thin border all round in a mid tint of its status color
   (`#cddfd1` official, `#e5cdae` homebrew) with a `7px` radius, in place of the
@@ -132,30 +70,6 @@ New patterns, each one component in `components/shared/` and shown in
   menu button, Close buttons, Copy link, and the sort direction. A **count
   badge** on a button is white on the accent red, tabular, and muted (inset
   sheet, muted ink) at zero.
-
-### Key line
-
-A short line per entry that names its key stats, used in entry rows, on
-cards ([library.md](library.md) "Cards"), in previews, the margin, and search
-results. Each type's is a sentence in the ruleset's phrase book,
-`keyLine.<type>`, with facet slots read through the facets' formats
-([Wording](../../docs/site.md#wording)):
-
-| Type | Key line |
-|---|---|
-| creature | "CR 14 · Dragon" |
-| spell | "Level 2 Evocation", or "Evocation cantrip" at level 0 |
-| item | "Rare armor" |
-| equipment | "Adventuring Gear · 25 gp" |
-| feat | "General feat" |
-| subclass | "Fighter subclass" |
-| class | "d6 hit die" |
-| encounter | "1,250 XP" |
-| module | "Levels 5–7" |
-| character | "Wizard 6" |
-
-A type without one, or whose facets are missing, reads as its label. A
-primitive with a card reads as its type's label ("Condition").
 
 ### The frame
 
@@ -205,20 +119,6 @@ primitive with a card reads as its type's label ("Condition").
 7. **Recently added:** entry rows with their key lines and source lines, in
    columns.
 
-### Source pages
-
-[Source pages](../../docs/site.md#source-pages), restyled:
-
-- **The head:** the status tag, the name as the `h1` in the display face at
-  the page size, the "by …" line in Alegreya Sans in the muted ink, the type
-  bar (up to `30rem` wide), and the counts in words.
-- **Each type** is a section on the desk, not a boxed sheet: a section head
-  with its `plural` in the type's accent, its count as the description, and
-  **Browse in the Library →** as its action; then its first twelve entries and
-  carded primitives by name as entry rows with their key lines and no second
-  line; then, when the type has more than twelve, **See all <n>**, a link to
-  the same place as Browse.
-
 ### Motion
 
 Under `prefers-reduced-motion: reduce`, every transition and animation the
@@ -226,32 +126,19 @@ site adds is instant.
 
 ## Cases
 
-- `creature/aboleth` on the SRD 5.2 source page: a row reading "Aboleth" and
-  "CR 10 · Aberration" in the creature accent, under Creatures' section head
-  with "329" and Browse in the Library; See all 329 under the twelve rows.
 - `character/aldric-marrowquill` in Recently added: "Wizard 6" as its key
   line, and "Uncollected homebrew · bardic-inspiration" under its name.
 - `encounter/forbidden-words` in Recently added: "2,800 XP".
-- `spell/acid-arrow` as a row: "Level 2 Evocation" in the spell accent.
 - The landing page at 1440px: the three source cards in one row, the official
   one with a binding spine reading "Official", the homebrew ones brown; the
   three Quick reference groups side by side.
-- A source page at 390px: rows in one column, the section head's Browse link
-  on the head's row, wrapping under it when it doesn't fit.
 
 ## Done when
 
-- The new tokens are in place, and `tests/site/` checks the muted ink, the
-  focus color, and the status tags at 4.5:1 on their grounds.
-- The section head, entry row, status tag, term chip, toast, keyboard hint,
-  and Ghost button are shared components shown in `/styleguide/`, and the
-  shared-components test covers them.
-- Every type in the table has its `keyLine` in the phrase book; a test checks
-  each table example against its entry.
-- The hierarchy test checks the display face on every `h1` and the new
-  underline rule.
-- The landing page, source pages, and breadcrumbs render as designed at 390,
-  820, and 1440px, and `npm run a11y` passes on them.
+- The term chip, toast, keyboard hint, and Ghost button are shared components
+  shown in `/styleguide/`, and the shared-components test covers them.
+- The landing page and breadcrumbs render as designed at 390, 820, and
+  1440px, and `npm run a11y` passes on them.
 
 ## Open questions
 

@@ -113,7 +113,19 @@
     "character.spellCounts": "{cantrips} and {prepared} prepared",
     "character.slots": "{slots} at level {level}",
     "character.multiclass": "As a Multiclass {class}",
-    "character.attuned": "attuned"
+    "character.attuned": "attuned",
+    "keyLine.creature": "CR {cr} · {creatureType}",
+    "keyLine.spell": "Level {level} {school}",
+    "keyLine.spell.level.0": "{school} cantrip",
+    "keyLine.item": "{rarity} {category:lower}",
+    "keyLine.item.rarity.varies": "{category}, rarity varies",
+    "keyLine.equipment": "{group} · {costGp} gp",
+    "keyLine.feat": "{category} feat",
+    "keyLine.subclass": "{class} subclass",
+    "keyLine.class": "{hitDie:lower} hit die",
+    "keyLine.encounter": "{xp} XP",
+    "keyLine.module": "Levels {levels}",
+    "keyLine.character": "{class} {level}"
   },
   "vocabulary": {
     "ability": {

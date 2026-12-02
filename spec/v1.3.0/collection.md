@@ -61,8 +61,8 @@ with a scrim:
   face at `1.6rem`, and a Ghost Close button.
 - **Body:** the entries grouped by type in the order the types were first
   added, each group under its `plural` and count ("Creatures · 3") as an
-  eyebrow in the type's accent, each entry an entry row ([look.md](look.md)
-  "Shared components") with its name linking to its page and its key line,
+  eyebrow in the type's accent, each entry an entry row
+  ([Shared components](../../docs/styling.md#shared-components)) with its name linking to its page and its key line,
   then a Remove button (an × icon button, "Remove <name>"). An empty
   Collection reads "Nothing collected yet" in the display face and "Use the
   bookmark on any row, card, or page to gather entries for your next
