@@ -20,11 +20,12 @@ The content lane stays with the routines ([Routines](routines.md)); the
 orchestrator takes no `request`, `import`, or `revise` issue.
 
 **It may:** read issues, PRs, and the Areas table of the open version spec;
-comment on an issue to claim it; move the `queue` label; spawn, message, and
-archive worker sessions; and schedule its next check-in.
+comment on an issue to claim it; move the `queue` label; spawn, message,
+resume, and archive worker sessions; squash-merge a worker's PR once its CI is
+green and it has no unresolved review thread or requested change; and schedule its next check-in.
 
 **It never:** edits or commits a file, pushes, opens or comments on a PR,
-files or places an issue, answers an open question, or decides what an issue
+merges a PR whose CI isn't green or that has an unresolved review thread or a review requesting changes, files or places an issue, answers an open question, or decides what an issue
 or the spec means. A step that needs any of these goes to a worker or to the
 owner.
 
@@ -59,7 +60,7 @@ and the open PRs.
 ## Orchestrator prompt
 
 ```text
-Orchestrate the dev queue for this repository. Read docs/orchestration.md on main and follow its "Run order" section exactly, step by step. Edit no files, push nothing, and decide nothing an issue or the spec leaves open: that is a worker's or the owner's. If a step fails in a way you can't recover from, stop and report which step and why. End each run with a short report: workers spawned, PRs opened, PRs waiting on the owner, questions for the owner, and steps skipped.
+Orchestrate the dev queue for this repository. Read docs/orchestration.md on main and follow its "Run order" section exactly, step by step. Edit no files, push nothing, and decide nothing an issue or the spec leaves open: that is a worker's or the owner's. If a step fails in a way you can't recover from, stop and report which step and why. End each run with a short report: workers spawned, workers resumed, PRs merged, PRs open and not yet mergeable, questions for the owner, and steps skipped.
 ```
 
 ## Worker prompt
@@ -110,8 +111,17 @@ For each live claim, read its session (`get_session`, and `list_events` for the
 final report):
 
 - **A PR is merged or closed:** archive the session.
-- **Status `opened`:** nothing to do. The worker watches its own PR; a PR
-  waiting only on owner review goes in the report.
+- **The session stopped on a usage limit** (its last events say so), whether
+  or not it has opened a PR: resume it with `send_message`, telling it to
+  continue issue #<n> from where it stopped. Don't archive it, spawn another
+  worker, or count the pause as a failure.
+- **Status `opened`:** the worker watches its own PR. When the PR's CI is green,
+  it has no merge conflict, every review thread on it is resolved, and no
+  review is requesting changes, squash-merge it, then archive the session. A PR
+  still running CI is left for the next run, and a red one, or one with an
+  unresolved thread or a review requesting changes, is the worker's to fix.
+  Report a PR that stays red, conflicted, or held by a review across two
+  runs.
 - **Status `blocked`:** put its open questions in the report, and leave the
   claim.
 - **Status `failed`, a failed session, or an idle session with no report and
@@ -150,7 +160,7 @@ link.
 ### 5. Check-in
 
 If a worker is running or a dev PR is open, schedule the next run with
-`send_later`, 60 minutes out, on the [Orchestrator prompt](#orchestrator-prompt).
+`send_later`, 30 minutes out, on the [Orchestrator prompt](#orchestrator-prompt).
 Otherwise schedule nothing, and report the queue idle.
 
 ## Where the rules live

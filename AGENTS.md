@@ -218,7 +218,8 @@ a version being built is an amendment to its spec.
 An orchestrator session may work the queue by spawning one worker session per
 issue ([`docs/orchestration.md`](docs/orchestration.md)). It follows rules and
 interprets nothing: it edits no file, pushes nothing, and decides nothing an
-issue or the spec leaves open. A worker is an ordinary dev session doing one
+issue or the spec leaves open. It squash-merges a worker's PR once CI is
+green, its review threads are resolved, and no review requests changes, and resumes a worker paused by a usage limit. A worker is an ordinary dev session doing one
 issue. It follows everything in this file, and ends its turn with the report
 its prompt names.
 
