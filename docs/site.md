@@ -281,9 +281,12 @@ carded primitive. It holds, in order:
 5. **Sources**: each source with entries, official first, then by count, then
    by name, each by name with its count and, under it, "Official" or
    "Homebrew" and its author: the ruleset's publisher for official content. An
-   entry with no `source` counts under "Uncollected homebrew" by its author,
-   or under the ruleset's `label` by its publisher when it's official, as a
-   primitive is. Each links to its page ([Source pages](#source-pages)).
+   entry with no `source` counts under "Uncollected homebrew" by its author.
+   An official one, as a primitive is, counts under the official source most
+   of the ruleset's official entries name (ties to the first by name), so the
+   SRD's conditions and equipment count under SRD 5.2, or under the ruleset's
+   `label` by its publisher when none names one. Each links to its page
+   ([Source pages](#source-pages)).
 6. **Attribution and GitHub**, at its foot.
 
 The link to the current page carries `aria-current="page"` and a gilt bar at

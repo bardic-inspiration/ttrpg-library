@@ -102,10 +102,9 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   it('lists the sources, official first, each with its status, author, and count', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const sources = [...nav.slice(nav.indexOf('>Sources<')).matchAll(/<span class="contents__label"[^>]*>([^<]*)<\/span>[\s\S]*?<span class="contents__by"[^>]*>([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]);
-    expect(sources.slice(0, 2)).toEqual([
-      ['SRD 5.2', 'Official · Wizards of the Coast'],
-      ['D&amp;D 5e', 'Official · Wizards of the Coast'],
-    ]);
+    // The SRD's own conditions and equipment, with no source, count under SRD 5.2.
+    expect(sources.filter(([, by]) => by!.startsWith('Official'))).toEqual([['SRD 5.2', 'Official · Wizards of the Coast']]);
+    expect(sources[0]).toEqual(['SRD 5.2', 'Official · Wizards of the Coast']);
     expect(sources).toContainEqual(['Bardic&#39;s Compendium of Test Fixtures', 'Homebrew · bardic-inspiration']);
     expect(sources).toContainEqual(['Uncollected homebrew', 'Homebrew · bardic-inspiration']);
   });
