@@ -890,3 +890,19 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | A detail page's set lives in session storage and every page that isn't a detail page clears it. | Pages are static, so the set has to travel with the reader's tab; leaving detail pages ends it, as the owner asked | #532, prototype review |
 | Rule links are underlined dotted, entry links solid. | Marks which links open a preview in place without relying on color | #532 |
 | The landing page has Rules and Sources sections, anchored at `#rules` and `#sources`. | Every breadcrumb item is a link, as the owner asked, and Rules and Sources need a target | #532, prototype review |
+
+### Site shell
+
+| Decision | Why | Source |
+|---|---|---|
+| An official primitive with no `source` counts under the official source most of its ruleset's official entries name ("SRD 5.2"), or the ruleset's `label` when none names one, rather than under the ruleset's own name. | The spec said the ruleset's name, the prototype "SRD 5.2"; the primitives are the SRD's own rules, so a separate source would split one book in two | #549 |
+| The ruleset gains an optional `edition` registry key ("2024 rules") for the sidebar's line under the site name. | The spec shows an edition the registry didn't hold; P4 keeps it data | #549 |
+| The sidebar's sources aren't links until source pages are built; its chapters link to `/<ruleset>/<type>/`, which still opens the Library on the type, and Library home is current on the Library. | Links point at the routes the design ends on, so the next tasks change no links; a static sidebar can't read the Library's query | #549 |
+| The Library menu keeps its Rules list and Rules button beside the sidebar's until the type lists remove the menu. | The library area removes the menu whole; taking out one part now would rework a menu that's going | #549 |
+| The print view and a page that redirects have no frame (`bare` on `Base.astro`); the print view loses the top bar's cart and Export. | The spec leaves print out of the frame; it's an export's destination, and a redirect never paints | #549 |
+| Every framed page's content sits on one sheet on the desk. | One rule gives lists, detail pages, and rules pages their sheets until each area lays its page out | #549 |
+| The top bar is two rows below `40rem` (the menu button with the cart and Export, then search) and one row from there. | At phone width one row leaves search too narrow to use | #549 |
+| The open drawer makes the main column inert and moves focus to the current link (or the first); widening past `56rem` closes it without moving focus. Without JavaScript the menu button stays hidden and the sidebar follows the page. | Focus can't wander behind the scrim, and a reader without scripts still reaches every link | #549 |
+| A rules page's count in the sidebar is its table of contents' top-level items; the Extensions page has none. | Its table of contents is the page's own list of sections | #549 |
+| A subclass shares its class's accent hue; every registered type's accent, and the desk, official, homebrew, and binding pairs, are checked by `tests/site/palette.test.ts`. | The spec asks every accent to reach 4.5:1 on the sheet and the desk; a test keeps a new type from missing one | #549 |
+| On desktop the Library's menu sticks under the top bar; on phones and tablets its panels are at most `70dvb` tall. | The page scrolls now, so the menu and panels can't fill a locked viewport | #549 |

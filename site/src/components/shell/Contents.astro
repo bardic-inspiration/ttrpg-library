@@ -1,0 +1,206 @@
+---
+// The contents sidebar (docs/site.md#the-frame): the site name over the ruleset's label and
+// edition, Library home, the chapters with their counts and accent swatches, the rules pages with
+// their section counts, the sources, and the Attribution and GitHub links at its foot. Static; the
+// page marks its own link current. From 56rem it's a column that scrolls on its own; below, a
+// drawer the top bar's menu button opens (Base.astro's script).
+import { ATTRIBUTION_URL, REPO_URL } from '../../../../lib/site.ts';
+import type { ContentsModel } from '../../lib/shell/contents';
+
+interface Props {
+  model: ContentsModel;
+  /** The link the page marks current: `home`, `type:<type>`, or `rules:<page>`. */
+  current?: string;
+}
+
+const { model, current } = Astro.props;
+const here = (key: string) => (key === current ? { 'aria-current': 'page' as const } : {});
+const count = (n: number) => n.toLocaleString('en');
+---
+<nav id="contents" class="contents" aria-label="Contents">
+  <div class="contents__head">
+    <a class="contents__site" href={model.home}>TTRPG Library</a>
+    <p class="contents__ruleset">{model.label}</p>
+  </div>
+  <ul class="contents__list">
+    <li><a class="contents__link" href={model.home} {...here('home')}>Library home</a></li>
+  </ul>
+  {model.chapters.map((chapter, i) => (
+    <section class="contents__group" aria-labelledby={`contents-chapter-${i}`}>
+      <h2 class="contents__heading" id={`contents-chapter-${i}`}>{chapter.label}</h2>
+      <ul class="contents__list">
+        {chapter.types.map((t) => (
+          <li>
+            <a class="contents__link" href={t.href} data-type={t.type} {...here(`type:${t.type}`)}>
+              <span class="contents__swatch" aria-hidden="true"></span>
+              <span class="contents__name">{t.plural}</span>
+              <span class="contents__count">{count(t.count)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  {model.rules.length > 0 && (
+    <section class="contents__group" aria-labelledby="contents-rules">
+      <h2 class="contents__heading" id="contents-rules">Rules</h2>
+      <ul class="contents__list">
+        {model.rules.map((page) => (
+          <li>
+            <a class="contents__link" href={page.href} {...here(`rules:${page.id}`)}>
+              <span class="contents__name">{page.title}</span>
+              {page.sections !== undefined && <span class="contents__count">{count(page.sections)}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {model.sources.length > 0 && (
+    <section class="contents__group" aria-labelledby="contents-sources">
+      <h2 class="contents__heading" id="contents-sources">Sources</h2>
+      <ul class="contents__list">
+        {model.sources.map((source) => (
+          <li class="contents__source">
+            <span class="contents__name">
+              {source.name}
+              <span class="contents__byline">{source.official ? 'Official' : 'Homebrew'} · {source.author}</span>
+            </span>
+            <span class="contents__count">{count(source.count)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <ul class="contents__foot">
+    <li><a href={ATTRIBUTION_URL}>Attribution</a></li>
+    <li><a href={REPO_URL}>GitHub</a></li>
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    .contents {
+      display: grid;
+      align-content: start;
+      gap: var(--space-s);
+      padding: var(--space-s) var(--space-xs);
+      background: var(--contents-bg);
+      color: var(--contents-text);
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      line-height: var(--leading-ui);
+
+      & a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      & a:hover {
+        text-decoration: underline;
+      }
+
+      & :focus-visible {
+        outline-color: var(--color-gilt);
+      }
+    }
+
+    .contents__head {
+      padding-inline: var(--space-2xs);
+      padding-block-end: var(--space-xs);
+      border-block-end: var(--contents-rule);
+    }
+
+    .contents__site {
+      font-family: var(--font-body);
+      font-size: var(--site-title-size);
+      font-weight: var(--font-weight-strong);
+    }
+
+    .contents__ruleset {
+      margin: 0;
+      color: var(--contents-muted);
+    }
+
+    .contents__group {
+      display: grid;
+      gap: var(--space-3xs);
+    }
+
+    .contents__heading {
+      margin: 0;
+      padding-inline: var(--space-2xs);
+      color: var(--contents-muted);
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      font-weight: var(--font-weight-label);
+      letter-spacing: var(--contents-heading-tracking);
+      text-transform: uppercase;
+    }
+
+    .contents__list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contents__link,
+    .contents__source {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-2xs);
+      padding: var(--space-3xs) var(--space-2xs);
+      border-inline-start: var(--contents-current-bar);
+      border-inline-start-color: transparent;
+      border-radius: var(--radius-control);
+    }
+
+    .contents__link:hover {
+      background: var(--contents-hover-bg);
+    }
+
+    .contents__link[aria-current='page'] {
+      background: var(--contents-hover-bg);
+      border-inline-start-color: var(--color-gilt);
+      font-weight: var(--font-weight-label);
+    }
+
+    .contents__swatch {
+      flex: none;
+      inline-size: var(--contents-swatch-size);
+      block-size: var(--contents-swatch-size);
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      border: var(--border-width) solid var(--contents-text);
+    }
+
+    .contents__name {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .contents__byline {
+      display: block;
+      color: var(--contents-muted);
+    }
+
+    .contents__count {
+      flex: none;
+      color: var(--contents-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contents__foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-s);
+      margin: 0;
+      padding: var(--space-xs) var(--space-2xs) 0;
+      border-block-start: var(--contents-rule);
+      list-style: none;
+      color: var(--contents-muted);
+    }
+  }
+</style>

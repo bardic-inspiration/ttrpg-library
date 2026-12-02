@@ -1,7 +1,7 @@
 /*
- * The page header's controls (docs/site.md#page-header, docs/styling.md#styling-system: an
- * island's styles sit in one stylesheet beside its components): search, then the cart menu and
- * Export, right-justified.
+ * The top bar's controls (docs/site.md#page-header, docs/styling.md#styling-system: an island's
+ * styles sit in one stylesheet beside its components): search, then the cart menu and Export,
+ * right-justified. The top bar's grid places them (layout.css).
  */
 @layer components {
   .header-actions {
@@ -9,8 +9,8 @@
   }
 
   .header-search {
-    grid-area: var(--header-search-area);
-    justify-self: center;
+    grid-area: search;
+    justify-self: start;
     display: flex;
     align-items: center;
     gap: var(--space-2xs);

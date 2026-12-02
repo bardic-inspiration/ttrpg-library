@@ -1,6 +1,8 @@
 ---
 // A button for Astro pages (docs/styling.md#shared-components "Buttons"): the same markup and
-// variants as Button.tsx, so Astro pages render it without Preact. Its content is the slot.
+// variants as Button.tsx, so Astro pages render it without Preact. Its content is the slot. A
+// button that shows and hides a region a page script drives, such as the contents drawer's menu
+// button, names it with `controls` and starts with `expanded`.
 import { buttonClass, type ButtonVariant } from './Button';
 import './shared.css';
 
@@ -9,8 +11,14 @@ interface Props {
   class?: string;
   /** The accessible name of an icon button. */
   label?: string;
+  /** The id of the region the button shows and hides. */
+  controls?: string;
+  /** Whether that region starts shown; read only with `controls`. */
+  expanded?: boolean;
+  /** Starts hidden, for a button only a script can make work. */
+  hidden?: boolean;
 }
 
-const { variant = 'secondary', class: extra, label } = Astro.props;
+const { variant = 'secondary', class: extra, label, controls, expanded = false, hidden } = Astro.props;
 ---
-<button type="button" class={buttonClass(variant, extra)} aria-label={variant === 'icon' ? label : undefined}><slot /></button>
+<button type="button" class={buttonClass(variant, extra)} aria-label={variant === 'icon' ? label : undefined} aria-controls={controls} aria-expanded={controls ? (expanded ? "true" : "false") : undefined} hidden={hidden}><slot /></button>

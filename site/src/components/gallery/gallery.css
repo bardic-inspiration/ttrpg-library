@@ -40,9 +40,9 @@
   }
 
   /*
-   * The Library layout (docs/site.md#gallery "Layout"): on desktop, a fixed sidebar beside
-   * scrolling results; on phones and tablets, a thin bar over scrolling results, with Filters and
-   * Rules opening panels over the results. The breakpoint and layout knobs live in
+   * The Library layout (docs/site.md#gallery "Layout"): on desktop, a sticky menu beside the
+   * results; on phones and tablets, a thin bar over the results, with Filters and Rules opening
+   * panels over them. The page scrolls as a page. The breakpoint and layout knobs live in
    * tokens/components.css.
    */
   .gallery__layout {
@@ -54,12 +54,17 @@
     gap: var(--gallery-layout-gap);
   }
 
+  /* On desktop, the menu sticks under the top bar, scrolling on its own when it's taller than the space below it. */
   .gallery__menu {
     display: var(--gallery-menu-display);
+    position: var(--gallery-menu-position);
+    inset-block-start: var(--top-bar-min-height);
+    align-self: start;
     align-content: start;
     gap: var(--filters-gap);
     min-inline-size: 0;
     min-block-size: 0;
+    max-block-size: calc(100dvb - var(--top-bar-min-height));
     overflow-y: auto;
     padding: var(--space-3xs);
     padding-inline-end: var(--space-xs);
@@ -73,11 +78,11 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-2xs);
-    background: var(--header-bg);
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding-inline: var(--page-gutter);
+    background: var(--gallery-bar-bg);
+    margin-inline: calc(var(--sheet-padding) * -1);
+    padding-inline: var(--sheet-padding);
     padding-block: 0 var(--space-xs);
-    border-block-end: var(--border-width) solid var(--header-border-color);
+    border-block-end: var(--border-width) solid var(--color-border);
 
     &:has(> .gallery__rules-toggle) {
       grid-template-columns: minmax(0, 1fr) auto auto;
@@ -189,9 +194,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
     align-content: start;
     gap: var(--grid-gap);
-    min-block-size: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
     padding: var(--space-3xs);
     padding-block-end: var(--space-s);
     list-style: none;

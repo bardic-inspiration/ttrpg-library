@@ -1,8 +1,9 @@
 ---
-// Page shell (docs/site.md#pages-and-navigation, docs/styling.md#styling-system). Loads the fonts and the global styles in
-// cascade-layer order, and wraps every page in the header, main column, and footer. The header is
-// one row: the site name, then search (off a Library), then the cart and Export
-// (docs/site.md#page-header). Every page carries the capture fragments' styles, since Export can
+// Page shell (docs/site.md#the-frame, docs/styling.md#styling-system). Loads the fonts and the global
+// styles in cascade-layer order, and sets every page in the frame: the contents sidebar, and the
+// main column holding the top bar (the menu button below 56rem, search off a Library, then the
+// cart and Export; docs/site.md#page-header) over the page's sheet. The print view and a page that
+// redirects have no frame. Every page carries the capture fragments' styles, since Export can
 // capture the cart's entries as PNG anywhere (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
@@ -27,10 +28,14 @@ import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
 import { isPreview } from '../../../lib/site.ts';
-import Footer from '../components/Footer.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions';
+import Contents from '../components/shell/Contents.astro';
+import Button from '../components/shared/Button.astro';
+import MenuIcon from '../icons/Menu';
+import { currentLink } from '../lib/shell/contents';
+import { libraryContents } from '../lib/shell/load';
 import { isPageType } from '../lib/library';
 import { redirectScript } from '../lib/redirects';
 import { homeRuleset, libraryPath, pageRuleset } from '../lib/gallery/library-url';
@@ -48,15 +53,21 @@ interface Props {
   redirect?: string;
   /** The script that sends the reader on, in place of the one `redirect` implies (`/`'s, docs/site.md#redirects). */
   redirectWith?: string;
+  /** Leave out the frame, as the print view does (docs/site.md#the-frame). */
+  bare?: boolean;
 }
 
-const { title, noindex = false, og, redirect, redirectWith } = Astro.props;
+const { title, noindex = false, og, redirect, redirectWith, bare = false } = Astro.props;
 // Search opens, and the set export follows, the Library of the page's ruleset, or of the home
 // ruleset off every ruleset's pages (docs/site.md#page-header).
 const registry = registryJson as unknown as Registry;
 const here = Astro.url.pathname;
 const ruleset = (here.startsWith(url()) && pageRuleset(registry, here.slice(url().length))) || homeRuleset(registry);
 const library = url(libraryPath(ruleset));
+const path = here.startsWith(url()) ? here.slice(url().length) : '';
+// A redirecting page sends the reader on before it paints, so it skips the frame too.
+const framed = !bare && !redirect && Object.hasOwn(registry, ruleset);
+const contents = framed ? libraryContents(ruleset) : undefined;
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
 // The page types, which have no capture fragment (docs/export.md#png).
@@ -94,28 +105,51 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   </head>
   <body>
     {preview && <PreviewNotice />}
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="site-header__home" href={url(libraryPath(homeRuleset(registry)))}>TTRPG Library</a>
-        <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
+    {contents ? (
+      <div class="shell">
+        <Contents model={contents} current={currentLink(registry, path)} />
+        <div class="shell__scrim" hidden></div>
+        <div class="shell__main">
+          <header class="top-bar">
+            <Button variant="icon" class="top-bar__menu" label="Contents" controls="contents" hidden>
+              <MenuIcon />
+            </Button>
+            <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
+          </header>
+          <main class="site-main">
+            <div class="site-main__inner">
+              <slot />
+            </div>
+          </main>
+        </div>
       </div>
-    </header>
-    <main class="site-main">
-      <div class="site-main__inner">
-        <slot />
-      </div>
-    </main>
-    <Footer />
+    ) : (
+      <main class="site-main">
+        <div class="site-main__inner">
+          <slot />
+        </div>
+      </main>
+    )}
+    <script>
+      import { initDrawer } from '../lib/shell/drawer';
+      initDrawer(document);
+    </script>
   </body>
 </html>
 
 <style>
   @layer components {
-    .site-header__home {
-      font-family: var(--font-heading);
-      font-size: var(--site-title-size);
-      font-weight: var(--font-weight-label);
-      color: var(--color-text);
+    /*
+     * The menu button shows only below 56rem, once the drawer script has run; nested under the top
+     * bar, it outranks the shared button's display whatever order the stylesheets land in.
+     */
+    .top-bar :global(.top-bar__menu) {
+      grid-area: menu;
+      display: none;
+    }
+
+    :global([data-drawer]) .top-bar :global(.top-bar__menu:not([hidden])) {
+      display: var(--menu-button-display);
     }
   }
 </style>

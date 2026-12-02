@@ -54,9 +54,9 @@
 
   /*
    * Underlines (docs/styling.md#hierarchy-and-standards): links in running text stay underlined;
-   * links in headings, navigation, and the site header underline only on hover and focus.
+   * links in headings, navigation, and the top bar underline only on hover and focus.
    */
-  :is(h1, h2, h3, h4, h5, h6, nav, .site-header) a {
+  :is(h1, h2, h3, h4, h5, h6, nav, .top-bar) a {
     text-decoration-line: none;
 
     &:hover,

@@ -17,6 +17,25 @@
     --color-border: var(--parchment-400);
     --color-control-border: var(--ink-400);
     --color-focus: var(--blue-700);
+
+    /* The desk, the main column's ground, and the sheets pages sit on (docs/styling.md#visual-direction). */
+    --color-desk: var(--parchment-200);
+    --color-sheet: var(--parchment-50);
+
+    /* The binding: the contents sidebar (docs/site.md#the-frame). */
+    --color-binding: var(--binding-900);
+    --color-binding-raised: var(--binding-800);
+    --color-binding-rule: var(--binding-700);
+    --color-binding-text: var(--binding-ink-100);
+    --color-binding-muted: var(--binding-ink-400);
+    --color-gilt: var(--gilt-400);
+    --color-scrim: var(--ink-veil);
+
+    /* Whose an entry is: official and homebrew, each on its tinted ground. */
+    --color-official: var(--forest-700);
+    --color-official-bg: var(--forest-100);
+    --color-homebrew: var(--umber-700);
+    --color-homebrew-bg: var(--umber-100);
   }
 
   /* Type, space, shape, motion, and focus roles. */
@@ -75,6 +94,7 @@
 
     --shadow-card: var(--shadow-1);
     --shadow-raised: var(--shadow-2);
+    --shadow-sheet: var(--shadow-3);
 
     --duration-quick: var(--duration-fast);
     --duration-base: var(--duration-normal);

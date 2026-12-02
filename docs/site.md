@@ -17,10 +17,15 @@ never decides whether a field displays; the schema does
 ([content-model.md](content-model.md#situational-fields)).
 
 Per ruleset: a `label`, its display name in its Library's heading and title,
-and in the redirects from its old pages, and an optional `defaultType`, the
-type its Library opens on when the URL names none (`dnd-5e-2024`'s is
-`creature`); without one, the Library opens on the ruleset's first type. Per
-type:
+and in the redirects from its old pages; an optional `edition`, read after the
+label in the contents sidebar ("D&D 5e · 2024 rules"); an optional
+`defaultType`, the type its Library opens on when the URL names none
+(`dnd-5e-2024`'s is `creature`), without which the Library opens on the
+ruleset's first type; and an optional `chapters`, the contents sidebar's
+groups of types ([The frame](#the-frame)), a list of
+`{ "label": …, "types": […] }` (`dnd-5e-2024`'s: Bestiary & magic, Character
+options, Adventures). A type `chapters` names must be registered, and once;
+`tests/site/contents.test.ts` checks it. Per type:
 
 | Key | Purpose |
 |---|---|
@@ -196,19 +201,69 @@ it, so a deploy shows on the next load, and an unchanged file costs only a
 | `/about/` | Redirects to the README's Attribution section on GitHub ([Redirects](#redirects)) |
 | `/styleguide/` | The style guide, not linked in navigation ([styling.md](styling.md#refinement-workflow)); only the repo's library has it ([Library root](#library-root)) |
 
-Every page's header is one row ([Page header](#page-header)): the site name,
-"TTRPG Library", then search (off a Library), then the cart and Export. The
-site name opens the home ruleset's Library, the registry's first ruleset
-(`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`'s,
-the library's only one. There is no top bar. The footer
-(`site/src/components/Footer.astro`) holds two small links: **Attribution**,
-to the Attribution section of the repository's `README.md` on GitHub, which
-holds the SRD 5.2 statement and the licenses
-([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
-repository. The site is
+Every page but the print view sits in the frame ([The frame](#the-frame)):
+the contents sidebar, and the main column with the top bar
+([Page header](#page-header)) over the page. The home ruleset is the
+registry's first (`homeRuleset` in `site/src/lib/gallery/library-url.ts`):
+`dnd-5e-2024`'s, the library's only one. There is no site footer. The site is
 served under the base `/ttrpg-library/`
 ([architecture.md](architecture.md#technology)); a preview build's pages
-also carry a preview notice above the header ([Deploy](workflow.md#deploy)).
+also carry a preview notice above the frame ([Deploy](workflow.md#deploy)).
+
+### The frame
+
+Every page sits in one frame (`layouts/Base.astro`), but the print view
+([export.md](export.md#print)), the capture and print fragments, which have no
+shell, and a page that redirects, which never paints. From `56rem` the frame
+is two columns: the contents sidebar on the left, and the main column, which
+holds the top bar and the page. The page's content sits on a sheet, a lighter
+paper with a thin border and a soft shadow, on the main column's darker desk.
+Pages scroll as pages. The sidebar belongs to the page's ruleset, or the home
+ruleset's off every ruleset's pages (`pageRuleset`).
+
+**The contents sidebar** (`site/src/components/shell/Contents.astro`, static,
+its model built once per build by `site/src/lib/shell/`) is dark, like a
+book's binding, and scrolls on its own while the page scrolls. It holds, in
+order:
+
+1. **The site name**, "TTRPG Library", linking to the ruleset's Library, with
+   the ruleset's `label` and `edition` under it ("D&D 5e · 2024 rules").
+2. **Library home**, linking to the ruleset's Library.
+3. **The chapters**: the ruleset's types with entries, grouped under the
+   registry's `chapters` headings ([Type registry](#type-registry)), each type
+   by its `plural` with its count of entries and primitives with cards (every
+   source), and a swatch of its accent color. A type with entries that no
+   group names goes under a last "More" group, so a new type always shows; a
+   group with no types with entries is left out. A type links to
+   `/<ruleset>/<type>/`, which opens the Library on it
+   ([Redirects](#redirects)).
+4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each with
+   its count of sections (its table of contents' top-level items), then its
+   Extensions page when it has one ([Rules pages](#rules-pages)).
+5. **Sources**: each source with entries, official first, then by count, then
+   by name, each by name with "Official" or "Homebrew" and its author (the
+   ruleset's publisher for official content) under it, and its count. An
+   entry with no `source` counts under "Uncollected homebrew" by its author;
+   an official primitive counts under the official source most of the
+   ruleset's official entries name ("SRD 5.2"), or the ruleset's `label` when
+   none names one. Sources aren't links.
+6. **Attribution**, to the Attribution section of the repository's
+   `README.md` on GitHub, which holds the SRD 5.2 statement and the licenses
+   ([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
+   repository, at its foot.
+
+The page's own link carries `aria-current="page"` and a gilt bar at its left
+edge: a type on its entries' pages, a rules page on itself, and Library home
+on the Library (`currentLink` in `site/src/lib/shell/contents.ts`).
+
+**Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`).
+The top bar's menu button, an icon button named "Contents" with
+`aria-controls` and `aria-expanded`, opens it over the page with a scrim,
+moves focus to its current link (or its first), and makes the main column
+inert. Escape, the scrim, the button, and following a link close it, and
+closing returns focus to the button; widening past `56rem` closes it without
+moving focus. Without JavaScript the button stays hidden and the sidebar
+follows the page.
 
 ### Rules pages
 
@@ -373,13 +428,13 @@ the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
 
-Every page's header is one row from `64rem`: the site name on the left, search
-in the middle off a Library, and the cart then Export, right-justified
+The page header is the frame's top bar ([The frame](#the-frame)): one sticky
+row at the top of the main column, on the desk, holding the menu button below
+`56rem`, search off a Library, and the cart then Export, right-justified
 (`site/src/components/header/HeaderActions.tsx`, one Preact island in
-`layouts/Base.astro`). Below `64rem`, the header is two rows: the site name with
-the cart and Export right-justified on the first, and search full width on the
-second (on a Library, the gallery's own search and controls form the second and
-third rows; [Gallery](#gallery) "Layout").
+`layouts/Base.astro`). Below `40rem`, it's two rows: the menu button with the
+cart and Export right-justified on the first, and search full width on the
+second.
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
   opens a ruleset's Library with the query, `/<ruleset>/?q=<query>`, when the
@@ -421,16 +476,11 @@ ruleset's records from it. Without JavaScript, the page shows its Rules list (se
 plain list of each of the ruleset's entries by name, linked to its detail
 page.
 
-**Layout.** On a Library, once the gallery renders on screen, the page fills the
-viewport (`block-size: 100dvb`, `overflow: hidden` in `layout.css` via
-`:has(.gallery)`): the header at the top, the footer's links at the bottom, and
-between them the menu and the results. The page itself doesn't scroll; without
-JavaScript, the plain list scrolls as a page, as every other page does. The
-Library's `h1` is visually hidden so the header opens directly into the menu and
-results while keeping the heading landmark for assistive technology. The results
-scroll inside their own container (`.gallery__grid`, with
-`scrollbar-gutter: stable`), with Sort and the result count fixed at its head;
-other pages keep `scrollbar-gutter: stable` on `html`.
+**Layout.** The Library sits on its sheet in the frame and scrolls as a page,
+as every other page does, with Sort and the result count at the head of the
+results. The Library's `h1` is visually hidden so the sheet opens directly into
+the menu and results while keeping the heading landmark for assistive
+technology. Every page keeps `scrollbar-gutter: stable` on `html`.
 
 The menu holds: search, a field labeled "Search" (placeholder "Name",
 `role="search"`) that filters the results as the reader types, keeping the other
@@ -438,23 +488,23 @@ filters and the sort, and shows the query the URL holds; the Type dropdown;
 Sources; the active type's filters; and the **Rules** list ("Filters" below).
 The cart and Export sit in the page header ([Page header](#page-header)). The
 Rules list links the ruleset's rules pages, in its `rules/pages.json` order,
-then its Extensions page when it has one ([Rules pages](#rules-pages)); a
+then its Extensions page when it has one ([Rules pages](#rules-pages)), as the
+contents sidebar does; a
 ruleset with neither has no list or Rules button. It's a plain list of links,
 with no bullets, under a "Rules" subheading, in the filter menu's text style:
 the menu's font at body size and the text color, the subheading in the weight of
 a filter's label.
 
-- **Desktop (from `64rem`).** The menu is a fixed sidebar beside the results
-  that doesn't move while the results scroll; if the menu is taller than the
-  space between header and footer, it scrolls on its own. Search heads the
-  sidebar, level with Sort at the head of the results, and Sources, the type's
-  filters, and Rules all stay in view.
-- **Phones and tablets (below `64rem`).** The header and gallery bar form three
-  thin rows above the scrolling results: (1) "TTRPG Library", with the cart and
-  Export right-justified; (2) Search, full width; (3) the Type dropdown, then a
+- **Desktop (from `64rem`).** The menu is a column beside the results that
+  sticks under the top bar while the page scrolls; if it's taller than the
+  space below the top bar, it scrolls on its own. Search heads it, level with
+  Sort at the head of the results.
+- **Phones and tablets (below `64rem`).** The gallery bar forms two thin rows
+  at the top of the sheet, above the results: (1) Search, full width; (2) the
+  Type dropdown, then a
   **Filters** button and a **Rules** button (each `aria-expanded`, using the
-  shared `DisclosureButton`). Filters opens a scrollable panel over the results
-  holding Sources and the type's filters; Rules opens one holding the Rules
+  shared `DisclosureButton`). Filters opens a scrollable panel over the results,
+  at most `70dvb` tall, holding Sources and the type's filters; Rules opens one holding the Rules
   list. At most one panel is open at a time. Opening a panel moves focus into
   it; closing it by its button or Escape returns focus to its button, and a
   click or tap outside the menu closes it.
@@ -722,7 +772,7 @@ thousand entries. Past about 2,000, revisit the index size.
   links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
 - The type, linked to its ruleset's Library filtered to it ([Redirects](#redirects)).
 - A provenance line: created and updated dates. It doesn't name the entry's
-  source issues: an entry page links nothing on GitHub but the footer's
+  source issues: an entry page links nothing on GitHub but the sidebar's foot
   links. An imported entry's line adds "Adapted from a work by <author>",
   linked to the source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).

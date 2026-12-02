@@ -12,6 +12,16 @@
     --ink-400: #857865;
     --ink-600: #5b5246;
     --ink-900: #1f1a14;
+    /* The desk: the paper the main column's sheets lie on (docs/styling.md#visual-direction). */
+    --parchment-200: #ece6da;
+
+    /* The binding: the contents sidebar's dark ground, its ink, and its gilt. */
+    --binding-900: #1c2624;
+    --binding-800: #24302d;
+    --binding-700: #34413d;
+    --binding-ink-100: #e6dfd1;
+    --binding-ink-400: #a3aba2;
+    --gilt-400: #d9b56c;
 
     /* Hues: -700 reads on the paper surfaces. */
     --red-700: #8a1c1c;
@@ -20,6 +30,24 @@
     --green-700: #2f6b2f;
     --amber-700: #9a5200;
     --blue-700: #1d4ed8;
+    --forest-700: #24563a;
+    --umber-700: #7a4719;
+    --bronze-700: #6a542c;
+    --pine-700: #2b6748;
+    --olive-700: #5b5a24;
+    --plum-700: #7a3858;
+    --slate-700: #3b4e69;
+    --rust-700: #8a3926;
+    --spruce-700: #335d57;
+    --indigo-700: #4a4a7c;
+    --walnut-700: #6b3e28;
+
+    /* Tints: the grounds official and homebrew bands sit on. */
+    --forest-100: #e4eee5;
+    --umber-100: #f4e9dc;
+
+    /* A veil of ink over the page behind a drawer. */
+    --ink-veil: rgb(31 26 20 / 0.45);
 
     /* Font families: the Alegreya superfamily, self-hosted (docs/architecture.md#technology). */
     --family-serif: 'Alegreya', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -64,6 +92,7 @@
     --size-card-min: 16rem;
     --size-filters: 16rem;
     --size-icon: 1.25em;
+    --size-contents: 16.5rem;
 
     /* Line widths. */
     --stroke-thin: 1px;
@@ -79,6 +108,7 @@
     /* Shadows. */
     --shadow-1: 0 1px 2px rgb(31 26 20 / 0.12);
     --shadow-2: 0 2px 8px rgb(31 26 20 / 0.16);
+    --shadow-3: 0 1px 0 rgb(60 45 20 / 0.06), 0 10px 30px -18px rgb(60 45 20 / 0.35);
 
     /* Durations. Every one becomes 0ms under reduced motion (docs/styling.md#accessibility). */
     --duration-fast: 120ms;

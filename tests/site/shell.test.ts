@@ -27,7 +27,7 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
   return container.renderToString(page, { props, request: new Request(`https://bardic-inspiration.github.io${path}`) });
 }
 
-describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', () => {
+describe('site shell (docs/site.md#the-frame, docs/licensing.md)', () => {
   it('every page renders in the Base layout, except the print and capture fragments (docs/export.md#print, docs/export.md#png)', async () => {
     const pages = (await readdir(PAGES, { recursive: true })).filter((f) => f.endsWith('.astro'));
     expect(pages).toContain('about.astro');
@@ -46,26 +46,55 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(section.replace(/^> ?/gm, '').replace(/\s+/g, ' ')).toContain(ATTRIBUTION);
     expect(section).toContain('[`ATTRIBUTION.md`](ATTRIBUTION.md)');
     const html = await renderBase({ title: 'Test' });
-    expect(html.slice(html.indexOf('<footer'), html.indexOf('</footer>'))).not.toContain('System Reference Document');
+    expect(html).not.toContain('System Reference Document');
   });
 
-  it('ends every page with a footer of two links, Attribution and GitHub', async () => {
+  it('puts the Attribution and GitHub links at the contents sidebar’s foot, with no site footer (docs/site.md#the-frame)', async () => {
     const html = await renderBase({ title: 'Test' });
-    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-    const links = [...footer.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]);
+    expect(html).not.toContain('<footer');
+    const foot = html.slice(html.indexOf('<ul class="contents__foot'), html.indexOf('</nav>', html.indexOf('contents__foot')));
+    const links = [...foot.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]);
     expect(links).toEqual([
       ['Attribution', 'https://github.com/bardic-inspiration/ttrpg-library#attribution'],
       ['GitHub', 'https://github.com/bardic-inspiration/ttrpg-library'],
     ]);
   });
 
-  it('heads every page with one row: the site name, then search off a Library, and no top bar (docs/site.md#page-header)', async () => {
+  it('sets every page in the frame: the contents sidebar, then the main column with the top bar over the page (docs/site.md#the-frame)', async () => {
     const html = await renderBase({ title: 'Test' });
-    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-    expect(header).toMatch(/<a class="site-header__home[^"]*" href="\/dnd-5e-2024\/"[^>]*>TTRPG Library<\/a>[\s\S]*<div class="header-actions"><form class="header-search" role="search" action="\/dnd-5e-2024\/" method="get">/);
+    const sidebar = html.indexOf('<nav id="contents" class="contents" aria-label="Contents"');
+    const bar = html.indexOf('<header class="top-bar"');
+    expect(sidebar).toBeGreaterThan(html.indexOf('<div class="shell'));
+    expect(bar).toBeGreaterThan(sidebar);
+    expect(html.indexOf('<main class="site-main')).toBeGreaterThan(bar);
+    expect(html).toMatch(/<a class="contents__site[^"]*" href="\/dnd-5e-2024\/"[^>]*>TTRPG Library<\/a>\s*<p class="contents__ruleset"[^>]*>D&amp;D 5e · 2024 rules<\/p>/);
+  });
+
+  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search off a Library (docs/site.md#page-header)', async () => {
+    const html = await renderBase({ title: 'Test' });
+    const header = html.slice(html.indexOf('<header class="top-bar"'), html.indexOf('</header>'));
+    expect(header).toMatch(/<button type="button" class="button button--icon top-bar__menu"[^>]* aria-label="Contents" aria-controls="contents" aria-expanded="false" hidden/);
+    expect(header).toMatch(/<div class="header-actions"><form class="header-search" role="search" action="\/dnd-5e-2024\/" method="get">/);
     expect(header).toContain('name="q"');
-    expect(header).not.toContain('<nav');
-    expect(header).not.toContain('About');
+    expect(header).not.toContain('site-header__home');
+  });
+
+  it('marks the page’s own link current in the sidebar: its type on a detail page, its rules page, or Library home (docs/site.md#the-frame)', async () => {
+    const current = (html: string) => [...html.matchAll(/<a class="contents__link[^"]*" href="([^"]*)"[^>]*aria-current="page"/g)].map((m) => m[1]);
+    expect(current(await renderBase({ title: 'Test' }, '/dnd-5e-2024/creature/adult-black-dragon/'))).toEqual(['/dnd-5e-2024/creature/']);
+    expect(current(await renderBase({ title: 'Test' }, '/dnd-5e-2024/rules/glossary/'))).toEqual(['/dnd-5e-2024/rules/glossary/']);
+    expect(current(await renderBase({ title: 'Test' }, '/dnd-5e-2024/'))).toEqual(['/dnd-5e-2024/']);
+    expect(current(await renderBase({ title: 'Test' }))).toEqual([]);
+  });
+
+  it('leaves the frame out of the print view and of a page that redirects (docs/site.md#the-frame)', async () => {
+    for (const html of [await renderBase({ title: 'Test', bare: true }), await renderBase({ title: 'Test', redirect: '/x/' })]) {
+      expect(html).not.toContain('id="contents"');
+      expect(html).not.toContain('top-bar');
+      expect(html).toContain('<main class="site-main');
+    }
+    const print = await readFile(join(PAGES, 'print', 'index.astro'), 'utf8');
+    expect(print).toMatch(/<Base [^>]*\bbare>/);
   });
 
   it('leaves the header search out on a ruleset’s Library', async () => {

@@ -42,7 +42,13 @@ export interface TypeConfig {
 }
 
 /** config/types.json (docs/site.md#type-registry). */
-export type Registry = Record<string, { label: string; defaultType?: string; types: Record<string, TypeConfig> }>;
+/** A labelled group of a ruleset's types in the contents sidebar (docs/site.md#type-registry). */
+export interface Chapter {
+  label: string;
+  types: string[];
+}
+
+export type Registry = Record<string, { label: string; edition?: string; defaultType?: string; chapters?: Chapter[]; types: Record<string, TypeConfig> }>;
 
 /** One record of library.json, in the docs/site.md#index-build shape and key order. */
 export interface LibraryRecord {

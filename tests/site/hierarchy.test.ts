@@ -35,11 +35,11 @@ describe('text hierarchy (docs/styling.md#hierarchy-and-standards)', () => {
     expect(declared.has(name)).toBe(true);
   });
 
-  it('underlines links in headings, navigation, and the site header only on hover and focus', () => {
+  it('underlines links in headings, navigation, and the top bar only on hover and focus', () => {
     const rule = base.match(/:is\(([^)]*)\) a \{([\s\S]*?)\n {2}\}/);
     expect(rule).not.toBeNull();
     const [, selectors = '', body = ''] = rule!;
-    expect(selectors.split(',').map((s) => s.trim())).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', '.site-header']);
+    expect(selectors.split(',').map((s) => s.trim())).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', '.top-bar']);
     expect(body).toMatch(/text-decoration-line: none;/);
     expect(body).toMatch(/&:hover,\s*&:focus-visible \{\s*text-decoration-line: underline;/);
   });

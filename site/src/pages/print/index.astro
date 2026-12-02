@@ -1,6 +1,6 @@
 ---
 // The print view (docs/site.md#pages-and-navigation, docs/export.md#print): `/print/?ids=a,b` or
-// `/print/?<gallery query>`. The island fetches each entry's print
+// `/print/?<gallery query>`, outside the frame (docs/site.md#the-frame). The island fetches each entry's print
 // fragment; this page carries their styles, since a fragment has no shell.
 // In print, only the entries and the full SRD attribution after them show
 // (docs/licensing.md#srd-attribution).
@@ -13,7 +13,7 @@ import PrintEntry from '../../components/print/PrintEntry.astro';
 
 void PrintEntry;
 ---
-<Base title="Print · TTRPG Content Library" noindex>
+<Base title="Print · TTRPG Content Library" noindex bare>
   <h1 class="print-page__title">Print</h1>
   <noscript><p>The print view needs JavaScript to load its entries.</p></noscript>
   <PrintView client:load base={url()} facetData={libraryFacetData()} />
@@ -31,13 +31,11 @@ void PrintEntry;
   @layer components {
     .print-page__attribution {
       max-inline-size: var(--measure);
-      color: var(--footer-text-color);
+      color: var(--color-text-muted);
       font-size: var(--text-small);
     }
 
     @media print {
-      :global(.site-header),
-      :global(.site-footer),
       .print-page__title {
         display: none;
       }
