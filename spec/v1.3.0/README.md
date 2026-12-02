@@ -24,13 +24,16 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 3 | [`collection.md`](collection.md) | #532 | The cart renamed the Collection: a bookmark everywhere, and a drawer that lists, clears, and exports it |
-| 4 | [`library.md`](library.md) | #532 | A list page per type: a sortable table or cards, filter buttons with popovers, active filter chips, and a preview pane |
-| 5 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
-| 6 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
+| 3 | [`look.md`](look.md) | #532 | The prototype's look for the built frame, landing page, and source pages, and the standards later areas use: a display face, entry rows and key lines, section heads, status tags, and a toast |
+| 4 | [`collection.md`](collection.md) | #532 | The cart renamed the Collection: a bookmark everywhere, and a drawer that lists, clears, and exports it |
+| 5 | [`library.md`](library.md) | #532 | A list page per type: a sortable table or cards, filter buttons with popovers, active filter chips, and a preview pane |
+| 6 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
+| 7 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
 
 The prototype these areas describe is on the `spike/sourcebook-prototype`
-branch (`prototype/README.md`), which never merges.
+branch (`prototype/README.md`), which never merges. Where an area and the
+prototype differ, the area holds; every difference is a decision in
+[`docs/decisions.md`](../../docs/decisions.md).
 
 Each area becomes a build milestone, in this order. Each milestone starts with
 a pilot on the area's hardest cases.

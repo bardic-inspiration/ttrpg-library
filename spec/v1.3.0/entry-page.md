@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [collection, library]
+depends: [look, collection, library]
 ---
 
 # Entry pages
@@ -55,10 +55,17 @@ read the type's accent.
 4. **The subtitle** (the stat block's header subtitle), in italics.
 5. **The summary**, in a larger text size.
 6. **Actions:** the Collection button ([collection.md](collection.md)) and
-   **Copy link**, which copies the page's URL and says so in a polite status.
-   On phones they share the row's width.
+   **Copy link**, a Ghost button with a link icon, which copies the page's URL
+   and says so in the toast ([look.md](look.md) "Shared components"): "Link
+   copied", or "Copying isn't allowed here" when the browser refuses. On
+   phones they share the row's width.
 
-A short bar in the type's accent marks the hero's bottom rule.
+**Look.** The name is in the display face at the detail size ([look.md](look.md)
+"Faces and text"); the subtitle in italics at `1.15rem` in the secondary ink;
+the summary at `1.12rem` in the secondary ink, up to `44rem` wide. The hero
+ends in a strong rule with a `4.5rem` by `3px` bar in the type's accent at its
+start. The sheet is padded `clamp(1.25rem, 3.5vw, 2.75rem)` above and
+`clamp(1.1rem, 4vw, 3.25rem)` at the sides.
 
 **The body** is the type's template in `screen` mode, with its own name header
 left out (the hero names it): the stat block's name is not repeated. Then:
@@ -70,7 +77,21 @@ left out (the hero names it): the stat block's name is not repeated. Then:
   score, its modifier, and its save under them ("Save +7"), a proficient save
   in the accent and bold; three across in two-column mode and on narrow sheets.
   This replaces the ability table on screen; print and capture keep theirs.
-- **Lore** (`description`) opens with a drop cap in the type's accent.
+- **Lore** (`description`) opens with a drop cap in the type's accent, three
+  lines deep in the display face, under a thin rule, in the secondary ink.
+- **The stat block's look** on screen: property labels (AC, HP, Speed, Skills)
+  in small caps in the accent, in a two-column grid with their values;
+  property groups separated by thin rules; section headings (Traits, Actions)
+  in small caps at `1.3rem` in the accent over a rule of the accent at 35%; a
+  nested heading a step smaller with no rule; a trait's or action's name in
+  bold italic ink. An ability box is the raised sheet with a thin-rule border
+  and a `5px` radius: the ability in small caps at `0.82rem` in the accent,
+  the score bold at `1.15rem`, the modifier at `0.85rem` beside it, and the
+  save at `0.76rem` under them. A markdown table has its header row on the
+  raised sheet, uppercase at `0.78rem`, and alternate rows faintly tinted; a
+  read-aloud box has a `3px` accent bar on its start edge and italic text; an
+  embedded stat block sits in a raised box. Print and capture keep their
+  own look.
 - **Page types** keep their accordion sections and contents
   ([Accordion pages](../../docs/site.md#accordion-pages)).
 - **The provenance line** (created and updated dates, and the adaptation note)
@@ -93,6 +114,13 @@ out when empty:
      references label, with its count. The first eight show, then "Show all
      <n>".
 3. **Similar <plural>:** up to six entries like this one ("Similar entries").
+
+**Look.** Each label is Alegreya Sans 700 at `0.74rem`, uppercase, tracked
+`0.12em`, in the muted ink, over a strong rule; a list's count follows it
+("Casts · 5"). On this page is a list of links with a `2px` strong rule on
+its start edge, which takes the type's accent on the hovered link. Rule links
+are term chips ([look.md](look.md) "Shared components"), and entry links are
+entry rows with their key lines. "Show all <n>" is a link button.
 
 **One list per label.** The Homebrew section after Links goes. A label's
 links are one list: the page's own source's entries first, then the others.
@@ -135,13 +163,15 @@ of its list or source page, and its label. Every page that isn't a detail page
 clears it on load. It needs JavaScript; without it the page has no pager.
 
 **The pager**, beside the breadcrumb: **previous** and **next** buttons, each
-with a chevron and the neighbor's name, ellipsized; a button is left out at
-either end. From `40rem` they sit at the breadcrumb's right; below `40rem`
+with a chevron and the neighbor's name, ellipsized, titled "Previous: <name>"
+or "Next: <name>"; a button is left out at either end. Each is a small
+bordered button on the sheet, up to `14rem` wide. From `40rem` they sit at the breadcrumb's right; below `40rem`
 they take a row of two equal columns filling the width, a lone button keeping
 its own column (next on the right).
 
-**The set line**, on its own line under the breadcrumb, wrapping: a link back
-to the set, "27 of 45 creatures · SRD 5.2, Dragon" for a list (its active
+**The set line**, on its own line under the breadcrumb, wrapping, in Alegreya
+Sans at `0.92rem` in the muted ink: a link back to the set, underlined in the
+secondary ink, "27 of 45 creatures · SRD 5.2, Dragon" for a list (its active
 filters, the first two then "+n") or "2 of 73 creatures in Bardic's
 Compendium of Test Fixtures" for a source.
 
@@ -150,7 +180,10 @@ page has no pager, and the set line reads "Not in your current filters (<the
 filters>)" with a **Reset filters** button. Reset clears the type's saved
 filters to the defaults; if the entry is still outside (a homebrew entry under
 the official-only default), Sources also take the entry's source, so the set
-holds it. The page then shows its pager in the new set.
+holds it. The page then shows its pager in the new set, the toast says
+"Creatures filters reset", and focus moves to the set line's link. The
+"Not in your current filters" text is italic, and Reset filters is a small
+secondary button.
 
 **Swipe and keys.** On a detail page, a quick horizontal swipe (over 70px,
 twice as far as it moves vertically, within 0.7s, not starting in a table

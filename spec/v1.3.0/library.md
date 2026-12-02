@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [collection]
+depends: [look, collection]
 ---
 
 # Type lists
@@ -48,9 +48,15 @@ The Library's menu, its Type dropdown, and its Filters and Rules buttons are
 removed: types and rules are in the contents sidebar
 ([Contents sidebar](../../docs/site.md#contents-sidebar)). The page has a
 visible `h1`, under the breadcrumb ([Breadcrumbs](../../docs/site.md#breadcrumbs)).
-The toolbar and results sit on a sheet (`--color-sheet`) with a thin border
-and a soft shadow, on the desk, and the head's eyebrow reads the type's
-accent.
+**Look.** The head's eyebrow reads the type's accent, the `h1` is in the
+display face at the page size ([look.md](look.md) "Faces and text"), and the
+count line is Alegreya Sans in the muted ink. The Table | Cards switch is a
+segmented control: two buttons with icons in one bordered group on the sheet,
+the pressed one paper on ink. The toolbar, the active filters bar, and the
+table are one joined sheet: the toolbar on the sheet with a `10px` radius at
+its top, the active filters bar on the raised sheet under it, and the results
+under that with a `10px` radius at its bottom and the sheet shadow. In the
+cards view the results drop the sheet, and the cards sit on the desk.
 
 Without JavaScript, the page renders the table of the type's entries, every
 source, each marked by its source, in the type's `defaultSort`, each name
@@ -104,9 +110,23 @@ One row per entry. The columns: a bookmark ([collection.md](collection.md)),
 - **The header row** sticks under the toolbar. Each column but the flags is a
   button that sorts by it, ascending, and again descending; the sorted column
   carries `aria-sort`.
-- **Narrow tables** hide priority 2 columns, then priority 1 and Source, by
-  container width, so the table never scrolls sideways; the subtitle line
-  ellipsizes.
+- **Narrow tables** hide priority 2 columns below a `46rem` container, then
+  priority 1 and Source below `34rem`, so the table never scrolls sideways;
+  the subtitle line ellipsizes.
+- **Flags** read as small lettered squares with a strong-rule border ("C",
+  "R"), each titled with its facet's label.
+- **Look.** The header row is Alegreya Sans 700 at `0.76rem`, uppercase and
+  tracked, in the muted ink; the sorted column reads in ink with an arrow
+  after its label (↑ ascending, ↓ descending). The name is in the body face at
+  `1.06rem` weight 500; other cells are Alegreya Sans at `0.95rem`, tabular, in
+  the secondary ink, and the first column after Name in ink, bold. Rows have a
+  thin rule under each; a hovered row takes the raised sheet; a focused row
+  shows a `3px` bar in the focus color on its start edge; the selected row
+  takes an 8% tint of the type's accent and a `3px` accent bar. The bookmark
+  column is narrow and first. The HB tag is Alegreya Sans 700 at `0.68rem`,
+  uppercase, homebrew brown on its tint.
+- **No results:** the results read "No <plural> match", "Try removing a
+  filter.", and a **Clear filters** button.
 
 The type badge and the official star are gone from rows and cards: a list
 holds one type, and the source column and tags carry official and homebrew.
@@ -120,23 +140,29 @@ more than the type's label; its summary, up to three lines; and a footer with
 its source, a "Homebrew" tag and the author for homebrew. Clicking a card
 outside its links opens the preview, as a row does.
 
-**Key line.** A short line per entry that names its key stats, used on
-cards, in the sidebar's lists, the landing page's Recently added (in place of
-the type's label it shows now), a source page's entry lists
-([Source pages](../../docs/site.md#source-pages), after each name), the
-margin, and search results.
-Each type's is a sentence in the ruleset's phrase book, `keyLine.<type>`, with
-facet slots read through the facets' formats
-([Wording](../../docs/site.md#wording)): "CR 14 · Dragon", "Level 2
-Evocation", "Evocation cantrip", "Rare armor", "Adventuring Gear · 25 gp",
-"General feat", "Fighter subclass", "1,250 XP", "Levels 5–7", "d6 hit die". A
-type without one reads as its label.
+The key line is [look.md](look.md) "Key line".
+
+**Look.** A card is a sheet with a thin-rule border, the `6px` radius, and
+the sheet shadow, padded about `1rem`. Its key line is an eyebrow in the
+type's accent, beside its bookmark. Its name is in the display face at
+`1.3rem`, its subtitle in Alegreya Sans in the muted ink, its summary in the
+secondary ink, and its footer in Alegreya Sans at `0.82rem` in the muted ink
+over a thin rule, ellipsized. A map's diagram sits in an inset box with a
+thin-rule border, up to `9rem` high. Hovered, its border darkens; selected
+(the preview shows it), its border takes the accent with a `1px` ring.
 
 ### Filters
 
 The toolbar's filter buttons, in order: **Source**, then the type's registry
-`filters`. Each shows its label, a count of chosen values when it has any, and
-takes the type's accent while active. The filters keep their meaning, matching,
+`filters`. Each shows its label, a count of chosen values when it has any (a
+range filter shows its range instead, "5–10", with "…" for an open end), and
+takes the type's accent while active.
+
+**Look.** A filter button is `2.3rem` high with a `7px` radius, its label then
+a chevron. Open (`aria-expanded`), its border is ink. Active, its border and
+text take the type's accent on a 9% tint of it, and its count is white on the
+accent in a pill. The name field is the same height, with a search icon, and
+shows the focus ring around the whole field. The filters keep their meaning, matching,
 counts, and URL form ([Gallery](../../docs/site.md#gallery) "Filters", "URL
 state"); only their controls move.
 
@@ -158,7 +184,16 @@ state"); only their controls move.
 
   Values with no matches show dimmed. Changing a value applies at once and
   keeps the popover open. Escape or a click outside closes it and returns
-  focus to its button.
+  focus to its button. Opening one moves focus to its Find field or range
+  Min, else its first value.
+
+  **Popover look:** up to `20rem` wide and `26rem` high, scrolling on its own,
+  on the sheet with a strong-rule border, a `9px` radius, and the float shadow.
+  It opens under its button, flips above when there's no room below, stays
+  `12px` inside the viewport, and follows its button as the page scrolls or
+  resizes. The filter's label heads it as a small uppercase label. A chip is
+  pressed as paper on ink, its count after its value; a checkbox row has its
+  count at the right in the muted ink.
 - **Defaults stay**: a fresh list shows official entries only, and Clear all
   returns to that, keeping the type.
 
@@ -170,8 +205,13 @@ Compendium ×"), each removing its value, then **Clear all**. While filters
 narrow the results to 150 entries or fewer, **Add <n> to collection** sits at
 its end ([collection.md](collection.md) "Adding many"). With no filters active
 beyond the default, the bar holds a short hint: "Click a row to preview it.
-Open the name for the full page." On phones it hides when it holds only the
-hint.
+Open the name for the full page. ↑ ↓ step through.", the arrows as keyboard
+hints. On phones it hides when it holds only the hint.
+
+**Look.** The chips are pills on the sheet with a strong-rule border, each
+ending in a ×; hovered, they take the accent red. Clear all is a link button.
+Add to collection is a small secondary button with a plus, at the bar's end.
+Adding shows a toast ([collection.md](collection.md) "Adding many").
 
 ### The preview pane
 
@@ -186,8 +226,19 @@ opens the entry in the preview pane:
 
 The pane holds the entry's key line, name, subtitle, its source band
 ([Shared components](../../docs/styling.md#shared-components) "Source band"), **Open page** and the Collection
-button, then its stat block from its preview fragment, and a foot line with
-its source and "Esc closes".
+button, then its summary in italics in the muted ink, its stat block from its
+preview fragment, and a foot line with its source, "by <author>" for
+homebrew, and "Esc closes".
+
+**Look.** Beside the results the pane is `22rem` to `34rem` wide, on the sheet
+with a thin-rule border, a `10px` radius, and the float shadow, and holds its
+own scrolling. Its head sticks at its top: the key line as an eyebrow in the
+type's accent with a Ghost Close button at the right, the name in the display
+face at `1.65rem`, the subtitle in italics, the source band, and the two
+buttons as small secondary buttons (Open page with an external-link icon).
+The foot is on the raised sheet in Alegreya Sans at `0.78rem`. As a sheet below
+`69rem`, it rises from the bottom to `10vh` from the top, with a `14px` radius
+on its top corners.
 
 **Preview fragments.** The build emits each entry's template in `screen` mode
 as bare markup, without its name header, at
@@ -199,8 +250,14 @@ accent. Escape or Close closes it and returns focus to the row.
 ### Keyboard
 
 Rows and cards are focusable. ↑ and ↓ move between them, and the open preview
-follows. Enter opens the preview, and Enter again on the same row opens the
+follows. Enter or Space opens the preview, and again on the same row opens the
 page. A double click opens the page.
+
+### Phones
+
+Below `40rem`, the name field takes the toolbar's full width, the filter
+buttons sit in one row under it that scrolls sideways without a scrollbar,
+and Sort follows them.
 
 ### Opening an entry
 
