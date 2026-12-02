@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import registryJson from '../../config/types.json' with { type: 'json' };
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { MORE, UNCOLLECTED, chapterGroups, currentLink, rulesetHeading, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
+import { MORE, UNCOLLECTED, chapterGroups, currentLink, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
 import { loadContents } from '../../site/src/lib/contents-load.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -71,13 +71,35 @@ describe('sourceList', () => {
       rec('spell', 'bo'),
       rec('class-feature', 'bo'),
     ]);
-    expect(sources).toEqual([
-      { name: 'Test', official: true, author: 'The Publisher', count: 2, types: { condition: 2 } },
-      { name: 'SRD', official: true, author: 'The Publisher', count: 1, types: { creature: 1 } },
-      { name: UNCOLLECTED, official: false, author: 'ann', count: 2, types: { creature: 1, spell: 1 } },
-      { name: 'Ann’s Book', official: false, author: 'ann', count: 1, types: { creature: 1 } },
-      { name: UNCOLLECTED, official: false, author: 'bo', count: 1, types: { spell: 1 } },
+    expect(sources.map(({ key: _, ...source }) => source)).toEqual([
+      { name: 'Test', slug: 'test', official: true, author: 'The Publisher', count: 2, types: { condition: 2 } },
+      { name: 'SRD', source: 'SRD', slug: 'srd', official: true, author: 'The Publisher', count: 1, types: { creature: 1 } },
+      { name: UNCOLLECTED, slug: 'uncollected-ann', official: false, author: 'ann', count: 2, types: { creature: 1, spell: 1 } },
+      { name: 'Ann’s Book', source: 'Ann’s Book', slug: 'ann-s-book', official: false, author: 'ann', count: 1, types: { creature: 1 } },
+      { name: UNCOLLECTED, slug: 'uncollected-bo', official: false, author: 'bo', count: 1, types: { spell: 1 } },
     ]);
+  });
+
+  it('keys each source as sourceKey keys its entries', () => {
+    const records = [rec('creature', 'publisher', 'SRD'), rec('condition'), rec('creature', 'ann', 'Ann’s Book'), rec('spell', 'ann')];
+    const keys = sourceList(fixture, 'test', 'The Publisher', records).map((s) => s.key);
+    expect(new Set(records.map((r) => sourceKey(fixture, r)))).toEqual(new Set(keys));
+    expect(new Set(keys).size).toBe(4);
+  });
+
+  it('gives a slug a source earlier in the list took a number, so every source page has its own path (docs/site.md#source-pages)', () => {
+    const sources = sourceList(fixture, 'test', 'P', [rec('creature', 'ann', 'Tome'), rec('spell', 'ann', 'Tome'), rec('creature', 'bo', 'Tome'), rec('spell', 'cy', 'TOME!')]);
+    expect(sources.map((s) => [s.author, s.slug])).toEqual([
+      ['ann', 'tome'],
+      ['bo', 'tome-2'],
+      ['cy', 'tome-3'],
+    ]);
+  });
+
+  it('slugs the library’s sources by name, and the Uncollected group by its author', () => {
+    expect(loadContents(registry, 'dnd-5e-2024').sources.map((s) => s.slug)).toEqual(
+      expect.arrayContaining(['srd-5-2', 'bardic-s-compendium-of-test-fixtures', 'uncollected-bardic-inspiration']),
+    );
   });
 
   it('counts module/library-anomalies, with no source, under Uncollected homebrew by bardic-inspiration', () => {
@@ -98,6 +120,8 @@ describe('the sidebar’s heading and current link', () => {
     ['dnd-5e-2024/creature/adult-black-dragon/', 'dnd-5e-2024/creature/'],
     ['dnd-5e-2024/rules/glossary/', 'dnd-5e-2024/rules/glossary/'],
     ['dnd-5e-2024/rules/', undefined],
+    ['dnd-5e-2024/sources/srd-5-2/', 'dnd-5e-2024/sources/srd-5-2/'],
+    ['dnd-5e-2024/sources/', undefined],
     ['print/', undefined],
     ['', undefined],
   ])('reads %s as %s', (path, current) => {

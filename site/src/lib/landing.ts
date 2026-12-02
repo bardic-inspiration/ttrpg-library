@@ -53,6 +53,8 @@ export interface LandingRecord {
   createdAt: string | null;
   /** The name of the source it counts under in the sidebar (docs/site.md#contents-sidebar). */
   source: string;
+  /** That source's key (`sourceKey` in lib/contents.ts). */
+  sourceKey: string;
 }
 
 /** How many of a chapter's entries its tile names. */

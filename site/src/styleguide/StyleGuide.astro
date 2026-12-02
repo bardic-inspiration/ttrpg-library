@@ -26,6 +26,7 @@ import SetActions from '../components/export/SetActions';
 import CartMenu from '../components/cart/CartMenu';
 import CartIcon from '../icons/Cart';
 import Button from '../components/shared/Button';
+import SourceBand from '../components/shared/SourceBand.astro';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
@@ -256,6 +257,13 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <Toggle checked={false} onChange={noop}>Off</Toggle>
         <Toggle checked onChange={noop}>On</Toggle>
+      </div>
+
+      <h3>Source band</h3>
+      <p class="measure">Whose an entry is: official in green, homebrew in brown, linking to its source's page. A long name wraps inside the band.</p>
+      <div class="cluster">
+        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} />
+        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} />
       </div>
     </div>
   </section>

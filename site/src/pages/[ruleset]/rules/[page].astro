@@ -17,6 +17,6 @@ export const getStaticPaths = (() => {
 
 const { ctx, page } = Astro.props;
 ---
-<Base title={`${page.title} · TTRPG Content Library`}>
+<Base title={`${page.title} · TTRPG Content Library`} crumb={page.title}>
   <RulesPage ctx={ctx} page={page} />
 </Base>

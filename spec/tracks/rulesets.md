@@ -47,3 +47,6 @@ questions are answered.
   rulesets, once maps have their spatial schema. Such a map shows in the
   Library of every ruleset it's compatible with, since each ruleset has its
   own Library.
+- **A ruleset switcher** in the contents sidebar
+  ([Contents sidebar](../../docs/site.md#contents-sidebar)), once a second
+  ruleset has a landing page.

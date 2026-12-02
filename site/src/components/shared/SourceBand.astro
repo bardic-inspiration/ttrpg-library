@@ -1,0 +1,15 @@
+---
+// The source band for Astro pages (docs/styling.md#shared-components "Source band"): the same
+// markup as SourceBand.tsx, so Astro pages render it without Preact.
+import type { SourceBandData } from '../../lib/source-band';
+import { url } from '../../lib/url';
+import { sourceBandClass, statusLabel } from './SourceBand';
+import './shared.css';
+
+interface Props {
+  band: SourceBandData;
+}
+
+const { band } = Astro.props;
+---
+<a class={sourceBandClass(band.official)} href={url(band.path)}><span class="source-band__badge">{statusLabel(band.official)}</span><span class="source-band__name">{band.name}</span><span class="source-band__by">by {band.author}</span></a>

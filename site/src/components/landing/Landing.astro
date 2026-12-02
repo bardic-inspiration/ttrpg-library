@@ -1,14 +1,15 @@
 ---
 // A ruleset's landing page (docs/site.md#landing-page), static: the site name and the ruleset,
 // a wide search, the quick reference, the chapters as tiles, the rules pages (#rules), the
-// sources as books (#sources), and the entries added most recently. Its data comes from
+// sources as books linking to their pages (#sources), and the entries added most recently. Its data comes from
 // lib/landing-load.ts; type accents come from each item's data-type.
 import type { Registry } from '../../lib/gallery/config';
-import { rulesetHeading } from '../../lib/contents';
+import { rulesetHeading, sourcePath } from '../../lib/contents';
 import { loadLanding } from '../../lib/landing-load';
 import { defaultType, typePath } from '../../lib/gallery/library-url';
 import { url } from '../../lib/url';
 import SearchIcon from '../../icons/Search';
+import TypeBar from '../shell/TypeBar.astro';
 
 interface Props {
   registry: Registry;
@@ -92,17 +93,17 @@ const label = (type: string) => config.types[type]?.label ?? type;
       <h2 id="sources-heading">Sources</h2>
       <ul class="landing__books">
         {landing.sources.map((source) => (
-          <li class="book" data-status={source.official ? 'official' : 'homebrew'}>
-            <span class="book__spine" aria-hidden="true"></span>
-            <div class="book__body">
-              <span class="book__badge">{source.official ? 'Official' : 'Homebrew'}</span>
-              <h3 class="book__name">{source.name}</h3>
-              <p class="book__by">by {source.author} · {count(source.count, 'entry', 'entries')}</p>
-              <span class="book__bar" aria-hidden="true">
-                {source.parts.map((part) => <span data-type={part.type} style={`flex-grow: ${part.count}`}></span>)}
-              </span>
-              <p class="book__types">{source.parts.map((part) => part.words).join(' · ')}</p>
-            </div>
+          <li>
+            <a class="book" href={url(sourcePath(ruleset, source.slug))} data-status={source.official ? 'official' : 'homebrew'}>
+              <span class="book__spine" aria-hidden="true"></span>
+              <div class="book__body">
+                <span class="book__badge">{source.official ? 'Official' : 'Homebrew'}</span>
+                <h3 class="book__name">{source.name}</h3>
+                <span class="book__by">by {source.author} · {count(source.count, 'entry', 'entries')}</span>
+                <TypeBar parts={source.parts} />
+                <span class="book__types">{source.parts.map((part) => part.words).join(' · ')}</span>
+              </div>
+            </a>
           </li>
         ))}
       </ul>
@@ -297,7 +298,10 @@ const label = (type: string) => config.types[type]?.label ?? type;
 
     .book {
       display: flex;
+      block-size: 100%;
       overflow: hidden;
+      color: var(--color-text);
+      text-decoration: none;
       border: var(--border-width) solid var(--card-border-color);
       border-radius: var(--card-radius);
       background: var(--sheet-bg);
@@ -309,6 +313,10 @@ const label = (type: string) => config.types[type]?.label ?? type;
         --book-color: var(--color-homebrew);
         --book-bg: var(--color-homebrew-bg);
       }
+
+      &:hover .book__name {
+        color: var(--book-color);
+      }
     }
 
     .book__spine {
@@ -318,6 +326,7 @@ const label = (type: string) => config.types[type]?.label ?? type;
     }
 
     .book__body {
+      flex: 1;
       display: grid;
       align-content: start;
       justify-items: start;
@@ -343,23 +352,9 @@ const label = (type: string) => config.types[type]?.label ?? type;
 
     .book__by,
     .book__types {
-      margin: 0;
       font-family: var(--font-ui);
       font-size: var(--text-small);
       color: var(--color-text-muted);
-    }
-
-    .book__bar {
-      display: flex;
-      inline-size: 100%;
-      block-size: var(--space-2xs);
-      overflow: hidden;
-      border-radius: var(--chip-radius);
-
-      & > span {
-        flex-basis: 0;
-        background: var(--accent);
-      }
     }
 
     .landing__recent {

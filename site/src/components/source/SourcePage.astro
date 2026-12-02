@@ -1,0 +1,132 @@
+---
+// A source's page (docs/site.md#source-pages), static: its status badge, its name as the `h1`, who
+// it's by and its counts, its type bar, then a section per type with entries in it, each naming
+// its first twelve entries and linking to the type's page with Sources set to this source. Its
+// data comes from lib/landing-load.ts; type accents come from each section's data-type.
+import type { SourcePage } from '../../lib/landing-load';
+import { sourceLine } from '../../lib/source-page';
+import { url } from '../../lib/url';
+import TypeBar from '../shell/TypeBar.astro';
+
+interface Props {
+  page: SourcePage;
+}
+
+const { page } = Astro.props;
+const { source, parts, sections } = page;
+const count = (n: number) => `${n.toLocaleString('en')} ${n === 1 ? 'entry' : 'entries'}`;
+---
+<div class="source-page" data-status={source.official ? 'official' : 'homebrew'}>
+  <header class="source-page__hero">
+    <span class="source-page__badge">{source.official ? 'Official' : 'Homebrew'}</span>
+    <h1 class="source-page__name">{source.name}</h1>
+    <p class="source-page__line">{sourceLine(source)}</p>
+    <TypeBar parts={parts} />
+    <p class="source-page__types">{parts.map((part) => part.words).join(' · ')}</p>
+  </header>
+
+  {sections.map((section) => (
+    <section class="source-page__section" data-type={section.type} aria-labelledby={`section-${section.type}`}>
+      <div class="source-page__head">
+        <h2 id={`section-${section.type}`}>{section.plural}</h2>
+        <span class="source-page__count">{count(section.count)}</span>
+      </div>
+      <ul class="source-page__entries">
+        {section.entries.map((entry) => (
+          <li><a href={url(entry.path)}>{entry.name}</a></li>
+        ))}
+      </ul>
+      <a class="source-page__browse" href={url(section.browse)}>Browse in the Library<span class="visually-hidden">: {section.plural}</span></a>
+    </section>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .source-page {
+      display: grid;
+      gap: var(--flow-section);
+      padding-block-end: var(--space-2xl);
+      --status-color: var(--color-official);
+      --status-bg: var(--color-official-bg);
+
+      &[data-status='homebrew'] {
+        --status-color: var(--color-homebrew);
+        --status-bg: var(--color-homebrew-bg);
+      }
+    }
+
+    .source-page__hero {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2xs);
+      max-inline-size: var(--measure);
+    }
+
+    .source-page__badge {
+      padding-inline: var(--space-2xs);
+      border-radius: var(--chip-radius);
+      background: var(--status-color);
+      color: var(--status-bg);
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      font-weight: var(--font-weight-strong);
+    }
+
+    .source-page__name {
+      font-size: var(--text-display);
+      overflow-wrap: anywhere;
+    }
+
+    .source-page__line,
+    .source-page__types,
+    .source-page__count {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      color: var(--color-text-muted);
+    }
+
+    .source-page__line {
+      font-size: var(--text-body);
+    }
+
+    .source-page__section {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-s);
+      border: var(--border-width) solid var(--card-border-color);
+      border-block-start: var(--border-width-strong) solid var(--accent);
+      border-radius: var(--card-radius);
+      background: var(--sheet-bg);
+      box-shadow: var(--card-shadow);
+    }
+
+    .source-page__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2xs) var(--space-s);
+    }
+
+    .source-page__entries {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+      gap: var(--space-3xs) var(--space-s);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      & li {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .source-page__browse {
+      justify-self: start;
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-strong);
+    }
+  }
+</style>

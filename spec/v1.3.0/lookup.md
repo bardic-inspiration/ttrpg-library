@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [shell, library, entry-page]
+depends: [library, entry-page]
 ---
 
 # Lookup at the table
@@ -41,6 +41,12 @@ page's search, opens the palette: a modal dialog with a scrim, a field
 (`role="combobox"`, `aria-activedescendant`) and a listbox of results, and
 from `56rem` a preview beside them.
 
+- **The top bar's search** becomes a button styled as a field, "Search
+  creatures, spells, items, rules…", with a `/` key hint; the landing page's
+  becomes a wide field-styled button with example queries as its placeholder.
+  Without JavaScript, both stay the
+  search forms they are now ([Page header](../../docs/site.md#page-header),
+  [Landing page](../../docs/site.md#landing-page)).
 - **What it searches:** names of every entry in `library.json` and every
   rules-index item, ignoring case and accents, as the Library's search does.
 - **Ranking:** an exact name, then a name that starts with the query, then one
@@ -84,7 +90,8 @@ A rules page keeps its content and anchors ([Rules pages](../../docs/site.md#rul
 and is laid out as a reference chapter:
 
 - **Two columns** from `56rem`: a sticky contents list on the left, the page's
-  sheet on the right. Below, the contents list sits above the sheet in a box
+  sheet (`--color-sheet`, with a thin border and a soft shadow, on the desk) on
+  the right. Below, the contents list sits above the sheet in a box
   that scrolls on its own.
 - **Find:** a page with more than twelve sections has a "Find in <page>…"
   field over its contents; typing hides the sections and contents items whose

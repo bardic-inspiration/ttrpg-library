@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [shell, collection, library]
+depends: [collection, library]
 ---
 
 # Entry pages
@@ -40,12 +40,15 @@ as fit. Above both: the breadcrumb and the pager ("The set").
 
 ### The sheet
 
-The sheet opens with the hero, then the entry's body.
+The sheet (`--color-sheet`, with a thin border and a soft shadow, on the desk)
+opens with the hero, then the entry's body. The stat block's section headings
+read the type's accent.
 
 **The hero**, in order:
 
-1. **The source band** ([shell.md](shell.md) "The source band"). It replaces
-   the chips line under the name.
+1. **The source band** ([Shared components](../../docs/styling.md#shared-components)
+   "Source band"), moved up from under the name and the type, where the
+   detail page shows it now ([Detail page](../../docs/site.md#detail-page)).
 2. **An eyebrow** in the type's accent: the type's label and its key line
    ([library.md](library.md) "Key line"), "Creature · Challenge 14 · Dragon".
 3. **The name**, the page's `h1`, set large.
@@ -157,7 +160,7 @@ open.
 
 ### Breadcrumb
 
-As in [shell.md](shell.md) "Breadcrumbs", with the set as its middle item:
+As in [Breadcrumbs](../../docs/site.md#breadcrumbs), with the set as its middle item:
 Library › Creatures › Adult Black Dragon from a list, Library › Bardic's
 Compendium of Test Fixtures › Creatures › Blindclaw Crayfish from a source.
 Every item but the entry is a link.

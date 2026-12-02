@@ -3,7 +3,8 @@
 // cascade-layer order, and wraps every page in the frame: the contents sidebar
 // (docs/site.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
 // The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
-// search (off a landing page and a type's page), then the cart and Export (docs/site.md#page-header). Every page carries
+// search (off a landing page and a type's page), then the cart and Export (docs/site.md#page-header).
+// A page below a landing page opens with its breadcrumb (docs/site.md#breadcrumbs). Every page carries
 // the capture fragments' styles, since Export can capture the cart's entries as PNG anywhere
 // (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
@@ -33,9 +34,11 @@ import PreviewNotice from '../components/PreviewNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions';
 import Contents from '../components/shell/Contents.astro';
+import Breadcrumb from '../components/shell/Breadcrumb.astro';
 import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button.astro';
 import { isPageType } from '../lib/library';
+import { breadcrumbTrail } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
 import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
@@ -54,9 +57,11 @@ interface Props {
   redirectWith?: string;
   /** An inline script that runs first, on a page that isn't a redirect: a landing page's, which sends an old Library link on (docs/site.md#redirects). */
   headScript?: string;
+  /** The page's own name as the last item of its breadcrumb (docs/site.md#breadcrumbs); every page below a landing page that isn't a redirect gives one. */
+  crumb?: string;
 }
 
-const { title, noindex = false, og, redirect, redirectWith, headScript } = Astro.props;
+const { title, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
 // Search opens the `defaultType` page of the page's ruleset, or of the home ruleset off every
 // ruleset's pages (docs/site.md#page-header). A landing page leads with its own search, and a
 // type's page has its gallery's, so the top bar leaves search out on both; on a type's page it
@@ -68,6 +73,9 @@ const ruleset = pageRuleset(registry, path) || homeRuleset(registry);
 const landing = path === libraryPath(ruleset);
 const gallery = pageType(registry, path) !== undefined;
 const search = landing || gallery ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
+// Every page below a landing page opens with its breadcrumb, so a page without its crumb fails the build.
+const trail = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
+if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site.md#breadcrumbs)`);
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
 // The page types, which have no capture fragment (docs/export.md#png).
@@ -118,6 +126,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
         </header>
         <main class="site-main">
           <div class="site-main__inner">
+            {trail && <Breadcrumb trail={trail} />}
             <slot />
           </div>
         </main>

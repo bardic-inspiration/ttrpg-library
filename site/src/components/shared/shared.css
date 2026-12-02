@@ -232,4 +232,60 @@
       transform: translateX(calc(var(--toggle-track-width) - var(--toggle-track-height)));
     }
   }
+
+  /*
+   * The source band: whose an entry is, in the official green or the homebrew brown, linking to its
+   * source's page. It wraps inside its band, so a long name never widens the page.
+   */
+  .source-band {
+    --band-color: var(--color-official);
+    --band-bg: var(--color-official-bg);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-2xs);
+    max-inline-size: 100%;
+    padding: var(--space-2xs) var(--space-s);
+    border-inline-start: var(--border-width-strong) solid var(--band-color);
+    border-radius: var(--radius-control);
+    background: var(--band-bg);
+    color: var(--band-color);
+    font-family: var(--font-ui);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--band-color);
+    }
+
+    &:hover .source-band__name {
+      text-decoration-line: underline;
+    }
+  }
+
+  .source-band--homebrew {
+    --band-color: var(--color-homebrew);
+    --band-bg: var(--color-homebrew-bg);
+  }
+
+  .source-band__badge {
+    padding-inline: var(--space-2xs);
+    border-radius: var(--chip-radius);
+    background: var(--band-color);
+    color: var(--band-bg);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .source-band__name {
+    min-inline-size: 0;
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .source-band__by {
+    min-inline-size: 0;
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
 }

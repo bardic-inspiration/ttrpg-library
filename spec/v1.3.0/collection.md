@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [shell]
+depends: []
 ---
 
 # The Collection

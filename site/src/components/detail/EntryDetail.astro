@@ -1,6 +1,6 @@
 ---
 // The body of a detail page (docs/site.md#detail-page): art when the entry has it, name,
-// type, and summary; the type template; the description as lore; forward refs and
+// type, the source band, and summary; the type template; the description as lore; forward refs and
 // back-refs (but those into a map's zones, which its template lists), each label's list a disclosure, an official page's links to homebrew in a Homebrew
 // section after them; and provenance.
 // The page passes its "In cart" checkbox (an island) in the `cart` slot, and any section of its own,
@@ -10,8 +10,10 @@ import { rulesetModule } from '../../lib/library';
 import { outsideZones } from '../../lib/map';
 import { groupPageRefs, groupRefs, splitHomebrew, type RefTarget } from '../../lib/refs';
 import { isOfficial } from '../../../../rulesets/module';
-import { provenance, sourceChips } from '../../lib/detail';
-import { rulesetPublishers } from '../../lib/rules';
+import { provenance } from '../../lib/detail';
+import { entrySource } from '../../lib/contents-load';
+import { sourceBand } from '../../lib/source-band';
+import type { Registry } from '../../lib/gallery/config';
 import { renderMarkdown } from '../../lib/markdown';
 import { present } from '../../lib/display';
 import { url } from '../../lib/url';
@@ -19,6 +21,7 @@ import { typePath } from '../../lib/gallery/library-url';
 import registry from '@library/config/types.json';
 import ArtFrame from '../templates/parts/ArtFrame.astro';
 import Details from '../shared/Disclosure.astro';
+import SourceBand from '../shared/SourceBand.astro';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 
 interface Props {
@@ -46,6 +49,7 @@ const links = loaded.components
 const allGroups = [...links.forward, ...links.back];
 const { official: linkGroups, homebrew: homebrewGroups } = isOfficial(entry) ? splitHomebrew(allGroups) : { official: allGroups, homebrew: [] };
 const source = provenance(entry);
+const counted = entrySource(registry as unknown as Registry, entry);
 // A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
 const nameParts = entry.name.split('/');
 ---
@@ -58,12 +62,8 @@ const nameParts = entry.name.split('/');
     )}
     <div class="entry-detail__intro">
       <h1>{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
-      <ul class="entry-detail__badges">
-        <li><a class="entry-detail__type" href={url(typePath(entry.ruleset, entry.type))}>{typeLabel}</a></li>
-        {sourceChips(entry, rulesetPublishers()[entry.ruleset]).map((chip) => (
-          <li class={`entry-detail__chip entry-detail__chip--${chip.kind}`}>{chip.text}</li>
-        ))}
-      </ul>
+      <p class="entry-detail__badges"><a class="entry-detail__type" href={url(typePath(entry.ruleset, entry.type))}>{typeLabel}</a></p>
+      {counted && <SourceBand band={sourceBand(entry.ruleset, counted)} />}
       <p class="entry-detail__summary">{entry.summary}</p>
       <slot name="cart" />
     </div>
@@ -136,16 +136,11 @@ const nameParts = entry.name.split('/');
       gap: var(--space-2xs);
     }
 
-    .entry-detail__badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3xs);
-      padding: 0;
-      list-style: none;
+    .entry-detail__intro > :global(.source-band) {
+      justify-self: start;
     }
 
-    .entry-detail__type,
-    .entry-detail__chip {
+    .entry-detail__type {
       display: inline-block;
       font-family: var(--badge-font);
       font-size: var(--text-small);
@@ -155,15 +150,6 @@ const nameParts = entry.name.split('/');
       border-radius: var(--chip-radius);
       padding: 0 var(--space-2xs);
       text-decoration: none;
-    }
-
-    /* Neutral, like a card's source badge, so these never read as the type; a long name wraps inside its chip. */
-    .entry-detail__chip {
-      max-inline-size: 100%;
-      overflow-wrap: anywhere;
-      color: var(--badge-source-text);
-      border: var(--badge-source-border);
-      border-radius: var(--badge-source-radius);
     }
 
     .entry-detail__summary {

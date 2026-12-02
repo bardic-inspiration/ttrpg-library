@@ -110,12 +110,20 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(sources).toContainEqual(['Uncollected homebrew', 'Homebrew · bardic-inspiration']);
   });
 
+  it('links each source to its page (docs/site.md#source-pages)', async () => {
+    const nav = contents(await renderBase({ title: 'Test' }));
+    const links = [...nav.slice(nav.indexOf('>Sources<')).matchAll(/<a class="contents__link" href="([^"]*)"[^>]*>\s*<span class="contents__label"[^>]*>([^<]*)</g)].map((m) => [m[2], m[1]]);
+    expect(links).toContainEqual(['SRD 5.2', '/dnd-5e-2024/sources/srd-5-2/']);
+    expect(links).toContainEqual(['Uncollected homebrew', '/dnd-5e-2024/sources/uncollected-bardic-inspiration/']);
+  });
+
   it.each([
     ['/dnd-5e-2024/', '/dnd-5e-2024/', 'Library home'],
     ['/dnd-5e-2024/creature/adult-black-dragon/', '/dnd-5e-2024/creature/', 'Creatures'],
     ['/dnd-5e-2024/rules/glossary/', '/dnd-5e-2024/rules/glossary/', 'Glossary'],
+    ['/dnd-5e-2024/sources/srd-5-2/', '/dnd-5e-2024/sources/srd-5-2/', 'SRD 5.2'],
   ])('marks the current page’s link on %s', async (path, href, label) => {
-    const nav = contents(await renderBase({ title: 'Test' }, path));
+    const nav = contents(await renderBase({ title: 'Test', crumb: label }, path));
     const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
     expect(current).toHaveLength(1);
     expect(current[0]).toContain(`href="${href}"`);
@@ -127,7 +135,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it.each(['/dnd-5e-2024/', '/dnd-5e-2024/spell/'])('leaves the header search out on %s, a landing page or a type’s page, which have their own', async (path) => {
-    const html = await renderBase({ title: 'Test' }, path);
+    const html = await renderBase({ title: 'Test', crumb: 'Spells' }, path);
     expect(html).not.toContain('header-search');
   });
 
@@ -139,7 +147,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('opens the page’s own ruleset’s defaultType page from search on its entries’ pages', async () => {
-    const html = await renderBase({ title: 'Test' }, '/dnd-5e-2024/spell/fireball/');
+    const html = await renderBase({ title: 'Test', crumb: 'Fireball' }, '/dnd-5e-2024/spell/fireball/');
     expect(html).toContain('action="/dnd-5e-2024/creature/"');
   });
 
