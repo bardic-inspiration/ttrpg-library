@@ -270,7 +270,11 @@ Target: WCAG 2.2 AA.
   entry, and the print view of those entries, checked once loaded (with
   `window.print` stubbed). Then it checks every rules page in each ruleset's
   `rules/pages.json`, plus its Extensions page when it has one, and every
-  source page `site/dist` holds ([Source pages](site.md#source-pages)). It launches
+  source page `site/dist` holds ([Source pages](site.md#source-pages)). On the
+  first detail page at 390px it also checks the contents drawer
+  (`scripts/a11y/drawer.ts`): Tab reaches no link of the closed drawer, opening
+  it moves focus to its first link, and Escape returns focus to the menu
+  button ([The frame](site.md#the-frame)). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
   ([Milestone PRs](workflow.md#milestone-prs)).

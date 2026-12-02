@@ -903,6 +903,7 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | "Print and capture" pages are the print and capture fragments; the print view (`/print/`) sits in the frame on screen. In print, the sidebar and top bar are hidden on every page. | The fragments have no shell; the print view is a page the reader navigates to and from | #549 |
 | On desktop the gallery's filter menu sticks under the top bar, offset by `--top-bar-block-size`, the top bar's least height (`3.75rem`). The Library's viewport lock is gone. | Pages scroll as pages again, so the menu needs a known offset to stay in view; a token keeps it one value | #549 |
 | Type accents: background olive, character walnut, class and subclass pine, condition slate, creature red, encounter brick, equipment umber, feat plum, item violet, map teal, module indigo, species rust, spell sea, from the prototype; `tests/site/accents.test.ts` checks each reaches 4.5:1 on the sheet and the desk, and the frame's colors on their grounds. | Every type needs an accent the sidebar swatches read; a unit test holds the contrast the spec requires | #549 |
+| Below `56rem` the closed drawer is `visibility: hidden` as well as moved off-screen, hiding once it has slid out (`step-end`) and showing at once on opening. `npm run a11y` checks the drawer's focus at 390px in a browser. | Its links stayed in the tab order; a plain visibility transition would still hide the drawer when focus moves into it. happy-dom applies no CSS visibility, so only a browser can check it | #554 |
 
 ### Landing page and routes
 

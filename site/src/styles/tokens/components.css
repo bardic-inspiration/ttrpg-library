@@ -23,6 +23,7 @@
     --drawer-position: fixed;
     --drawer-width: min(var(--contents-width) + var(--space-l), 86vw);
     --drawer-closed-transform: translateX(-102%);
+    --drawer-closed-visibility: hidden;
     --drawer-shadow: var(--shadow-raised);
     --scrim-display: block;
     --scrim-bg: var(--ink-scrim);
@@ -220,6 +221,7 @@
       --drawer-position: sticky;
       --drawer-width: auto;
       --drawer-closed-transform: none;
+      --drawer-closed-visibility: visible;
       --drawer-shadow: none;
       --scrim-display: none;
       --header-columns: minmax(0, 1fr) auto;

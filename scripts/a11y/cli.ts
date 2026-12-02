@@ -1,5 +1,6 @@
 // `npm run a11y` (docs/styling.md#accessibility): runs axe-core through Playwright against the
-// built site (site/dist) on the pages a11yPages picks, and exits non-zero on any serious or critical violation. Run
+// built site (site/dist) on the pages a11yPages picks, checks the contents drawer's keyboard focus
+// (drawer.ts), and exits non-zero on any serious or critical violation or drawer problem. Run
 // `npm run build` first.
 
 import { readFile, readdir } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { launchChromium } from '../browser/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
 import { serveSite } from '../serve/index.ts';
+import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
@@ -61,13 +63,28 @@ try {
     await tab.close();
   }
   await context.close();
+
+  // The contents drawer, below the frame's breakpoint, on the first detail page or else the first page.
+  const drawerPage = pages.find((p) => p.label.includes(' detail: ')) ?? pages[0];
+  if (drawerPage) {
+    const phone = await browser.newContext({ viewport: DRAWER_VIEWPORT });
+    const tab = await phone.newPage();
+    await tab.goto(server.url + drawerPage.path, { waitUntil: 'networkidle' });
+    const problems = await drawerProblems(tab);
+    console.log(`${problems.length ? '✗' : '✓'} contents drawer at ${DRAWER_VIEWPORT.width}px: ${drawerPage.label}`);
+    for (const problem of problems) {
+      failures++;
+      console.log(`  ${problem}`);
+    }
+    await phone.close();
+  }
 } finally {
   await browser.close();
   await server.close();
 }
 
 if (failures) {
-  console.error(`\n${failures} serious or critical accessibility violation(s).`);
+  console.error(`\n${failures} serious or critical accessibility violation(s) or drawer problem(s).`);
   process.exit(1);
 }
 console.log(`\nNo serious or critical violations on ${pages.length} pages.`);

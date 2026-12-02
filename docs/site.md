@@ -238,7 +238,9 @@ and the page. The page scrolls as a page, the Library included
   sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
   to its first link, and makes the main column inert. Escape and the scrim
   close it and return focus to the button; following a link closes it. A drawer
-  left open as the window widens past the breakpoint closes.
+  left open as the window widens past the breakpoint closes. Closed, it's
+  hidden (`--drawer-closed-visibility`) once it has slid out, so its links
+  aren't in the tab order, and opening shows it at once so focus can move in.
 - **Without JavaScript** the menu button stays hidden, and below `56rem` the
   sidebar follows the page instead.
 - **The top bar** (`.site-header`) is sticky at the top of the main column,
