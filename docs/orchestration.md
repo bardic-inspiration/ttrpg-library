@@ -22,10 +22,10 @@ orchestrator takes no `request`, `import`, or `revise` issue.
 **It may:** read issues, PRs, and the Areas table of the open version spec;
 comment on an issue to claim it; move the `queue` label; spawn, message,
 resume, and archive worker sessions; squash-merge a worker's PR once its CI is
-green; and schedule its next check-in.
+green and it has no unresolved review comment; and schedule its next check-in.
 
 **It never:** edits or commits a file, pushes, opens or comments on a PR,
-merges a PR whose CI isn't green, files or places an issue, answers an open question, or decides what an issue
+merges a PR whose CI isn't green or that has an unresolved review comment, files or places an issue, answers an open question, or decides what an issue
 or the spec means. A step that needs any of these goes to a worker or to the
 owner.
 
@@ -115,10 +115,12 @@ final report):
   or not it has opened a PR: resume it with `send_message`, telling it to
   continue issue #<n> from where it stopped. Don't archive it, spawn another
   worker, or count the pause as a failure.
-- **Status `opened`:** the worker watches its own PR. When the PR's CI is green
-  and it has no merge conflict, squash-merge it, then archive the session. A
-  PR still running CI is left for the next run, and a red one is the worker's
-  to fix. Report a PR that stays red or conflicted across two runs.
+- **Status `opened`:** the worker watches its own PR. When the PR's CI is green,
+  it has no merge conflict, and every review thread on it is resolved,
+  squash-merge it, then archive the session. A PR still running CI is left for
+  the next run, and a red one or one with an unresolved thread is the worker's
+  to fix. Report a PR that stays red, conflicted, or unresolved across two
+  runs.
 - **Status `blocked`:** put its open questions in the report, and leave the
   claim.
 - **Status `failed`, a failed session, or an idle session with no report and

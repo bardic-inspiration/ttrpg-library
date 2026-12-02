@@ -219,7 +219,7 @@ An orchestrator session may work the queue by spawning one worker session per
 issue ([`docs/orchestration.md`](docs/orchestration.md)). It follows rules and
 interprets nothing: it edits no file, pushes nothing, and decides nothing an
 issue or the spec leaves open. It squash-merges a worker's PR once CI is
-green, and resumes a worker paused by a usage limit. A worker is an ordinary dev session doing one
+green and its review threads are resolved, and resumes a worker paused by a usage limit. A worker is an ordinary dev session doing one
 issue. It follows everything in this file, and ends its turn with the report
 its prompt names.
 
