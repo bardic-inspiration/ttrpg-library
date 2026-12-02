@@ -73,7 +73,40 @@ export function chapterGroups(registry: Registry, ruleset: string, records: Cont
   return [...groups, more].filter((group) => group.chapters.length > 0);
 }
 
-/** The name of the source an entry counts under: its `source`, else the ruleset's label when it's official, else "Uncollected homebrew". */
+/**
+ * Each ruleset's official source: the `source` most of its official records name, ties to the
+ * first by name. A ruleset whose official records name none has no entry.
+ */
+export function officialSources(records: Pick<ContentsRecord, 'ruleset' | 'source' | 'author'>[]): Map<string, string> {
+  const counts = new Map<string, Map<string, number>>();
+  for (const { ruleset, source, author } of records) {
+    if (author !== PUBLISHER || source === undefined) continue;
+    const own = counts.get(ruleset) ?? new Map<string, number>();
+    own.set(source, (own.get(source) ?? 0) + 1);
+    counts.set(ruleset, own);
+  }
+  const sources = new Map<string, string>();
+  for (const [ruleset, own] of counts) {
+    const [top] = [...own].sort(([a, m], [b, n]) => n - m || a.localeCompare(b));
+    sources.set(ruleset, top![0]);
+  }
+  return sources;
+}
+
+/**
+ * A record as the sidebar counts it: an official one with no `source` takes its ruleset's official
+ * source (`officialSources`), so the SRD's own conditions count under the SRD. Any other record is
+ * unchanged.
+ */
+export const countedRecord = <T extends Pick<ContentsRecord, 'ruleset' | 'source' | 'author'>>(record: T, official: Map<string, string>): T => {
+  const source = record.source === undefined && record.author === PUBLISHER ? official.get(record.ruleset) : undefined;
+  return source === undefined ? record : { ...record, source };
+};
+
+/**
+ * The name of the source a counted record (`countedRecord`) counts under: its `source`, else the
+ * ruleset's label when it's official, else "Uncollected homebrew".
+ */
 export const sourceName = (registry: Registry, record: Pick<ContentsRecord, 'ruleset' | 'source' | 'author'>): string =>
   record.source ?? (record.author === PUBLISHER ? (registry[record.ruleset]?.label ?? record.ruleset) : UNCOLLECTED);
 
@@ -86,33 +119,36 @@ const slugify = (text: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** Which source of the sidebar's an entry counts under, as a key unique in the ruleset. */
+/** Which source of the sidebar's a counted record (`countedRecord`) counts under, as a key unique in the ruleset. */
 export const sourceKey = (registry: Registry, record: Pick<ContentsRecord, 'ruleset' | 'source' | 'author'>): string =>
   `${record.author === PUBLISHER}\u0000${sourceName(registry, record)}\u0000${record.author}`;
 
 /**
  * A ruleset's sources, one per `source` with entries. An entry with no `source` counts under
- * "Uncollected homebrew" by its author, or under the ruleset's own label by its publisher when
- * it's official, as a primitive is. Official sources come first, then by count, then by name.
+ * "Uncollected homebrew" by its author, or, when it's official, as a primitive is, under the
+ * ruleset's official source (`officialSources`), or its own label by its publisher when its
+ * official entries name none. Official sources come first, then by count, then by name.
  * Each source's slug is its name's, the Uncollected group's `uncollected-<author>`; a slug a
  * source earlier in the list took gains `-2`, `-3`, and so on.
  */
 export function sourceList(registry: Registry, ruleset: string, publisher: string, records: ContentsRecord[]): SourceItem[] {
   const config = registry[ruleset];
   if (!config) return [];
+  const official = officialSources(records.filter((r) => r.ruleset === ruleset && config.types[r.type]));
   const sources = new Map<string, SourceItem>();
-  for (const record of records) {
-    if (record.ruleset !== ruleset || !config.types[record.type]) continue;
-    const official = record.author === PUBLISHER;
+  for (const listed of records) {
+    if (listed.ruleset !== ruleset || !config.types[listed.type]) continue;
+    const record = countedRecord(listed, official);
+    const isOfficial = record.author === PUBLISHER;
     const name = sourceName(registry, record);
-    const author = official ? publisher : record.author;
+    const author = isOfficial ? publisher : record.author;
     const key = sourceKey(registry, record);
     const item = sources.get(key) ?? {
       key,
       name,
       ...(record.source !== undefined && { source: record.source }),
       slug: '',
-      official,
+      official: isOfficial,
       author,
       count: 0,
       types: {},

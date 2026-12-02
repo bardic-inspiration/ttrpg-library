@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import registryJson from '../../config/types.json' with { type: 'json' };
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { MORE, UNCOLLECTED, chapterGroups, currentLink, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
-import { loadContents } from '../../site/src/lib/contents-load.ts';
+import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialSources, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
+import { entrySource, loadContents } from '../../site/src/lib/contents-load.ts';
 
 const registry = registryJson as unknown as Registry;
 const type = (plural: string) => ({ label: plural, plural, template: 'generic', guideline: '', facets: [], cardFields: [], defaultSort: 'name:asc' });
@@ -60,9 +60,11 @@ describe('chapterGroups', () => {
 });
 
 describe('sourceList', () => {
-  it('lists each source official first, then by count, an entry with no source under Uncollected homebrew by its author, or under the ruleset by its publisher', () => {
+  it('lists each source official first, then by count, an entry with no source under Uncollected homebrew by its author, or under the ruleset’s official source by its publisher', () => {
     const sources = sourceList(fixture, 'test', 'The Publisher', [
       rec('creature', 'publisher', 'SRD'),
+      rec('spell', 'publisher', 'SRD'),
+      rec('spell', 'publisher', 'Errata'),
       rec('condition'),
       rec('condition'),
       rec('creature', 'ann', 'Ann’s Book'),
@@ -72,19 +74,36 @@ describe('sourceList', () => {
       rec('class-feature', 'bo'),
     ]);
     expect(sources.map(({ key: _, ...source }) => source)).toEqual([
-      { name: 'Test', slug: 'test', official: true, author: 'The Publisher', count: 2, types: { condition: 2 } },
-      { name: 'SRD', source: 'SRD', slug: 'srd', official: true, author: 'The Publisher', count: 1, types: { creature: 1 } },
+      { name: 'SRD', source: 'SRD', slug: 'srd', official: true, author: 'The Publisher', count: 4, types: { creature: 1, spell: 1, condition: 2 } },
+      { name: 'Errata', source: 'Errata', slug: 'errata', official: true, author: 'The Publisher', count: 1, types: { spell: 1 } },
       { name: UNCOLLECTED, slug: 'uncollected-ann', official: false, author: 'ann', count: 2, types: { creature: 1, spell: 1 } },
       { name: 'Ann’s Book', source: 'Ann’s Book', slug: 'ann-s-book', official: false, author: 'ann', count: 1, types: { creature: 1 } },
       { name: UNCOLLECTED, slug: 'uncollected-bo', official: false, author: 'bo', count: 1, types: { spell: 1 } },
     ]);
   });
 
-  it('keys each source as sourceKey keys its entries', () => {
+  it('counts an official entry with no source under the ruleset’s label when no official entry names a source', () => {
+    const sources = sourceList(fixture, 'test', 'The Publisher', [rec('condition'), rec('condition'), rec('creature', 'ann', 'Ann’s Book')]);
+    expect(sources.map(({ key: _, ...source }) => source)).toEqual([
+      { name: 'Test', slug: 'test', official: true, author: 'The Publisher', count: 2, types: { condition: 2 } },
+      { name: 'Ann’s Book', source: 'Ann’s Book', slug: 'ann-s-book', official: false, author: 'ann', count: 1, types: { creature: 1 } },
+    ]);
+  });
+
+  it('takes the official source most official entries name, ties to the first by name, per ruleset', () => {
+    const other = (source: string): ContentsRecord => ({ ruleset: 'other', type: 'spell', author: 'publisher', source });
+    const official = officialSources([rec('creature', 'publisher', 'B'), rec('spell', 'publisher', 'A'), rec('spell', 'ann', 'C'), rec('spell', 'ann', 'C'), other('Z'), other('Y'), other('Z')]);
+    expect(official).toEqual(new Map([['test', 'A'], ['other', 'Z']]));
+    expect(countedRecord(rec('condition'), official)).toEqual(rec('condition', 'publisher', 'A'));
+    expect(countedRecord(rec('condition', 'ann'), official)).toEqual(rec('condition', 'ann'));
+  });
+
+  it('keys each source as sourceKey keys its counted entries', () => {
     const records = [rec('creature', 'publisher', 'SRD'), rec('condition'), rec('creature', 'ann', 'Ann’s Book'), rec('spell', 'ann')];
     const keys = sourceList(fixture, 'test', 'The Publisher', records).map((s) => s.key);
-    expect(new Set(records.map((r) => sourceKey(fixture, r)))).toEqual(new Set(keys));
-    expect(new Set(keys).size).toBe(4);
+    const official = officialSources(records);
+    expect(new Set(records.map((r) => sourceKey(fixture, countedRecord(r, official))))).toEqual(new Set(keys));
+    expect(new Set(keys).size).toBe(3);
   });
 
   it('gives a slug a source earlier in the list took a number, so every source page has its own path (docs/site.md#source-pages)', () => {
@@ -100,6 +119,13 @@ describe('sourceList', () => {
     expect(loadContents(registry, 'dnd-5e-2024').sources.map((s) => s.slug)).toEqual(
       expect.arrayContaining(['srd-5-2', 'bardic-s-compendium-of-test-fixtures', 'uncollected-bardic-inspiration']),
     );
+  });
+
+  it('counts the SRD’s own conditions and equipment under SRD 5.2, not as a second official source', () => {
+    const official = loadContents(registry, 'dnd-5e-2024').sources.filter((s) => s.official);
+    expect(official.map((s) => s.name)).toEqual(['SRD 5.2']);
+    expect(official[0]!.types).toMatchObject({ condition: expect.any(Number) });
+    expect(entrySource(registry, { ruleset: 'dnd-5e-2024', type: 'condition', author: 'publisher' })?.name).toBe('SRD 5.2');
   });
 
   it('counts module/library-anomalies, with no source, under Uncollected homebrew by bardic-inspiration', () => {

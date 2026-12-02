@@ -40,12 +40,19 @@
     z-index: 6;
     inline-size: var(--drawer-width);
     block-size: 100dvb;
+    /* Closed, it's hidden too, so its links leave the tab order. It hides once it has slid out,
+       and shows at once on opening, so focus can move into it. */
+    visibility: var(--drawer-closed-visibility);
     transform: var(--drawer-closed-transform);
-    transition: transform var(--duration-base) ease;
+    transition:
+      transform var(--duration-base) ease,
+      visibility var(--duration-base) step-end;
 
     &[data-open] {
+      visibility: visible;
       transform: none;
       box-shadow: var(--drawer-shadow);
+      transition: transform var(--duration-base) ease;
     }
   }
 

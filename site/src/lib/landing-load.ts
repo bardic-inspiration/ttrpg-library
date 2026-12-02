@@ -6,7 +6,7 @@
 import type { Registry } from './gallery/config.ts';
 import type { ChapterGroup, SourceItem } from './contents.ts';
 import { sourceKey, sourceName } from './contents.ts';
-import { loadContents, type RulesLink } from './contents-load.ts';
+import { counted, loadContents, type RulesLink } from './contents-load.ts';
 import { quickReference, recentlyAdded, sourceParts, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
 import { entryPath, rawEntries } from './library.ts';
 import { loadRules, primitiveCards } from './rules.ts';
@@ -42,8 +42,8 @@ export function landingRecords(registry: Registry): LandingRecord[] {
       name: entry.name,
       path,
       createdAt,
-      source: sourceName(registry, entry),
-      sourceKey: sourceKey(registry, entry),
+      source: sourceName(registry, counted(entry)),
+      sourceKey: sourceKey(registry, counted(entry)),
     }));
   return records;
 }
