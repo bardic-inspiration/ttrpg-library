@@ -28,6 +28,9 @@ import CartIcon from '../icons/Cart';
 import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button';
 import SourceBand from '../components/shared/SourceBand.astro';
+import ButtonAstro from '../components/shared/Button.astro';
+import Kbd from '../components/shared/Kbd.astro';
+import Toast from '../components/shared/Toast.astro';
 import SectionHead from '../components/shared/SectionHead.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
 import StatusTag from '../components/shared/StatusTag.astro';
@@ -242,15 +245,24 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Buttons</h3>
-      <p class="measure">Primary is a place's one main action, first in its row. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone.</p>
+      <p class="measure">Primary is a place's one main action, first in its row, in paper on ink; pressed, it turns the confirm green. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone. Every variant has one shape, an icon before its label, and can carry a count badge, muted at zero.</p>
       <div class="cluster">
         <Button variant="primary"><PrintIcon /> Primary</Button>
+        <Button variant="primary" aria-pressed="true"><CartIcon /> Pressed</Button>
         <Button>Secondary</Button>
         <Button variant="icon" label="Download"><DownloadIcon /></Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="ghost" label="Contents"><MenuIcon /></Button>
         <Button class="sg-focused">Focused</Button>
         <Button disabled>Disabled</Button>
+      </div>
+      <div class="cluster">
+        <Button variant="primary" count={3}><CartIcon /> Primary</Button>
+        <Button variant="primary" aria-pressed="true" count={3}><CartIcon /> Pressed</Button>
+        <Button count={12}><CartIcon /> Secondary</Button>
+        <Button count={0}><CartIcon /> Empty</Button>
+        <Button variant="ghost" count={2}>Ghost</Button>
+        <Button variant="ghost" count={0}>Ghost</Button>
       </div>
 
       <h3>Menu button</h3>
@@ -305,6 +317,17 @@ const modes = ['screen', 'capture'] as const;
         <li><TermChip href="#sg-shared" name="Opportunity Attack" /></li>
         <li><TermChip href="#sg-shared" name="Difficult Terrain" /></li>
       </ul>
+
+      <h3>Toast</h3>
+      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
+      <div class="cluster">
+        <Toast sample="Added Aboleth to your collection" />
+        <ButtonAstro data-sg-toast="Link to Grappled copied">Show a toast</ButtonAstro>
+      </div>
+
+      <h3>Keyboard hint</h3>
+      <p class="measure">A key, as the search's shortcut and the palette's footer show it.</p>
+      <p><Kbd>/</Kbd> search · <Kbd>↑</Kbd> <Kbd>↓</Kbd> move · <Kbd>Enter</Kbd> open · <Kbd>Esc</Kbd> close</p>
 
       <h3>Source band</h3>
       <p class="measure">Whose an entry is: official in green, homebrew in brown, bordered in a mid tint, linking to its source's page. It sizes to its content; a long name wraps inside the band.</p>
@@ -409,6 +432,14 @@ const modes = ['screen', 'capture'] as const;
     ))}
   </section>
 </Base>
+
+<script>
+  import { showToast } from '../lib/toast';
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-sg-toast]')) {
+    button.addEventListener('click', () => showToast(button.dataset.sgToast ?? ''));
+  }
+</script>
 
 <style>
   @layer components {

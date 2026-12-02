@@ -98,6 +98,9 @@ on one page, and tests catch accessibility regressions.
 - **Focus and confirm:** the focus color (`--color-focus`, `#2b67a8`) rings
   focus on the desk and the sheet; the **confirm** green (`--color-confirm`)
   grounds a pressed primary button.
+- **On the accent and the ink:** white (`--color-on-accent`) for a count
+  badge's number on the accent red, and the **deep ink** (`--color-ink-deep`,
+  black) under a hovered primary button.
 - **The rules accent** (`--accent-rule`, the condition slate) marks rule
   links, and is the accent for term chips and rules pages.
 - **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
@@ -215,7 +218,7 @@ Every interactive pattern has one rule and one component, in
 other components build these patterns only through them.
 `tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
-`<button>`, or checkbox, renders a card without `CardLink` (or with an `<a>` of
+`<button>`, checkbox, or `<kbd>`, renders a card without `CardLink` (or with an `<a>` of
 its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
@@ -239,14 +242,22 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   which lifts every other control on the card (the "In cart" checkbox) above
   that link and shows the link's focus ring around the card.
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
-  of variants, each with a fixed placement:
+  of variants, each with a fixed placement, all of one shape:
+  `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
+  `--button-size` (`0.95rem`) weight 500, and an icon, if any, before the
+  label. An icon button, and a Ghost button with a `label`, is square.
 
   | Variant | For | Placement |
   |---|---|---|
-  | Primary | A place's one main action: the print view's Print | First in its row |
+  | Primary | A place's one main action: the print view's Print. Paper on ink, black when hovered; pressed (`aria-pressed`), paper on the confirm green | First in its row |
   | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button | Where its place puts it |
+
+  Any variant takes a **count badge** with `count`: the number after the
+  content, white on the accent red in a pill, tabular, and muted (the inset
+  sheet and the muted ink) at zero, marked by `data-count="0"`. The number is
+  part of the button's text, so it's read with the label.
 
   `MenuButton` is a secondary button that opens a small menu below it, as
   Export does ([Controls](export.md#controls)). Choosing an item closes the
@@ -300,6 +311,24 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
   border and text take the rules accent. Quick reference uses it
   ([Landing page](site.md#landing-page)).
+- **Toast** (`Toast.astro`, with `showToast(message)` in
+  `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
+  copying a link, or resetting filters. The page layout renders the one region
+  on every page ([The frame](site.md#the-frame)): `role="status"`, polite,
+  fixed at the bottom center `--toast-offset` above the safe area, in paper on
+  ink with the float shadow and `--toast-radius`. `showToast` shows a message
+  for 2.6 seconds (`TOAST_MS`), fading and rising in over `--duration-base`;
+  a new message replaces the one showing and restarts its time. Hidden, the
+  region fades and then leaves the accessibility tree. On a page without the
+  region it does nothing. With `sample`, `Toast.astro` renders a still copy in
+  place, no live region, for the style guide. `tests/site/toast.test.ts`
+  checks the timing and replacement.
+- **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
+  same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
+  `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
+  `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
+  secondary ink. A page renders no `<kbd>` of its own; the scan above fails
+  one.
 
 ### Accessibility
 
@@ -315,7 +344,9 @@ Target: WCAG 2.2 AA.
   sidebar, with its focus color at 3:1. The ink,
   secondary and muted inks, focus color, and rules accent reach 4.5:1 on the
   desk, the sheet, and the raised sheet, the sheet on the confirm green, and
-  the gilt on the homebrew spine. `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the
+  the gilt on the homebrew spine. The sheet reaches 4.5:1 on the ink and the
+  deep ink (a primary button and the toast), white on the accent (a count
+  badge), and the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the
   milestone review checks the rest ([Milestone review](workflow.md#milestone-review)).
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
@@ -330,9 +361,12 @@ Target: WCAG 2.2 AA.
   list of labelled checkboxes or `aria-pressed` chips, each count reading as
   "<n> entries"; a range filter's Min and Max inputs are labelled inside its
   fieldset. Art takes alt text from the entry name.
-- **Motion.** Transitions use duration tokens, which become `0ms` under
-  `prefers-reduced-motion: reduce`; `tests/site/motion.test.ts` checks every
-  one.
+- **Motion.** Every transition and animation the site adds is instant under
+  `prefers-reduced-motion: reduce`. They use duration tokens, which become
+  `0ms` there; Stylelint keeps literal durations out of the site's CSS, and
+  `tests/site/motion.test.ts` checks every duration token, and fails a source
+  under `site/src/` that adds motion no token reaches: smooth scrolling or a
+  scripted animation (`.animate()`).
 - **Zoom and reflow.** Layouts work at 320 CSS px wide and at 200% zoom without
   horizontal scrolling. Data tables scroll inside their own box.
 - **Automated check.** `npm run a11y` runs axe-core through Playwright on the

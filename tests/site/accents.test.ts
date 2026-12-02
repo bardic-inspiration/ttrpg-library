@@ -2,7 +2,8 @@
 // reaches 4.5:1 on the sheet and the desk (docs/styling.md#accessibility), as do the official and
 // homebrew colors on their tinted grounds (the status tags), white on them (a solid status tag),
 // the ink on the tints (a source band's name), the inks, the focus color, and the rules
-// accent on the desk and the sheets, and the binding's inks on the sidebar.
+// accent on the desk and the sheets, the binding's inks on the sidebar, and the buttons' and the
+// toast's paper, ink, and count badges.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import registry from '../../config/types.json' with { type: 'json' };
@@ -60,6 +61,16 @@ describe('the frame’s colors (docs/styling.md#palette)', () => {
   it('sets a pressed primary button’s paper on the confirm green, and the spine’s gilt on the homebrew spine, at 4.5:1', () => {
     expect(contrast('--color-sheet', '--color-confirm')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('--color-gilt', '--color-homebrew-spine')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('sets a count badge’s white on the accent, and a zero count’s muted ink on the inset sheet, at 4.5:1', () => {
+    expect(contrast('--color-on-accent', '--color-accent')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--color-text-muted', '--color-sheet-inset')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('sets the paper on the ink, a primary button’s and the toast’s, at 4.5:1', () => {
+    expect(contrast('--color-sheet', '--color-text')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--color-sheet', '--color-ink-deep')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps focus visible on the binding at 3:1', () => {
