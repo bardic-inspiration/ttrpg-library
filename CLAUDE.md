@@ -50,7 +50,7 @@ find a task's parent with `get_parent`.
 
 An orchestrator ([`docs/orchestration.md`](docs/orchestration.md)) never
 pushes, so the branch rules above bind only its workers. Each worker watches
-its own PR, as "Watching PRs" says; the orchestrator doesn't subscribe to
+its own PR, as "Watching PRs" says, and merges it when it is ready ([Ready to merge](docs/orchestration.md#ready-to-merge)); the orchestrator doesn't subscribe to
 worker PRs, since a PR's events reach only one session. The model and effort
 for each role in [Roles](docs/orchestration.md#roles) are the standing
 instructions for `create_session`.
