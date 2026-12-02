@@ -85,8 +85,10 @@ on one page, and tests catch accessibility regressions.
   badges and tracks; and the **official** and **homebrew** colors, a green
   and a brown, each with its tinted ground (`--color-official-bg`,
   `--color-homebrew-bg`), for status tags, source badges, and cross-source
-  tags, with the **homebrew spine** (`--color-homebrew-spine`) for a homebrew
-  source card's spine.
+  tags, a mid tint (`--color-official-rule`, `--color-homebrew-rule`) for a
+  source band's border, white (`--color-on-status`) for the word on a solid
+  status tag, and the **homebrew spine** (`--color-homebrew-spine`) for a
+  homebrew source card's spine.
 - **Inks and rules:** the ink (`--color-text`, `#1f1c18`) for body text; the
   **secondary ink** (`--color-text-secondary`) for summaries, sample names,
   and table cells; the **muted ink** (`--color-text-muted`) for counts,
@@ -101,7 +103,8 @@ on one page, and tests catch accessibility regressions.
 - **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
   `--shadow-card` reads) under sheets, tiles, and cards, and the **float
   shadow** (`--shadow-float`, which `--shadow-raised` reads) under popovers,
-  panes, and drawers. Tiles and cards take `--radius-card` (`6px`), controls
+  panes, and drawers. Sheets take `--radius-sheet` (`4px`), tiles and cards
+  `--radius-card` (`6px`), controls
   `--radius-control` (`7px`), popovers and joined list sheets
   `--radius-popover` (`10px`), and status tags `--radius-tag` (`3px`).
 - **Type accents:** every registered type has its own accent, each a darker
@@ -243,6 +246,7 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   | Primary | A place's one main action: the print view's Print | First in its row |
   | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
+  | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button | Where its place puts it |
 
   `MenuButton` is a secondary button that opens a small menu below it, as
   Export does ([Controls](export.md#controls)). Choosing an item closes the
@@ -265,11 +269,12 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
   with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
-  brown (`--color-homebrew-bg`), ruled on its start edge, holding a solid
-  "Official" or "Homebrew" badge, the source's name in bold ("SRD 5.2", or
-  "Uncollected homebrew"), and "by <publisher or author>", all one link to the
-  source's page ([Source pages](site.md#source-pages)). It wraps inside its
-  band, never widening the page. A detail page shows it under the name
+  brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
+  color with `--source-band-radius`, holding a solid status tag, the source's
+  name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
+  or author>" in the status color, all one link to the source's page
+  ([Source pages](site.md#source-pages)). It sizes to its content, never wider
+  than its column, and wraps inside it. A detail page shows it under the name
   ([Detail page](site.md#detail-page)).
 - **Section head** (`SectionHead.astro`). A small-caps `h2` at
   `--section-head-title-size`, a muted description beside it ("329"), an
@@ -287,8 +292,14 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   `--entry-rows-gap` between them. Source pages use it.
 - **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
-  color on its tint, with `--status-tag-radius`. A source page's head shows
-  it.
+  color on its tint, with `--status-tag-radius`; with `solid`, in white on
+  its status color, as a source band's (`statusTagClass` in
+  `SourceBand.tsx` gives the band the same classes). A source page's head and
+  the landing page's source cards show it.
+- **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
+  at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
+  border and text take the rules accent. Quick reference uses it
+  ([Landing page](site.md#landing-page)).
 
 ### Accessibility
 
@@ -298,8 +309,10 @@ Target: WCAG 2.2 AA.
   reach 4.5:1 or more on `--color-bg` and `--color-surface`;
   `--color-control-border` and `--color-focus` reach 3:1 or more. Every type's
   accent, text, and muted text reach 4.5:1 on the sheet and the desk, the
-  official and homebrew colors on their tinted grounds (the status tags), and
-  the binding's inks on the sidebar, with its focus color at 3:1. The ink,
+  official and homebrew colors on their tinted grounds (the status tags),
+  white on the official and homebrew colors (a solid status tag), the ink on
+  their tinted grounds (a source band's name), and the binding's inks on the
+  sidebar, with its focus color at 3:1. The ink,
   secondary and muted inks, focus color, and rules accent reach 4.5:1 on the
   desk, the sheet, and the raised sheet, the sheet on the confirm green, and
   the gilt on the homebrew spine. `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the

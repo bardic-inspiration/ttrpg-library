@@ -7,7 +7,7 @@ import type { Registry } from './gallery/config.ts';
 import type { ChapterGroup, SourceItem } from './contents.ts';
 import { sourceKey, sourceName } from './contents.ts';
 import { counted, loadContents, type RulesLink } from './contents-load.ts';
-import { quickReference, recentlyAdded, sourceParts, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
+import { chaptersLine, quickReference, recentlyAdded, sourceParts, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
 import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
 import { galleryConfig } from './gallery/config.ts';
 import { libraryFacetData } from './gallery/facet-data.ts';
@@ -28,6 +28,8 @@ export interface ChapterTile {
 export interface Landing {
   quickReference: QuickReferenceGroup[];
   chapters: { label: string; tiles: ChapterTile[] }[];
+  /** "<n> entries and <m> rules", over the chapters. */
+  chaptersLine: string;
   rules: RulesLink[];
   sources: (SourceItem & { parts: SourcePart[] })[];
   recent: LandingRecord[];
@@ -60,6 +62,7 @@ export function landingRecords(registry: Registry): LandingRecord[] {
         createdAt,
         source: sourceName(registry, counted(entry)),
         sourceKey: sourceKey(registry, counted(entry)),
+        author: entry.author,
         keyLine: keyLine(phraseBook(entry.ruleset), info, facets),
       },
     ];
@@ -77,6 +80,7 @@ export function loadLanding(registry: Registry, ruleset: string): Landing {
       label: group.label,
       tiles: group.chapters.map((c) => ({ ...c, names: tileNames(ruleset, c.type, records) })),
     })),
+    chaptersLine: chaptersLine(groups.flatMap((group) => group.chapters), contents.rules),
     rules: contents.rules,
     sources: contents.sources.map((source) => ({ ...source, parts: sourceParts(registry, ruleset, groups, source) })),
     recent: recentlyAdded(ruleset, records),

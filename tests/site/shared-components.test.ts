@@ -18,6 +18,7 @@ import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
 import EntryRow from '../../site/src/components/shared/EntryRow.astro';
 import SectionHead from '../../site/src/components/shared/SectionHead.astro';
 import StatusTag from '../../site/src/components/shared/StatusTag.astro';
+import TermChip from '../../site/src/components/shared/TermChip.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -110,23 +111,33 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(renderToString(h(Button, { variant: 'icon', label: 'Download', children: '↓' }))).toBe('<button type="button" class="button button--icon" aria-label="Download">↓</button>');
   });
 
+  it('renders a ghost button, with a label as an icon alone, from Preact and from Astro alike', async () => {
+    const container = await AstroContainer.create();
+    const labelled = renderToString(h(Button, { variant: 'ghost', children: 'Copy link' }));
+    expect(labelled).toBe('<button type="button" class="button button--ghost">Copy link</button>');
+    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost' }, slots: { default: 'Copy link' } })).toBe(labelled);
+    const icon = renderToString(h(Button, { variant: 'ghost', label: 'Contents', children: '≡' }));
+    expect(icon).toBe('<button type="button" class="button button--ghost button--icon" aria-label="Contents">≡</button>');
+    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost', label: 'Contents' }, slots: { default: '≡' } })).toBe(icon);
+  });
+
   it('marks a card link and the card it covers', () => {
     expect(linkedCard).toBe('linked-card');
     expect(renderToString(h(CardLink, { href: '/x/', children: 'Name' }))).toBe('<a class="card-link" href="/x/">Name</a>');
   });
 
-  it('renders the same source band from Preact and Astro, official in green and homebrew in brown, linking to its source page', async () => {
+  it('renders the same source band from Preact and Astro, official in green and homebrew in brown, with a solid status tag, linking to its source page', async () => {
     const container = await AstroContainer.create();
     const official = { official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' };
     const preact = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
     expect(preact).toBe(
-      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="source-band__badge">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
+      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="status-tag status-tag--official status-tag--solid">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
     );
     expect(await container.renderToString(SourceBandAstro, { props: { band: official } })).toBe(preact);
     const homebrew = { official: false, name: 'Uncollected homebrew', author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' };
     const brown = renderToString(h(SourceBand, { band: homebrew, href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/' }));
     expect(brown).toContain('class="source-band source-band--homebrew"');
-    expect(brown).toContain('<span class="source-band__badge">Homebrew</span>');
+    expect(brown).toContain('<span class="status-tag status-tag--homebrew status-tag--solid">Homebrew</span>');
     expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
   });
 
@@ -155,5 +166,13 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     const container = await AstroContainer.create();
     expect(await container.renderToString(StatusTag, { props: { official: true } })).toBe('<span class="status-tag status-tag--official">Official</span>');
     expect(await container.renderToString(StatusTag, { props: { official: false } })).toBe('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(await container.renderToString(StatusTag, { props: { official: true, solid: true } })).toBe('<span class="status-tag status-tag--official status-tag--solid">Official</span>');
+  });
+
+  it('renders a term chip: a link to a rule’s section', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(TermChip, { props: { href: '/dnd-5e-2024/rules/glossary/#glossary-dash', name: 'Dash' } })).toBe(
+      '<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash">Dash</a>',
+    );
   });
 });

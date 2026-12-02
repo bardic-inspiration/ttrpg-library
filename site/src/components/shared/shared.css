@@ -1,7 +1,7 @@
 /*
  * The shared interaction components (docs/styling.md#shared-components): the disclosure, buttons,
  * the menu button, the card link, the checkbox, chip, and toggle controls, the source band, the
- * section head, entry rows, and the status tag. Every page builds
+ * section head, entry rows, the status tag, and the term chip. Every page builds
  * these through the components beside this file, never on its own, so each pattern has one look
  * and one behavior. Tokens only; knobs live in tokens/components.css.
  */
@@ -84,6 +84,17 @@
   .button--icon {
     justify-content: center;
     padding: var(--control-padding-block);
+  }
+
+  /* Ghost: no border or ground until hovered. */
+  .button--ghost {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--color-sheet-raised);
+    }
   }
 
   /* The menu button: a secondary button that opens a small menu below it. */
@@ -235,21 +246,24 @@
   }
 
   /*
-   * The source band: whose an entry is, in the official green or the homebrew brown, linking to its
-   * source's page. It wraps inside its band, so a long name never widens the page.
+   * The source band: whose an entry is, in the official green or the homebrew brown, bordered all
+   * round in a mid tint, linking to its source's page. It sizes to its content and wraps inside its
+   * column, so a long name never widens the page.
    */
   .source-band {
     --band-color: var(--color-official);
     --band-bg: var(--color-official-bg);
+    --band-rule: var(--color-official-rule);
 
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-3xs) var(--space-2xs);
+    inline-size: fit-content;
     max-inline-size: 100%;
-    padding: var(--space-2xs) var(--space-s);
-    border-inline-start: var(--border-width-strong) solid var(--band-color);
-    border-radius: var(--radius-control);
+    padding: var(--space-3xs) var(--space-xs) var(--space-3xs) var(--space-3xs);
+    border: var(--border-width) solid var(--band-rule);
+    border-radius: var(--source-band-radius);
     background: var(--band-bg);
     color: var(--band-color);
     font-family: var(--font-ui);
@@ -257,6 +271,7 @@
 
     &:hover {
       color: var(--band-color);
+      background: var(--band-bg);
     }
 
     &:hover .source-band__name {
@@ -267,26 +282,18 @@
   .source-band--homebrew {
     --band-color: var(--color-homebrew);
     --band-bg: var(--color-homebrew-bg);
-  }
-
-  .source-band__badge {
-    padding-inline: var(--space-2xs);
-    border-radius: var(--chip-radius);
-    background: var(--band-color);
-    color: var(--band-bg);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-strong);
+    --band-rule: var(--color-homebrew-rule);
   }
 
   .source-band__name {
     min-inline-size: 0;
     font-weight: var(--font-weight-strong);
+    color: var(--color-text);
     overflow-wrap: anywhere;
   }
 
   .source-band__by {
     min-inline-size: 0;
-    font-size: var(--text-small);
     overflow-wrap: anywhere;
   }
 
@@ -388,5 +395,38 @@
   .status-tag--homebrew {
     background: var(--color-homebrew-bg);
     color: var(--color-homebrew);
+  }
+
+  /* A solid status tag, a source band's: white on its status color. */
+  .status-tag--solid {
+    background: var(--color-official);
+    color: var(--color-on-status);
+  }
+
+  .status-tag--solid.status-tag--homebrew {
+    background: var(--color-homebrew);
+  }
+
+  /* Term chip: a rule as a pill on the sheet, its border and text taking the rules accent when hovered. */
+  .term-chip {
+    display: inline-block;
+    padding: var(--control-padding-block) var(--space-xs);
+    border: var(--term-chip-border);
+    border-radius: var(--chip-radius);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--term-chip-size);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-quick),
+      color var(--duration-quick);
+
+    &:hover {
+      border-color: var(--term-chip-hover);
+      background: var(--sheet-bg);
+      color: var(--term-chip-hover);
+    }
   }
 }

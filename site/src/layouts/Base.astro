@@ -120,7 +120,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
       <div class="shell__main">
         <header class="site-header">
           <div class="site-header__inner">
-            <Button variant="icon" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
+            <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
             <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} />
           </div>
         </header>

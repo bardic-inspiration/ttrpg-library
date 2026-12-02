@@ -1,6 +1,7 @@
 // Every registered type has an accent token in content.css (docs/styling.md#tokens), and each
 // reaches 4.5:1 on the sheet and the desk (docs/styling.md#accessibility), as do the official and
-// homebrew colors on their tinted grounds (the status tags), the inks, the focus color, and the rules
+// homebrew colors on their tinted grounds (the status tags), white on them (a solid status tag),
+// the ink on the tints (a source band's name), the inks, the focus color, and the rules
 // accent on the desk and the sheets, and the binding's inks on the sidebar.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -37,6 +38,10 @@ describe('the frame’s colors (docs/styling.md#palette)', () => {
   it.each([
     ['--color-official', '--color-official-bg'],
     ['--color-homebrew', '--color-homebrew-bg'],
+    ['--color-on-status', '--color-official'],
+    ['--color-on-status', '--color-homebrew'],
+    ['--color-text', '--color-official-bg'],
+    ['--color-text', '--color-homebrew-bg'],
     ['--color-binding-text', '--color-binding'],
     ['--color-binding-muted', '--color-binding'],
     ['--color-binding-muted', '--color-binding-raised'],

@@ -960,6 +960,13 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | A link to a rules page is any link whose address holds `/rules/`. | Rules sections and carded primitives live under each ruleset's `rules/` path; the markdown renderer marks no other difference | #562 |
 | A source page's section head reads its count as a bare number ("329"), and Browse and See all carry a hidden context naming the section. | The spec's case; several sections share each link's words, so assistive technology needs the type to tell them apart | #562 |
 | The status tag is built with the source pages, ahead of the source cards. | A source page's head shows it, and a restyle that kept the pill badge would be built twice | #562 |
+| The Ghost button variant is built with the frame, for the top bar's menu button; a Ghost button with a `label` is an icon alone, shaped as an icon button. | The frame's menu button is Ghost, and Close buttons, its other icon-only uses, need the same shape | #563 |
+| The Chapters line's "<n> entries" is the sum of the tiles' counts, carded primitives included. | It counts what the tiles below it count, as the sidebar does | #563 |
+| A chapter tile's sample names end with "…" only when the type has more entries than they name. | Three names of a type with two entries would read as a list that goes on | #563 |
+| A recent entry's source line is its source, then its author when it's homebrew ("Uncollected homebrew · bardic-inspiration", "SRD 5.2"). | The prototype's line; an official entry's author is the publisher the source already names | #563, prototype |
+| A source band's and a solid status tag's white is a token, `--color-on-status`, tested at 4.5:1 on both status colors. | The spec's badge is white on the solid color; a token lets the contrast test read it | #563 |
+| Sheets get their tokens (`--sheet-border`, `--sheet-radius`, `--sheet-shadow`) with the frame, and the areas that put lists, detail pages, and rules pages on a sheet read them. | No built page sits on a sheet yet; each of those pages is restyled in its own area | #563 |
+| The breadcrumb's current page reads in the muted ink, as its links do. | The spec sets the whole breadcrumb in the muted ink, as the prototype does | #563 |
 
 ### Orchestration
 

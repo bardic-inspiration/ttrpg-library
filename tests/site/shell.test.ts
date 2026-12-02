@@ -70,7 +70,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site.md#page-header)', async () => {
     const html = await renderBase({ title: 'Test' });
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-    expect(header).toMatch(/<button type="button" class="button button--icon site-header__menu" aria-label="Contents" aria-controls="contents" hidden>/);
+    expect(header).toMatch(/<button type="button" class="button button--ghost button--icon site-header__menu" aria-label="Contents" aria-controls="contents" hidden>/);
     expect(header).toMatch(/<div class="header-actions"><form class="header-search" role="search" action="\/dnd-5e-2024\/creature\/" method="get">/);
     expect(header).toContain('name="q"');
     expect(header).not.toContain('TTRPG Library');

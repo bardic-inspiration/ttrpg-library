@@ -25,11 +25,13 @@ import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
 import CartMenu from '../components/cart/CartMenu';
 import CartIcon from '../icons/Cart';
+import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button';
 import SourceBand from '../components/shared/SourceBand.astro';
 import SectionHead from '../components/shared/SectionHead.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
 import StatusTag from '../components/shared/StatusTag.astro';
+import TermChip from '../components/shared/TermChip.astro';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
@@ -240,11 +242,13 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Buttons</h3>
-      <p class="measure">Primary is a place's one main action, first in its row. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on.</p>
+      <p class="measure">Primary is a place's one main action, first in its row. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone.</p>
       <div class="cluster">
         <Button variant="primary"><PrintIcon /> Primary</Button>
         <Button>Secondary</Button>
         <Button variant="icon" label="Download"><DownloadIcon /></Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="ghost" label="Contents"><MenuIcon /></Button>
         <Button class="sg-focused">Focused</Button>
         <Button disabled>Disabled</Button>
       </div>
@@ -286,13 +290,24 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Status tag</h3>
+      <p class="measure">The status word in its color on its tint; solid, as a source band's, in white on its color.</p>
       <div class="cluster">
         <StatusTag official />
         <StatusTag official={false} />
+        <StatusTag official solid />
+        <StatusTag official={false} solid />
       </div>
 
+      <h3>Term chip</h3>
+      <p class="measure">A link to a rule as a pill on the sheet; hovered, it takes the rules accent. Quick reference uses it.</p>
+      <ul class="cluster sg-chips">
+        <li><TermChip href="#sg-shared" name="Grappled" /></li>
+        <li><TermChip href="#sg-shared" name="Opportunity Attack" /></li>
+        <li><TermChip href="#sg-shared" name="Difficult Terrain" /></li>
+      </ul>
+
       <h3>Source band</h3>
-      <p class="measure">Whose an entry is: official in green, homebrew in brown, linking to its source's page. A long name wraps inside the band.</p>
+      <p class="measure">Whose an entry is: official in green, homebrew in brown, bordered in a mid tint, linking to its source's page. It sizes to its content; a long name wraps inside the band.</p>
       <div class="cluster">
         <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} />
         <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} />
@@ -452,6 +467,11 @@ const modes = ['screen', 'capture'] as const;
     .sg-swatch__chip--surface {
       background: var(--color-surface);
       border-color: var(--color-border);
+    }
+
+    .sg-chips {
+      padding: 0;
+      list-style: none;
     }
 
     .sg-list {
