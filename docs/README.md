@@ -3,7 +3,8 @@
 The index of `docs/` and the conventions every doc follows. The approach was
 decided in #196. These docs describe what is built; design not yet built is in
 the development tracks' specs, [`spec/tracks/`](../spec/tracks/README.md), and
-in a version spec, `spec/v<version>/`, while one is open.
+in a version spec, `spec/v<version>/`, while one is open. The order work is
+built in is [`spec/roadmap.md`](../spec/roadmap.md).
 What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
 [`decisions.md`](decisions.md). The first spec, `SPEC.md`, is kept at the
 `v1.0.0` tag.

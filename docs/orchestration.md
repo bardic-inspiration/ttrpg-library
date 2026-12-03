@@ -6,7 +6,8 @@ nothing. Its workers do what any dev session does: read the issue and the
 spec, decide, build, and open the PR ([`AGENTS.md`](../AGENTS.md#dev-workflow)
 "Dev workflow"). This file holds the prompts, the model for each role, and the
 run order. `AGENTS.md` is the source of truth for the queue
-([Dev Queue](../AGENTS.md#dev-queue)); where this file and `AGENTS.md`
+([Dev Queue](../AGENTS.md#dev-queue)), and the
+[roadmap](../spec/roadmap.md#order) for its order; where this file and `AGENTS.md`
 disagree, `AGENTS.md` wins and this file is fixed.
 
 The prompts are short on purpose. They tell the session to follow this file,
@@ -20,8 +21,8 @@ The content lane stays with the routines ([Routines](routines.md)); the
 orchestrator takes no `request`, `import`, or `revise` issue.
 
 **It may:** read issues, PRs, and the Areas table of the open version spec;
-comment on an issue to claim it; move the `queue` label; spawn, message,
-resume, and archive worker sessions; squash-merge a worker's open PR that is ready to merge (a fallback for a
+comment on an issue to claim it; close a milestone's tracking issue once
+every sub-issue is closed; spawn, message, resume, and archive worker sessions; squash-merge a worker's open PR that is ready to merge (a fallback for a
 worker that didn't); and schedule its next check-in.
 
 **It never:** edits or commits a file, pushes, opens or comments on a PR,
@@ -108,10 +109,11 @@ names.
 
 ### 1. Sync
 
-Read the active queue (the open issue labeled `queue`) and its sub-issues in
-order, the track issues and theirs in the order
-[`spec/tracks/`](../spec/tracks/README.md#tracks) lists them, the open PRs on
-`dev/` branches, and the live claims ([State](#state)).
+Read the tracking issues in the [roadmap's order](../spec/roadmap.md#order) and
+their sub-issues in order: the open version's milestone issues, its Spot Fixes
+issue, and the track issues. The first open one is the active queue
+([Active queue](../spec/roadmap.md#active-queue)). Also read the open PRs on
+`dev/` branches and the live claims ([State](#state)).
 
 ### 2. Workers
 
@@ -134,21 +136,20 @@ final report):
 - **Status `failed`, a failed session, or an idle session with no report and
   no PR:** archive it and spawn a new worker for the issue, with a new claim.
   An issue whose worker failed twice goes in the report and gets no third.
-- **A planning worker reported `planned`:** move the `queue` label to its
-  milestone issue.
+- **A planning worker reported `planned`:** nothing to do. Its milestone issue
+  is in the roadmap's order, and [Queue](#3-queue) takes it up.
 
 ### 3. Queue
 
-- **No issue is labeled `queue`, or the labeled one is closed:** take the
-  label off a closed one. If the next area in the version spec's Areas table
-  has an open milestone issue, move the label to it. Otherwise spawn a planning
-  worker for that area, unless it has a live claim. With no area left, the
-  version is ready for its close-out: report it, and spawn nothing for the
-  active queue.
+- **A milestone issue has sub-issues, all closed, but is open:** close it.
+  Spot Fixes and the track issues have no end of their own and are never
+  closed.
+- **No milestone is open, and the next area in the version spec's Areas table
+  has no milestone issue, open or closed:** spawn a planning worker for that
+  area, unless it has a live claim. With no area left, the version is ready for
+  its close-out: report it.
 - **The active milestone has no sub-issues:** spawn a planning worker for its
   area, unless it has a live claim.
-- **Every sub-issue of the active queue is closed, but it's open:** closing it
-  is the owner's. Report it.
 - **An open dev issue with no parent:** report it for the owner to place.
 
 ### 4. Pick
@@ -174,5 +175,6 @@ Otherwise schedule nothing, and report the queue idle.
 
 - [`AGENTS.md`](../AGENTS.md): the queue, the dev workflow, and the rules every
   worker follows.
+- [Roadmap](../spec/roadmap.md): the order the queue is worked in.
 - [`CLAUDE.md`](../CLAUDE.md): branch names, watching PRs, and sub-issues.
 - [Routines](routines.md): the content lane's prompts and run order.

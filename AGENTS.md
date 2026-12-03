@@ -188,22 +188,18 @@ nothing. The next milestone review takes up every item in it.
 
 ### Dev Queue
 
-Milestone issues, in milestone order (or, when no milestone is open, the
-"Spot Fixes" issue below), then track issues, in the order
-[`spec/tracks/`](spec/tracks/README.md#tracks) lists them, and their
-sub-issues (GitHub's order) are one queue. Work earmarked for a future version goes in that version's
-"Spec Considerations" issue (#532 for v1.3.0, #370 for v2.0.0), outside the queue; work for
-a version being built is an amendment to its spec.
+The [roadmap](spec/roadmap.md#order) sets the order: the open version's
+milestone issues, then, when none is open, its "Spot Fixes" issue, then the
+track issues. Their sub-issues (GitHub's order) are one queue. Work earmarked
+for a future version goes in that version's "Spec Considerations" issue (#532
+for v1.3.0, #370 for v2.0.0), outside the queue; work for a version being
+built is an amendment to its spec.
 
-- **The active queue** is the one open tracking issue labeled `queue`: the
-  current milestone, or the "Spot Fixes" issue. It is tied to a version;
-  tracks are side queues and never carry the label. "Place" and "Pick" start
-  at the labeled issue, and the tracks come after it. Move the label to the
-  next milestone when one starts, and take it off an issue when it closes.
-- **No open milestone:** new dev issues go under a "<version> Spot Fixes"
-  tracking issue labeled `queue`, where `<version>` is the latest release's
-  tag (`v1.1.0`), or the latest spec's version if there is no release.
-  Create it if it doesn't exist.
+- **The active queue** is the first open tracking issue in the roadmap's order
+  ([Active queue](spec/roadmap.md#active-queue)). No label marks it. "Place"
+  and "Pick" start there, and the tracks come after it.
+- **No open milestone:** new dev issues go under the version's Spot Fixes
+  issue ([Order](spec/roadmap.md#order)).
 - **Place** every new dev issue with `sub_issue_write`. Put it before the
   first issue that depends on it, and say why in a comment. If unsure, leave
   it unattached and ask the user.
@@ -218,8 +214,9 @@ a version being built is an amendment to its spec.
 An orchestrator session may work the queue by spawning one worker session per
 issue ([`docs/orchestration.md`](docs/orchestration.md)). It follows rules and
 interprets nothing: it edits no file, pushes nothing, and decides nothing an
-issue or the spec leaves open. It resumes a worker paused by a usage limit, and
-squash-merges a worker's ready PR only as a fallback. A worker is an ordinary
+issue or the spec leaves open. It resumes a worker paused by a usage limit,
+squash-merges a worker's ready PR only as a fallback, and closes a milestone's
+tracking issue once every sub-issue is closed. A worker is an ordinary
 dev session doing one issue. It follows everything in this file, fixes its PR's
 conflicts by merging `main` in, squash-merges the PR once CI is green, its
 review threads are resolved, and no review requests changes, and ends its turn

@@ -96,6 +96,7 @@ tests/                                   Vitest suites and fixtures
 .github/                                 workflows, labeler, issue and PR templates, Dependabot
 docs/                                    these docs (README.md is the index)
 spec/tracks/                             development tracks' specs: ongoing design not yet built
+spec/roadmap.md                          the order work is built in, and where issues found along the way go
 AGENTS.md, CLAUDE.md, README.md          working guide and repo intro
 CHANGELOG.md                             what each release changed (workflow.md "Releases")
 LICENSE, LICENSE-CONTENT, ATTRIBUTION.md licensing (licensing.md)
