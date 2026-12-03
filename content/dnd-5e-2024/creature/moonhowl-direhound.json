@@ -1,0 +1,114 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "moonhowl-direhound",
+  "name": "Moonhowl Direhound",
+  "summary": "A silver-maned alpine wolf-beast whose marrow-chilling bay locks prey in place.",
+  "description": "Twice the weight of a draft horse with pale amber eyes that reflect lantern flame green, moonhowl direhounds trail vampire hunting parties across snowy passes. One howl freezes deer and riders alike before the pack closes.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "monstrosity",
+    "shortName": "direhound",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 16,
+      "note": "natural armor"
+    },
+    "hitDice": 18,
+    "speed": {
+      "walk": 50
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 16,
+      "con": 18,
+      "int": 6,
+      "wis": 14,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "str",
+      "dex"
+    ],
+    "skills": {
+      "perception": "expertise",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "cold"
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Common"
+      ]
+    },
+    "cr": 8,
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "kind": "other",
+        "text": "The direhound has {ref:glossary/advantage} on an attack roll against a creature if at least one of the direhound’s allies is within 5 feet of the creature and the ally doesn’t have the {ref:condition/incapacitated} condition."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The direhound makes two Throat Bite attacks."
+      },
+      {
+        "name": "Throat Bite",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d10",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "3d6",
+            "type": "cold"
+          }
+        ],
+        "onHit": "If the target is Large or smaller, it has the {ref:condition/prone} condition if it fails a {dc:str} Strength saving throw."
+      },
+      {
+        "name": "Moonlight Bay",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature within 60 feet that can hear it"
+        },
+        "damage": [
+          {
+            "dice": "4d8",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/frightened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

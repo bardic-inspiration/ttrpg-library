@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "lantern-of-the-pale-warden",
+  "name": "Lantern of the Pale Warden",
+  "summary": "A silver-shuttered lantern whose cold flame foils stealth and spectral shapes.",
+  "description": "Built from heavy brass plated in pale silver, the lantern burns without oil, throwing a steady moon-white beam through rain and tomb damp alike.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/bonus-action}, you can light or extinguish this lantern. While lit, it sheds {ref:glossary/bright-light} in a 30-foot radius and {ref:glossary/dim-light} for an additional 30 feet. Undead inside the Bright Light can’t hide and gain no benefit from the {ref:condition/invisible} condition."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

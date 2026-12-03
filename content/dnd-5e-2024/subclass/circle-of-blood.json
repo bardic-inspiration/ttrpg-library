@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "subclass",
+  "id": "circle-of-blood",
+  "name": "Circle of Blood",
+  "summary": "A Druid subclass: channel the raw pulse of life and crimson magic.",
+  "description": "Druids of the Circle of Blood tend ancient yew groves fed by battlefields and watch the thin boundary between living sap and spilled blood. Though outsiders mistake their scarlet rites for vampirism, they wield blood magic to preserve the fierce cycle of predator and prey.",
+  "stats": {
+    "class": {
+      "ref": "class/druid"
+    },
+    "tagline": "Draw Power from the Pulse of Life",
+    "text": "Druids of the Circle of Blood revere the red thread running through every living heart. You learn to siphon vitality from wounded foes, bolster companions with pulsing wards, and turn your own spilled blood into weaponized mist.",
+    "features": [
+      {
+        "ref": "class-feature/circle-of-blood-circle-of-blood-spells"
+      },
+      {
+        "ref": "class-feature/circle-of-blood-crimson-rite"
+      },
+      {
+        "ref": "class-feature/circle-of-blood-sanguine-wild-shape"
+      },
+      {
+        "ref": "class-feature/circle-of-blood-scarlet-pulse"
+      },
+      {
+        "ref": "class-feature/circle-of-blood-sovereign-of-veins"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

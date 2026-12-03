@@ -1,0 +1,128 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gallows-hangman",
+  "name": "Gallows Hangman",
+  "summary": "A spectral executioner whose barbed hemp noose yanks targets off the ground and strangles them.",
+  "description": "Haunting crossroads gibbets and prison courtyards long after the timber rots, a gallows hangman wears a wet sack hood over a broken neck. Its iron-weighted rope whips across rooftops with a dry snap.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "hangman",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 15
+    },
+    "hitDice": 18,
+    "speed": {
+      "walk": 30,
+      "fly": 30,
+      "hover": true
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 18,
+      "int": 10,
+      "wis": 14,
+      "cha": 14
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "skills": {
+      "intimidation": "proficient",
+      "perception": "proficient"
+    },
+    "resistances": [
+      "bludgeoning",
+      "necrotic",
+      "piercing"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 7,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The hangman makes two Iron Noose attacks."
+      },
+      {
+        "name": "Iron Noose",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 15,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The target is pulled 10 feet toward the hangman and, if Medium or smaller, has the {ref:condition/restrained} condition (escape {dc:str})."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Draw Tight",
+        "kind": "save",
+        "ability": "str",
+        "save": {
+          "ability": "con",
+          "targets": "one creature Restrained by the hangman"
+        },
+        "damage": [
+          {
+            "dice": "3d6",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": ", and the target can’t speak or cast spells with Verbal components until the end of its next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

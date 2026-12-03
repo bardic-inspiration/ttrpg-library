@@ -1,0 +1,109 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "cursed-scarecrow",
+  "name": "Cursed Scarecrow",
+  "summary": "A wicker-and-sackcloth effigy animated by a hanged felon’s grudge.",
+  "description": "Stitched together from gallows hemp and rusted reaping hooks, cursed scarecrows stand motionless in fallow turnip fields by day. Once mist rolls off the ditches, their burlap heads snap sideways toward warm footsteps.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "construct",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 8,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 14,
+      "con": 12,
+      "int": 8,
+      "wis": 10,
+      "cha": 14
+    },
+    "vulnerabilities": [
+      "fire"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Common"
+      ]
+    },
+    "cr": 1,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The scarecrow makes two Reaper Hook attacks."
+      },
+      {
+        "name": "Reaper Hook",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "slashing"
+          }
+        ]
+      },
+      {
+        "name": "Hollow Glare",
+        "kind": "save",
+        "ability": "cha",
+        "save": {
+          "ability": "wis",
+          "targets": "one creature within 30 feet that can see the scarecrow"
+        },
+        "damage": [
+          {
+            "dice": "1d8",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/frightened} condition until the end of its next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

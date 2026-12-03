@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "sanguine-flood",
+  "name": "Sanguine Flood",
+  "summary": "Unleashes a roaring tide of boiling scarlet mist in a long line.",
+  "description": "The air tastes of copper as a churning crimson breaker sweeps across the floor and splatters off stone.",
+  "stats": {
+    "level": 5,
+    "school": "evocation",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self",
+      "area": {
+        "shape": "line",
+        "size": 60
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "A roaring tide of boiling scarlet mist surges out in a 60-foot {ref:glossary/line} that is 10 feet wide. Each creature in the Line makes a Dexterity saving throw, taking 7d8 Necrotic damage on a failed save or half as much damage on a successful one. You gain 5 {ref:glossary/temporary-hit-points} for each creature that failed its saving throw, to a maximum of 25.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 5."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "bloodbell-banshee",
+  "name": "Bloodbell Banshee",
+  "summary": "A scarlet-gowned phantom noble whose keening shriek shatters glass and drains vitality.",
+  "description": "Drifting down grand staircases in trailing ruby silk stitched with tiny silver bells, bloodbell banshees mourn ruined bloodlines. Every windowpane within earshot cracks before their song reaches its crest.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "banshee",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 17
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 29,
+    "speed": {
+      "walk": 0,
+      "fly": 45,
+      "hover": true
+    },
+    "abilities": {
+      "str": 4,
+      "dex": 18,
+      "con": 16,
+      "int": 13,
+      "wis": 14,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "acid",
+      "cold",
+      "fire",
+      "lightning",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison",
+        "thunder"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Elvish"
+      ]
+    },
+    "cr": 12,
+    "traits": [
+      {
+        "name": "Incorporeal Movement",
+        "kind": "other",
+        "text": "The banshee can move through other creatures and objects as if they were {ref:glossary/difficult-terrain}. It takes {dmg:1d10:force} if it ends its turn inside an object."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The banshee makes three Scarlet Caress attacks."
+      },
+      {
+        "name": "Scarlet Caress",
+        "kind": "melee-attack",
+        "ability": "cha",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "cha",
+            "type": "necrotic"
+          },
+          {
+            "dice": "2d6",
+            "type": "psychic"
+          }
+        ]
+      },
+      {
+        "name": "Shattering Wail",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 30-foot Cone"
+        },
+        "damage": [
+          {
+            "dice": "10d8",
+            "type": "thunder"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/frightened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

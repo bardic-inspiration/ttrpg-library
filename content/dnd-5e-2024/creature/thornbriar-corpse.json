@@ -1,0 +1,99 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "thornbriar-corpse",
+  "name": "Thornbriar Corpse",
+  "summary": "A staked corpse overgrown with blood-drinking hawthorn vines that lash and restrain foes.",
+  "description": "When an ashwood stake is left unburned inside a vampire’s chest in damp soil, the timber sometimes takes root. Within a season, black-thorned creepers pupate the skeleton into a lurching garden horror.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "plant",
+    "shortName": "corpse",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 14,
+      "note": "natural armor"
+    },
+    "hitDice": 13,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 12,
+      "con": 16,
+      "int": 5,
+      "wis": 12,
+      "cha": 6
+    },
+    "vulnerabilities": [
+      "fire"
+    ],
+    "resistances": [
+      "necrotic",
+      "piercing"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/blinded"
+        },
+        {
+          "ref": "condition/deafened"
+        }
+      ]
+    },
+    "senses": {
+      "blindsight": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Thorn Coat",
+        "kind": "other",
+        "text": "A creature that hits the corpse with a melee attack while within 5 feet takes {dmg:1d6:piercing}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The corpse makes two Briar Lash attacks."
+      },
+      {
+        "name": "Briar Lash",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "1d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is Medium or smaller, it has the {ref:condition/restrained} condition (escape {dc:str}) until the corpse uses Briar Lash on another target."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

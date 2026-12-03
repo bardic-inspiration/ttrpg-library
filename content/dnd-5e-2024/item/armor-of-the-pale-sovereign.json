@@ -1,0 +1,52 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "armor-of-the-pale-sovereign",
+  "name": "Armor of the Pale Sovereign",
+  "summary": "Silvered gothic plate that blocks necrosis and dissolves you into mist when struck.",
+  "description": "Fluted like cathedral ribs and burnished to a moonlit sheen, this heavy armor weighs barely half as much as ordinary steel when worn by its rightful bearer.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "any": [
+        {
+          "ref": "equipment/heavy-armor"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/misty-step"
+        },
+        "chargeCost": 1
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to Armor Class while wearing this magic armor, and you have {ref:glossary/immunity} to Necrotic damage. As a {ref:glossary/reaction} when a creature hits you with an attack, you can expend 1 charge to cast *{ref:spell/misty-step}* immediately after taking the damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

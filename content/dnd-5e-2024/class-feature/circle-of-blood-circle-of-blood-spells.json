@@ -1,0 +1,53 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "circle-of-blood-circle-of-blood-spells",
+  "name": "Circle of Blood Spells",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "Your study of vitality and crimson rites infuses your Druid magic. When you reach a Druid level specified in the Circle of Blood Spells table, you thereafter always have the listed spells prepared.\n\n**Circle of Blood Spells**\n\n| Druid Level | Prepared Spells |\n|---|---|\n| 3 | *{ref:spell/bloodsense}*, *{ref:spell/sanguine-tether}* |\n| 5 | *{ref:spell/vesper-flock}* |\n| 7 | *{ref:spell/blight}* |\n| 9 | *{ref:spell/sanguine-flood}* |",
+    "grants": [
+      {
+        "kind": "spells",
+        "byLevel": {
+          "3": [
+            {
+              "ref": "spell/bloodsense"
+            },
+            {
+              "ref": "spell/sanguine-tether"
+            }
+          ],
+          "5": [
+            {
+              "ref": "spell/vesper-flock"
+            }
+          ],
+          "7": [
+            {
+              "ref": "spell/blight"
+            }
+          ],
+          "9": [
+            {
+              "ref": "spell/sanguine-flood"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

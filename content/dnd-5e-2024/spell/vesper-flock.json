@@ -1,0 +1,62 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "vesper-flock",
+  "name": "Vesper Flock",
+  "summary": "Summons a shrieking storm of spectral bats that obscures vision and drains foes.",
+  "description": "Hundreds of smoky winged shapes burst from a dried bat wing, filling the air with chittering echoes.",
+  "stats": {
+    "level": 3,
+    "school": "conjuration",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/warlock"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60,
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a dried bat wing"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "A swirling cloud of spectral bats fills a 20-foot-radius {ref:glossary/sphere} centered on a point within range for the duration. The Sphere is {ref:glossary/heavily-obscured} and {ref:glossary/difficult-terrain} for creatures other than you. When a creature enters the Sphere for the first time on a turn or starts its turn there, it makes a Constitution saving throw, taking 3d6 Piercing damage on a failed save or half as much damage on a successful one. Once on each of your turns when a creature fails this saving throw, you regain {ref:glossary/hit-points} equal to half the damage dealt.",
+    "higherLevels": "The damage increases by 1d6 for each spell slot level above 3."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "stake-of-the-penitent",
+  "name": "Stake of the Penitent",
+  "summary": "A blessed hawthorn stake that bites undead flesh with silvered fire.",
+  "description": "Carved by penitent monks who kept vigil over cursed barrows, the wood is stained dark red with dried myrrh and never splinters against bone.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/wooden-stake"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon. When you hit an Undead with it, the target takes an extra 1d4 Radiant damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

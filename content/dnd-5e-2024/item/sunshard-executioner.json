@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "sunshard-executioner",
+  "name": "Sunshard Executioner",
+  "summary": "A radiant relic blade forged to shatter vampires, break charms, and burst with daylight.",
+  "description": "Wrought from star-iron around a core of sunlit quartz, this heavy blade gleams white-gold whenever an undead predator steps within bowshot.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/longsword"
+        },
+        {
+          "ref": "equipment/greatsword"
+        }
+      ]
+    },
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/sunburst"
+        },
+        "saveDc": 18
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon, and you have {ref:glossary/immunity} to the {ref:condition/charmed} condition while wielding it. When you hit an Undead with it, the target takes an extra 3d6 Radiant damage and can’t regain {ref:glossary/hit-points} until the start of your next turn.\n\nAs a {ref:glossary/bonus-action}, you can cause the blade to shed {ref:glossary/bright-light} (sunlight) in a 30-foot radius and {ref:glossary/dim-light} for an additional 30 feet. Once per day, you can cast *{ref:spell/sunburst}* from the sword."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

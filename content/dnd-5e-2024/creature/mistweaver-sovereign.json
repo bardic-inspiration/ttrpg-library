@@ -1,0 +1,206 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "mistweaver-sovereign",
+  "name": "Mistweaver Sovereign",
+  "summary": "An ancient vampire lord of living red fog that chokes armies and rules a mist-shrouded lair.",
+  "description": "After a millennium of shed form, a mistweaver sovereign barely remembers solid weight. Its castle valleys lie perpetually under waist-deep red fog that whispers secrets and answers only to its heartbeat.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 19,
+      "note": "mist shroud"
+    },
+    "initiative": {
+      "proficiency": "expertise"
+    },
+    "hitDice": 38,
+    "speed": {
+      "walk": 40,
+      "fly": 50,
+      "hover": true
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 22,
+      "con": 20,
+      "int": 18,
+      "wis": 18,
+      "cha": 22
+    },
+    "saveProficiencies": [
+      "dex",
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "deception": "expertise",
+      "perception": "expertise",
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "blindsight": 60,
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus four other languages"
+      ],
+      "telepathy": 120
+    },
+    "cr": 20,
+    "lair": true,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day, or 4/day in lair"
+      },
+      {
+        "name": "Living Vapor",
+        "kind": "other",
+        "text": "The vampire can move through spaces as narrow as 1 inch without squeezing, and {ref:glossary/opportunity-attacks} against it have {ref:glossary/disadvantage}."
+      },
+      {
+        "name": "Misty Escape",
+        "kind": "other",
+        "text": "If the vampire drops to 0 {ref:glossary/hit-points} outside its resting place, it uses Shape-Shift to become mist (no action required) instead of falling unconscious, provided it isn’t in sunlight or running water. While it has 0 Hit Points in mist form, it can’t return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once there, it returns to its vampire form, has the {ref:condition/paralyzed} condition until it regains any Hit Points, and regains 1 Hit Point after 1 hour."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Vapor Claw attacks and uses Choking Red Fog if available."
+      },
+      {
+        "name": "Vapor Claw",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The vampire regains 10 {ref:glossary/hit-points}."
+      },
+      {
+        "name": "Choking Red Fog",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 30-foot-radius Sphere within 90 feet"
+        },
+        "damage": [
+          {
+            "dice": "10d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": ", and the target can’t regain {ref:glossary/hit-points} until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Shape-Shift",
+        "kind": "other",
+        "text": "If the vampire isn’t in sunlight or running water, it shape-shifts into a Tiny bat ({ref:glossary/speed} 5 ft., {ref:glossary/fly-speed} 50 ft.) or a Large cloud of mist (Fly Speed 60 ft. [hover]), or returns to its vampire form."
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/fog-cloud"
+        },
+        {
+          "ref": "spell/misty-step"
+        }
+      ],
+      "perDay": {
+        "1": [
+          {
+            "ref": "spell/crimson-eclipse"
+          }
+        ],
+        "2": [
+          {
+            "ref": "spell/sanguine-flood"
+          },
+          {
+            "ref": "spell/vesper-flock"
+          }
+        ]
+      }
+    },
+    "legendaryActions": {
+      "uses": 3,
+      "usesInLair": 4,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Mist Tendril",
+          "kind": "other",
+          "text": "The vampire makes one Vapor Claw attack."
+        },
+        {
+          "name": "Dissolve and Drift",
+          "kind": "other",
+          "text": "The vampire flies up to its {ref:glossary/fly-speed} without provoking {ref:glossary/opportunity-attacks}."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

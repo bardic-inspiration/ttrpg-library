@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "subclass",
+  "id": "vampire-hunter",
+  "name": "Vampire Hunter",
+  "summary": "A Ranger subclass: track nocturnal predators and break their immortality with silver and light.",
+  "description": "Vampire Hunters learn their craft in fog-choked borderlands where bells ring at dusk and doors remain barred until dawn. Carrying stakes, silvered bolts, and hard-won lore, they pin down creatures that mist away from ordinary blades.",
+  "stats": {
+    "class": {
+      "ref": "class/ranger"
+    },
+    "tagline": "Stalk the Undying Through the Dark",
+    "text": "You devote your craft to hunting vampires and the horrors that serve them. With silvered steel, dawn-forged magic, and iron discipline against terror and guile, you ensure no predator slips back into its coffin.",
+    "features": [
+      {
+        "ref": "class-feature/vampire-hunter-vampire-hunter-spells"
+      },
+      {
+        "ref": "class-feature/vampire-hunter-silvered-quarry"
+      },
+      {
+        "ref": "class-feature/vampire-hunter-iron-resolve"
+      },
+      {
+        "ref": "class-feature/vampire-hunter-stake-and-sunlight"
+      },
+      {
+        "ref": "class-feature/vampire-hunter-undying-bane"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

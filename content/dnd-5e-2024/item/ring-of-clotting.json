@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ring-of-clotting",
+  "name": "Ring of Clotting",
+  "summary": "A bloodstone signet that stabilizes the dying and resists life-draining wounds.",
+  "description": "Set with an oval green jasper flecked with scarlet, the band tightens gently on the finger whenever its wearer bleeds. Battlefield surgeons covet them.",
+  "stats": {
+    "category": "ring",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this ring, you have {ref:glossary/advantage} on {ref:glossary/death-saving-throw}s. In addition, as a {ref:glossary/reaction} when you would take Necrotic damage, you can gain {ref:glossary/resistance} to that triggering Necrotic damage. Once used, this Reaction can’t be used again until you finish a Short or {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "witchfire-fox",
+  "name": "Witchfire Fox",
+  "summary": "A pale moorland fey fox that trails cold blue flames and blinks between tombstones.",
+  "description": "Locals tell travelers never to follow a pale fox across foggy heath after sundown. Its brush sparks with cold azure fire that chars wool without warming frostbitten fingers.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "fey",
+    "shortName": "fox",
+    "alignment": "chaotic neutral",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 12,
+    "speed": {
+      "walk": 40
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 16,
+      "con": 12,
+      "int": 10,
+      "wis": 14,
+      "cha": 14
+    },
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "cold",
+      "fire"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Sylvan"
+      ]
+    },
+    "cr": 2,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The fox makes two Witchfire Snap attacks."
+      },
+      {
+        "name": "Witchfire Snap",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d8",
+            "type": "cold"
+          }
+        ]
+      },
+      {
+        "name": "Azure Spark",
+        "kind": "ranged-attack",
+        "ability": "cha",
+        "range": {
+          "normal": 60
+        },
+        "damage": [
+          {
+            "dice": "3d8",
+            "type": "fire"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Foxfire Step",
+        "kind": "other",
+        "text": "The fox teleports up to 30 feet to an unoccupied space in {ref:glossary/dim-light} or {ref:glossary/darkness}.",
+        "recharge": "5-6"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

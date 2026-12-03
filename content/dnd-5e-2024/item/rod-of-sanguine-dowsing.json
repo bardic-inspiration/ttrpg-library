@@ -1,0 +1,39 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "rod-of-sanguine-dowsing",
+  "name": "Rod of Sanguine Dowsing",
+  "summary": "A forked copper-and-garnet rod that pulls gently toward wounded creatures and undead.",
+  "description": "Weighted at both prongs with polished bloodstone beads, the rod twitches in the hand whenever spilled blood lies beyond a door or wall.",
+  "stats": {
+    "category": "rod",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/bloodsense"
+        },
+        "chargeCost": 1
+      }
+    ],
+    "effect": "While holding this rod, you can expend 1 charge to cast *{ref:spell/bloodsense}* from it. In addition, you have {ref:glossary/advantage} on Wisdom (Survival) checks made to track wounded creatures or Undead."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

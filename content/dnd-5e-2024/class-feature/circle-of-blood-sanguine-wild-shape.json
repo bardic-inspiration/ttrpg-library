@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "circle-of-blood-sanguine-wild-shape",
+  "name": "Sanguine Wild Shape",
+  "stats": {
+    "levels": [
+      6
+    ],
+    "text": "When you transform into a Beast using Wild Shape, your Beast form’s attacks deal an extra 1d4 Necrotic damage on a hit.\n\nIn addition, whenever you reduce a hostile creature to 0 {ref:glossary/hit-points} while transformed or while your Crimson Rite is active, you can regain Hit Points equal to your Druid level plus your Wisdom modifier. Once you regain Hit Points this way, you can’t do so again until you finish a Short or {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

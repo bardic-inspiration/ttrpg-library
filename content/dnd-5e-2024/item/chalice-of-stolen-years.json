@@ -1,0 +1,30 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "chalice-of-stolen-years",
+  "name": "Chalice of Stolen Years",
+  "summary": "A jeweled golden chalice that stores drained vitality to heal wounds or restore magic.",
+  "description": "Chased with scenes of masked revelers beneath a waning moon, the wide cup remains icy cold until filled by the fall of a powerful enemy.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 5
+    },
+    "effect": "This chalice starts with 2 charges and holds up to 5 charges. Whenever a creature of CR 1 or higher dies within 30 feet of you, the chalice regains 1 charge. As a {ref:glossary/magic} action, you can drink from it and expend 2 charges to regain 6d8 {ref:glossary/hit-points}, or expend 4 charges to recover one expended spell slot of level 5 or lower."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

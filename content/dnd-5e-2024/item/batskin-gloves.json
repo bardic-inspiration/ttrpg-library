@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "batskin-gloves",
+  "name": "Batskin Gloves",
+  "summary": "Supple dark gloves that let your fingers cling effortlessly to stone sills and rafters.",
+  "description": "Stitched from fine chamois treated with pine resin, these fingerless gloves leave tiny pale scuffs on limestone ledges. Rooftop scouts prize them on slick slate eaves.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While wearing these gloves, you have {ref:glossary/advantage} on Strength (Athletics) checks made to grip ledges, rafters, or vertical stone surfaces, and you can hang from a solid handhold for up to 10 minutes without tiring."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

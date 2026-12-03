@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "mourners-veil",
+  "name": "Mourner's Veil",
+  "summary": "A black lace veil that steadies your voice and hides tears and pallor.",
+  "description": "Woven from starched raven-silk by cathedral seamstresses, the veil drapes lightly across the brow without snagging on eyelashes. Nobles wear it to funerals where dry eyes invite suspicion.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While wearing this veil, you can see clearly through it without penalty, and you have {ref:glossary/advantage} on Charisma (Deception) checks made to conceal grief, fear, or exhaustion."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

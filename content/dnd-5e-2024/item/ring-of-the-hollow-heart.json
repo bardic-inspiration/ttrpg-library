@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ring-of-the-hollow-heart",
+  "name": "Ring of the Hollow Heart",
+  "summary": "A cold platinum ring that wards off terror and turns aside one fatal blow a day.",
+  "description": "Cast from pale platinum hollowed like a tiny ribcage, the band leaves no pulse warmth on the finger beneath it.",
+  "stats": {
+    "category": "ring",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this ring, you have {ref:glossary/immunity} to the {ref:condition/frightened} condition and {ref:glossary/resistance} to Necrotic damage. In addition, when you are reduced to 0 {ref:glossary/hit-points} but not killed outright, you can drop to 1 Hit Point instead. Once used, this property can’t be used again until the next dusk."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

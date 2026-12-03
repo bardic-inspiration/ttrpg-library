@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "cemetery-key",
+  "name": "Cemetery Key",
+  "summary": "A cold iron key that turns rusty nonmagical locks on crypts and coffins.",
+  "description": "Its bow is cast in the shape of a weeping willow, and its teeth reshape slightly with a soft metallic click whenever pushed into a keyhole. Gravediggers pass them down with the shovel.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/utilize} action, you can insert this key into a nonmagical padlock or mortise lock on a gate, crypt door, or coffin to unlock it automatically. Once used, this property can’t be used again until the next dusk."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

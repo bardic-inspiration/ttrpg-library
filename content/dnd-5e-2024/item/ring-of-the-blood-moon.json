@@ -1,0 +1,39 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ring-of-the-blood-moon",
+  "name": "Ring of the Blood Moon",
+  "summary": "A garnet-and-onyx ring that wards off cold and death while empowering shadow stealth.",
+  "description": "Cut from a single dark onyx band and set with a star-garnet cabochon, the stone shows a sharp four-pointed crimson star under moonlight.",
+  "stats": {
+    "category": "ring",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/greater-invisibility"
+        }
+      },
+      {
+        "spell": {
+          "ref": "spell/dimension-door"
+        }
+      }
+    ],
+    "effect": "While wearing this ring, you have {ref:glossary/resistance} to Cold and Necrotic damage. Once per day each, you can cast *{ref:spell/greater-invisibility}* or *{ref:spell/dimension-door}* from the ring while you are in {ref:glossary/dim-light} or {ref:glossary/darkness}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

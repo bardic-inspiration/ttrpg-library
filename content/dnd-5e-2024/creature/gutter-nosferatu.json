@@ -1,0 +1,137 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gutter-nosferatu",
+  "name": "Gutter Nosferatu",
+  "summary": "A hunched sewer-dwelling vampire whose foul bite spreads fever and panic.",
+  "description": "Shunned by aristocratic covens, gutter nosferatu carve cistern warrens beneath city morgues and tannery drains. Rats trail behind their ragged cloaks like a living carpet.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 14,
+      "note": "natural armor"
+    },
+    "hitDice": 13,
+    "speed": {
+      "walk": 35,
+      "climb": 35
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 16,
+      "con": 16,
+      "int": 11,
+      "wis": 12,
+      "cha": 9
+    },
+    "saveProficiencies": [
+      "con",
+      "wis"
+    ],
+    "skills": {
+      "perception": "proficient",
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "necrotic",
+      "poison"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes two Filthy Claw attacks and uses Foul Bite."
+      },
+      {
+        "name": "Filthy Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "1d4",
+            "type": "poison"
+          }
+        ],
+        "onHit": "If the target is Medium or smaller, it has the {ref:condition/grappled} condition (escape {dc:str})."
+      },
+      {
+        "name": "Foul Bite",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled or Incapacitated condition"
+        },
+        "damage": [
+          {
+            "dice": "1d4",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The target has the {ref:condition/poisoned} condition until the end of its next turn, and the vampire regains {ref:glossary/hit-points} equal to the Necrotic damage dealt."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Shadow Slink",
+        "kind": "other",
+        "text": "While in {ref:glossary/dim-light} or {ref:glossary/darkness}, the vampire takes the {ref:glossary/hide} action."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

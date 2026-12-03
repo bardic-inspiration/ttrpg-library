@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "sunlance-longbow",
+  "name": "Sunlance Longbow",
+  "summary": "A pale yew longbow whose arrows turn into lances of sunlight that foil shape-shifters.",
+  "description": "Carved from sun-bleached alpine yew and inlaid with gold wire along the limbs, the bowstring hums with dry summer warmth when drawn.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/longbow"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon. Any arrow fired from it transforms into a shaft of sunlight that deals Radiant damage instead of Piercing damage, deals an extra 2d6 Radiant damage to Undead, and prevents a hit target from using any shape-shifting or mist-form trait until the start of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

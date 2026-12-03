@@ -1,0 +1,165 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "nosferatu-stalker",
+  "name": "Nosferatu Stalker",
+  "summary": "An elongated, bestial elder vampire that hunts from cavern ceilings and rips prey apart.",
+  "description": "Centuries underground warp some vampires into pale, sinewy giants with bat-eared skulls and razor claws. They speak little, preferring the wet echo of dripping tunnels and the snap of bone.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 18,
+      "note": "natural armor"
+    },
+    "initiative": {
+      "proficiency": "expertise"
+    },
+    "hitDice": 27,
+    "speed": {
+      "walk": 45,
+      "climb": 45
+    },
+    "abilities": {
+      "str": 20,
+      "dex": 18,
+      "con": 18,
+      "int": 12,
+      "wis": 16,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "skills": {
+      "athletics": "proficient",
+      "perception": "expertise",
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "senses": {
+      "blindsight": 30,
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Undercommon"
+      ]
+    },
+    "cr": 14,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day"
+      },
+      {
+        "name": "Shadow Prowler",
+        "kind": "other",
+        "text": "While in {ref:glossary/darkness}, the vampire has the {ref:condition/invisible} condition against creatures relying on {ref:glossary/darkvision}."
+      },
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Rending Claw attacks and uses Exsanguinate."
+      },
+      {
+        "name": "Rending Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d6",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is Large or smaller, it has the {ref:condition/grappled} condition (escape {dc:str})."
+      },
+      {
+        "name": "Exsanguinate",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled or Incapacitated condition"
+        },
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The target’s {ref:glossary/hit-points} maximum is reduced by the Necrotic damage taken, and the vampire regains Hit Points equal to that amount."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Ceiling Drop",
+        "kind": "other",
+        "text": "While clinging to a ceiling or wall, the vampire drops up to 40 feet onto a space within 5 feet of a creature without taking falling damage and forces that creature to make a {dc:str} Strength saving throw or have the {ref:condition/prone} condition."
+      }
+    ],
+    "legendaryActions": {
+      "uses": 3,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Savage Swipe",
+          "kind": "other",
+          "text": "The vampire makes one Rending Claw attack."
+        },
+        {
+          "name": "Wall Skitter",
+          "kind": "other",
+          "text": "The vampire moves up to its {ref:glossary/climb-speed} along walls or ceilings without provoking {ref:glossary/opportunity-attacks}."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "sanguine-batwing",
+  "name": "Sanguine Batwing",
+  "summary": "A winged vampire scout with leathery pinions and a disorienting shriek.",
+  "description": "Bearing membrane wings stretched from elongated finger-bones, sanguine batwings roost beneath cathedral arches and bell gables. Masters send them ahead to mark unguarded windows before midnight raids.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 10,
+    "speed": {
+      "walk": 30,
+      "fly": 45
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 16,
+      "con": 14,
+      "int": 11,
+      "wis": 13,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "dex"
+    ],
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "senses": {
+      "blindsight": 30,
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes two Wing Talon attacks."
+      },
+      {
+        "name": "Wing Talon",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "1d4",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Piercing Shriek",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 20-foot Cone"
+        },
+        "damage": [
+          {
+            "dice": "3d8",
+            "type": "thunder"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/deafened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Swoop Escape",
+        "kind": "other",
+        "text": "The vampire takes the {ref:glossary/disengage} action and flies up to half its {ref:glossary/fly-speed}."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

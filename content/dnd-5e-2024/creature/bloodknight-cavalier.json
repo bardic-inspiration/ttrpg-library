@@ -1,0 +1,162 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "bloodknight-cavalier",
+  "name": "Bloodknight Cavalier",
+  "summary": "An armored vampire champion riding through mist with heavy steel and a draining aura.",
+  "description": "Once sworn to borderland knightly orders, bloodknight cavaliers still observe hollow codes of challenge and duel while feasting on conquered garrisons. Their blackened plate clanks softly through midnight fog.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 18,
+      "note": "plate armor"
+    },
+    "hitDice": 23,
+    "speed": {
+      "walk": 35,
+      "climb": 35
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 18,
+      "int": 12,
+      "wis": 13,
+      "cha": 16
+    },
+    "saveProficiencies": [
+      "str",
+      "con",
+      "wis"
+    ],
+    "skills": {
+      "athletics": "proficient",
+      "intimidation": "proficient",
+      "perception": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/plate-armor"
+      },
+      {
+        "ref": "equipment/longsword"
+      },
+      {
+        "ref": "equipment/shield"
+      }
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus one other language"
+      ]
+    },
+    "cr": 10,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Aura of Thirst",
+        "kind": "other",
+        "text": "At the start of each of the vampire’s turns, each {ref:glossary/bloodied} living creature within 10 feet of it takes {dmg:1d8:necrotic}, and the vampire regains 5 {ref:glossary/hit-points}."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Blood Blade attacks and uses Knight’s Bite."
+      },
+      {
+        "name": "Blood Blade",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Knight’s Bite",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled or Incapacitated condition"
+        },
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "3d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The target’s {ref:glossary/hit-points} maximum is reduced by the Necrotic damage taken, and the vampire regains Hit Points equal to that amount."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Shield Bash",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "str",
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": "If the target is Large or smaller, it has the {ref:condition/prone} condition."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

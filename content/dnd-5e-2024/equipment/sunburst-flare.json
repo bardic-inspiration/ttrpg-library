@@ -1,0 +1,28 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "sunburst-flare",
+  "name": "Sunburst Flare",
+  "summary": "A single-use alchemical rod that erupts in a brief, blinding flash of white light.",
+  "description": "Capped in crimson wax and wrapped in copper foil, a sunburst flare hisses for a heartbeat before spitting fierce magnesium light. Watch captains carry one in a belt loop to scatter prowlers from narrow rooftops.",
+  "stats": {
+    "group": "adventuring-gear",
+    "cost": {
+      "amount": 15,
+      "unit": "gp"
+    },
+    "weight": 1,
+    "text": "As a {ref:glossary/utilize} action, you snap the flare’s seal and toss it to a point you can see within 20 feet. It erupts in {ref:glossary/bright-light} in a 20-foot radius and {ref:glossary/dim-light} for an additional 20 feet until the start of your next turn, then burns out. Each creature within 10 feet of the point must succeed on a DC 12 Constitution saving throw or have the {ref:condition/blinded} condition until the start of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

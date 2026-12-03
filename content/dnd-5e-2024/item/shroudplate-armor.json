@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "shroudplate-armor",
+  "name": "Shroudplate Armor",
+  "summary": "Blackened steel armor that drinks shadow, resists necrosis, and dampens every clink.",
+  "description": "Lacquered in matte soot-oil and padded with charcoal felt between the lames, this armor moves as quietly as wool despite its steel plates.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "any": [
+        {
+          "ref": "equipment/medium-armor"
+        },
+        {
+          "ref": "equipment/heavy-armor"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to Armor Class while wearing this magic armor, and it never imposes {ref:glossary/disadvantage} on Dexterity (Stealth) checks. In addition, you have {ref:glossary/resistance} to Necrotic damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "stake-of-dawn",
+  "name": "Stake of Dawn",
+  "summary": "Conjures a blazing hawthorn stake that sears and pins an enemy in place.",
+  "description": "White-gold sunlight condenses around a sliver of wood and streaks forward like a thrown javelin.",
+  "stats": {
+    "level": 2,
+    "school": "conjuration",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/paladin"
+      },
+      {
+        "ref": "class/ranger"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a splinter of hawthorn wood"
+      }
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Make a ranged spell attack against a creature within range. On a hit, the target takes 3d8 Radiant damage (or 4d8 Radiant damage if it is an Undead), and its {ref:glossary/speed} is reduced to 0 until the start of your next turn as radiant splinters pin its shadow to the ground.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 2."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}
