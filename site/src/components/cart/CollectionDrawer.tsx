@@ -3,7 +3,9 @@
 // "Your prep" over "Collection", listing the entries grouped by type in the order the types were
 // first added, each an entry row with its key line and a Remove button. Remove takes an entry out
 // at once and moves focus to the next row's Remove, else Close; Escape, Close, and the scrim close
-// the drawer and return focus to the button.
+// the drawer and return focus to the button. While the Collection holds entries, the foot holds its
+// export and Clear (components/export/SetActions.tsx); once Clear empties it, focus moves to Close.
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { setInCart } from '../../lib/cart.ts';
 import { entriesSuffix, focusAfterRemove, groupByType } from '../../lib/collection.ts';
@@ -39,6 +41,8 @@ export interface CollectionDrawerProps {
   entries?: CollectionEntry[];
   /** Renders the drawer as a still copy in place; for the style guide. */
   sample?: boolean;
+  /** The foot, shown while the Collection holds entries; given what to call once Clear has emptied it. */
+  foot?: (cleared: () => void) => ComponentChildren;
 }
 
 export default function CollectionDrawer({
@@ -50,6 +54,7 @@ export default function CollectionDrawer({
   open: initial = false,
   entries: given = [],
   sample = false,
+  foot,
 }: CollectionDrawerProps) {
   const [open, setOpen] = useState(initial || sample);
   const [entries, setEntries] = useState<Map<string, CollectionEntry>>(() => new Map(given.map((e) => [e.key, e])));
@@ -120,6 +125,7 @@ export default function CollectionDrawer({
         sample={sample}
         onClose={() => setOpen(false)}
         returnFocus={() => button.current?.querySelector('button')}
+        foot={foot && cart.length > 0 ? foot(() => setFocusNext(null)) : undefined}
         head={
           <>
             <div class="collection__heading">

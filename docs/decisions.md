@@ -989,6 +989,13 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | The drawer's entry rows sit in one column, and an entry it hasn't described yet reads as "…", or its id if library.json failed to load. | The drawer is narrower than two columns; the cart menu's fallback | #566 |
 | Every page's header gets the library's facet data (about 4 KB), read once per build, to compute key lines in the browser; `library.json` gains no field. | Key lines read ref names and groups, which only the facet data holds; the index's shape stays as it is | #566 |
 | Until #567 moves Export into the drawer, Export stays in the header beside the Collection button, and Clear waits with the drawer's foot. | The pilot builds the head and body; the foot is the next task | #566 |
+| The drawer's foot shows only while the Collection holds entries, not as disabled buttons under the empty state. | The empty state already says what to do; "Export 0 entries" and a Clear with nothing to clear offer nothing | #567 |
+| "Export <n> entries" is a muted eyebrow that names the formats' group (`role="group"`), so each button is named by its format alone. | One title gives the count once; a screen reader hears the group's name on entering it | #567 |
+| Clear collection empties the Collection at once, with no confirmation or toast, and focus moves to Close. | Removing a row works the same way; the toast sits behind the modal drawer; Close is where focus goes when the last row leaves | #567 |
+| A link button is a new shared Button variant, `link`: ink underlined in the accent, with no border, ground, or inline padding. | Several areas call for one (Clear collection, Clear all, Show all); one variant keeps them alike | #567 |
+| `MenuButton` is removed with the header's Export, its only user. | No other control opens a menu of choices; a later design can bring it back | #567 |
+| The no-"cart" check runs in `npm run a11y`, the one check that reads the built site, and scans the interface's text (outside `main`, and in buttons, labels, dialogs, and status regions, plus `aria-label`s and placeholders), not the library's. | Vitest runs before any build in CI; SRD rules text names a cart among vehicles, and the library's text is faithful to the SRD | #567 |
+| The open question on a detail page's own Export moves to v2.0.0's Spec Considerations issue (#370) as `collection.md` leaves the spec. | It stays undecided, and v1.3.0's export is in one place | #567 |
 
 ### Orchestration
 

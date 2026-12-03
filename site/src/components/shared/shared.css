@@ -132,35 +132,21 @@
     }
   }
 
-  /* The menu button: a secondary button that opens a small menu below it. */
-  .menu-button {
-    position: relative;
-    display: inline-flex;
-  }
+  /* Link: reads as a link in running text, in ink underlined in the accent, with no border, ground, or inline padding. */
+  .button--link {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    text-decoration-line: underline;
+    text-decoration-color: var(--button-link-underline);
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: var(--space-3xs);
 
-  .menu-button__menu {
-    position: absolute;
-    inset-block-start: calc(100% + var(--space-3xs));
-    inset-inline-start: 0;
-    z-index: 2;
-    display: grid;
-    gap: var(--space-3xs);
-    min-inline-size: 100%;
-    padding: var(--space-3xs);
-    list-style: none;
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-control);
-    box-shadow: var(--shadow-raised);
-
-    &[hidden] {
-      display: none;
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: transparent;
+      text-decoration-color: currentcolor;
     }
-  }
-
-  .menu-button__item {
-    inline-size: 100%;
-    text-align: start;
   }
 
   /*

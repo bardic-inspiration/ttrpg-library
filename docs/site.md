@@ -247,9 +247,9 @@ and the page. The page scrolls as a page, the Library included
   at least one row of controls high (`--top-bar-block-size`): the sheet at 94%
   over the page (`--header-bg`), blurred behind (`--header-blur`), with a thin
   rule under it, and padded to the safe areas. From `56rem` it's
-  one row: search, then the Collection and Export, right-justified
+  one row: search, then the Collection button, right-justified
   ([Page header](#page-header)). Below it, the menu button and the Collection
-  and Export share the first row, and search, when the page has it, takes a row of
+  button share the first row, and search, when the page has it, takes a row of
   its own.
 - **Sheets**, the paper lists, detail pages, and rules pages sit on, read
   `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
@@ -462,7 +462,7 @@ Each page in a ruleset's `rules/pages.json` builds at
   sit on this page, by type or by group, in a list with a search box that
   narrows it as you type, each linked to its card.
 - **No export of its own**: a rules page is for reference on the web, and the
-  header's Export acts on the Collection ([Controls](export.md#controls)).
+  Collection's export acts on the Collection alone ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
 page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
@@ -603,7 +603,7 @@ the registry's former keys for the pages, print, and the gallery.
 ### Page header
 
 The top bar's controls ([The frame](#the-frame)): search, and the Collection
-button then Export, right-justified (`site/src/components/header/HeaderActions.tsx`, one
+button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
@@ -618,15 +618,11 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   filters as the reader types ([Gallery](#gallery) "Layout"), so the header
   leaves this one out on both (`pageType` reads a type's page from its path).
 - **The Collection button** opens the Collection's drawer
-  ([The Collection](#the-collection)), directly left of Export.
-- **Export** is the one export control on every page
-  ([Controls](export.md#controls)). It acts on the Collection, and only the
-  Collection: its accessible name says so ("Export 3 in collection"), and it's
-  disabled while the Collection is empty, whatever a gallery's filters show.
-  Off a type's page, Export and the Collection load `library.json` when they
-  first need the Collection's entries, so entries the library no longer has
-  drop out of it. They need JavaScript, so they render once the island
-  hydrates.
+  ([The Collection](#the-collection)), whose foot holds export, the one
+  export control on every page ([Controls](export.md#controls)). Off a type's
+  page, the drawer loads `library.json` when it first needs the Collection's
+  entries, so entries the library no longer has drop out of it. It needs
+  JavaScript, so it renders once the island hydrates.
 - The gallery and the header talk through a window event
   (`site/src/lib/library-view.ts`): the gallery publishes the records it
   loaded, and the header reads the Collection's entries from them.
@@ -664,8 +660,8 @@ heading landmark for assistive technology.
 The menu holds: search, a field labeled "Search" (placeholder "Name",
 `role="search"`) that filters the results as the reader types, keeping the other
 filters and the sort, and shows the query the URL holds; the Type dropdown,
-off a type's page; Sources; and the active type's filters ("Filters" below). The Collection and Export
-sit in the top bar ([Page header](#page-header)), and the ruleset's rules
+off a type's page; Sources; and the active type's filters ("Filters" below). The Collection button
+sits in the top bar ([Page header](#page-header)), and the ruleset's rules
 pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
 
 - **Desktop (from `64rem`).** The menu is a sidebar beside the results,
@@ -701,7 +697,7 @@ bookmark sits above that link ([The Collection](#the-collection))
   Library and has the star; it has no summary or source line, and sorting by
   date added puts it last. It opens the primitive's section on its rules page,
   since a primitive has no detail page, and refs to it still land there. The
-  Collection and Export take it like any other card, and its print and capture
+  Collection and its export take it like any other card, and its print and capture
   fragments are its type's template ([Print](export.md#print), [PNG](export.md#png)). Without JavaScript, the Library's
   list links it to that section.
 
@@ -894,8 +890,8 @@ reader sees says "Collection", while code and storage keep `cart`.
   and the toast says so ([Shared components](styling.md#shared-components)
   "Toast"): "Added Aboleth to your collection", or "Removed Aboleth".
 - **The Collection button**
-  (`components/cart/CollectionDrawer.tsx`), in the top bar directly left of
-  Export, is a secondary button (`aria-haspopup="dialog"`, named "Collection,
+  (`components/cart/CollectionDrawer.tsx`), in the top bar, is a secondary
+  button (`aria-haspopup="dialog"`, named "Collection,
   3 entries") showing a bookmark, the word Collection from `56rem`, and the
   count as its count badge. It opens **the drawer**, the shared Drawer
   ([Shared components](styling.md#shared-components) "Drawer"):
@@ -915,11 +911,21 @@ reader sees says "Collection", while code and storage keep `cart`.
     Escape, Close, and the scrim close the drawer and return focus to the
     Collection button. A removal shows no toast: the toast sits behind the
     modal drawer.
-- **Export** sits in the page header ([Page header](#page-header),
-  [Controls](export.md#controls)) and acts on the Collection alone: its
-  entries in the order they were added, whatever the filters show. The
-  Library's filtered results are no longer an export scope; a reader collects
-  entries to export them, and a single entry is exported the same way.
+  - **Foot** (`components/export/SetActions.tsx`), shown while the Collection
+    holds entries: "Export 3 entries" as a muted eyebrow, naming a group of
+    one button per format ([Controls](export.md#controls)), then **Clear
+    collection**, a link button, then the export status and report.
+    Clear empties the Collection at once, with no toast; the foot leaves with
+    the entries, and focus moves to Close.
+- **Export** acts on the Collection alone: its entries in the order they were
+  added, whatever the filters show. The Library's filtered results are no
+  longer an export scope; a reader collects entries to export them, and a
+  single entry is exported the same way.
+- **No reader-facing "cart".** `npm run a11y` fails on any page whose
+  interface says "cart": its text outside `main` and in any button, label,
+  dialog, or status region, and every `aria-label` and placeholder
+  (`scripts/a11y/wording.ts`; [Accessibility](styling.md#accessibility)).
+  The library's own text may say it: an SRD rule lists a cart among vehicles.
 - An export whose exporter reads entries in full, such as Open5e, first
   fetches the export bundles of its entries. If any fails to load, nothing
   runs, and a polite status region says so. Print, JSON, and PNG read only
@@ -978,8 +984,8 @@ reader sees says "Collection", while code and storage keep `cart`.
   ([Meta](content-model.md#meta)).
 - The Collection button below the summary ([The Collection](#the-collection)),
   in a Preact island (`components/cart/EntryCart.tsx`) that renders once
-  hydrated. The page has no export controls of its own: the header's Export
-  acts on the Collection ([Controls](export.md#controls)).
+  hydrated. The page has no export controls of its own: the Collection's
+  export acts on the Collection alone ([Controls](export.md#controls)).
 - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
   adds a **Difficulty** section after its template
   ([Difficulty calculator](#difficulty-calculator)). A module's page opens

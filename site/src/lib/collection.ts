@@ -7,6 +7,9 @@ import { showToast } from './toast.ts';
 /** What the Collection button's hidden text adds after its count badge, so it's named "Collection, 3 entries". */
 export const entriesSuffix = (count: number): string => (count === 1 ? ' entry' : ' entries');
 
+/** The drawer foot's title, which names its export buttons: "Export 3 entries", or "Export 1 entry". */
+export const exportTitle = (count: number): string => `Export ${count}${entriesSuffix(count)}`;
+
 /** A bookmark's accessible name: "Add Aboleth to collection", or "Remove Aboleth from collection". */
 export const bookmarkLabel = (name: string, inCollection: boolean): string =>
   inCollection ? `Remove ${name} from collection` : `Add ${name} to collection`;

@@ -21,7 +21,7 @@ Each exporter is a module in `site/src/exporters/` and is listed in
 ```ts
 interface Exporter {
   id: string;                         // "json", "png", "print"
-  kind: "print" | "download";         // Print, or a download format in Export's menu
+  kind: "print" | "download";         // Print, or a download format in the Collection's foot
   label: string;                      // "Print", or the format's name: "PNG", "JSON"
   scopes: Array<"entry" | "set">;     // a single entry, the Collection, or both
   types?: string[];                   // the <ruleset>/<type> keys it covers; all when absent
@@ -44,7 +44,7 @@ interface ExportReport {
 - The registry (`site/src/exporters/index.ts`) maps the ids in
   `config/export.json` to modules, in config order; an id without a module is a
   build error.
-- The header's Export ([Controls](#controls)) lists the exporters that offer
+- The Collection's export ([Controls](#controls)) lists the exporters that offer
   the set scope (`configuredChoices` in the registry), since it acts on the
   Collection. The site has no entry-scope control; the exporters keep their entry
   scope for a single entry's file names. An exporter's `types` are
@@ -72,19 +72,19 @@ interface ExportReport {
 
 ### Controls
 
-The one export control is **Export**, in the page header on every page
-([Page header](site.md#page-header); `components/export/SetActions.tsx`). It
-acts on the Collection, and only the Collection
-([The Collection](site.md#the-collection)): its accessible name says
-so ("Export 3 in collection"), and it's disabled while the Collection is empty.
+The one export control is the foot of the Collection's drawer, on every page
+([The Collection](site.md#the-collection);
+`components/export/SetActions.tsx`). It acts on the Collection, and only the
+Collection, and shows only while the Collection holds entries.
 
-- It's the shared menu button
-  ([Shared components](styling.md#shared-components)): the button carries
-  `aria-expanded`, Escape closes the menu and returns focus to Export, and it
-  closes when focus leaves it. Its menu lists **Print** first, then the
-  `download` exporters that offer the set scope, in config order: Print, PNG,
-  JSON, Open5e. PNG shows while the Collection holds a card entry. Choosing one
-  closes the menu and runs it.
+- **"Export 3 entries"**, a muted eyebrow, names a group (`role="group"`) of
+  one button per format: **Print** first, as the primary button, then the
+  `download` exporters that offer the set scope, in config order, as
+  secondary buttons: Print, PNG, JSON, Open5e. They sit two per row, each
+  centered in its cell. PNG shows while the Collection holds a card entry.
+  Pressing one runs it; the formats are disabled while one runs.
+- **Clear collection**, a link button under them, empties the Collection
+  ([The Collection](site.md#the-collection)).
 - **Detail pages** have no export controls of their own, only the Collection
   button ([Detail page](site.md#detail-page)); a single entry is exported
   by collecting it.
@@ -102,7 +102,7 @@ so ("Export 3 in collection"), and it's disabled while the Collection is empty.
   lists each skip under its entry's name: the field's path, then the reason.
   When nothing in the scope exports, nothing downloads, and the status says
   "Nothing here exports as Open5e." with the same list. The status and the
-  report sit below Export.
+  report sit at the foot's end, under Clear collection.
 - Export needs JavaScript: it renders once the header's island hydrates, and
   it doesn't print.
 
@@ -132,7 +132,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   `site/src/lib/zip.ts`, which stores each image as is, since a PNG is already
   compressed. If any fragment fails to load or any capture fails, nothing
   downloads, and the status names the entry.
-- **Scope.** PNG is in Export's menu while the Collection holds a card entry. A
+- **Scope.** PNG is among the Collection's export formats while it holds a card entry. A
   page type (class, subclass, species) has no capture fragment, so it's
   skipped and listed in the export report ([Controls](#controls)).
 - **Capture fragments.** The build emits each card entry's capture source at
@@ -339,7 +339,7 @@ entries to and from records of the [Open5e API](https://api.open5e.com/v2/).
 ### Export config
 
 `config/export.json` holds the PNG settings (`scale`, `width`, and `wideWidth`), and `exporters`,
-the exporter ids: Print, PNG, JSON, and Open5e. Their order is the order of Export's menu, Print first ([Controls](#controls)). An id joins the list in the PR that adds its
+the exporter ids: Print, PNG, JSON, and Open5e. Their order is the order of the Collection's export formats, Print first ([Controls](#controls)). An id joins the list in the PR that adds its
 module.
 
 ## Where the rules live
@@ -360,5 +360,5 @@ module.
 | To add | Touch |
 |---|---|
 | A print density, margin, or breakpoint | `tokens/print.css` ([Print layout](#print-layout)) |
-| An export format | One `download` exporter module, listed in `config/export.json`; it joins Export's menu when it offers the set scope |
+| An export format | One `download` exporter module, listed in `config/export.json`; it joins the Collection's export formats when it offers the set scope |
 | A translator | A folder in `site/src/translators/` with its export and import sides, its schema, and fixtures from the target in `tests/fixtures/<target>/`; an exporter that wraps it, with `types` as `<ruleset>/<type>` keys; its round-trip, schema, and field-name tests ([Translators](#translators)) |

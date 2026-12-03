@@ -1,8 +1,8 @@
 // `npm run a11y` (docs/styling.md#accessibility): runs axe-core through Playwright against the
 // built site (site/dist) on the pages a11yPages picks and on a type's page with the Collection's
 // drawer open (collection.ts), checks the contents drawer's and the Collection drawer's keyboard
-// focus (drawer.ts), and exits non-zero on any serious or critical violation or drawer problem. Run
-// `npm run build` first.
+// focus (drawer.ts), checks that no page's text says "cart" (wording.ts), and exits non-zero on any
+// serious or critical violation, drawer problem, or "cart". Run `npm run build` first.
 
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -12,6 +12,7 @@ import { PROJECT_ROOT } from '../validate/schema.ts';
 import { serveSite } from '../serve/index.ts';
 import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
 import { COLLECTION_VIEWPORTS, closeCollectionProblems, openCollection } from './collection.ts';
+import { cartProblems } from './wording.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
@@ -43,8 +44,11 @@ const server = await serveSite(DIST);
 const browser = await launchChromium();
 let failures = 0;
 
-/** Runs axe on `tab`, logging the result and counting serious and critical violations. */
+/** Runs axe on `tab`, logging the result and counting serious and critical violations and any "cart". */
 async function check(tab: import('playwright').Page, label: string): Promise<void> {
+  const wording = await cartProblems(tab);
+  failures += wording.length;
+  for (const problem of wording) console.log(`✗ ${label}: ${problem}`);
   const { violations } = await new AxeBuilder({ page: tab }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   const blocking = violations.filter((v) => BLOCKING.has(v.impact ?? ''));
   const other = violations.length - blocking.length;
@@ -113,7 +117,7 @@ try {
 }
 
 if (failures) {
-  console.error(`\n${failures} serious or critical accessibility violation(s) or drawer problem(s).`);
+  console.error(`\n${failures} serious or critical accessibility violation(s), drawer problem(s), or "cart"(s).`);
   process.exit(1);
 }
 console.log(`\nNo serious or critical violations on ${pages.length} pages.`);

@@ -119,7 +119,7 @@ describe('the bookmark and a detail page’s Collection button (docs/site.md#the
     root.remove();
   });
 
-  /** The Library: the gallery, and the page header's set export beside it (docs/site.md#page-header). */
+  /** The Library: the gallery, and the page header's Collection beside it (docs/site.md#page-header). */
   const library = (query: string) =>
     h('div', null, h(HeaderActions, { base: BASE, library: true }), h(Gallery, { indexUrl: '', base: BASE, records, initialQuery: query }));
   const bookmark = (name: string) =>
@@ -144,19 +144,19 @@ describe('the bookmark and a detail page’s Collection button (docs/site.md#the
     await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=spell'), root));
     expect(pressed('Frost Lance')).toBe(true);
     expect(root.querySelector('.collection-button > button')?.textContent).toBe('Collection, 1 entry');
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in collection');
+    expect(root.querySelector('.set-actions__title')?.textContent).toBe('Export 1 entry');
   });
 
   it('adds and removes entries from cards, and Export targets the Collection in the order they were added', async () => {
     await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=class'), root));
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 0 in collection');
+    expect(root.querySelector('.set-actions')).toBeNull();
     await act(() => bookmark('Wizard').click());
     await act(() => bookmark('Sorcerer').click());
     expect(readCart()).toEqual(['Wizard', 'Sorcerer'].map((name) => cartKey(records.find((r) => r.name === name)!)));
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 2 in collection');
+    expect(root.querySelector('.set-actions__title')?.textContent).toBe('Export 2 entries');
     await act(() => bookmark('Sorcerer').click());
     expect(pressed('Sorcerer')).toBe(false);
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in collection');
+    expect(root.querySelector('.set-actions__title')?.textContent).toBe('Export 1 entry');
   });
 
   it('loads a Collection saved under ttrpg-library:cart unchanged', async () => {
