@@ -60,13 +60,18 @@ on one page, and tests catch accessibility regressions.
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site.md#the-frame)),
-  and the type list's (`40rem`) is another that switches the toolbar's knobs
-  (`--toolbar-name-width`, `--toolbar-filters-wrap`,
-  `--toolbar-filters-overflow`, and `--active-hint-display`), since a media
+  and the type list's (`40rem`) is another that switches the toolbar's and
+  detail hero actions' knobs (`--toolbar-name-width`, `--toolbar-filters-wrap`,
+  `--toolbar-filters-overflow`, `--active-hint-display`, and
+  `--detail-action-flex`), and the detail page's (`74rem`) switches the sheet
+  and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
   which set `--list-p2-display` and `--list-p1-display`
-  ([Gallery](site.md#gallery) "The table").
+  ([Gallery](site.md#gallery) "The table"), and a detail sheet switches
+  creatures to two columns from `42rem` (`--creature-columns`,
+  `--creature-column-rule`, `--ability-strip-columns`) and narrow sheets to
+  three ability boxes across below `30rem` ([Detail page](site.md#detail-page)).
 
 ### Palette
 
@@ -184,8 +189,11 @@ shows.
   `section`), which reads as a section of the entry that holds it. A section
   nested in one, such as a class feature under Class Features or an embedded
   stat block's Actions, adds `statblock-heading--nested` and reads
-  `--statblock-subheading-size`, a step smaller (the `h5` role). The print
-  view maps each of these tokens to its print size
+  `--statblock-subheading-size`, a step smaller (the `h5` role). On screen,
+  stat-block sections read `--statblock-screen-heading-size` (`1.3rem`) over a
+  35% accent rule and nested ones `--statblock-screen-subheading-size`
+  (`1.1rem`) with no rule; print and capture keep the role sizes, and the print
+  view maps each role token to its print size
   ([Print layout](export.md#print-layout)).
 - **Rhythm.** The gap a flow of siblings takes is one of four tokens, aliases
   of the spacing scale:
@@ -307,7 +315,7 @@ caller styles it.
   name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
   or author>" in the status color, all one link to the source's page
   ([Source pages](site.md#source-pages)). It sizes to its content, never wider
-  than its column, and wraps inside it. A detail page shows it under the name
+  than its column, and wraps inside it. A detail page opens its hero with it
   ([Detail page](site.md#detail-page)).
 - **Section head** (`SectionHead.astro`). A small-caps `h2` at
   `--section-head-title-size`, a muted description beside it ("329"), an

@@ -99,9 +99,35 @@
     /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
     --kit-thumbnail-size: 4rem;
     --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
+    --kit-read-aloud-screen-bg: var(--color-sheet-raised);
+    --kit-read-aloud-bar-width: var(--stroke-thick);
+    --kit-read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
 
-    /* A detail page's summary line, under its title. */
-    --entry-summary-size: var(--text-h4);
+    /* Detail page (docs/site.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
+    --detail-margin-width: var(--size-detail-margin);
+    --detail-margin-min: var(--size-detail-margin-min);
+    --detail-columns: minmax(0, 1fr);
+    --detail-margin-position: static;
+    --detail-margin-max-height: none;
+    --detail-margin-overflow: visible;
+    --detail-margin-columns: repeat(auto-fit, minmax(min(100%, var(--detail-margin-min)), 1fr));
+    --detail-sheet-padding-top: var(--size-sheet-pad-top);
+    --detail-sheet-padding-inline: var(--size-sheet-pad-inline);
+    --detail-sheet-padding-bottom: var(--size-sheet-pad-bottom);
+    --detail-subtitle-size: var(--font-size-lede);
+    --entry-summary-size: var(--font-size-summary-text);
+    --detail-summary-width: var(--size-detail-summary-width);
+    --detail-hero-bar-width: var(--size-hero-bar);
+    --detail-hero-bar-height: var(--stroke-thick);
+    --detail-provenance-size: var(--font-size-detail);
+    --detail-action-flex: 1 1 auto;
+    --detail-column-gap: var(--size-detail-column-gap);
+    --creature-columns: 1;
+    --creature-column-rule: none;
+    --lore-dropcap-size: var(--font-size-dropcap);
+    --lore-dropcap-leading: var(--leading-dropcap);
+    --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
+    --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -111,12 +137,28 @@
     --statblock-heading-size: var(--text-h4);
     /* A section nested in a stat block's section (a class feature under Class Features): a step smaller. */
     --statblock-subheading-size: var(--text-h5);
+    /* Screen stat block section sizes and raised boxes (print and capture keep the role sizes above). */
+    --statblock-screen-heading-size: var(--font-size-statblock-heading);
+    --statblock-screen-subheading-size: var(--font-size-statblock-subheading);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
+    --statblock-box-radius: var(--radius-statblock-box);
     --statblock-label-font: var(--font-heading);
     --statblock-rule-color: var(--accent);
     --statblock-rule-width: var(--border-width-strong);
     --statblock-padding: var(--space-s);
     --statblock-gap: var(--space-xs);
     --statblock-column-gap: var(--space-l);
+
+    /* Ability strip on screen: six boxes across, three in two-column creature mode or on narrow sheets. */
+    --ability-strip-columns: 6;
+    --ability-strip-gap: var(--size-ability-gap);
+    --ability-box-bg: var(--color-sheet-raised);
+    --ability-box-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-ability-pad-bottom);
+    --ability-label-size: var(--font-size-ability-label);
+    --ability-label-tracking: var(--tracking-ability);
+    --ability-score-size: var(--font-size-ability-score);
+    --ability-mod-size: var(--font-size-ability-mod);
+    --ability-save-size: var(--font-size-ability-save);
 
     /* Tables in rules text and lore (pipe tables, docs/content-model.md#tables-in-text). */
     --table-caption-font: var(--font-heading);
@@ -125,6 +167,10 @@
     --table-row-rule: var(--border-width) solid var(--color-border);
     --table-cell-padding-block: var(--space-3xs);
     --table-cell-padding-inline: var(--space-2xs);
+    --table-screen-size: var(--font-size-table-screen);
+    --table-screen-head-size: var(--font-size-table-screen-head);
+    --table-head-tracking: var(--tracking-subtle);
+    --table-stripe-bg: color-mix(in srgb, var(--color-sheet-raised) 55%, transparent);
 
     /* Controls: buttons, inputs, chips. */
     --control-font: var(--font-ui);
@@ -324,6 +370,7 @@
   [data-type],
   [data-rarity] {
     --statblock-rule-color: var(--accent);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
     --table-header-rule: var(--border-width-strong) solid var(--accent);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
@@ -354,8 +401,29 @@
 }
 
 /*
- * A type list's phone breakpoint (docs/site.md#gallery "Phones"): from 40rem up, the name field sits
- * beside the filter buttons, which wrap, and the active filters bar shows its hint.
+ * Screen stat blocks on a detail sheet (docs/site.md#detail-page): a creature flows in two columns
+ * from a 42rem sheet with three ability boxes per row, and any narrow sheet puts three boxes across.
+ */
+@layer tokens {
+  @container entry-sheet (width >= 42rem) {
+    .entry-sheet[data-type='creature'] .statblock[data-mode='screen'] {
+      --creature-columns: 2;
+      --creature-column-rule: var(--border-width) solid var(--color-rule);
+      --ability-strip-columns: 3;
+    }
+  }
+
+  @container (width < 30rem) {
+    .ability-strip {
+      --ability-strip-columns: 3;
+    }
+  }
+}
+
+/*
+ * A type list's and detail hero's phone breakpoint (docs/site.md#gallery "Phones",
+ * docs/site.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
+ * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
  */
 @layer tokens {
   @media (width >= 40rem) {
@@ -364,6 +432,7 @@
       --toolbar-filters-wrap: wrap;
       --toolbar-filters-overflow: visible;
       --active-hint-display: flex;
+      --detail-action-flex: 0 1 auto;
     }
   }
 }
@@ -394,6 +463,22 @@
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
+    }
+  }
+}
+
+/*
+ * Detail page layout (docs/site.md#detail-page): from 74rem up, the sheet sits beside its sticky
+ * 17.5rem margin; below it, the margin follows the sheet and flows in columns.
+ */
+@layer tokens {
+  @media (width >= 74rem) {
+    :root {
+      --detail-columns: minmax(0, 1fr) var(--detail-margin-width);
+      --detail-margin-position: sticky;
+      --detail-margin-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --detail-margin-overflow: auto;
+      --detail-margin-columns: minmax(0, 1fr);
     }
   }
 }

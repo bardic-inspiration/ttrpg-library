@@ -18,84 +18,16 @@ content kept distinct), P6, and P9.
 
 ## Current
 
-- [Detail page](../../docs/site.md#detail-page): the chips line, the stat
-  block, Links and Homebrew links, the type link, provenance, and "In cart".
-- [Templates](../../docs/site.md#templates) and
-  [Accordion pages](../../docs/site.md#accordion-pages): the stat blocks and
-  page types.
-- [Hierarchy and standards](../../docs/styling.md#hierarchy-and-standards):
-  headings, stat-block sections, and underlines.
+- [Detail page](../../docs/site.md#detail-page): the two-column sheet and margin
+  layout, hero, screen stat block, Links and Homebrew links in the margin, and
+  provenance.
+- [Breadcrumbs](../../docs/site.md#breadcrumbs): the detail page's trail.
 - Code: `site/src/components/detail/EntryDetail.astro`,
-  `components/templates/`, `components/cart/EntryCart.tsx`,
-  `site/src/lib/refs.ts`, `pages/[ruleset]/[type]/[id].astro`.
+  `site/src/components/detail/EntrySheet.astro`,
+  `site/src/components/detail/EntryActions.tsx`, `site/src/lib/refs.ts`,
+  `site/src/pages/[ruleset]/[type]/[id].astro`.
 
 ## Design
-
-### Layout
-
-From `74rem`, two columns: the **sheet** (the entry) and the **margin**
-(17.5rem), which sticks under the top bar and scrolls on its own. Below
-`74rem`, the margin follows the sheet, its sections flowing in as many columns
-as fit. Above both: the breadcrumb and the pager ("The set").
-
-### The sheet
-
-The sheet (`--color-sheet`, with a thin border and a soft shadow, on the desk)
-opens with the hero, then the entry's body. The stat block's section headings
-read the type's accent.
-
-**The hero**, in order:
-
-1. **The source band** ([Shared components](../../docs/styling.md#shared-components)
-   "Source band"), moved up from under the name and the type, where the
-   detail page shows it now ([Detail page](../../docs/site.md#detail-page)).
-2. **An eyebrow** in the type's accent: the type's label and its key line
-   ([Key lines](../../docs/site.md#key-lines)), "Creature · Challenge 14 · Dragon".
-3. **The name**, the page's `h1`, set large.
-4. **The subtitle** (the stat block's header subtitle), in italics.
-5. **The summary**, in a larger text size.
-6. **Actions:** the Collection button ([The Collection](../../docs/site.md#the-collection)) and
-   **Copy link**, a Ghost button with a link icon, which copies the page's URL
-   and says so in the toast ([Shared components](../../docs/styling.md#shared-components)): "Link
-   copied", or "Copying isn't allowed here" when the browser refuses. On
-   phones they share the row's width.
-
-**Look.** The name is in the display face at the detail size
-([Visual direction](../../docs/styling.md#visual-direction)); the subtitle in italics at `1.15rem` in the secondary ink;
-the summary at `1.12rem` in the secondary ink, up to `44rem` wide. The hero
-ends in a strong rule with a `4.5rem` by `3px` bar in the type's accent at its
-start. The sheet is padded `clamp(1.25rem, 3.5vw, 2.75rem)` above and
-`clamp(1.1rem, 4vw, 3.25rem)` at the sides.
-
-**The body** is the type's template in `screen` mode, with its own name header
-left out (the hero names it): the stat block's name is not repeated. Then:
-
-- **Creatures:** when the sheet is at least `42rem` wide, the stat block flows
-  in two columns with a rule between them, no trait or action split across
-  columns.
-- **Ability scores** read as a strip of six boxes, each with the ability, its
-  score, its modifier, and its save under them ("Save +7"), a proficient save
-  in the accent and bold; three across in two-column mode and on narrow sheets.
-  This replaces the ability table on screen; print and capture keep theirs.
-- **Lore** (`description`) opens with a drop cap in the type's accent, three
-  lines deep in the display face, under a thin rule, in the secondary ink.
-- **The stat block's look** on screen: property labels (AC, HP, Speed, Skills)
-  in small caps in the accent, in a two-column grid with their values;
-  property groups separated by thin rules; section headings (Traits, Actions)
-  in small caps at `1.3rem` in the accent over a rule of the accent at 35%; a
-  nested heading a step smaller with no rule; a trait's or action's name in
-  bold italic ink. An ability box is the raised sheet with a thin-rule border
-  and a `5px` radius: the ability in small caps at `0.82rem` in the accent,
-  the score bold at `1.15rem`, the modifier at `0.85rem` beside it, and the
-  save at `0.76rem` under them. A markdown table has its header row on the
-  raised sheet, uppercase at `0.78rem`, and alternate rows faintly tinted; a
-  read-aloud box has a `3px` accent bar on its start edge and italic text; an
-  embedded stat block sits in a raised box. Print and capture keep their
-  own look.
-- **Page types** keep their accordion sections and contents
-  ([Accordion pages](../../docs/site.md#accordion-pages)).
-- **The provenance line** (created and updated dates, and the adaptation note)
-  sits at the foot of the sheet, under a rule.
 
 ### The margin
 
@@ -200,14 +132,11 @@ Every item but the entry is a link.
 
 ## Cases
 
-- `creature/adult-black-dragon`: two-column stat block; ability strip with DEX
-  and WIS saves marked; margin lists On this page (Traits, Actions, Legendary
-  Actions), Rules referenced (Disadvantage, Concentration, Speed), Casts (five
-  spells), and Similar creatures (dragons nearest CR 14).
-- `item/adamantine-armor`: official band; Similar items lists homebrew armors
-  in brown with Homebrew tags.
-- `item/cantor-s-chain-mail`: homebrew band naming Bardic's Compendium of Test
-  Fixtures, linking to its source page.
+- `creature/adult-black-dragon`: margin lists On this page (Traits, Actions,
+  Legendary Actions), Rules referenced (Disadvantage, Concentration, Speed),
+  Casts (five spells), and Similar creatures (dragons nearest CR 14).
+- `item/adamantine-armor`: Similar items lists homebrew armors in brown with
+  Homebrew tags.
 - `creature/blindclaw-crayfish` opened from its source page: "2 of 73 creatures
   in Bardic's Compendium of Test Fixtures"; next is the third creature by name.
 - `creature/scree-pika` opened from search with the creature list on official
@@ -215,8 +144,7 @@ Every item but the entry is a link.
   with Official and its source.
 - `item/arrow-catching-shield` on a phone: previous and next fill the width in
   two equal columns.
-- `class/wizard`: its contents and accordion sections stay; On this page lists
-  its top-level sections.
+- `class/wizard`: On this page lists its top-level sections.
 
 ## Done when
 
@@ -225,7 +153,6 @@ Every item but the entry is a link.
   source.
 - Tests cover `similar` for each declared type, and the fallback.
 - A test checks a label's links list the page's source first and tag the rest.
-- Detail pages have one `h1`, and no stat block repeats the name on screen.
 - `npm run a11y` passes on the first detail page of each type.
 
 ## Out of scope

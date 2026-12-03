@@ -111,6 +111,17 @@
     --font-size-card-foot: 0.82rem;
     --font-size-preview-name: 1.65rem;
     --font-size-preview-foot: 0.78rem;
+    /* Detail sheet and screen stat blocks. */
+    --font-size-summary-text: 1.12rem;
+    --font-size-statblock-heading: 1.3rem;
+    --font-size-statblock-subheading: 1.1rem;
+    --font-size-ability-label: 0.82rem;
+    --font-size-ability-score: 1.15rem;
+    --font-size-ability-mod: 0.85rem;
+    --font-size-ability-save: 0.76rem;
+    --font-size-table-screen: 0.9rem;
+    --font-size-table-screen-head: 0.78rem;
+    --font-size-dropcap: 3.3em;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -118,6 +129,7 @@
     --font-size-title-detail: clamp(2.2rem, 4.6vw, 3.25rem);
 
     /* Line heights. */
+    --leading-dropcap: 0.85;
     --leading-tight: 1.15;
     --leading-snug: 1.3;
     --leading-normal: 1.5;
@@ -164,6 +176,21 @@
     --size-card-diagram: 9rem;
     --size-preview-min: 22rem;
     --size-preview-max: 34rem;
+    /* Detail page: the sheet, its margin, hero accent bar, summary measure, and screen stat-block geometry. */
+    --size-detail-margin: 17.5rem;
+    --size-detail-margin-min: 15rem;
+    --size-detail-summary-width: 44rem;
+    --size-hero-bar: 4.5rem;
+    --size-sheet-pad-top: clamp(1.25rem, 3.5vw, 2.75rem);
+    --size-sheet-pad-inline: clamp(1.1rem, 4vw, 3.25rem);
+    --size-sheet-pad-bottom: 2.5rem;
+    --size-detail-column-gap: 2.4rem;
+    --size-dropcap-pad-top: 0.06em;
+    --size-dropcap-pad-end: 0.08em;
+    --size-ability-gap: 0.35rem;
+    --size-ability-pad-top: 0.35rem;
+    --size-ability-pad-inline: 0.2rem;
+    --size-ability-pad-bottom: 0.4rem;
     /* A keyboard hint's padding, relative to its text. */
     --size-kbd-block: 0.05em;
     --size-kbd-inline: 0.45em;
@@ -172,6 +199,8 @@
     --tracking-tight: -0.01em;
     --tracking-wide: 0.09em;
     --tracking-lede: 0.02em;
+    --tracking-subtle: 0.05em;
+    --tracking-ability: 0.06em;
 
     /* Line widths. */
     --stroke-thin: 1px;
@@ -190,6 +219,7 @@
     --radius-5: 7px;
     --radius-6: 10px;
     --radius-7: 14px;
+    --radius-statblock-box: 5px;
     --radius-filter-popover: 9px;
     --radius-pill: 999px;
 

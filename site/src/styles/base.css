@@ -192,6 +192,45 @@
   .md-table .md-table__cell--right { text-align: end; }
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
+  /* On screen, a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
+  :is(.entry-sheet, [data-mode='screen']) .md-table {
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--statblock-box-radius);
+
+    & table {
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & caption {
+      padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
+    }
+
+    & th {
+      background: var(--color-sheet-raised);
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-head-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--table-head-tracking);
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+    }
+
+    & td {
+      border-block-end: var(--border-width) solid var(--color-rule);
+    }
+
+    & tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    & tbody tr:nth-child(even) td {
+      background: var(--table-stripe-bg);
+    }
+  }
+
   .icon {
     display: inline-block;
     inline-size: var(--icon-size);

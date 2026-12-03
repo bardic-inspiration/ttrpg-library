@@ -1026,6 +1026,17 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | The set is stored as JSON `{ keys, href, label }`: the results' `<ruleset>/<type>/<id>` keys in order, the list's path and query, and the type's plural. A type's list saves its query, as its URL writes it, under `ttrpg-library:query:<ruleset>/<type>`. | The detail page's set line and breadcrumb read the label and the link back; one key per type lets each type keep its own filters | #572 |
 | Enter and Space act only when focus is on the row or card itself; on its name link or bookmark they do what that control does. | A row's own controls stay ordinary links and buttons | #572 |
 
+### Entry pages
+
+| Decision | Why | Source |
+|---|---|---|
+| A detail page renders its type template at `level={1}` inside `EntrySheet`, which splits the first stat-block header out (`splitNameHeader`) to place its subtitle HTML in the hero and drop the repeated name. | Top-level sections become `h2` directly under the hero's `h1` with no skipped heading level, spell/item/feat subtitles keep their inline links, and `WithoutNameHeader` shares the same helper (P3). | #574 |
+| The hero's eyebrow reads `<type label> · <key line>` from the phrase book (`entryEyebrow`), omitting the duplicate when the key line is the type's label alone, without rewriting "CR" to "Challenge". | Keeps one source per key line across every ruleset instead of hardcoding a D&D string replacement (P3, P4). | #574 |
+| The hero's subtitle is omitted when its plain text repeats the type's label or the entry's summary. | Matches cards and avoids repeating "Class" or the summary directly above the summary line. | #574 |
+| The Collection button and Copy link share one Preact island (`EntryActions.tsx`) that renders once hydrated, while `EntryCart.tsx` stays separate for the preview pane. | Both actions require JavaScript; one island avoids empty layout gaps without JS and keeps the preview pane unchanged. | #574 |
+| Screen stat-block section headings read `--statblock-screen-heading-size` (`1.3rem`) and `--statblock-screen-subheading-size` (`1.1rem`) under `[data-mode='screen']`, leaving `--statblock-heading-size` and `--statblock-subheading-size` on the `h4`/`h5` roles. | Print and capture keep their exact role-mapped sizes without changing `PrintEntry`'s text-role contract. | #574 |
+| On screen, `AbilityTable` renders the six-box ability strip (`role="table"`) marking proficient saves via `proficient` or `save !== mod`, and keeps the HTML `<table>` in `print` and `capture` modes. | One part serves creatures, characters, and embedded stat blocks across all modes (P3). | #574 |
+
 ### Orchestration
 
 | Decision | Why | Source |

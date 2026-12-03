@@ -1,0 +1,17 @@
+/*
+ * Detail page island styles (docs/site.md#detail-page): hero actions (Collection and Copy link),
+ * sharing the row's width on phones.
+ */
+@layer components {
+  .entry-detail__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-xs);
+
+    & > .button {
+      flex: var(--detail-action-flex);
+      justify-content: center;
+    }
+  }
+}

@@ -70,12 +70,22 @@ const { id, level, mode = 'screen', type, class: className, headingClass } = Ast
 <style>
   @layer components {
     .accordion {
-      border-block-end: var(--border-width) solid var(--color-border);
+      border-block-end: var(--border-width) solid var(--color-rule);
     }
 
-    /* A stat block already rules off its sections. */
-    :global(.statblock) > .accordion {
+    /* A print or capture stat block already rules off its sections. */
+    :global(.statblock:not([data-mode='screen'])) > .accordion {
       border-block-end: 0;
+    }
+
+    :global(.statblock[data-mode='screen']) > .accordion {
+      margin-block-start: 0;
+      border-block-start: var(--border-width) solid var(--color-rule);
+      border-block-end: 0;
+
+      &:last-of-type {
+        border-block-end: var(--border-width) solid var(--color-rule);
+      }
     }
 
     /* One column as wide as the section: an `auto` track would grow to a wide table's width. */

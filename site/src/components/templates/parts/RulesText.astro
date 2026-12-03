@@ -28,5 +28,10 @@ const html = renderMarkdown(label ? `***${escapeMarkdown(label)}.*** ${text}` : 
     .rules-text :global(ol) {
       padding-inline-start: var(--space-m);
     }
+
+    .rules-text :global(em strong),
+    .rules-text :global(strong em) {
+      color: var(--color-text);
+    }
   }
 </style>

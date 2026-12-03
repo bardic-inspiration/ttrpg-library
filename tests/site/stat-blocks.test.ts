@@ -80,7 +80,7 @@ describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site
   const names = entryNames(all);
 
   /** The checks every surface must pass: the Draconic Spirit as the SRD prints it. */
-  function expectDraconicSpirit(html: string, level: number) {
+  function expectDraconicSpirit(html: string, level: number, screen: boolean) {
     const block = html.match(/<section class="embedded-statblock[^"]*" aria-label="Draconic Spirit stat block"[^>]*>([\s\S]*?)<\/section>\s*<\/section>/)?.[1];
     expect(block).toBeDefined();
     expect(block).toMatch(new RegExp(`<h${level}[^>]*>Draconic Spirit</h${level}>`));
@@ -91,8 +91,8 @@ describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site
       "AC 14 + the spell's level",
       'HP 50 + 10 for each spell level above 5',
       'Speed 30 ft., Fly 60 ft., Swim 30 ft.',
-      'STR 19 +4 +4',
-      'INT 10 +0 +0',
+      screen ? 'STR 19 +4 Save +4' : 'STR 19 +4 +4',
+      screen ? 'INT 10 +0 Save +0' : 'INT 10 +0 +0',
       'Resistances Acid, Cold, Fire, Lightning, Poison',
       'Immunities Charmed, Frightened, Poisoned',
       'Senses Blindsight 30 ft., Darkvision 60 ft.; Passive Perception 12',
@@ -106,22 +106,22 @@ describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site
     }
   }
 
-  it.each(['screen', 'capture'])('renders the Draconic Spirit on the card in %s mode', async (mode) => {
+  it.each(['screen', 'capture'] as const)('renders the Draconic Spirit on the card in %s mode', async (mode) => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EntryTemplate, { props: { ...loaded, names, mode } });
-    expectDraconicSpirit(html, 3);
+    expectDraconicSpirit(html, 3, mode === 'screen');
   });
 
   it('renders it on the detail page, after the spell text', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EntryDetail, { props: { loaded, names, targets: refTargets(all) } });
-    expectDraconicSpirit(html, 3);
+    expectDraconicSpirit(html, 2, true);
     expect(html.indexOf('uses the Draconic Spirit stat block')).toBeLessThan(html.indexOf('aria-label="Draconic Spirit stat block"'));
   });
 
   it('renders it in the print view', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(PrintEntry, { props: { loaded, names } });
-    expectDraconicSpirit(html, 3);
+    expectDraconicSpirit(html, 3, false);
   });
 });

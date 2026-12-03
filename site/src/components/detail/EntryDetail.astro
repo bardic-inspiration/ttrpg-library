@@ -1,28 +1,27 @@
 ---
-// The body of a detail page (docs/site.md#detail-page): art when the entry has it, name,
-// type, the source band, and summary; the type template; the description as lore; forward refs and
-// back-refs (but those into a map's zones, which its template lists), each label's list a disclosure, an official page's links to homebrew in a Homebrew
-// section after them; and provenance.
-// The page passes its Collection button (an island) in the `cart` slot, and any section of its own,
-// such as an encounter's Difficulty, in the default slot, after the template.
+// The body of a detail page (docs/site.md#detail-page): from 74rem, the sheet beside its sticky
+// 17.5rem margin; below it, the margin follows the sheet in columns. The sheet holds the hero,
+// the type template without its name header, any page-specific section in the default slot, lore,
+// and provenance. The page passes its hero actions island in the `actions` slot.
+import { at, refKeys } from '../../../../scripts/build-index/facet-path';
+import { isOfficial } from '../../../../rulesets/module';
 import type { LoadedEntry } from '../../lib/library';
 import { rulesetModule } from '../../lib/library';
 import { outsideZones } from '../../lib/map';
 import { groupPageRefs, groupRefs, splitHomebrew, type RefTarget } from '../../lib/refs';
-import { isOfficial } from '../../../../rulesets/module';
-import { provenance } from '../../lib/detail';
+import { entryEyebrow, provenance } from '../../lib/detail';
 import { entrySource } from '../../lib/contents-load';
+import { galleryConfig, type Registry } from '../../lib/gallery/config';
+import { headerFacetData } from '../../lib/gallery/facet-data';
+import { keyLine } from '../../lib/key-line';
+import { phraseBook } from '../../lib/phrases';
 import { sourceBand } from '../../lib/source-band';
-import type { Registry } from '../../lib/gallery/config';
-import { renderMarkdown } from '../../lib/markdown';
-import { present } from '../../lib/display';
+import { typeKey } from '../../lib/type-key';
 import { url } from '../../lib/url';
-import { typePath } from '../../lib/gallery/library-url';
 import registry from '@library/config/types.json';
-import ArtFrame from '../templates/parts/ArtFrame.astro';
 import Details from '../shared/Disclosure.astro';
-import SourceBand from '../shared/SourceBand.astro';
 import EntryTemplate from '../templates/EntryTemplate.astro';
+import EntrySheet from './EntrySheet.astro';
 
 interface Props {
   loaded: LoadedEntry;
@@ -36,8 +35,8 @@ interface Props {
 
 const { loaded, names, paths, targets } = Astro.props;
 const { entry, derived } = loaded;
-const typeLabel =
-  (registry as Record<string, { types: Record<string, { label: string }> }>)[entry.ruleset]?.types[entry.type]?.label ?? entry.type;
+const reg = registry as unknown as Registry;
+const typeLabel = reg[entry.ruleset]?.types[entry.type]?.label ?? entry.type;
 const module = rulesetModule(entry.ruleset);
 const labelFor = (type: string, path: string) => module.refLabels(type, path);
 // A page type's links are its own and its components' (docs/content-model.md#components). A
@@ -49,131 +48,97 @@ const links = loaded.components
 const allGroups = [...links.forward, ...links.back];
 const { official: linkGroups, homebrew: homebrewGroups } = isOfficial(entry) ? splitHomebrew(allGroups) : { official: allGroups, homebrew: [] };
 const source = provenance(entry);
-const counted = entrySource(registry as unknown as Registry, entry);
-// A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
-const nameParts = entry.name.split('/');
+const counted = entrySource(reg, entry);
+const band = counted ? sourceBand(entry.ruleset, counted) : undefined;
+
+const baseData = headerFacetData();
+const baseConfig = galleryConfig(reg, baseData);
+const baseInfo = baseConfig.types.get(typeKey(entry.ruleset, entry.type));
+const facetSource = { stats: entry.stats, derived };
+const facets = baseInfo ? Object.fromEntries(baseInfo.fields.map((def) => [def.path, def.ref ? refKeys(at(facetSource, def.path)) : at(facetSource, def.path)])) : {};
+// Merge any names from fixture tests not present in the repo's own library facet data.
+const missingRef = baseInfo?.fields.some((def) => {
+  if (!def.ref) return false;
+  const val = facets[def.path];
+  const keys = Array.isArray(val) ? val : val !== undefined ? [val] : [];
+  return keys.some((k) => typeof k === 'string' && !(k in baseData.names) && names.has(k));
+});
+const info = missingRef
+  ? galleryConfig(reg, { ...baseData, names: { ...baseData.names, ...Object.fromEntries(names) } }).types.get(typeKey(entry.ruleset, entry.type))
+  : baseInfo;
+const key = info ? keyLine(phraseBook(entry.ruleset), info, facets) : typeLabel;
+const eyebrow = entryEyebrow(typeLabel, key);
+const marginSections = [
+  { id: 'links-heading', heading: 'Links', groups: linkGroups },
+  { id: 'homebrew-heading', heading: 'Homebrew', groups: homebrewGroups },
+].filter(({ groups }) => groups.length > 0);
 ---
-<article class="entry-detail" data-type={entry.type}>
-  <header class="entry-detail__header">
-    {entry.image && (
-      <div class="entry-detail__art">
-        <ArtFrame name={entry.name} src={url(entry.image)} />
-      </div>
-    )}
-    <div class="entry-detail__intro">
-      <h1>{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
-      <p class="entry-detail__badges"><a class="entry-detail__type" href={url(typePath(entry.ruleset, entry.type))}>{typeLabel}</a></p>
-      {counted && <SourceBand band={sourceBand(entry.ruleset, counted)} />}
-      <p class="entry-detail__summary">{entry.summary}</p>
-      <slot name="cart" />
-    </div>
-  </header>
+<div class="entry-detail" data-type={entry.type}>
+  <EntrySheet loaded={loaded} typeLabel={typeLabel} eyebrow={eyebrow} band={band} provenance={source} names={names} paths={paths}>
+    <slot name="actions" slot="actions" />
+    <EntryTemplate
+      slot="body"
+      entry={entry}
+      derived={derived}
+      names={names}
+      paths={paths}
+      components={loaded.components}
+      refBy={loaded.refBy}
+      shown={loaded.shown}
+      mode="screen"
+      level={1}
+    />
+    <slot />
+  </EntrySheet>
 
-  <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} />
-
-  <slot />
-
-  {present(entry.description) && (
-    <section class="entry-detail__lore" aria-labelledby="lore-heading">
-      <h2 id="lore-heading">Lore</h2>
-      <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
-    </section>
+  {marginSections.length > 0 && (
+    <aside class="entry-margin" aria-label="About this entry">
+      {marginSections.map(({ id, heading, groups }) => (
+        <section class="entry-margin__section" aria-labelledby={id}>
+          <h2 id={id}>{heading}</h2>
+          <div class="entry-detail__links">
+            {groups.map((group) => (
+              <Details class="entry-detail__refs" summaryClass="entry-detail__refs-label" open>
+                <Fragment slot="summary">{group.label}</Fragment>
+                <p class="entry-detail__refs-list">
+                  {group.targets.map((target, i) => (
+                    <>{i > 0 && ', '}<a href={url(target.path)}>{target.name}</a></>
+                  ))}
+                </p>
+              </Details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </aside>
   )}
-
-  {[
-    { id: 'links-heading', heading: 'Links', groups: linkGroups },
-    { id: 'homebrew-heading', heading: 'Homebrew', groups: homebrewGroups },
-  ].map(({ id, heading, groups }) => groups.length > 0 && (
-    <section aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
-      <div class="entry-detail__links">
-        {groups.map((group) => (
-          <Details class="entry-detail__refs" summaryClass="entry-detail__refs-label" open>
-            <Fragment slot="summary">{group.label}</Fragment>
-            <p class="entry-detail__refs-list">
-              {group.targets.map((target, i) => (
-                <>{i > 0 && ', '}<a href={url(target.path)}>{target.name}</a></>
-              ))}
-            </p>
-          </Details>
-        ))}
-      </div>
-    </section>
-  ))}
-
-  <p class="entry-detail__provenance">
-    <small>
-      Added {source.createdAt}{present(source.updatedAt) && `, revised ${source.updatedAt}`}.
-      {source.credit && (
-        <>
-          {' '}Adapted from <a href={source.credit.source}>a work by {source.credit.author}</a>, licensed under{' '}
-          <a href={source.credit.licenseUrl}>{source.credit.license}</a>.
-        </>
-      )}
-    </small>
-  </p>
-</article>
+</div>
 
 <style>
   @layer components {
-    /* One column as wide as the page: an `auto` track would grow to a wide table's width. */
     .entry-detail {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--flow-section);
-      max-inline-size: var(--measure);
-    }
-
-    .entry-detail__header {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
-      gap: var(--space-m);
+      grid-template-columns: var(--detail-columns);
+      gap: var(--space-l);
       align-items: start;
     }
 
-    .entry-detail__intro {
+    .entry-margin {
       display: grid;
-      gap: var(--space-2xs);
-    }
-
-    .entry-detail__intro > h1 {
-      font-size: var(--title-detail);
-    }
-
-    .entry-detail__intro > :global(.source-band) {
-      justify-self: start;
-    }
-
-    .entry-detail__type {
-      display: inline-block;
-      font-family: var(--badge-font);
-      font-size: var(--text-small);
-      font-weight: var(--font-weight-label);
-      color: var(--badge-text);
-      border: var(--badge-border);
-      border-radius: var(--chip-radius);
-      padding: 0 var(--space-2xs);
-      text-decoration: none;
-    }
-
-    .entry-detail__summary {
-      font-size: var(--entry-summary-size);
-    }
-
-    .lore {
-      font-style: italic;
-      color: var(--color-text-muted);
-      border-inline-start: var(--border-width-strong) solid var(--color-border);
-      padding-inline-start: var(--space-s);
-
-      & > :global(* + *) {
-        margin-block-start: var(--flow-text);
-      }
+      grid-template-columns: var(--detail-margin-columns);
+      gap: var(--space-m) var(--space-l);
+      position: var(--detail-margin-position);
+      inset-block-start: calc(var(--top-bar-block-size) + var(--space-s));
+      max-block-size: var(--detail-margin-max-height);
+      overflow-y: var(--detail-margin-overflow);
+      scrollbar-width: thin;
+      min-inline-size: 0;
     }
 
     .entry-detail__links {
       display: grid;
       gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
     }
 
     /* The disclosure is rendered by the shared component, outside this file's scope. */
@@ -185,10 +150,5 @@ const nameParts = entry.name.split('/');
     .entry-detail__refs-list {
       padding-inline-start: calc(var(--disclosure-chevron) + var(--disclosure-gap));
     }
-
-    .entry-detail__provenance {
-      color: var(--color-text-muted);
-    }
   }
-
 </style>

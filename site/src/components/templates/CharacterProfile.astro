@@ -46,7 +46,7 @@ const sub = level + 1;
   <StatBlockHeader name={entry.name} subtitle={classLevels(s, names)} level={level} />
   <PropertyList lines={identityLines(s)} refs={refs} />
   <PropertyList lines={combatLines(d)} />
-  <AbilityTable rows={abilityRows(d)} />
+  <AbilityTable rows={abilityRows(d)} mode={mode} />
   <section class="character-section">
     <Heading level={sub} class="statblock-heading">Skills</Heading>
     <ul class="character-skills">
