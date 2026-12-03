@@ -22,7 +22,7 @@ const render = (props: Record<string, unknown>) =>
     h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, facetData, ...props, initialQuery: whole((props.initialQuery as string | undefined) ?? '') }),
   );
 const rows = (html: string) => html.match(/<tr data-type=/g)?.length ?? 0;
-const cards = (html: string) => html.match(/<article class="card linked-card"/g)?.length ?? 0;
+const cards = (html: string) => html.match(/<article class="card"/g)?.length ?? 0;
 /** One row of a rendered table, by the entry's name. */
 const row = (html: string, name: string) => html.split('<tr').find((part) => part.includes(`>${name}</a>`)) ?? '';
 const card = (html: string, name: string) => html.split('<article').find((part) => part.includes(`>${name}</a>`)) ?? '';

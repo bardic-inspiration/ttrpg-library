@@ -20,7 +20,37 @@ export interface TableProps {
   /** The Collection's keys; with `onCart`, each row has its bookmark. */
   inCart?: ReadonlySet<string>;
   onCart?: (record: LibraryRecord, on: boolean) => void;
+  /** What a reader does with a row: with it, rows are focusable and preview their entries. */
+  rows?: RowHandlers;
 }
+
+/** How a list's rows or cards respond (docs/site.md#gallery "Keyboard"). */
+export interface RowHandlers {
+  /** The previewed entry's URL, whose row is marked selected. */
+  selected?: string;
+  /** The URL of the row that takes Tab focus: the last one focused, else the first. */
+  current?: string;
+  onClick: (record: LibraryRecord, event: MouseEvent) => void;
+  onDblClick: (record: LibraryRecord, event: MouseEvent) => void;
+  onKeyDown: (record: LibraryRecord, event: KeyboardEvent) => void;
+  onFocus: (record: LibraryRecord) => void;
+  /** Called as the entry's name is followed, before the page changes. */
+  onFollow: (record: LibraryRecord) => void;
+}
+
+/** A row's or card's focus and selection attributes and handlers. */
+export const rowProps = (rows: RowHandlers | undefined, record: LibraryRecord, first: boolean, selectedAttr: 'aria-selected' | 'aria-current') =>
+  rows === undefined
+    ? {}
+    : {
+        'data-key': cartKey(record),
+        tabIndex: (rows.current === undefined ? first : rows.current === record.url) ? 0 : -1,
+        [selectedAttr]: rows.selected === record.url ? 'true' : undefined,
+        onClick: (event: MouseEvent) => rows.onClick(record, event),
+        onDblClick: (event: MouseEvent) => rows.onDblClick(record, event),
+        onKeyDown: (event: KeyboardEvent) => rows.onKeyDown(record, event),
+        onFocus: (event: FocusEvent) => event.target === event.currentTarget && rows.onFocus(record),
+      };
 
 const priorityClass = (priority: 1 | 2 | undefined) => (priority === undefined ? '' : ` list-table__col--p${priority}`);
 
@@ -63,7 +93,7 @@ function Header({ label, path, sort, onSort, extra }: { label: string; path?: st
   );
 }
 
-export default function Table({ records, columns, subtitles, sources, sort, onSort, inCart, onCart }: TableProps) {
+export default function Table({ records, columns, subtitles, sources, sort, onSort, inCart, onCart, rows }: TableProps) {
   const bookmarks = onCart !== undefined;
   return (
     <table class="list-table">
@@ -89,18 +119,20 @@ export default function Table({ records, columns, subtitles, sources, sort, onSo
         </tr>
       </thead>
       <tbody>
-        {records.map((record) => {
+        {records.map((record, index) => {
           const source = sources.get(record.url) ?? '';
           const subtitle = subtitles[record.url];
           return (
-            <tr key={record.url} data-type={record.type}>
+            <tr key={record.url} data-type={record.type} {...rowProps(rows, record, index === 0, 'aria-selected')}>
               {bookmarks && (
                 <td class="list-table__bookmark">
                   <Bookmark name={record.name} inCart={inCart?.has(cartKey(record)) ?? false} onChange={(on) => onCart(record, on)} />
                 </td>
               )}
               <th scope="row" class="list-table__name">
-                <a href={record.url}>{record.name}</a>
+                <a href={record.url} onClick={rows && (() => rows.onFollow(record))}>
+                  {record.name}
+                </a>
                 {subtitle && <span class="list-table__subtitle">{subtitle}</span>}
               </th>
               {columns.map((column, i) => {

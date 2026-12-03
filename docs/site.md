@@ -656,8 +656,9 @@ Type dropdown. The Collection is one across rulesets
 **Loading.** The island fetches `library.json` once per page load, revalidated
 ([Fresh data](#fresh-data)), and filters it in memory; the Collection reads every
 ruleset's records from it. Each entry's subtitle comes from the build as an
-island prop (`entrySubtitle` in `site/src/lib/subtitle.ts`), since
-`library.json` doesn't hold it. Without JavaScript, the page shows the table
+island prop (`entrySubtitle` in `site/src/lib/subtitle.ts`), and so does its
+source band for the preview pane (`entrySource` in
+`site/src/lib/contents-load.ts`), since `library.json` holds neither. Without JavaScript, the page shows the table
 of the type's entries from every source, in its `defaultSort`, each name
 linking to its page, or a primitive's to its rules page section; the filters,
 Sort, and Collection need JavaScript.
@@ -683,7 +684,8 @@ Sort, and Collection need JavaScript.
    sort choices with a Ghost button that reverses the direction ("Sort"
    below).
 3. **The active filters bar** ("Active filters" below).
-4. **The results:** the table or the cards.
+4. **The results:** the table or the cards, with the preview pane beside them
+   from `69rem` ("The preview pane").
 
 The toolbar, the active filters bar, and the table are one joined sheet: the
 toolbar with a radius at its top, the bar on the raised sheet, and the results
@@ -695,7 +697,7 @@ rules pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
 **Phones (below `40rem`).** The name field takes the toolbar's full width; the
 filter buttons sit in one row under it that scrolls sideways without a
 scrollbar, and Sort follows them. The active filters bar hides while it holds
-only its hint. The breakpoint and the toolbar's knobs are tokens in
+only its hint. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)).
 
 **The table** (`components/gallery/Table.tsx`). One row per entry. Its
@@ -741,8 +743,9 @@ Source column names it, and for homebrew a "Homebrew" tag and "· by
 <author>". A map's diagram is a thumbnail from its record's `diagram` in an
 inset box: the shapes colored as on its page, without the labels, which are
 too small to read, and hidden from assistive technology, since the card's
-name says what it is. The whole card opens its entry, and its bookmark sits
-above that link ([Shared components](styling.md#shared-components)). Neither
+name says what it is. Its name links to its page; a click elsewhere on it
+previews it ("The preview pane"), so a list's card isn't one whole-card link,
+as the style guide's static card is ([Shared components](styling.md#shared-components)). Neither
 rows nor cards show a type badge or an official star: a list holds one type,
 and the source column, the HB tag, and the Homebrew tag carry whose an entry
 is.
@@ -756,6 +759,69 @@ is.
   detail page, and refs to it still land there. The Collection and its export
   take it like any other entry, and its print and capture fragments are its
   type's template ([Print](export.md#print), [PNG](export.md#png)).
+
+**The preview pane** (`components/gallery/PreviewPane.tsx`, logic in
+`site/src/lib/gallery/preview.ts`). Clicking a row or card outside its links,
+or Enter on a focused row, opens its entry in the pane:
+
+- **From `69rem`:** a region beside the results, named by the entry's name,
+  sticky under the top bar and scrolling on its own. The results narrow
+  beside it, hiding columns by priority ("The table"). Focus stays on the
+  row, so ↑ and ↓ keep stepping.
+- **Below `69rem`:** a sheet over the page, the shared Drawer risen from the
+  bottom to `10vh` from the top, modal over the ink scrim
+  ([Shared components](styling.md#shared-components) "Drawer"), with the same
+  head, body, and foot. Opening it moves focus to its Close button.
+- **Below `40rem`:** a row opens the entry's page instead.
+
+The pane's head sticks at its top: the key line ([Key lines](#key-lines)) as
+an eyebrow in the type's accent with a Ghost Close button ("Close preview")
+at its right, the name in the display face at `1.65rem` as an `h2`, the
+subtitle in italics, the source band
+([Shared components](styling.md#shared-components) "Source band"), then
+**Open page**, a link set as a small secondary button with an external-link
+icon, and the Collection button, a detail page's as a small secondary button
+([The Collection](#the-collection)). Then the summary in italics in the muted
+ink, the entry's stat block from its preview fragment, and a foot on the
+raised sheet in Alegreya Sans at `0.78rem`: its source as the Source column
+names it, "· by <author>" for homebrew, and "Esc closes". Beside the results
+it's `22rem` to `34rem` wide, on the sheet with a thin-rule border, a `10px`
+radius, and the float shadow. The pane's knobs are tokens in
+`tokens/components.css`, and its `69rem` breakpoint is `PANE_QUERY` in
+`preview.ts`.
+
+- **Preview fragments.** The build emits each entry's template in `screen`
+  mode as bare markup, without its name header, at
+  `preview/<ruleset>/<type>/<id>/` (`pages/preview/`,
+  `components/gallery/PreviewEntry.astro`), as it emits print fragments
+  ([Print](export.md#print)); a primitive with a card has one too
+  (`fragmentEntries` in `site/src/lib/rules.ts`). The pane fetches only the
+  fragment it shows, once per page load, and the type's page carries the
+  templates' styles. While it loads the pane reads "Loading the preview…"; if
+  it fails, "The preview couldn’t be loaded. Open the page instead."
+- **The selected row** carries `aria-selected="true"`, tinted with the type's
+  accent and barred in it at its start; the selected card carries
+  `aria-current="true"`, bordered in the accent.
+- **The body**, the summary and the stat block, is focusable, so a stat block
+  with no links still scrolls from the keyboard.
+- **Closing.** Escape, from the row or inside the pane, or Close closes it and
+  returns focus to the row; so does the scrim, for the sheet.
+
+**Keyboard.** Rows and cards are focusable, as one Tab stop: the last one
+focused takes Tab focus, else the first. On a focused row or card, ↑ and ↓
+move to the one before or after, stopping at either end, and an open preview
+follows. Enter or Space opens the preview, and again on the previewed row
+opens its page. A double click opens the page. On a row's name link or
+bookmark, keys and clicks do what that control does.
+
+**Opening an entry.** Following an entry's name from the list, Open page,
+Enter on a previewed row, a double click, or a row on a phone hands the list's
+results to the detail page as its set: session storage's `ttrpg-library:set`
+holds `{ keys, href, label }`, the results' `<ruleset>/<type>/<id>` keys in
+order, the list's path and query, and the type's plural. The list also saves
+its query, as its URL writes it, under `ttrpg-library:query:<ruleset>/<type>`
+as the view changes, so a detail page opened from elsewhere can use the type's
+current filters. With storage blocked, nothing is kept.
 
 **Active filters** (`components/gallery/ActiveFilters.tsx`). A bar under the
 toolbar. While the list is narrowed beyond a fresh list, it reads "Showing",

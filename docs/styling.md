@@ -241,7 +241,10 @@ caller styles it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the bookmark) above
-  that link and shows the link's focus ring around the card.
+  that link and shows the link's focus ring around the card. In a card
+  without `linked-card`, as a type list's, the card link is its name's link
+  alone, and a click elsewhere on the card opens the preview pane
+  ([Gallery](site.md#gallery) "The preview pane").
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
   of variants, each with a fixed placement, all of one shape:
   `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
@@ -332,8 +335,13 @@ caller styles it.
   thin rule. Escape and the scrim close it, and focus returns to what
   `returnFocus` gives, the control that opened it. Its caller holds whether
   it's open and puts a Close button in the head. With `sample`, it renders a
-  still copy in place, not modal, for the style guide. The Collection uses it,
-  its foot holding export ([The Collection](site.md#the-collection)).
+  still copy in place, not modal, for the style guide. With
+  `placement="bottom"`, it rises from the bottom instead, the full width, to
+  `--modal-sheet-top` (`10vh`) from the top, its top corners at
+  `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
+  export ([The Collection](site.md#the-collection)), and a type list's
+  preview pane below `69rem` uses the bottom placement
+  ([Gallery](site.md#gallery) "The preview pane").
 - **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
@@ -420,7 +428,14 @@ Target: WCAG 2.2 AA.
   Collection's drawer, and checks the page with it open
   (`scripts/a11y/collection.ts`); focus must move into the drawer, and Escape
   must close it and return focus to the Collection button
-  ([The Collection](site.md#the-collection)). On every page it checks, and
+  ([The Collection](site.md#the-collection)). On the same page, at 390 and
+  1440px, it opens a filter's popover and checks the page with it open
+  (`scripts/a11y/popover.ts`); focus must move into it, and Escape must
+  return focus to its button. At 1440 and 820px it presses Enter on the first
+  row or card and checks the page with the preview open, a pane and then a
+  sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
+  must close the preview and return focus to the row
+  ([Gallery](site.md#gallery) "The preview pane"). On every page it checks, and
   with the drawer open, it fails on any interface text that says "cart"
   (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that

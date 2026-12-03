@@ -1,7 +1,8 @@
 ---
 // Mounts a type page's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). The
-// island fetches library.json once it runs, and is given each of the type's entries' subtitles from
-// the build. Without JavaScript, the table of every source's entries shows instead, in the type's
+// island fetches library.json once it runs, and is given each of the type's entries' subtitles and
+// source bands from the build. The page carries the templates' styles, which the preview pane's
+// fragments rely on (docs/site.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
 // `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
 import Gallery from './Gallery';
 import Table from './Table';
@@ -13,6 +14,10 @@ import { sourceNames } from '../../lib/gallery/list';
 import { sortRecords } from '../../lib/gallery/view';
 import { loadRules, primitiveCards } from '../../lib/rules';
 import { entrySubtitle } from '../../lib/subtitle';
+import { entrySource } from '../../lib/contents-load';
+import { sourceBand, type SourceBandData } from '../../lib/source-band';
+// Imported for the templates' styles, which the preview fragments rely on.
+import PreviewEntry from './PreviewEntry.astro';
 import { facetValues } from '../../../../scripts/build-index/index';
 import { url } from '../../lib/url';
 import registryJson from '@library/config/types.json';
@@ -38,7 +43,16 @@ const entries = [
   ...primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null })),
 ].filter(({ entry }) => entry.ruleset === ruleset && entry.type === type);
 
+void PreviewEntry;
+
 const subtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules)]));
+// Each entry's source band, which the preview pane's head shows.
+const bands: Record<string, SourceBandData> = Object.fromEntries(
+  entries.flatMap(({ entry, path }) => {
+    const source = entrySource(registry, { ruleset: entry.ruleset, type: entry.type, author: entry.author, ...(entry.source !== undefined && { source: entry.source }) });
+    return source ? [[url(path), sourceBand(entry.ruleset, source)]] : [];
+  }),
+);
 
 // The records the static table reads: what library.json holds for each entry's row.
 const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt }) => ({
@@ -60,7 +74,7 @@ const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt 
 const info = galleryConfig(rulesetRegistry(registry, ruleset), data).types.get(`${ruleset}/${type}`)!;
 const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegistry(registry, ruleset), data));
 ---
-<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} />
+<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} bands={bands} />
 <noscript>
   {sorted.length === 0 ? (
     <p>No entries yet.</p>

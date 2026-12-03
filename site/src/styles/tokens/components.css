@@ -206,6 +206,9 @@
     --modal-drawer-scrim: var(--ink-scrim);
     --modal-drawer-blur: var(--blur-scrim);
     --modal-drawer-padding: var(--space-s);
+    /* A drawer risen from the bottom stops 10vh from the top, its top corners rounded. */
+    --modal-sheet-top: 10vh;
+    --modal-sheet-radius: var(--radius-7) var(--radius-7) 0 0;
 
     /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
     --collection-title-size: var(--font-size-drawer-title);
@@ -294,6 +297,19 @@
     --list-card-foot-size: var(--font-size-card-foot);
     --list-card-diagram-height: var(--size-card-diagram);
 
+    /*
+     * The preview pane (docs/site.md#gallery "The preview pane"): beside the results from 69rem
+     * (PANE_QUERY in lib/gallery/preview.ts), on the sheet with a thin-rule border, the pane radius,
+     * and the float shadow; below it, a drawer risen from the bottom.
+     */
+    --preview-width: clamp(var(--size-preview-min), 32vw, var(--size-preview-max));
+    --preview-radius: var(--radius-6);
+    --preview-shadow: var(--shadow-float);
+    --preview-border: var(--border-width) solid var(--color-rule);
+    --preview-name-size: var(--font-size-preview-name);
+    --preview-foot-size: var(--font-size-preview-foot);
+    --preview-foot-bg: var(--color-sheet-raised);
+
     /* Badges. */
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);
@@ -313,6 +329,8 @@
     --badge-text: var(--accent);
     /* The selected row's tint, and an active filter button's. */
     --list-selected-bg: color-mix(in srgb, var(--accent) 8%, transparent);
+    /* The selected row's accent bar, at its start. */
+    --list-selected-bar: inset var(--list-bar-width) 0 0 var(--accent);
     --filter-active-bg: color-mix(in srgb, var(--accent) 9%, transparent);
   }
 }

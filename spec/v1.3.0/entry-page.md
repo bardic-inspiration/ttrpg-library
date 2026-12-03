@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [library]
+depends: []
 ---
 
 # Entry pages
@@ -149,7 +149,7 @@ lists entries from the same source, by name.
 A detail page steps through a **set**: the list it was opened from.
 
 - **From a type's list:** its results in their order, under its filters
-  ([library.md](library.md) "Opening an entry").
+  ([Gallery](../../docs/site.md#gallery) "Opening an entry").
 - **From a source page:** that source's entries of the type, by name.
 - **From a detail page in the set**, by previous or next: the same set. The
   set lasts while the reader moves between detail pages; any other page ends

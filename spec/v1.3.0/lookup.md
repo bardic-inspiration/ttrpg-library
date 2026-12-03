@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [library, entry-page]
+depends: [entry-page]
 ---
 
 # Lookup at the table
@@ -32,7 +32,7 @@ The build emits `data/<ruleset>/rules.json`: for each primitive, group, and
 titled prose section on a rules page, its anchor id, page, page title, title,
 and its rules text as markup without its link lists. The palette and rule
 previews fetch it once per page load, when first needed. Entry previews use
-the preview fragments ([library.md](library.md) "The preview pane").
+the preview fragments ([Gallery](../../docs/site.md#gallery) "The preview pane").
 
 ### The search palette
 

@@ -205,3 +205,9 @@ export function primitiveCards(rules: RulesData[]): PrimitiveCard[] {
     }));
   });
 }
+
+/**
+ * What the build emits a print and a preview fragment for (docs/export.md#print, docs/site.md#gallery
+ * "The preview pane"): every entry, then every primitive with a gallery card.
+ */
+export const fragmentEntries = (all: LoadedEntry[], rules: RulesData[]): LoadedEntry[] => [...all, ...primitiveCards(rules).map((card) => card.loaded)];

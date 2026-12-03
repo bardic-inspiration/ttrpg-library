@@ -1,9 +1,9 @@
 // A type's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). It loads
 // library.json once, then filters, searches, and sorts the type's entries in memory, keeping the
 // view in the query string. Top to bottom: the count line and the Table | Cards switch; the toolbar
-// (name field, filter buttons, Sort); the active filters bar; and the results, as a table or cards.
-// The logic lives in lib/gallery/; this file is the view.
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+// (name field, filter buttons, Sort); the active filters bar; and the results, as a table or cards,
+// with the preview pane beside them or over them. The logic lives in lib/gallery/; this file is the view.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '../../lib/gallery/config.ts';
@@ -12,6 +12,8 @@ import { libraryMenu } from '../../lib/gallery/menu.ts';
 import { computeView } from '../../lib/gallery/view.ts';
 import { activeChips, clearAll, countLine, narrowed, sourceNames } from '../../lib/gallery/list.ts';
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
+import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '../../lib/gallery/preview.ts';
+import type { SourceBandData } from '../../lib/source-band.ts';
 import { keyLine } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import SearchIcon from '../../icons/Search.tsx';
@@ -27,7 +29,8 @@ import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
 import Card, { cardSubtitle } from './Card.tsx';
 import { FilterButtons, TypeSelect } from './Filters.tsx';
-import Table from './Table.tsx';
+import PreviewPane from './PreviewPane.tsx';
+import Table, { type RowHandlers } from './Table.tsx';
 import './gallery.css';
 
 export interface GalleryProps {
@@ -47,11 +50,37 @@ export interface GalleryProps {
   type?: string;
   /** Each entry's subtitle by URL, from the build (docs/site.md#gallery "The table"). */
   subtitles?: Record<string, string>;
+  /** Each entry's source band by URL, from the build, for the preview pane's head. */
+  bands?: Record<string, SourceBandData>;
+  /** The screen's width as the preview reads it, for tests; else read from the browser. */
+  media?: Media;
+}
+
+/** Whether the screen is wide enough for the preview at all, and for the pane beside the results. */
+export interface Media {
+  preview: boolean;
+  pane: boolean;
+}
+
+/** Whether a media query matches, following it as the window resizes; false where there's no window. */
+function useMatches(query: string, given: boolean | undefined): boolean {
+  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query));
+  const [matches, setMatches] = useState(() => given ?? list()?.matches ?? false);
+  useEffect(() => {
+    if (given !== undefined) return;
+    const media = list();
+    if (!media) return;
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [query, given]);
+  return given ?? matches;
 }
 
 const registry = registryJson as unknown as Registry;
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {} }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, bands = {}, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -71,6 +100,14 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const cart = useCart();
   const sheet = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLElement>(null);
+  // The previewed entry's URL, and the row that takes Tab focus (docs/site.md#gallery "Keyboard").
+  const [previewed, setPreviewed] = useState<string>();
+  const [current, setCurrent] = useState<string>();
+  // The row that takes focus once the preview has closed: a modal sheet's page is inert until then.
+  const refocus = useRef<string | undefined>(undefined);
+  const canPreview = useMatches(PREVIEW_QUERY, media?.preview);
+  const pane = useMatches(PANE_QUERY, media?.pane);
 
   // The table's header row sticks under the toolbar, whose height changes as its buttons wrap.
   useEffect(() => {
@@ -101,9 +138,28 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     if (query !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${query}${window.location.hash}`);
   }, [state, config, initialQuery, fixed]);
 
-  const results = useMemo(() => computeView(records ?? [], config, state).results, [records, config, state]);
+  const shown = useMemo(() => computeView(records ?? [], config, state).results, [records, config, state]);
   const ofType = useMemo(() => (records ?? []).filter((r) => info !== undefined && r.ruleset === info.ruleset && r.type === info.type), [records, info]);
   const sources = useMemo(() => sourceNames(ofType, own), [ofType, own]);
+
+  useEffect(() => {
+    if (refocus.current === undefined) return;
+    results.current?.querySelector<HTMLElement>(`[data-key="${refocus.current}"]`)?.focus();
+    refocus.current = undefined;
+  });
+
+  // A type's list saves its query, so a detail page opened from elsewhere reads its filters
+  // (docs/site.md#gallery "Opening an entry").
+  useEffect(() => {
+    if (initialQuery !== undefined || fixed === undefined || ruleset === undefined) return;
+    saveQuery(ruleset, fixed, pageQuery(toQuery(state, config)));
+  }, [state, config, initialQuery, fixed, ruleset]);
+
+  // Opening an entry hands the list's results to its page as its set.
+  const handOff = useCallback(() => {
+    if (typeof window === 'undefined' || !info) return;
+    saveSet(listSet(shown, `${window.location.pathname}${window.location.search}`, info.plural));
+  }, [shown, info]);
 
   // The header's Collection and Export read the records the list loaded.
   useEffect(() => {
@@ -145,11 +201,61 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const onCart = (record: LibraryRecord, on: boolean) => collect(cartKey(record), record.name, on);
   const nameId = 'gallery-q';
 
+  // The row or card of an entry, to move focus to it.
+  const rowOf = (url: string) => {
+    const record = shown.find((r) => r.url === url);
+    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${cartKey(record)}"]`) : undefined;
+  };
+  const openPage = (record: LibraryRecord) => {
+    handOff();
+    window.location.assign(record.url);
+  };
+  const closePreview = () => {
+    const record = shown.find((r) => r.url === previewed);
+    if (record) refocus.current = cartKey(record);
+    setPreviewed(undefined);
+  };
+  const rows: RowHandlers = {
+    selected: canPreview ? previewed : undefined,
+    current: current !== undefined && shown.some((r) => r.url === current) ? current : undefined,
+    onClick: (record, event) => {
+      if (onControl(event.target)) return;
+      if (!canPreview) return openPage(record);
+      setCurrent(record.url);
+      setPreviewed(record.url);
+    },
+    onDblClick: (record, event) => {
+      if (!onControl(event.target)) openPage(record);
+    },
+    onFocus: (record) => setCurrent(record.url),
+    onFollow: () => handOff(),
+    onKeyDown: (record, event) => {
+      if (event.target !== event.currentTarget) return;
+      const index = shown.findIndex((r) => r.url === record.url);
+      const to = step(index, event.key, shown.length);
+      if (to !== undefined) {
+        event.preventDefault();
+        const next = shown[to]!;
+        setCurrent(next.url);
+        if (previewed !== undefined && canPreview) setPreviewed(next.url);
+        rowOf(next.url)?.focus();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (activation(record.url, canPreview ? previewed : undefined, canPreview) === 'page') openPage(record);
+        else setPreviewed(record.url);
+      } else if (event.key === 'Escape' && previewed !== undefined) {
+        event.preventDefault();
+        closePreview();
+      }
+    },
+  };
+  const preview = canPreview && previewed !== undefined ? records.find((r) => r.url === previewed) : undefined;
+
   return (
     <div class="gallery type-list" data-type={info.type}>
       <div class="type-list__bar">
         <p role="status" class="type-list__count">
-          {countLine(info.label, plural, results.length, ofType, own)}
+          {countLine(info.label, plural, shown.length, ofType, own)}
         </p>
         <Segmented<ListView>
           label="Layout"
@@ -162,6 +268,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
         />
       </div>
 
+      <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
       <div ref={sheet} class="type-list__sheet" data-view={view}>
         <div ref={toolbar} class="toolbar">
           <div class="toolbar__name" role="search">
@@ -228,14 +335,14 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
         <ActiveFilters
           chips={chips}
           narrowed={isNarrowed}
-          count={results.length}
+          count={shown.length}
           onRemove={(chip) => update((next) => chip.remove(next))}
           onClear={() => update((next) => clearAll(next))}
-          onAddAll={() => collectAll(results.map(cartKey))}
+          onAddAll={() => collectAll(shown.map(cartKey))}
         />
 
-        <section class="type-list__results" aria-label="Results">
-          {results.length === 0 ? (
+        <section ref={results} class="type-list__results" aria-label="Results">
+          {shown.length === 0 ? (
             <div class="no-results">
               <p class="no-results__title">No {plural.toLowerCase()} match</p>
               <p>Try removing a filter.</p>
@@ -243,7 +350,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             </div>
           ) : view === 'table' ? (
             <Table
-              records={results}
+              records={shown}
               columns={info.columns}
               subtitles={subtitles}
               sources={sources}
@@ -251,10 +358,11 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               onSort={(sort) => update((next) => ({ ...next, sort }))}
               inCart={inCart}
               onCart={onCart}
+              rows={rows}
             />
           ) : (
             <ul class="gallery__grid">
-              {results.map((record) => (
+              {shown.map((record, index) => (
                 <li key={record.url}>
                   <Card
                     record={record}
@@ -264,12 +372,28 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}
                     onCart={(on) => onCart(record, on)}
+                    rows={rows}
+                    first={index === 0}
                   />
                 </li>
               ))}
             </ul>
           )}
         </section>
+      </div>
+      {preview && (
+        <PreviewPane
+          record={preview}
+          base={base}
+          keyLine={keyLine(book, info, preview.facets)}
+          subtitle={subtitles[preview.url]}
+          band={bands[preview.url]}
+          source={sources.get(preview.url) ?? ''}
+          modal={!pane}
+          onClose={closePreview}
+          onOpen={handOff}
+        />
+      )}
       </div>
     </div>
   );

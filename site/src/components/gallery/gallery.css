@@ -1,6 +1,6 @@
 /*
  * Type list styles (docs/site.md#gallery, docs/styling.md#styling-system): the head, the toolbar and
- * its filter popovers, the active filters bar, the table, and the cards. Preact islands can't carry a
+ * its filter popovers, the active filters bar, the table, the cards, and the preview pane. Preact islands can't carry a
  * scoped <style> block, so the list's components share this file, imported by Gallery.tsx. Tokens
  * only; knobs live in tokens/components.css.
  */
@@ -81,6 +81,18 @@
     &:focus-visible {
       outline: var(--focus-ring);
       outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  /* The sheet, and from the pane breakpoint the preview pane beside it, which narrows the results. */
+  .type-list__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+
+    &[data-preview='pane'] {
+      grid-template-columns: minmax(0, 1fr) var(--preview-width);
     }
   }
 
@@ -472,6 +484,25 @@
       background: var(--list-row-hover);
     }
 
+    /* A row that previews its entry (docs/site.md#gallery "Keyboard"). */
+    &[tabindex] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    /* The previewed row: tinted, with the type's accent as a bar at its start. */
+    &[aria-selected='true'] {
+      background: var(--list-selected-bg);
+
+      & > :first-child {
+        box-shadow: var(--list-selected-bar);
+      }
+    }
+
     &:last-child {
       border-block-end: 0;
     }
@@ -620,6 +651,22 @@
     &:hover {
       border-color: var(--color-rule-strong);
     }
+
+    &[tabindex] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    /* The previewed card, in the type's accent. */
+    &[aria-current='true'] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--sheet-bg), var(--list-selected-bg));
+      box-shadow: var(--list-selected-bar);
+    }
   }
 
   .card__top {
@@ -722,6 +769,148 @@
   .card__source {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /*
+   * The preview pane (docs/site.md#gallery "The preview pane"). Beside the results it sticks under
+   * the top bar and scrolls on its own, its head sticking at its top and its foot on the raised
+   * sheet; below the pane breakpoint the shared Drawer, risen from the bottom, holds the same parts.
+   */
+  .preview-pane--pane {
+    position: sticky;
+    inset-block-start: calc(var(--top-bar-block-size) + var(--space-2xs));
+    max-block-size: calc(100dvb - var(--top-bar-block-size) - var(--space-s));
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    background: var(--sheet-bg);
+    border: var(--preview-border);
+    border-radius: var(--preview-radius);
+    box-shadow: var(--preview-shadow);
+    overflow: hidden;
+  }
+
+  .preview-pane__sheet {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .preview-pane__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: var(--space-s) var(--space-s) var(--space-xs);
+    background: var(--sheet-bg);
+    border-block-end: var(--preview-border);
+  }
+
+  .preview-pane__body {
+    padding: var(--space-s);
+  }
+
+  .preview-pane__foot {
+    padding: var(--space-2xs) var(--space-s);
+    background: var(--preview-foot-bg);
+    border-block-start: var(--preview-border);
+  }
+
+  /* The head's parts: the key line and Close, the name, the subtitle, the source band, and the buttons. */
+  .preview-pane__intro {
+    flex: 1;
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+
+    & > .source-band {
+      justify-self: start;
+    }
+  }
+
+  .preview-pane__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .preview-pane__key {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .preview-pane__name {
+    font-family: var(--font-display);
+    font-size: var(--preview-name-size);
+    line-height: var(--leading-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .preview-pane__subtitle {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .preview-pane__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-block-start: var(--space-3xs);
+
+    & .button {
+      font-size: var(--text-small);
+    }
+  }
+
+  /* A link set as a secondary button, as the base styles set a button. */
+  .preview-pane__open {
+    background: var(--control-bg);
+    color: var(--control-text);
+    border: var(--control-border);
+    text-decoration: none;
+    transition: background-color var(--duration-quick);
+
+    &:hover {
+      background: var(--color-bg);
+    }
+  }
+
+  .preview-pane__main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .preview-pane__summary {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .preview-pane__status {
+    color: var(--color-text-muted);
+  }
+
+  .preview-pane__foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--preview-foot-size);
+    color: var(--color-text-muted);
   }
 
   /* Badges, as the style guide shows them. */

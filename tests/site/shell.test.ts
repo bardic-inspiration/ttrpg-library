@@ -31,7 +31,7 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
 }
 
 describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', () => {
-  it('every page renders in the Base layout, except the print and capture fragments (docs/export.md#print, docs/export.md#png)', async () => {
+  it('every page renders in the Base layout, except the print, capture, and preview fragments (docs/export.md#print, docs/export.md#png, docs/site.md#gallery)', async () => {
     const pages = (await readdir(PAGES, { recursive: true })).filter((f) => f.endsWith('.astro'));
     expect(pages).toContain('about.astro');
     const partials: string[] = [];
@@ -40,7 +40,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
       if (/^export const partial = true;$/m.test(source)) partials.push(page);
       else expect(source, page).toMatch(/import Base from '(\.\.\/)+layouts\/Base\.astro'/);
     }
-    expect(partials.sort()).toEqual([join('capture', '[ruleset]', '[type]', '[id].astro'), join('print', '[ruleset]', '[type]', '[id].astro')]);
+    expect(partials.sort()).toEqual([join('capture', '[ruleset]', '[type]', '[id].astro'), join('preview', '[ruleset]', '[type]', '[id].astro'), join('print', '[ruleset]', '[type]', '[id].astro')]);
   });
 
   it('puts the SRD 5.2 statement in the README’s Attribution section, and nowhere in the contents sidebar (docs/licensing.md#srd-attribution)', async () => {

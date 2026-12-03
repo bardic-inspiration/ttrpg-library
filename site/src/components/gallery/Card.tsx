@@ -3,11 +3,14 @@
 // more than the type's label, its summary up to three lines, and a footer with its source, and the
 // Homebrew tag and author for homebrew. The whole card opens its entry through the shared card link,
 // and the bookmark sits above that link (docs/styling.md#shared-components "Click targets"). Accents
-// come from data-type, never per-type CSS.
+// come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
+// and a click outside its links previews it, so only its name opens its page
+// (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
 import type { LibraryRecord } from '../../lib/gallery/config.ts';
 import { isHomebrew } from '../../lib/gallery/list.ts';
 import CardLink, { linkedCard } from '../shared/CardLink.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
+import { rowProps, type RowHandlers } from './Table.tsx';
 
 export interface CardProps {
   record: LibraryRecord;
@@ -22,13 +25,17 @@ export interface CardProps {
   /** Whether the entry is in the Collection. */
   inCart: boolean;
   onCart?: (inCart: boolean) => void;
+  /** What a reader does with the list's cards; without it, the whole card opens its entry. */
+  rows?: RowHandlers;
+  /** Whether it's the list's first card, which takes Tab focus until another has had it. */
+  first?: boolean;
 }
 
-export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart }: CardProps) {
+export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false }: CardProps) {
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
   return (
-    <article class={`card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`}>
+    <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
       <div class="card__top">
         <p class="card__key">{keyLine}</p>
         <Bookmark name={record.name} inCart={inCart} onChange={onCart} />
@@ -37,7 +44,9 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
       {/* The build checked and rewrote the diagram (lib/diagram.ts), so it holds only shapes and text. */}
       {!imageSrc && record.diagram && <div class="card__thumbnail" dangerouslySetInnerHTML={{ __html: record.diagram }} />}
       <h2 class="card__name" id={`${id}-name`}>
-        <CardLink href={record.url}>{record.name}</CardLink>
+        <CardLink href={record.url} onClick={rows && (() => rows.onFollow(record))}>
+          {record.name}
+        </CardLink>
       </h2>
       {subtitle && <p class="card__subtitle">{subtitle}</p>}
       {record.summary && <p class="card__summary">{record.summary}</p>}
