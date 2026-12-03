@@ -102,6 +102,7 @@
     --font-size-control: 0.95rem;
     --font-size-badge: 0.78rem;
     --font-size-kbd: 0.78em;
+    --font-size-drawer-title: 1.6rem;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -145,6 +146,9 @@
     --size-button: 2.4rem;
     --size-badge: 1.4rem;
     --size-toast-offset: 1.4rem;
+    /* A drawer's width, and a bookmark's square on rows and cards. */
+    --size-drawer: 25rem;
+    --size-bookmark: 2rem;
     /* A keyboard hint's padding, relative to its text. */
     --size-kbd-block: 0.05em;
     --size-kbd-inline: 0.45em;
@@ -159,8 +163,9 @@
     --stroke-medium: 2px;
     --stroke-thick: 3px;
 
-    /* Blur: behind the top bar. */
+    /* Blur: behind the top bar, and behind a drawer's scrim. */
     --blur-bar: 8px;
+    --blur-scrim: 2px;
 
     /* Radii. */
     --radius-1: 2px;

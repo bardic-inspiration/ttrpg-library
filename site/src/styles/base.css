@@ -199,4 +199,9 @@
     vertical-align: middle;
     flex-shrink: 0;
   }
+
+  /* A filled icon, such as a bookmark whose entry is collected. */
+  .icon--filled {
+    fill: currentColor;
+  }
 }

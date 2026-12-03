@@ -23,8 +23,12 @@ import SortIcon from '../icons/Sort';
 import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
-import CartMenu from '../components/cart/CartMenu';
-import CartIcon from '../icons/Cart';
+import CollectionDrawer from '../components/cart/CollectionDrawer';
+import Bookmark from '../components/cart/Bookmark';
+import BookmarkIcon from '../icons/Bookmark';
+import PlusIcon from '../icons/Plus';
+import CheckIcon from '../icons/Check';
+import CloseIcon from '../icons/Close';
 import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button';
 import SourceBand from '../components/shared/SourceBand.astro';
@@ -82,7 +86,7 @@ const label = (slug: string) => slug.replace(/-/g, ' ');
 
 const icons = [
   ['Search', SearchIcon], ['Filter', FilterIcon], ['Sort', SortIcon],
-  ['Download', DownloadIcon], ['Print', PrintIcon], ['Cart', CartIcon],
+  ['Download', DownloadIcon], ['Print', PrintIcon], ['Bookmark', BookmarkIcon], ['Plus', PlusIcon], ['Check', CheckIcon], ['Close', CloseIcon],
 ] as const;
 
 // Cards, filters, and templates render the example fixtures, which have one entry per type. The
@@ -111,11 +115,13 @@ const filterStates = [
   { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
-// The cart menu and Export, as the header shows them, on a sample cart.
+// The Collection and Export, as the header shows them, on a sample Collection.
 const sampleCart = [
-  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', type: 'Creature' },
-  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', type: 'Spell' },
+  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', url: '#sg-samples', keyLine: 'CR 2 · Monstrosity' },
+  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', url: '#sg-samples', keyLine: 'Level 1 Evocation' },
+  { key: 'dnd-5e-2024/creature/ash-wraith', name: 'Ash Wraith', url: '#sg-samples', keyLine: 'CR 5 · Undead' },
 ];
+const samplePlural = (_ruleset: string, type: string) => ({ creature: 'Creatures', spell: 'Spells' })[type] ?? type;
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
 
 const modes = ['screen', 'capture'] as const;
@@ -248,7 +254,7 @@ const modes = ['screen', 'capture'] as const;
       <p class="measure">Primary is a place's one main action, first in its row, in paper on ink; pressed, it turns the confirm green. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone. Every variant has one shape, an icon before its label, and can carry a count badge, muted at zero.</p>
       <div class="cluster">
         <Button variant="primary"><PrintIcon /> Primary</Button>
-        <Button variant="primary" aria-pressed="true"><CartIcon /> Pressed</Button>
+        <Button variant="primary" aria-pressed="true"><BookmarkIcon /> Pressed</Button>
         <Button>Secondary</Button>
         <Button variant="icon" label="Download"><DownloadIcon /></Button>
         <Button variant="ghost">Ghost</Button>
@@ -257,16 +263,16 @@ const modes = ['screen', 'capture'] as const;
         <Button disabled>Disabled</Button>
       </div>
       <div class="cluster">
-        <Button variant="primary" count={3}><CartIcon /> Primary</Button>
-        <Button variant="primary" aria-pressed="true" count={3}><CartIcon /> Pressed</Button>
-        <Button count={12}><CartIcon /> Secondary</Button>
-        <Button count={0}><CartIcon /> Empty</Button>
+        <Button variant="primary" count={3}><BookmarkIcon /> Primary</Button>
+        <Button variant="primary" aria-pressed="true" count={3}><BookmarkIcon /> Pressed</Button>
+        <Button count={12}><BookmarkIcon /> Secondary</Button>
+        <Button count={0}><BookmarkIcon /> Empty</Button>
         <Button variant="ghost" count={2}>Ghost</Button>
         <Button variant="ghost" count={0}>Ghost</Button>
       </div>
 
       <h3>Menu button</h3>
-      <p class="measure">A secondary button that opens a small menu below it, as Export does in the cart and Export samples under Samples.</p>
+      <p class="measure">A secondary button that opens a small menu below it, as Export does in the Collection and Export samples under Samples.</p>
 
       <h3>Click targets</h3>
       <p class="measure">The whole card opens its entry, through the card link on its title; every other control on the card sits above that link. The gallery cards under Samples show it.</p>
@@ -347,12 +353,22 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <label>Search <input type="search" placeholder="Name" /></label>
       </div>
-      <h3>Cart and Export</h3>
+      <h3>Collection and Export</h3>
+      <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button and Export; and the drawer, holding entries and empty.</p>
+      <div class="cluster">
+        <Bookmark name="Cinder Hound" inCart={false} />
+        <Bookmark name="Frost Lance" inCart={true} />
+        <Button variant="primary"><PlusIcon /> Add to collection</Button>
+        <Button variant="primary" aria-pressed="true"><CheckIcon /> In collection</Button>
+      </div>
       <div class="cluster sg-exports">
-        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-cart-closed" />
-        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} id="sg-cart-open" open />
+        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-collection-button" />
         <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-closed" />
         <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-open" open />
+      </div>
+      <div class="cluster sg-drawers">
+        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} plural={samplePlural} id="sg-collection" sample />
+        <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
       <h3>Icons</h3>
@@ -604,6 +620,11 @@ const modes = ['screen', 'capture'] as const;
     .sg-exports {
       align-items: start;
       padding-block-end: var(--space-2xl);
+    }
+
+    /* The drawer's still copies, side by side where they fit. */
+    .sg-drawers {
+      align-items: start;
     }
 
     .sg-cards {
