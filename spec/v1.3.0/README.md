@@ -34,8 +34,9 @@ branch (`prototype/README.md`), which never merges. Where an area and the
 prototype differ, the area holds; every difference is a decision in
 [`docs/decisions.md`](../../docs/decisions.md).
 
-Each area becomes a build milestone, in this order. Each milestone starts with
-a pilot on the area's hardest cases.
+Each area becomes a build milestone, in this order, which is the first part of
+the [roadmap](../roadmap.md#order). Each milestone starts with a pilot on the
+area's hardest cases.
 
 ## Area files
 
