@@ -1,13 +1,14 @@
 ---
 // A status tag (docs/styling.md#shared-components "Status tag"): "Official" or "Homebrew", in its
-// status color on its tint.
-import { statusLabel } from './SourceBand';
+// status color on its tint, or with `solid`, in white on its status color, as a source band's.
+import { statusLabel, statusTagClass } from './SourceBand';
 import './shared.css';
 
 interface Props {
   official: boolean;
+  solid?: boolean;
 }
 
-const { official } = Astro.props;
+const { official, solid = false } = Astro.props;
 ---
-<span class:list={['status-tag', official ? 'status-tag--official' : 'status-tag--homebrew']}>{statusLabel(official)}</span>
+<span class={statusTagClass(official, solid)}>{statusLabel(official)}</span>

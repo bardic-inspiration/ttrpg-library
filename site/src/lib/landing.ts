@@ -1,5 +1,6 @@
 // A ruleset's landing page data (docs/site.md#landing-page): its quick reference, its chapter
-// tiles, its sources' type bars, and its recently added entries. Pure functions over the
+// tiles and the line over them, its sources' type bars, and its recently added entries and their
+// source lines. Pure functions over the
 // registry, the rules data, and the library's records, so the page and its tests read the same rules.
 
 import { ruleKey, ruleNames, rulePaths, type RulesData } from '../../../lib/rules.ts';
@@ -55,6 +56,8 @@ export interface LandingRecord {
   source: string;
   /** That source's key (`sourceKey` in lib/contents.ts). */
   sourceKey: string;
+  /** Its `author`: "publisher" for official content. */
+  author: string;
   /** Its key line (docs/site.md#key-lines): "CR 10 · Aberration", or its type's label. */
   keyLine: string;
 }
@@ -97,6 +100,21 @@ export function sourceParts(registry: Registry, ruleset: string, groups: Chapter
     return [{ type, count, words: `${count.toLocaleString('en')} ${noun.toLowerCase()}` }];
   });
 }
+
+/**
+ * The line over the chapters: "<n> entries and <m> rules", the entries being every tile's count and
+ * the rules every rules page's count of sections.
+ */
+export function chaptersLine(tiles: { count: number }[], rules: { sections?: number }[]): string {
+  const entries = tiles.reduce((n, tile) => n + tile.count, 0);
+  const sections = rules.reduce((n, page) => n + (page.sections ?? 0), 0);
+  const count = (n: number, one: string, many: string) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+  return `${count(entries, 'entry', 'entries')} and ${count(sections, 'rule', 'rules')}`;
+}
+
+/** A recent entry's source line: the source it counts under, then its author when it's homebrew. */
+export const recentLine = (record: Pick<LandingRecord, 'source' | 'author'>): string =>
+  record.author === 'publisher' ? record.source : `${record.source} · ${record.author}`;
 
 /** How many entries Recently added lists. */
 export const RECENT = 12;

@@ -234,7 +234,7 @@ and the page. The page scrolls as a page, the Library included
 ([Gallery](#gallery) "Layout").
 
 - **Below `56rem`** the sidebar is a drawer (`site/src/lib/drawer.ts`). The top
-  bar's menu button, an icon button named "Contents" (`aria-controls` the
+  bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the
   sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
   to its first link, and makes the main column inert. Escape and the scrim
   close it and return focus to the button; following a link closes it. A drawer
@@ -244,11 +244,20 @@ and the page. The page scrolls as a page, the Library included
 - **Without JavaScript** the menu button stays hidden, and below `56rem` the
   sidebar follows the page instead.
 - **The top bar** (`.site-header`) is sticky at the top of the main column,
-  at least one row of controls high (`--top-bar-block-size`). From `56rem` it's
+  at least one row of controls high (`--top-bar-block-size`): the sheet at 94%
+  over the page (`--header-bg`), blurred behind (`--header-blur`), with a thin
+  rule under it, and padded to the safe areas. From `56rem` it's
   one row: search, then the cart and Export, right-justified
   ([Page header](#page-header)). Below it, the menu button and the cart and
   Export share the first row, and search, when the page has it, takes a row of
   its own.
+- **Sheets**, the paper lists, detail pages, and rules pages sit on, read
+  `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
+  `--sheet-shadow`.
+- **The toast** region closes the page, after the frame: the one polite
+  status region `showToast` fills
+  ([Shared components](styling.md#shared-components) "Toast"), above every
+  other layer (`--toast-z`).
 - **In print** the sidebar and top bar are hidden on every page.
 
 The breakpoint and the frame's knobs (`--shell-columns`, the drawer's position
@@ -299,41 +308,64 @@ page. Counts read
 
 `/<ruleset>/` (`site/src/components/landing/Landing.astro`), static, on the
 desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
-in `site/src/lib/landing.ts`) from the sidebar's data and the same records. Top
-to bottom:
+in `site/src/lib/landing.ts`) from the sidebar's data and the same records.
+Each section after the hero opens with a section head
+([Shared components](styling.md#shared-components) "Section head"). Top to
+bottom:
 
-1. **"TTRPG Library"** as the `h1`, and under it the ruleset's `label` and
-   `edition`, as the sidebar heads ("D&D 5e · 2024 rules").
-2. **Search**, a wide field (`role="search"`, labelled "Search") that opens
-   the `defaultType` page with the query, `/<ruleset>/<defaultType>/?q=…`,
-   so it works without JavaScript. Its placeholder says what it searches:
-   "Search creatures by name". The top bar leaves its own search out here
-   ([Page header](#page-header)).
+1. **"TTRPG Library"** as the `h1`, in the display face at the landing size,
+   and under it the ruleset's `label` and `edition`, as the sidebar heads ("D&D
+   5e · 2024 rules"), in Alegreya Sans at `--landing-lede-size`, tracked, in the
+   muted ink.
+2. **Search**, a field `--landing-search-height` high and up to
+   `--landing-search-width` wide, with a search icon and the sheet shadow
+   (`role="search"`, labelled "Search"), that opens the `defaultType` page with
+   the query, `/<ruleset>/<defaultType>/?q=…`, so it works without JavaScript.
+   Its placeholder says what it searches: "Search creatures by name". The top
+   bar leaves its own search out here ([Page header](#page-header)).
 3. **Quick reference**: the registry's `quickReference` groups
-   ([Type registry](#type-registry)), each under its label in letter-spaced
-   capitals, its rules as chips linking to their sections on the rules pages.
-   A `type` group lists only the rules type's primitives, so the Conditions
-   group lists the SRD's conditions and no homebrew condition. A key the rules
-   don't have, and a group left with none, are left out; a ruleset with no
-   `quickReference` has no section.
-4. **Chapters**: the sidebar's chapter groups, each a grid of tiles under its
-   label. A tile, carrying the type's `data-type`, shows its `plural`, its
-   count, and three of its entries' names, spread evenly through them in name
-   order, on a sheet with a rule in the type's accent, and links to the type's
-   page.
-5. **Rules**, anchored at `#rules`: the sidebar's rules pages, each with its
-   count of sections, then Extensions.
-6. **Sources**, anchored at `#sources`: the sidebar's sources, in its order,
-   each a card drawn as a book, a spine in the official green or homebrew
-   brown, with an "Official" or "Homebrew" badge, its name, "by <author> ·
-   <n> entries", a bar of its entries by type in their accents (hidden from
-   assistive technology), and the same counts in words, "329 creatures · 339
-   spells", in chapter order. A card links to the source's page
-   ([Source pages](#source-pages)).
+   ([Type registry](#type-registry)), side by side as columns, as many as fit
+   at `--quick-reference-min-width`, each under its label as a muted eyebrow,
+   its rules as term chips
+   ([Shared components](styling.md#shared-components) "Term chip") linking to
+   their sections on the rules pages. A `type` group lists only the rules
+   type's primitives, so the Conditions group lists the SRD's conditions and no
+   homebrew condition. A key the rules don't have, and a group left with none,
+   are left out; a ruleset with no `quickReference` has no section.
+4. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
+   tiles' counts, and the sum of the rules pages' counts of sections. Then the
+   sidebar's chapter groups, each label a muted eyebrow over a grid of tiles at
+   `--tile-min-width`. A tile, carrying the type's `data-type`, is a sheet with
+   a thin-rule border, the card radius, and the sheet shadow: its `plural` in
+   the display face at `--tile-title-size` in the type's accent, its count at
+   the right in the muted ink, and under them three of its entries' names,
+   spread evenly through them in name order, in the secondary ink, ending with
+   "…" when the type has more. It links to the type's page. Hovered, its
+   border takes the accent and it rises by a thin rule's width, at once under
+   reduced motion.
+5. **Rules**, anchored at `#rules`: the sidebar's rules pages as entry rows
+   ([Shared components](styling.md#shared-components) "Entry row"), each with
+   its count of sections as its key line ("142 sections") in the rules accent,
+   then Extensions, with none.
+6. **Sources**, anchored at `#sources`, its head reading "Official rules and
+   homebrew, published as packages by their authors.": the sidebar's sources,
+   in its order, as cards in a grid at `--source-card-min-width`. A card is a
+   sheet in two columns. The **spine**, `--spine-width` wide, the binding for
+   an official source and the homebrew spine for a homebrew one, holds the
+   status word, "Official" or "Homebrew", set from bottom to top in gilt small
+   caps, hidden from assistive technology. The **body** holds its status tag
+   ([Shared components](styling.md#shared-components) "Status tag"), its name
+   in the display face, "by <author> · <n> entries" in the muted ink, a bar of
+   its entries by type in their accents (hidden from assistive technology), and
+   the same counts in words, "329 creatures · 339 spells", in chapter order. A
+   card links to the source's page ([Source pages](#source-pages)); hovered,
+   its border darkens to the strong rule.
 7. **Recently added**: the twelve entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
-   have no creation date, are left out. Each shows its name, linking to its
-   page, its type's `label`, and the name of the source it counts under.
+   have no creation date, are left out. Each is an entry row with its key line
+   ([Key lines](#key-lines)) and, under its name, the source it counts under,
+   then its author when it's homebrew ("Uncollected homebrew ·
+   bardic-inspiration"), the rows flowing in columns.
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](#redirects)); it isn't a redirect page, so it's indexed.
@@ -380,15 +412,16 @@ Every page below a ruleset's landing page opens with a breadcrumb
 (`site/src/components/shell/Breadcrumb.astro`, the trail from
 `site/src/lib/breadcrumb.ts`): a `nav` labelled "Breadcrumb" holding an
 ordered list, every item but the current page a link, the current page marked
-`aria-current="page"`, with a drawn `›` between items that assistive
-technology skips.
+`aria-current="page"`, with a drawn `/` in the strong rule's color between
+items that assistive technology skips. It reads in Alegreya Sans at
+`--breadcrumb-size` in the muted ink, its links too.
 
 | Page | Breadcrumb |
 |---|---|
-| A type's page | Library › <Plural> |
-| A detail page | Library › <Plural> › <name> |
-| A rules page, the Extensions page | Library › Rules › <page> |
-| A source page | Library › Sources › <source> |
+| A type's page | Library / <Plural> |
+| A detail page | Library / <Plural> / <name> |
+| A rules page, the Extensions page | Library / Rules / <page> |
+| A source page | Library / Sources / <source> |
 
 Library links to the landing page, a type's `plural` to its page, Rules to the
 landing page's `#rules`, and Sources to its `#sources`. `layouts/Base.astro`

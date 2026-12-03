@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [look, collection, library]
+depends: [collection, library]
 ---
 
 # Entry pages
@@ -56,7 +56,7 @@ read the type's accent.
 5. **The summary**, in a larger text size.
 6. **Actions:** the Collection button ([collection.md](collection.md)) and
    **Copy link**, a Ghost button with a link icon, which copies the page's URL
-   and says so in the toast ([look.md](look.md) "Shared components"): "Link
+   and says so in the toast ([Shared components](../../docs/styling.md#shared-components)): "Link
    copied", or "Copying isn't allowed here" when the browser refuses. On
    phones they share the row's width.
 
@@ -119,7 +119,7 @@ out when empty:
 `0.12em`, in the muted ink, over a strong rule; a list's count follows it
 ("Casts · 5"). On this page is a list of links with a `2px` strong rule on
 its start edge, which takes the type's accent on the hovered link. Rule links
-are term chips ([look.md](look.md) "Shared components"), and entry links are
+are term chips ([Shared components](../../docs/styling.md#shared-components)), and entry links are
 entry rows with their key lines. "Show all <n>" is a link button.
 
 **One list per label.** The Homebrew section after Links goes. A label's

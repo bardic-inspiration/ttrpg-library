@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [look, collection]
+depends: [collection]
 ---
 
 # Type lists

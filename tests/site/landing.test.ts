@@ -8,8 +8,8 @@ import registryJson from '../../config/types.json' with { type: 'json' };
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
 import { ruleNames } from '../../lib/rules.ts';
 import { loadRules } from '../../site/src/lib/rules.ts';
-import { quickReference, recentlyAdded, sourceParts, tileNames, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
-import { loadLanding } from '../../site/src/lib/landing-load.ts';
+import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, tileNames, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
+import { landingRecords, loadLanding } from '../../site/src/lib/landing-load.ts';
 import type { SourceItem } from '../../site/src/lib/contents.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -59,6 +59,7 @@ const rec = (type: string, name: string, createdAt: string | null = null, rulese
   createdAt,
   source: 'S',
   sourceKey: 'k',
+  author: 'publisher',
   keyLine: type,
 });
 
@@ -99,6 +100,16 @@ describe('the landing page’s data', () => {
     expect(recent.map((r) => r.name)).not.toContain('Other');
   });
 
+  it('words the line over the chapters from the tiles’ counts and the rules pages’ sections, Extensions having none', () => {
+    expect(chaptersLine([{ count: 1200 }, { count: 34 }], [{ sections: 142 }, { sections: 16 }, {}])).toBe('1,234 entries and 158 rules');
+    expect(chaptersLine([{ count: 1 }], [{ sections: 1 }])).toBe('1 entry and 1 rule');
+  });
+
+  it('gives a recent entry its source, then its author when it’s homebrew', () => {
+    expect(recentLine({ source: 'SRD 5.2', author: 'publisher' })).toBe('SRD 5.2');
+    expect(recentLine({ source: 'Uncollected homebrew', author: 'bardic-inspiration' })).toBe('Uncollected homebrew · bardic-inspiration');
+  });
+
   it('counts module/library-anomalies, with no source, under Uncollected homebrew, and counts by type sum to each source’s count', () => {
     const landing = loadLanding(registry, 'dnd-5e-2024');
     for (const source of landing.sources) expect(source.parts.reduce((n, p) => n + p.count, 0), source.name).toBe(source.count);
@@ -131,29 +142,61 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     expect(main).toMatch(/<input id="landing-q" name="q" type="search"/);
   });
 
-  it('renders every section in order, with Rules at #rules and Sources at #sources', () => {
-    const headings = [...main.matchAll(/<h2 id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
+  it('opens each section with a section head, in order, with Rules at #rules and Sources at #sources', () => {
+    const headings = [...main.matchAll(/<h2 class="section-head__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
     expect(headings).toEqual(['Quick reference', 'Chapters', 'Rules', 'Sources', 'Recently added']);
     expect(main).toMatch(/<section[^>]*id="rules"/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
   });
 
-  it('links each quick-reference chip to its rule’s section, and each chapter tile to its type’s page', () => {
-    expect(main).toContain('<a class="landing__chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
+  it('heads Chapters with its entries and rules, and Sources with what they are', () => {
+    const landing = loadLanding(registry, 'dnd-5e-2024');
+    const entries = landing.chapters.flatMap((g) => g.tiles).reduce((n, t) => n + t.count, 0);
+    const sections = landing.rules.reduce((n, r) => n + (r.sections ?? 0), 0);
+    expect(landing.chaptersLine).toBe(`${entries.toLocaleString('en')} entries and ${sections.toLocaleString('en')} rules`);
+    expect(main).toContain(`id="chapters">Chapters</h2><span class="section-head__description">${landing.chaptersLine}</span>`);
+    expect(main).toContain('id="sources-heading">Sources</h2><span class="section-head__description">Official rules and homebrew, published as packages by their authors.</span>');
+  });
+
+  it('sets the quick reference’s groups as columns of term chips, each linking to its rule’s section', () => {
+    const quick = main.slice(main.indexOf('id="quick-reference"'), main.indexOf('id="chapters"'));
+    expect([...quick.matchAll(/<div class="landing__group"/g)]).toHaveLength(3);
+    expect(quick).toMatch(/<div class="landing__columns"/);
+    expect(quick).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
+  });
+
+  it('links each chapter tile to its type’s page, its sample names ending with an ellipsis', () => {
     expect(main).toMatch(/<li data-type="creature"[^>]*><a class="landing__tile"[^>]*href="\/dnd-5e-2024\/creature\/"/);
+    expect(main).toMatch(/<span class="landing__tile-names"[^>]*>[^<]+…<\/span>/);
   });
 
-  it('draws each source as a book with its status, author and count, and its types in words, linking to its page', () => {
+  it('lists the rules pages as entry rows, each with its count of sections as its key line', () => {
+    const rules = main.slice(main.indexOf('id="rules"'), main.indexOf('id="sources"'));
+    expect(rules).toMatch(/<ul class="entry-rows landing__rules"/);
+    expect(rules).toMatch(/<li class="entry-row"[^>]*><a href="\/dnd-5e-2024\/rules\/conditions\/"[^>]*><span class="entry-row__name"[^>]*>Conditions<\/span><span class="entry-row__key"[^>]*>\d+ sections<\/span><\/a><\/li>/);
+    expect(rules).toMatch(/<span class="entry-row__name"[^>]*>Extensions<\/span><\/a>/);
+  });
+
+  it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {
     const sources = main.slice(main.indexOf('id="sources"'));
-    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/srd-5-2\/"[^>]*data-status="official"/);
-    expect(sources).toMatch(/<span class="book__badge"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
-    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"[^>]*data-status="homebrew"/);
+    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/srd-5-2\/"[^>]*data-status="official"[^>]*>\s*<span class="book__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
+    expect(sources).toMatch(/<span class="status-tag status-tag--official"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
+    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"[^>]*data-status="homebrew"[^>]*>\s*<span class="book__spine"[^>]*>Homebrew<\/span>/);
   });
 
-  it('lists twelve recent entries, each with its type and its source', () => {
+  it('lists twelve recent entries as entry rows with their key lines and source lines', () => {
     const recent = main.slice(main.indexOf('id="recently-added"'));
-    expect([...recent.matchAll(/<li data-type=/g)]).toHaveLength(RECENT);
-    expect(recent).toMatch(/<span class="landing__key"[^>]*>[^<]+<\/span>\s*<span class="landing__source"[^>]*>[^<]+<\/span>/);
+    const rows = [...recent.matchAll(/<li class="entry-row" data-type="[^"]+"><a href="([^"]+)"><span class="entry-row__name">[^<]+<\/span><span class="entry-row__key">([^<]+)<\/span><span class="entry-row__line">([^<]+)<\/span><\/a><\/li>/g)];
+    expect(rows).toHaveLength(RECENT);
+    const first = loadLanding(registry, 'dnd-5e-2024').recent[0]!;
+    expect(rows[0]!.slice(1)).toEqual([`/${first.path}`, first.keyLine, recentLine(first)]);
+  });
+
+  it('reads character/aldric-marrowquill as “Wizard 6” from Uncollected homebrew, and encounter/forbidden-words as “2,800 XP”', () => {
+    const records = landingRecords(registry);
+    const aldric = records.find((r) => r.path === 'dnd-5e-2024/character/aldric-marrowquill/')!;
+    expect([aldric.keyLine, recentLine(aldric)]).toEqual(['Wizard 6', 'Uncollected homebrew · bardic-inspiration']);
+    expect(records.find((r) => r.path === 'dnd-5e-2024/encounter/forbidden-words/')!.keyLine).toBe('2,800 XP');
   });
 
   it('leaves the top bar’s search out, and sends an old Library link on from the head', () => {

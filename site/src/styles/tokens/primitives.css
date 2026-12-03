@@ -56,6 +56,12 @@
     /* Tints: the grounds the official and homebrew colors sit on. */
     --forest-50: #eef4ef;
     --rust-50: #f8eee1;
+    /* Mid tints: the borders of a source band. */
+    --forest-200: #cddfd1;
+    --rust-200: #e5cdae;
+    /* White: a solid status badge's word and a count badge's number. Black: a hovered primary button. */
+    --white: #ffffff;
+    --black: #000000;
 
     /* Font families: the Alegreya superfamily, self-hosted (docs/architecture.md#technology). */
     --family-serif: 'Alegreya', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -85,6 +91,17 @@
     --font-size-key: 0.82rem;
     --font-size-tag: 0.72rem;
     --font-size-section: 1.35rem;
+    /* The landing page's ruleset line, a chapter tile's and a source card's names, a term chip, and the breadcrumb. */
+    --font-size-lede: 1.15rem;
+    --font-size-tile: 1.45rem;
+    --font-size-card: 1.3rem;
+    --font-size-chip: 0.93rem;
+    --font-size-crumb: 0.92rem;
+    --font-size-detail: 0.85rem;
+    /* A button's label and a toast's message, a count badge, and a keyboard hint (relative to its text). */
+    --font-size-control: 0.95rem;
+    --font-size-badge: 0.78rem;
+    --font-size-kbd: 0.78em;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -117,15 +134,33 @@
     --size-top-bar: 3.75rem;
     --size-row-column: 19rem;
     --size-type-bar: 30rem;
+    /* The landing page: its search's height and widest, and its grids' least column widths. */
+    --size-hero-search: 3.1rem;
+    --size-hero-search-width: 34rem;
+    --size-quick-reference-column: 17rem;
+    --size-tile-min: 15rem;
+    --size-source-card-min: 20rem;
+    --size-spine: 3.2rem;
+    /* A button's height, a count badge's least size, and the toast's lift off the bottom edge. */
+    --size-button: 2.4rem;
+    --size-badge: 1.4rem;
+    --size-toast-offset: 1.4rem;
+    /* A keyboard hint's padding, relative to its text. */
+    --size-kbd-block: 0.05em;
+    --size-kbd-inline: 0.45em;
 
     /* Letter spacing. */
     --tracking-tight: -0.01em;
     --tracking-wide: 0.09em;
+    --tracking-lede: 0.02em;
 
     /* Line widths. */
     --stroke-thin: 1px;
     --stroke-medium: 2px;
     --stroke-thick: 3px;
+
+    /* Blur: behind the top bar. */
+    --blur-bar: 8px;
 
     /* Radii. */
     --radius-1: 2px;

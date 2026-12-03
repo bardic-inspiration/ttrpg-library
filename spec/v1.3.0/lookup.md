@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [look, library, entry-page]
+depends: [library, entry-page]
 ---
 
 # Lookup at the table
@@ -46,7 +46,7 @@ from `56rem` a preview beside them.
   and `2.5rem` high, shown on every page but the landing page: a type's page
   shows it too, since it searches everything and no longer repeats the list's
   name filter. Its key hint hides below `35rem`. The landing page's becomes
-  the wide field-styled button ([look.md](look.md) "The landing page")
+  the wide field-styled button ([Landing page](../../docs/site.md#landing-page))
   reading "Look up anything: “grappled”, “fireball”, “aboleth”…".
   Without JavaScript, both stay the
   search forms they are now ([Page header](../../docs/site.md#page-header),
@@ -120,7 +120,7 @@ A rules page keeps its content and anchors ([Rules pages](../../docs/site.md#rul
 and is laid out as a reference chapter:
 
 - **Two columns** from `56rem`: a sticky contents list (`15rem`) on the left,
-  the page's sheet ([look.md](look.md) "The frame") on the right. Below, the
+  the page's sheet ([The frame](../../docs/site.md#the-frame) "Sheets") on the right. Below, the
   contents list sits above the sheet in a bordered box up to `16rem` high
   that scrolls on its own.
 - **The hero** opens the sheet, as a detail page's does
@@ -167,6 +167,16 @@ and is laid out as a reference chapter:
   index text holds no link lists.
 - `npm run a11y` passes on a rules page with Find in use and on a page with a
   rule preview open.
+
+## Open questions
+
+- **Conditions in the sidebar.** `dnd-5e-2024`'s conditions are both an entry
+  type, listed under "More" (17, homebrew included), and a rules page, listed
+  under Rules (16 sections). The prototype lists only the rules page. Should a
+  type whose official entries are a rules page's primitives leave the
+  chapters, with its homebrew entries reached from that rules page and its
+  Extensions page? Until settled, the sidebar and the landing page's Chapters
+  keep "More"; it stops no other part of this area.
 
 ## Out of scope
 

@@ -37,6 +37,7 @@ import Contents from '../components/shell/Contents.astro';
 import Breadcrumb from '../components/shell/Breadcrumb.astro';
 import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button.astro';
+import Toast from '../components/shared/Toast.astro';
 import { isPageType } from '../lib/library';
 import { breadcrumbTrail } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
@@ -120,7 +121,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
       <div class="shell__main">
         <header class="site-header">
           <div class="site-header__inner">
-            <Button variant="icon" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
+            <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
             <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} />
           </div>
         </header>
@@ -132,6 +133,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
         </main>
       </div>
     </div>
+    <Toast />
   </body>
 </html>
 

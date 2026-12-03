@@ -81,7 +81,10 @@
     padding-inline: var(--page-gutter);
   }
 
-  /* The top bar: sticky at the top of the main column as the page scrolls under it. */
+  /*
+   * The top bar: sticky at the top of the main column as the page scrolls under it, the sheet at
+   * 94% over the page, blurred behind, padded to the safe areas.
+   */
   .site-header {
     position: sticky;
     inset-block-start: 0;
@@ -89,8 +92,10 @@
     box-sizing: border-box;
     min-block-size: var(--top-bar-block-size);
     background: var(--header-bg);
+    backdrop-filter: blur(var(--header-blur));
     border-block-end: var(--border-width) solid var(--header-border-color);
     padding-block: var(--space-xs);
+    padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
   }
 
   .site-main {

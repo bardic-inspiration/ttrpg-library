@@ -1,7 +1,7 @@
 /*
  * The shared interaction components (docs/styling.md#shared-components): the disclosure, buttons,
  * the menu button, the card link, the checkbox, chip, and toggle controls, the source band, the
- * section head, entry rows, and the status tag. Every page builds
+ * section head, entry rows, the status tag, the term chip, the toast, and the keyboard hint. Every page builds
  * these through the components beside this file, never on its own, so each pattern has one look
  * and one behavior. Tokens only; knobs live in tokens/components.css.
  */
@@ -61,29 +61,75 @@
 
   /*
    * Buttons: primary for a place's one main action, secondary for every other, icon for an icon
-   * alone with an accessible name (docs/styling.md#shared-components "Buttons").
+   * alone with an accessible name (docs/styling.md#shared-components "Buttons"). Every variant takes
+   * one shape: a fixed height, an icon before the label, and Alegreya Sans at weight 500.
    */
   .button {
     display: inline-flex;
     align-items: center;
     gap: var(--button-gap);
+    block-size: var(--button-height);
+    padding-block: 0;
+    padding-inline: var(--button-padding-inline);
+    border-radius: var(--button-radius);
+    font-family: var(--font-ui);
+    font-size: var(--button-size);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
   }
 
   .button--primary {
     background: var(--button-primary-bg);
     color: var(--button-primary-text);
     border-color: var(--button-primary-bg);
-    font-weight: var(--font-weight-label);
 
     &:hover:not(:disabled) {
       background: var(--button-primary-hover-bg);
       border-color: var(--button-primary-hover-bg);
     }
+
+    /* Pressed ("In collection"): paper on the confirm green, hovered or not. */
+    &[aria-pressed='true'],
+    &[aria-pressed='true']:hover:not(:disabled) {
+      background: var(--button-primary-pressed-bg);
+      border-color: var(--button-primary-pressed-bg);
+    }
   }
 
   .button--icon {
     justify-content: center;
-    padding: var(--control-padding-block);
+    inline-size: var(--button-height);
+    padding: 0;
+  }
+
+  /* A count badge: white on the accent, tabular; muted at zero. */
+  .button__count {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--button-count-size);
+    block-size: var(--button-count-size);
+    padding-inline: var(--space-3xs);
+    border-radius: var(--chip-radius);
+    background: var(--button-count-bg);
+    color: var(--button-count-text);
+    font-size: var(--button-count-text-size);
+    font-variant-numeric: tabular-nums;
+
+    &[data-count='0'] {
+      background: var(--button-count-zero-bg);
+      color: var(--button-count-zero-text);
+    }
+  }
+
+  /* Ghost: no border or ground until hovered. */
+  .button--ghost {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--color-sheet-raised);
+    }
   }
 
   /* The menu button: a secondary button that opens a small menu below it. */
@@ -235,21 +281,24 @@
   }
 
   /*
-   * The source band: whose an entry is, in the official green or the homebrew brown, linking to its
-   * source's page. It wraps inside its band, so a long name never widens the page.
+   * The source band: whose an entry is, in the official green or the homebrew brown, bordered all
+   * round in a mid tint, linking to its source's page. It sizes to its content and wraps inside its
+   * column, so a long name never widens the page.
    */
   .source-band {
     --band-color: var(--color-official);
     --band-bg: var(--color-official-bg);
+    --band-rule: var(--color-official-rule);
 
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-3xs) var(--space-2xs);
+    inline-size: fit-content;
     max-inline-size: 100%;
-    padding: var(--space-2xs) var(--space-s);
-    border-inline-start: var(--border-width-strong) solid var(--band-color);
-    border-radius: var(--radius-control);
+    padding: var(--space-3xs) var(--space-xs) var(--space-3xs) var(--space-3xs);
+    border: var(--border-width) solid var(--band-rule);
+    border-radius: var(--source-band-radius);
     background: var(--band-bg);
     color: var(--band-color);
     font-family: var(--font-ui);
@@ -257,6 +306,7 @@
 
     &:hover {
       color: var(--band-color);
+      background: var(--band-bg);
     }
 
     &:hover .source-band__name {
@@ -267,26 +317,18 @@
   .source-band--homebrew {
     --band-color: var(--color-homebrew);
     --band-bg: var(--color-homebrew-bg);
-  }
-
-  .source-band__badge {
-    padding-inline: var(--space-2xs);
-    border-radius: var(--chip-radius);
-    background: var(--band-color);
-    color: var(--band-bg);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-strong);
+    --band-rule: var(--color-homebrew-rule);
   }
 
   .source-band__name {
     min-inline-size: 0;
     font-weight: var(--font-weight-strong);
+    color: var(--color-text);
     overflow-wrap: anywhere;
   }
 
   .source-band__by {
     min-inline-size: 0;
-    font-size: var(--text-small);
     overflow-wrap: anywhere;
   }
 
@@ -388,5 +430,99 @@
   .status-tag--homebrew {
     background: var(--color-homebrew-bg);
     color: var(--color-homebrew);
+  }
+
+  /* A solid status tag, a source band's: white on its status color. */
+  .status-tag--solid {
+    background: var(--color-official);
+    color: var(--color-on-status);
+  }
+
+  .status-tag--solid.status-tag--homebrew {
+    background: var(--color-homebrew);
+  }
+
+  /* Term chip: a rule as a pill on the sheet, its border and text taking the rules accent when hovered. */
+  .term-chip {
+    display: inline-block;
+    padding: var(--control-padding-block) var(--space-xs);
+    border: var(--term-chip-border);
+    border-radius: var(--chip-radius);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--term-chip-size);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-quick),
+      color var(--duration-quick);
+
+    &:hover {
+      border-color: var(--term-chip-hover);
+      background: var(--sheet-bg);
+      color: var(--term-chip-hover);
+    }
+  }
+
+  /*
+   * The toast: one polite status region, fixed at the bottom center above the safe area, in paper on
+   * ink. It fades and rises in while shown; the duration tokens make that instant under reduced
+   * motion. Hidden, it leaves the accessibility tree once it has faded.
+   */
+  .toast {
+    position: fixed;
+    inset-block-end: calc(var(--toast-offset) + env(safe-area-inset-bottom, 0%));
+    inset-inline-start: 50%;
+    z-index: var(--toast-z);
+    max-inline-size: calc(100vw - 2 * var(--space-s));
+    margin: 0;
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--toast-radius);
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    box-shadow: var(--toast-shadow);
+    font-family: var(--font-ui);
+    font-size: var(--toast-size);
+    line-height: var(--leading-ui);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(var(--toast-rise));
+    transition:
+      opacity var(--duration-base),
+      transform var(--duration-base),
+      visibility var(--duration-base) step-end;
+  }
+
+  .toast--shown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%);
+    transition:
+      opacity var(--duration-base),
+      transform var(--duration-base);
+  }
+
+  /* The style guide's still sample: the toast's look, in place. */
+  .toast--sample {
+    position: static;
+    display: inline-block;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* Keyboard hint: one key, its border the strong rule, thicker under it. */
+  .kbd {
+    padding: var(--kbd-padding);
+    border: var(--kbd-border);
+    border-block-end-width: var(--kbd-border-bottom);
+    border-radius: var(--kbd-radius);
+    background: var(--kbd-bg);
+    color: var(--kbd-text);
+    font-family: var(--font-ui);
+    font-size: var(--kbd-size);
+    white-space: nowrap;
   }
 }
