@@ -13,6 +13,7 @@ import { MAP_TYPE } from '../validate/library.ts';
 import { entryZones, type Link } from '../validate/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
 import { cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '../../lib/rules.ts';
+import { at, refKeys } from './facet-path.ts';
 import { isFlag, type Schema, type SchemaSet } from './schema-walk.ts';
 import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '../../rulesets/module.ts';
 
@@ -42,7 +43,29 @@ export interface TypeConfig {
 }
 
 /** config/types.json (docs/site.md#type-registry). */
-export type Registry = Record<string, { label: string; defaultType?: string; types: Record<string, TypeConfig> }>;
+/** A labelled group of a ruleset's types in the contents sidebar (docs/site.md#type-registry). */
+export interface ChapterGroupConfig {
+  label: string;
+  types: string[];
+}
+
+/**
+ * A group of rule chips on a ruleset's landing page (docs/site.md#type-registry): every primitive
+ * of a rules type, by name, or the rules named by key (`glossary/dash`), in order.
+ */
+export type QuickReferenceGroup = { label: string; type: string } | { label: string; refs: string[] };
+
+export type Registry = Record<
+  string,
+  {
+    label: string;
+    edition?: string;
+    defaultType?: string;
+    chapters?: ChapterGroupConfig[];
+    quickReference?: QuickReferenceGroup[];
+    types: Record<string, TypeConfig>;
+  }
+>;
 
 /** One record of library.json, in the docs/site.md#index-build shape and key order. */
 export interface LibraryRecord {
@@ -105,42 +128,11 @@ async function loadSchemas(ruleset: string, rulesetsRoot: string): Promise<{ fil
 }
 
 /**
- * The value at a dotted path such as `stats.abilities.str`, or undefined. Through an array of objects
- * the rest of the path reads each item, `stats.classes.class` giving every class's `class`: nested
- * arrays flatten, each value once in first-seen order, and undefined when no item has it.
- */
-function at(value: unknown, path: string): unknown {
-  return walk(value, path.split('.'));
-}
-
-function walk(current: unknown, keys: string[]): unknown {
-  if (keys.length === 0) return current;
-  if (Array.isArray(current)) {
-    const values = current.flatMap((item) => {
-      if (typeof item !== 'object' || item === null || Array.isArray(item)) return [];
-      const value = walk(item, keys);
-      return value === undefined ? [] : Array.isArray(value) ? value : [value];
-    });
-    const unique = values.filter((v, i) => values.findIndex((w) => JSON.stringify(w) === JSON.stringify(v)) === i);
-    return unique.length > 0 ? unique : undefined;
-  }
-  if (typeof current !== 'object' || current === null) return undefined;
-  return walk((current as Record<string, unknown>)[keys[0]!], keys.slice(1));
-}
-
-/** A ref facet's value as keys: a ref object reads as its `ref`, an array item by item. */
-function refKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(refKeys);
-  const ref = typeof value === 'object' && value !== null ? (value as { ref?: unknown }).ref : undefined;
-  return typeof ref === 'string' ? ref : value;
-}
-
-/**
  * The registry's facets for one entry, in registry order (docs/site.md#type-registry). A missing value
  * is left out, except an omitted optional flag, which reads as `false` (docs/content-model.md#situational-fields).
  * A ref facet holds its refs' keys.
  */
-function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
+export function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
   const source = { stats: item.stats, derived: item.derived };
   const out: Record<string, unknown> = {};
   for (const { path, ref } of facets) {

@@ -1,0 +1,324 @@
+// The toolbar's filter buttons (docs/site.md#gallery "Filters"): Source, then the type's registry
+// `filters`. A toggle filter is a pressed button in the toolbar itself; every other opens a non-modal
+// popover under its button holding its control: chips, checkboxes (with Find above more than eight),
+// a combobox's checkboxes (always with Find), a range's Min and Max with its presets, or the Sources
+// controls. The values and counts come from lib/gallery/menu.ts.
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { FilterDef } from '../../lib/gallery/config.ts';
+import type { FilterValue } from '../../lib/gallery/state.ts';
+import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type TypeOption, type ValueNode } from '../../lib/gallery/menu.ts';
+import { presetText, rangeText } from '../../lib/gallery/list.ts';
+import { parseNumber } from '../../lib/gallery/values.ts';
+import { formatValue } from '../../lib/format.ts';
+import ChevronDownIcon from '../../icons/ChevronDown.tsx';
+import SearchIcon from '../../icons/Search.tsx';
+import { Checkbox, Chip, PressButton } from '../shared/Controls.tsx';
+import Popover from '../shared/Popover.tsx';
+
+/** The Type dropdown, off a type's page (the style guide's gallery): one type at a time, each option with its count ("Spells (4)"). */
+export function TypeSelect({ types, onChange }: { types: TypeOption[]; onChange: (key: string) => void }) {
+  return (
+    <div class="menu__type">
+      <label for="gallery-type">Type</label>
+      <select id="gallery-type" value={types.find((t) => t.selected)?.key} onChange={(e) => onChange((e.currentTarget as HTMLSelectElement).value)}>
+        {types.map((t) => (
+          <option key={t.key} value={t.key}>
+            {t.label} ({t.count})
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export const idFor = (path: string) => `filter-${path.replace(/[^a-z0-9-]/gi, '-')}`;
+
+/** Checkboxes show a Find field above more values than this; a combobox always does. */
+export const FIND_AFTER = 8;
+
+const selectedOf = (filters: Map<string, FilterValue>, path: string) => {
+  const value = filters.get(path);
+  return value?.kind === 'enum' ? value.values : [];
+};
+
+const flip = (values: string[], key: string) => (values.includes(key) ? values.filter((v) => v !== key) : [...values, key]);
+
+function Count({ n }: { n: number }) {
+  return (
+    <span class="menu__count">
+      {n}
+      <span class="visually-hidden"> {n === 1 ? 'entry' : 'entries'}</span>
+    </span>
+  );
+}
+
+export interface FiltersProps {
+  menu: LibraryMenu;
+  filters: Map<string, FilterValue>;
+  /** Whether Sources differ from a fresh list's. */
+  sourcesActive: boolean;
+  /** Sets an enum filter's values; Official and Homebrew set the author filter's. */
+  onEnum: (path: string, values: string[]) => void;
+  onRange: (path: string, min: number | undefined, max: number | undefined) => void;
+}
+
+/** The filter buttons: Source, then each of the type's filters that shows. */
+export function FilterButtons({ menu, filters, sourcesActive, onEnum, onRange }: FiltersProps) {
+  const sourcesChosen = [...['ruleset', 'source', 'author'].flatMap((path) => selectedOf(filters, path))].length;
+  return (
+    <>
+      <PopoverButton id="filter-sources" label="Source" count={sourcesActive ? sourcesChosen : undefined} active={sourcesActive}>
+        <Sources menu={menu} filters={filters} onEnum={onEnum} onRange={onRange} />
+      </PopoverButton>
+      {menu.filters.map((node) => (
+        <FilterButton key={node.def.path} node={node} filters={filters} onEnum={onEnum} onRange={onRange} />
+      ))}
+    </>
+  );
+}
+
+interface FilterProps {
+  node: FilterNode;
+  filters: Map<string, FilterValue>;
+  onEnum: FiltersProps['onEnum'];
+  onRange: FiltersProps['onRange'];
+}
+
+/** One filter's button: a toggle pressed in place, or a button that opens its control. */
+function FilterButton({ node, filters, onEnum, onRange }: FilterProps) {
+  const path = node.def.path;
+  const selected = selectedOf(filters, path);
+  if (node.kind === 'toggle') {
+    return (
+      <PressButton class="filter-button filter-button--toggle" pressed={node.value.selected} onChange={() => onEnum(path, flip(selected, node.value.key))}>
+        {node.value.label} <Count n={node.value.count} />
+      </PressButton>
+    );
+  }
+  const value = filters.get(path);
+  const range = value?.kind === 'range' ? rangeText(node.def, value.min, value.max) : undefined;
+  return (
+    <PopoverButton id={idFor(path)} label={node.def.label} count={selected.length > 0 ? selected.length : undefined} range={range} active={range !== undefined || selected.length > 0}>
+      <FilterControl node={node} filters={filters} onEnum={onEnum} onRange={onRange} />
+    </PopoverButton>
+  );
+}
+
+/** The control a filter's popover holds. */
+export function FilterControl({ node, filters, onEnum, onRange }: FilterProps) {
+  const path = node.def.path;
+  const selected = selectedOf(filters, path);
+  const toggle = (key: string) => onEnum(path, flip(selected, key));
+  const id = idFor(path);
+  if (node.kind === 'range') return <Range id={id} def={node.def} bounds={node.bounds} value={filters.get(path)} onChange={(min, max) => onRange(path, min, max)} />;
+  if (node.kind === 'chips') {
+    return (
+      <ul class="menu__chips">
+        {node.values.map((value) => (
+          <li key={value.key} data-empty={(value.count === 0 && !value.selected) || undefined}>
+            <Chip pressed={value.selected} onChange={() => toggle(value.key)}>
+              {value.label} <Count n={value.count} />
+            </Chip>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (node.kind === 'toggle') return null;
+  return <FindValues id={id} label={node.def.label} values={node.values} find={node.kind === 'combobox' || countValues(node.values) > FIND_AFTER} onToggle={toggle} />;
+}
+
+const countValues = (values: ValueNode[]): number => values.reduce((n, v) => n + 1 + countValues(v.children), 0);
+
+const flatten = (values: ValueNode[]): ValueNode[] => values.flatMap((v) => [{ ...v, children: [] }, ...flatten(v.children)]);
+
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+
+/** Checkboxes, with a Find field that narrows them to the values whose names contain its text. */
+function FindValues({ id, label, values, find, onToggle }: { id: string; label: string; values: ValueNode[]; find: boolean; onToggle: (key: string) => void }) {
+  const [text, setText] = useState('');
+  const query = fold(text);
+  const shown = query === '' ? values : flatten(values).filter((v) => fold(v.label).includes(query));
+  return (
+    <>
+      {find && (
+        <div class="popover__find">
+          <SearchIcon />
+          <label class="visually-hidden" for={`${id}-find`}>
+            Find {label.toLowerCase()}
+          </label>
+          <input id={`${id}-find`} type="search" placeholder="Find…" autocomplete="off" value={text} onInput={(e) => setText((e.currentTarget as HTMLInputElement).value)} />
+        </div>
+      )}
+      {shown.length === 0 ? <p class="popover__none">No match</p> : <Values id={id} values={shown} onToggle={onToggle} />}
+    </>
+  );
+}
+
+/** A vertical list of checkboxes, each count at its right; a group's groups sit indented under it. */
+function Values({ id, values, onToggle }: { id: string; values: ValueNode[]; onToggle: (key: string) => void }) {
+  return (
+    <ul class="menu__values">
+      {values.map((value) => (
+        <li key={value.key} class="menu__value" data-empty={(value.count === 0 && !value.selected) || undefined}>
+          <Checkbox id={`${id}-${value.key.replace(/[^a-z0-9-]/gi, '-')}`} checked={value.selected} onChange={() => onToggle(value.key)}>
+            {value.label} <Count n={value.count} />
+          </Checkbox>
+          {value.children.length > 0 && <Values id={`${id}-${value.key}`} values={value.children} onToggle={onToggle} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Sources: Official, and Homebrew with its Source and Author values under it, each with its count. */
+function Sources({ menu, filters, onEnum, onRange }: Omit<FiltersProps, 'sourcesActive'>) {
+  const { official, homebrew } = menu.sources;
+  const authors = selectedOf(filters, 'author');
+  return (
+    <ul class="menu__values">
+      <li class="menu__value" data-empty={(official.count === 0 && !official.selected) || undefined}>
+        <Checkbox id="filter-sources-official" checked={official.selected} onChange={() => onEnum('author', flip(authors, official.key))}>
+          {OFFICIAL_LABEL} <Count n={official.count} />
+        </Checkbox>
+      </li>
+      {homebrew && (
+        <li class="menu__value" data-empty={(homebrew.value.count === 0 && !homebrew.value.selected) || undefined}>
+          <Checkbox id="filter-sources-homebrew" checked={homebrew.value.selected} onChange={() => onEnum('author', flip(authors, homebrew.value.key))}>
+            {HOMEBREW_LABEL} <Count n={homebrew.value.count} />
+          </Checkbox>
+          <div class="menu__nested">
+            {homebrew.filters.map((node) => (
+              <fieldset key={node.def.path} class="menu__filter">
+                <legend class="menu__label">{node.def.label}</legend>
+                <FilterControl node={node} filters={filters} onEnum={onEnum} onRange={onRange} />
+              </fieldset>
+            ))}
+          </div>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+interface PopoverButtonProps {
+  id: string;
+  label: string;
+  /** The count of chosen values, shown in a pill. */
+  count?: number;
+  /** A range filter's range, shown in place of a count. */
+  range?: string;
+  active: boolean;
+  children: ComponentChildren;
+}
+
+/** Where focus goes in an opened filter popover: its Find field, else its range Min, else its first value. */
+const FOCUS = ['input[type="search"]', '.menu__bound input', 'input:not(:disabled), button:not(:disabled)'];
+
+/** A filter button and its popover: the filter's label, its count or range, and a chevron. */
+export function PopoverButton({ id, label, count, range, active, children }: PopoverButtonProps) {
+  const trigger = (
+    <>
+      {label}
+      {range !== undefined ? <span class="filter-button__range">{range}</span> : count !== undefined && <span class="filter-button__count">{count}<span class="visually-hidden"> chosen</span></span>}
+      <ChevronDownIcon />
+    </>
+  );
+  return (
+    <Popover id={id} label={label} class="filter" buttonClass="filter-button" active={active} trigger={trigger} focus={FOCUS}>
+      {children}
+    </Popover>
+  );
+}
+
+/**
+ * A range filter's Min and Max inputs, which accept fractions such as `1/8`, and its presets as chips.
+ * Each bound commits only text that parses or is empty, so typing `1/8` or `1.5` passes through `1/`
+ * and `1.` without clearing the filter, and keeps the other bound as the filter holds it.
+ */
+export function Range({
+  id,
+  def,
+  bounds,
+  value,
+  onChange,
+}: {
+  id: string;
+  def: FilterDef;
+  bounds: { min: number; max: number } | undefined;
+  value: FilterValue | undefined;
+  onChange: (min: number | undefined, max: number | undefined) => void;
+}) {
+  const current = value?.kind === 'range' ? value : { min: undefined, max: undefined };
+  const show = (n: number | undefined) => (n === undefined ? '' : formatValue(n, def.format === 'cr' ? 'cr' : undefined));
+  return (
+    <>
+      <div class="menu__range">
+        <Bound id={`${id}-min`} label="Min" value={current.min} placeholder={bounds ? show(bounds.min) : ''} show={show} onCommit={(min) => onChange(min, current.max)} />
+        <Bound id={`${id}-max`} label="Max" value={current.max} placeholder={bounds ? show(bounds.max) : ''} show={show} onCommit={(max) => onChange(current.min, max)} />
+      </div>
+      {def.presets && def.presets.length > 0 && (
+        <ul class="menu__chips" aria-label={`${def.label} presets`}>
+          {def.presets.map(([min, max]) => {
+            const pressed = (current.min ?? null) === min && (current.max ?? null) === max;
+            return (
+              <li key={`${min}-${max}`}>
+                <Chip pressed={pressed} onChange={(on) => (on ? onChange(min ?? undefined, max ?? undefined) : onChange(undefined, undefined))}>
+                  {presetText(def, [min, max])}
+                </Chip>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/**
+ * One bound's input. Its text is the reader's while it has focus; otherwise it shows the filter's
+ * value, following it when the filter changes from outside (a cleared filter, a preset) and when focus leaves.
+ */
+function Bound({
+  id,
+  label,
+  value,
+  placeholder,
+  show,
+  onCommit,
+}: {
+  id: string;
+  label: string;
+  value: number | undefined;
+  placeholder: string;
+  show: (n: number | undefined) => string;
+  onCommit: (n: number | undefined) => void;
+}) {
+  const [text, setText] = useState(show(value));
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (input.current !== document.activeElement) setText(show(value));
+  }, [value]);
+  return (
+    <span class="menu__bound">
+      <label for={id}>{label}</label>
+      <input
+        ref={input}
+        id={id}
+        type="text"
+        inputMode="decimal"
+        size={4}
+        value={text}
+        placeholder={placeholder}
+        onInput={(e) => {
+          const next = (e.currentTarget as HTMLInputElement).value;
+          setText(next);
+          const n = parseNumber(next);
+          if (n !== undefined || next.trim() === '') onCommit(n);
+        }}
+        onBlur={() => setText(show(value))}
+      />
+    </span>
+  );
+}

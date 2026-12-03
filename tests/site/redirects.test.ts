@@ -1,10 +1,10 @@
 // Former type keys (docs/site.md#redirects): old URLs, print keys, and type filters keep working.
 import { describe, expect, it } from 'vitest';
 import { NO_FACET_DATA, galleryConfig } from '../../site/src/lib/gallery/config.ts';
-import { parseQuery } from '../../site/src/lib/gallery/state.ts';
+import { parseQuery, toQuery, typeConfig, withoutType } from '../../site/src/lib/gallery/state.ts';
 import { selectEntries } from '../../site/src/lib/print-run.ts';
 import { parsePrintQuery } from '../../site/src/lib/print.ts';
-import { homeRuleset, homeScript, libraryQuery, pageRuleset } from '../../site/src/lib/gallery/library-url.ts';
+import { defaultType, homeRuleset, homeScript, landingScript, pageRuleset, pageType, rulesetRegistry } from '../../site/src/lib/gallery/library-url.ts';
 import { currentKey, formerTypes, redirectScript, typeAliases } from '../../site/src/lib/redirects.ts';
 import { fixtureRecords, registry, whole } from './gallery/helpers.ts';
 
@@ -55,24 +55,99 @@ describe('redirect pages', () => {
     expect((wand.props.moved as { to: string }).to).toMatch(/\/dnd-5e-2024\/item\/wand-of-wonder\/$/);
   }, 30_000);
 
-  it('give each ruleset its Library page, and send every old type gallery to it with its filter: a type and a former type', async () => {
+  it('give each ruleset its landing page, each type its page, and send a former type’s page to the current type’s', async () => {
     const rulesetPaths = await paths(import('../../site/src/pages/[ruleset]/index.astro'));
-    expect(rulesetPaths.map((p) => [p.params.ruleset, p.props.moved])).toEqual([['dnd-5e-2024', undefined]]);
+    expect(rulesetPaths.map((p) => p.params.ruleset)).toEqual(['dnd-5e-2024']);
     const typePaths = await paths(import('../../site/src/pages/[ruleset]/[type]/index.astro'));
     const moved = (type: string) => typePaths.find((p) => p.params.type === type)?.props.moved;
-    for (const type of Object.keys(reg['dnd-5e-2024']!.types)) expect(moved(type), type).toBe(`/dnd-5e-2024/${libraryQuery(reg, 'dnd-5e-2024', type)}`);
-    expect(moved('creature')).toBe('/dnd-5e-2024/?sort=stats.cr:asc&f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/creature');
-    expect(moved('magic-item')).toBe(moved('item'));
-    expect(moved('item')).toMatch(/f\.type=dnd-5e-2024\/item$/);
+    for (const type of Object.keys(reg['dnd-5e-2024']!.types)) {
+      expect(typePaths.map((p) => p.params.type), type).toContain(type);
+      expect(moved(type), type).toBeUndefined();
+    }
+    expect(moved('magic-item')).toBe('/dnd-5e-2024/item/');
+  });
+});
+
+describe('a type’s page (docs/site.md#gallery)', () => {
+  const home = galleryConfig(rulesetRegistry(reg, 'dnd-5e-2024'));
+  const spells = typeConfig(home, 'dnd-5e-2024/spell');
+  const creatures = typeConfig(home, 'dnd-5e-2024/creature');
+
+  it('opens on its type in its registry defaultSort, ignoring a type the query names', () => {
+    expect(parseQuery(withoutType('?f.type=dnd-5e-2024/creature&f.stats.level=3'), spells).filters.get('type')).toEqual({
+      kind: 'enum',
+      values: ['dnd-5e-2024/spell'],
+    });
+    expect(parseQuery('', creatures).sort).toEqual({ path: 'stats.cr', dir: 'asc' });
   });
 
-  it('the Library reads a redirect’s query as the old gallery’s view', () => {
-    const state = parseQuery(libraryQuery(reg, 'dnd-5e-2024', 'creature'), galleryConfig(reg));
-    expect(state.sort).toEqual({ path: 'stats.cr', dir: 'asc' });
-    expect(Object.fromEntries(state.filters)).toEqual({
-      ruleset: { kind: 'enum', values: ['dnd-5e-2024'] },
-      type: { kind: 'enum', values: ['dnd-5e-2024/creature'] },
-    });
+  it('writes its query without the type or its default sort', () => {
+    const state = parseQuery('?f.stats.level=3', spells);
+    expect(withoutType(toQuery(state, spells))).toBe('?f.stats.level=3');
+    expect(withoutType(toQuery(parseQuery('', creatures), creatures))).toBe('');
+    expect(withoutType(toQuery(parseQuery('?sort=name:asc', creatures), creatures))).toBe('?sort=name:asc');
+  });
+
+  it('drops every type parameter, written or encoded, and keeps the rest in order', () => {
+    expect(withoutType('?q=frost&f.type=spell&f%2Etype=x&sort=name:desc')).toBe('?q=frost&sort=name:desc');
+    expect(withoutType('?f.type=spell')).toBe('');
+    expect(withoutType('')).toBe('');
+  });
+
+  it('is the page a path names when its type is registered', () => {
+    expect(pageType(reg, 'dnd-5e-2024/spell/')).toBe('spell');
+    expect(pageType(reg, 'dnd-5e-2024/magic-item/')).toBeUndefined();
+    expect(pageType(reg, 'dnd-5e-2024/spell/fireball/')).toBeUndefined();
+    expect(pageType(reg, 'dnd-5e-2024/rules/')).toBeUndefined();
+    expect(pageType(reg, 'dnd-5e-2024/')).toBeUndefined();
+  });
+});
+
+describe('an old Library link (docs/site.md#redirects)', () => {
+  const BASE = '/ttrpg-library/';
+  const run = (script: string, search: string, hash = '') => {
+    let went: string | undefined;
+    new Function('location', script)({ search, hash, replace: (next: string) => (went = next) });
+    return went;
+  };
+  const landing = (search: string, hash = '') => run(landingScript(BASE, reg, 'dnd-5e-2024'), search, hash);
+
+  it('opens the type its f.type names, with the rest of the query and the fragment', () => {
+    expect(landing('?f.type=dnd-5e-2024/spell&f.stats.level=3')).toBe('/ttrpg-library/dnd-5e-2024/spell/?f.stats.level=3');
+    expect(landing('?sort=stats.cr:desc&f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/creature', '#x')).toBe(
+      '/ttrpg-library/dnd-5e-2024/creature/?sort=stats.cr:desc&f.ruleset=dnd-5e-2024#x',
+    );
+  });
+
+  it('reads a bare, encoded, upper-case, or former type, and the first value it knows', () => {
+    expect(landing('?f.type=spell')).toBe('/ttrpg-library/dnd-5e-2024/spell/');
+    expect(landing('?f.type=dnd-5e-2024%2FSpell')).toBe('/ttrpg-library/dnd-5e-2024/spell/');
+    expect(landing('?f.type=magic-item')).toBe('/ttrpg-library/dnd-5e-2024/item/');
+    expect(landing('?f.type=gone,feat&f.type=spell')).toBe('/ttrpg-library/dnd-5e-2024/feat/');
+    expect(landing('?f.type=other-ruleset/spell')).toBe('/ttrpg-library/dnd-5e-2024/creature/');
+  });
+
+  it('opens the defaultType page with a search, a sort, or a filter and no type it knows', () => {
+    expect(defaultType(reg, 'dnd-5e-2024')).toBe('creature');
+    expect(landing('?q=frost')).toBe('/ttrpg-library/dnd-5e-2024/creature/?q=frost');
+    expect(landing('?f.stats.cr=2..8&sort=name:desc')).toBe('/ttrpg-library/dnd-5e-2024/creature/?f.stats.cr=2..8&sort=name:desc');
+    expect(landing('?f.ruleset=')).toBe('/ttrpg-library/dnd-5e-2024/creature/?f.ruleset=');
+  });
+
+  it('leaves a bare landing URL, or one with no Library parameter, where it is', () => {
+    expect(landing('')).toBeUndefined();
+    expect(landing('', '#rules')).toBeUndefined();
+    expect(landing('?utm_source=x')).toBeUndefined();
+  });
+
+  it('reaches the spell page on level 3 from /, by way of the landing page', () => {
+    const home = run(homeScript(BASE, reg), '?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell&f.stats.level=3')!;
+    expect(home).toBe('/ttrpg-library/dnd-5e-2024/?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell&f.stats.level=3');
+    const query = home.slice(home.indexOf('?'));
+    const to = landing(query)!;
+    expect(to).toBe('/ttrpg-library/dnd-5e-2024/spell/?f.ruleset=dnd-5e-2024&f.stats.level=3');
+    const spells = typeConfig(galleryConfig(rulesetRegistry(reg, 'dnd-5e-2024')), 'dnd-5e-2024/spell');
+    expect(parseQuery(withoutType(to.slice(to.indexOf('?'))), spells).filters.get('stats.level')).toEqual({ kind: 'enum', values: ['3'] });
   });
 });
 
@@ -84,13 +159,13 @@ describe('the home URL (docs/site.md#redirects)', () => {
     return went;
   };
 
-  it('opens the home ruleset’s Library, the registry’s first, with the query and fragment', () => {
+  it('opens the home ruleset’s landing page, the registry’s first, with the query and fragment', () => {
     expect(homeRuleset(reg)).toBe('dnd-5e-2024');
     expect(run('')).toBe('/ttrpg-library/dnd-5e-2024/');
     expect(run('?q=frost', '#x')).toBe('/ttrpg-library/dnd-5e-2024/?q=frost#x');
   });
 
-  it('opens the Library of the ruleset an old link’s f.ruleset names first, when it is registered', () => {
+  it('opens the landing page of the ruleset an old link’s f.ruleset names first, when it is registered', () => {
     expect(run('?f.ruleset=other&f.type=other/spell')).toBe('/ttrpg-library/other/?f.ruleset=other&f.type=other/spell');
     expect(run('?f.ruleset=Other,dnd-5e-2024')).toBe('/ttrpg-library/other/?f.ruleset=Other,dnd-5e-2024');
     expect(run('?f.ruleset=gone')).toBe('/ttrpg-library/dnd-5e-2024/?f.ruleset=gone');

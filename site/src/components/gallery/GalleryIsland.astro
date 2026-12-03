@@ -1,56 +1,88 @@
 ---
-// Mounts a ruleset's Library gallery island (docs/site.md#pages-and-navigation, docs/site.md#gallery).
-// The island fetches library.json once it runs; without JavaScript, a plain list of each of the
-// ruleset's entries links to its detail page instead, and of each primitive with a card to its
-// rules page section. Below the filter menu, the ruleset's rules pages, in its rules/pages.json order,
-// then its Extensions page when it has one (docs/site.md#gallery "Layout").
+// Mounts a type page's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). The
+// island fetches library.json once it runs, and is given each of the type's entries' subtitles and
+// source bands from the build. The page carries the templates' styles, which the preview pane's
+// fragments rely on (docs/site.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
+// `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
 import Gallery from './Gallery';
-import { entryPath, loadEntries } from '../../lib/library';
-import { libraryFacetData } from '../../lib/gallery/facet-data';
+import Table from './Table';
+import { entryNames, entryPath, loadEntries } from '../../lib/library';
+import { libraryFacetData, loadSchemas } from '../../lib/gallery/facet-data';
+import { galleryConfig, type LibraryRecord, type Registry } from '../../lib/gallery/config';
+import { rulesetRegistry } from '../../lib/gallery/library-url';
+import { sourceNames } from '../../lib/gallery/list';
+import { sortRecords } from '../../lib/gallery/view';
 import { loadRules, primitiveCards } from '../../lib/rules';
+import { entrySubtitle } from '../../lib/subtitle';
+import { entrySource } from '../../lib/contents-load';
+import { sourceBand, type SourceBandData } from '../../lib/source-band';
+// Imported for the templates' styles, which the preview fragments rely on.
+import PreviewEntry from './PreviewEntry.astro';
+import { facetValues } from '../../../../scripts/build-index/index';
 import { url } from '../../lib/url';
+import registryJson from '@library/config/types.json';
 
 interface Props {
   /** The ruleset whose Library this is. */
   ruleset: string;
+  /** The type whose page this is, which the list is fixed to. */
+  type: string;
 }
 
-const { ruleset } = Astro.props;
+const { ruleset, type } = Astro.props;
+const registry = registryJson as unknown as Registry;
+const typeConfig = registry[ruleset]!.types[type]!;
 const rules = loadRules();
 const all = loadEntries(rules);
 // Ref targets' names and the groups a groups facet nests (docs/site.md#gallery "Filters").
 const data = libraryFacetData(rules, all);
-const own = rules.find((data) => data.ruleset === ruleset);
-const rulesLinks = own
-  ? [
-      ...own.pages.map((page) => ({ title: page.title, href: url(`${ruleset}/rules/${page.id}/`) })),
-      ...(own.types.some((t) => t.extensions) ? [{ title: 'Extensions', href: url(`${ruleset}/rules/extensions/`) }] : []),
-    ]
-  : [];
+const names = entryNames(all, rules);
+const schemas = loadSchemas()[ruleset] ?? new Map();
 const entries = [
-  ...all.map(({ entry }) => ({ entry, path: entryPath(entry) })),
-  ...primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, path })),
-]
-  .filter(({ entry }) => entry.ruleset === ruleset)
-  .sort((a, b) => a.entry.name.localeCompare(b.entry.name, 'en', { sensitivity: 'base' }));
+  ...all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt as string | null })),
+  ...primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null })),
+].filter(({ entry }) => entry.ruleset === ruleset && entry.type === type);
+
+void PreviewEntry;
+
+const subtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules)]));
+// Each entry's source band, which the preview pane's head shows.
+const bands: Record<string, SourceBandData> = Object.fromEntries(
+  entries.flatMap(({ entry, path }) => {
+    const source = entrySource(registry, { ruleset: entry.ruleset, type: entry.type, author: entry.author, ...(entry.source !== undefined && { source: entry.source }) });
+    return source ? [[url(path), sourceBand(entry.ruleset, source)]] : [];
+  }),
+);
+
+// The records the static table reads: what library.json holds for each entry's row.
+const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt }) => ({
+  id: entry.id,
+  ruleset: entry.ruleset,
+  source: entry.source ?? null,
+  author: entry.author,
+  type: entry.type,
+  name: entry.name,
+  summary: entry.summary,
+  url: url(path),
+  image: null,
+  diagram: null,
+  facets: facetValues({ stats: entry.stats, derived }, typeConfig.facets, { root: schemas.get(`${type}.schema.json`) ?? {}, files: schemas }),
+  createdAt,
+  refs: [],
+  refBy: [],
+}));
+const info = galleryConfig(rulesetRegistry(registry, ruleset), data).types.get(`${ruleset}/${type}`)!;
+const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegistry(registry, ruleset), data));
 ---
-<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} rules={rulesLinks} />
+<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} bands={bands} />
 <noscript>
-  {rulesLinks.length > 0 && (
-    <nav class="gallery__rules" aria-labelledby="gallery-rules-static">
-      <h2 id="gallery-rules-static" class="gallery__rules-heading">Rules</h2>
-      <ul class="gallery__rules-list">
-        {rulesLinks.map((link) => <li><a href={link.href}>{link.title}</a></li>)}
-      </ul>
-    </nav>
-  )}
-  {entries.length === 0 ? (
+  {sorted.length === 0 ? (
     <p>No entries yet.</p>
   ) : (
-    <ul>
-      {entries.map(({ entry, path }) => (
-        <li><a href={url(path)}>{entry.name}</a>{entry.summary && `: ${entry.summary}`}</li>
-      ))}
-    </ul>
+    <div class="type-list__sheet type-list__sheet--static">
+      <section class="type-list__results" aria-label="Results">
+        <Table records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} />
+      </section>
+    </div>
   )}
 </noscript>

@@ -1,18 +1,21 @@
 ---
-// A ruleset's Library (docs/site.md#pages-and-navigation, docs/site.md#gallery): one gallery of
-// the ruleset's entries, whose filters do the navigating. One page per registered ruleset.
+// A ruleset's landing page (docs/site.md#landing-page). One page per registered ruleset. Its
+// head script sends an old Library link, `/<ruleset>/?…`, on to a type's page (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
-import GalleryIsland from '../../components/gallery/GalleryIsland.astro';
-import registry from '@library/config/types.json';
+import Landing from '../../components/landing/Landing.astro';
+import { landingScript } from '../../lib/gallery/library-url';
+import type { Registry } from '../../lib/gallery/config';
+import { url } from '../../lib/url';
+import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() =>
-  Object.entries(registry).map(([ruleset, config]) => ({ params: { ruleset }, props: { label: config.label } }))) satisfies GetStaticPaths;
+  Object.entries(registryJson as unknown as Registry).map(([ruleset, config]) => ({ params: { ruleset }, props: { label: config.label } }))) satisfies GetStaticPaths;
 
+const registry = registryJson as unknown as Registry;
 const { ruleset } = Astro.params;
 const { label } = Astro.props;
 ---
-<Base title={`${label} Library · TTRPG Content Library`}>
-  <h1 class="visually-hidden">{label} Library</h1>
-  <GalleryIsland ruleset={ruleset} />
+<Base title={`${label} Library · TTRPG Content Library`} headScript={landingScript(url(), registry, ruleset)}>
+  <Landing registry={registry} ruleset={ruleset} />
 </Base>

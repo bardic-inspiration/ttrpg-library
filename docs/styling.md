@@ -39,7 +39,7 @@ on one page, and tests catch accessibility regressions.
 | `tokens/primitives.css` | Raw values: palette, font families, type scale, spacing, radii, shadows, durations | The palette or the scales |
 | `tokens/semantic.css` | Meanings mapped to primitives: `--color-bg`, `--color-text`, `--color-accent`, `--font-heading`, `--space-card`, … | What a role looks like |
 | `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, … | One component's look without touching its code |
-| `tokens/content.css` | Data-driven accents: one variable per entry type and item rarity | Type and rarity colors |
+| `tokens/content.css` | Data-driven accents: one variable per registered entry type and item rarity | Type and rarity colors |
 | `tokens/print.css` | Print sizing and margins for the wide and narrow print layouts, and the page-width breakpoint between them ([Print layout](export.md#print-layout)) | Print density, margins, or the breakpoint |
 
 - **Components use only semantic, component, and content tokens**, never
@@ -51,15 +51,22 @@ on one page, and tests catch accessibility regressions.
   `tests/stylelint.test.ts` proves each rule fires.
 - **Accents come from data attributes**, not per-type CSS. Cards and stat
   blocks carry `data-type` (and `data-rarity` for items), and one rule maps each
-  to `--accent`. A new type needs one variable in `content.css`; without one it
-  falls back to `--color-accent`. Tokens built on `--accent` are re-declared on
+  to `--accent`. Every registered type has its accent in `content.css`, and its
+  mapping rule; `tests/site/accents.test.ts` fails when one is missing. The
+  contents sidebar's swatches read it too. Tokens built on `--accent` are re-declared on
   `[data-type]` and `[data-rarity]`, so each element takes its own accent.
 - **Layout values are tokens too**: card minimum width, gaps, stat-block column
-  gap, and container-query breakpoints. The desktop breakpoint (`64rem`) is one
-  media query in `tokens/components.css` that switches the header grid and
-  gallery layout knobs (`--header-columns`, `--gallery-columns`, and the panel
-  toggles' and panels' layout), since a media query can't read a custom property
-  ([Gallery](site.md#gallery) "Layout").
+  gap, and container-query breakpoints. The frame's breakpoint (`56rem`) is one
+  media query in `tokens/components.css` that switches the frame's knobs
+  (`--shell-columns`, the contents sidebar's and drawer's position, the menu
+  button's display, and the top bar's grid; [The frame](site.md#the-frame)),
+  and the type list's (`40rem`) is another that switches the toolbar's knobs
+  (`--toolbar-name-width`, `--toolbar-filters-wrap`,
+  `--toolbar-filters-overflow`, and `--active-hint-display`), since a media
+  query can't read a custom property. The list's table hides its priority
+  columns by two container queries on its results (`46rem`, then `34rem`),
+  which set `--list-p2-display` and `--list-p1-display`
+  ([Gallery](site.md#gallery) "The table").
 
 ### Palette
 
@@ -69,6 +76,45 @@ on one page, and tests catch accessibility regressions.
   print, and PNG capture all render with it. `tests/site/palette.test.ts`
   fails if a theme attribute or color-scheme query returns to the site's
   source.
+- **The frame's colors** ([The frame](site.md#the-frame)): the **binding**,
+  the contents sidebar's dark ground (`--color-binding`), its raised ground for
+  hover and the current link, its rule, ink, muted ink, title ink, a focus color
+  that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar
+  and the ruleset line; the **desk** (`--color-desk`), the main column's
+  ground, a step darker than the page surface; the **sheet**
+  (`--color-sheet`, `#fdfbf6`), the lighter paper lists, detail pages, and
+  rules pages sit on, with a **raised sheet** (`--color-sheet-raised`) for
+  bars and feet on it and an **inset sheet** (`--color-sheet-inset`) for empty
+  badges and tracks; and the **official** and **homebrew** colors, a green
+  and a brown, each with its tinted ground (`--color-official-bg`,
+  `--color-homebrew-bg`), for status tags, source badges, and cross-source
+  tags, a mid tint (`--color-official-rule`, `--color-homebrew-rule`) for a
+  source band's border, white (`--color-on-status`) for the word on a solid
+  status tag, and the **homebrew spine** (`--color-homebrew-spine`) for a
+  homebrew source card's spine.
+- **Inks and rules:** the ink (`--color-text`, `#1f1c18`) for body text; the
+  **secondary ink** (`--color-text-secondary`) for summaries, sample names,
+  and table cells; the **muted ink** (`--color-text-muted`) for counts,
+  descriptions, and second lines, which reaches 4.5:1 on the desk and the
+  sheet; the **thin rule** (`--color-rule`) between rows and around sheets,
+  and the **strong rule** (`--color-rule-strong`) under section heads.
+- **Focus and confirm:** the focus color (`--color-focus`, `#2b67a8`) rings
+  focus on the desk and the sheet; the **confirm** green (`--color-confirm`)
+  grounds a pressed primary button.
+- **On the accent and the ink:** white (`--color-on-accent`) for a count
+  badge's number on the accent red, and the **deep ink** (`--color-ink-deep`,
+  black) under a hovered primary button.
+- **The rules accent** (`--accent-rule`, the condition slate) marks rule
+  links, and is the accent for term chips and rules pages.
+- **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
+  `--shadow-card` reads) under sheets, tiles, and cards, and the **float
+  shadow** (`--shadow-float`, which `--shadow-raised` reads) under popovers,
+  panes, and drawers. Sheets take `--radius-sheet` (`4px`), tiles and cards
+  `--radius-card` (`6px`), controls
+  `--radius-control` (`7px`), popovers and joined list sheets
+  `--radius-popover` (`10px`), and status tags `--radius-tag` (`3px`).
+- **Type accents:** every registered type has its own accent, each a darker
+  hue that reaches 4.5:1 on the sheet and the desk.
 
 ### Visual direction
 
@@ -77,15 +123,30 @@ on one page, and tests catch accessibility regressions.
   original; it doesn't reproduce official book art, textures, ornaments, or
   logos.
 - **Typefaces:** the Alegreya superfamily (OFL), self-hosted via `@fontsource`:
-  Alegreya SC for headings and stat-block labels, Alegreya for body and rules
-  text, Alegreya Sans for controls and badges. Only weights 400, 500, 700, and
-  400 italic load. Self-hosting keeps PNG captures faithful.
+  - the **display face** (`--font-display`): Alegreya at weight 500
+    (`--font-weight-display`), tight leading, tracked `-0.01em`
+    (`--display-tracking`), for page titles: every `h1`;
+  - **small caps** (`--font-heading`, Alegreya SC): other headings, section
+    heads, and stat-block labels;
+  - Alegreya for body and rules text, and Alegreya Sans for controls, badges,
+    counts, key lines, and labels.
+
+  Uppercase labels, such as the contents sidebar's group headings, are
+  Alegreya Sans at the small step, letter-spaced (`--label-tracking`). Only
+  weights 400, 500, 700, and 400 italic load. Self-hosting keeps PNG captures
+  faithful.
+- **Title sizes** are tokens: the landing page's title (`--title-landing`), a
+  list, source, or rules page's (`--title-page`, which `--text-h1` reads), and
+  a detail page's name (`--title-detail`).
+- **Eyebrow:** the `eyebrow` utility, a small label above a title in Alegreya
+  Sans 700 at `--text-eyebrow`, uppercase and letter-spaced, in
+  `--eyebrow-color`: the muted ink unless a caller sets its accent.
+- **Numbers** in counts and key lines are tabular.
 - **Type scale:** a modular scale (ratio 1.2), `--font-size--1` to
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
   print.
 - **Icons:** a few Lucide icons (ISC) inlined as SVG components in
-  `site/src/icons/`, colored with `currentColor`. Entry types have no icons; the
-  type badge carries the label.
+  `site/src/icons/`, colored with `currentColor`. Entry types have no icons.
 
 ### Hierarchy and standards
 
@@ -94,16 +155,16 @@ shows.
 
 - **Text roles.** Each role reads one semantic token:
 
-  | Role | Token | Step |
+  | Role | Token | Size |
   |---|---|---|
-  | Display (unused by pages today) | `--text-display` | 5 |
-  | Page title, `h1` | `--text-h1` | 4 |
-  | Page section, `h2` | `--text-h2` | 3 |
-  | Subsection, `h3` | `--text-h3` | 2 |
-  | Minor heading, `h4` | `--text-h4` | 1 |
-  | `h5` and `h6` | `--text-h5`, `--text-h6` | 0 |
-  | Body and rules text | `--text-body` | 0 |
-  | Labels, counts, badges, notes, the footer | `--text-small` | −1 |
+  | Display (unused by pages today) | `--text-display` | Step 5 |
+  | Page title, `h1` | `--text-h1` | `--title-page` |
+  | Page section, `h2` | `--text-h2` | Step 3 |
+  | Subsection, `h3` | `--text-h3` | Step 2 |
+  | Minor heading, `h4` | `--text-h4` | Step 1 |
+  | `h5` and `h6` | `--text-h5`, `--text-h6` | Step 0 |
+  | Body and rules text | `--text-body` | `1.0625rem` on screen |
+  | Labels, counts, badges, notes, the footer | `--text-small` | Step −1 |
 
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
@@ -112,7 +173,8 @@ shows.
   token instead: `--card-title-size`, `--statblock-title-size`,
   `--statblock-heading-size`. The site title and a detail page's summary line
   read `--site-title-size` and `--entry-summary-size`. Headings use
-  `--font-heading` (small caps) at the label weight and the tight leading.
+  `--font-heading` (small caps) at the label weight and the tight leading,
+  but an `h1`, which is in the display face.
 - **Stat block sections.** Every section heading inside a stat block carries
   the `statblock-heading` class, which `StatBlock.astro` styles once: the
   stat block heading font, the entry's accent, and `--statblock-heading-size`.
@@ -137,32 +199,36 @@ shows.
 
   Inside a component (a card, a stat block, a control), its own gaps read
   the `--space-*` scale or its component tokens.
-- **Underlines.** Links in running text (rules text, lore, ref lists) stay
-  underlined, so they never rely on color alone. Links in headings (card
-  titles among them), in a `nav` (the footer's links, the contents list, the
-  Library's Rules list), and in the site header underline only on hover and
-  focus. One rule in `base.css` sets this; a component doesn't set a link's
-  underline itself. `tests/site/hierarchy.test.ts` checks the heading sizes,
-  the stat block section headings in screen and print, the rhythm tokens, and
-  the underline rule.
+- **Underlines.** A link in running text (rules text, lore, summaries, ref
+  lists) reads in the text's own color, underlined in its accent at 60%
+  (`--link-accent`: the nearest `data-type`'s accent), so it never relies on
+  color alone; a link to a rules page is underlined dotted in the rules
+  accent. Hovered, it takes its accent with a faint tint of it behind. Links
+  in headings (card titles among them), in a `nav` (the contents sidebar, the
+  breadcrumb, a page's table of contents), in the top bar, and in entry rows
+  read in ink and underline only on hover and focus; an entry row underlines
+  its name alone, in its type's accent. One rule in `base.css` sets this; a
+  component doesn't set a link's underline itself.
+  `tests/site/hierarchy.test.ts` checks the heading sizes, the display face
+  on every `h1`, the stat block section headings in screen and print, the
+  rhythm tokens, and the underline rule.
 
 ### Shared components
 
 Every interactive pattern has one rule and one component, in
 `site/src/components/shared/`, styled by `shared.css` beside them. Pages and
 other components build these patterns only through them.
-`tests/site/shared-components.test.ts` scans `site/src/` and fails when a file
+`tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
-`<button>`, or checkbox, renders a card without `CardLink` (or with an `<a>` of
+`<button>`, checkbox, `<kbd>`, or `<dialog>`, renders a card without `CardLink` (or with an `<a>` of
 its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
-sets a property a shared rule also sets, as the Filters and Rules toggles set
-`display` to hide on desktop, their selectors outrank the shared one on
-specificity (`.gallery__bar > .gallery__filters-toggle` and
-`.gallery__bar > .gallery__rules-toggle` over `.disclosure`), and
-`tests/site/gallery/filters-toggle.test.ts` checks them.
+sets a property a shared rule also sets, its selector outranks the shared one
+on specificity. A component that takes its caller's `class` (a pressed
+button, a sort button, a popover's button) has no rule of its own, so its
+caller styles it.
 
 - **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
   with the same markup). One toggle, with the chevron on its left, pointing
@@ -170,40 +236,140 @@ specificity (`.gallery__bar > .gallery__filters-toggle` and
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The Filters and Rules panel
-  toggles, accordion sections, a detail page's link lists, and the export report
+  `<details>` whose `<summary>` is the toggle. Accordion sections, a detail page's link lists, and the export report
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
-  which lifts every other control on the card (the "In cart" checkbox) above
-  that link and shows the link's focus ring around the card.
+  which lifts every other control on the card (the bookmark) above
+  that link and shows the link's focus ring around the card. In a card
+  without `linked-card`, as a type list's, the card link is its name's link
+  alone, and a click elsewhere on the card opens the preview pane
+  ([Gallery](site.md#gallery) "The preview pane").
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
-  of variants, each with a fixed placement:
+  of variants, each with a fixed placement, all of one shape:
+  `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
+  `--button-size` (`0.95rem`) weight 500, and an icon, if any, before the
+  label. An icon button, and a Ghost button with a `label`, is square.
 
   | Variant | For | Placement |
   |---|---|---|
-  | Primary | A place's one main action: the print view's Print | First in its row |
-  | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
+  | Primary | A place's one main action: the print view's Print. Paper on ink, black when hovered; pressed (`aria-pressed`), paper on the confirm green | First in its row |
+  | Secondary | Every other action: the Collection, the export formats after Print, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
+  | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
+  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection | Under or after the buttons it goes with |
 
-  `MenuButton` is a secondary button that opens a small menu below it, as
-  Export does ([Controls](export.md#controls)). Choosing an item closes the
-  menu, returns focus to the button, and runs it. Escape closes it and
-  returns focus too, and it closes when focus leaves it. `PopoverButton` is a
-  secondary button that opens a panel of controls below it, as the cart menu
-  does ([Gallery](site.md#gallery) "Cart and set actions"); its caller holds
-  whether it's open and renders the panel, with a `close` that can return
-  focus to the button. Escape closes it and returns focus, and it closes when
-  focus leaves it.
+  Any variant takes a **count badge** with `count`: the number after the
+  content, white on the accent red in a pill, tabular, and muted (the inset
+  sheet and the muted ink) at zero, marked by `data-count="0"`. The number is
+  part of the button's text, so it's read with the label.
+
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
-    independent choices, any number of them on: filter types and values, and
-    the "In cart" control on cards and detail pages.
+    independent choices, any number of them on: filter types and values.
   - A **chip** (`Chip`, `aria-pressed`) is one value of a small range, such as
     a spell level, shown as the value alone: a chip facet's filter values
     ([Display](content-model.md#display)).
   - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
     off by itself, not one of a list.
+  - A **pressed button** (`PressButton`, `aria-pressed`, `data-active` while
+    pressed) is a setting shown as a button in its caller's look: a toggle
+    filter in a type list's toolbar.
+  - A **segmented control** (`Segmented`) is one choice of a few, as
+    `aria-pressed` buttons in one bordered group named by its `label`: the
+    pressed one paper on ink. A type list's Table | Cards switch.
+  - A **removable chip** (`RemoveChip`) is a value in force, its label then a
+    ×, named "Remove <label>", that a click removes: a pill on the sheet with a
+    strong-rule border, the accent red when hovered. The active filters bar's
+    chips.
+  - A **sort button** (`SortButton`) is a column header's label as a button,
+    with an arrow after it while its column is the sort (↑ ascending, ↓
+    descending, hidden from assistive technology, since the header carries
+    `aria-sort`).
+- **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
+  `data-active` while its setting is in force) that opens a non-modal dialog
+  (`role="dialog"`, named by its `label`, which heads it as a small uppercase
+  label). The dialog is placed fixed under its button, flipped above it when
+  there's more room there, `12px` inside the viewport and `6px` from its
+  button, and follows its button as the page scrolls or resizes. Opening it
+  moves focus to the first of its caller's `focus` selectors that matches,
+  else the dialog; Escape closes it and returns focus to its button, and a
+  click outside closes it. Changing a value inside keeps it open. Its look,
+  `.popover`, is up to `--popover-width` wide and `--popover-height` high,
+  scrolling on its own, on the sheet with a strong-rule border,
+  `--popover-radius`, and the float shadow. A type list's filter buttons use
+  it ([Gallery](site.md#gallery) "Filters").
+- **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
+  with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
+  entry is: a band tinted official green (`--color-official-bg`) or homebrew
+  brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
+  color with `--source-band-radius`, holding a solid status tag, the source's
+  name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
+  or author>" in the status color, all one link to the source's page
+  ([Source pages](site.md#source-pages)). It sizes to its content, never wider
+  than its column, and wraps inside it. A detail page shows it under the name
+  ([Detail page](site.md#detail-page)).
+- **Section head** (`SectionHead.astro`). A small-caps `h2` at
+  `--section-head-title-size`, a muted description beside it ("329"), an
+  optional action link at the far end ("Browse in the Library →", with a
+  hidden context naming its section), and a strong rule under them all. On a
+  narrow screen the action wraps under the title. With `accent`, the title
+  takes the nearest `data-type`'s accent. Source pages use it
+  ([Source pages](site.md#source-pages)).
+- **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
+  same markup). One link per entry or rule: its name in
+  the body face at weight 500, ellipsized; its key line
+  ([Key lines](site.md#key-lines)) at the right in its type's accent, in
+  Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
+  muted ink. Rows sit in a `<ul class="entry-rows">` with a thin rule under
+  each, flowing in as many columns as fit at `--entry-rows-min-width` with
+  `--entry-rows-gap` between them. Source pages use it. From Preact, a row
+  takes an `action`, a control after its link at the row's end
+  (`entry-row--action`), as the Collection's Remove
+  ([The Collection](site.md#the-collection)).
+- **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
+  named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
+  full width on phones: the sheet with the float shadow, padded to the safe
+  areas, over the ink scrim with `--modal-drawer-blur` behind it. Its `head` is fixed with a thin rule under it, its
+  body scrolls, and its optional `foot` is fixed on the raised sheet over a
+  thin rule. Escape and the scrim close it, and focus returns to what
+  `returnFocus` gives, the control that opened it. Its caller holds whether
+  it's open and puts a Close button in the head. With `sample`, it renders a
+  still copy in place, not modal, for the style guide. With
+  `placement="bottom"`, it rises from the bottom instead, the full width, to
+  `--modal-sheet-top` (`10vh`) from the top, its top corners at
+  `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
+  export ([The Collection](site.md#the-collection)), and a type list's
+  preview pane below `69rem` uses the bottom placement
+  ([Gallery](site.md#gallery) "The preview pane").
+- **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
+  Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
+  color on its tint, with `--status-tag-radius`; with `solid`, in white on
+  its status color, as a source band's (`statusTagClass` in
+  `SourceBand.tsx` gives the band the same classes). A source page's head and
+  the landing page's source cards show it.
+- **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
+  at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
+  border and text take the rules accent. Quick reference uses it
+  ([Landing page](site.md#landing-page)).
+- **Toast** (`Toast.astro`, with `showToast(message)` in
+  `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
+  copying a link, or resetting filters. The page layout renders the one region
+  on every page ([The frame](site.md#the-frame)): `role="status"`, polite,
+  fixed at the bottom center `--toast-offset` above the safe area, in paper on
+  ink with the float shadow and `--toast-radius`. `showToast` shows a message
+  for 2.6 seconds (`TOAST_MS`), fading and rising in over `--duration-base`;
+  a new message replaces the one showing and restarts its time. Hidden, the
+  region fades and then leaves the accessibility tree. On a page without the
+  region it does nothing. With `sample`, `Toast.astro` renders a still copy in
+  place, no live region, for the style guide. `tests/site/toast.test.ts`
+  checks the timing and replacement.
+- **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
+  same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
+  `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
+  `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
+  secondary ink. A page renders no `<kbd>` of its own; the scan above fails
+  one.
 
 ### Accessibility
 
@@ -211,9 +377,18 @@ Target: WCAG 2.2 AA.
 
 - **Contrast.** Text, muted text, accent, and every type and rarity color
   reach 4.5:1 or more on `--color-bg` and `--color-surface`;
-  `--color-control-border` and `--color-focus` reach 3:1 or more. No unit test
-  checks the pairs: axe checks rendered contrast on milestone PRs, and the
-  milestone review checks the pairs ([Milestone review](workflow.md#milestone-review)).
+  `--color-control-border` and `--color-focus` reach 3:1 or more. Every type's
+  accent, text, and muted text reach 4.5:1 on the sheet and the desk, the
+  official and homebrew colors on their tinted grounds (the status tags),
+  white on the official and homebrew colors (a solid status tag), the ink on
+  their tinted grounds (a source band's name), and the binding's inks on the
+  sidebar, with its focus color at 3:1. The ink,
+  secondary and muted inks, focus color, and rules accent reach 4.5:1 on the
+  desk, the sheet, and the raised sheet, the sheet on the confirm green, and
+  the gilt on the homebrew spine. The sheet reaches 4.5:1 on the ink and the
+  deep ink (a primary button and the toast), white on the accent (a count
+  badge), and the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the
+  milestone review checks the rest ([Milestone review](workflow.md#milestone-review)).
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
 - **Keyboard.** Every control is reachable and operable by keyboard, in visual
@@ -227,20 +402,42 @@ Target: WCAG 2.2 AA.
   list of labelled checkboxes or `aria-pressed` chips, each count reading as
   "<n> entries"; a range filter's Min and Max inputs are labelled inside its
   fieldset. Art takes alt text from the entry name.
-- **Motion.** Transitions use duration tokens, which become `0ms` under
-  `prefers-reduced-motion: reduce`; `tests/site/motion.test.ts` checks every
-  one.
+- **Motion.** Every transition and animation the site adds is instant under
+  `prefers-reduced-motion: reduce`. They use duration tokens, which become
+  `0ms` there; Stylelint keeps literal durations out of the site's CSS, and
+  `tests/site/motion.test.ts` checks every duration token, and fails a source
+  under `site/src/` that adds motion no token reaches: smooth scrolling or a
+  scripted animation (`.animate()`).
 - **Zoom and reflow.** Layouts work at 320 CSS px wide and at 200% zoom without
   horizontal scrolling. Data tables scroll inside their own box.
 - **Automated check.** `npm run a11y` runs axe-core through Playwright on the
   built site and fails on any
   serious or critical violation. It serves `site/dist` under the site base and
-  checks each ruleset's Library.
-  From `library.json` it adds the first record's ruleset's Library filtered to its type
-  and its first facet value, the first detail page of each type that has an
+  checks each ruleset's landing page.
+  From `library.json` it adds the first record's type's page filtered to its
+  first facet value, the first detail page of each type that has an
   entry, and the print view of those entries, checked once loaded (with
   `window.print` stubbed). Then it checks every rules page in each ruleset's
-  `rules/pages.json`, plus its Extensions page when it has one. It launches
+  `rules/pages.json`, plus its Extensions page when it has one, and every
+  source page `site/dist` holds ([Source pages](site.md#source-pages)). On the
+  first detail page at 390px it also checks the contents drawer
+  (`scripts/a11y/drawer.ts`): Tab reaches no link of the closed drawer, opening
+  it moves focus to its first link, and Escape returns focus to the menu
+  button ([The frame](site.md#the-frame)). On the filtered type's page, at
+  390 and 1440px, it collects the first card by its bookmark, opens the
+  Collection's drawer, and checks the page with it open
+  (`scripts/a11y/collection.ts`); focus must move into the drawer, and Escape
+  must close it and return focus to the Collection button
+  ([The Collection](site.md#the-collection)). On the same page, at 390 and
+  1440px, it opens a filter's popover and checks the page with it open
+  (`scripts/a11y/popover.ts`); focus must move into it, and Escape must
+  return focus to its button. At 1440 and 820px it presses Enter on the first
+  row or card and checks the page with the preview open, a pane and then a
+  sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
+  must close the preview and return focus to the row
+  ([Gallery](site.md#gallery) "The preview pane"). On every page it checks, and
+  with the drawer open, it fails on any interface text that says "cart"
+  (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
   ([Milestone PRs](workflow.md#milestone-prs)).
@@ -264,7 +461,7 @@ Target: WCAG 2.2 AA.
   long item, a cantrip and a 9th-level spell, and a very long name. Layouts
   are judged against the hard cases.
 - **Snapshots on demand.** `npm run snapshots [label]` captures the style guide,
-  the home page (the first entry's ruleset's Library), and one detail page per
+  the home page (the first entry's ruleset's landing page), and one detail page per
   type from the built site, full-page at 390, 820, and 1440px wide (an 800px viewport height), into the git-ignored
   `snapshots/<label>/` folder as `<page>-<width>.png`. These are the widths a
   UI PR shows ([UI screenshots](workflow.md#ui-screenshots)). A label is one
@@ -301,5 +498,6 @@ Target: WCAG 2.2 AA.
 | Card size, grid density, gaps | `tokens/components.css` |
 | Print density, margins, or the page-width breakpoint | `tokens/print.css` |
 | Stat-block structure or order | The template's parts in `site/src/components/templates/` |
-| A disclosure, button, card link, or control, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`) |
+| A disclosure, button, card link, control, section head, entry row, or status tag, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`, `--section-head-*`, `--entry-row*`, `--status-tag-*`) |
+| A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site.md#key-lines)) |
 | A quick experiment | `overrides.css`, then move the result into tokens or the component |

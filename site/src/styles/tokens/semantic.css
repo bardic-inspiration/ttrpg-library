@@ -12,15 +12,56 @@
     --color-bg: var(--parchment-100);
     --color-surface: var(--parchment-50);
     --color-text: var(--ink-900);
-    --color-text-muted: var(--ink-600);
+    --color-text-secondary: var(--ink-700);
+    --color-text-muted: var(--ink-500);
     --color-accent: var(--red-700);
     --color-border: var(--parchment-400);
     --color-control-border: var(--ink-400);
     --color-focus: var(--blue-700);
+
+    /* The frame (docs/styling.md#palette): the desk under the main column, and the sheets on it. */
+    --color-desk: var(--parchment-200);
+    --color-sheet: var(--parchment-50);
+    --color-sheet-raised: var(--parchment-75);
+    --color-sheet-inset: var(--parchment-150);
+
+    /* Rules: thin between rows and around sheets, strong under section heads. */
+    --color-rule: var(--parchment-250);
+    --color-rule-strong: var(--parchment-300);
+
+    /* A pressed primary button's ground ("In collection"). */
+    --color-confirm: var(--moss-700);
+
+    /* The binding: the contents sidebar's ground, its inks, and the gilt of its current link. */
+    --color-binding: var(--binding-900);
+    --color-binding-raised: var(--binding-800);
+    --color-binding-rule: var(--binding-700);
+    --color-binding-text: var(--binding-100);
+    --color-binding-muted: var(--binding-300);
+    --color-binding-title: var(--parchment-50);
+    --color-gilt: var(--gilt-400);
+    --color-binding-focus: var(--sky-300);
+
+    /* Official and homebrew content: each color on its tinted ground. */
+    --color-official: var(--forest-700);
+    --color-official-bg: var(--forest-50);
+    --color-homebrew: var(--rust-700);
+    --color-homebrew-bg: var(--rust-50);
+    /* A source band's border: a mid tint of its status color. */
+    --color-official-rule: var(--forest-200);
+    --color-homebrew-rule: var(--rust-200);
+    /* The word on a solid status badge, and the number on a count badge. */
+    --color-on-status: var(--white);
+    --color-on-accent: var(--white);
+    /* The deepest ink: a hovered primary button. */
+    --color-ink-deep: var(--black);
+    /* A homebrew source card's spine; an official one is the binding. */
+    --color-homebrew-spine: var(--walnut-900);
   }
 
   /* Type, space, shape, motion, and focus roles. */
   :root {
+    --font-display: var(--family-serif);
     --font-heading: var(--family-serif-sc);
     --font-body: var(--family-serif);
     --font-ui: var(--family-sans);
@@ -28,20 +69,39 @@
     --font-weight-body: var(--weight-regular);
     --font-weight-label: var(--weight-medium);
     --font-weight-strong: var(--weight-bold);
+    --font-weight-display: var(--weight-medium);
 
     --text-small: var(--font-size--1);
-    --text-body: var(--font-size-0);
+    --text-body: var(--font-size-body);
     --text-h6: var(--font-size-0);
     --text-h5: var(--font-size-0);
     --text-h4: var(--font-size-1);
     --text-h3: var(--font-size-2);
     --text-h2: var(--font-size-3);
-    --text-h1: var(--font-size-4);
+    --text-h1: var(--title-page);
     --text-display: var(--font-size-5);
+
+    /* Page titles, in the display face (docs/styling.md#visual-direction). */
+    --title-landing: var(--font-size-title-landing);
+    --title-page: var(--font-size-title-page);
+    --title-detail: var(--font-size-title-detail);
+
+    /* Eyebrows: a small uppercase label above a title. */
+    --text-eyebrow: var(--font-size-eyebrow);
+    /* A section head's title, an entry row's key line, and a status tag. */
+    --text-section-head: var(--font-size-section);
+    --text-key-line: var(--font-size-key);
+    --text-tag: var(--font-size-tag);
 
     --leading-body: var(--leading-normal);
     --leading-heading: var(--leading-tight);
     --leading-ui: var(--leading-snug);
+
+    /* Uppercase labels (eyebrows, group headings): letter-spaced. The display face: tightened. */
+    --label-tracking: var(--tracking-wide);
+    --display-tracking: var(--tracking-tight);
+    /* A lede under a title, as the landing page's ruleset line: tracked a little. */
+    --lede-tracking: var(--tracking-lede);
 
     --space-3xs: var(--size-1);
     --space-2xs: var(--size-2);
@@ -69,12 +129,20 @@
     --border-width: var(--stroke-thin);
     --border-width-strong: var(--stroke-medium);
 
-    --radius-control: var(--radius-2);
-    --radius-card: var(--radius-3);
+    /* Controls, tiles and cards, sheets, popovers and joined list sheets, and status tags. */
+    --radius-control: var(--radius-5);
+    --radius-card: var(--radius-4);
+    --radius-sheet: var(--radius-3);
+    --radius-popover: var(--radius-6);
+    --radius-tag: var(--radius-2);
+    --radius-key: var(--radius-3);
     --radius-chip: var(--radius-pill);
 
-    --shadow-card: var(--shadow-1);
-    --shadow-raised: var(--shadow-2);
+    /* The sheet shadow under sheets, tiles, and cards; the float shadow under popovers, panes, and drawers. */
+    --shadow-sheet: var(--shadow-1);
+    --shadow-float: var(--shadow-2);
+    --shadow-card: var(--shadow-sheet);
+    --shadow-raised: var(--shadow-float);
 
     --duration-quick: var(--duration-fast);
     --duration-base: var(--duration-normal);

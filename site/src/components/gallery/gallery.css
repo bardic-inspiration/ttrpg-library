@@ -1,29 +1,246 @@
 /*
- * Gallery styles (docs/site.md#gallery, docs/styling.md#styling-system): the controls, filter panel, card grid,
- * and cards. Preact islands can't carry a scoped <style>
- * block, so the gallery's components share this file, imported by
- * Gallery.tsx. Tokens only; knobs live in tokens/components.css.
+ * Type list styles (docs/site.md#gallery, docs/styling.md#styling-system): the head, the toolbar and
+ * its filter popovers, the active filters bar, the table, the cards, and the preview pane. Preact islands can't carry a
+ * scoped <style> block, so the list's components share this file, imported by Gallery.tsx. Tokens
+ * only; knobs live in tokens/components.css.
  */
 @layer components {
-  .gallery {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-block-size: 0;
-  }
-
   .gallery__status {
     color: var(--color-text-muted);
   }
 
-  /* Search heads the desktop sidebar, level with Sort, and spans row 2 of the phone bar. */
-  .gallery__search {
-    grid-column: 1 / -1;
+  /* The head: the chapter as an eyebrow in the type's accent, and the type's plural as the h1. */
+  .type-list__head {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block-end: var(--space-2xs);
+  }
+
+  .type-list__eyebrow {
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .type-list__title {
+    font-family: var(--font-display);
+    font-size: var(--list-title-size);
+    line-height: var(--leading-heading);
+  }
+
+  .type-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  /* The count line, and the Table | Cards switch at its right. */
+  .type-list__bar {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .type-list__count {
+    font-family: var(--font-ui);
+    font-size: var(--list-count-size);
+    color: var(--color-text-muted);
+  }
+
+  /* A segmented control: two buttons in one bordered group, the pressed one paper on ink. */
+  .segmented {
+    display: inline-flex;
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-radius: var(--control-radius);
+    background: var(--sheet-bg);
+    overflow: hidden;
+  }
+
+  .segmented__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: var(--space-3xs) var(--space-xs);
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--list-cell-size);
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--color-text);
+      color: var(--sheet-bg);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  /* The sheet, and from the pane breakpoint the preview pane beside it, which narrows the results. */
+  .type-list__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+
+    &[data-preview='pane'] {
+      grid-template-columns: minmax(0, 1fr) var(--preview-width);
+    }
+  }
+
+  /*
+   * The joined sheet: the toolbar with a radius at its top, the active filters bar on the raised sheet,
+   * and the results with a radius at its bottom and the sheet shadow. In the cards view the results
+   * drop the sheet, and the cards sit on the desk.
+   */
+  .type-list__sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar {
+    position: sticky;
+    inset-block-start: var(--top-bar-block-size);
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
+    border-radius: var(--list-sheet-radius) var(--list-sheet-radius) 0 0;
+    font-family: var(--font-ui);
+  }
+
+  .toolbar__name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    flex: 1 1 var(--toolbar-name-width);
+    min-inline-size: 0;
+    block-size: var(--filter-button-height);
+    padding-inline: var(--space-2xs);
+    border: var(--border-width) solid var(--color-control-border);
+    border-radius: var(--filter-button-radius);
+    background: var(--control-bg);
+    color: var(--color-text-muted);
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      outline: none;
+    }
+
+    /* The ring goes around the whole field. */
+    &:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .toolbar__filters {
+    display: flex;
+    flex-wrap: var(--toolbar-filters-wrap);
     align-items: center;
     gap: var(--space-2xs);
     min-inline-size: 0;
-    font-family: var(--control-font);
+    max-inline-size: 100%;
+    overflow-x: var(--toolbar-filters-overflow);
+    scrollbar-width: none;
+  }
+
+  .toolbar__sort {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-inline-start: auto;
+
+    & label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3xs);
+      color: var(--color-text-muted);
+    }
+  }
+
+  .menu__type {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+
+    & label {
+      font-weight: var(--font-weight-label);
+    }
+  }
+
+  /* A filter button: its label, a count or range, then a chevron; the accent and its tint while active. */
+  .filter {
+    flex: none;
+  }
+
+  .filter-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    block-size: var(--filter-button-height);
+    padding-inline: var(--space-xs);
+    border: var(--border-width) solid var(--color-control-border);
+    border-radius: var(--filter-button-radius);
+    background: var(--control-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--list-cell-size);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &[aria-expanded='true'] {
+      border-color: var(--color-text);
+    }
+
+    &[data-active] {
+      border-color: var(--accent);
+      background: var(--filter-active-bg);
+      color: var(--accent);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .filter-button__count {
+    padding: 0 var(--space-2xs);
+    border-radius: var(--chip-radius);
+    background: var(--accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-button__range {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .popover__find {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--color-text-muted);
 
     & input {
       flex: 1;
@@ -31,199 +248,10 @@
     }
   }
 
-  .gallery__sort {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs);
-    font-family: var(--control-font);
+  .popover__none {
+    color: var(--color-text-muted);
   }
 
-  /*
-   * The Library layout (docs/site.md#gallery "Layout"): on desktop, a fixed sidebar beside
-   * scrolling results; on phones and tablets, a thin bar over scrolling results, with Filters and
-   * Rules opening panels over the results. The breakpoint and layout knobs live in
-   * tokens/components.css.
-   */
-  .gallery__layout {
-    display: grid;
-    flex: 1;
-    min-block-size: 0;
-    grid-template-columns: var(--gallery-columns);
-    grid-template-rows: var(--gallery-rows);
-    gap: var(--gallery-layout-gap);
-  }
-
-  .gallery__menu {
-    display: var(--gallery-menu-display);
-    align-content: start;
-    gap: var(--filters-gap);
-    min-inline-size: 0;
-    min-block-size: 0;
-    overflow-y: auto;
-    padding: var(--space-3xs);
-    padding-inline-end: var(--space-xs);
-  }
-
-  /* On phones and tablets, rows 2 and 3 of the bar (search, then Type, Filters, Rules); contents on desktop. */
-  .gallery__bar {
-    display: var(--gallery-bar-display);
-    grid-row: 1;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-2xs);
-    background: var(--header-bg);
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding-inline: var(--page-gutter);
-    padding-block: 0 var(--space-xs);
-    border-block-end: var(--border-width) solid var(--header-border-color);
-
-    &:has(> .gallery__rules-toggle) {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-  }
-
-  /*
-   * The toggles are shared disclosures, whose rule sets display in this layer too; nesting them
-   * under the bar outranks that rule whatever order the bundled stylesheets land in.
-   */
-  .gallery__bar > .gallery__filters-toggle,
-  .gallery__bar > .gallery__rules-toggle {
-    display: var(--panel-toggle-display);
-    align-items: center;
-    gap: var(--space-3xs);
-  }
-
-  .gallery__filters,
-  .gallery__rules {
-    display: grid;
-    align-content: start;
-    align-self: var(--panel-align);
-    grid-row: var(--panel-row);
-    grid-column: var(--panel-column);
-    z-index: var(--panel-z);
-    max-block-size: var(--panel-max-height);
-    min-block-size: var(--panel-min-height);
-    overflow-y: var(--panel-overflow);
-    background: var(--panel-bg);
-    border-block-end: var(--panel-border);
-    box-shadow: var(--panel-shadow);
-    margin-inline: var(--panel-margin-inline);
-    padding: var(--panel-padding);
-    font-family: var(--control-font);
-
-    &:not([data-open]) {
-      display: var(--panel-closed-display);
-    }
-  }
-
-  .gallery__filters {
-    gap: var(--filters-gap);
-  }
-
-  /*
-   * The ruleset's rules pages, below the filters on desktop and in the Rules panel on phones and
-   * tablets: a plain list of links in the menu's text style, under a heading styled as a filter's
-   * label (docs/site.md#gallery "Layout").
-   */
-  .gallery__rules {
-    gap: var(--space-3xs);
-
-    & a {
-      display: inline-block;
-      padding-block: var(--space-3xs);
-      color: var(--color-text);
-    }
-  }
-
-  .gallery__rules-heading {
-    font-family: var(--control-font);
-    font-size: var(--text-body);
-    font-weight: var(--font-weight-label);
-    line-height: inherit;
-  }
-
-  .gallery__rules-list {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .gallery__results {
-    grid-row: var(--results-row);
-    grid-column: var(--results-column);
-    min-inline-size: 0;
-    min-block-size: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: var(--space-xs);
-    padding-block-start: var(--results-padding-block-start);
-  }
-
-  .gallery__results-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2xs) var(--space-s);
-    padding-block-start: var(--results-head-padding-block-start);
-  }
-
-  .gallery__summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-s);
-    font-family: var(--control-font);
-  }
-
-  .gallery__count {
-    font-weight: var(--font-weight-label);
-  }
-
-  .gallery__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
-    align-content: start;
-    gap: var(--grid-gap);
-    min-block-size: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-    padding: var(--space-3xs);
-    padding-block-end: var(--space-s);
-    list-style: none;
-  }
-
-  .gallery__clear {
-    justify-self: start;
-  }
-
-  /*
-   * The menu (docs/site.md#gallery "Filters"): the Type dropdown, Sources, then the active type's
-   * filters, each a labeled control with its values in view.
-   */
-  .menu__type {
-    display: var(--menu-type-display);
-    align-items: center;
-    gap: var(--space-3xs);
-    min-inline-size: 0;
-    font-family: var(--control-font);
-
-    & label {
-      font-weight: var(--font-weight-label);
-    }
-
-    & select {
-      flex: 1;
-      min-inline-size: 0;
-      max-inline-size: 100%;
-    }
-  }
-
-  .menu__sources,
   .menu__filter {
     display: grid;
     gap: var(--space-3xs);
@@ -233,17 +261,10 @@
     border: 0;
   }
 
-  .menu__heading,
   .menu__label {
     padding: 0;
-    font-family: var(--control-font);
-    font-size: var(--text-body);
+    font-size: var(--text-small);
     font-weight: var(--font-weight-label);
-    line-height: inherit;
-  }
-
-  .menu__filter[data-active] > .menu__label {
-    text-decoration: underline;
   }
 
   .menu__values {
@@ -273,7 +294,10 @@
     gap: var(--space-3xs) var(--space-2xs);
 
     & > label {
+      display: flex;
       flex: 1;
+      justify-content: space-between;
+      gap: var(--space-xs);
       min-inline-size: 0;
     }
 
@@ -283,7 +307,12 @@
     }
   }
 
-  /* Chip values (docs/content-model.md#display): a wrapping row. */
+  /* Values with no matches show dimmed. */
+  [data-empty] > label,
+  [data-empty] > .chip {
+    opacity: 0.55;
+  }
+
   .menu__chips {
     display: flex;
     flex-wrap: wrap;
@@ -293,28 +322,21 @@
     list-style: none;
   }
 
-  .menu__filter--toggle {
-    justify-items: start;
-  }
-
-  .menu__filter--combobox input {
-    inline-size: 100%;
-  }
-
   .menu__count {
     color: var(--filter-count-text);
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }
 
-  /* A chip's count reads on its pressed fill too. */
-  .chip[aria-pressed='true'] .menu__count {
+  /* A count reads on a pressed chip's or toggle's fill too. */
+  .chip[aria-pressed='true'] .menu__count,
+  .filter-button[data-active] .menu__count {
     color: inherit;
   }
 
   .menu__range {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--filters-width) / 3)), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2xs);
   }
 
@@ -329,17 +351,339 @@
     }
   }
 
-  /* Cards. */
+  /* The active filters bar, on the raised sheet under the toolbar. */
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--list-raised-bg);
+    border-inline: var(--sheet-border);
+    font-family: var(--font-ui);
+    font-size: var(--list-cell-size);
+
+    /* On phones it hides while it holds only the hint. */
+    &[data-hint] {
+      display: var(--active-hint-display);
+    }
+  }
+
+  .active-filters__label,
+  .active-filters__hint {
+    color: var(--color-text-muted);
+  }
+
+  .active-filters__chips {
+    display: contents;
+    list-style: none;
+  }
+
+  .filter-chip {
+    padding: 0 var(--space-xs);
+    border: var(--filter-chip-border);
+    border-radius: var(--chip-radius);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--filter-chip-hover);
+      color: var(--filter-chip-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .active-filters__add {
+    margin-inline-start: auto;
+  }
+
+  /* The results: the bottom of the sheet in the table view; the table narrows by its own width. */
+  .type-list__results {
+    container: type-list / inline-size;
+    min-inline-size: 0;
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
+    border-block-start: 0;
+    border-radius: 0 0 var(--list-sheet-radius) var(--list-sheet-radius);
+    box-shadow: var(--sheet-shadow);
+  }
+
+  .type-list__sheet[data-view='cards'] .type-list__results {
+    padding-block-start: var(--space-s);
+    background: transparent;
+    border: 0;
+    border-block-start: var(--sheet-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The no-JavaScript table stands alone, with its top radius. */
+  .type-list__sheet--static .type-list__results {
+    border-block-start: var(--sheet-border);
+    border-radius: var(--list-sheet-radius);
+  }
+
+  /* The table. */
+  .list-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-family: var(--font-ui);
+    font-size: var(--list-cell-size);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The header row sticks under the toolbar, whose height the island measures. */
+  .list-table__head {
+    position: sticky;
+    inset-block-start: calc(var(--top-bar-block-size) + var(--toolbar-block-size));
+    z-index: 1;
+    background: var(--sheet-bg);
+    padding: var(--space-2xs) var(--space-xs);
+    border-block-end: var(--list-row-rule);
+    font-size: var(--list-head-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-align: start;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+
+    &[data-sorted] {
+      color: var(--color-text);
+    }
+  }
+
+  .list-table__sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .list-table tbody tr {
+    border-block-end: var(--list-row-rule);
+
+    &:hover {
+      background: var(--list-row-hover);
+    }
+
+    /* A row that previews its entry (docs/site.md#gallery "Keyboard"). */
+    &[tabindex] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    /* The previewed row: tinted, with the type's accent as a bar at its start. */
+    &[aria-selected='true'] {
+      background: var(--list-selected-bg);
+
+      & > :first-child {
+        box-shadow: var(--list-selected-bar);
+      }
+    }
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .list-table td,
+  .list-table tbody th {
+    padding: var(--space-2xs) var(--space-xs);
+    vertical-align: middle;
+    text-align: start;
+  }
+
+  .list-table__name {
+    inline-size: 40%;
+    max-inline-size: 0;
+    font-weight: normal;
+
+    & a {
+      font-family: var(--font-body);
+      font-size: var(--list-name-size);
+      font-weight: var(--font-weight-body);
+      color: var(--color-text);
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  .list-table__subtitle {
+    display: block;
+    overflow: hidden;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list-table td.list-table__first {
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text);
+  }
+
+  .list-table .list-table__number {
+    text-align: end;
+  }
+
+  .list-table__bookmark {
+    inline-size: var(--bookmark-size);
+    padding-inline-end: 0;
+  }
+
+  .list-table__missing {
+    color: var(--color-text-muted);
+  }
+
+  .list-table__col--p1 {
+    display: var(--list-p1-display);
+  }
+
+  .list-table__col--p2 {
+    display: var(--list-p2-display);
+  }
+
+  .list-table td.list-table__source {
+    max-inline-size: 0;
+    inline-size: 20%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hb-tag {
+    margin-inline-end: var(--space-3xs);
+    padding: 0 var(--space-3xs);
+    border-radius: var(--radius-tag);
+    background: var(--hb-tag-bg);
+    color: var(--hb-tag-text);
+    font-size: var(--hb-tag-size);
+    font-weight: var(--font-weight-strong);
+    text-transform: uppercase;
+  }
+
+  .list-table__flags {
+    display: inline-flex;
+    gap: var(--space-3xs);
+  }
+
+  .list-table__flag {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--list-flag-size);
+    border: var(--flag-border);
+    border-radius: var(--radius-tag);
+    font-size: var(--flag-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .list-table__rarity {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .list-table__dot {
+    inline-size: var(--list-dot-size);
+    block-size: var(--list-dot-size);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* No results. */
+  .no-results {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-xl) var(--space-s);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .no-results__title {
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    color: var(--color-text);
+  }
+
+  /* Cards: a grid of up to four columns on the desk. */
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+    align-content: start;
+    gap: var(--grid-gap);
+    padding: 0;
+    list-style: none;
+  }
+
   .card {
     display: grid;
-    grid-template-rows: auto 1fr;
+    align-content: start;
+    gap: var(--space-2xs);
     block-size: 100%;
-    background: var(--card-bg);
-    border: var(--border-width) solid var(--card-border-color);
-    border-block-start: var(--border-width-strong) solid var(--accent);
+    padding: var(--card-padding);
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
     border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
-    overflow: hidden;
+    box-shadow: var(--sheet-shadow);
+
+    &:hover {
+      border-color: var(--color-rule-strong);
+    }
+
+    &[tabindex] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    /* The previewed card, in the type's accent. */
+    &[aria-current='true'] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--sheet-bg), var(--list-selected-bg));
+      box-shadow: var(--list-selected-bar);
+    }
+  }
+
+  .card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .card__key {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .card__art {
@@ -347,17 +691,21 @@
     inline-size: 100%;
     aspect-ratio: var(--art-aspect);
     object-fit: cover;
+    border-radius: var(--radius-tag);
   }
 
-  /* A map's diagram in the art's frame, colored as on its page (styles/diagram.css). */
+  /* A map's diagram in an inset box, colored as on its page (styles/diagram.css). */
   .card__thumbnail {
     display: grid;
-    aspect-ratio: var(--art-aspect);
+    max-block-size: var(--list-card-diagram-height);
     padding: var(--space-2xs);
     background: var(--map-wall-fill);
+    border: var(--sheet-border);
+    border-radius: var(--radius-tag);
 
     & .card__diagram {
-      block-size: 100%;
+      max-block-size: calc(var(--list-card-diagram-height) - var(--space-xs));
+      inline-size: 100%;
     }
 
     /* Too small to read on a card; the page labels the zones. */
@@ -366,38 +714,9 @@
     }
   }
 
-  .card__body {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2xs);
-    padding: var(--card-padding);
-  }
-
-  /*
-   * The name and the official star's slot. The slot is a fixed column on every card, starred or
-   * not, so the name's width and wrapping never depend on the star (docs/site.md#gallery "Cards").
-   */
-  .card__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--card-star-size);
-    align-items: start;
-    gap: var(--space-2xs);
-  }
-
-  .card__official {
-    display: flex;
-    justify-content: end;
-    color: var(--card-star-color);
-
-    & .icon {
-      inline-size: var(--card-star-size);
-      block-size: var(--card-star-size);
-      fill: currentcolor;
-    }
-  }
-
   .card__name {
-    font-size: var(--card-title-size);
+    font-family: var(--font-display);
+    font-size: var(--list-card-name-size);
     overflow-wrap: anywhere;
 
     & .card-link {
@@ -406,14 +725,195 @@
     }
   }
 
-  .card__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs);
-    padding: 0;
-    list-style: none;
+  .card__subtitle {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
 
+  .card__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .card__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xs);
+    border-block-start: var(--sheet-border);
+    font-family: var(--font-ui);
+    font-size: var(--list-card-foot-size);
+    color: var(--color-text-muted);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .card__homebrew {
+    flex: none;
+    padding: 0 var(--space-3xs);
+    border-radius: var(--radius-tag);
+    background: var(--hb-tag-bg);
+    color: var(--hb-tag-text);
+    font-size: var(--hb-tag-size);
+    font-weight: var(--font-weight-strong);
+    text-transform: uppercase;
+  }
+
+  .card__source {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /*
+   * The preview pane (docs/site.md#gallery "The preview pane"). Beside the results it sticks under
+   * the top bar and scrolls on its own, its head sticking at its top and its foot on the raised
+   * sheet; below the pane breakpoint the shared Drawer, risen from the bottom, holds the same parts.
+   */
+  .preview-pane--pane {
+    position: sticky;
+    inset-block-start: calc(var(--top-bar-block-size) + var(--space-2xs));
+    max-block-size: calc(100dvb - var(--top-bar-block-size) - var(--space-s));
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    background: var(--sheet-bg);
+    border: var(--preview-border);
+    border-radius: var(--preview-radius);
+    box-shadow: var(--preview-shadow);
+    overflow: hidden;
+  }
+
+  .preview-pane__sheet {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .preview-pane__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: var(--space-s) var(--space-s) var(--space-xs);
+    background: var(--sheet-bg);
+    border-block-end: var(--preview-border);
+  }
+
+  .preview-pane__body {
+    padding: var(--space-s);
+  }
+
+  .preview-pane__foot {
+    padding: var(--space-2xs) var(--space-s);
+    background: var(--preview-foot-bg);
+    border-block-start: var(--preview-border);
+  }
+
+  /* The head's parts: the key line and Close, the name, the subtitle, the source band, and the buttons. */
+  .preview-pane__intro {
+    flex: 1;
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+
+    & > .source-band {
+      justify-self: start;
+    }
+  }
+
+  .preview-pane__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .preview-pane__key {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .preview-pane__name {
+    font-family: var(--font-display);
+    font-size: var(--preview-name-size);
+    line-height: var(--leading-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .preview-pane__subtitle {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .preview-pane__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-block-start: var(--space-3xs);
+
+    & .button {
+      font-size: var(--text-small);
+    }
+  }
+
+  /* A link set as a secondary button, as the base styles set a button. */
+  .preview-pane__open {
+    background: var(--control-bg);
+    color: var(--control-text);
+    border: var(--control-border);
+    text-decoration: none;
+    transition: background-color var(--duration-quick);
+
+    &:hover {
+      background: var(--color-bg);
+    }
+  }
+
+  .preview-pane__main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .preview-pane__summary {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .preview-pane__status {
+    color: var(--color-text-muted);
+  }
+
+  .preview-pane__foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--preview-foot-size);
+    color: var(--color-text-muted);
+  }
+
+  /* Badges, as the style guide shows them. */
   .badge {
     font-family: var(--badge-font);
     font-size: var(--text-small);
@@ -422,37 +922,5 @@
     border: var(--badge-border);
     border-radius: var(--chip-radius);
     padding: 0 var(--space-2xs);
-  }
-
-  .card__fields {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-  }
-
-  .card__field {
-    display: flex;
-    gap: var(--space-3xs);
-
-    & dt {
-      color: var(--color-text-muted);
-    }
-  }
-
-  .card__summary {
-    font-size: var(--text-small);
-  }
-
-  /*
-   * The source, on a smaller muted line below the summary (docs/site.md#gallery "Cards"). It shows
-   * in full, whatever its length, wrapping instead of overflowing the card.
-   */
-  .card__source {
-    font-family: var(--card-source-font);
-    font-size: var(--text-small);
-    color: var(--card-source-text);
-    overflow-wrap: anywhere;
   }
 }

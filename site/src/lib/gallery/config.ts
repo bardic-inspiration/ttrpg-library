@@ -4,6 +4,7 @@
 import type { Facet, LibraryRecord, Registry } from '../../../../scripts/build-index/index.ts';
 import { PUBLISHER } from '../../../../rulesets/module.ts';
 import type { PhraseBook } from '../../../../lib/wording/book.ts';
+import { capitalize } from '../../../../lib/wording/grammar.ts';
 import { phraseBook } from '../phrases.ts';
 import { formerTypes } from '../redirects.ts';
 import { typeKey } from '../type-key.ts';
@@ -36,7 +37,12 @@ export interface FilterDef {
   cardOnly?: boolean;
   /** In a type's menu, the control its values show in (docs/site.md#type-registry `filters`). */
   control?: Control;
+  /** A range filter's preset ranges, `[min, max]`, with `null` for an open end (docs/site.md#type-registry `filters`). */
+  presets?: Preset[];
 }
+
+/** A range filter's preset: `[min, max]`, either end `null` for open, as creature CR's `[17, null]` reads "17+". */
+export type Preset = [number | null, number | null];
 
 /** A menu filter's control (docs/site.md#type-registry `filters`). */
 export type Control = 'chips' | 'checkboxes' | 'range' | 'toggle' | 'combobox';
@@ -55,6 +61,32 @@ export interface FilterConfig {
   path: string;
   label?: string;
   control: Control;
+  presets?: Preset[];
+}
+
+/** The pseudo-path of the flags column: the type's toggle facets as lettered badges (docs/site.md#type-registry `columns`). */
+export const FLAGS = 'flags';
+
+/** One entry of a type's `columns` in config/types.json. */
+export interface ColumnConfig {
+  path: string;
+  label?: string;
+  priority?: 1 | 2;
+}
+
+/** A list's layout (docs/site.md#type-registry `view`). */
+export type ListView = 'table' | 'cards';
+
+/** One of a type's table columns, resolved: a facet, or the flags column with the facets it shows. */
+export interface ColumnDef {
+  path: string;
+  label: string;
+  /** 2 hides first as the table narrows, then 1; none never hides. */
+  priority?: 1 | 2;
+  /** The facet it reads; absent for the flags column. */
+  def?: FilterDef;
+  /** The flags column's facets, each a lettered badge. */
+  flags?: FilterDef[];
 }
 
 /** One group a groups facet offers (docs/rulesets.md#rules-groups). */
@@ -95,7 +127,7 @@ export interface GalleryConfig {
   /** Ruleset id → its publisher (FacetData). */
   publishers: Record<string, string>;
   defaultSort: SortKey;
-  /** Per type, keyed `<ruleset>/<type>`: its label, card fields, and facets in registry order. */
+  /** Per type, keyed `<ruleset>/<type>`: its label, facets in registry order, and columns. */
   types: Map<string, TypeInfo>;
 }
 
@@ -105,13 +137,21 @@ export interface TypeInfo {
   label: string;
   /** The type's plural label, which the Type dropdown lists. */
   plural: string;
-  cardFields: FilterDef[];
   facets: FilterDef[];
+  /** Every facet in registry order, card-only ones included: what its key line reads (docs/site.md#key-lines). */
+  fields: FilterDef[];
   /** The registry's `filters`: the facets its menu offers, in order, each with its label and control. */
   filters: FilterDef[];
   /** The registry's `defaultSort`, which the redirect from the type's old gallery carries. */
   defaultSort: SortKey;
+  /** The registry's `columns`: the table's columns after the name (docs/site.md#type-registry). */
+  columns: ColumnDef[];
+  /** The registry's `view`: the layout its list opens in. */
+  view: ListView;
 }
+
+/** A flag's letter: the first letter of its facet's label, "C" for Concentration. */
+export const flagLetter = (def: Pick<FilterDef, 'label'>): string => capitalize(def.label).slice(0, 1);
 
 /** A type's key is also the type filter's value (docs/site.md#gallery). */
 export { typeKey };
@@ -176,25 +216,32 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
     rulesetLabels[rulesetId] = ruleset.label;
     for (const [typeId, type] of Object.entries(ruleset.types)) {
       typeLabels[typeKey(rulesetId, typeId)] = type.label;
-      // A card-only facet is a card field, never a filter or a sort (docs/site.md#type-registry).
+      // A card-only facet is shown in a column or on a key line, never a filter or a sort (docs/site.md#type-registry).
       const defs = type.facets.map((facet) => facetDef(facet, rulesetId, typeId, data, books));
       const facets = defs.filter((def) => !def.cardOnly);
-      const cardFields = ((type.cardFields as string[] | undefined) ?? [])
-        .map((path) => defs.find((facet) => facet.path === path))
-        .filter((facet): facet is FilterDef => facet !== undefined);
       const menu = ((type.filters as FilterConfig[] | undefined) ?? []).flatMap((filter) => {
         const facet = facets.find((f) => f.path === filter.path);
-        return facet ? [{ ...facet, label: filter.label ?? facet.label, control: filter.control }] : [];
+        return facet ? [{ ...facet, label: filter.label ?? facet.label, control: filter.control, ...(filter.presets && { presets: filter.presets }) }] : [];
+      });
+      // The flags column shows the type's toggle filters, the facets that read true or false.
+      const flags = menu.filter((f) => f.control === 'toggle');
+      const columns = ((type.columns as ColumnConfig[] | undefined) ?? []).flatMap((column): ColumnDef[] => {
+        const priority = column.priority === undefined ? {} : { priority: column.priority };
+        if (column.path === FLAGS) return flags.length === 0 ? [] : [{ path: FLAGS, label: column.label ?? flags.map(flagLetter).join(' · '), ...priority, flags }];
+        const def = defs.find((f) => f.path === column.path);
+        return def ? [{ path: def.path, label: column.label ?? def.label, ...priority, def }] : [];
       });
       types.set(typeKey(rulesetId, typeId), {
         ruleset: rulesetId,
         type: typeId,
         label: type.label,
         plural: type.plural,
-        cardFields,
         facets,
+        fields: defs,
         filters: menu,
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
+        columns,
+        view: type.view === 'cards' ? 'cards' : 'table',
       });
       for (const facet of facets) if (!filters.has(facet.path)) filters.set(facet.path, facet);
     }
@@ -269,8 +316,8 @@ export function activeType(config: GalleryConfig, filters: ReadonlyMap<string, A
 }
 
 /**
- * Sort choices: name, date added, then each facet of the active type that isn't card-only, in
- * registry order (docs/site.md#gallery "Sort").
+ * Sort choices: name, date added, each facet of the active type that isn't card-only, in
+ * registry order, then the source, which the table's Source column sorts by (docs/site.md#gallery "Sort").
  */
 export function sortChoices(config: GalleryConfig, filters?: ReadonlyMap<string, ActiveFilter>): { path: string; label: string }[] {
   const type = activeType(config, filters);
@@ -278,6 +325,7 @@ export function sortChoices(config: GalleryConfig, filters?: ReadonlyMap<string,
     { path: NAME, label: 'Name' },
     { path: CREATED, label: 'Date added' },
     ...(type?.facets ?? []).map((f) => ({ path: f.path, label: f.label })),
+    { path: SOURCE, label: 'Source' },
   ];
 }
 

@@ -152,14 +152,14 @@ describe('sort choices follow the filters', () => {
   const paths = (filters: Map<string, { kind: 'enum'; values: string[] }>) => sortChoices(library, filters).map((c) => c.path);
   const facetsOf = (type: string) => library.types.get(`dnd-5e-2024/${type}`)!.facets.map((f) => f.path);
 
-  it('offers name, date added, and only the active type’s facets, in registry order', () => {
-    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).toEqual(['name', 'createdAt', ...facetsOf('spell')]);
+  it('offers name, date added, only the active type’s facets, in registry order, then the source', () => {
+    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).toEqual(['name', 'createdAt', ...facetsOf('spell'), 'source']);
     expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).not.toContain('stats.cr');
   });
 
   it('offers the default type’s facets when no type is set, and never a card-only one', () => {
-    expect(paths(new Map())).toEqual(['name', 'createdAt', ...facetsOf('creature')]);
-    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/module'])]]))).toEqual(['name', 'createdAt']);
+    expect(paths(new Map())).toEqual(['name', 'createdAt', ...facetsOf('creature'), 'source']);
+    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/module'])]]))).toEqual(['name', 'createdAt', 'source']);
   });
 
   it('falls back to the default sort when the filters no longer offer the chosen one', () => {

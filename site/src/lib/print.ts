@@ -46,8 +46,8 @@ const FOOTER_BOX = 'font-family: var(--font-ui); font-size: var(--print-footer-s
  * The `@page` rule for a print run: the short attribution in every page's
  * footer. It sets no size, so the paper chosen in the print dialog holds, and
  * no margin, which tokens/print.css sets by page width. Entries stack onto
- * shared pages, so the footer names no entry; the site footer, with the full
- * attribution, prints after the last entry.
+ * shared pages, so the footer names no entry; the print view's own full
+ * attribution prints after the last entry.
  */
 export function pageRules(): string {
   return `@page { @bottom-right { content: ${cssString(SHORT_ATTRIBUTION)}; ${FOOTER_BOX} } }`;

@@ -63,33 +63,42 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).toMatch(/<img class="art-frame art-frame--image[^"]*" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
-  it('links the type to its ruleset’s Library filtered by it, and has no tag links', async () => {
+  it('links the type to its page, and has no tag links', async () => {
     const html = await render('cinder-hound');
     expect(html).not.toContain('f.tags.');
     expect(html).not.toMatch(/>Tags</);
-    expect(html).toContain('class="entry-detail__type" href="/dnd-5e-2024/?sort=stats.cr:asc&amp;f.ruleset=dnd-5e-2024&amp;f.type=dnd-5e-2024/creature"');
+    expect(html).toContain('class="entry-detail__type" href="/dnd-5e-2024/creature/"');
   });
 
-  it('shows source, author, and official or homebrew chips after the type (docs/site.md#detail-page)', async () => {
-    const chips = (html: string) =>
-      [...html.matchAll(/<li class="entry-detail__chip[^"]*"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1] ?? '').trim());
+  it('shows the source band after the type, in place of chips (docs/site.md#detail-page, docs/styling.md#shared-components)', async () => {
+    const band = (html: string) => {
+      const m = html.match(/<a class="(source-band[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/);
+      return m && { class: m[1], href: m[2], text: textOf(m[3] ?? '').replace(/\s+/g, ' ').trim() };
+    };
     // An SRD page: the author "publisher" reads as the ruleset's publisher.
-    expect(chips(await render('sorcerer'))).toEqual(['SRD 5.2', 'Wizards of the Coast', 'Official']);
-    // Homebrew without a source has no source chip.
-    expect(chips(await render('cinder-hound'))).toEqual(['bardic-inspiration', 'Homebrew']);
-    // The type chip stays first, in the same line.
+    expect(band(await render('sorcerer'))).toEqual({
+      class: 'source-band source-band--official',
+      href: '/dnd-5e-2024/sources/srd-5-2/',
+      text: 'Official SRD 5.2 by Wizards of the Coast',
+    });
+    // Homebrew without a source reads as its author's Uncollected homebrew.
+    expect(band(await render('cinder-hound'))).toEqual({
+      class: 'source-band source-band--homebrew',
+      href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/',
+      text: 'Homebrew Uncollected homebrew by bardic-inspiration',
+    });
     const html = await render('sorcerer');
-    const line = html.slice(html.indexOf('entry-detail__type'), html.indexOf('entry-detail__summary'));
-    expect(line.indexOf('entry-detail__type')).toBeLessThan(line.indexOf('SRD 5.2'));
-    // A homebrew entry in a source shows it.
+    expect(html).not.toContain('entry-detail__chip');
+    expect(html.indexOf('entry-detail__type')).toBeLessThan(html.indexOf('source-band'));
+    expect(html.indexOf('source-band')).toBeLessThan(html.indexOf('entry-detail__summary'));
+    // A homebrew entry in a source names it.
     const loaded = lib.byId('cinder-hound');
     const container = await AstroContainer.create();
     const sourced = await container.renderToString(EntryDetail, {
       props: { loaded: { ...loaded, entry: { ...loaded.entry, source: 'Bardic\'s Compendium of Test Fixtures' } }, names: lib.names, targets: lib.targets },
     });
-    expect(chips(sourced)).toEqual(['Bardic\'s Compendium of Test Fixtures', 'bardic-inspiration', 'Homebrew']);
+    expect(band(sourced)).toMatchObject({ href: '/dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/', text: 'Homebrew Bardic\'s Compendium of Test Fixtures by bardic-inspiration' });
   });
-
 
   // The Contribute link in the site nav is the site's only GitHub link (docs/site.md#detail-page).
   it('shows provenance without its source issues, and links nothing on GitHub', async () => {

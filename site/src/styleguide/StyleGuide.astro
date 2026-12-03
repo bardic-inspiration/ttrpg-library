@@ -23,14 +23,32 @@ import SortIcon from '../icons/Sort';
 import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
-import CartMenu from '../components/cart/CartMenu';
-import CartIcon from '../icons/Cart';
+import CollectionDrawer from '../components/cart/CollectionDrawer';
+import { cartTarget } from '../lib/gallery/selection';
+import Bookmark from '../components/cart/Bookmark';
+import BookmarkIcon from '../icons/Bookmark';
+import PlusIcon from '../icons/Plus';
+import CheckIcon from '../icons/Check';
+import CloseIcon from '../icons/Close';
+import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button';
+import SourceBand from '../components/shared/SourceBand.astro';
+import ButtonAstro from '../components/shared/Button.astro';
+import Kbd from '../components/shared/Kbd.astro';
+import Toast from '../components/shared/Toast.astro';
+import SectionHead from '../components/shared/SectionHead.astro';
+import EntryRow from '../components/shared/EntryRow.astro';
+import StatusTag from '../components/shared/StatusTag.astro';
+import TermChip from '../components/shared/TermChip.astro';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
 import Card from '../components/gallery/Card';
-import { Menu, TypeSelect } from '../components/gallery/Menu';
+import { FilterButtons, FilterControl } from '../components/gallery/Filters';
+import { keyLine } from '../lib/key-line';
+import { phraseBook } from '../lib/phrases';
+import { sourceNames } from '../lib/gallery/list';
+import { isDefaultScope } from '../lib/gallery/state';
 import '../components/gallery/gallery.css';
 import sampleArt from '../assets/sample-art.svg';
 import { galleryConfig, type Registry } from '../lib/gallery/config';
@@ -73,7 +91,7 @@ const label = (slug: string) => slug.replace(/-/g, ' ');
 
 const icons = [
   ['Search', SearchIcon], ['Filter', FilterIcon], ['Sort', SortIcon],
-  ['Download', DownloadIcon], ['Print', PrintIcon], ['Cart', CartIcon],
+  ['Download', DownloadIcon], ['Print', PrintIcon], ['Bookmark', BookmarkIcon], ['Plus', PlusIcon], ['Check', CheckIcon], ['Close', CloseIcon],
 ] as const;
 
 // Cards, filters, and templates render the example fixtures, which have one entry per type. The
@@ -91,23 +109,26 @@ const fixtureEntries = loadLibrary(
 const entryNames = namesOf(fixtureEntries);
 const registry = registryJson as unknown as Registry;
 const home = galleryConfig(registry);
-// The Library's menu as it opens, and with another type and filters set.
+// A list's filter buttons and their controls as it opens, and with another type and filters set.
 const menuAt = (query: string) => {
   const state = parseQuery(query, home);
-  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters };
+  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters, sourcesActive: !isDefaultScope(state.filters) };
 };
 const filterStates = [
-  { title: 'As the Library opens it', ...menuAt('') },
+  { title: 'As a list opens', ...menuAt('') },
   { title: 'Spells, with a school chosen', ...menuAt('?f.type=spell&f.stats.school=evocation') },
   { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
-// The cart menu and Export, as the header shows them, on a sample cart.
+// The Collection, as the header shows it, on a sample Collection.
 const sampleCart = [
-  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', type: 'Creature' },
-  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', type: 'Spell' },
+  { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', url: '#sg-samples', keyLine: 'CR 2 · Monstrosity' },
+  { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', url: '#sg-samples', keyLine: 'Level 1 Evocation' },
+  { key: 'dnd-5e-2024/creature/ash-wraith', name: 'Ash Wraith', url: '#sg-samples', keyLine: 'CR 5 · Undead' },
 ];
+const samplePlural = (_ruleset: string, type: string) => ({ creature: 'Creatures', spell: 'Spells' })[type] ?? type;
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
+const cardSources = sourceNames(fixtures.records, registry);
 
 const modes = ['screen', 'capture'] as const;
 ---
@@ -163,11 +184,20 @@ const modes = ['screen', 'capture'] as const;
         <li><p class="sg-heading" style={`font-size: var(--text-h${level})`}>Heading level {level}</p><code>h{level} · --text-h{level}</code></li>
       ))}
     </ul>
+    <h3>Titles and eyebrows</h3>
+    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. An eyebrow sits above a title in the muted ink or its accent.</p>
+    <ul class="sg-list">
+      {['--title-landing', '--title-page', '--title-detail'].map((name) => (
+        <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
+      ))}
+      <li><p class="eyebrow">Creature · CR 2 · Beast</p><code>.eyebrow</code></li>
+    </ul>
     <h3>Links</h3>
     <ul class="sg-list">
-      <li><p>Rules text keeps its underline: the target has the <a href="#sg-type">Grappled</a> condition.</p><code>running text</code></li>
-      <li><nav aria-label="Sample navigation"><a href="#sg-type">Library</a></nav><code>nav and the site header: underline on hover and focus</code></li>
-      <li><h4><a href="#sg-type">Cinder Hound</a></h4><code>headings and card titles: underline on hover and focus</code></li>
+      <li data-type="creature"><p>Running text reads in its own color, underlined in the entry's accent: the hound bays at <a href="#sg-type">Cinder Hound</a>'s call.</p><code>running text</code></li>
+      <li><p>A rules link is dotted in the rules accent: the target has the <a href="#sg-type/rules/">Grappled</a> condition.</p><code>a link to a rules page</code></li>
+      <li><nav aria-label="Sample navigation"><a href="#sg-type">Library</a></nav><code>nav and the site header: ink, underline on hover and focus</code></li>
+      <li><h4><a href="#sg-type">Cinder Hound</a></h4><code>headings and card titles: ink, underline on hover and focus</code></li>
     </ul>
   </section>
 
@@ -227,17 +257,26 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Buttons</h3>
-      <p class="measure">Primary is a place's one main action, first in its row. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on.</p>
+      <p class="measure">Primary is a place's one main action, first in its row, in paper on ink; pressed, it turns the confirm green. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone. Link reads as a link in running text, for a minor action set apart from the buttons beside it, as Clear collection. Every variant has one shape, an icon before its label, and can carry a count badge, muted at zero.</p>
       <div class="cluster">
         <Button variant="primary"><PrintIcon /> Primary</Button>
+        <Button variant="primary" aria-pressed="true"><BookmarkIcon /> Pressed</Button>
         <Button>Secondary</Button>
         <Button variant="icon" label="Download"><DownloadIcon /></Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="ghost" label="Contents"><MenuIcon /></Button>
+        <Button variant="link">Link</Button>
         <Button class="sg-focused">Focused</Button>
         <Button disabled>Disabled</Button>
       </div>
-
-      <h3>Menu button</h3>
-      <p class="measure">A secondary button that opens a small menu below it, as Export does in the cart and Export samples under Samples.</p>
+      <div class="cluster">
+        <Button variant="primary" count={3}><BookmarkIcon /> Primary</Button>
+        <Button variant="primary" aria-pressed="true" count={3}><BookmarkIcon /> Pressed</Button>
+        <Button count={12}><BookmarkIcon /> Secondary</Button>
+        <Button count={0}><BookmarkIcon /> Empty</Button>
+        <Button variant="ghost" count={2}>Ghost</Button>
+        <Button variant="ghost" count={0}>Ghost</Button>
+      </div>
 
       <h3>Click targets</h3>
       <p class="measure">The whole card opens its entry, through the card link on its title; every other control on the card sits above that link. The gallery cards under Samples show it.</p>
@@ -257,6 +296,55 @@ const modes = ['screen', 'capture'] as const;
         <Toggle checked={false} onChange={noop}>Off</Toggle>
         <Toggle checked onChange={noop}>On</Toggle>
       </div>
+
+      <h3>Section head</h3>
+      <p class="measure">A small-caps title, a muted description, an optional action at the far end, and a strong rule under them. With <code>accent</code>, the title takes the section's type accent.</p>
+      <SectionHead id="sg-section-head" title="Recently added" description="12 entries" />
+      <div data-type="creature"><SectionHead id="sg-section-head-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+
+      <h3>Entry rows</h3>
+      <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>
+      <ul class="entry-rows">
+        <EntryRow href="#sg-shared" name="Aboleth" keyLine="CR 10 · Aberration" type="creature" />
+        <EntryRow href="#sg-shared" name="Acid Arrow" keyLine="Level 2 Evocation" type="spell" />
+        <EntryRow href="#sg-shared" name="Aldric Marrowquill" keyLine="Wizard 6" line="Uncollected homebrew · bardic-inspiration" type="character" />
+        <EntryRow href="#sg-shared" name="The Exceedingly Long-Named Gargantuan Clockwork Leviathan of the Sunken Archive" keyLine="CR 23 · Construct" type="creature" />
+      </ul>
+
+      <h3>Status tag</h3>
+      <p class="measure">The status word in its color on its tint; solid, as a source band's, in white on its color.</p>
+      <div class="cluster">
+        <StatusTag official />
+        <StatusTag official={false} />
+        <StatusTag official solid />
+        <StatusTag official={false} solid />
+      </div>
+
+      <h3>Term chip</h3>
+      <p class="measure">A link to a rule as a pill on the sheet; hovered, it takes the rules accent. Quick reference uses it.</p>
+      <ul class="cluster sg-chips">
+        <li><TermChip href="#sg-shared" name="Grappled" /></li>
+        <li><TermChip href="#sg-shared" name="Opportunity Attack" /></li>
+        <li><TermChip href="#sg-shared" name="Difficult Terrain" /></li>
+      </ul>
+
+      <h3>Toast</h3>
+      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
+      <div class="cluster">
+        <Toast sample="Added Aboleth to your collection" />
+        <ButtonAstro data-sg-toast="Link to Grappled copied">Show a toast</ButtonAstro>
+      </div>
+
+      <h3>Keyboard hint</h3>
+      <p class="measure">A key, as the search's shortcut and the palette's footer show it.</p>
+      <p><Kbd>/</Kbd> search · <Kbd>↑</Kbd> <Kbd>↓</Kbd> move · <Kbd>Enter</Kbd> open · <Kbd>Esc</Kbd> close</p>
+
+      <h3>Source band</h3>
+      <p class="measure">Whose an entry is: official in green, homebrew in brown, bordered in a mid tint, linking to its source's page. It sizes to its content; a long name wraps inside the band.</p>
+      <div class="cluster">
+        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} />
+        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} />
+      </div>
     </div>
   </section>
 
@@ -269,12 +357,28 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <label>Search <input type="search" placeholder="Name" /></label>
       </div>
-      <h3>Cart and Export</h3>
-      <div class="cluster sg-exports">
-        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-cart-closed" />
-        <CartMenu cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} id="sg-cart-open" open />
-        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-closed" />
-        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-open" open />
+      <h3>The Collection</h3>
+      <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>
+      <div class="cluster">
+        <Bookmark name="Cinder Hound" inCart={false} />
+        <Bookmark name="Frost Lance" inCart={true} />
+        <Button variant="primary"><PlusIcon /> Add to collection</Button>
+        <Button variant="primary" aria-pressed="true"><CheckIcon /> In collection</Button>
+      </div>
+      <div class="cluster">
+        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-collection-button" />
+      </div>
+      <div class="cluster sg-drawers">
+        <CollectionDrawer
+          cart={sampleCart.map((e) => e.key)}
+          describe={async () => sampleCart}
+          entries={sampleCart}
+          plural={samplePlural}
+          id="sg-collection"
+          sample
+          foot={() => <SetActions target={cartTarget(sampleCart.map((e) => e.key))} base="/" id="sg-collection-export" />}
+        />
+        <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
       <h3>Icons</h3>
@@ -296,8 +400,8 @@ const modes = ['screen', 'capture'] as const;
           <li>
             <Card
               record={record}
-              typeLabel={cardInfo(record).label}
-              cardFields={cardInfo(record).cardFields}
+              keyLine={keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets)}
+              source={cardSources.get(record.url) ?? ''}
               imageSrc={i === 0 ? sampleArt.src : undefined}
               inCart={i === 1}
               onCart={noop}
@@ -306,13 +410,22 @@ const modes = ['screen', 'capture'] as const;
         ))}
       </ul>
 
-      <h3>Filter controls</h3>
+      <h3>Filter buttons and their popovers</h3>
       <div class="sg-filters">
-        {filterStates.map(({ title, menu, filters }) => (
+        {filterStates.map(({ title, menu, filters, sourcesActive }) => (
           <>
             <h4>{title}</h4>
-            <TypeSelect types={menu.types} onChange={noop} />
-            <Menu menu={menu} filters={filters} onEnum={noop} onRange={noop} />
+            <div class="toolbar__filters sg-row">
+              <FilterButtons menu={menu} filters={filters} sourcesActive={sourcesActive} onEnum={noop} onRange={noop} />
+            </div>
+            <div class="sg-popovers">
+              {menu.filters.filter((node) => node.kind !== 'toggle').map((node) => (
+                <div class="popover sg-popover">
+                  <p class="popover__label">{node.def.label}</p>
+                  <FilterControl node={node} filters={filters} onEnum={noop} onRange={noop} />
+                </div>
+              ))}
+            </div>
           </>
         ))}
       </div>
@@ -354,6 +467,14 @@ const modes = ['screen', 'capture'] as const;
     ))}
   </section>
 </Base>
+
+<script>
+  import { showToast } from '../lib/toast';
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-sg-toast]')) {
+    button.addEventListener('click', () => showToast(button.dataset.sgToast ?? ''));
+  }
+</script>
 
 <style>
   @layer components {
@@ -414,6 +535,11 @@ const modes = ['screen', 'capture'] as const;
       border-color: var(--color-border);
     }
 
+    .sg-chips {
+      padding: 0;
+      list-style: none;
+    }
+
     .sg-list {
       display: grid;
       gap: var(--space-xs);
@@ -428,6 +554,13 @@ const modes = ['screen', 'capture'] as const;
     .sg-heading {
       font-family: var(--font-heading);
       font-weight: var(--font-weight-label);
+      line-height: var(--leading-heading);
+    }
+
+    .sg-title {
+      font-family: var(--font-display);
+      font-weight: var(--font-weight-display);
+      letter-spacing: var(--display-tracking);
       line-height: var(--leading-heading);
     }
 
@@ -502,10 +635,9 @@ const modes = ['screen', 'capture'] as const;
       padding: 0;
     }
 
-    /* Room for the open Download menu, which sits below its button. */
-    .sg-exports {
+    /* The drawer's still copies, side by side where they fit. */
+    .sg-drawers {
       align-items: start;
-      padding-block-end: var(--space-2xl);
     }
 
     .sg-cards {
@@ -519,7 +651,17 @@ const modes = ['screen', 'capture'] as const;
     .sg-filters {
       display: grid;
       gap: var(--filters-gap);
-      max-inline-size: var(--filters-width);
+    }
+
+    .sg-popovers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      gap: var(--grid-gap);
+    }
+
+    .sg-popovers :global(.sg-popover) {
+      position: static;
     }
 
   }

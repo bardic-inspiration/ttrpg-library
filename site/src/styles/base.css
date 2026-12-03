@@ -37,31 +37,64 @@
   h5 { font-size: var(--text-h5); }
   h6 { font-size: var(--text-h6); }
 
+  /* Page titles, every h1, in the display face (docs/styling.md#visual-direction). */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
+  }
+
   small {
     font-size: var(--text-small);
   }
 
+  /*
+   * Links (docs/styling.md#hierarchy-and-standards "Underlines"): in running text, a link reads in
+   * the text's own color, underlined in its accent at 60%: the entry's, or the rules accent, dotted,
+   * for a link to a rules page. Hovered, it takes the accent with a faint tint of it behind.
+   */
   a {
-    color: var(--color-accent);
+    --link-accent: var(--accent);
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, var(--link-accent) 60%, transparent);
     text-decoration-thickness: var(--border-width);
     text-underline-offset: var(--space-3xs);
-    transition: color var(--duration-quick);
+    transition:
+      color var(--duration-quick),
+      background-color var(--duration-quick);
 
     &:hover {
-      color: var(--color-text);
+      color: var(--link-accent);
+      background-color: color-mix(in srgb, var(--link-accent) 8%, transparent);
     }
   }
 
+  a[href*='/rules/'] {
+    --link-accent: var(--accent-rule);
+    text-decoration-style: dotted;
+  }
+
   /*
-   * Underlines (docs/styling.md#hierarchy-and-standards): links in running text stay underlined;
-   * links in headings, navigation, and the site header underline only on hover and focus.
+   * Links in headings, navigation, the site header, and entry rows read in ink and underline only
+   * on hover and focus. An entry row underlines its name alone, in its type's accent.
    */
-  :is(h1, h2, h3, h4, h5, h6, nav, .site-header) a {
+  :is(h1, h2, h3, h4, h5, h6, nav, .site-header, .entry-row) a {
     text-decoration-line: none;
 
     &:hover,
     &:focus-visible {
       text-decoration-line: underline;
+      color: inherit;
+      background-color: transparent;
+    }
+  }
+
+  .entry-row a:is(:hover, :focus-visible) {
+    text-decoration-line: none;
+
+    & .entry-row__name {
+      text-decoration-line: underline;
+      text-decoration-color: var(--link-accent);
     }
   }
 
@@ -165,5 +198,10 @@
     block-size: var(--icon-size);
     vertical-align: middle;
     flex-shrink: 0;
+  }
+
+  /* A filled icon, such as a bookmark whose entry is collected. */
+  .icon--filled {
+    fill: currentColor;
   }
 }

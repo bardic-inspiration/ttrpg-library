@@ -8,7 +8,7 @@ import { configuredChoices, modules } from '../../../site/src/exporters/index.ts
 import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '../../../site/src/exporters/io.ts';
 import { cartKey } from '../../../site/src/lib/cart.ts';
 import type { LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { setTarget, targetText } from '../../../site/src/lib/gallery/selection.ts';
+import { setTarget } from '../../../site/src/lib/gallery/selection.ts';
 import { fixtureLibrary } from '../library-fixtures.ts';
 import { record } from './helpers.ts';
 
@@ -29,11 +29,6 @@ describe('setTarget', () => {
 
   it('targets nothing while the cart is empty', () => {
     expect(setTarget(all, []).records).toEqual([]);
-  });
-
-  it('says what it targets', () => {
-    expect(targetText(setTarget(all, keys(a!, b!, c!)))).toBe('3 in cart');
-    expect(targetText(setTarget(all, []))).toBe('0 in cart');
   });
 });
 
@@ -125,26 +120,25 @@ describe('runSetExport (docs/export.md#exporter-interface)', () => {
   });
 });
 
-describe('Export (docs/export.md#controls)', () => {
+describe('the Collection’s export (docs/export.md#controls)', () => {
   const render = (target: ReturnType<typeof setTarget>, props: Record<string, unknown> = {}) => renderToString(h(SetActions, { target, base: BASE, ...props }));
-  const formats = (html: string) => [...html.matchAll(/class="menu-button__item">([^<]+)</g)].map((m) => m[1]);
+  const formats = (html: string) => [...html.matchAll(/<button type="button" class="button button--(?:primary|secondary)"[^>]*>([^<]+)</g)].map((m) => m[1]);
 
-  it('is one menu button, named for the cart, its menu closed', () => {
+  it('is titled for the Collection’s count, naming a group of one button per format, then Clear', () => {
     const html = render(setTarget(all, keys(a!, b!, c!)));
-    expect(html).toContain('Export<span class="visually-hidden"> 3 in cart</span>');
-    expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="export-menu"/);
-    expect(html).toMatch(/<ul id="export-menu"[^>]*hidden/);
-    expect(html.match(/<button/g)).toHaveLength(1 + configuredChoices().length);
+    expect(html).toContain('<p class="eyebrow set-actions__title" id="collection-export-title">Export 3 entries</p>');
+    expect(html).toContain('<div class="set-actions__formats" role="group" aria-labelledby="collection-export-title">');
+    expect(html.match(/<button/g)).toHaveLength(configuredChoices().length + 1);
+    expect(html).toContain('<button type="button" class="button button--link set-actions__clear">Clear collection</button>');
+    expect(render(setTarget(all, keys(a!)))).toContain('>Export 1 entry<');
   });
 
-  it('lists Print first, then the download formats in config order, PNG while the cart holds a card entry', () => {
-    const open = render(setTarget(all, keys(a!, b!)), { open: true });
-    expect(open).toMatch(/aria-expanded="true"/);
-    expect(formats(open)).toEqual(['Print', 'PNG', 'JSON', 'Open5e']);
+  it('lists Print first, then the download formats in config order, PNG while the Collection holds a card entry', () => {
+    expect(formats(render(setTarget(all, keys(a!, b!))))).toEqual(['Print', 'PNG', 'JSON', 'Open5e']);
     const classes = [record({ id: 'wizard', type: 'class' }), record({ id: 'bard', type: 'class' })];
-    const pagesOnly = render(setTarget(classes, keys(...classes)), { open: true, pageTypes: ['dnd-5e-2024/class'] });
+    const pagesOnly = render(setTarget(classes, keys(...classes)), { pageTypes: ['dnd-5e-2024/class'] });
     expect(formats(pagesOnly)).toEqual(['Print', 'JSON', 'Open5e']);
-    const mixed = render(setTarget([...classes, a!], keys(classes[0]!, a!)), { open: true, pageTypes: ['dnd-5e-2024/class'] });
+    const mixed = render(setTarget([...classes, a!], keys(classes[0]!, a!)), { pageTypes: ['dnd-5e-2024/class'] });
     expect(formats(mixed)).toContain('PNG');
   });
 
@@ -154,10 +148,8 @@ describe('Export (docs/export.md#controls)', () => {
     expect(html).not.toContain('Page size');
   });
 
-  it('is disabled, its menu closed, while the cart is empty, whatever the filters show', () => {
-    const html = render(setTarget(all, []), { open: true });
-    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(1);
-    expect(html).toMatch(/<ul id="export-menu"[^>]*hidden/);
+  it('disables the formats while the Collection is empty, offering no card-only format', () => {
+    expect(render(setTarget(all, [])).match(/<button[^>]*button--(?:primary|secondary)[^>]*disabled/g)).toHaveLength(configuredChoices().filter((e) => !e.cardsOnly).length);
     expect(render(setTarget(all, keys(a!)))).not.toMatch(/<button[^>]*disabled/);
   });
 

@@ -26,7 +26,7 @@ within the one repo, not by convention.
 | Opened by | Routines, or the owner for `manual/`, or a session the owner starts for SRD work | The owner, or a Claude session the owner starts |
 | Lane label (auto) | `content` | `dev` |
 | Area labels (auto, from paths) | none | `ui` (`site/**`), `ruleset` (`rulesets/**` except guidelines), `generation` (`rulesets/*/guidelines/**`, `.claude/skills/**`, `config/defaults.json`, `docs/routines.md`), `ci` (`.github/**`), `migration` (`content/**`, `assets/images/**`) |
-| Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`). The `queue` label marks the one tracking issue that is the active dev queue ([Dev Queue](../AGENTS.md#dev-queue)) |
+| Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`) |
 | PR template | `content.md`, filled by the routine | `dev.md`: what and why, decisions, testing, screenshots for `ui` ([UI screenshots](#ui-screenshots)), migration notes |
 | PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>`, such as `ui: tighten stat-block spacing` |
 | CI | Content checks | Full checks |
@@ -289,8 +289,8 @@ themselves; releases name their content changes in the changelog.
   and dates it the day it merges. Dev PRs don't edit the changelog as they
   go, so parallel sessions never conflict over it. After the merge, the owner
   tags the commit and publishes the GitHub release, and a new "Spot Fixes"
-  issue for the version takes the `queue` label if no milestone is open
-  ([`AGENTS.md`](../AGENTS.md) "Dev Queue").
+  issue for the version is the active queue if no milestone is open
+  ([`spec/roadmap.md`](../spec/roadmap.md#order)).
 - **Version names.** Versions are named by their tags. Until v1.1.0, the
   project called its versions v1, v2, and v3. At the v1.1.0 release they were
   renamed to the tag names: v1 is v1.0.0, v2 is v1.1.0, and v3 is v1.2.0.

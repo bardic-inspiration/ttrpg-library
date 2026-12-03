@@ -1,4 +1,4 @@
-// What the Export button runs on (docs/site.md#gallery "Cart and set actions",
+// What the Collection's export runs on (docs/site.md#gallery "Cart and set actions",
 // docs/export.md#exporter-interface): the print cart, and only the cart, on every page.
 import type { EntryKey } from '../../exporters/types.ts';
 import { cartKey } from '../cart.ts';
@@ -17,9 +17,6 @@ export function setTarget(all: LibraryRecord[], cart: readonly string[]): SetTar
   const byKey = new Map(all.map((record) => [cartKey(record), record]));
   return { records: cart.flatMap((key) => byKey.get(key) ?? []) };
 }
-
-/** Says what an export targets: "3 in cart". */
-export const targetText = ({ records }: SetTarget): string => `${records.length} in cart`;
 
 /** A cart key's entry, or nothing when the key isn't `<ruleset>/<type>/<id>`. */
 export function keyEntry(key: string): EntryKey[] {

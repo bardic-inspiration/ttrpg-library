@@ -69,7 +69,7 @@ in the issue's Scope.
    type's view (`?f.type=<ruleset>/<type>`). For rules pages, take every page,
    since their sections differ.
 4. Capture those, plus the states a static shot misses (the mobile Filters
-   and Rules panels open, a card hovered, a section a link lands on), with a
+   panel and contents drawer open, a card hovered, a section a link lands on), with a
    scratch script in the git-ignored `snapshots/` folder that reuses the
    repo's server and browser:
 

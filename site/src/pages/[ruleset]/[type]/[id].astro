@@ -1,7 +1,7 @@
 ---
 // Detail page for one entry (docs/site.md#pages-and-navigation, docs/site.md#detail-page), with Open Graph tags from
-// the entry's name, summary, and art, its "In cart" checkbox, and an encounter's Difficulty section
-// (docs/site.md#difficulty-calculator). The header's Export acts on the cart (docs/export.md#controls).
+// the entry's name, summary, and art, its Collection button, and an encounter's Difficulty section
+// (docs/site.md#difficulty-calculator). The header's Export acts on the Collection (docs/export.md#controls).
 // A renamed type's old detail URLs redirect here (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
@@ -52,6 +52,7 @@ const props = Astro.props;
 ) : (
   <Base
     title={`${props.loaded.entry.name} · TTRPG Content Library`}
+    crumb={props.loaded.entry.name}
     og={{
       title: props.loaded.entry.name,
       description: props.loaded.entry.summary,

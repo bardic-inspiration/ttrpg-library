@@ -1,9 +1,12 @@
 ---
-// Page shell (docs/site.md#pages-and-navigation, docs/styling.md#styling-system). Loads the fonts and the global styles in
-// cascade-layer order, and wraps every page in the header, main column, and footer. The header is
-// one row: the site name, then search (off a Library), then the cart and Export
-// (docs/site.md#page-header). Every page carries the capture fragments' styles, since Export can
-// capture the cart's entries as PNG anywhere (docs/export.md#png).
+// Page shell (docs/site.md#the-frame, docs/styling.md#styling-system). Loads the fonts and the global styles in
+// cascade-layer order, and wraps every page in the frame: the contents sidebar
+// (docs/site.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
+// The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
+// search (off a landing page and a type's page), then the Collection and Export (docs/site.md#page-header).
+// A page below a landing page opens with its breadcrumb (docs/site.md#breadcrumbs). Every page carries
+// the capture fragments' styles, since Export can capture the Collection's entries as PNG anywhere
+// (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/500.css';
@@ -27,14 +30,20 @@ import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
 import { isPreview } from '../../../lib/site.ts';
-import Footer from '../components/Footer.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions';
+import Contents from '../components/shell/Contents.astro';
+import Breadcrumb from '../components/shell/Breadcrumb.astro';
+import MenuIcon from '../icons/Menu';
+import Button from '../components/shared/Button.astro';
+import Toast from '../components/shared/Toast.astro';
 import { isPageType } from '../lib/library';
+import { breadcrumbTrail } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
-import { homeRuleset, libraryPath, pageRuleset } from '../lib/gallery/library-url';
+import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
+import { headerFacetData } from '../lib/gallery/facet-data';
 import { url } from '../lib/url';
 import registryJson from '@library/config/types.json';
 
@@ -48,15 +57,27 @@ interface Props {
   redirect?: string;
   /** The script that sends the reader on, in place of the one `redirect` implies (`/`'s, docs/site.md#redirects). */
   redirectWith?: string;
+  /** An inline script that runs first, on a page that isn't a redirect: a landing page's, which sends an old Library link on (docs/site.md#redirects). */
+  headScript?: string;
+  /** The page's own name as the last item of its breadcrumb (docs/site.md#breadcrumbs); every page below a landing page that isn't a redirect gives one. */
+  crumb?: string;
 }
 
-const { title, noindex = false, og, redirect, redirectWith } = Astro.props;
-// Search opens, and the set export follows, the Library of the page's ruleset, or of the home
-// ruleset off every ruleset's pages (docs/site.md#page-header).
+const { title, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
+// Search opens the `defaultType` page of the page's ruleset, or of the home ruleset off every
+// ruleset's pages (docs/site.md#page-header). A landing page leads with its own search, and a
+// type's page has its gallery's, so the top bar leaves search out on both; on a type's page it
+// reads the gallery's records.
 const registry = registryJson as unknown as Registry;
 const here = Astro.url.pathname;
-const ruleset = (here.startsWith(url()) && pageRuleset(registry, here.slice(url().length))) || homeRuleset(registry);
-const library = url(libraryPath(ruleset));
+const path = here.startsWith(url()) ? here.slice(url().length) : '';
+const ruleset = pageRuleset(registry, path) || homeRuleset(registry);
+const landing = path === libraryPath(ruleset);
+const gallery = pageType(registry, path) !== undefined;
+const search = landing || gallery ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
+// Every page below a landing page opens with its breadcrumb, so a page without its crumb fails the build.
+const trail = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
+if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site.md#breadcrumbs)`);
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
 // The page types, which have no capture fragment (docs/export.md#png).
@@ -73,6 +94,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {(noindex || redirect || preview) && <meta name="robots" content="noindex" />}
+    {headScript && !redirect && <script is:inline set:html={headScript} />}
     {redirect && (
       <>
         <link rel="canonical" href={absolute(redirect)} />
@@ -94,28 +116,35 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   </head>
   <body>
     {preview && <PreviewNotice />}
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="site-header__home" href={url(libraryPath(homeRuleset(registry)))}>TTRPG Library</a>
-        <HeaderActions client:load base={url()} search={library} library={here === library} pageTypes={pageTypes} />
+    <div class="shell">
+      <Contents registry={registry} ruleset={ruleset} path={path} />
+      <div class="shell__scrim" hidden></div>
+      <div class="shell__main">
+        <header class="site-header">
+          <div class="site-header__inner">
+            <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
+            <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
+          </div>
+        </header>
+        <main class="site-main">
+          <div class="site-main__inner">
+            {trail && <Breadcrumb trail={trail} />}
+            <slot />
+          </div>
+        </main>
       </div>
-    </header>
-    <main class="site-main">
-      <div class="site-main__inner">
-        <slot />
-      </div>
-    </main>
-    <Footer />
+    </div>
+    <Toast />
   </body>
 </html>
 
-<style>
-  @layer components {
-    .site-header__home {
-      font-family: var(--font-heading);
-      font-size: var(--site-title-size);
-      font-weight: var(--font-weight-label);
-      color: var(--color-text);
-    }
-  }
-</style>
+<script>
+  import { initDrawer } from '../lib/drawer';
+
+  const shell = document.querySelector<HTMLElement>('.shell');
+  const button = document.querySelector<HTMLButtonElement>('.site-header__menu');
+  const contents = document.querySelector<HTMLElement>('#contents');
+  const scrim = document.querySelector<HTMLElement>('.shell__scrim');
+  const main = document.querySelector<HTMLElement>('.shell__main');
+  if (shell && button && contents && scrim && main) initDrawer({ shell, button, contents, scrim, main });
+</script>

@@ -1,0 +1,358 @@
+---
+// A ruleset's landing page (docs/site.md#landing-page), static: the site name and the ruleset,
+// a wide search, the quick reference as term chips, the chapters as tiles, the rules pages (#rules)
+// as entry rows, the sources as books linking to their pages (#sources), and the entries added most
+// recently as entry rows. Its data comes from lib/landing-load.ts; type accents come from each
+// item's data-type.
+import type { Registry } from '../../lib/gallery/config';
+import { rulesetHeading, sourcePath } from '../../lib/contents';
+import { loadLanding } from '../../lib/landing-load';
+import { defaultType, typePath } from '../../lib/gallery/library-url';
+import { url } from '../../lib/url';
+import { recentLine } from '../../lib/landing';
+import SearchIcon from '../../icons/Search';
+import EntryRow from '../shared/EntryRow.astro';
+import SectionHead from '../shared/SectionHead.astro';
+import StatusTag from '../shared/StatusTag.astro';
+import TermChip from '../shared/TermChip.astro';
+import TypeBar from '../shell/TypeBar.astro';
+
+interface Props {
+  registry: Registry;
+  ruleset: string;
+}
+
+const { registry, ruleset } = Astro.props;
+const config = registry[ruleset]!;
+const landing = loadLanding(registry, ruleset);
+const searchType = defaultType(registry, ruleset);
+const searchPlural = config.types[searchType]?.plural ?? '';
+const count = (n: number, one: string, many: string) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+---
+<div class="landing">
+  <header class="landing__hero">
+    <h1 class="landing__title">TTRPG Library</h1>
+    <p class="landing__ruleset">{rulesetHeading(registry, ruleset)}</p>
+    <form class="landing__search" role="search" action={url(typePath(ruleset, searchType))} method="get">
+      <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
+      <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
+    </form>
+  </header>
+
+  {landing.quickReference.length > 0 && (
+    <section class="landing__section" aria-labelledby="quick-reference">
+      <SectionHead id="quick-reference" title="Quick reference" />
+      <div class="landing__columns">
+        {landing.quickReference.map((group) => (
+          <div class="landing__group">
+            <h3 class="eyebrow">{group.label}</h3>
+            <ul class="landing__chips">
+              {group.chips.map((chip) => (
+                <li><TermChip href={url(chip.path)} name={chip.name} /></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="landing__section" aria-labelledby="chapters">
+    <SectionHead id="chapters" title="Chapters" description={landing.chaptersLine} />
+    {landing.chapters.map((group) => (
+      <div class="landing__group">
+        <h3 class="eyebrow">{group.label}</h3>
+        <ul class="landing__tiles">
+          {group.tiles.map((tile) => (
+            <li data-type={tile.type}>
+              <a class="landing__tile" href={url(typePath(ruleset, tile.type))}>
+                <span class="landing__tile-head">
+                  <span class="landing__tile-name">{tile.plural}</span>
+                  <span class="landing__count">{tile.count.toLocaleString('en')}<span class="visually-hidden"> {tile.count === 1 ? 'entry' : 'entries'}</span></span>
+                </span>
+                <span class="landing__tile-names">{tile.names.join(', ')}{tile.count > tile.names.length && '…'}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  {landing.rules.length > 0 && (
+    <section class="landing__section" id="rules" aria-labelledby="rules-heading">
+      <SectionHead id="rules-heading" title="Rules" />
+      <ul class="entry-rows landing__rules">
+        {landing.rules.map((link) => (
+          <EntryRow href={link.href} name={link.title} keyLine={link.sections !== undefined ? count(link.sections, 'section', 'sections') : undefined} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {landing.sources.length > 0 && (
+    <section class="landing__section" id="sources" aria-labelledby="sources-heading">
+      <SectionHead id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+      <ul class="landing__books">
+        {landing.sources.map((source) => (
+          <li>
+            <a class="book" href={url(sourcePath(ruleset, source.slug))} data-status={source.official ? 'official' : 'homebrew'}>
+              <span class="book__spine" aria-hidden="true">{source.official ? 'Official' : 'Homebrew'}</span>
+              <div class="book__body">
+                <StatusTag official={source.official} />
+                <h3 class="book__name">{source.name}</h3>
+                <span class="book__by">by {source.author} · {count(source.count, 'entry', 'entries')}</span>
+                <TypeBar parts={source.parts} />
+                <span class="book__types">{source.parts.map((part) => part.words).join(' · ')}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {landing.recent.length > 0 && (
+    <section class="landing__section" aria-labelledby="recently-added">
+      <SectionHead id="recently-added" title="Recently added" />
+      <ul class="entry-rows">
+        {landing.recent.map((record) => (
+          <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .landing {
+      display: grid;
+      gap: var(--flow-section);
+      padding-block: var(--space-m) var(--space-2xl);
+    }
+
+    .landing__hero {
+      display: grid;
+      gap: var(--space-2xs);
+      justify-items: start;
+    }
+
+    .landing__title {
+      margin: 0;
+      font-size: var(--title-landing);
+    }
+
+    .landing__ruleset {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--landing-lede-size);
+      letter-spacing: var(--lede-tracking);
+      color: var(--color-text-muted);
+    }
+
+    .landing__search {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      box-sizing: border-box;
+      inline-size: 100%;
+      max-inline-size: var(--landing-search-width);
+      block-size: var(--landing-search-height);
+      margin-block: var(--space-s) var(--space-m);
+      padding-inline: var(--space-s);
+      border: var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--sheet-bg);
+      box-shadow: var(--sheet-shadow);
+      font-family: var(--control-font);
+
+      & label {
+        display: flex;
+        color: var(--color-text-muted);
+      }
+
+      & input {
+        flex: 1;
+        min-inline-size: 0;
+        padding-inline: 0;
+        border: 0;
+        background: transparent;
+        font-size: var(--text-body);
+      }
+    }
+
+    .landing__section {
+      display: grid;
+      gap: var(--space-s);
+    }
+
+    .landing__group {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2xs);
+    }
+
+    .landing__columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--quick-reference-min-width)), 1fr));
+      gap: var(--space-s);
+    }
+
+    .landing__chips,
+    .landing__tiles,
+    .landing__books {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .landing__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+    }
+
+    .landing__tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min-width)), 1fr));
+      gap: var(--space-s);
+    }
+
+    .landing__tile {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3xs);
+      block-size: 100%;
+      box-sizing: border-box;
+      padding: var(--space-s);
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--card-radius);
+      background: var(--sheet-bg);
+      box-shadow: var(--sheet-shadow);
+      color: var(--color-text);
+      text-decoration: none;
+      transition:
+        transform var(--duration-quick) ease,
+        border-color var(--duration-quick);
+
+      &:hover {
+        border-color: var(--accent);
+        background: var(--sheet-bg);
+        color: var(--color-text);
+        transform: translateY(calc(var(--border-width) * -1));
+      }
+    }
+
+    .landing__tile-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2xs);
+    }
+
+    .landing__tile-name {
+      font-family: var(--font-display);
+      font-size: var(--tile-title-size);
+      font-weight: var(--font-weight-display);
+      letter-spacing: var(--display-tracking);
+      line-height: var(--leading-heading);
+      color: var(--accent);
+    }
+
+    .landing__count {
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-muted);
+    }
+
+    .landing__tile-names {
+      font-size: var(--text-small);
+      color: var(--color-text-secondary);
+    }
+
+    /* The rules pages' counts of sections, in the rules accent. */
+    .landing__rules {
+      --accent: var(--accent-rule);
+    }
+
+    .landing__books {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--source-card-min-width)), 1fr));
+      gap: var(--space-s);
+    }
+
+    .book {
+      --spine-bg: var(--color-binding);
+
+      display: grid;
+      grid-template-columns: var(--spine-width) minmax(0, 1fr);
+      block-size: 100%;
+      overflow: hidden;
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--card-radius);
+      background: var(--sheet-bg);
+      box-shadow: var(--sheet-shadow);
+      color: var(--color-text);
+      text-decoration: none;
+      transition: border-color var(--duration-quick);
+
+      &[data-status='homebrew'] {
+        --spine-bg: var(--color-homebrew-spine);
+      }
+
+      &:hover {
+        border-color: var(--color-rule-strong);
+        background: var(--sheet-bg);
+        color: var(--color-text);
+      }
+
+      &:hover .book__name {
+        text-decoration-line: underline;
+      }
+    }
+
+    /* The spine: the status word set from bottom to top in gilt small caps. */
+    .book__spine {
+      display: grid;
+      place-items: center;
+      padding-block: var(--space-xs);
+      background: var(--spine-bg);
+      color: var(--color-gilt);
+      font-family: var(--font-heading);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .book__body {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+      padding: var(--space-s);
+    }
+
+    .book__name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--source-card-title-size);
+      font-weight: var(--font-weight-display);
+      letter-spacing: var(--display-tracking);
+      overflow-wrap: anywhere;
+    }
+
+    .book__by,
+    .book__types {
+      font-family: var(--font-ui);
+      color: var(--color-text-muted);
+    }
+
+    .book__types {
+      font-size: var(--source-card-detail-size);
+    }
+  }
+</style>

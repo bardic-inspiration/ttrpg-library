@@ -97,7 +97,7 @@ Another ruleset needs its own licensing review and attribution statement before
 it's added. The statement is text, not configuration: the dev PR that adds the
 ruleset writes it into `ATTRIBUTION.md` and wherever its licensing review says
 it must show, as the SRD statement shows in the README's Attribution section
-that the footer links, after a print run, and in short form on PNG captures
+that the contents sidebar's foot links, after a print run, and in short form on PNG captures
 and printed pages.
 
 ## Where the rules live
@@ -105,7 +105,7 @@ and printed pages.
 - `LICENSE`, `LICENSE-CONTENT`, `ATTRIBUTION.md`.
 - `config/licenses.json` and `lib/licenses.ts`: the source allowlist.
 - `config/blocklist.json`; the matcher is `termMatcher` in `lib/text.ts`.
-- `README.md` (its Attribution section), `site/src/components/Footer.astro`,
+- `README.md` (its Attribution section), `site/src/components/shell/Contents.astro`,
   `site/src/pages/print/index.astro`, and `site/src/pages/about.astro` (the
   redirect).
 

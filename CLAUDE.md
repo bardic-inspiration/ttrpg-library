@@ -37,14 +37,25 @@ Every subscribed event is a turn, so watch only what may need work:
 
 Keep tool output small: filter test runs to their failures, read GitHub
 items with field filters or `minimal_output`, and tail CI logs to the
-failing lines.
+failing lines. Send broad searches across many files to an `Explore`
+subagent, so only its conclusion enters the session's context
+([`AGENTS.md`](AGENTS.md) "Dev workflow", "Keep the context small").
 
 ## Sub-issues
 
-Attach a task issue to its milestone, "Spot Fixes", or track issue (the open `queue`-labeled issue is the active queue) with `sub_issue_write` (`add`),
+Attach a task issue to its milestone, "Spot Fixes", or track issue ([the roadmap's active queue](spec/roadmap.md#active-queue)) with `sub_issue_write` (`add`),
 then move it into place with `reprioritize` ([`AGENTS.md`](AGENTS.md) "Dev
 Queue"). Read progress and order with `issue_read` (`get_sub_issues`), and
 find a task's parent with `get_parent`.
+
+## Orchestration
+
+An orchestrator ([`docs/orchestration.md`](docs/orchestration.md)) never
+pushes, so the branch rules above bind only its workers. Each worker watches
+its own PR, as "Watching PRs" says, and merges it when it is ready ([Ready to merge](docs/orchestration.md#ready-to-merge)); the orchestrator doesn't subscribe to
+worker PRs, since a PR's events reach only one session. The model and effort
+for each role in [Roles](docs/orchestration.md#roles) are the standing
+instructions for `create_session`.
 
 ## Configuration and skills
 

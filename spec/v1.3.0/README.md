@@ -24,9 +24,18 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
+| 6 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
+| 7 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
 
-Each area becomes a build milestone, in this order. Each milestone starts with
-a pilot on the area's hardest cases.
+The prototype these areas describe is on the `spike/sourcebook-prototype`
+branch (`prototype/README.md`), which never merges. Where an area and the
+prototype differ, the area holds; every difference is a decision in
+[`docs/decisions.md`](../../docs/decisions.md).
+
+Each area becomes a build milestone, in this order, which is the first part of
+the [roadmap](../roadmap.md#order). Each milestone is one or two tasks, the
+first taking the area's hardest cases
+([Task size](../../AGENTS.md#task-size)).
 
 ## Area files
 

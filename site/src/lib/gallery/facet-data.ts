@@ -125,3 +125,8 @@ export function facetData(
  */
 export const libraryFacetData = (rules: RulesData[] = loadRules(), all: LoadedEntry[] = loadEntries(rules)): FacetData =>
   facetData(registryJson as unknown as Registry, all, entryNames(all, rules), rules);
+
+let headerData: FacetData | undefined;
+
+/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site.md#the-collection). */
+export const headerFacetData = (): FacetData => (headerData ??= libraryFacetData());

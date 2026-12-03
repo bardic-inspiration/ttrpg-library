@@ -123,7 +123,7 @@ export function blockPrimitives(data: RulesData, block: Extract<PageBlock, { kin
 }
 
 /** The extensions listed at the bottom of one rules page. */
-export const pageExtensions = (ctx: RulesContext, page: string): LoadedEntry[] =>
+export const pageExtensions = <T extends Pick<LoadedEntry, 'entry'>>(ctx: { data: RulesData; extensions: T[] }, page: string): T[] =>
   ctx.extensions.filter(({ entry }) => extensionPage(ctx.data, entry) === page);
 
 /** The anchor of a rules page's Extensions section. */
@@ -134,7 +134,7 @@ export const EXTENSIONS_SECTION = sectionId('Extensions');
  * prose section, each primitive (not a cross-listed one, which lives on its own page), each group
  * with the groups nested in it, then Extensions when the page lists any.
  */
-export function pageContents(ctx: RulesContext, page: RulesPage): TocItem[] {
+export function pageContents(ctx: { data: RulesData; extensions: Pick<LoadedEntry, 'entry'>[] }, page: RulesPage): TocItem[] {
   const groupItem = (tree: GroupTree, id: string): TocItem => {
     const children = tree.children(id).map((child) => groupItem(tree, child.id));
     return { id: anchorId(ruleKey({ type: tree.type, id })), label: tree.byId.get(id)!.name, ...(children.length > 0 && { children }) };
@@ -205,3 +205,9 @@ export function primitiveCards(rules: RulesData[]): PrimitiveCard[] {
     }));
   });
 }
+
+/**
+ * What the build emits a print and a preview fragment for (docs/export.md#print, docs/site.md#gallery
+ * "The preview pane"): every entry, then every primitive with a gallery card.
+ */
+export const fragmentEntries = (all: LoadedEntry[], rules: RulesData[]): LoadedEntry[] => [...all, ...primitiveCards(rules).map((card) => card.loaded)];
