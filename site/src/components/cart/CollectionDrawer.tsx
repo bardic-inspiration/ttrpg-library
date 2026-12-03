@@ -6,11 +6,11 @@
 // the drawer and return focus to the button.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { setInCart } from '../../lib/cart.ts';
-import { collectionLabel, focusAfterRemove, groupByType } from '../../lib/collection.ts';
+import { entriesSuffix, focusAfterRemove, groupByType } from '../../lib/collection.ts';
 import { keyEntry } from '../../lib/gallery/selection.ts';
 import BookmarkIcon from '../../icons/Bookmark.tsx';
 import CloseIcon from '../../icons/Close.tsx';
-import Button from '../shared/Button.tsx';
+import Button, { countBadge } from '../shared/Button.tsx';
 import Drawer from '../shared/Drawer.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import './collection.css';
@@ -102,9 +102,13 @@ export default function CollectionDrawer({
     <>
       {!sample && (
         <span class="collection-button" ref={button}>
-          <Button aria-haspopup="dialog" aria-label={collectionLabel(cart.length)} count={cart.length} onClick={() => setOpen(true)}>
+          {/* Named by its text, "Collection, 3 entries": the word, hidden below the breakpoint, the badge, and a hidden suffix. */}
+          <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <BookmarkIcon />
             <span class="collection-button__word">Collection</span>
+            <span class="visually-hidden">, </span>
+            {countBadge(cart.length)}
+            <span class="visually-hidden">{entriesSuffix(cart.length)}</span>
           </Button>
         </span>
       )}

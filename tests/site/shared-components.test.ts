@@ -1,5 +1,5 @@
 // The shared interaction components (docs/styling.md#shared-components): every page builds its
-// disclosures, buttons, checkboxes, and card links through the components in
+// disclosures, buttons, checkboxes, dialogs, and card links through the components in
 // site/src/components/shared/, so each pattern has one look and one behavior. The scan fails when a
 // page or component outside that folder builds one of its own.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -16,6 +16,8 @@ import DisclosureAstro from '../../site/src/components/shared/Disclosure.astro';
 import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
 import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
 import EntryRow from '../../site/src/components/shared/EntryRow.astro';
+import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
+import Drawer from '../../site/src/components/shared/Drawer.tsx';
 import SectionHead from '../../site/src/components/shared/SectionHead.astro';
 import StatusTag from '../../site/src/components/shared/StatusTag.astro';
 import TermChip from '../../site/src/components/shared/TermChip.astro';
@@ -43,6 +45,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a button', /<button\b/],
   ['a checkbox', /type=["']checkbox["']/],
   ['a keyboard hint', /<kbd\b/],
+  ['a dialog', /<dialog\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -74,12 +77,13 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, or card link', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
     expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
+    expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
@@ -193,6 +197,27 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(await container.renderToString(EntryRow, { props: { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew · bardic-inspiration', type: 'character' } })).toBe(
       '<li class="entry-row" data-type="character"><a href="/b/"><span class="entry-row__name">Aldric</span><span class="entry-row__key">Wizard 6</span><span class="entry-row__line">Uncollected homebrew · bardic-inspiration</span></a></li>',
     );
+  });
+
+  it('renders the same entry row from Preact and from Astro, and from Preact a control after its link', async () => {
+    const container = await AstroContainer.create();
+    const props = { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew', type: 'character' };
+    expect(renderToString(h(EntryRowPreact, props))).toBe(await container.renderToString(EntryRow, { props }));
+    expect(renderToString(h(EntryRowPreact, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
+      '<li class="entry-row entry-row--action"><a href="/a/"><span class="entry-row__name">Aboleth</span></a><button type="button" class="button button--icon" aria-label="Remove Aboleth">×</button></li>',
+    );
+  });
+
+  it('renders a drawer as a dialog named by its heading, with a head, a body, and a foot when given', () => {
+    const html = renderToString(
+      h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
+    );
+    expect(html).toBe(
+      '<dialog id="d" class="drawer" aria-labelledby="d-title"><div class="drawer__sheet"><header class="drawer__head"><h2 id="d-title">Collection</h2></header><div class="drawer__body">Body</div><footer class="drawer__foot">Foot</footer></div></dialog>',
+    );
+    const sample = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(sample).toContain('<dialog id="d" class="drawer drawer--sample" aria-labelledby="d-title" open>');
+    expect(sample).not.toContain('drawer__foot');
   });
 
   it('renders a status tag, official in green and homebrew in brown', async () => {

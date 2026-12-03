@@ -237,7 +237,11 @@
 
     /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
     --collection-title-size: var(--font-size-drawer-title);
-    --collection-word-display: none;
+    /* Below the frame's breakpoint, the Collection button's word is visually hidden, still read in its name. */
+    --collection-word-position: absolute;
+    /* stylelint-disable-next-line unit-disallowed-list -- the standard 1px clip, not a design value */
+    --collection-word-size: 1px;
+    --collection-word-clip: inset(50%);
     --bookmark-size: var(--size-bookmark);
     --bookmark-color: var(--color-text-muted);
     --bookmark-on-color: var(--color-accent);
@@ -326,7 +330,9 @@
       --header-areas: 'search cart';
       --header-search-area: search;
       --header-search-max-width: calc(var(--size-card-min) * 2);
-      --collection-word-display: inline;
+      --collection-word-position: static;
+      --collection-word-size: auto;
+      --collection-word-clip: none;
     }
   }
 }

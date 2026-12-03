@@ -218,7 +218,7 @@ Every interactive pattern has one rule and one component, in
 other components build these patterns only through them.
 `tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
-`<button>`, checkbox, or `<kbd>`, renders a card without `CardLink` (or with an `<a>` of
+`<button>`, checkbox, `<kbd>`, or `<dialog>`, renders a card without `CardLink` (or with an `<a>` of
 its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
@@ -239,7 +239,7 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
-  which lifts every other control on the card (the "In cart" checkbox) above
+  which lifts every other control on the card (the bookmark) above
   that link and shows the link's focus ring around the card.
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
   of variants, each with a fixed placement, all of one shape:
@@ -250,9 +250,9 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   | Variant | For | Placement |
   |---|---|---|
   | Primary | A place's one main action: the print view's Print. Paper on ink, black when hovered; pressed (`aria-pressed`), paper on the confirm green | First in its row |
-  | Secondary | Every other action: Export, the cart, Clear filters | After the primary, or first when there is none |
+  | Secondary | Every other action: Export, the Collection, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
-  | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button | Where its place puts it |
+  | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
 
   Any variant takes a **count badge** with `count`: the number after the
   content, white on the accent red in a pill, tabular, and muted (the inset
@@ -262,16 +262,10 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   `MenuButton` is a secondary button that opens a small menu below it, as
   Export does ([Controls](export.md#controls)). Choosing an item closes the
   menu, returns focus to the button, and runs it. Escape closes it and
-  returns focus too, and it closes when focus leaves it. `PopoverButton` is a
-  secondary button that opens a panel of controls below it, as the cart menu
-  does ([Gallery](site.md#gallery) "Cart and set actions"); its caller holds
-  whether it's open and renders the panel, with a `close` that can return
-  focus to the button. Escape closes it and returns focus, and it closes when
-  focus leaves it.
+  returns focus too, and it closes when focus leaves it.
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
-    independent choices, any number of them on: filter types and values, and
-    the "In cart" control on cards and detail pages.
+    independent choices, any number of them on: filter types and values.
   - A **chip** (`Chip`, `aria-pressed`) is one value of a small range, such as
     a spell level, shown as the value alone: a chip facet's filter values
     ([Display](content-model.md#display)).
@@ -294,13 +288,27 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   narrow screen the action wraps under the title. With `accent`, the title
   takes the nearest `data-type`'s accent. Source pages use it
   ([Source pages](site.md#source-pages)).
-- **Entry row** (`EntryRow.astro`). One link per entry or rule: its name in
+- **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
+  same markup). One link per entry or rule: its name in
   the body face at weight 500, ellipsized; its key line
   ([Key lines](site.md#key-lines)) at the right in its type's accent, in
   Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
   muted ink. Rows sit in a `<ul class="entry-rows">` with a thin rule under
   each, flowing in as many columns as fit at `--entry-rows-min-width` with
-  `--entry-rows-gap` between them. Source pages use it.
+  `--entry-rows-gap` between them. Source pages use it. From Preact, a row
+  takes an `action`, a control after its link at the row's end
+  (`entry-row--action`), as the Collection's Remove
+  ([The Collection](site.md#the-collection)).
+- **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
+  named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
+  full width on phones: the sheet with the float shadow, padded to the safe
+  areas, over the ink scrim with `--modal-drawer-blur` behind it. Its `head` is fixed with a thin rule under it, its
+  body scrolls, and its optional `foot` is fixed on the raised sheet over a
+  thin rule. Escape and the scrim close it, and focus returns to what
+  `returnFocus` gives, the control that opened it. Its caller holds whether
+  it's open and puts a Close button in the head. With `sample`, it renders a
+  still copy in place, not modal, for the style guide. The Collection uses it
+  ([The Collection](site.md#the-collection)).
 - **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
@@ -382,7 +390,12 @@ Target: WCAG 2.2 AA.
   first detail page at 390px it also checks the contents drawer
   (`scripts/a11y/drawer.ts`): Tab reaches no link of the closed drawer, opening
   it moves focus to its first link, and Escape returns focus to the menu
-  button ([The frame](site.md#the-frame)). It launches
+  button ([The frame](site.md#the-frame)). On the filtered type's page, at
+  390 and 1440px, it collects the first card by its bookmark, opens the
+  Collection's drawer, and checks the page with it open
+  (`scripts/a11y/collection.ts`); focus must move into the drawer, and Escape
+  must close it and return focus to the Collection button
+  ([The Collection](site.md#the-collection)). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
   ([Milestone PRs](workflow.md#milestone-prs)).

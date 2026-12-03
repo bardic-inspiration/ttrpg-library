@@ -522,8 +522,8 @@
   .drawer {
     inset-block: 0;
     inset-inline: auto 0;
-    inline-size: min(var(--modal-drawer-width), 100vw);
-    max-inline-size: 100vw;
+    inline-size: min(var(--modal-drawer-width), 100%);
+    max-inline-size: 100%;
     block-size: 100dvb;
     max-block-size: 100dvb;
     margin: 0;
@@ -537,11 +537,6 @@
       background: var(--modal-drawer-scrim);
       backdrop-filter: blur(var(--modal-drawer-blur));
     }
-  }
-
-  /* While a drawer is open, the page behind it doesn't scroll. */
-  :root:has(.drawer:modal) {
-    overflow: hidden;
   }
 
   .drawer__sheet {

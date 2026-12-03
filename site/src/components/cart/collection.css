@@ -26,9 +26,14 @@
     justify-self: start;
   }
 
-  /* The top bar's button shows the word Collection from the frame's breakpoint up. */
+  /* The top bar's button shows the word Collection from the frame's breakpoint up; below it, the word is visually hidden. */
   .collection-button__word {
-    display: var(--collection-word-display);
+    position: var(--collection-word-position);
+    inline-size: var(--collection-word-size);
+    block-size: var(--collection-word-size);
+    overflow: hidden;
+    clip-path: var(--collection-word-clip);
+    white-space: nowrap;
   }
 
   .collection__heading {

@@ -4,10 +4,8 @@
 import { setInCart } from './cart.ts';
 import { showToast } from './toast.ts';
 
-const entriesText = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
-
-/** The Collection button's accessible name: "Collection, 3 entries". */
-export const collectionLabel = (count: number): string => `Collection, ${entriesText(count)}`;
+/** What the Collection button's hidden text adds after its count badge, so it's named "Collection, 3 entries". */
+export const entriesSuffix = (count: number): string => (count === 1 ? ' entry' : ' entries');
 
 /** A bookmark's accessible name: "Add Aboleth to collection", or "Remove Aboleth from collection". */
 export const bookmarkLabel = (name: string, inCollection: boolean): string =>
