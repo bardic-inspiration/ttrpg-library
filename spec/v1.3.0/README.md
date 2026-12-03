@@ -34,8 +34,9 @@ prototype differ, the area holds; every difference is a decision in
 [`docs/decisions.md`](../../docs/decisions.md).
 
 Each area becomes a build milestone, in this order, which is the first part of
-the [roadmap](../roadmap.md#order). Each milestone starts with a pilot on the
-area's hardest cases.
+the [roadmap](../roadmap.md#order). Each milestone is one or two tasks, the
+first taking the area's hardest cases
+([Task size](../../AGENTS.md#task-size)).
 
 ## Area files
 
