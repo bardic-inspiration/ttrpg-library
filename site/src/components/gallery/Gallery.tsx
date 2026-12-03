@@ -14,7 +14,8 @@ import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import FilterIcon from '../../icons/Filter.tsx';
 import SearchIcon from '../../icons/Search.tsx';
 import SortIcon from '../../icons/Sort.tsx';
-import { cartKey, pruneCart, setInCart } from '../../lib/cart.ts';
+import { cartKey, pruneCart } from '../../lib/cart.ts';
+import { collect } from '../../lib/collection.ts';
 import { publishView } from '../../lib/library-view.ts';
 import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
@@ -115,7 +116,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
 
   const view = useMemo(() => computeView(records ?? [], config, state), [records, config, state]);
 
-  // The header's cart menu and Export read the records the gallery loaded.
+  // The header's Collection and Export read the records the gallery loaded.
   useEffect(() => {
     publishView(all ? { records: all } : {});
   }, [all]);
@@ -280,7 +281,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                     cardFields={typeInfo?.cardFields ?? []}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}
-                    onCart={(on) => setInCart(cartKey(record), on)}
+                    onCart={(on) => collect(cartKey(record), record.name, on)}
                   />
                 </li>
               );

@@ -65,7 +65,7 @@
     display: grid;
     justify-items: end;
     gap: var(--space-3xs);
-    max-inline-size: var(--cart-menu-width);
+    max-inline-size: var(--export-feedback-width);
   }
 
   .set-actions__status {

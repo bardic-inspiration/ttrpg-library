@@ -247,9 +247,9 @@ and the page. The page scrolls as a page, the Library included
   at least one row of controls high (`--top-bar-block-size`): the sheet at 94%
   over the page (`--header-bg`), blurred behind (`--header-blur`), with a thin
   rule under it, and padded to the safe areas. From `56rem` it's
-  one row: search, then the cart and Export, right-justified
-  ([Page header](#page-header)). Below it, the menu button and the cart and
-  Export share the first row, and search, when the page has it, takes a row of
+  one row: search, then the Collection and Export, right-justified
+  ([Page header](#page-header)). Below it, the menu button and the Collection
+  and Export share the first row, and search, when the page has it, takes a row of
   its own.
 - **Sheets**, the paper lists, detail pages, and rules pages sit on, read
   `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
@@ -462,7 +462,7 @@ Each page in a ruleset's `rules/pages.json` builds at
   sit on this page, by type or by group, in a list with a search box that
   narrows it as you type, each linked to its card.
 - **No export of its own**: a rules page is for reference on the web, and the
-  header's Export acts on the cart ([Controls](export.md#controls)).
+  header's Export acts on the Collection ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
 page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
@@ -602,8 +602,8 @@ the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
 
-The top bar's controls ([The frame](#the-frame)): search, and the cart then
-Export, right-justified (`site/src/components/header/HeaderActions.tsx`, one
+The top bar's controls ([The frame](#the-frame)): search, and the Collection
+button then Export, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
 - **Search** is a form, labeled "Search", whose field (placeholder "Name")
@@ -617,18 +617,22 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   ([Landing page](#landing-page)), and a type's page has its gallery's, which
   filters as the reader types ([Gallery](#gallery) "Layout"), so the header
   leaves this one out on both (`pageType` reads a type's page from its path).
-- **The cart** is the cart menu ([Gallery](#gallery) "Cart and set actions"),
-  directly left of Export.
+- **The Collection button** opens the Collection's drawer
+  ([The Collection](#the-collection)), directly left of Export.
 - **Export** is the one export control on every page
-  ([Controls](export.md#controls)). It acts on the cart, and only the cart:
-  its accessible name says so ("Export 3 in cart"), and it's disabled while
-  the cart is empty, whatever a gallery's filters show. Off a type's page, Export
-  and the cart menu load `library.json` when they first need the cart's
-  entries, so entries the library no longer has drop out of the cart. They
-  need JavaScript, so they render once the island hydrates.
+  ([Controls](export.md#controls)). It acts on the Collection, and only the
+  Collection: its accessible name says so ("Export 3 in collection"), and it's
+  disabled while the Collection is empty, whatever a gallery's filters show.
+  Off a type's page, Export and the Collection load `library.json` when they
+  first need the Collection's entries, so entries the library no longer has
+  drop out of it. They need JavaScript, so they render once the island
+  hydrates.
 - The gallery and the header talk through a window event
   (`site/src/lib/library-view.ts`): the gallery publishes the records it
-  loaded, and the header reads the cart's entries from them.
+  loaded, and the header reads the Collection's entries from them.
+  `layouts/Base.astro` gives the header the library's facet data
+  (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
+  build), which the drawer reads key lines with.
 
 ### Gallery
 
@@ -643,11 +647,11 @@ the ruleset's part of the registry (`rulesetRegistry` in
 rulesets. The ruleset stays part of the view's filter state (`f.ruleset`, see
 "Filters"), set by old links rather than in the menu. The style guide's
 gallery, over every ruleset's fixtures, isn't fixed to a type and keeps the
-Type dropdown. The cart is one across rulesets
-([Cart and set actions](#gallery)).
+Type dropdown. The Collection is one across rulesets
+([The Collection](#the-collection)).
 
 **Loading.** The island fetches `library.json` once per page load, revalidated
-([Fresh data](#fresh-data)), and filters it in memory; the cart reads every
+([Fresh data](#fresh-data)), and filters it in memory; the Collection reads every
 ruleset's records from it. Without JavaScript, the page shows a
 plain list of each of the type's entries by name, linked to its detail
 page.
@@ -660,7 +664,7 @@ heading landmark for assistive technology.
 The menu holds: search, a field labeled "Search" (placeholder "Name",
 `role="search"`) that filters the results as the reader types, keeping the other
 filters and the sort, and shows the query the URL holds; the Type dropdown,
-off a type's page; Sources; and the active type's filters ("Filters" below). The cart and Export
+off a type's page; Sources; and the active type's filters ("Filters" below). The Collection and Export
 sit in the top bar ([Page header](#page-header)), and the ruleset's rules
 pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
 
@@ -687,7 +691,7 @@ filters and sorts modules by neither. A map's card shows its diagram in the art'
 place, as a thumbnail from its record's `diagram`: the shapes colored as on
 its page, without the labels, which are too small to read, and hidden from
 assistive technology, since the card's name says what it is. The whole card opens its entry, and its
-cart control sits above that link ([Cart and set actions](#gallery))
+bookmark sits above that link ([The Collection](#the-collection))
 ([Shared components](styling.md#shared-components)).
 
 - **SRD equipment and conditions.** Each primitive with a record
@@ -697,7 +701,7 @@ cart control sits above that link ([Cart and set actions](#gallery))
   Library and has the star; it has no summary or source line, and sorting by
   date added puts it last. It opens the primitive's section on its rules page,
   since a primitive has no detail page, and refs to it still land there. The
-  cart and Export take it like any other card, and its print and capture
+  Collection and Export take it like any other card, and its print and capture
   fragments are its type's template ([Print](export.md#print), [PNG](export.md#png)). Without JavaScript, the Library's
   list links it to that section.
 
@@ -707,7 +711,7 @@ cart control sits above that link ([Cart and set actions](#gallery))
   star's slot, a fixed column beside the name, so a name wraps the same with
   or without the star.
 - **Source line.** The entry's `source` is a smaller, muted line after the
-  summary, above the cart control, so it never reads as a type or rarity. It shows in
+  summary, above the bookmark, so it never reads as a type or rarity. It shows in
   full however long it is, wrapping when it's longer than the card's line. An
   entry with no source has no source line.
 
@@ -857,47 +861,71 @@ reads nor writes `f.type`, since its route names the type, so
 guide's gallery always writes it. An old Library link's query reads the same
 on the type's page it's sent to ([Redirects](#redirects)).
 
-**Cart and set actions.**
+**Scale.** The index is loaded once and filtered in memory, sized for a few
+thousand entries. Past about 2,000, revisit the index size.
 
-- **The print cart** gathers entries to print or download
-  (`site/src/lib/cart.ts`). Each card, and each detail page below its
-  summary, has the shared checkbox "In cart"
-  (`components/cart/CartToggle.tsx`), named with the entry's name for
-  assistive technology. Checking it adds the entry to the end of the cart, and
-  unchecking it removes it.
-- The cart lives in the browser's local storage under `ttrpg-library:cart`,
-  as a list of `<ruleset>/<type>/<id>` keys in the order they were added, so
-  it survives page changes and reloads in that browser, and every open tab
-  follows it. Every read and write is wrapped: with storage blocked or
-  unreadable, the cart lasts only for the page. It isn't in the URL. The
-  cart controls need JavaScript, so they show only once their island runs.
+### The Collection
+
+The **Collection** gathers entries to print or download. It's the
+reader-facing name of the print cart (`site/src/lib/cart.ts`, with its
+wording, grouping, and toggle in `site/src/lib/collection.ts`): every string a
+reader sees says "Collection", while code and storage keep `cart`.
+
+- **Storage.** The Collection lives in the browser's local storage under
+  `ttrpg-library:cart`, as a list of `<ruleset>/<type>/<id>` keys in the order
+  they were added, so it survives page changes and reloads in that browser,
+  and every open tab follows it. Every read and write is wrapped: with
+  storage blocked or unreadable, it lasts only for the page. It isn't in the
+  URL. Its controls need JavaScript, so they show only once their island runs.
 - When the Library loads `library.json`, or the header loads it on another
-  page, entries it no longer has drop out of the cart. A detail page's count
-  can include them until then.
-- **The cart menu** (`components/cart/CartMenu.tsx`) is a cart icon with the
-  cart's count beside it, in the page header directly left of Export. It's a
-  popover button (`aria-expanded`, named "Cart, 3 entries"; the shared
-  `PopoverButton`) whose panel lists the cart's entries in the order they
-  were added, each by name and type, with a **Remove** control per entry,
-  then **Clear**, which removes every entry, and **Close**. Close, Escape,
-  and moving focus out of it close it; Close and Escape return focus to the
-  cart. A removed entry stays listed, struck through and its control reading
-  "Removed" (`aria-disabled`, so focus stays on it), until the menu closes;
-  then the cart's contents refresh, and every "In cart" checkbox and the
-  count follow. An empty cart's menu says so.
+  page, entries it no longer has drop out of the Collection. A detail page's
+  count can include them until then.
+- **The bookmark** (`components/cart/Bookmark.tsx`) sits on each card: a
+  square Ghost icon button (`aria-pressed`) at `--bookmark-size`, named "Add
+  <name> to collection", or "Remove <name> from collection" while pressed. It
+  shows an outlined bookmark in the muted ink while the entry is out and a
+  filled one in the accent red while it's in; hovered, it reads in ink on the
+  sheet with a strong-rule border.
+- **A detail page's button** (`components/cart/EntryCart.tsx`) is the primary
+  button "Add to collection" with a plus, which reads "In collection" with a
+  check, on the confirm green, while pressed
+  ([Shared components](styling.md#shared-components) "Buttons").
+- Toggling either adds the entry to the end of the Collection or removes it,
+  and the toast says so ([Shared components](styling.md#shared-components)
+  "Toast"): "Added Aboleth to your collection", or "Removed Aboleth".
+- **The Collection button**
+  (`components/cart/CollectionDrawer.tsx`), in the top bar directly left of
+  Export, is a secondary button (`aria-haspopup="dialog"`, named "Collection,
+  3 entries") showing a bookmark, the word Collection from `56rem`, and the
+  count as its count badge. It opens **the drawer**, the shared Drawer
+  ([Shared components](styling.md#shared-components) "Drawer"):
+  - **Head:** "Your prep" as a muted eyebrow over "Collection", an `h2` in the
+    display face at `--collection-title-size`, which names the dialog, and a
+    Ghost Close button (an ×).
+  - **Body:** the entries grouped by type, the types in the order they were
+    first added among the entries now in it, each group under its `plural`
+    and count ("Creatures · 3") as an eyebrow in the type's accent. Each entry
+    is an entry row in one column, its name linking to its page and its key
+    line ([Key lines](#key-lines)), then a Remove icon button (an ×, "Remove
+    <name>"). An empty Collection reads "Nothing collected yet" in the display
+    face and "Use the bookmark on any row, card, or page to gather entries for
+    your next session."
+  - **Remove** takes the entry out at once; the drawer stays open, and focus
+    moves to the next row's Remove in the drawer's order, else to Close.
+    Escape, Close, and the scrim close the drawer and return focus to the
+    Collection button. A removal shows no toast: the toast sits behind the
+    modal drawer.
 - **Export** sits in the page header ([Page header](#page-header),
-  [Controls](export.md#controls)) and acts on the cart alone: its entries in
-  the order they were added, whatever the filters show. The Library's
-  filtered results are no longer an export scope; a reader adds entries to
-  the cart to export them, and a single entry is exported the same way.
+  [Controls](export.md#controls)) and acts on the Collection alone: its
+  entries in the order they were added, whatever the filters show. The
+  Library's filtered results are no longer an export scope; a reader collects
+  entries to export them, and a single entry is exported the same way.
 - An export whose exporter reads entries in full, such as Open5e, first
   fetches the export bundles of its entries. If any fails to load, nothing
   runs, and a polite status region says so. Print, JSON, and PNG read only
   the entries' keys, so they fetch no bundles
   ([Exporter interface](export.md#exporter-interface)).
 
-**Scale.** The index is loaded once and filtered in memory, sized for a few
-thousand entries. Past about 2,000, revisit the index size.
 
 ### Detail page
 
@@ -948,10 +976,10 @@ thousand entries. Past about 2,000, revisit the index size.
   sidebar's foot. An imported entry's line adds "Adapted from a work by <author>",
   linked to the source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
-- The "In cart" checkbox below the summary ([Cart and set actions](#gallery)),
+- The Collection button below the summary ([The Collection](#the-collection)),
   in a Preact island (`components/cart/EntryCart.tsx`) that renders once
   hydrated. The page has no export controls of its own: the header's Export
-  acts on the cart ([Controls](export.md#controls)).
+  acts on the Collection ([Controls](export.md#controls)).
 - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
   adds a **Difficulty** section after its template
   ([Difficulty calculator](#difficulty-calculator)). A module's page opens
@@ -988,8 +1016,8 @@ through the ruleset's `difficulty.ts`.
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and
   Beyond High.
 - **The party** (`site/src/lib/party.ts`) is kept in local storage under
-  `ttrpg-library:party` as a list of levels, wrapped as the cart is
-  ([Gallery](#gallery) "Cart and set actions"): with storage blocked it lasts
+  `ttrpg-library:party` as a list of levels, wrapped as the Collection is
+  ([The Collection](#the-collection)): with storage blocked it lasts
   only for the page. A stored value that isn't a level is dropped, a party
   with none left falls back to four characters of level 1, and an
   unreadable one keeps the page's copy. It carries
@@ -1132,7 +1160,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
 
 An entry's **key line** names its key stats in a few words, "CR 10 ·
 Aberration" (`site/src/lib/key-line.ts`). Entry rows show it
-([Source pages](#source-pages)). Each type's is the sentence
+([Source pages](#source-pages), [The Collection](#the-collection)). Each type's is the sentence
 `keyLine.<type>` in the ruleset's phrase book ([Wording](#wording)), whose
 slots are the type's facets ([Type registry](#type-registry)), each named by
 the last part of its path (`stats.creatureType` is `{creatureType}`).

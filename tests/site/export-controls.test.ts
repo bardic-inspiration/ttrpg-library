@@ -1,5 +1,5 @@
 // Export (docs/export.md#controls): the one export control, in the header, and what's left of
-// export elsewhere: a detail page's "In cart" checkbox, and no Print on a rules page.
+// export elsewhere: a detail page's Collection button, and no Print on a rules page.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
@@ -24,11 +24,11 @@ describe('the Export menu (docs/export.md#controls)', () => {
   });
 });
 
-describe('a detail page’s cart control', () => {
-  it('is the "In cart" checkbox alone, with no Print or Download', () => {
+describe('a detail page’s Collection button (docs/site.md#the-collection)', () => {
+  it('is the primary "Add to collection" button alone, with no Print or Download', () => {
     const { entry } = lib.byId('cinder-hound');
     const html = renderToString(h(EntryCart, { entry, ready: true }));
-    expect(html).toContain('In cart<span class="visually-hidden">: Cinder Hound</span>');
+    expect(html).toMatch(/^<button type="button" class="button button--primary entry-cart" aria-pressed="false"><svg[^]*<\/svg>Add to collection<\/button>$/);
     expect(html).not.toContain('Print');
     expect(html).not.toContain('Download');
   });

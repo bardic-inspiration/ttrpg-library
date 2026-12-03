@@ -1,6 +1,7 @@
 // `npm run a11y` (docs/styling.md#accessibility): runs axe-core through Playwright against the
-// built site (site/dist) on the pages a11yPages picks, checks the contents drawer's keyboard focus
-// (drawer.ts), and exits non-zero on any serious or critical violation or drawer problem. Run
+// built site (site/dist) on the pages a11yPages picks and on a type's page with the Collection's
+// drawer open (collection.ts), checks the contents drawer's and the Collection drawer's keyboard
+// focus (drawer.ts), and exits non-zero on any serious or critical violation or drawer problem. Run
 // `npm run build` first.
 
 import { readFile, readdir } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import { launchChromium } from '../browser/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
 import { serveSite } from '../serve/index.ts';
 import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
+import { COLLECTION_VIEWPORTS, closeCollectionProblems, openCollection } from './collection.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
@@ -41,6 +43,19 @@ const server = await serveSite(DIST);
 const browser = await launchChromium();
 let failures = 0;
 
+/** Runs axe on `tab`, logging the result and counting serious and critical violations. */
+async function check(tab: import('playwright').Page, label: string): Promise<void> {
+  const { violations } = await new AxeBuilder({ page: tab }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  const blocking = violations.filter((v) => BLOCKING.has(v.impact ?? ''));
+  const other = violations.length - blocking.length;
+  console.log(`${blocking.length ? '✗' : '✓'} ${label}${other ? `, ${other} minor or moderate` : ''}`);
+  for (const v of blocking) {
+    failures++;
+    console.log(`  ${v.impact}: ${v.id}: ${v.help} (${v.helpUrl})`);
+    for (const node of v.nodes) console.log(`    ${node.target.join(' ')}`);
+  }
+}
+
 try {
   const context = await browser.newContext();
   // The print view opens the print dialog on load; there is no one to close it.
@@ -51,18 +66,32 @@ try {
     const tab = await context.newPage();
     await tab.goto(server.url + page.path, { waitUntil: 'networkidle' });
     if (page.ready) await tab.waitForSelector(page.ready);
-    const { violations } = await new AxeBuilder({ page: tab }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    const blocking = violations.filter((v) => BLOCKING.has(v.impact ?? ''));
-    const other = violations.length - blocking.length;
-    console.log(`${blocking.length ? '✗' : '✓'} ${page.label}${other ? `, ${other} minor or moderate` : ''}`);
-    for (const v of blocking) {
-      failures++;
-      console.log(`  ${v.impact}: ${v.id}: ${v.help} (${v.helpUrl})`);
-      for (const node of v.nodes) console.log(`    ${node.target.join(' ')}`);
-    }
+    await check(tab, page.label);
     await tab.close();
   }
   await context.close();
+
+  // The Collection's drawer, open, on the filtered type's page, at a phone's width and a desktop's.
+  const typePage = pages.find((p) => p.label.endsWith(' page, filtered'));
+  if (typePage) {
+    for (const viewport of COLLECTION_VIEWPORTS) {
+      const sized = await browser.newContext({ viewport });
+      const tab = await sized.newPage();
+      await tab.goto(server.url + typePage.path, { waitUntil: 'networkidle' });
+      const label = `Collection drawer open at ${viewport.width}px: ${typePage.label}`;
+      const problems = await openCollection(tab);
+      if (problems.length === 0) {
+        await check(tab, label);
+        problems.push(...(await closeCollectionProblems(tab)));
+      }
+      if (problems.length) console.log(`✗ ${label}`);
+      for (const problem of problems) {
+        failures++;
+        console.log(`  ${problem}`);
+      }
+      await sized.close();
+    }
+  }
 
   // The contents drawer, below the frame's breakpoint, on the first detail page or else the first page.
   const drawerPage = pages.find((p) => p.label.includes(' detail: ')) ?? pages[0];

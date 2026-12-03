@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The print cart (docs/site.md#gallery "Cart and set actions"): adding and removing entries,
+// The cart behind the Collection (docs/site.md#the-collection): adding and removing entries,
 // keeping them across pages and reloads in local storage, working with storage blocked, dropping
-// entries the library no longer has, and the set actions on the cart.
+// entries the library no longer has, the bookmark, and the set actions on the Collection.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,7 +49,7 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-describe('the cart (docs/site.md#gallery "Cart and set actions")', () => {
+describe('the cart (docs/site.md#the-collection)', () => {
   it('keys an entry by its ruleset, type, and id', () => {
     expect(cartKey({ ruleset: 'dnd-5e-2024', type: 'item', id: 'ring-of-protection' })).toBe('dnd-5e-2024/item/ring-of-protection');
   });
@@ -108,7 +108,7 @@ describe('the cart (docs/site.md#gallery "Cart and set actions")', () => {
   });
 });
 
-describe('the cart control', () => {
+describe('the bookmark and a detail page’s Collection button (docs/site.md#the-collection)', () => {
   let root: HTMLElement;
   beforeEach(() => {
     root = document.createElement('div');
@@ -122,37 +122,50 @@ describe('the cart control', () => {
   /** The Library: the gallery, and the page header's set export beside it (docs/site.md#page-header). */
   const library = (query: string) =>
     h('div', null, h(HeaderActions, { base: BASE, library: true }), h(Gallery, { indexUrl: '', base: BASE, records, initialQuery: query }));
-  const box = (name: string) => [...root.querySelectorAll('label')].find((label) => label.textContent === `In cart: ${name}`);
-  const input = (name: string) => root.querySelector<HTMLInputElement>(`#${box(name)!.htmlFor}`)!;
+  const bookmark = (name: string) =>
+    root.querySelector<HTMLButtonElement>(`.bookmark[aria-label="Add ${name} to collection"], .bookmark[aria-label="Remove ${name} from collection"]`)!;
+  const pressed = (name: string) => bookmark(name).getAttribute('aria-pressed') === 'true';
 
-  it('adds an entry from its detail page, and the Library shows it in the cart', async () => {
+  it('adds an entry from its detail page, and the Library shows it in the Collection', async () => {
     const { entry } = lib.byId('frost-lance');
     await act(() => render(h(EntryCart, { entry, ready: true }), root));
-    expect(input('Frost Lance').checked).toBe(false);
-    await act(() => input('Frost Lance').click());
-    expect(input('Frost Lance').checked).toBe(true);
+    const add = () => root.querySelector<HTMLButtonElement>('.entry-cart')!;
+    expect(add().textContent).toBe('Add to collection');
+    expect(add().getAttribute('aria-pressed')).toBe('false');
+    expect(add().classList.contains('button--primary')).toBe(true);
+    await act(() => add().click());
+    expect(add().textContent).toBe('In collection');
+    expect(add().getAttribute('aria-pressed')).toBe('true');
     expect(readCart()).toEqual([cartKey(entry)]);
 
-    // A new page: the Library reads the cart back from local storage.
+    // A new page: the Library reads the Collection back from local storage.
     render(null, root);
     resetPageCart();
     await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=spell'), root));
-    expect(input('Frost Lance').checked).toBe(true);
-    expect(root.querySelector('.cart-menu > button')?.getAttribute('aria-label')).toBe('Cart, 1 entry');
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in cart');
+    expect(pressed('Frost Lance')).toBe(true);
+    expect(root.querySelector('.collection-button > button')?.textContent).toBe('Collection, 1 entry');
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in collection');
   });
 
-  it('adds and removes entries from cards, and Export targets the cart in the order they were added', async () => {
+  it('adds and removes entries from cards, and Export targets the Collection in the order they were added', async () => {
     await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=class'), root));
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 0 in cart');
-    await act(() => input('Wizard').click());
-    await act(() => input('Sorcerer').click());
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 0 in collection');
+    await act(() => bookmark('Wizard').click());
+    await act(() => bookmark('Sorcerer').click());
     expect(readCart()).toEqual(['Wizard', 'Sorcerer'].map((name) => cartKey(records.find((r) => r.name === name)!)));
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 2 in cart');
-    await act(() => input('Sorcerer').click());
-    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in cart');
-    // The results' summary no longer counts the cart; the header's cart menu does.
-    expect(root.querySelector('.gallery__summary')?.textContent).not.toContain('in cart');
-    expect([...root.querySelectorAll('button')].some((button) => button.textContent === 'Empty cart')).toBe(false);
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 2 in collection');
+    await act(() => bookmark('Sorcerer').click());
+    expect(pressed('Sorcerer')).toBe(false);
+    expect(root.querySelector('.set-actions')?.textContent).toContain('Export 1 in collection');
+  });
+
+  it('loads a Collection saved under ttrpg-library:cart unchanged', async () => {
+    const saved = ['Wizard', 'Cinder Hound', 'Frost Lance'].map((name) => cartKey(records.find((r) => r.name === name)!));
+    window.localStorage.setItem('ttrpg-library:cart', JSON.stringify(saved));
+    await act(() => render(library('?f.ruleset=dnd-5e-2024&f.type=class'), root));
+    expect(readCart()).toEqual(saved);
+    expect(window.localStorage.getItem(CART_STORAGE_KEY)).toBe(JSON.stringify(saved));
+    expect(pressed('Wizard')).toBe(true);
+    expect(root.querySelector('.collection-button > button')?.textContent).toBe('Collection, 3 entries');
   });
 });

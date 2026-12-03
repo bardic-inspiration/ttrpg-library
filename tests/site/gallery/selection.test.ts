@@ -32,8 +32,8 @@ describe('setTarget', () => {
   });
 
   it('says what it targets', () => {
-    expect(targetText(setTarget(all, keys(a!, b!, c!)))).toBe('3 in cart');
-    expect(targetText(setTarget(all, []))).toBe('0 in cart');
+    expect(targetText(setTarget(all, keys(a!, b!, c!)))).toBe('3 in collection');
+    expect(targetText(setTarget(all, []))).toBe('0 in collection');
   });
 });
 
@@ -129,9 +129,9 @@ describe('Export (docs/export.md#controls)', () => {
   const render = (target: ReturnType<typeof setTarget>, props: Record<string, unknown> = {}) => renderToString(h(SetActions, { target, base: BASE, ...props }));
   const formats = (html: string) => [...html.matchAll(/class="menu-button__item">([^<]+)</g)].map((m) => m[1]);
 
-  it('is one menu button, named for the cart, its menu closed', () => {
+  it('is one menu button, named for the Collection, its menu closed', () => {
     const html = render(setTarget(all, keys(a!, b!, c!)));
-    expect(html).toContain('Export<span class="visually-hidden"> 3 in cart</span>');
+    expect(html).toContain('Export<span class="visually-hidden"> 3 in collection</span>');
     expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="export-menu"/);
     expect(html).toMatch(/<ul id="export-menu"[^>]*hidden/);
     expect(html.match(/<button/g)).toHaveLength(1 + configuredChoices().length);

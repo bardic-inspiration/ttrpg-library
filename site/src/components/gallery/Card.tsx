@@ -1,14 +1,14 @@
 // One gallery card (docs/site.md#gallery "Cards"): art when the entry has it, or a map's diagram as a thumbnail,
 // name with a star slot, the type badge, the type's card fields, the summary (a primitive has none), and
-// the source on a smaller line below it, with the cart control. The whole card opens its entry, through the shared card link,
-// and the cart control sits above that link (docs/styling.md#shared-components "Click targets"). Accents come from data-type (and data-rarity),
+// the source on a smaller line below it, with the bookmark (docs/site.md#the-collection). The whole card opens its entry, through the shared card link,
+// and the bookmark sits above that link (docs/styling.md#shared-components "Click targets"). Accents come from data-type (and data-rarity),
 // never per-type CSS.
 import { isOfficial } from '../../../../rulesets/module.ts';
 import type { FilterDef, LibraryRecord } from '../../lib/gallery/config.ts';
 import { displayValue, valueAt } from '../../lib/gallery/values.ts';
 import StarIcon from '../../icons/Star.tsx';
 import CardLink, { linkedCard } from '../shared/CardLink.tsx';
-import CartToggle from '../cart/CartToggle.tsx';
+import Bookmark from '../cart/Bookmark.tsx';
 
 export interface CardProps {
   record: LibraryRecord;
@@ -16,7 +16,7 @@ export interface CardProps {
   cardFields: FilterDef[];
   /** The art's URL under the site base, when the entry has art. */
   imageSrc?: string;
-  /** Whether the entry is in the print cart. */
+  /** Whether the entry is in the Collection. */
   inCart: boolean;
   onCart?: (inCart: boolean) => void;
 }
@@ -95,7 +95,7 @@ export default function Card({ record, typeLabel, cardFields, imageSrc, inCart, 
         )}
         {record.summary && <p class="card__summary">{record.summary}</p>}
         {record.source && <p class="card__source">{record.source}</p>}
-        <CartToggle id={`${id}-cart`} name={record.name} inCart={inCart} onChange={onCart} />
+        <Bookmark name={record.name} inCart={inCart} onChange={onCart} />
       </div>
     </article>
   );

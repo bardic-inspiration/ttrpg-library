@@ -977,6 +977,19 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | Reduced motion is held by Stylelint (no literal durations in CSS), the duration tokens, and a scan that fails smooth scrolling and scripted animations under `site/src/`. | Script motion is the only kind the duration tokens can't reach | #564 |
 | `look.md`'s open question, conditions in the sidebar, moves to `lookup.md`, which makes rules pages reference chapters, and stops nothing else there. | The area file leaves the spec when built; the question is about a rules page and its type | #564 |
 
+### The Collection
+
+| Decision | Why | Source |
+|---|---|---|
+| The drawer is a shared component, `Drawer.tsx`, a native modal `<dialog>`, and the shared-components scan fails a `<dialog>` outside the shared folder. `PopoverButton` is removed with the cart menu, its only user. | A modal dialog gives focus containment, Escape, and an inert page for free; one pattern, one component | #566 |
+| The detail page's Collection button is named by its visible text ("Add to collection", "In collection") with `aria-pressed`; only a card's icon-only bookmark carries the entry's name. | The page is the entry, and a name that differs from the visible text fails label-in-name | #566 |
+| The Collection button's accessible name is "Collection, 3 entries", the spec's naming, so the count reads as entries at every width, where the word is hidden below `56rem`. | The spec's string; "Collection 3" reads as a bare number | #566 |
+| Removing an entry in the drawer shows no toast. | The toast's region sits behind the modal drawer, where it can't be seen or heard; focus moving to the next row confirms it | #566 |
+| A group's place in the drawer follows the entries now collected, so removing a type's first-added entry can move its group. | The spec orders types by first added; recomputing keeps one rule rather than remembering removed entries | #566 |
+| The drawer's entry rows sit in one column, and an entry it hasn't described yet reads as "…", or its id if library.json failed to load. | The drawer is narrower than two columns; the cart menu's fallback | #566 |
+| Every page's header gets the library's facet data (about 4 KB), read once per build, to compute key lines in the browser; `library.json` gains no field. | Key lines read ref names and groups, which only the facet data holds; the index's shape stays as it is | #566 |
+| Until #567 moves Export into the drawer, Export stays in the header beside the Collection button, and Clear waits with the drawer's foot. | The pilot builds the head and body; the foot is the next task | #566 |
+
 ### Orchestration
 
 | Decision | Why | Source |

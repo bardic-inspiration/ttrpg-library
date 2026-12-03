@@ -18,8 +18,8 @@ export function setTarget(all: LibraryRecord[], cart: readonly string[]): SetTar
   return { records: cart.flatMap((key) => byKey.get(key) ?? []) };
 }
 
-/** Says what an export targets: "3 in cart". */
-export const targetText = ({ records }: SetTarget): string => `${records.length} in cart`;
+/** Says what an export targets: "3 in collection". */
+export const targetText = ({ records }: SetTarget): string => `${records.length} in collection`;
 
 /** A cart key's entry, or nothing when the key isn't `<ruleset>/<type>/<id>`. */
 export function keyEntry(key: string): EntryKey[] {

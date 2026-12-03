@@ -15,77 +15,39 @@ it. It serves P11 (export fetches only what's collected) and P9.
 
 ## Current
 
-- [Gallery](../../docs/site.md#gallery) "Cart and set actions": the cart, its
-  storage, the "In cart" checkbox, and the cart menu.
-- [Page header](../../docs/site.md#page-header): the cart menu and Export.
+- [The Collection](../../docs/site.md#the-collection): the Collection's
+  storage, the bookmark on cards, a detail page's Collection button, the top
+  bar's Collection button, and the drawer's head and body.
+- [Page header](../../docs/site.md#page-header): the Collection button and
+  Export.
 - [Controls](../../docs/export.md#controls): Export's menu and the export
   report.
-- Code: `site/src/lib/cart.ts`, `components/cart/`,
-  `components/export/SetActions.tsx`, `components/header/HeaderActions.tsx`.
+- Code: `site/src/lib/cart.ts`, `site/src/lib/collection.ts`,
+  `components/cart/`, `components/export/SetActions.tsx`,
+  `components/header/HeaderActions.tsx`.
 
 ## Design
 
-### Naming
-
-The reader-facing name is **Collection** everywhere: "Add to collection",
-"In collection", "Collection, 3 entries". Code and storage keep `cart`: the
-key stays `ttrpg-library:cart`, so readers keep what they collected.
-
 ### The bookmark
 
-The "In cart" checkbox becomes a bookmark toggle (`aria-pressed`), named "Add
-<name> to collection" or "Remove <name> from collection":
+- **Rows** ([library.md](library.md)) take the bookmark cards have.
+- **The preview pane's** is a detail page's Collection button as a secondary
+  button.
 
-- **Rows and cards** ([library.md](library.md)): a `2rem` square icon button
-  with no border or ground, in the muted ink: an outlined bookmark when out,
-  and a filled one in the accent red when in. Hovered, it shows a strong-rule
-  border on the sheet and reads in ink.
-- **Detail pages** ([entry-page.md](entry-page.md)): the hero's primary
-  button, "Add to collection" with a plus, which reads "In collection" with a
-  check on the confirm green when pressed ([Shared
-  components](../../docs/styling.md#shared-components) "Buttons"). The preview pane's is the same button as a
-  secondary one.
+### The drawer's foot
 
-Toggling adds the entry to the end of the Collection or removes it, and the
-toast says so ([Shared components](../../docs/styling.md#shared-components)): "Added Aboleth to your
-collection", or "Removed Aboleth".
-
-### The Collection button and drawer
-
-The top bar's **Collection** button (`aria-haspopup="dialog"`), a secondary
-button, shows a bookmark, the word Collection (from `56rem`), and the count as
-its count badge. It opens the drawer, a modal dialog from the right edge,
-with a scrim:
-
-- **Head:** "Your prep" as a muted eyebrow over "Collection" in the display
-  face at `1.6rem`, and a Ghost Close button.
-- **Body:** the entries grouped by type in the order the types were first
-  added, each group under its `plural` and count ("Creatures · 3") as an
-  eyebrow in the type's accent, each entry an entry row
-  ([Shared components](../../docs/styling.md#shared-components)) with its name linking to its page and its key line,
-  then a Remove button (an × icon button, "Remove <name>"). An empty
-  Collection reads "Nothing collected yet" in the display face and "Use the
-  bookmark on any row, card, or page to gather entries for your next
-  session."
 - **Foot:** "Export <n> entries", then one button per format: Print first, then
   the `download` exporters that offer the set scope, in config order, laid out
   two per row ([Controls](../../docs/export.md#controls)). PNG shows while the
   Collection holds a card entry. Under them, **Clear collection**, a link
   button. The export status and report sit in the foot.
 
-**Look.** The drawer is `25rem` wide (the full width on phones), the sheet
-with the float shadow, padded to the safe areas. Its head and foot are fixed
-and its body scrolls; the head has a thin rule under it, and the foot sits on
-the raised sheet over a thin rule, its formats' buttons centered in their
-cells, Print primary and the rest secondary. The scrim is the ink scrim with a
-`2px` blur behind it.
+**Look.** The foot sits on the raised sheet over a thin rule (the shared
+Drawer's foot), its formats' buttons centered in their cells, Print primary
+and the rest secondary.
 
-Remove takes an entry out at once; the drawer stays open and focus moves to
-the next row's Remove, else the Close button. Escape, Close, and the scrim
-close the drawer and return focus to the Collection button.
-
-Export acts on the Collection alone, as it acts on the cart now. The cart
-menu (`CartMenu.tsx`) and the header's Export button are removed.
+Export acts on the Collection alone, as it acts on the cart now. The header's
+Export button is removed.
 
 ### Adding many
 
@@ -103,11 +65,7 @@ collection".
 
 ## Done when
 
-- The drawer lists, removes, clears, and exports the Collection; tests cover
-  removal order and focus, and the PNG rule.
-- No reader-facing text says "cart".
-- A Collection saved under `ttrpg-library:cart` before the change loads
-  unchanged.
+- The drawer clears and exports the Collection; tests cover the PNG rule.
 
 ## Open questions
 

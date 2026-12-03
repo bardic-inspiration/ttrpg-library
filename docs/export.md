@@ -23,7 +23,7 @@ interface Exporter {
   id: string;                         // "json", "png", "print"
   kind: "print" | "download";         // Print, or a download format in Export's menu
   label: string;                      // "Print", or the format's name: "PNG", "JSON"
-  scopes: Array<"entry" | "set">;     // a single entry, the cart, or both
+  scopes: Array<"entry" | "set">;     // a single entry, the Collection, or both
   types?: string[];                   // the <ruleset>/<type> keys it covers; all when absent
   keysOnly?: boolean;                 // true: it reads only each entry's ruleset, type, and id
   cardsOnly?: boolean;                // true: it exports card entries only (PNG)
@@ -46,7 +46,7 @@ interface ExportReport {
   build error.
 - The header's Export ([Controls](#controls)) lists the exporters that offer
   the set scope (`configuredChoices` in the registry), since it acts on the
-  cart. The site has no entry-scope control; the exporters keep their entry
+  Collection. The site has no entry-scope control; the exporters keep their entry
   scope for a single entry's file names. An exporter's `types` are
   `<ruleset>/<type>` keys, as the type filter's are ([site.md](site.md#gallery)),
   so a type of another ruleset with the same id, such as a fixture ruleset's
@@ -55,12 +55,12 @@ interface ExportReport {
   that reads entries receives real items (`runSetExport` in
   `site/src/exporters/io.ts`).
 - **Keys only.** An exporter that reads nothing of an entry but its ruleset,
-  type, and id declares `keysOnly: true`, and Export runs it on the cart's
+  type, and id declares `keysOnly: true`, and Export runs it on the Collection's
   keys with no bundle fetched. Print (which only builds the print view's
   URL), JSON (which fetches the raw files itself), and PNG (which fetches the
   capture fragments itself) are keys-only; Open5e reads entries in full.
 - **Cards only.** An exporter that exports card entries only declares
-  `cardsOnly: true`: Export offers it while the cart holds a card entry, and
+  `cardsOnly: true`: Export offers it while the Collection holds a card entry, and
   skips a page type's entries before it runs, listing each in the export
   report ("A page type has no image."). PNG is one.
 - A failed export does nothing and says so in a polite status region:
@@ -74,20 +74,20 @@ interface ExportReport {
 
 The one export control is **Export**, in the page header on every page
 ([Page header](site.md#page-header); `components/export/SetActions.tsx`). It
-acts on the print cart, and only the cart
-([Gallery](site.md#gallery) "Cart and set actions"): its accessible name says
-so ("Export 3 in cart"), and it's disabled while the cart is empty.
+acts on the Collection, and only the Collection
+([The Collection](site.md#the-collection)): its accessible name says
+so ("Export 3 in collection"), and it's disabled while the Collection is empty.
 
 - It's the shared menu button
   ([Shared components](styling.md#shared-components)): the button carries
   `aria-expanded`, Escape closes the menu and returns focus to Export, and it
   closes when focus leaves it. Its menu lists **Print** first, then the
   `download` exporters that offer the set scope, in config order: Print, PNG,
-  JSON, Open5e. PNG shows while the cart holds a card entry. Choosing one
+  JSON, Open5e. PNG shows while the Collection holds a card entry. Choosing one
   closes the menu and runs it.
-- **Detail pages** have no export controls of their own, only the "In cart"
-  checkbox ([Detail page](site.md#detail-page)); a single entry is exported
-  by adding it to the cart.
+- **Detail pages** have no export controls of their own, only the Collection
+  button ([Detail page](site.md#detail-page)); a single entry is exported
+  by collecting it.
 - **Rules pages** have no export: they're for reference on the web
   ([Rules pages](site.md#rules-pages)). Their sections open for the browser's
   own print ([Accordion pages](site.md#accordion-pages)).
@@ -125,14 +125,14 @@ computed numbers, so translators read `derived` rather than recomputing.
 
 - Renders the type template in `capture` mode at a fixed CSS width, off-screen,
   and captures it with `html-to-image` at the configured scale, one card entry
-  at a time, in cart order.
+  at a time, in Collection order.
 - **Files.** One entry downloads as `<id>.png`. Several download as one zip,
   `library-<YYYYMMDD>.png.zip` dated by the reader's clock, holding
-  `<type>-<id>.png` per entry, in cart order. The zip is written by
+  `<type>-<id>.png` per entry, in Collection order. The zip is written by
   `site/src/lib/zip.ts`, which stores each image as is, since a PNG is already
   compressed. If any fragment fails to load or any capture fails, nothing
   downloads, and the status names the entry.
-- **Scope.** PNG is in Export's menu while the cart holds a card entry. A
+- **Scope.** PNG is in Export's menu while the Collection holds a card entry. A
   page type (class, subclass, species) has no capture fragment, so it's
   skipped and listed in the export report ([Controls](#controls)).
 - **Capture fragments.** The build emits each card entry's capture source at
@@ -140,7 +140,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   ([Print](#print)): bare markup (`components/detail/CaptureSource.astro`)
   holding the art when present, the template in `capture` mode, and the short
   SRD attribution as a footer. A primitive with a gallery card has one too. At
-  export, `site/src/lib/capture.ts` fetches only the cart's fragments, puts
+  export, `site/src/lib/capture.ts` fetches only the Collection's fragments, puts
   each in an off-screen, inert host, waits for fonts and art, captures it,
   and removes the host; `html-to-image` loads only then. Every page carries
   the fragments' styles (`layouts/Base.astro` imports the capture source), so
@@ -272,7 +272,7 @@ entries to and from records of the [Open5e API](https://api.open5e.com/v2/).
 - **Types:** creature to `Creature`, spell to `Spell`, item to `MagicItem`,
   condition to `Condition`, and equipment to `Item`, with its weapon and
   armor summaries, all in `dnd-5e-2024`. Page types, rules pages, every
-  other type, and every other ruleset's types aren't covered: an export of the cart skips and lists them.
+  other type, and every other ruleset's types aren't covered: an export of the Collection skips and lists them.
 - **The file** is one object of record lists keyed by Open5e endpoint:
   `{ "creatures": […], "spells": […], "magicitems": […], "conditions": […],
   "items": […] }`, with only the lists that have records. Entry scope

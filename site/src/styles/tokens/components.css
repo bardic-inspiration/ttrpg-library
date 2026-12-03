@@ -53,9 +53,8 @@
     --header-search-max-width: none;
     /* The top bar's least height: one row of controls, which the sticky gallery menu sits under. */
     --top-bar-block-size: var(--size-top-bar);
-    /* The cart menu's panel (docs/site.md#gallery "Cart and set actions"): its width and the most its list shows before scrolling. */
-    --cart-menu-width: calc(var(--size-card-min) + var(--size-7));
-    --cart-menu-height: 60vh;
+    /* Export's status and report under it (docs/export.md#controls): their widest. */
+    --export-feedback-width: calc(var(--size-card-min) + var(--size-7));
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --preview-notice-bg: var(--color-bg);
     --preview-notice-rule: var(--border-width-strong) solid var(--color-accent);
@@ -226,6 +225,30 @@
     /* Above the drawer and its scrim, the highest of the frame's layers. */
     --toast-z: 10;
 
+    /* A drawer (docs/styling.md#shared-components "Drawer"): the sheet from the right edge with the float shadow, over the ink scrim blurred behind; its foot on the raised sheet. */
+    --modal-drawer-width: var(--size-drawer);
+    --modal-drawer-bg: var(--color-sheet);
+    --modal-drawer-shadow: var(--shadow-float);
+    --modal-drawer-rule: var(--border-width) solid var(--color-rule);
+    --modal-drawer-foot-bg: var(--color-sheet-raised);
+    --modal-drawer-scrim: var(--ink-scrim);
+    --modal-drawer-blur: var(--blur-scrim);
+    --modal-drawer-padding: var(--space-s);
+
+    /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
+    --collection-title-size: var(--font-size-drawer-title);
+    /* Below the frame's breakpoint, the Collection button's word is visually hidden, still read in its name. */
+    --collection-word-position: absolute;
+    /* stylelint-disable-next-line unit-disallowed-list -- the standard 1px clip, not a design value */
+    --collection-word-size: 1px;
+    --collection-word-clip: inset(50%);
+    --bookmark-size: var(--size-bookmark);
+    --bookmark-color: var(--color-text-muted);
+    --bookmark-on-color: var(--color-accent);
+    --bookmark-hover-color: var(--color-text);
+    --bookmark-hover-bg: var(--color-sheet);
+    --bookmark-hover-border: var(--color-rule-strong);
+
     /* Keyboard hints: a key in Alegreya Sans, its border the strong rule, thicker under it. */
     --kbd-size: var(--font-size-kbd);
     --kbd-border: var(--border-width) solid var(--color-rule-strong);
@@ -307,6 +330,9 @@
       --header-areas: 'search cart';
       --header-search-area: search;
       --header-search-max-width: calc(var(--size-card-min) * 2);
+      --collection-word-position: static;
+      --collection-word-size: auto;
+      --collection-word-clip: none;
     }
   }
 }

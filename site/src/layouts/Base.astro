@@ -3,9 +3,9 @@
 // cascade-layer order, and wraps every page in the frame: the contents sidebar
 // (docs/site.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
 // The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
-// search (off a landing page and a type's page), then the cart and Export (docs/site.md#page-header).
+// search (off a landing page and a type's page), then the Collection and Export (docs/site.md#page-header).
 // A page below a landing page opens with its breadcrumb (docs/site.md#breadcrumbs). Every page carries
-// the capture fragments' styles, since Export can capture the cart's entries as PNG anywhere
+// the capture fragments' styles, since Export can capture the Collection's entries as PNG anywhere
 // (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
@@ -43,6 +43,7 @@ import { breadcrumbTrail } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
 import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
+import { headerFacetData } from '../lib/gallery/facet-data';
 import { url } from '../lib/url';
 import registryJson from '@library/config/types.json';
 
@@ -122,7 +123,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
         <header class="site-header">
           <div class="site-header__inner">
             <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
-            <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} />
+            <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
           </div>
         </header>
         <main class="site-main">
