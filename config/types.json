@@ -37,8 +37,12 @@
           { "path": "stats.skills", "label": "Skills", "kind": "enum", "vocabulary": "skill" },
           { "path": "stats.feat", "label": "Feat", "kind": "enum", "ref": true }
         ],
-        "cardFields": ["stats.abilities", "stats.feat"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.abilities", "label": "Abilities" },
+          { "path": "stats.feat", "priority": 1 }
+        ],
+        "view": "cards",
         "filters": [
           { "path": "stats.abilities", "control": "chips" },
           { "path": "stats.skills", "control": "combobox" },
@@ -56,8 +60,14 @@
           { "path": "stats.species", "label": "Species", "kind": "enum", "ref": true },
           { "path": "stats.background", "label": "Background", "kind": "enum", "ref": true }
         ],
-        "cardFields": ["stats.classes.class", "derived.level", "stats.species", "stats.background"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.classes.class" },
+          { "path": "derived.level" },
+          { "path": "stats.species", "priority": 1 },
+          { "path": "stats.background", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.classes.class", "control": "checkboxes" },
           { "path": "derived.level", "control": "range" },
@@ -81,8 +91,12 @@
             "order": ["full", "half", "pact"]
           }
         ],
-        "cardFields": ["stats.primaryAbility.abilities", "stats.hitDie"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.hitDie", "label": "Hit die" },
+          { "path": "stats.primaryAbility.abilities", "priority": 1 }
+        ],
+        "view": "cards",
         "filters": [
           { "path": "stats.primaryAbility.abilities", "control": "chips" },
           { "path": "stats.hitDie", "control": "chips" },
@@ -95,8 +109,9 @@
         "template": "condition-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/condition.md",
         "facets": [],
-        "cardFields": [],
         "defaultSort": "name:asc",
+        "columns": [],
+        "view": "cards",
         "filters": []
       },
       "creature": {
@@ -126,10 +141,17 @@
           { "path": "stats.immunities.damage", "label": "Damage", "kind": "enum", "vocabulary": "damageType" },
           { "path": "stats.immunities.conditions", "label": "Conditions", "kind": "enum", "ref": true }
         ],
-        "cardFields": ["stats.cr", "stats.size", "stats.creatureType"],
         "defaultSort": "stats.cr:asc",
+        "columns": [
+          { "path": "stats.cr" },
+          { "path": "stats.creatureType", "label": "Type" },
+          { "path": "stats.size", "priority": 1 },
+          { "path": "stats.ac.value", "priority": 1 },
+          { "path": "derived.hp.average", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
-          { "path": "stats.cr", "control": "range" },
+          { "path": "stats.cr", "control": "range", "presets": [[0, 1], [2, 4], [5, 10], [11, 16], [17, null]] },
           { "path": "stats.creatureType", "control": "checkboxes" },
           { "path": "stats.size", "control": "chips" },
           { "path": "stats.immunities.damage", "label": "Damage immunities", "control": "combobox" },
@@ -147,8 +169,12 @@
           { "path": "derived.xp", "label": "XP", "kind": "range" },
           { "path": "derived.creatureTypes", "label": "Creature type", "kind": "enum", "vocabulary": "creatureType" }
         ],
-        "cardFields": ["derived.xp", "derived.creatureTypes"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "derived.xp" },
+          { "path": "derived.creatureTypes", "label": "Creatures", "priority": 1 }
+        ],
+        "view": "cards",
         "filters": [
           { "path": "derived.xp", "control": "range" },
           { "path": "derived.creatureTypes", "control": "checkboxes" }
@@ -166,8 +192,14 @@
           { "path": "stats.weapon.properties", "label": "Property", "kind": "enum", "ref": true },
           { "path": "stats.weapon.mastery", "label": "Mastery", "kind": "enum", "ref": true }
         ],
-        "cardFields": ["stats.group", "derived.costGp"],
         "defaultSort": "derived.costGp:asc",
+        "columns": [
+          { "path": "stats.group" },
+          { "path": "derived.costGp", "label": "Cost" },
+          { "path": "stats.weapon.damage.type", "label": "Damage", "priority": 1 },
+          { "path": "stats.weapon.mastery", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.group", "control": "checkboxes" },
           { "path": "derived.costGp", "control": "range" },
@@ -192,8 +224,13 @@
           { "path": "stats.level", "label": "Prerequisite level", "kind": "range" },
           { "path": "derived.repeatable", "label": "Repeatable", "kind": "enum" }
         ],
-        "cardFields": ["stats.category", "stats.level"],
         "defaultSort": "stats.category:asc",
+        "columns": [
+          { "path": "stats.category" },
+          { "path": "stats.level", "label": "Level", "priority": 1 },
+          { "path": "derived.repeatable", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.category", "control": "chips" },
           { "path": "stats.level", "control": "range" },
@@ -220,8 +257,13 @@
           { "path": "stats.attunement.required", "label": "Attunement", "kind": "enum" },
           { "path": "stats.cursed", "label": "Cursed", "kind": "enum" }
         ],
-        "cardFields": ["stats.rarity", "stats.category", "stats.attunement.required"],
         "defaultSort": "stats.rarity:asc",
+        "columns": [
+          { "path": "stats.rarity" },
+          { "path": "stats.category", "priority": 2 },
+          { "path": "stats.attunement.required", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.rarity", "control": "chips" },
           { "path": "stats.category", "control": "checkboxes" },
@@ -239,8 +281,11 @@
         "facets": [
           { "path": "stats.scale", "label": "Scale", "kind": "enum", "format": "title", "order": ["room", "dungeon", "zone", "region", "world"] }
         ],
-        "cardFields": ["stats.scale"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.scale" }
+        ],
+        "view": "cards",
         "filters": [
           { "path": "stats.scale", "control": "chips" }
         ]
@@ -254,8 +299,12 @@
           { "path": "stats.length", "label": "Length", "kind": "enum", "vocabulary": "moduleLength", "order": ["one-shot", "delve", "multi-session"], "cardOnly": true },
           { "path": "stats.levels", "label": "Levels", "kind": "range", "cardOnly": true }
         ],
-        "cardFields": ["stats.length", "stats.levels"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.levels" },
+          { "path": "stats.length", "priority": 1 }
+        ],
+        "view": "cards",
         "filters": []
       },
       "species": {
@@ -274,8 +323,12 @@
           { "path": "stats.speed", "label": "Speed", "kind": "range" },
           { "path": "stats.creatureType", "label": "Creature type", "kind": "enum", "vocabulary": "creatureType" }
         ],
-        "cardFields": ["derived.sizes", "stats.speed"],
         "defaultSort": "name:asc",
+        "columns": [
+          { "path": "derived.sizes" },
+          { "path": "stats.speed", "priority": 1 }
+        ],
+        "view": "cards",
         "filters": [
           { "path": "derived.sizes", "control": "chips" },
           { "path": "stats.speed", "control": "range" },
@@ -295,8 +348,15 @@
           { "path": "stats.ritual", "label": "Ritual", "kind": "enum" },
           { "path": "stats.castingTime.unit", "label": "Casting time", "kind": "enum", "format": "title" }
         ],
-        "cardFields": ["stats.level", "stats.school", "stats.duration.concentration", "stats.ritual"],
         "defaultSort": "stats.level:asc",
+        "columns": [
+          { "path": "stats.level" },
+          { "path": "stats.school" },
+          { "path": "stats.castingTime.unit", "label": "Casting", "priority": 1 },
+          { "path": "flags", "priority": 1 },
+          { "path": "stats.classes", "priority": 1 }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.level", "control": "chips" },
           { "path": "stats.school", "control": "chips" },
@@ -322,8 +382,11 @@
         "facets": [
           { "path": "stats.class", "label": "Class", "kind": "enum", "ref": true }
         ],
-        "cardFields": ["stats.class"],
         "defaultSort": "stats.class:asc",
+        "columns": [
+          { "path": "stats.class" }
+        ],
+        "view": "table",
         "filters": [
           { "path": "stats.class", "control": "checkboxes" }
         ]

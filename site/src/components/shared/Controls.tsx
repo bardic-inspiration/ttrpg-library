@@ -61,3 +61,68 @@ export function Toggle({ checked, onChange, children }: ToggleProps) {
     </button>
   );
 }
+
+export interface PressButtonProps {
+  pressed: boolean;
+  onChange: (pressed: boolean) => void;
+  class: string;
+  children: ComponentChildren;
+}
+
+/** A button that stays pressed while its setting is on, `aria-pressed` and marked active, in its caller's look. */
+export function PressButton({ pressed, onChange, class: extra, children }: PressButtonProps) {
+  return (
+    <button type="button" class={extra} aria-pressed={pressed} data-active={pressed || undefined} onClick={() => onChange(!pressed)}>
+      {children}
+    </button>
+  );
+}
+
+export interface SegmentedProps<T extends string> {
+  /** The group's accessible name. */
+  label: string;
+  options: { value: T; children: ComponentChildren }[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+/** A segmented control: one choice of a few, as pressed buttons in one bordered group. */
+export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+  return (
+    <div class="segmented" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button key={option.value} type="button" class="segmented__option" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+          {option.children}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A removable chip: a value in force, named "Remove …" for a screen reader, that a click removes. */
+export function RemoveChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button type="button" class="filter-chip" aria-label={`Remove ${label}`} onClick={onRemove}>
+      {label}
+      <span aria-hidden="true"> ×</span>
+    </button>
+  );
+}
+
+export interface SortButtonProps {
+  /** The direction it sorts in now, if its column is the sort. */
+  direction?: 'asc' | 'desc';
+  onClick: () => void;
+  class: string;
+  children: ComponentChildren;
+}
+
+/** A column header's sort button: its label, then an arrow for the direction while its column is the sort. */
+export function SortButton({ direction, onClick, class: extra, children }: SortButtonProps) {
+  return (
+    <button type="button" class={extra} onClick={onClick}>
+      {children}
+      {direction !== undefined && <span aria-hidden="true">{direction === 'asc' ? ' ↑' : ' ↓'}</span>}
+    </button>
+  );
+}

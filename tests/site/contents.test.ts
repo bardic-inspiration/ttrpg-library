@@ -7,7 +7,7 @@ import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialS
 import { entrySource, loadContents } from '../../site/src/lib/contents-load.ts';
 
 const registry = registryJson as unknown as Registry;
-const type = (plural: string) => ({ label: plural, plural, template: 'generic', guideline: '', facets: [], cardFields: [], defaultSort: 'name:asc' });
+const type = (plural: string) => ({ label: plural, plural, template: 'generic', guideline: '', facets: [], defaultSort: 'name:asc' });
 const fixture: Registry = {
   test: {
     label: 'Test',

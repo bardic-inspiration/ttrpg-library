@@ -997,6 +997,26 @@ Decisions made after the v1.2.0 release, in the development tracks.
 | The no-"cart" check runs in `npm run a11y`, the one check that reads the built site, and scans the interface's text (outside `main`, and in buttons, labels, dialogs, and status regions, plus `aria-label`s and placeholders), not the library's. | Vitest runs before any build in CI; SRD rules text names a cart among vehicles, and the library's text is faithful to the SRD | #567 |
 | The open question on a detail page's own Export moves to v2.0.0's Spec Considerations issue (#370) as `collection.md` leaves the spec. | It stays undecided, and v1.3.0's export is in one place | #567 |
 
+### Type lists
+
+| Decision | Why | Source |
+|---|---|---|
+| The flags column shows the type's toggle filters, the facets that read true or false, each lettered by its label's first letter, and its header joins the letters ("C · R"). | The spec names the flags by their filters; the toggles already list them in order | #569 |
+| A true boolean column reads "Yes", and a false one a dash, as a missing value does. | The spec gives no boolean cell; a dash keeps rows quiet where most values are false | #569 |
+| A card-only facet's column, like the flags, has no sort button. | Card-only facets are offered as no sort, and the header sorts what the Sort select offers | #569 |
+| Source is a sort choice after the type's facets, in the select and on the Source header. | The spec makes Source a column, and every column but the flags sorts | #569 |
+| The count line's total counts every entry of the type from every source, and "475 creatures from 3 sources" shows while the list shows them all. | The spec's two forms; counting the default scope only would hide homebrew from the total | #569 |
+| A card's subtitle is left out when it says only the type's label or repeats its summary, and a card keeps its art when the entry has some. | "Says more than the type's label"; an encounter's subtitle is its summary, which the card already shows; the spec's card drops neither | #569 |
+| Subtitles come from the build as an island prop, keyed by URL, not as a `library.json` field. | The index's shape stays as it is, as for key lines; one type's subtitles are small | #569 |
+| The Table \| Cards switch isn't kept in the URL; the list opens in the registry `view` each time. | The spec names no parameter; the view isn't part of what a link selects | #569 |
+| `cardFields` is removed from the registry, and a module's length and levels show as its columns. | Cards show the key line, so nothing reads the key; P3 | #569 |
+| The new interaction patterns are shared components: `Popover`, `PressButton`, `Segmented`, `RemoveChip`, and `SortButton`. | The shared-components scan holds every button and `aria-expanded` to the shared folder; one pattern, one component | #570 |
+| A range preset's open end is `null` in the registry, and a preset reads "17+" where a range reads "17…". | JSON has no infinity; the spec writes both forms | #570 |
+| The Source button is active, with a count, only while Sources differ from the default. | A fresh list's Official isn't a narrowing, as the active filters bar reads it | #570 |
+| The active filters bar's chips come in order: the search, Sources beyond the default, ranges, then values, and the ruleset filter's chip reads "Source: <ruleset label>". A number under chips reads with its filter's label ("Level 1"). | The spec's examples; a bare "1" doesn't say what it filters | #571 |
+| Removing the last Sources chip returns Sources to the default, and Clear all also clears the search. | An empty set shows nothing, which no chip asks for; the search has a chip, so Clear all clears it | #571 |
+| Add to collection's label counts the entries shown, and its toast counts the entries it added. | The button says what it offers; the toast says what happened when some were already in | #571 |
+
 ### Orchestration
 
 | Decision | Why | Source |

@@ -356,19 +356,16 @@ describe('in the Library (docs/site.md#type-registry)', { timeout: VALIDATION_TI
     expect(await view('sort=derived.xp:desc')).toEqual(['warren-kings-court', 'druids-and-stirges', 'bugbear-warrior-alone', 'bandit-ambush']);
   });
 
-  it('shows name, XP, creature types, and summary on the card', async () => {
+  it('opens as cards showing name, XP, and summary, with creature types as a column', async () => {
     const records = await encounters();
-    const html = renderToString(
-      h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, initialQuery: '?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/encounter' }),
-    );
+    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, ruleset: 'dnd-5e-2024', type: 'encounter', initialQuery: '?f.author=publisher,homebrew' }));
+    expect(html).toContain('data-view="cards"');
     const ambush = records.find((r) => r.id === 'bandit-ambush')!;
-    const card = html.slice(html.indexOf(`id="card-encounter-bandit-ambush-name"`));
+    const card = html.slice(html.indexOf(`id="card-encounter-bandit-ambush-name"`) - 600);
+    expect(card).toContain('<p class="card__key">75–675 XP</p>');
     expect(card).toContain(ambush.name);
-    expect(card).toContain('<dt>XP</dt><dd>75–675</dd>');
-    expect(card).toContain('<dt>Creature type</dt><dd>Humanoid</dd>');
     expect(card).toContain(ambush.summary);
-    const grove = html.slice(html.indexOf(`id="card-encounter-druids-and-stirges-name"`));
-    expect(grove).toContain('<dt>XP</dt><dd>1125</dd>');
-    expect(grove).toContain('<dt>Creature type</dt><dd>Humanoid, Monstrosity</dd>');
+    const creatures = galleryConfig(registryJson as unknown as Registry).types.get('dnd-5e-2024/encounter')!.columns.map((c) => c.label);
+    expect(creatures).toEqual(['XP', 'Creatures']);
   });
 });

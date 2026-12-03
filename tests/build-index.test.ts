@@ -301,12 +301,12 @@ describe('the type registry', () => {
     expect(Object.keys(registry['dnd-5e-2024']!.types).sort()).toEqual([...ruleset.definition.types, ...extensionTypes].sort());
     for (const [type, config] of Object.entries(registry['dnd-5e-2024']!.types)) {
       // A rules extension and a request-only type have no key stat to show in PR bodies (docs/site.md#type-registry).
-      const keys = ['label', 'plural', 'template', 'facets', 'cardFields', 'defaultSort', 'filters'];
+      const keys = ['label', 'plural', 'template', 'facets', 'defaultSort', 'filters', 'columns', 'view'];
       const keyStat = !extensionTypes.includes(type) && !REQUEST_ONLY.includes(type);
       for (const key of keyStat ? [...keys, 'summaryField'] : keys) expect(config).toHaveProperty(key);
       if (!keyStat) expect(config, `${type} summaryField`).not.toHaveProperty('summaryField');
       const paths = config.facets.map((f) => f.path);
-      for (const field of config.cardFields as string[]) expect(paths).toContain(field);
+      expect(config).not.toHaveProperty('cardFields');
       // The default sort is a facet, or a path every record has (docs/site.md#gallery "Sort").
       expect([...paths, 'name', 'createdAt']).toContain(String(config.defaultSort).replace(/:(asc|desc)$/, ''));
       // Every menu filter is one of the type's facets, once, in a known control; no type opens filters closed.
@@ -315,6 +315,27 @@ describe('the type registry', () => {
       for (const filter of filters) expect(CONTROLS).toContain(filter.control);
       expect(new Set(filters.map((f) => f.path)).size).toBe(filters.length);
       expect(config).not.toHaveProperty('defaultFilters');
+      // Every column is one of the type's facets, or the flags of a type with toggle filters, once,
+      // with a known priority; the view is table or cards (docs/site.md#type-registry).
+      const columns = config.columns as { path: string; priority?: number }[];
+      for (const column of columns) {
+        if (column.path === 'flags') expect(filters.some((f) => f.control === 'toggle'), `${type} flags`).toBe(true);
+        else expect(paths, `${type} column`).toContain(column.path);
+        if (column.priority !== undefined) expect([1, 2]).toContain(column.priority);
+      }
+      expect(new Set(columns.map((c) => c.path)).size).toBe(columns.length);
+      expect(['table', 'cards']).toContain(config.view);
+      // Every preset is a [min, max] pair on a range filter, min below max, either end open.
+      for (const filter of filters as { path: string; control: string; presets?: unknown[] }[]) {
+        for (const preset of filter.presets ?? []) {
+          expect(filter.control, `${type} ${filter.path} presets`).toBe('range');
+          expect(Array.isArray(preset) && preset.length === 2, `${type} ${filter.path} ${JSON.stringify(preset)}`).toBe(true);
+          const [min, max] = preset as [number | null, number | null];
+          for (const end of [min, max]) expect(end === null || typeof end === 'number').toBe(true);
+          expect(min !== null || max !== null).toBe(true);
+          if (min !== null && max !== null) expect(min).toBeLessThan(max);
+        }
+      }
     }
     expect(registry['dnd-5e-2024']!.defaultType).toBe('creature');
   });

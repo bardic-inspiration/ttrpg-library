@@ -65,6 +65,15 @@ export function setInCart(key: string, on: boolean, store: CartStore | null = br
   return writeCart(on ? [...keys, key] : keys, store);
 }
 
+/** Adds entries to the end of the cart in the order given, skipping those already in it. Returns how many it added. */
+export function addAllToCart(keys: readonly string[], store: CartStore | null = browserStore()): number {
+  const current = readCart(store);
+  const have = new Set(current);
+  const added = [...new Set(keys)].filter((key) => !have.has(key));
+  if (added.length > 0) writeCart([...current, ...added], store);
+  return added.length;
+}
+
 /** Drops entries the library no longer has. Writes only when something dropped out. */
 export function pruneCart(known: ReadonlySet<string>, store: CartStore | null = browserStore()): string[] {
   const keys = readCart(store);
