@@ -1,0 +1,149 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "duskblade-duelist",
+  "name": "Duskblade Duelist",
+  "summary": "An aristocratic vampire fencer who parries steel and steps through mist between lunges.",
+  "description": "Often found guarding grand manor foyers or settling coven blood-feuds by moonlight, duskblade duelists treat swordplay as theater. They mock clumsy hunters while bleeding them dry with razor flicks.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 16,
+      "note": "studded leather"
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 17,
+    "speed": {
+      "walk": 40,
+      "climb": 40
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 18,
+      "con": 16,
+      "int": 13,
+      "wis": 12,
+      "cha": 16
+    },
+    "saveProficiencies": [
+      "dex",
+      "cha"
+    ],
+    "skills": {
+      "acrobatics": "proficient",
+      "deception": "proficient",
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "gear": [
+      {
+        "ref": "equipment/studded-leather-armor"
+      },
+      {
+        "ref": "equipment/rapier"
+      }
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus one other language"
+      ]
+    },
+    "cr": 6,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Silvered Rapier attacks. It can replace one attack with Crimson Bite against a willing or {ref:condition/grappled} creature."
+      },
+      {
+        "name": "Silvered Rapier",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Crimson Bite",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition"
+        },
+        "damage": [
+          {
+            "dice": "1d4",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "3d6",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The vampire regains {ref:glossary/hit-points} equal to the Necrotic damage dealt."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Mist Lunge",
+        "kind": "other",
+        "text": "The vampire teleports up to 20 feet to an unoccupied space in {ref:glossary/dim-light} or {ref:glossary/darkness} and has {ref:glossary/advantage} on its next melee attack roll this turn.",
+        "recharge": "5-6"
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "kind": "other",
+        "text": "When another creature hits the vampire with a melee attack roll while the vampire is wielding a melee weapon, the vampire adds {pb} to its AC against that attack, potentially causing it to miss."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

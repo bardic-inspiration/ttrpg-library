@@ -1,0 +1,166 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "pale-abbey-fiend",
+  "name": "Pale Abbey Fiend",
+  "summary": "A horned cloistered tempter draped in tattered vestments that seals blood oaths and unleashes crimson floods.",
+  "description": "Passing itself off as a silent abbot in ruined borderland monasteries, a pale abbey fiend keeps candlelit scriptoria warm while trading centuries of youth for village tithes.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "fiend",
+    "shortName": "fiend",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 18,
+      "note": "natural armor"
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 29,
+    "speed": {
+      "walk": 35,
+      "fly": 50
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 16,
+      "con": 18,
+      "int": 18,
+      "wis": 16,
+      "cha": 20
+    },
+    "saveProficiencies": [
+      "con",
+      "int",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "deception": "expertise",
+      "insight": "proficient",
+      "perception": "proficient",
+      "religion": "proficient"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "fire",
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "truesight": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Infernal"
+      ],
+      "telepathy": 120
+    },
+    "cr": 16,
+    "traits": [
+      {
+        "name": "Magic Resistance",
+        "kind": "other",
+        "text": "The fiend has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The fiend makes three Crimson Censer attacks (or Hellfire Brand attacks)."
+      },
+      {
+        "name": "Crimson Censer",
+        "kind": "melee-attack",
+        "ability": "cha",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "cha",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Hellfire Brand",
+        "kind": "ranged-attack",
+        "ability": "cha",
+        "range": {
+          "normal": 120
+        },
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "cha",
+            "type": "fire"
+          },
+          {
+            "dice": "3d8",
+            "type": "necrotic"
+          }
+        ]
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/detect-evil-and-good"
+        },
+        {
+          "ref": "spell/charm-person"
+        }
+      ],
+      "perDay": {
+        "1": [
+          {
+            "ref": "spell/sanguine-flood"
+          }
+        ],
+        "2": [
+          {
+            "ref": "spell/bloodcurdle"
+          },
+          {
+            "ref": "spell/coffin-nail"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

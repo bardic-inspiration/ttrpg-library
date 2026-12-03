@@ -1,0 +1,34 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "boots-of-the-crypt-stalker",
+  "name": "Boots of the Crypt Stalker",
+  "summary": "Soft-soled boots that grip sheer walls and hush every footstep in stone halls.",
+  "description": "Stitched from supple black calfskin with silent crepe soles, these tall boots leave no dust trails on marble flagstone.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/pass-without-trace"
+        }
+      }
+    ],
+    "effect": "While wearing these boots, you gain a {ref:glossary/climb-speed} equal to your {ref:glossary/speed}, and you can climb difficult surfaces, including along ceilings, without needing to make an ability check. Once per day, you can cast *{ref:spell/pass-without-trace}* from the boots."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

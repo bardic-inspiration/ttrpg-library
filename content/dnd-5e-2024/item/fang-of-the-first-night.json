@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "fang-of-the-first-night",
+  "name": "Fang of the First Night",
+  "summary": "A cursed primordial blade that drains maximum life and calls down a crimson eclipse.",
+  "description": "Knapped from pale bone-white glass and bound in black iron wire, the slender weapon drinks spilled blood instantly without leaving a drop on its edge.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/dagger"
+        },
+        {
+          "ref": "equipment/rapier"
+        }
+      ]
+    },
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "cursed": true,
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/crimson-eclipse"
+        },
+        "saveDc": 18
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature with it, the target takes an extra 3d6 Necrotic damage, its {ref:glossary/hit-points} maximum is reduced by an amount equal to the Necrotic damage taken until it finishes a {ref:glossary/long-rest}, and you regain Hit Points equal to half that amount. Once per day, you can cast *{ref:spell/crimson-eclipse}* from the weapon.\n\n***Curse.*** Attuning to this weapon curses you until you are targeted by *{ref:spell/remove-curse}* or similar magic. While cursed, you take 10 Radiant damage if you start your turn in direct sunlight."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

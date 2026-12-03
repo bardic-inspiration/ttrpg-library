@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "staff-of-the-sanguine-tide",
+  "name": "Staff of the Sanguine Tide",
+  "summary": "A bloodstone-capped staff unleashing crimson floods, shadow-pins, and draining tethers.",
+  "description": "Wound with blackened silver wire up to a cage holding a fist-sized bloodstone, the staff pulses with faint crimson light each time a spell is drawn from it.",
+  "stats": {
+    "category": "staff",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true,
+      "requirement": "by a spellcaster"
+    },
+    "charges": {
+      "max": 12,
+      "recharge": "1d8 + 4 daily at dusk",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the bloodstone shatters and the staff becomes nonmagical."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/sanguine-tether"
+        },
+        "chargeCost": 2,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/coffin-nail"
+        },
+        "chargeCost": 4,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/sanguine-flood"
+        },
+        "chargeCost": 5,
+        "saveDc": 17
+      }
+    ],
+    "effect": "While holding this staff, you can expend charges to cast *{ref:spell/sanguine-tether}* (2 charges), *{ref:spell/coffin-nail}* (4 charges), or *{ref:spell/sanguine-flood}* (5 charges)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

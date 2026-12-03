@@ -1,0 +1,35 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "scroll-of-crimson-sanctuary",
+  "name": "Scroll of Crimson Sanctuary",
+  "summary": "A consecrated vellum scroll bearing a protective ward against undead and fiends.",
+  "description": "Lettered in vermilion ink with delicate silver borders, the scroll smells faintly of cedar smoke and dried rose petals.",
+  "stats": {
+    "category": "scroll",
+    "rarity": "rare",
+    "attunement": {
+      "required": false
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/crimson-sanctuary"
+        },
+        "saveDc": 15
+      }
+    ],
+    "effect": "If the spell is on your class’s spell list, you can read the scroll and cast *{ref:spell/crimson-sanctuary}* from it without providing Material components. Once the spell is cast, the scroll turns to harmless ash."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

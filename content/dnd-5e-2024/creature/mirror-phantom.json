@@ -1,0 +1,130 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "mirror-phantom",
+  "name": "Mirror Phantom",
+  "summary": "A silver-glass spirit that steps from polished mirrors and chills its victims’ minds.",
+  "description": "In castles where portraits and tall looking-glasses are veiled in black cloth, mirror phantoms drift behind the silvered backing. They mimic the posture of whoever passes by before reaching out through cold glass.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "phantom",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 15
+    },
+    "hitDice": 18,
+    "speed": {
+      "walk": 30,
+      "fly": 30,
+      "hover": true
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 18,
+      "con": 16,
+      "int": 13,
+      "wis": 12,
+      "cha": 16
+    },
+    "saveProficiencies": [
+      "dex",
+      "cha"
+    ],
+    "skills": {
+      "deception": "proficient",
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "psychic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 6,
+    "traits": [
+      {
+        "name": "Mirror Step",
+        "kind": "other",
+        "text": "Once per turn, the phantom can step into a reflective surface at least 2 feet across and emerge from another reflective surface within 60 feet using 5 feet of movement."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The phantom makes three Glass Shard attacks."
+      },
+      {
+        "name": "Glass Shard",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d8",
+            "type": "psychic"
+          }
+        ]
+      },
+      {
+        "name": "Shattered Reflection",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature within 20 feet that can see the phantom"
+        },
+        "damage": [
+          {
+            "dice": "5d8",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/blinded} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

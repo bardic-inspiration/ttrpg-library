@@ -1,0 +1,47 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "staff-of-the-belfry",
+  "name": "Staff of the Belfry",
+  "summary": "An iron-shod bell-oak staff that tolls with disorienting sound and tracks living blood.",
+  "description": "Carved from the salvaged beam of a ruined bell tower, the staff ends in a bronze clapper cage that vibrates softly when struck against stone.",
+  "stats": {
+    "category": "staff",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 7,
+      "recharge": "1d6 + 1 daily at dusk",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the staff splits lengthwise and loses its magic."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/bloodsense"
+        },
+        "chargeCost": 1
+      },
+      {
+        "spell": {
+          "ref": "spell/sanguine-tether"
+        },
+        "chargeCost": 2,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While holding this staff, you can expend 1 of its charges to cast *{ref:spell/bloodsense}*, or 2 charges to cast *{ref:spell/sanguine-tether}*. You can also tap the staff on stone as a {ref:glossary/bonus-action} to produce a toll audible out to 300 feet."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

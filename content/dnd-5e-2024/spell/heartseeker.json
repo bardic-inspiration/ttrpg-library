@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "heartseeker",
+  "name": "Heartseeker",
+  "summary": "Marks a quarry’s vitals so your strikes land critical hits more easily and deal extra damage.",
+  "description": "A faint ember glow outlines the beating heart—or hollow chest cavity—of your chosen quarry.",
+  "stats": {
+    "level": 5,
+    "school": "divination",
+    "classes": [
+      {
+        "ref": "class/paladin"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "bonus-action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": false
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "You mark one creature you can see within range for the duration. Your weapon and spell attack rolls against the target score a {ref:glossary/critical-hit} on a roll of 19 or 20 on the d20. In addition, the first time you hit the target on each of your turns, it takes an extra 2d8 Radiant or Necrotic damage (your choice when you cast the spell).",
+    "higherLevels": "The extra damage increases by 1d6 for each spell slot level above 5."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

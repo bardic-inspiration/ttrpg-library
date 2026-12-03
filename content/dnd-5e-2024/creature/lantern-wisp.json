@@ -1,0 +1,94 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "lantern-wisp",
+  "name": "Lantern Wisp",
+  "summary": "A floating burial-flame spirit that mimics watchmen’s lanterns to lure travelers astray.",
+  "description": "Rising over flooded graveyards where marsh gas meets unquiet bones, a lantern wisp drifts at chest height like a swinging brass lamp. Only when a traveler draws within arm’s reach does the skull inside the flame grin.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 7,
+    "speed": {
+      "walk": 0,
+      "fly": 35,
+      "hover": true
+    },
+    "abilities": {
+      "str": 2,
+      "dex": 16,
+      "con": 12,
+      "int": 9,
+      "wis": 12,
+      "cha": 12
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Common"
+      ]
+    },
+    "cr": 0.5,
+    "traits": [
+      {
+        "name": "False Beacon",
+        "kind": "other",
+        "text": "The wisp sheds {ref:glossary/bright-light} in a 15-foot radius and {ref:glossary/dim-light} for an additional 15 feet. It can extinguish or alter the light’s color as a {ref:glossary/bonus-action}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Wick Burn",
+        "kind": "ranged-attack",
+        "ability": "dex",
+        "range": {
+          "normal": 30
+        },
+        "damage": [
+          {
+            "dice": "2d6",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The target can’t gain {ref:glossary/advantage} on Stealth checks until the start of the wisp’s next turn while illuminated."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

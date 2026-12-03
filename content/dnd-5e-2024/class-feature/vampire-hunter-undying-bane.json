@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "vampire-hunter-undying-bane",
+  "name": "Undying Bane",
+  "stats": {
+    "levels": [
+      15
+    ],
+    "text": "When you reduce a creature to 0 {ref:glossary/hit-points} with a weapon attack or *{ref:spell/stake-of-dawn}*, any trait that would let it escape in mist form or return to a resting place at 0 Hit Points fails to trigger, and you regain Hit Points equal to 1d10 plus your Wisdom modifier.\n\nYou can regain Hit Points in this way a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

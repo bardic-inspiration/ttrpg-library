@@ -1,0 +1,57 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "bloodsense",
+  "name": "Bloodsense",
+  "summary": "Lets you detect living heartbeats, fresh wounds, and undead within range.",
+  "description": "Your pupils darken until you hear the faint rhythmic pulse of nearby veins through timber and stone.",
+  "stats": {
+    "level": 1,
+    "school": "divination",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/warlock"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": true,
+    "range": {
+      "kind": "self"
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a drop of animal blood"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 10,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "For the duration, you sense the presence and direction of living creatures with blood within 60 feet of you, even behind total {ref:glossary/cover}, though the sense is blocked by 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dirt. You also know whether any creature you can see within 60 feet is {ref:glossary/bloodied} or an Undead.",
+    "higherLevels": "The radius increases by 30 feet for each spell slot level above 1."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "wooden-stake",
+  "name": "Wooden Stake",
+  "summary": "A fire-hardened ashwood stake carved for driving through a vampire’s heart.",
+  "description": "Charred at the tip over rowan coals and weighted at the butt for a mallet blow, a wooden stake is carried in twos and threes by watchmen in mist-bound valleys. Most travelers carry one out of superstition, though hunters keep theirs oiled and sharp.",
+  "stats": {
+    "group": "simple-melee-weapons",
+    "cost": {
+      "amount": 1,
+      "unit": "sp"
+    },
+    "weight": 1,
+    "text": "A Wooden Stake deals Piercing damage and can be driven into the heart of a vampire with the {ref:condition/incapacitated} condition according to the vampire’s weakness rules.",
+    "weapon": {
+      "damage": {
+        "dice": "1d4",
+        "type": "piercing"
+      },
+      "properties": [
+        {
+          "ref": "weapon-property/light"
+        },
+        {
+          "ref": "weapon-property/thrown"
+        }
+      ],
+      "mastery": {
+        "ref": "mastery-property/vex"
+      },
+      "range": {
+        "normal": 20,
+        "long": 60
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

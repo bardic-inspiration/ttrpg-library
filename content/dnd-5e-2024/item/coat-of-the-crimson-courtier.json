@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "coat-of-the-crimson-courtier",
+  "name": "Coat of the Crimson Courtier",
+  "summary": "Velvet-trimmed leather armor that sharpens courtly charm and lets you step through mist.",
+  "description": "Tailored in deep burgundy leather with high cuffs and silver frog clasps, this coat looks at home in candlelight ballrooms as well as moonlit alleys.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/leather-armor"
+        },
+        {
+          "ref": "equipment/studded-leather-armor"
+        },
+        {
+          "ref": "equipment/silvered-chain-coat"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/charm-person"
+        },
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/misty-step"
+        }
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to Armor Class while wearing this magic armor, and you have {ref:glossary/advantage} on Charisma (Persuasion) and Charisma (Deception) checks. While wearing it, you can cast *{ref:spell/charm-person}* and *{ref:spell/misty-step}* once per day each."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

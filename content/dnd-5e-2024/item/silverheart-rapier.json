@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silverheart-rapier",
+  "name": "Silverheart Rapier",
+  "summary": "A slender silver-inlaid rapier whose wounds refuse to knit or regenerate.",
+  "description": "Balanced like a duelist’s heirloom, its swept basket hilt twists into twin briar thorns around a heart-shaped pommel. Monsters that mend mid-fight recoil from its prick.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/rapier"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 2
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon, and it counts as silvered. When you hit a creature with it, the target can’t regain {ref:glossary/hit-points} until the start of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

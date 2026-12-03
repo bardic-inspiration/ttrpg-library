@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "feat",
+  "id": "sanguine-thirst",
+  "name": "Sanguine Thirst",
+  "summary": "A general feat: drain vitality with close strikes and prowl unseen in the dark.",
+  "description": "Survivors of a vampire’s near-fatal bite—and warlocks who seal pacts in crimson ink—sometimes carry an echoing hunger in their veins. The mark shows as sharpened canines, cool skin, and an eerie calm when shadows lengthen.",
+  "stats": {
+    "category": "general",
+    "level": 4,
+    "prerequisite": "Constitution 13+",
+    "benefits": [
+      {
+        "name": "Ability Score Increase",
+        "text": "Increase your Constitution or Charisma score by 1, to a maximum of 20."
+      },
+      {
+        "name": "Sanguine Bite",
+        "text": "Once per turn when you hit a creature with an {ref:glossary/unarmed-strike}, or when you deal damage to a creature that has the {ref:condition/grappled} condition from you, you can deal an extra 1d6 Necrotic damage to the target and gain {ref:glossary/temporary-hit-points} equal to your Proficiency Bonus."
+      },
+      {
+        "name": "Night Stalker",
+        "text": "You gain {ref:glossary/darkvision} out to a range of 60 feet; if you already have Darkvision, its range increases by 30 feet. While within {ref:glossary/dim-light} or {ref:glossary/darkness}, you have {ref:glossary/advantage} on Dexterity (Stealth) checks."
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ability-bonus",
+        "total": 1,
+        "from": [
+          "con",
+          "cha"
+        ],
+        "max": 20
+      }
+    ],
+    "requires": {
+      "abilities": [
+        "con"
+      ],
+      "min": 13
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

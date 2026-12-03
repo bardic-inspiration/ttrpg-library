@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "bladed-censer",
+  "name": "Bladed Censer",
+  "summary": "A chained brass thurible edged with steel flanges for close-quarters swinging.",
+  "description": "Carried by cloistered exorcists who prefer one tool for incense and defense, a bladed censer vents fragrant smoke through pierced crescent vents. When swung by its braided chain, the weighted bowl whistles before it strikes.",
+  "stats": {
+    "group": "martial-melee-weapons",
+    "cost": {
+      "amount": 20,
+      "unit": "gp"
+    },
+    "weight": 3,
+    "text": "When filled with burning incense, the censer sheds {ref:glossary/dim-light} in a 5-foot radius for 1 hour.",
+    "weapon": {
+      "damage": {
+        "dice": "1d6",
+        "type": "slashing"
+      },
+      "properties": [
+        {
+          "ref": "weapon-property/finesse"
+        },
+        {
+          "ref": "weapon-property/light"
+        }
+      ],
+      "mastery": {
+        "ref": "mastery-property/sap"
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

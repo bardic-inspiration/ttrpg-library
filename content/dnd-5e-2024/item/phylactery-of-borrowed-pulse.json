@@ -1,0 +1,35 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "phylactery-of-borrowed-pulse",
+  "name": "Phylactery of Borrowed Pulse",
+  "summary": "A cursed silver locket that bolsters constitution and heals wounds while feeding an unnatural thirst.",
+  "description": "Inside the heavy silver case rests a preserved drop of ruby-bright blood that never dries or darkens. Wearers find raw meat strangely appetizing.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "cursed": true,
+    "modifiers": [
+      {
+        "kind": "ability-set",
+        "ability": "con",
+        "value": 19
+      }
+    ],
+    "effect": "While wearing this locket, your Constitution score is 19 unless it is already 19 or higher. Once per day as a {ref:glossary/bonus-action}, you can regain 2d8 + 4 {ref:glossary/hit-points}.\n\n***Curse.*** Attuning to this item curses you until you are targeted by *{ref:spell/remove-curse}* or similar magic. While cursed, you have {ref:glossary/disadvantage} on saving throws against being {ref:condition/charmed} by vampires, and you must drink a pint of fresh blood each week or gain 1 level of {ref:condition/exhaustion} that cannot be removed until you do."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

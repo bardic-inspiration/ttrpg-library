@@ -1,0 +1,34 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "vesper-liturgy-scroll",
+  "name": "Vesper Liturgy Scroll",
+  "summary": "A silver-inked parchment inscribed with a single prayer to sense hidden blood.",
+  "description": "Rolled around a dowel of blackened oak and sealed with pale beeswax, this neat liturgy is issued to parish investigators before descending into old catacombs.",
+  "stats": {
+    "category": "scroll",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/bloodsense"
+        }
+      }
+    ],
+    "effect": "If the spell is on your class’s spell list, you can read the scroll and cast *{ref:spell/bloodsense}* from it without providing Material components. Once the spell is cast, the parchment crumbles to harmless ash."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

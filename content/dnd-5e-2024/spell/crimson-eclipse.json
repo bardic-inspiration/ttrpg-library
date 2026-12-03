@@ -1,0 +1,66 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "crimson-eclipse",
+  "name": "Crimson Eclipse",
+  "summary": "Dims sunlight across a broad area, prevents living healing, and withers enemies while sustaining undead.",
+  "description": "A ghostly red disk blots out the sky overhead, bathing battlements and courtyards in blood-colored twilight.",
+  "stats": {
+    "level": 7,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 120,
+      "area": {
+        "shape": "sphere",
+        "size": 40
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a cut ruby lens worth 500+ GP",
+        "costGp": 500
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "A crimson eclipse hangs over a 40-foot-radius {ref:glossary/sphere} centered on a point within range for the duration. Sunlight inside the Sphere is suppressed to {ref:glossary/dim-light}, and creatures other than you in the Sphere can’t regain {ref:glossary/hit-points} except through this spell. Whenever a creature starts its turn inside the Sphere, it makes a Constitution saving throw, taking 6d8 Necrotic damage on a failed save or half as much damage on a successful one. When you cast the spell, you can designate any number of Undead; designated Undead ignore the damage and instead regain 2d8 Hit Points whenever they start their turns in the Sphere.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 7."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "crimson-cantor",
+  "name": "Crimson Cantor",
+  "summary": "A velvet-voiced vampire choir-master whose haunting hymns paralyze listeners with dread.",
+  "description": "Presiding over ruined abbey organs and candlelit salons, crimson cantors lure whole taverns into twilight trance before a single fang is bared. Their melodies linger in survivors’ ears for weeks.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 16
+    },
+    "hitDice": 22,
+    "speed": {
+      "walk": 35,
+      "climb": 35
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 16,
+      "con": 16,
+      "int": 14,
+      "wis": 14,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "deception": "expertise",
+      "perception": "proficient",
+      "performance": "expertise",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus two other languages"
+      ]
+    },
+    "cr": 8,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes two Velvet Talon attacks and uses Sanguine Aria."
+      },
+      {
+        "name": "Velvet Talon",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d6",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is {ref:condition/charmed}, it takes an extra {dmg:2d6:psychic}."
+      },
+      {
+        "name": "Sanguine Aria",
+        "kind": "save",
+        "ability": "cha",
+        "save": {
+          "ability": "cha",
+          "targets": "each creature of the vampire’s choice within 30 feet that can hear it"
+        },
+        "damage": [
+          {
+            "dice": "5d8",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/charmed} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Entrancing Whisper",
+        "kind": "other",
+        "text": "One creature {ref:condition/charmed} by the vampire within 30 feet moves up to half its {ref:glossary/speed} toward the vampire without provoking {ref:glossary/opportunity-attacks}."
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/charm-person"
+        },
+        {
+          "ref": "spell/enthrall"
+        }
+      ],
+      "perDay": {
+        "2": [
+          {
+            "ref": "spell/bloodcurdle"
+          },
+          {
+            "ref": "spell/hold-person"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

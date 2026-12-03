@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "gravekeeper-candle",
+  "name": "Gravekeeper Candle",
+  "summary": "A cold violet tallow candle that never blows out and reveals freshly dug earth.",
+  "description": "Poured from rendered beeswax and powdered bone ash, these stubby candles burn without heat or smoke. Cemetery watchmen carry them in horn lanterns on misty autumn nights.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When lit, this candle sheds {ref:glossary/dim-light} in a 15-foot radius for 8 hours, and wind cannot extinguish it. Freshly turned earth and Undead footprints within the light glow a faint violet."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

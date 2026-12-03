@@ -1,0 +1,126 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "dread-carriage",
+  "name": "Dread Carriage",
+  "summary": "A driverless black hearse drawn by phantom hooves that tramples travelers and traps passengers.",
+  "description": "Seen rattling silently down fog-bound turnpikes with brass coach-lamps burning pale green, the dread carriage slows beside lone walkers and swings open its velvet-lined door by itself.",
+  "stats": {
+    "size": [
+      "huge"
+    ],
+    "creatureType": "construct",
+    "shortName": "carriage",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 18,
+      "note": "iron-bound oak"
+    },
+    "hitDice": 24,
+    "speed": {
+      "walk": 60
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 18,
+      "int": 6,
+      "wis": 12,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison",
+        "psychic"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Common"
+      ]
+    },
+    "cr": 14,
+    "traits": [
+      {
+        "name": "Phantom Team",
+        "kind": "other",
+        "text": "The carriage can move across {ref:glossary/difficult-terrain} made of mud, snow, or shallow water without extra movement cost."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The carriage makes two Iron Wheel attacks and one Coach-Door Snatch."
+      },
+      {
+        "name": "Iron Wheel",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "4d10",
+            "ability": "str",
+            "type": "bludgeoning"
+          }
+        ],
+        "onHit": "If the target is Large or smaller, it has the {ref:condition/prone} condition."
+      },
+      {
+        "name": "Coach-Door Snatch",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "4d8",
+            "ability": "str",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is Medium or smaller, it is pulled inside the carriage and has the {ref:condition/restrained} condition (escape {dc:str})."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

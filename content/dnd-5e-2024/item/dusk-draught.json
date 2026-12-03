@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "dusk-draught",
+  "name": "Dusk Draught",
+  "summary": "A bitter plum tonic that sharpens sight in dim light for an hour.",
+  "description": "Fermented from elderberries and crushed eyebright in dark stoneware crocks, the draught leaves a tart stain on the tongue. Sentries take a sip at sunset.",
+  "stats": {
+    "category": "potion",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, you gain {ref:glossary/darkvision} out to 30 feet (or increase existing Darkvision by 30 feet) for 1 hour."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

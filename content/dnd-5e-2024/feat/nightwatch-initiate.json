@@ -1,0 +1,32 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "feat",
+  "id": "nightwatch-initiate",
+  "name": "Nightwatch Initiate",
+  "summary": "An origin feat: strike true against undead shapeshifters and keep watch through dark enchantments.",
+  "description": "Trained in lantern-lit watchhouses and mountain parishes, nightwatch initiates drill with silvered bolts and garlic charms before they are old enough to stand solo guard. Their eyes dart constantly toward corners and rafters.",
+  "stats": {
+    "category": "origin",
+    "benefits": [
+      {
+        "name": "Silvered Precision",
+        "text": "Once per turn when you hit an Undead or a creature using a shape-shifting trait with a weapon attack, the target takes extra Radiant damage equal to your Proficiency Bonus."
+      },
+      {
+        "name": "Unblinking Vigil",
+        "text": "You have {ref:glossary/advantage} on saving throws against being {ref:condition/charmed} or {ref:condition/frightened} by Undead, and you can take the {ref:glossary/search} action as a {ref:glossary/bonus-action}."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

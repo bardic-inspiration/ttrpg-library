@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "mantle-of-vesper-wings",
+  "name": "Mantle of Vesper Wings",
+  "summary": "A winged velvet mantle that strengthens defenses, grants night flight, and calls spectral bats.",
+  "description": "Cut like a sweeping opera cloak from midnight velvet with ribbed leather stays inside the shoulders, the mantle snaps outward like bat wings when you leap.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/vesper-flock"
+        },
+        "saveDc": 17
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 2
+      },
+      {
+        "kind": "save-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "While wearing this mantle, you gain a +2 bonus to Armor Class and saving throws. While in {ref:glossary/dim-light} or {ref:glossary/darkness}, you gain a {ref:glossary/fly-speed} of 40 feet. Once per day, you can cast *{ref:spell/vesper-flock}* from the mantle."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

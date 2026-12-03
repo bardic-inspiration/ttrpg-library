@@ -1,0 +1,48 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "wand-of-coffin-nails",
+  "name": "Wand of Coffin Nails",
+  "summary": "An iron-bound ebony wand that pins shadows and drives blazing stakes from afar.",
+  "description": "Squared off like a forge-hammered spike and capped with a flat iron head, this heavy wand feels like cold metal rather than wood.",
+  "stats": {
+    "category": "wand",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 7,
+      "recharge": "1d6 + 1 daily at dusk",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the wand rusts to flakes and is destroyed."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/stake-of-dawn"
+        },
+        "chargeCost": 2,
+        "attackBonus": 7
+      },
+      {
+        "spell": {
+          "ref": "spell/coffin-nail"
+        },
+        "chargeCost": 4,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While holding this wand, you can expend 2 charges to cast *{ref:spell/stake-of-dawn}*, or 4 charges to cast *{ref:spell/coffin-nail}*."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}
