@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [collection, library]
+depends: [library]
 ---
 
 # Entry pages
@@ -54,7 +54,7 @@ read the type's accent.
 3. **The name**, the page's `h1`, set large.
 4. **The subtitle** (the stat block's header subtitle), in italics.
 5. **The summary**, in a larger text size.
-6. **Actions:** the Collection button ([collection.md](collection.md)) and
+6. **Actions:** the Collection button ([The Collection](../../docs/site.md#the-collection)) and
    **Copy link**, a Ghost button with a link icon, which copies the page's URL
    and says so in the toast ([Shared components](../../docs/styling.md#shared-components)): "Link
    copied", or "Copying isn't allowed here" when the browser refuses. On
@@ -231,5 +231,5 @@ Every item but the entry is a link.
 ## Out of scope
 
 - Art in the hero: the Images track (#316).
-- Export from a detail page: an open question in
-  [collection.md](collection.md).
+- Export from a detail page: an open question in v2.0.0's Spec
+  Considerations issue (#370).

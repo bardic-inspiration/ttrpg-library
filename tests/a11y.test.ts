@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { a11yPages, detailPath } from '../scripts/a11y/index.ts';
 import { resolvePath } from '../scripts/serve/index.ts';
+import { cartWording } from '../scripts/a11y/wording.ts';
 
 const record = (type: string, id: string, facets: Record<string, unknown>) => ({
   id,
@@ -89,5 +90,11 @@ describe('detailPath (docs/workflow.md#deploy)', () => {
 
   it('fails on a url outside the base', () => {
     expect(() => detailPath({ ...record, url: '/ttrpg-library/next/dnd-5e-2024/creature/lich/' }, '/other/')).toThrow('SITE_BASE');
+  });
+});
+
+describe('cartWording (docs/site.md#the-collection)', () => {
+  it('finds every text that says "cart" as a word, in any case, and nothing else', () => {
+    expect(cartWording(['Add to cart', 'Carts', 'Your Collection', 'Cartography', 'Remove from CART'])).toEqual(['Add to cart', 'Carts', 'Remove from CART']);
   });
 });

@@ -1,17 +1,20 @@
-// The Export button (docs/site.md#page-header, docs/export.md#controls): the shared menu button,
-// on the cart alone, on every page. Its menu lists Print first, then the configured download
-// formats that offer the set scope, in config order; a card-only format (PNG) shows while the cart
-// holds a card entry. Where the cart holds only keys, `resolve` turns them into the library's
-// entries first. Unless the exporter reads only the entries' keys, their export bundles are
-// fetched first; if any fails, nothing runs and the status says so. A page type's entries are
-// skipped by a card-only format and listed in the report, below the status.
+// The Collection drawer's foot (docs/site.md#the-collection, docs/export.md#controls): export
+// and Clear, on the Collection alone. "Export <n> entries" names a group of one button per format:
+// Print first, as the primary button, then the configured download formats that offer the set
+// scope, in config order, two per row; a card-only format (PNG) shows while the Collection holds a
+// card entry. Under them, Clear collection, a link button, empties the Collection. Where the
+// Collection holds only keys, `resolve` turns them into the library's entries first. Unless the
+// exporter reads only the entries' keys, their export bundles are fetched first; if any fails,
+// nothing runs and the status says so. A page type's entries are skipped by a card-only format
+// and listed in the report, below the status.
 import { useState } from 'preact/hooks';
 import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '../../exporters/index.ts';
 import { runSetExport } from '../../exporters/io.ts';
-import { targetText, type SetTarget, type TargetEntry } from '../../lib/gallery/selection.ts';
+import { writeCart } from '../../lib/cart.ts';
+import { exportTitle } from '../../lib/collection.ts';
+import type { SetTarget, TargetEntry } from '../../lib/gallery/selection.ts';
 import { typeKey } from '../../lib/type-key.ts';
-import DownloadIcon from '../../icons/Download.tsx';
-import { MenuButton } from '../shared/Button.tsx';
+import Button from '../shared/Button.tsx';
 import ExportReport, { reportStatus } from './ExportReport.tsx';
 
 export interface SetActionsProps {
@@ -24,16 +27,16 @@ export interface SetActionsProps {
   pageTypes?: readonly string[];
   /** The exporters to offer; the configured ones by default. */
   choices?: Exporter[];
-  /** The menu's id, unique on the page. */
-  menuId?: string;
-  /** Starts with the menu open; for tests and the style guide. */
-  open?: boolean;
+  /** Called once Clear collection has emptied the Collection. */
+  onClear?: () => void;
+  /** The title's id, unique on the page. */
+  id?: string;
 }
 
 /** What a card-only format skips: a page type's entry, which has no image. */
 const PAGE_SKIP = 'A page type has no image.';
 
-export default function SetActions({ target, base, resolve, pageTypes = [], choices = configuredChoices(), menuId = 'export-menu', open }: SetActionsProps) {
+export default function SetActions({ target, base, resolve, pageTypes = [], choices = configuredChoices(), onClear, id = 'collection-export' }: SetActionsProps) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [report, setReport] = useState<Report | undefined>();
@@ -41,6 +44,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
   const empty = target.records.length === 0;
   const isPage = (r: TargetEntry) => pageTypes.includes(typeKey(r.ruleset, r.type));
   const offered = choices.filter((exporter) => !exporter.cardsOnly || target.records.some((r) => !isPage(r)));
+  const titleId = `${id}-title`;
 
   const run = async (exporter: Exporter) => {
     setBusy(true);
@@ -71,19 +75,26 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
     }
   };
 
+  const clear = () => {
+    writeCart([]);
+    onClear?.();
+  };
+
   return (
     <div class="set-actions">
-      <MenuButton
-        id={menuId}
-        menuLabel="Export formats"
-        disabled={empty || busy}
-        open={open}
-        items={offered.map((exporter) => ({ key: exporter.id, label: exporter.label, onSelect: () => void run(exporter) }))}
-      >
-        <DownloadIcon />
-        Export
-        <span class="visually-hidden"> {targetText(target)}</span>
-      </MenuButton>
+      <p class="eyebrow set-actions__title" id={titleId}>
+        {exportTitle(target.records.length)}
+      </p>
+      <div class="set-actions__formats" role="group" aria-labelledby={titleId}>
+        {offered.map((exporter) => (
+          <Button key={exporter.id} variant={exporter.kind === 'print' ? 'primary' : 'secondary'} disabled={empty || busy} onClick={() => void run(exporter)}>
+            {exporter.label}
+          </Button>
+        ))}
+      </div>
+      <Button variant="link" class="set-actions__clear" disabled={busy} onClick={clear}>
+        Clear collection
+      </Button>
       <div class="set-actions__feedback">
         <p class="set-actions__status" role="status">
           {status}

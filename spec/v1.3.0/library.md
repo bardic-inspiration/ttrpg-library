@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [collection]
+depends: []
 ---
 
 # Type lists
@@ -23,6 +23,8 @@ P4 (columns and filters are registry data) and P11.
   `filters`, `defaultSort`.
 - [Shared components](../../docs/styling.md#shared-components): the controls
   and the card link.
+- [The Collection](../../docs/site.md#the-collection): the bookmark on cards,
+  a detail page's Collection button, and the drawer.
 - Code: `site/src/components/gallery/`, `site/src/lib/gallery/`,
   `pages/[ruleset]/[type]/index.astro`.
 
@@ -95,8 +97,8 @@ A column's path must be one of the type's `facets`; a test checks it.
 
 ### The table
 
-One row per entry. The columns: a bookmark ([collection.md](collection.md)),
-**Name**, the type's `columns`, then **Source**.
+One row per entry. The columns: a bookmark, the one cards have
+([The Collection](../../docs/site.md#the-collection)), **Name**, the type's `columns`, then **Source**.
 
 - **Name** is the entry's name, linking to its page, with its subtitle line
   (the stat block's header subtitle: "Huge Dragon (Chromatic), Chaotic Evil")
@@ -203,7 +205,7 @@ A bar under the toolbar. With filters active, it reads "Showing", then one
 chip per active value ("Undead ×", "CR 5–10 ×", "“drag” ×", "Source: Bardic's
 Compendium ×"), each removing its value, then **Clear all**. While filters
 narrow the results to 150 entries or fewer, **Add <n> to collection** sits at
-its end ([collection.md](collection.md) "Adding many"). With no filters active
+its end. With no filters active
 beyond the default, the bar holds a short hint: "Click a row to preview it.
 Open the name for the full page. ↑ ↓ step through.", the arrows as keyboard
 hints. On phones it hides when it holds only the hint.
@@ -211,7 +213,10 @@ hints. On phones it hides when it holds only the hint.
 **Look.** The chips are pills on the sheet with a strong-rule border, each
 ending in a ×; hovered, they take the accent red. Clear all is a link button.
 Add to collection is a small secondary button with a plus, at the bar's end.
-Adding shows a toast ([collection.md](collection.md) "Adding many").
+
+**Adding many.** Add to collection adds every entry the list shows at once:
+each goes to the end of the Collection in the list's order, skipping those
+already in, and the toast says "Added 12 entries to your collection".
 
 ### The preview pane
 
@@ -226,7 +231,8 @@ opens the entry in the preview pane:
 
 The pane holds the entry's key line, name, subtitle, its source band
 ([Shared components](../../docs/styling.md#shared-components) "Source band"), **Open page** and the Collection
-button, then its summary in italics in the muted ink, its stat block from its
+button (a detail page's, [The Collection](../../docs/site.md#the-collection),
+as a secondary button), then its summary in italics in the muted ink, its stat block from its
 preview fragment, and a foot line with its source, "by <author>" for
 homebrew, and "Esc closes".
 
@@ -269,7 +275,8 @@ page opened from elsewhere can use the type's current filters.
 ## Cases
 
 - `creature/aboleth` in the creature table: CR 10, Aberration, Large, AC 17,
-  HP 150, SRD 5.2.
+  HP 150, SRD 5.2. Its row's bookmark adds it; the Collection's count goes up
+  and the drawer lists it under Creatures.
 - `creature/scree-pika`: on a fresh creature list it isn't shown (official
   only); with Homebrew checked it shows with the HB tag.
 - `spell/acid-arrow`: Level 2, Evocation, Action, no flags, Wizard.

@@ -1,8 +1,8 @@
 // The page header's controls (docs/site.md#page-header): search, then, right-justified, the
-// Collection button and Export. Search is a form that opens a type's page with the query (`?q=`) when the
+// Collection button, whose drawer holds export. Search is a form that opens a type's page with the query (`?q=`) when the
 // reader submits it, so it works without JavaScript; a landing page and a type's page have their
-// own search, so the header leaves it out there. The cart and Export act on the print cart alone,
-// on every page; they need JavaScript, so they render only once the island hydrates. Off a type's
+// own search, so the header leaves it out there. The Collection and its export act on the print
+// cart alone, on every page; they need JavaScript, so they render only once the island hydrates. Off a type's
 // page, they load library.json when they first need the cart's entries, and entries it no longer
 // has drop out of the cart; on a type's page, the gallery publishes the records it loaded.
 import { useEffect, useState } from 'preact/hooks';
@@ -43,7 +43,7 @@ const typePlural = (ruleset: string, type: string) => registry[ruleset]?.types[t
 /** A type's label, which a type the gallery doesn't know reads as its key line. */
 const typeLabel = (ruleset: string, type: string) => registry[ruleset]?.types[type]?.label ?? type;
 
-// Off the Library, library.json loads once per page, when the Collection or Export first needs it.
+// Off the Library, library.json loads once per page, when the Collection or its export first needs it.
 let loading: Promise<LibraryRecord[]> | undefined;
 async function loadLibrary(base: string): Promise<LibraryRecord[]> {
   loading ??= fetchFresh(`${base}library.json`).then((response) => {
@@ -103,8 +103,13 @@ export default function HeaderActions({ base, search, library = false, pageTypes
       )}
       {ready && (
         <div class="header-actions__cart">
-          <CollectionDrawer cart={cart} describe={describe} plural={typePlural} base={base} />
-          <SetActions target={target} base={base} resolve={resolve} pageTypes={pageTypes} />
+          <CollectionDrawer
+            cart={cart}
+            describe={describe}
+            plural={typePlural}
+            base={base}
+            foot={(cleared) => <SetActions target={target} base={base} resolve={resolve} pageTypes={pageTypes} onClear={cleared} />}
+          />
         </div>
       )}
     </div>

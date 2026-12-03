@@ -250,19 +250,16 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   | Variant | For | Placement |
   |---|---|---|
   | Primary | A place's one main action: the print view's Print. Paper on ink, black when hovered; pressed (`aria-pressed`), paper on the confirm green | First in its row |
-  | Secondary | Every other action: Export, the Collection, Clear filters | After the primary, or first when there is none |
+  | Secondary | Every other action: the Collection, the export formats after Print, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
+  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection | Under or after the buttons it goes with |
 
   Any variant takes a **count badge** with `count`: the number after the
   content, white on the accent red in a pill, tabular, and muted (the inset
   sheet and the muted ink) at zero, marked by `data-count="0"`. The number is
   part of the button's text, so it's read with the label.
 
-  `MenuButton` is a secondary button that opens a small menu below it, as
-  Export does ([Controls](export.md#controls)). Choosing an item closes the
-  menu, returns focus to the button, and runs it. Escape closes it and
-  returns focus too, and it closes when focus leaves it.
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values.
@@ -307,8 +304,8 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   thin rule. Escape and the scrim close it, and focus returns to what
   `returnFocus` gives, the control that opened it. Its caller holds whether
   it's open and puts a Close button in the head. With `sample`, it renders a
-  still copy in place, not modal, for the style guide. The Collection uses it
-  ([The Collection](site.md#the-collection)).
+  still copy in place, not modal, for the style guide. The Collection uses it,
+  its foot holding export ([The Collection](site.md#the-collection)).
 - **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
@@ -395,7 +392,9 @@ Target: WCAG 2.2 AA.
   Collection's drawer, and checks the page with it open
   (`scripts/a11y/collection.ts`); focus must move into the drawer, and Escape
   must close it and return focus to the Collection button
-  ([The Collection](site.md#the-collection)). It launches
+  ([The Collection](site.md#the-collection)). On every page it checks, and
+  with the drawer open, it fails on any interface text that says "cart"
+  (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
   ([Milestone PRs](workflow.md#milestone-prs)).

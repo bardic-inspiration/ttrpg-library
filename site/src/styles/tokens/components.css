@@ -53,8 +53,6 @@
     --header-search-max-width: none;
     /* The top bar's least height: one row of controls, which the sticky gallery menu sits under. */
     --top-bar-block-size: var(--size-top-bar);
-    /* Export's status and report under it (docs/export.md#controls): their widest. */
-    --export-feedback-width: calc(var(--size-card-min) + var(--size-7));
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --preview-notice-bg: var(--color-bg);
     --preview-notice-rule: var(--border-width-strong) solid var(--color-accent);
@@ -180,6 +178,8 @@
     --button-primary-text: var(--color-sheet);
     --button-primary-hover-bg: var(--color-ink-deep);
     --button-primary-pressed-bg: var(--color-confirm);
+    /* A link button's underline: the accent, as a link in running text. */
+    --button-link-underline: color-mix(in srgb, var(--color-accent) 60%, transparent);
     /* A count badge: white on the accent, muted (the inset sheet, the muted ink) at zero. */
     --button-count-size: var(--size-badge);
     --button-count-text-size: var(--font-size-badge);

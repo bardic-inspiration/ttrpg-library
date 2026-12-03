@@ -24,6 +24,7 @@ import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
 import CollectionDrawer from '../components/cart/CollectionDrawer';
+import { cartTarget } from '../lib/gallery/selection';
 import Bookmark from '../components/cart/Bookmark';
 import BookmarkIcon from '../icons/Bookmark';
 import PlusIcon from '../icons/Plus';
@@ -115,7 +116,7 @@ const filterStates = [
   { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
 const noop = () => {};
-// The Collection and Export, as the header shows them, on a sample Collection.
+// The Collection, as the header shows it, on a sample Collection.
 const sampleCart = [
   { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', url: '#sg-samples', keyLine: 'CR 2 · Monstrosity' },
   { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', url: '#sg-samples', keyLine: 'Level 1 Evocation' },
@@ -251,7 +252,7 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Buttons</h3>
-      <p class="measure">Primary is a place's one main action, first in its row, in paper on ink; pressed, it turns the confirm green. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone. Every variant has one shape, an icon before its label, and can carry a count badge, muted at zero.</p>
+      <p class="measure">Primary is a place's one main action, first in its row, in paper on ink; pressed, it turns the confirm green. Secondary is every other action, after it. Icon is an icon alone, named for a screen reader, at the end of the row or card it acts on. Ghost has no border or ground until hovered, as the top bar's menu button; with a label it's an icon alone. Link reads as a link in running text, for a minor action set apart from the buttons beside it, as Clear collection. Every variant has one shape, an icon before its label, and can carry a count badge, muted at zero.</p>
       <div class="cluster">
         <Button variant="primary"><PrintIcon /> Primary</Button>
         <Button variant="primary" aria-pressed="true"><BookmarkIcon /> Pressed</Button>
@@ -259,6 +260,7 @@ const modes = ['screen', 'capture'] as const;
         <Button variant="icon" label="Download"><DownloadIcon /></Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="ghost" label="Contents"><MenuIcon /></Button>
+        <Button variant="link">Link</Button>
         <Button class="sg-focused">Focused</Button>
         <Button disabled>Disabled</Button>
       </div>
@@ -270,9 +272,6 @@ const modes = ['screen', 'capture'] as const;
         <Button variant="ghost" count={2}>Ghost</Button>
         <Button variant="ghost" count={0}>Ghost</Button>
       </div>
-
-      <h3>Menu button</h3>
-      <p class="measure">A secondary button that opens a small menu below it, as Export does in the Collection and Export samples under Samples.</p>
 
       <h3>Click targets</h3>
       <p class="measure">The whole card opens its entry, through the card link on its title; every other control on the card sits above that link. The gallery cards under Samples show it.</p>
@@ -353,21 +352,27 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <label>Search <input type="search" placeholder="Name" /></label>
       </div>
-      <h3>Collection and Export</h3>
-      <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button and Export; and the drawer, holding entries and empty.</p>
+      <h3>The Collection</h3>
+      <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>
       <div class="cluster">
         <Bookmark name="Cinder Hound" inCart={false} />
         <Bookmark name="Frost Lance" inCart={true} />
         <Button variant="primary"><PlusIcon /> Add to collection</Button>
         <Button variant="primary" aria-pressed="true"><CheckIcon /> In collection</Button>
       </div>
-      <div class="cluster sg-exports">
+      <div class="cluster">
         <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-collection-button" />
-        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-closed" />
-        <SetActions target={{ records: sampleCart.map((e) => { const [ruleset = '', type = '', id = ''] = e.key.split('/'); return { ruleset, type, id }; }) }} base="/" menuId="sg-export-open" open />
       </div>
       <div class="cluster sg-drawers">
-        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} entries={sampleCart} plural={samplePlural} id="sg-collection" sample />
+        <CollectionDrawer
+          cart={sampleCart.map((e) => e.key)}
+          describe={async () => sampleCart}
+          entries={sampleCart}
+          plural={samplePlural}
+          id="sg-collection"
+          sample
+          foot={() => <SetActions target={cartTarget(sampleCart.map((e) => e.key))} base="/" id="sg-collection-export" />}
+        />
         <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
@@ -614,12 +619,6 @@ const modes = ['screen', 'capture'] as const;
 
     .sg-row {
       padding: 0;
-    }
-
-    /* Room for the open Download menu, which sits below its button. */
-    .sg-exports {
-      align-items: start;
-      padding-block-end: var(--space-2xl);
     }
 
     /* The drawer's still copies, side by side where they fit. */

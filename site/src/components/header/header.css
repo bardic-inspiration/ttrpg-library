@@ -48,31 +48,6 @@
     font-family: var(--control-font);
   }
 
-  /* Export (docs/export.md#controls): its menu opens aligned to its end, at the page's edge. */
-  .set-actions {
-    position: relative;
-    display: grid;
-    justify-items: end;
-    gap: var(--space-3xs);
-
-    & .menu-button__menu {
-      inset-inline: auto 0;
-    }
-  }
-
-  /* What an export said, below Export: a status line, and the report of what didn't carry over. */
-  .set-actions__feedback {
-    display: grid;
-    justify-items: end;
-    gap: var(--space-3xs);
-    max-inline-size: var(--export-feedback-width);
-  }
-
-  .set-actions__status {
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
   @media print {
     .header-actions {
       display: none;

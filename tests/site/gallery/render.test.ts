@@ -135,7 +135,7 @@ describe('Gallery', () => {
     expect(html).toContain('aria-label="Add Cinder Hound to collection" aria-pressed="false"');
   });
 
-  it('leaves the set export to the page header (docs/site.md#page-header)', () => {
+  it('leaves the export to the Collection’s drawer (docs/site.md#the-collection)', () => {
     const html = render({ initialQuery: '?f.type=spell' });
     expect(html).toContain('class="gallery__summary"');
     expect(html).not.toContain('set-actions');

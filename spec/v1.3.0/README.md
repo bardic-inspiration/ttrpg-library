@@ -24,7 +24,6 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 4 | [`collection.md`](collection.md) | #532 | The cart renamed the Collection: a bookmark everywhere, and a drawer that lists, clears, and exports it |
 | 5 | [`library.md`](library.md) | #532 | A list page per type: a sortable table or cards, filter buttons with popovers, active filter chips, and a preview pane |
 | 6 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
 | 7 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
