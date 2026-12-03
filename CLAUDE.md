@@ -37,7 +37,9 @@ Every subscribed event is a turn, so watch only what may need work:
 
 Keep tool output small: filter test runs to their failures, read GitHub
 items with field filters or `minimal_output`, and tail CI logs to the
-failing lines.
+failing lines. Send broad searches across many files to an `Explore`
+subagent, so only its conclusion enters the session's context
+([`AGENTS.md`](AGENTS.md) "Dev workflow", "Keep the context small").
 
 ## Sub-issues
 
