@@ -67,11 +67,11 @@ Orchestrate the dev queue for this repository. Read docs/orchestration.md on mai
 ## Worker prompt
 
 ```text
-Work issue #<n> in this repository. Follow AGENTS.md "Dev workflow" from step 1 through to the open PR, and CLAUDE.md, including "Watching PRs". This session does only #<n>. An orchestrator spawned you, but you interpret the issue and the spec, decide, and build, as any dev session does. Own the PR through to the merge: when it has a merge conflict, merge main into the branch, resolve the conflict, run the checks, and push, with no rebase; when docs/orchestration.md "Ready to merge" holds, squash-merge it yourself and unsubscribe. When the PR is open, or you stop, end your turn with this report and nothing after it:
+Work issue #<n> in this repository. Follow AGENTS.md "Dev workflow" from step 1 through to the open PR, and CLAUDE.md, including "Watching PRs". This session does only #<n>. An orchestrator spawned you, but you interpret the issue and the spec, decide, and build, as any dev session does. Own the PR through to the merge: when it has a merge conflict, merge main into the branch, resolve the conflict, run the checks, and push, with no rebase; when docs/orchestration.md "Ready to merge" holds, squash-merge it yourself and unsubscribe. If your context is filling before the PR is ready, hand off as AGENTS.md "Dev workflow" says rather than compacting. When the PR is open, or you stop, end your turn with this report and nothing after it:
 
 Issue: #<n>
 PR: <link, or none>
-Status: opened | blocked | failed
+Status: opened | handoff | blocked | failed
 Decisions: <one line each, or none>
 Open questions: <links to the spec PRs or issue comments that hold them, or none>
 ```
@@ -83,10 +83,17 @@ orchestrator adds this line after the first paragraph:
 This is the last open task of #<milestone>: its PR is the milestone PR (docs/workflow.md "Milestone PRs" and "Milestone review").
 ```
 
+When the worker continues a handoff, the orchestrator adds this line after the
+first paragraph:
+
+```text
+An earlier session handed this issue off: continue from PR <link> and its branch. Read the PR description for what is done and what remains, merge main into the branch if it has moved, subscribe to the PR, and mark it ready for review once the work is complete.
+```
+
 ## Planning worker prompt
 
 ```text
-Plan a milestone for this repository: the area `<file>` in the Areas table of spec/<version>/README.md. Read the area file and AGENTS.md "Tracking work". File the milestone's tracking issue, titled and shaped as the earlier milestone issues are, with its "done when". File its tasks as ordered sub-issues, starting with a pilot on the area's hardest cases. Each task states what to do, the spec section it builds, and how to tell it's done. An open question in the area stops the tasks that depend on it: leave those out and list them. Build nothing, push nothing, and move no labels. End your turn with this report and nothing after it:
+Plan a milestone for this repository: the area `<file>` in the Areas table of spec/<version>/README.md. Read the area file and AGENTS.md "Tracking work". File the milestone's tracking issue, titled and shaped as the earlier milestone issues are, with its "done when". File its tasks as ordered sub-issues, sized as AGENTS.md "Task size" says: one or two, the first taking the area's hardest cases. Each task states what to do, the spec section it builds, and how to tell it's done. An open question in the area stops the tasks that depend on it: leave those out and list them. Build nothing, push nothing, and move no labels. End your turn with this report and nothing after it:
 
 Milestone: #<n>
 Tasks: #<n>, #<n>, ...
@@ -131,6 +138,11 @@ final report):
   then archive the session. A PR still running CI is left for the next run,
   and one that isn't ready is the worker's to fix. Report a PR that stays red,
   conflicted, or held by a review across two runs.
+- **Status `handoff`:** archive the session and spawn a new worker for the
+  issue on the [Worker prompt](#worker-prompt) with the handoff line, and a
+  new claim. A handoff isn't a failure. An issue handed off twice goes in the
+  report for the owner to split ([Task size](../AGENTS.md#task-size)) and gets
+  no third worker.
 - **Status `blocked`:** put its open questions in the report, and leave the
   claim.
 - **Status `failed`, a failed session, or an idle session with no report and
