@@ -172,7 +172,10 @@ computed numbers, so translators read `derived` rather than recomputing.
   `print/<ruleset>/<type>/<id>/`: the template in `print` mode
   (`components/print/PrintEntry.astro`) as bare markup. A primitive with a
   gallery card ([site.md](site.md#gallery)) has one too, in its type's
-  template, as a custom one of its type prints. The print view
+  template, as a custom one of its type prints (`fragmentEntries` in
+  `site/src/lib/rules.ts`). A type list's preview fragments, in `screen`
+  mode, are emitted for the same entries ([Gallery](site.md#gallery) "The
+  preview pane"). The print view
   (`components/print/PrintView.tsx`, logic in `site/src/lib/print.ts` and
   `print-run.ts`) resolves its entries against `library.json`, fetches only
   their fragments, and inserts them. Page weight follows the selection, not the

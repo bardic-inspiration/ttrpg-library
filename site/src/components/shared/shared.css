@@ -150,8 +150,8 @@
   }
 
   /*
-   * The card link: the card's title link covers the whole card, so a click anywhere on it opens the
-   * entry. Every other control on the card sits above the link, and the card shows the link's focus.
+   * The card link: in a card with `linked-card`, the card's title link covers the whole card, so a
+   * click anywhere on it opens the entry. Every other control on the card sits above the link, and the card shows the link's focus.
    */
   .linked-card {
     position: relative;
@@ -171,7 +171,8 @@
     }
   }
 
-  .card-link {
+  /* In a card without `linked-card`, as a type list's, the card link is its name's link alone. */
+  .linked-card .card-link {
     &::after {
       content: '';
       position: absolute;
@@ -551,6 +552,15 @@
     padding: var(--modal-drawer-padding);
     border-block-start: var(--modal-drawer-rule);
     background: var(--modal-drawer-foot-bg);
+  }
+
+  /* Risen from the bottom: the full width, to near the top, its top corners rounded. */
+  .drawer--bottom {
+    inset: var(--modal-sheet-top) 0 0;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: none;
+    border-radius: var(--modal-sheet-radius);
   }
 
   /* The style guide's still copy: in place, not modal, as tall as its content. */

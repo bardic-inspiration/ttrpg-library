@@ -1,6 +1,7 @@
 // `npm run a11y` (docs/styling.md#accessibility): runs axe-core through Playwright against the
 // built site (site/dist) on the pages a11yPages picks and on a type's page with the Collection's
-// drawer open (collection.ts) and with a filter popover open (popover.ts), checks the contents drawer's and the Collection drawer's keyboard
+// drawer open (collection.ts), with a filter popover open (popover.ts), and with the preview pane open
+// (preview.ts), checks the contents drawer's and the Collection drawer's keyboard
 // focus (drawer.ts), checks that no page's text says "cart" (wording.ts), and exits non-zero on any
 // serious or critical violation, drawer problem, or "cart". Run `npm run build` first.
 
@@ -13,6 +14,7 @@ import { serveSite } from '../serve/index.ts';
 import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
 import { COLLECTION_VIEWPORTS, closeCollectionProblems, openCollection } from './collection.ts';
 import { closePopoverProblems, openPopover } from './popover.ts';
+import { PREVIEW_VIEWPORTS, closePreviewProblems, openPreview } from './preview.ts';
 import { cartProblems } from './wording.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
@@ -109,6 +111,27 @@ try {
       if (problems.length === 0) {
         await check(tab, label);
         problems.push(...(await closePopoverProblems(tab)));
+      }
+      if (problems.length) console.log(`✗ ${label}`);
+      for (const problem of problems) {
+        failures++;
+        console.log(`  ${problem}`);
+      }
+      await sized.close();
+    }
+  }
+
+  // The preview, open, on the filtered type's page: a pane at a desktop's width, a sheet at a tablet's.
+  if (typePage) {
+    for (const viewport of PREVIEW_VIEWPORTS) {
+      const sized = await browser.newContext({ viewport });
+      const tab = await sized.newPage();
+      await tab.goto(server.url + typePage.path, { waitUntil: 'networkidle' });
+      const label = `preview open at ${viewport.width}px: ${typePage.label}`;
+      const problems = await openPreview(tab);
+      if (problems.length === 0) {
+        await check(tab, label);
+        problems.push(...(await closePreviewProblems(tab)));
       }
       if (problems.length) console.log(`✗ ${label}`);
       for (const problem of problems) {

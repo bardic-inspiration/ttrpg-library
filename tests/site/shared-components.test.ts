@@ -222,6 +222,19 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(sample).not.toContain('drawer__foot');
   });
 
+  it('renders a drawer risen from the bottom with `placement="bottom"`, styled in the shared sheet', async () => {
+    const html = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, placement: 'bottom', onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(html).toContain('<dialog id="d" class="drawer drawer--bottom" aria-labelledby="d-title">');
+    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    expect(css).toMatch(/\.drawer--bottom \{[^}]*inset: var\(--modal-sheet-top\) 0 0;[^}]*border-radius: var\(--modal-sheet-radius\);/);
+  });
+
+  it('covers the card with the card link only in a card with `linked-card`', () => {
+    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    expect(css).toMatch(/\.linked-card \.card-link \{\s*&::after \{\s*content: '';\s*position: absolute;\s*inset: 0;/);
+    expect(css).not.toMatch(/^\s*\.card-link \{/m);
+  });
+
   it('renders a status tag, official in green and homebrew in brown', async () => {
     const container = await AstroContainer.create();
     expect(await container.renderToString(StatusTag, { props: { official: true } })).toBe('<span class="status-tag status-tag--official">Official</span>');

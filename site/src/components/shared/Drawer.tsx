@@ -1,5 +1,5 @@
 // A drawer (docs/styling.md#shared-components "Drawer"): a modal dialog from the page's right edge,
-// over a scrim: a fixed head with a rule under it, a body that scrolls, and an optional fixed foot on
+// or with `placement="bottom"` a sheet risen from the bottom, over a scrim: a fixed head with a rule under it, a body that scrolls, and an optional fixed foot on
 // the raised sheet. Escape and the scrim close it, and focus returns to the control that opened it.
 // Its caller holds whether it's open and renders its parts, a Close button in the head.
 import type { ComponentChildren } from 'preact';
@@ -16,6 +16,8 @@ export interface DrawerProps {
   /** What takes focus once it closes: the control that opened it. */
   returnFocus?: () => HTMLElement | null | undefined;
   class?: string;
+  /** From the right edge (`end`, the default), or risen from the bottom to near the top. */
+  placement?: 'end' | 'bottom';
   /** Renders a still copy in place, not modal; for the style guide. */
   sample?: boolean;
   head: ComponentChildren;
@@ -24,7 +26,7 @@ export interface DrawerProps {
   foot?: ComponentChildren;
 }
 
-export default function Drawer({ id, labelledBy, open, onClose, returnFocus, class: extra, sample = false, head, children, foot }: DrawerProps) {
+export default function Drawer({ id, labelledBy, open, onClose, returnFocus, class: extra, placement = 'end', sample = false, head, children, foot }: DrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const wasOpen = useRef(false);
 
@@ -41,7 +43,7 @@ export default function Drawer({ id, labelledBy, open, onClose, returnFocus, cla
     <dialog
       ref={dialog}
       id={id}
-      class={['drawer', sample ? 'drawer--sample' : '', extra].filter(Boolean).join(' ')}
+      class={['drawer', placement === 'bottom' ? 'drawer--bottom' : '', sample ? 'drawer--sample' : '', extra].filter(Boolean).join(' ')}
       aria-labelledby={labelledBy}
       open={sample || undefined}
       onCancel={(event) => {

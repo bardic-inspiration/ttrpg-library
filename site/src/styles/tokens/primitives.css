@@ -109,6 +109,8 @@
     --font-size-cell: 0.95rem;
     --font-size-hb-tag: 0.68rem;
     --font-size-card-foot: 0.82rem;
+    --font-size-preview-name: 1.65rem;
+    --font-size-preview-foot: 0.78rem;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -160,6 +162,8 @@
     --size-popover-width: 20rem;
     --size-popover-height: 26rem;
     --size-card-diagram: 9rem;
+    --size-preview-min: 22rem;
+    --size-preview-max: 34rem;
     /* A keyboard hint's padding, relative to its text. */
     --size-kbd-block: 0.05em;
     --size-kbd-inline: 0.45em;
@@ -185,6 +189,7 @@
     --radius-4: 6px;
     --radius-5: 7px;
     --radius-6: 10px;
+    --radius-7: 14px;
     --radius-filter-popover: 9px;
     --radius-pill: 999px;
 
