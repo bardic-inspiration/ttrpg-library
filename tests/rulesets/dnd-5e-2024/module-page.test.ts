@@ -190,14 +190,14 @@ describe('containment on the contained entries', () => {
   });
 });
 
-describe("a module's card", async () => {
+describe("a module's list", async () => {
   const config = galleryConfig(await loadRegistry());
   const info = config.types.get('dnd-5e-2024/module')!;
 
-  it('shows its length and levels, and offers no filter or sort for them', () => {
-    expect(info.cardFields.map((f) => f.path)).toEqual(['stats.length', 'stats.levels']);
-    expect(displayValue(info.cardFields[0]!, 'multi-session')).toBe('Multi-session');
-    expect(displayValue(info.cardFields[1]!, { min: 2, max: 4 })).toBe('2–4');
+  it('shows its levels and length as columns, and offers no filter or sort for them', () => {
+    expect(info.columns.map((c) => c.path)).toEqual(['stats.levels', 'stats.length']);
+    expect(displayValue(info.columns[0]!.def!, { min: 2, max: 4 })).toBe('2–4');
+    expect(displayValue(info.columns[1]!.def!, 'multi-session')).toBe('Multi-session');
     expect(info.facets).toEqual([]);
     expect(config.filters.map((f) => f.path)).not.toContain('stats.length');
     expect(sortChoices(config).map((c) => c.path)).not.toContain('stats.levels');

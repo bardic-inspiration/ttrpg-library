@@ -132,7 +132,7 @@ async function loadSchemas(ruleset: string, rulesetsRoot: string): Promise<{ fil
  * is left out, except an omitted optional flag, which reads as `false` (docs/content-model.md#situational-fields).
  * A ref facet holds its refs' keys.
  */
-function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
+export function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
   const source = { stats: item.stats, derived: item.derived };
   const out: Record<string, unknown> = {};
   for (const { path, ref } of facets) {

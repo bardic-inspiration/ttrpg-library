@@ -24,6 +24,8 @@ import TermChip from '../../site/src/components/shared/TermChip.astro';
 import Kbd from '../../site/src/components/shared/Kbd.tsx';
 import KbdAstro from '../../site/src/components/shared/Kbd.astro';
 import Toast from '../../site/src/components/shared/Toast.astro';
+import { PressButton, RemoveChip, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
+import Popover from '../../site/src/components/shared/Popover.tsx';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -232,5 +234,29 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(await container.renderToString(TermChip, { props: { href: '/dnd-5e-2024/rules/glossary/#glossary-dash', name: 'Dash' } })).toBe(
       '<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash">Dash</a>',
     );
+  });
+
+  it('renders a pressed button, active while it is pressed', () => {
+    expect(renderToString(h(PressButton, { pressed: true, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="true" data-active="true">Ritual</button>');
+    expect(renderToString(h(PressButton, { pressed: false, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="false">Ritual</button>');
+  });
+
+  it('renders a segmented control as a named group with its choice pressed', () => {
+    const html = renderToString(h(Segmented, { label: 'Layout', value: 'b', onChange: () => {}, options: [{ value: 'a', children: 'A' }, { value: 'b', children: 'B' }] }));
+    expect(html).toBe('<div class="segmented" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="false">A</button><button type="button" class="segmented__option" aria-pressed="true">B</button></div>');
+  });
+
+  it('renders a removable chip named for what it removes', () => {
+    expect(renderToString(h(RemoveChip, { label: 'Undead', onRemove: () => {} }))).toBe('<button type="button" class="filter-chip" aria-label="Remove Undead">Undead<span aria-hidden="true"> ×</span></button>');
+  });
+
+  it('renders a sort button with its direction’s arrow only while its column is the sort', () => {
+    expect(renderToString(h(SortButton, { direction: 'desc', onClick: () => {}, class: 's', children: 'CR' }))).toBe('<button type="button" class="s">CR<span aria-hidden="true"> ↓</span></button>');
+    expect(renderToString(h(SortButton, { onClick: () => {}, class: 's', children: 'CR' }))).toBe('<button type="button" class="s">CR</button>');
+  });
+
+  it('renders a closed popover as its button, naming the dialog it opens', () => {
+    const html = renderToString(h(Popover, { id: 'f', label: 'Size', class: 'w', buttonClass: 'b', active: true, trigger: 'Size', focus: [], children: 'Body' }));
+    expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 });

@@ -60,10 +60,13 @@ on one page, and tests catch accessibility regressions.
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site.md#the-frame)),
-  and the gallery's (`64rem`) is another that switches its layout knobs
-  (`--gallery-columns`, and the Filters toggle's and panel's layout), since a
-  media query can't read a custom property ([Gallery](site.md#gallery)
-  "Layout").
+  and the type list's (`40rem`) is another that switches the toolbar's knobs
+  (`--toolbar-name-width`, `--toolbar-filters-wrap`,
+  `--toolbar-filters-overflow`, and `--active-hint-display`), since a media
+  query can't read a custom property. The list's table hides its priority
+  columns by two container queries on its results (`46rem`, then `34rem`),
+  which set `--list-p2-display` and `--list-p1-display`
+  ([Gallery](site.md#gallery) "The table").
 
 ### Palette
 
@@ -143,8 +146,7 @@ on one page, and tests catch accessibility regressions.
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
   print.
 - **Icons:** a few Lucide icons (ISC) inlined as SVG components in
-  `site/src/icons/`, colored with `currentColor`. Entry types have no icons; the
-  type badge carries the label.
+  `site/src/icons/`, colored with `currentColor`. Entry types have no icons.
 
 ### Hierarchy and standards
 
@@ -223,10 +225,10 @@ its own), or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
-sets a property a shared rule also sets, as the Filters toggle sets
-`display` to hide on desktop, its selector outranks the shared one on
-specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
-`tests/site/gallery/filters-toggle.test.ts` checks them.
+sets a property a shared rule also sets, its selector outranks the shared one
+on specificity. A component that takes its caller's `class` (a pressed
+button, a sort button, a popover's button) has no rule of its own, so its
+caller styles it.
 
 - **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
   with the same markup). One toggle, with the chevron on its left, pointing
@@ -234,8 +236,7 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
-  `<details>` whose `<summary>` is the toggle. The Filters panel
-  toggle, accordion sections, a detail page's link lists, and the export report
+  `<details>` whose `<summary>` is the toggle. Accordion sections, a detail page's link lists, and the export report
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
@@ -268,6 +269,33 @@ specificity (`.gallery__bar > .gallery__filters-toggle` over `.disclosure`), and
     ([Display](content-model.md#display)).
   - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
     off by itself, not one of a list.
+  - A **pressed button** (`PressButton`, `aria-pressed`, `data-active` while
+    pressed) is a setting shown as a button in its caller's look: a toggle
+    filter in a type list's toolbar.
+  - A **segmented control** (`Segmented`) is one choice of a few, as
+    `aria-pressed` buttons in one bordered group named by its `label`: the
+    pressed one paper on ink. A type list's Table | Cards switch.
+  - A **removable chip** (`RemoveChip`) is a value in force, its label then a
+    ×, named "Remove <label>", that a click removes: a pill on the sheet with a
+    strong-rule border, the accent red when hovered. The active filters bar's
+    chips.
+  - A **sort button** (`SortButton`) is a column header's label as a button,
+    with an arrow after it while its column is the sort (↑ ascending, ↓
+    descending, hidden from assistive technology, since the header carries
+    `aria-sort`).
+- **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
+  `data-active` while its setting is in force) that opens a non-modal dialog
+  (`role="dialog"`, named by its `label`, which heads it as a small uppercase
+  label). The dialog is placed fixed under its button, flipped above it when
+  there's more room there, `12px` inside the viewport and `6px` from its
+  button, and follows its button as the page scrolls or resizes. Opening it
+  moves focus to the first of its caller's `focus` selectors that matches,
+  else the dialog; Escape closes it and returns focus to its button, and a
+  click outside closes it. Changing a value inside keeps it open. Its look,
+  `.popover`, is up to `--popover-width` wide and `--popover-height` high,
+  scrolling on its own, on the sheet with a strong-rule border,
+  `--popover-radius`, and the float shadow. A type list's filter buttons use
+  it ([Gallery](site.md#gallery) "Filters").
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
   with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew

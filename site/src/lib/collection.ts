@@ -1,7 +1,7 @@
 // The Collection (docs/site.md#the-collection): the reader-facing name of the cart. What its
 // controls say, how its drawer groups and orders entries, and what follows a removal. Storage and
 // code keep the cart's name (lib/cart.ts).
-import { setInCart } from './cart.ts';
+import { addAllToCart, setInCart } from './cart.ts';
 import { showToast } from './toast.ts';
 
 /** What the Collection button's hidden text adds after its count badge, so it's named "Collection, 3 entries". */
@@ -22,6 +22,22 @@ export const toggleMessage = (name: string, inCollection: boolean): string =>
 export function collect(key: string, name: string, on: boolean): void {
   setInCart(key, on);
   showToast(toggleMessage(name, on));
+}
+
+/** The most entries a list's Add to collection takes at once (docs/site.md#gallery "Active filters"). */
+export const ADD_LIMIT = 150;
+
+/** Add to collection's label: "Add 12 to collection". */
+export const addAllLabel = (count: number): string => `Add ${count} to collection`;
+
+/** What the toast says after adding many: "Added 12 entries to your collection". */
+export const addedMessage = (count: number): string => `Added ${count}${entriesSuffix(count)} to your collection`;
+
+/** Adds every key to the end of the Collection in order, skipping those already in, and confirms it in the toast. */
+export function collectAll(keys: readonly string[]): number {
+  const added = addAllToCart(keys);
+  showToast(addedMessage(added));
+  return added;
 }
 
 /** One of the drawer's groups: a type's entries, in the order they were added. */

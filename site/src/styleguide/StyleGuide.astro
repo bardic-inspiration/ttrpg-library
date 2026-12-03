@@ -44,7 +44,11 @@ import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
 import Card from '../components/gallery/Card';
-import { Menu, TypeSelect } from '../components/gallery/Menu';
+import { FilterButtons, FilterControl } from '../components/gallery/Filters';
+import { keyLine } from '../lib/key-line';
+import { phraseBook } from '../lib/phrases';
+import { sourceNames } from '../lib/gallery/list';
+import { isDefaultScope } from '../lib/gallery/state';
 import '../components/gallery/gallery.css';
 import sampleArt from '../assets/sample-art.svg';
 import { galleryConfig, type Registry } from '../lib/gallery/config';
@@ -105,13 +109,13 @@ const fixtureEntries = loadLibrary(
 const entryNames = namesOf(fixtureEntries);
 const registry = registryJson as unknown as Registry;
 const home = galleryConfig(registry);
-// The Library's menu as it opens, and with another type and filters set.
+// A list's filter buttons and their controls as it opens, and with another type and filters set.
 const menuAt = (query: string) => {
   const state = parseQuery(query, home);
-  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters };
+  return { menu: libraryMenu(home, state, fixtures.records), filters: state.filters, sourcesActive: !isDefaultScope(state.filters) };
 };
 const filterStates = [
-  { title: 'As the Library opens it', ...menuAt('') },
+  { title: 'As a list opens', ...menuAt('') },
   { title: 'Spells, with a school chosen', ...menuAt('?f.type=spell&f.stats.school=evocation') },
   { title: 'Creatures, with a CR range set', ...menuAt('?f.type=creature&f.stats.cr=1/4..2') },
 ];
@@ -124,6 +128,7 @@ const sampleCart = [
 ];
 const samplePlural = (_ruleset: string, type: string) => ({ creature: 'Creatures', spell: 'Spells' })[type] ?? type;
 const cardInfo = (r: (typeof fixtures.records)[number]) => home.types.get(`${r.ruleset}/${r.type}`)!;
+const cardSources = sourceNames(fixtures.records, registry);
 
 const modes = ['screen', 'capture'] as const;
 ---
@@ -395,8 +400,8 @@ const modes = ['screen', 'capture'] as const;
           <li>
             <Card
               record={record}
-              typeLabel={cardInfo(record).label}
-              cardFields={cardInfo(record).cardFields}
+              keyLine={keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets)}
+              source={cardSources.get(record.url) ?? ''}
               imageSrc={i === 0 ? sampleArt.src : undefined}
               inCart={i === 1}
               onCart={noop}
@@ -405,13 +410,22 @@ const modes = ['screen', 'capture'] as const;
         ))}
       </ul>
 
-      <h3>Filter controls</h3>
+      <h3>Filter buttons and their popovers</h3>
       <div class="sg-filters">
-        {filterStates.map(({ title, menu, filters }) => (
+        {filterStates.map(({ title, menu, filters, sourcesActive }) => (
           <>
             <h4>{title}</h4>
-            <TypeSelect types={menu.types} onChange={noop} />
-            <Menu menu={menu} filters={filters} onEnum={noop} onRange={noop} />
+            <div class="toolbar__filters sg-row">
+              <FilterButtons menu={menu} filters={filters} sourcesActive={sourcesActive} onEnum={noop} onRange={noop} />
+            </div>
+            <div class="sg-popovers">
+              {menu.filters.filter((node) => node.kind !== 'toggle').map((node) => (
+                <div class="popover sg-popover">
+                  <p class="popover__label">{node.def.label}</p>
+                  <FilterControl node={node} filters={filters} onEnum={noop} onRange={noop} />
+                </div>
+              ))}
+            </div>
           </>
         ))}
       </div>
@@ -637,7 +651,17 @@ const modes = ['screen', 'capture'] as const;
     .sg-filters {
       display: grid;
       gap: var(--filters-gap);
-      max-inline-size: var(--filters-width);
+    }
+
+    .sg-popovers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      gap: var(--grid-gap);
+    }
+
+    .sg-popovers :global(.sg-popover) {
+      position: static;
     }
 
   }

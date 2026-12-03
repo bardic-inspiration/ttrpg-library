@@ -38,10 +38,11 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `label`, `plural` | Display names |
 | `template` | Card and print component; a missing template falls back to the generic layout |
 | `guideline` | The type's guideline file ([generation.md](generation.md#guidelines)) |
-| `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for its card alone, offered as neither |
-| `cardFields` | Facets shown on gallery cards; whether one reads as a chip is its schema's ([Display](content-model.md#display)) |
+| `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for display alone (a column, a key line), offered as neither |
 | `defaultSort` | `<path>:<asc|desc>`: the sort the type's page opens on, and the style guide's gallery returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
-| `filters` | The filters the type's menu shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), and a `control`. A facet left out is still lifted, sorted by, and shown on cards |
+| `filters` | The filters the type's toolbar shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), a `control`, and for a range, optional `presets` (below). A facet left out is still lifted, sorted by, and shown in columns |
+| `columns` | The table's columns after the name, in order ([Gallery](#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2 }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide first as the table narrows, then priority 1; a column without one never hides. A label left out is the facet's |
+| `view` | `"table"` or `"cards"`: the layout the type's list opens in ([Gallery](#gallery) "The page"). Default `"table"` |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
@@ -78,11 +79,17 @@ A filter's `control` is one of:
 
 | Control | For | Shows |
 |---|---|---|
-| `chips` | A short enum or a short ordered scale | A wrapping row of chips (`aria-pressed`), each with its count |
-| `checkboxes` | An enum whose values need their full names | A vertical list of checkboxes, each with its count; a `groups` facet's groups sit indented under their parents, always open |
-| `range` | A long numeric scale | Min and max inputs |
-| `toggle` | A boolean | One chip, named for the filter, that filters to `true` |
-| `combobox` | A long enum | A type-ahead field that adds the chosen values as removable chips |
+| `chips` | A short enum or a short ordered scale | In its popover, a wrapping row of chips (`aria-pressed`), each with its count |
+| `checkboxes` | An enum whose values need their full names | In its popover, a vertical list of checkboxes, each with its count at its right, with a Find field above more than eight; a `groups` facet's groups sit indented under their parents, always open |
+| `range` | A long numeric scale | In its popover, Min and Max inputs, then its `presets` as chips |
+| `toggle` | A boolean | A pressed button in the toolbar itself, named for the filter, that filters to `true` |
+| `combobox` | A long enum | In its popover, checkboxes as for `checkboxes`, always with the Find field |
+
+A range filter's optional `presets` is a list of `[min, max]` pairs, `null`
+for an open end; each is a chip in its popover that sets the range, pressed
+while the filter holds it, and reads "5–10", or "17+" open at the top.
+`dnd-5e-2024`'s creature CR has 0–1, 2–4, 5–10, 11–16, and 17+.
+`tests/build-index.test.ts` checks every column's path and every preset pair.
 
 A range facet under `chips`, such as a spell's level, filters by its numbers
 as values (`f.stats.level=3`) rather than by a range.
@@ -641,90 +648,151 @@ changes type, and it opens on the type's registry `defaultSort`
 the ruleset's part of the registry (`rulesetRegistry` in
 `site/src/lib/gallery/library-url.ts`), so content never mixes between
 rulesets. The ruleset stays part of the view's filter state (`f.ruleset`, see
-"Filters"), set by old links rather than in the menu. The style guide's
+"Filters"), set by old links rather than in the filters. The style guide's
 gallery, over every ruleset's fixtures, isn't fixed to a type and keeps the
 Type dropdown. The Collection is one across rulesets
 ([The Collection](#the-collection)).
 
 **Loading.** The island fetches `library.json` once per page load, revalidated
 ([Fresh data](#fresh-data)), and filters it in memory; the Collection reads every
-ruleset's records from it. Without JavaScript, the page shows a
-plain list of each of the type's entries by name, linked to its detail
-page.
+ruleset's records from it. Each entry's subtitle comes from the build as an
+island prop (`entrySubtitle` in `site/src/lib/subtitle.ts`), since
+`library.json` doesn't hold it. Without JavaScript, the page shows the table
+of the type's entries from every source, in its `defaultSort`, each name
+linking to its page, or a primitive's to its rules page section; the filters,
+Sort, and Collection need JavaScript.
 
-**Layout.** A type's page scrolls as a page, in the frame
-([The frame](#the-frame)). Its `h1`, the type's `plural`, is visually hidden
-so the top bar opens directly into the menu and results while keeping the
-heading landmark for assistive technology.
+**The page.** A type's page scrolls as a page, in the frame
+([The frame](#the-frame)). Top to bottom (`pages/[ruleset]/[type]/index.astro`,
+`components/gallery/Gallery.tsx`):
 
-The menu holds: search, a field labeled "Search" (placeholder "Name",
-`role="search"`) that filters the results as the reader types, keeping the other
-filters and the sort, and shows the query the URL holds; the Type dropdown,
-off a type's page; Sources; and the active type's filters ("Filters" below). The Collection button
-sits in the top bar ([Page header](#page-header)), and the ruleset's rules
-pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
+1. **The head:** the chapter that holds the type
+   ([Contents sidebar](#contents-sidebar)) as an eyebrow in the type's accent,
+   the type's `plural` as the visible `h1` in the display face, and under it a
+   count line in a polite live region, in Alegreya Sans in the muted ink:
+   "475 creatures from 3 sources" while the list shows every entry of the
+   type, "42 of 475 creatures" while it shows fewer (`countLine` in
+   `site/src/lib/gallery/list.ts`). The total counts every entry of the type,
+   from every source, and the sources are counted as the Source column names
+   them. At its right, a **Table | Cards** switch, the shared segmented
+   control ([Shared components](styling.md#shared-components)). The list opens
+   in the type's registry `view`; the switch isn't kept in the URL.
+2. **The toolbar**, sticky under the top bar: the name field, a search field
+   (`role="search"`, placeholder "Filter creatures by name") with a search
+   icon, the filter buttons ("Filters" below), and **Sort**, a select of the
+   sort choices with a Ghost button that reverses the direction ("Sort"
+   below).
+3. **The active filters bar** ("Active filters" below).
+4. **The results:** the table or the cards.
 
-- **Desktop (from `64rem`).** The menu is a sidebar beside the results,
-  sticky under the top bar (`--gallery-menu-top`) as the page scrolls; if it's
-  taller than the space below the top bar, it scrolls on its own. Search heads
-  it, level with Sort at the head of the results, and Sources and the type's
-  filters stay in view.
-- **Phones and tablets (below `64rem`).** The gallery bar is two thin rows
-  above the results: (1) Search, full width; (2) the Type dropdown, where
-  there is one, then a **Filters** button (`aria-expanded`, using the shared `DisclosureButton`).
-  Filters opens a scrollable panel over the results holding Sources and the
-  type's filters. Opening it moves focus into it; closing it by its button or
-  Escape returns focus to the button, and a click or tap outside the menu
-  closes it.
+The toolbar, the active filters bar, and the table are one joined sheet: the
+toolbar with a radius at its top, the bar on the raised sheet, and the results
+with a radius at its bottom and the sheet shadow. In the cards view the
+results drop the sheet, and the cards sit on the desk. The Collection button
+sits in the top bar ([Page header](#page-header)), and the ruleset's types and
+rules pages in the contents sidebar ([Contents sidebar](#contents-sidebar)).
 
-The breakpoint, grid tracks, and panel styles are tokens in
+**Phones (below `40rem`).** The name field takes the toolbar's full width; the
+filter buttons sit in one row under it that scrolls sideways without a
+scrollbar, and Sort follows them. The active filters bar hides while it holds
+only its hint. The breakpoint and the toolbar's knobs are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)).
 
-**Cards.** Each card shows art (only when the entry has it), name, type badge,
-`cardFields`, summary, and source. A module's card fields are its length and
-levels, card-only facets ([Type registry](#type-registry)), so the Library
-filters and sorts modules by neither. A map's card shows its diagram in the art's
-place, as a thumbnail from its record's `diagram`: the shapes colored as on
-its page, without the labels, which are too small to read, and hidden from
-assistive technology, since the card's name says what it is. The whole card opens its entry, and its
-bookmark sits above that link ([The Collection](#the-collection))
-([Shared components](styling.md#shared-components)).
+**The table** (`components/gallery/Table.tsx`). One row per entry. Its
+columns: the bookmark ([The Collection](#the-collection)), **Name**, the
+type's registry `columns`, then **Source**.
+
+- **Name** is the row's header cell: the entry's name, linking to its page,
+  in the body face, with its subtitle under it in small muted text, the line
+  its stat block's header shows ("Large Aberration, Lawful Evil"; a spell's
+  "Level 2 Evocation (Wizard)"). A template whose header names only the type
+  reads the type's label; one with no subtitle of its own (an encounter's, a
+  module's) reads the summary.
+- **Cells** read facet values as the type's filters do (formats,
+  vocabularies, ref names; `cell` in `list.ts`). A number is tabular and
+  right-aligned, its header too; a rarity reads as a colored dot
+  (`data-rarity`) and its label; a true boolean reads "Yes"; a missing or
+  false value is a dash. The first column after Name is bold, in ink.
+- **Flags** read as small lettered squares with a strong-rule border, one per
+  toggle filter that's true ("C", "R"), each titled with its filter's label
+  and read by it.
+- **Source** is the source's name, ellipsized, with its full name as a title:
+  the entry's `source`, an official entry without one under its ruleset's
+  official source, homebrew without one as "Uncollected homebrew". A homebrew
+  entry's starts with a small "HB" tag, read as "Homebrew".
+- **The header row** sticks under the toolbar. Each column but the bookmark,
+  the flags, and a card-only facet's is a sort button
+  ([Shared components](styling.md#shared-components)): it sorts by its
+  column ascending, and again descending; the sorted column carries
+  `aria-sort` and reads in ink with an arrow after its label.
+- **Narrow tables** hide priority 2 columns below a `46rem` results
+  container, then priority 1 columns and Source below `34rem`, so the table
+  never scrolls sideways; the subtitle ellipsizes.
+- **No results:** "No <plural> match", "Try removing a filter.", and a
+  **Clear filters** button, which does what Clear all does.
+
+**Cards** (`components/gallery/Card.tsx`). A grid of up to four columns, one
+on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
+in the type's accent beside its bookmark; its art, when the entry has it, or a
+map's diagram; its name in the display face, linking to its page; its subtitle
+when it says more than the type's label and isn't its summary; its summary,
+up to three lines; and a footer over a thin rule with its source, as the
+Source column names it, and for homebrew a "Homebrew" tag and "· by
+<author>". A map's diagram is a thumbnail from its record's `diagram` in an
+inset box: the shapes colored as on its page, without the labels, which are
+too small to read, and hidden from assistive technology, since the card's
+name says what it is. The whole card opens its entry, and its bookmark sits
+above that link ([Shared components](styling.md#shared-components)). Neither
+rows nor cards show a type badge or an official star: a list holds one type,
+and the source column, the HB tag, and the Homebrew tag carry whose an entry
+is.
 
 - **SRD equipment and conditions.** Each primitive with a record
-  ([Index build](#index-build)) has a card under its type, filtered, counted,
-  and sorted with the type's custom entries: Condition counts the SRD's 15
-  conditions and the custom ones. The card is official, so it shows on a fresh
-  Library and has the star; it has no summary or source line, and sorting by
-  date added puts it last. It opens the primitive's section on its rules page,
-  since a primitive has no detail page, and refs to it still land there. The
-  Collection and its export take it like any other card, and its print and capture
-  fragments are its type's template ([Print](export.md#print), [PNG](export.md#png)). Without JavaScript, the Library's
-  list links it to that section.
+  ([Index build](#index-build)) has a row or card under its type, filtered,
+  counted, and sorted with the type's custom entries: Condition counts the
+  SRD's 15 conditions and the custom ones. It's official, so it shows on a
+  fresh list; it has no summary, and sorting by date added puts it last. It
+  opens the primitive's section on its rules page, since a primitive has no
+  detail page, and refs to it still land there. The Collection and its export
+  take it like any other entry, and its print and capture fragments are its
+  type's template ([Print](export.md#print), [PNG](export.md#png)).
 
-- **Official star.** An official entry's card has a star in the top right
-  corner, beside its name ([Source and author](content-model.md#source-and-author)),
-  named "Official" for assistive technology and on hover. Every card keeps the
-  star's slot, a fixed column beside the name, so a name wraps the same with
-  or without the star.
-- **Source line.** The entry's `source` is a smaller, muted line after the
-  summary, above the bookmark, so it never reads as a type or rarity. It shows in
-  full however long it is, wrapping when it's longer than the card's line. An
-  entry with no source has no source line.
+**Active filters** (`components/gallery/ActiveFilters.tsx`). A bar under the
+toolbar. While the list is narrowed beyond a fresh list, it reads "Showing",
+then one removable chip per active value (`activeChips` in `list.ts`), in
+order: the search ("“drag”"), Sources that differ from the default ("Source:
+Official", "Source: Homebrew", "Source: <source, author, or ruleset name>"),
+ranges ("CR 5–10"), then each value by its name, a toggle by its label, and a
+number under chips with its filter's label ("Level 1"). Removing a chip
+removes its value; removing the last Sources chip returns Sources to the
+default. Then **Clear all**, a link button, which clears the search and the
+filters and returns Sources to the default, keeping the type and the sort.
+While the list shows 1 to 150 entries (`ADD_LIMIT` in
+`site/src/lib/collection.ts`), **Add <n> to collection**, a secondary button
+with a plus, sits at the bar's end. A fresh list's bar holds a hint instead:
+"Click a row to preview it. Open the name for the full page. ↑ ↓ step
+through.", the arrows as keyboard hints.
 
-A boolean card field (concentration, ritual,
-attunement) reads as a badge labeled with the facet when `true` and is left out
-when `false`. A `rarity`-formatted field reads as a badge carrying
-`data-rarity`. A chip field ([Display](content-model.md#display)) reads as
-`<label>: <value>`, a badge per value: a spell's level reads "Level: 2" or
-"Level: Cantrip", a creature's CR "CR: 1/8". Other fields read as a label
-line and its value ("Level" and "2"). One column on phones, up
-to four on wide screens.
+**Adding many.** Add to collection adds every entry the list shows at once:
+each goes to the end of the Collection in the list's order, skipping those
+already in (`addAllToCart` in `site/src/lib/cart.ts`), and the toast counts
+the entries it added: "Added 12 entries to your collection".
 
-**Filters.** The Library shows one type at a time. Its menu
-(`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Menu.tsx`)
-holds the Type dropdown, **Sources**, then the active type's filters, flat and
-all in view: no filter, field, or value has a disclosure. Nothing in it groups
-by ruleset, since a Library holds one. Sources, with the ruleset filter the
+**Filters.** The Library shows one type at a time. Its filters
+(`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Filters.tsx`)
+are buttons in the toolbar: the Type dropdown, off a type's page, then
+**Source**, then the active type's filters in registry order. A toggle filter
+is a pressed button in the toolbar itself (Concentration, Ritual); every other
+is a button that opens a popover under it holding its control, the shared
+`Popover` ([Shared components](styling.md#shared-components)). A button shows
+its label, then the count of values chosen in a pill, or a range filter's range
+("5–10", "17…" or "…4" for an open end), then a chevron, and takes the type's
+accent while active (`data-active`). Source is active only while Sources
+differ from the default. Opening a popover moves focus to its Find field, else
+its range Min, else its first value; changing a value applies at once and keeps
+it open; Escape closes it and returns focus to its button, and a click outside
+closes it. Values with no matches show dimmed (`data-empty`). Nothing in the
+filters groups by ruleset, since a Library holds one. Sources, with the ruleset filter the
 page and old links set, are the **ruleset set**, which is additive: it chooses
 which entries are in the results at all. The type and its filters narrow
 those entries. Every filter checkbox behaves the same way: it reads checked
@@ -736,8 +804,8 @@ when its filter holds its value, and a click adds or removes that value.
   Each option shows its count of entries under the current search and
   Sources, "Spells (4)", so a name search still shows which types hold
   matches.
-- **Sources** ([Source and author](content-model.md#source-and-author)), under
-  a "Sources" heading, the same for every type:
+- **Sources** ([Source and author](content-model.md#source-and-author)), in
+  the Source button's popover, the same for every type:
   - **Official** is a checkbox for the author filter's `"publisher"`
     (`f.author=publisher`): the ruleset's own material, such as the SRD for
     `dnd-5e-2024`. It always shows.
@@ -759,17 +827,16 @@ when its filter holds its value, and a click adds or removes that value.
     redirects from type galleries do ([Redirects](#redirects)). It has no box,
     so Official reads unchecked while it alone shows the official entries.
   - **Default.** A fresh Library has Official checked, so it shows only
-    official content. Clear filters clears the type's filters and returns the
-    set to this default, keeping the type; it shows while either differs from
-    a fresh Library.
+    official content. Clear all, and the no-results Clear filters, clear the
+    search and the type's filters and return the set to this default, keeping
+    the type and the sort.
   - **Counts.** Official, Homebrew, a source, or an author counts what checking it adds:
     its entries under the search and the other filters, whatever else in the
     set is checked.
 - **The type's filters** follow its registry `filters`, in order, each a
-  labeled control in its `control` ([Type registry](#type-registry)): a
-  fieldset whose legend is the filter's label; for a toggle, the chip alone,
-  named for it; for a combobox, a labeled field. A filter shows when some
-  entry of the type has a value for it, or it's active.
+  control in its `control` ([Type registry](#type-registry)), in a popover
+  named for the filter; a toggle is the pressed button alone. A filter shows
+  when some entry of the type has a value for it, or it's active.
   - **Values.** Chips and checkboxes list the type's values, each with its
     count: the entries of the type it matches under the search and every
     other active filter. Values come in declared order (ordered enums), by
@@ -782,12 +849,12 @@ when its filter holds its value, and a click adds or removes that value.
     empty, so `1/` and `1.` on the way to `1/8` and `1.5` change nothing.
     While an input has focus its text stays as typed; when focus leaves, it
     shows the filter's value (`0.125` reads `1/8` for CR).
-  - **A toggle** is one chip that filters to `true`, counting the entries it
-    matches.
-  - **A combobox** is a text field whose suggestions (a `<datalist>`) are the
-    values not yet chosen. Typing a value's whole name, or pressing Enter
-    after the start of one ("poi" for Poisoned), adds it, and each chosen
-    value shows below as a pressed chip that removes it.
+    A range's presets are chips under its inputs ([Type registry](#type-registry)).
+  - **A toggle** is one pressed button that filters to `true`, counting the
+    entries it matches.
+  - **Find** filters a checkbox list by name as the reader types, ignoring
+    case, and lists a groups facet's matches flat. It shows above a combobox's
+    values always, and above a checkbox list's when it has more than eight.
 - Values within a filter combine as OR; filters combine as AND. An entry
   missing a filter's value never matches it. Matching compares strings
   case-insensitively; a value displays in its stored case. A path two types
@@ -796,7 +863,7 @@ when its filter holds its value, and a click adds or removes that value.
   sorting, and its own groups when matching (`recordDef` in `config.ts`), so
   Starships & Galaxies' items and celestial bodies, which share `stats.kind`,
   keep their own kinds.
-- The menu's ref names and groups come from the build: the gallery island
+- The filters' ref names and groups come from the build: the gallery island
   passes the names of every ref a ref facet holds, and each grouped type's
   groups (`site/src/lib/gallery/facet-data.ts`). A category reads by its
   `noun` and a group by its `qualifier`, else by name: Equipment's Group lists
@@ -806,11 +873,13 @@ when its filter holds its value, and a click adds or removes that value.
 leaves, and keeps the search and Sources. The sort returns to the new type's
 `defaultSort`, else `name:asc`.
 
-**Sort.** By name, created date, or a facet, ascending or descending. The
-menu offers name, date added, and the active type's facets, minus card-only
-ones, in registry order (`sortChoices` in `site/src/lib/gallery/config.ts`):
-on Spells, it lists name, date added, level, school, and the spell's other
-facets, but not CR. A sort the type doesn't offer reads as `name:asc`. Ordered enums sort by declared order, an array
+**Sort.** By name, created date, a facet, or source, ascending or descending.
+The toolbar's Sort select offers name, date added, the active type's facets,
+minus card-only ones, in registry order, then Source (`sortChoices` in
+`site/src/lib/gallery/config.ts`): on Spells, it lists name, date added,
+level, school, the spell's other facets, and Source, but not CR. The button
+beside it reverses the direction, and the table's column headers sort too
+("The table"). A sort the type doesn't offer reads as `name:asc`. Ordered enums sort by declared order, an array
 facet (size) by its first item, a span by its minimum. Ties break by name, then ruleset, type, and id,
 so the order never depends on `library.json` order. Entries missing the sort
 value go last in either direction. A type's page starts on its registry
@@ -844,13 +913,13 @@ bare type id reads as that type in the Library's ruleset (where a Library
 offers several rulesets, as the style guide does, in a ruleset the link's
 `f.ruleset` names, else the first), so `?f.type=spell` shows its official
 spells, and the gallery writes it back qualified. Filters are read by the
-active type's menu: unknown parameters, filters on paths its `filters` don't
+active type's filters: unknown parameters, filters on paths its `filters` don't
 list (another type's, a facet left out, or an old `f.tags.theme`), a sort the
 type doesn't offer (wherever the filters come in the query), and malformed
 values, such as a range on a filter under chips, are ignored; of several
 sorts, the last one offered applies. The gallery rewrites the URL as the view
 changes, replacing the history entry, in one canonical form: the ruleset,
-source, author, and type filters, then the type's filters in its menu order,
+source, author, and type filters, then the type's filters in its toolbar order,
 with the default sort and ignored parameters left out. A type's page neither
 reads nor writes `f.type`, since its route names the type, so
 `/dnd-5e-2024/spell/?f.stats.level=3` is the spells on level 3; the style
@@ -876,7 +945,8 @@ reader sees says "Collection", while code and storage keep `cart`.
 - When the Library loads `library.json`, or the header loads it on another
   page, entries it no longer has drop out of the Collection. A detail page's
   count can include them until then.
-- **The bookmark** (`components/cart/Bookmark.tsx`) sits on each card: a
+- **The bookmark** (`components/cart/Bookmark.tsx`) sits on each list row and
+  card: a
   square Ghost icon button (`aria-pressed`) at `--bookmark-size`, named "Add
   <name> to collection", or "Remove <name> from collection" while pressed. It
   shows an outlined bookmark in the muted ink while the entry is out and a
@@ -1171,7 +1241,7 @@ Aberration" (`site/src/lib/key-line.ts`). Entry rows show it
 slots are the type's facets ([Type registry](#type-registry)), each named by
 the last part of its path (`stats.creatureType` is `{creatureType}`).
 
-- **A slot reads its facet as a card does:** by its vocabulary, its refs'
+- **A slot reads its facet as a table cell does:** by its vocabulary, its refs'
   names, its groups, or its `format`. A number with none of those is grouped
   by thousands ("1,250"), a span reads as its bounds ("5–7", or one number
   when they're equal), and a list of values is joined with "and".

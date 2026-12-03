@@ -559,4 +559,32 @@
     block-size: auto;
     max-block-size: none;
   }
+
+  /* The popover (Popover.tsx): placed by its script under its button, scrolling on its own. */
+  .popover {
+    position: fixed;
+    z-index: 5;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    inline-size: max-content;
+    min-inline-size: calc(var(--popover-width) / 2);
+    max-inline-size: min(var(--popover-width), calc(100vw - var(--space-l)));
+    max-block-size: min(var(--popover-height), 80vh);
+    overflow-y: auto;
+    padding: var(--space-xs);
+    background: var(--sheet-bg);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
+    box-shadow: var(--shadow-float);
+    font-family: var(--font-ui);
+  }
+
+  .popover__label {
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
 }
