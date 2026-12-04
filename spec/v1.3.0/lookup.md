@@ -1,6 +1,6 @@
 ---
 issue: 532
-depends: [entry-page]
+depends: []
 ---
 
 # Lookup at the table
@@ -124,7 +124,7 @@ and is laid out as a reference chapter:
   contents list sits above the sheet in a bordered box up to `16rem` high
   that scrolls on its own.
 - **The hero** opens the sheet, as a detail page's does
-  ([entry-page.md](entry-page.md) "The sheet"): "Rules" as an eyebrow in the
+  ([Detail page](../../docs/site.md#detail-page)): "Rules" as an eyebrow in the
   rules accent, the page's title as the `h1`, "<n> sections" as its summary,
   and the accent bar on its bottom rule. The page's own "Contents" block
   leaves the sheet: the contents list replaces it.

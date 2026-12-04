@@ -163,8 +163,10 @@
     --size-tile-min: 15rem;
     --size-source-card-min: 20rem;
     --size-spine: 3.2rem;
-    /* A button's height, a count badge's least size, and the toast's lift off the bottom edge. */
+    /* A button's height, a small button's height, a pager button's widest, a count badge's least size, and the toast's lift off the bottom edge. */
     --size-button: 2.4rem;
+    --size-button-small: 2rem;
+    --size-pager-max: 14rem;
     --size-badge: 1.4rem;
     --size-toast-offset: 1.4rem;
     /* A drawer's width, and a bookmark's square on rows and cards. */

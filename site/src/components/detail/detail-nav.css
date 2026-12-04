@@ -1,0 +1,123 @@
+/*
+ * Detail page set navigation (docs/site.md#detail-page): breadcrumb beside previous/next pager
+ * buttons, and the set line under the breadcrumb. Breakpoint knobs live in tokens/components.css.
+ */
+@layer components {
+  .detail-nav {
+    display: grid;
+    grid-template-columns: var(--detail-nav-columns);
+    grid-template-areas: var(--detail-nav-areas);
+    align-items: center;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .detail-nav > .breadcrumb {
+    grid-area: breadcrumb;
+    min-inline-size: 0;
+  }
+
+  /* Let the hydrated island's pager and set line participate directly in .detail-nav's grid. */
+  .detail-nav > astro-island {
+    display: contents;
+  }
+
+  .entry-pager {
+    grid-area: pager;
+    display: var(--detail-pager-display);
+    grid-template-columns: var(--detail-pager-columns);
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+  }
+
+  .entry-pager__button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    inline-size: var(--detail-pager-width);
+    max-inline-size: var(--detail-pager-max-width);
+    block-size: var(--detail-pager-height);
+    padding-inline: var(--space-xs);
+    border: var(--control-border);
+    border-radius: var(--button-radius);
+    background: var(--sheet-bg);
+    color: var(--control-text);
+    font-family: var(--font-ui);
+    font-size: var(--button-size);
+    font-weight: var(--font-weight-label);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-quick),
+      border-color var(--duration-quick);
+
+    &:hover {
+      background: var(--color-sheet-raised);
+      border-color: var(--color-rule-strong);
+    }
+
+    & .icon {
+      flex: none;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .entry-pager__prev {
+    grid-column: var(--detail-pager-prev-col);
+    justify-content: flex-start;
+  }
+
+  .entry-pager__next {
+    grid-column: var(--detail-pager-next-col);
+    justify-content: flex-end;
+  }
+
+  .entry-pager__name {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .entry-set-line {
+    grid-area: set-line;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--detail-set-line-size);
+    line-height: var(--leading-ui);
+    color: var(--color-text-muted);
+  }
+
+  .entry-set-line__link {
+    color: var(--color-text-secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-secondary);
+    text-underline-offset: var(--space-3xs);
+
+    &:hover {
+      color: var(--color-text);
+      text-decoration-color: var(--color-text);
+    }
+  }
+
+  .entry-set-line__note {
+    font-style: italic;
+  }
+
+  .entry-set-line .entry-set-line__reset {
+    block-size: var(--detail-pager-height);
+    padding-inline: var(--space-xs);
+  }
+
+  @media print {
+    .detail-nav,
+    .entry-pager,
+    .entry-set-line {
+      display: none;
+    }
+  }
+}

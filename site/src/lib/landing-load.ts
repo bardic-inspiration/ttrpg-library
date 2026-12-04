@@ -57,6 +57,7 @@ export function landingRecords(registry: Registry): LandingRecord[] {
       {
         ruleset: entry.ruleset,
         type: entry.type,
+        id: entry.id,
         name: entry.name,
         path,
         createdAt,

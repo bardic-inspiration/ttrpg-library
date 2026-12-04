@@ -20,7 +20,7 @@ const { page } = Astro.props;
 const { source, parts, sections } = page;
 const number = (n: number) => n.toLocaleString('en');
 ---
-<div class="source-page">
+<div class="source-page" data-source-name={source.name}>
   <header class="source-page__hero">
     <StatusTag official={source.official} />
     <h1 class="source-page__name">{source.name}</h1>
@@ -30,7 +30,7 @@ const number = (n: number) => n.toLocaleString('en');
   </header>
 
   {sections.map((section) => (
-    <section class="source-page__section" data-type={section.type} aria-labelledby={`section-${section.type}`}>
+    <section class="source-page__section" data-type={section.type} data-set-keys={JSON.stringify(section.keys)} aria-labelledby={`section-${section.type}`}>
       <SectionHead
         id={`section-${section.type}`}
         title={section.plural}
@@ -47,6 +47,29 @@ const number = (n: number) => n.toLocaleString('en');
     </section>
   ))}
 </div>
+
+<script>
+  import { saveSet, sourceSet } from '../../lib/gallery/preview';
+
+  const page = document.querySelector<HTMLElement>('.source-page');
+  const label = page?.dataset.sourceName;
+  if (page && label) {
+    page.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest('.entry-rows a[href]');
+      if (!link) return;
+      const section = link.closest<HTMLElement>('.source-page__section');
+      const raw = section?.dataset.setKeys;
+      if (!raw) return;
+      try {
+        const keys = JSON.parse(raw) as string[];
+        if (Array.isArray(keys)) saveSet(sourceSet(keys, window.location.pathname, label));
+      } catch {
+        // Malformed data: detail page falls back to the type's filters.
+      }
+    });
+  }
+</script>
 
 <style>
   @layer components {

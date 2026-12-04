@@ -7,6 +7,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import EntryDetail from '../../../components/detail/EntryDetail.astro';
 import EntryActions from '../../../components/detail/EntryActions';
+import EntrySetNav from '../../../components/detail/EntrySetNav';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
 import { entryNames, loadEntries, refPaths, type LoadedEntry } from '../../../lib/library';
 import { buildMarginIndex } from '../../../lib/margin';
@@ -17,6 +18,7 @@ import { formerTypes } from '../../../lib/redirects';
 import type { RefTarget } from '../../../lib/refs';
 import { url } from '../../../lib/url';
 import type { Registry } from '../../../lib/gallery/config';
+import { headerFacetData } from '../../../lib/gallery/facet-data';
 import registry from '@library/config/types.json';
 
 type Props =
@@ -62,6 +64,20 @@ const props = Astro.props;
       type: 'article',
     }}
   >
+    <EntrySetNav
+      slot="pager"
+      client:load
+      base={url()}
+      entry={{
+        ruleset: props.loaded.entry.ruleset,
+        type: props.loaded.entry.type,
+        id: props.loaded.entry.id,
+        name: props.loaded.entry.name,
+        source: props.loaded.entry.source ?? null,
+        author: props.loaded.entry.author,
+      }}
+      facetData={headerFacetData()}
+    />
     <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets} similar={props.similar}>
       <EntryActions
         slot="actions"

@@ -53,6 +53,7 @@ describe('a source page’s data', () => {
   const rec = (type: string, name: string, sourceKey = 'k'): LandingRecord => ({
     ruleset: 'dnd-5e-2024',
     type,
+    id: name.toLowerCase(),
     name,
     path: `dnd-5e-2024/${type}/${name.toLowerCase()}/`,
     createdAt: null,
@@ -62,7 +63,7 @@ describe('a source page’s data', () => {
     keyLine: type,
   });
 
-  it('gives a section per type in the chapters’ order, naming its first twelve entries by name', () => {
+  it('gives a section per type in the chapters’ order, naming its first twelve entries by name and carrying all keys', () => {
     const creatures = Array.from({ length: 14 }, (_, i) => rec('creature', `C${String(i).padStart(2, '0')}`)).reverse();
     const sections = sourceSections(registry, 'dnd-5e-2024', groups, source({ types: { creature: 14, spell: 1 } }), [
       ...creatures,
@@ -75,6 +76,7 @@ describe('a source page’s data', () => {
     ]);
     expect(sections[0]!.entries).toEqual([{ name: 'Zap', path: 'dnd-5e-2024/spell/zap/', keyLine: 'spell' }]);
     expect(sections[1]!.entries.map((e) => e.name)).toEqual(Array.from({ length: SECTION_ENTRIES }, (_, i) => `C${String(i).padStart(2, '0')}`));
+    expect(sections[1]!.keys).toEqual(Array.from({ length: 14 }, (_, i) => `dnd-5e-2024/creature/c${String(i).padStart(2, '0')}`));
     expect(sections[1]!.browse).toBe('dnd-5e-2024/creature/?f.author=ann');
   });
 
