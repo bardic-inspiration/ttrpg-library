@@ -10,6 +10,7 @@
    */
   html {
     scrollbar-gutter: stable;
+    scroll-padding-block-start: var(--header-scroll-padding);
   }
 
   body {

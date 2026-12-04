@@ -179,4 +179,21 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(html).toContain('<meta name="robots" content="noindex">');
     expect(await renderBase({ title: 'Test' })).not.toContain('http-equiv="refresh"');
   });
+
+  it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site.md#the-frame)', async () => {
+    const { readTokens } = await import('../../site/src/lib/design-tokens.ts');
+    const layout = await readFile(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
+    const tokens = await readFile(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');
+    const rulesPage = await readFile(join(import.meta.dirname, '../../site/src/components/rules/RulesPage.astro'), 'utf8');
+    const entrySheet = await readFile(join(import.meta.dirname, '../../site/src/components/detail/EntrySheet.astro'), 'utf8');
+
+    expect(layout).toMatch(/html\s*\{[^}]*scroll-padding-block-start:\s*var\(--header-scroll-padding\)/);
+    const decls = readTokens(tokens).filter((d) => d.name === '--header-scroll-padding');
+    expect(decls.map((d) => d.value)).toEqual([
+      'calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s))',
+      'calc(var(--top-bar-block-size) + var(--space-s))',
+    ]);
+    expect(rulesPage).not.toMatch(/scroll-margin[^;]*--top-bar-block-size/);
+    expect(entrySheet).not.toMatch(/scroll-margin[^;]*--top-bar-block-size/);
+  });
 });
