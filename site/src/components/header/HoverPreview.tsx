@@ -206,7 +206,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       if (!openRef.current) return;
       const node = event.target instanceof Node ? event.target : null;
       if (node && (panelRef.current?.contains(node) || openRef.current.anchor.contains(node))) return;
-      closePreview(false);
+      closePreview(true);
     };
 
     const onScroll = (event: Event) => {
