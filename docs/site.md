@@ -118,13 +118,16 @@ Two flags change what a facet's values are:
    (the build fails if validation fails), computes each entry's derived values
    with its ruleset module, resolves refs, and computes back-references. It
    never computes a rules value itself.
-2. It writes `site/public/library.json`, the index, and copies each entry's raw
+2. It writes `site/public/library.json`, the index, copies each entry's raw
    JSON to `site/public/data/<ruleset>/<type>/<id>.json` for export (another
-   library's own folder for another library; [Library root](#library-root)). Beside each
-   copy it writes the entry's export bundle, `<id>.export.json`:
-   `{ "entry": …, "derived": …, "names": … }`, as an exporter receives it
-   ([export.md](export.md#exporter-interface)). `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`.
+   library's own folder for another library; [Library root](#library-root)),
+   writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
+   [export.md](export.md#exporter-interface); `names` holds the name of each
+   entry and rule the entry links to, by `<type>/<id>`), and writes each
+   ruleset's rules index to `site/public/data/<ruleset>/rules.json`: for every
+   primitive, group, and titled top-level prose section on a rules page, its
+   anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
+   markup (`html`) without its link lists (`scripts/build-index/rules-index.ts`).
 3. Astro builds static pages, reading the full entries and derived values at
    build time.
 
@@ -193,12 +196,13 @@ which renders the repo's example fixtures
 
 ### Fresh data
 
-`library.json`, the raw files, the export bundles, and print fragments live at
-fixed URLs, and GitHub Pages lets browsers cache them for several minutes. Every
-data fetch goes through `fetchFresh` (`site/src/lib/fetch-fresh.ts`), which
-requests with `cache: "no-cache"`: the browser revalidates its copy before using
-it, so a deploy shows on the next load, and an unchanged file costs only a
-`304`. A test fails if site code calls `fetch` directly.
+`library.json`, `data/<ruleset>/rules.json`, the raw files, the export bundles,
+and print/preview fragments live at fixed URLs, and GitHub Pages lets browsers
+cache them for several minutes. Every data fetch goes through `fetchFresh`
+(`site/src/lib/fetch-fresh.ts`), which requests with `cache: "no-cache"`: the
+browser revalidates its copy before using it, so a deploy shows on the next
+load, and an unchanged file costs only a `304`. A test fails if site code calls
+`fetch` directly.
 
 ### Pages and navigation
 
@@ -327,18 +331,21 @@ bottom:
    and under it the ruleset's `label` and `edition`, as the sidebar heads ("D&D
    5e · 2024 rules"), in Alegreya Sans at `--landing-lede-size`, tracked, in the
    muted ink.
-2. **Search**, a field `--landing-search-height` high and up to
-   `--landing-search-width` wide, with a search icon and the sheet shadow
-   (`role="search"`, labelled "Search"), that opens the `defaultType` page with
-   the query, `/<ruleset>/<defaultType>/?q=…`, so it works without JavaScript.
-   Its placeholder says what it searches: "Search creatures by name". The top
-   bar leaves its own search out here ([Page header](#page-header)).
-3. **Quick reference**: the registry's `quickReference` groups
+2. **Search**, a wide field-styled button (`--landing-search-height` high and up
+   to `--landing-search-width` wide, with a search icon and the sheet shadow)
+   reading "Look up anything: “grappled”, “fireball”, “aboleth”…" that opens the
+   [search palette](#search-palette). Without JavaScript, it stays a search form
+   (`role="search"`, labelled "Search") that opens the `defaultType` page with
+   the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
+   out here ([Page header](#page-header)).
+3. **Quick reference**, headed with the description "Hover or tap a rule to read
+   it without leaving the page.": the registry's `quickReference` groups
    ([Type registry](#type-registry)), side by side as columns, as many as fit
    at `--quick-reference-min-width`, each under its label as a muted eyebrow,
    its rules as term chips
-   ([Shared components](styling.md#shared-components) "Term chip") linking to
-   their sections on the rules pages. A `type` group lists only the rules
+   ([Shared components](styling.md#shared-components) "Term chip") that open rule
+   previews in place ([Rule and entry previews](#rule-and-entry-previews)) and
+   link to their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
    homebrew condition. A key the rules don't have, and a group left with none,
    are left out; a ruleset with no `quickReference` has no section.
@@ -489,19 +496,48 @@ A link to a primitive or group, from any entry or rules page, renders as its
 name linked to its anchor; refs carry the anchors' paths alongside the names
 (`refPaths` in `site/src/lib/library.ts`).
 
-Each rules page renders as text, with nothing to open: its untitled opening
-prose, then its structured summary, the "Contents" list
-([Accordion pages](#accordion-pages); `pageContents` in
-`site/src/lib/rules.ts`), then its sections. Each titled prose section, each
-primitive, and the Extensions list is a plain section under its own heading,
-a level below the page's or its group's (`TextSection`), with its body
-under it; a prose section's own subsections show inside it, a level down. A
-group's heading, note, text, and links sit over its members' sections and
-the groups nested in it. A cross-listed primitive is a heading among the
-sections, not a section. Titled top-level prose sections are anchored at
-`section-<slug>` ([Accordion pages](#accordion-pages)). The contents list
-each titled prose section, each primitive (not a cross-listed one), each group
-with its subgroups nested under it, and Extensions.
+Each rules page is laid out as a reference chapter (`RulesPage.astro`, client
+logic in `site/src/lib/rules-page.ts`):
+
+- **Two columns** from `56rem`: a sticky contents list (`15rem`) on the left,
+  and the page's sheet ([The frame](#the-frame) "Sheets") on the right. Below
+  `56rem`, the contents list sits above the sheet in a bordered box up to
+  `16rem` high that scrolls on its own.
+- **The hero** opens the sheet, as a detail page's does
+  ([Detail page](#detail-page)): "Rules" as an eyebrow in the rules accent, the
+  page's title as the `h1`, "<n> sections" as its summary, and the accent bar
+  on its strong bottom rule. The contents list in the left column replaces the
+  sheet's own "Contents" block.
+- **Look:** each section's heading reads in small caps at `1.4rem` in the rules
+  accent, with thin rules between sections. The contents list reads in Alegreya
+  Sans at `0.93rem` with a `2px` strong rule on its start edge; a hovered item
+  takes the rules accent, and the current item (`aria-current="location"`)
+  reads bold in ink with the rules-accent start border.
+- **Find:** a page with more than twelve top-level sections (`RULES_FIND_THRESHOLD`)
+  shows a "Find in <page>…" field over its contents; typing hides the sections
+  and contents items whose titles don't contain the text, ignoring case and
+  accents.
+- **Collapsed links:** each section's forward refs, back-refs, and homebrew
+  links collapse into one closed disclosure (`RefLinks.astro`), "Links · <n>",
+  whose homebrew group labels read "Homebrew: <label>".
+- **Copy link:** each section's heading carries a Ghost icon button at its end
+  that shows while the section is hovered or the button is focused, copies the
+  section's URL, and confirms in the toast ("Link to Grappled copied").
+- **Arriving at a section**, by anchor on load, hash change, or clicking a
+  contents item, scrolls it under the top bar, marks it briefly with a gilt
+  flash (instant / none under reduced motion), and marks its contents item
+  current.
+
+Each titled prose section, each primitive, and the Extensions list renders as a
+plain section under its own heading, a level below the page's or its group's
+(`TextSection`), with its body under it; a prose section's own subsections show
+inside it, a level down. A group's heading, note, text, and links sit over its
+members' sections and the groups nested in it. A cross-listed primitive is a
+heading among the sections, not an anchored section. Titled top-level prose
+sections are anchored at `section-<slug>` ([Accordion pages](#accordion-pages)).
+The contents list each titled prose section, each primitive (not a cross-listed
+one), each group with its subgroups nested under it, and Extensions
+(`pageContents` in `site/src/lib/rules.ts`).
 
 ### Accordion pages
 
@@ -621,17 +657,15 @@ The top bar's controls ([The frame](#the-frame)): search, and the Collection
 button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
-- **Search** is a form, labeled "Search", whose field (placeholder "Name")
-  opens a ruleset's `defaultType` page with the query,
-  `/<ruleset>/<defaultType>/?q=<query>`, when the reader submits it, so it
-  works without JavaScript: on one of a ruleset's entries' or rules pages,
-  that ruleset's; on every other page, the home ruleset's (`pageRuleset` and
-  `defaultType` in `site/src/lib/gallery/library-url.ts`). The query reads as
-  the gallery's search ([Gallery](#gallery) "Search") under the default
-  filters. A landing page leads with its own search
-  ([Landing page](#landing-page)), and a type's page has its gallery's, which
-  filters as the reader types ([Gallery](#gallery) "Layout"), so the header
-  leaves this one out on both (`pageType` reads a type's page from its path).
+- **Search** becomes a field-styled button once hydrated, "Search creatures,
+  spells, items, rules…", with a `/` keyboard hint (hidden below `35rem`), up
+  to `40rem` wide and `2.5rem` high, shown on every page except the landing
+  page (type pages included, since it searches everything). Clicking it opens
+  the [search palette](#search-palette). Without JavaScript, it stays a form,
+  labeled "Search", whose field opens a ruleset's `defaultType` page with the
+  query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
+  or rules pages, that ruleset's; on every other page, the home ruleset's
+  (`pageRuleset` and `defaultType` in `site/src/lib/gallery/library-url.ts`).
 - **The Collection button** opens the Collection's drawer
   ([The Collection](#the-collection)), whose foot holds export, the one
   export control on every page ([Controls](export.md#controls)). Off a type's
@@ -643,7 +677,68 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   loaded, and the header reads the Collection's entries from them.
   `layouts/Base.astro` gives the header the library's facet data
   (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
-  build), which the drawer reads key lines with.
+  build), which the drawer and palette read key lines with.
+
+### Search palette
+
+`/` (outside an editable field) or Ctrl/⌘ K anywhere, or the top bar's and
+landing page's search buttons, opens the search palette
+(`components/header/SearchPalette.tsx`, logic in `site/src/lib/palette.ts`), and
+the shortcuts close it again when open: a modal dialog (`Modal.tsx`) over the
+scrim with a combobox field (`ComboboxInput`), a listbox of results, and from
+`56rem` a live preview beside them. Below `35rem`, it fills the screen.
+
+- **Data:** fetches `library.json` (shared via `loadLibrary`) and
+  `data/<ruleset>/rules.json` (`loadRulesIndex`) once per page load when first
+  needed, through `fetchFresh`. It searches the page's ruleset alone (the home
+  ruleset off every ruleset's pages): its entries and its rules index, so
+  results never mix rulesets, as the gallery's don't. Carded primitives (such as SRD conditions and
+  equipment) are deduplicated by URL so they appear once under their type
+  rather than also under Rules.
+- **Ranking and grouping:** searches entry names and rules-index titles,
+  ignoring case and accents (stripping bracketed rule tags like `[Action]` for
+  matching). Ranks exact matches, then starts-with, then all query words
+  starting name words, then contains; within each rank, conditions and rules
+  come ahead of other entries, then shorter names first. Results group by type
+  `plural` or `"Rules"`, ordered by each group's best result, up to six per
+  group (`MAX_PER_GROUP`), with the matched substring underlined in gilt.
+- **Empty query:** lists Recently viewed (the last eight detail pages in local
+  storage under `ttrpg-library:recent`, recorded by `Base.astro`), then
+  Conditions.
+- **No results:** "Nothing matches “<query>”. Try a shorter word."
+- **Preview:** shows the selected rule's markup from `rules.json`, or the
+  selected entry's key line, name, subtitle, summary, and preview fragment
+  fetched on demand.
+- **Keys and pointer:** ↑ and ↓ move, wrapping at either end; Enter opens;
+  Escape closes and returns focus. Hovering selects a result and clicking opens
+  it.
+
+### Rule and entry previews
+
+A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
+`TermChip` in Quick reference or a detail page's margin) opens an in-place
+preview (`components/header/HoverPreview.tsx`, logic in
+`site/src/lib/preview-popover.ts`):
+
+- **Hover** (fine pointers) shows a rule preview after 220ms and an entry-link
+  preview (in rules text, `a.ref-link` pointing to `/<ruleset>/<type>/<id>/`)
+  after 380ms, staying open while the pointer is over the link or preview,
+  closing 260ms after leaving or immediately on scroll; leaving the link before
+  the preview has loaded opens nothing. Links in the contents
+  sidebar, pager, breadcrumb, list rows and cards, drawer, and palette show no
+  preview.
+- **Click or tap** on a rule link opens the preview as a non-modal dialog
+  (`role="dialog"`), moving focus into it; Escape or clicking outside closes it
+  and returns focus to the link. Clicking a rule link inside a preview replaces
+  its content and adds "← Back to <rule>". A rule link whose preview can't be
+  shown (the rules index didn't load, or doesn't hold the rule) follows the
+  link instead. Clicking an entry link follows the link normally.
+- **Content and placement:** up to `26rem` wide and `min(28rem, 60vh)` high,
+  placed under the link or flipped above when room is tight, clamped `12px`
+  inside the viewport, and placed again as the page scrolls or resizes. A rule preview shows its page eyebrow, title, rules text
+  from `rules.json` (with no link lists), and "Open in <page> →"; an entry
+  preview shows its key line, name, subtitle, summary, source, and "Open page
+  →".
 
 ### Gallery
 

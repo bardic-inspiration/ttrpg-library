@@ -27,6 +27,14 @@ export interface TextRefs {
   paths?: Map<string, string>;
   /** Render refs as their names rather than links (print and PNG capture, where links aren't interactive). */
   plain?: boolean;
+  /** Override the site base URL (used by Node build scripts outside Astro). */
+  base?: string;
+}
+
+/** Parses a rule path `<ruleset>/rules/<page>/#<anchor>` into its page and anchor id, or undefined. */
+export function parseRulePath(path: string): { ruleset: string; page: string; id: string } | undefined {
+  const match = /^([^/]+)\/rules\/([^/#]+)\/#([^#]+)$/.exec(path.replace(/^\//, ''));
+  return match ? { ruleset: match[1]!, page: match[2]!, id: match[3]! } : undefined;
 }
 
 /** The links for the text being rendered now; parsing is synchronous, so one at a time. */
@@ -63,7 +71,9 @@ const refExtension: TokenizerAndRendererExtension = {
     if (!current?.names.has(ref.key) || current.plain) return name;
     const { key, zone } = splitZone(ref.key);
     const path = current.paths?.get(ref.key) ?? `${current.ruleset}/${key}/${zone === undefined ? '' : `#zone-${zone}`}`;
-    return `<a class="ref-link" href="${escapeHtml(url(path))}">${name}</a>`;
+    const clean = path.startsWith('/') ? path.slice(1) : path;
+    const href = current.base !== undefined ? `${current.base}${clean}` : url(path);
+    return `<a class="ref-link" href="${escapeHtml(href)}">${name}</a>`;
   },
 };
 

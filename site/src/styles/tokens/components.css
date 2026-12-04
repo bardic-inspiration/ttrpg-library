@@ -373,6 +373,39 @@
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
+
+    /* Top bar search trigger and Search palette (docs/site.md#search-palette). */
+    --header-search-height: var(--size-header-search-height);
+    --header-search-kbd-display: none;
+    --palette-width: 100%;
+    --palette-max-height: 100dvb;
+    --palette-top: 0;
+    --palette-radius: 0;
+    --palette-results-width: 100%;
+    --palette-preview-display: none;
+    --palette-input-size: var(--font-size-palette-input);
+    --palette-title-size: var(--font-size-palette-title);
+    --palette-selected-bg: var(--color-text);
+    --palette-selected-text: var(--color-sheet);
+
+    /* Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews). */
+    --hover-preview-width: var(--size-hover-preview-width);
+    --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
+    --hover-preview-radius: var(--radius-filter-popover);
+    --hover-preview-title-size: var(--font-size-hover-title);
+    --hover-preview-z: 9;
+
+    /* Rules pages as reference chapters (docs/site.md#rules-pages). */
+    --rules-columns: minmax(0, 1fr);
+    --rules-toc-position: static;
+    --rules-toc-max-height: var(--size-rules-toc-mobile);
+    --rules-toc-border: var(--sheet-border);
+    --rules-toc-radius: var(--sheet-radius);
+    --rules-toc-bg: var(--sheet-bg);
+    --rules-toc-padding: var(--space-xs);
+    --rules-heading-size: var(--font-size-rules-heading);
+    --rules-toc-size: var(--font-size-chip);
+    --rules-flash-bg: color-mix(in srgb, var(--color-gilt) 28%, transparent);
   }
 
   /*
@@ -434,6 +467,22 @@
 }
 
 /*
+ * Search palette phone breakpoint: from 35rem up, the palette floats 8vh from the top with rounded
+ * corners, and the top bar's search button shows its `/` keyboard hint.
+ */
+@layer tokens {
+  @media (width >= 35rem) {
+    :root {
+      --header-search-kbd-display: inline-flex;
+      --palette-width: min(var(--size-palette-width), calc(100vw - var(--space-l)));
+      --palette-max-height: min(var(--size-palette-max-height), 80vh);
+      --palette-top: 8vh;
+      --palette-radius: var(--radius-palette);
+    }
+  }
+}
+
+/*
  * A type list's and detail hero's phone breakpoint (docs/site.md#gallery "Phones",
  * docs/site.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
  * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
@@ -480,10 +529,19 @@
       --header-columns: minmax(0, 1fr) auto;
       --header-areas: 'search cart';
       --header-search-area: search;
-      --header-search-max-width: calc(var(--size-card-min) * 2);
+      --header-search-max-width: var(--size-header-search-width);
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
+      --palette-results-width: var(--size-palette-results);
+      --palette-preview-display: flex;
+      --rules-columns: var(--size-rules-toc) minmax(0, 1fr);
+      --rules-toc-position: sticky;
+      --rules-toc-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --rules-toc-border: 0;
+      --rules-toc-radius: 0;
+      --rules-toc-bg: transparent;
+      --rules-toc-padding: 0;
     }
   }
 }
