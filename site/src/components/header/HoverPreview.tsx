@@ -253,8 +253,13 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       el.style.left = `${pos.left}px`;
     };
     place();
+    // The dialog stays open while the page scrolls, so it follows its link.
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
   }, [open]);
 
   if (!open) return null;

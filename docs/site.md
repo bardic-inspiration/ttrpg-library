@@ -733,7 +733,7 @@ preview (`components/header/HoverPreview.tsx`, logic in
   link instead. Clicking an entry link follows the link normally.
 - **Content and placement:** up to `26rem` wide and `min(28rem, 60vh)` high,
   placed under the link or flipped above when room is tight, clamped `12px`
-  inside the viewport. A rule preview shows its page eyebrow, title, rules text
+  inside the viewport, and placed again as the page scrolls or resizes. A rule preview shows its page eyebrow, title, rules text
   from `rules.json` (with no link lists), and "Open in <page> →"; an entry
   preview shows its key line, name, subtitle, summary, source, and "Open page
   →".
