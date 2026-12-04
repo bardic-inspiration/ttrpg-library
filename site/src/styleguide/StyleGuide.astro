@@ -5,8 +5,8 @@
 // `npm run dev` and every surface here updates at once.
 //
 // Gallery cards, filter controls, and templates come from the example test
-// fixtures (docs/styling.md#refinement-workflow), and the export controls show Download's menu
-// closed and open (docs/export.md#controls).
+// fixtures (docs/styling.md#refinement-workflow), and the Collection drawer shows
+// its populated (with export controls) and empty states (docs/export.md#controls).
 import Base from '../layouts/Base.astro';
 import EntryTemplate from '../components/templates/EntryTemplate.astro';
 import PrintEntry from '../components/print/PrintEntry.astro';
@@ -247,7 +247,7 @@ const modes = ['screen', 'capture'] as const;
     </p>
     <div class="sg-samples">
       <h3>Disclosure</h3>
-      <p class="measure">One toggle, its chevron on the left, turning down when open. The Filters button on phones, accordion sections, and the export report use it.</p>
+      <p class="measure">One toggle, its chevron on the left, turning down when open. Accordion sections and the export report use it.</p>
       <ul class="sg-list">
         <li><DisclosureButton id="sg-disclosure-closed" controls="sg-disclosure-closed-panel" open={false} onToggle={noop} label="Closed" /><div id="sg-disclosure-closed-panel" hidden></div><code>button, closed</code></li>
         <li><DisclosureButton id="sg-disclosure-open" controls="sg-disclosure-open-panel" open onToggle={noop} label="Open" /><div id="sg-disclosure-open-panel">Its panel.</div><code>button, open</code></li>

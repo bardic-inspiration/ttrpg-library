@@ -413,13 +413,13 @@ Target: WCAG 2.2 AA.
   order. Focus is always visible through a shared `--focus-ring`. Escape closes
   popovers.
 - **Semantics.** The gallery's result count is announced in a polite live region.
-  The Library's menu, in a section labelled "Filters", has no disclosures:
-  the Type dropdown is a labelled `<select>`, Sources sits under a heading,
-  and each of the type's filters is a fieldset whose legend names it (a
-  combobox a labelled field, a toggle a chip named for it). Its values are a
-  list of labelled checkboxes or `aria-pressed` chips, each count reading as
-  "<n> entries"; a range filter's Min and Max inputs are labelled inside its
-  fieldset. Art takes alt text from the entry name.
+  A type list's toolbar holds Source and the type's filters: a toggle filter is
+  an `aria-pressed` button in the toolbar, and every other filter is a button
+  that opens a non-modal popover holding its labelled checkboxes,
+  `aria-pressed` chips, or range Min and Max inputs (with a Find field above
+  long checkbox lists and comboboxes); each count reads as "<n> entries". Off a
+  type's page (such as the style guide), the Type dropdown is a labelled
+  `<select>`. Art takes alt text from the entry name.
 - **Motion.** Every transition and animation the site adds is instant under
   `prefers-reduced-motion: reduce`. They use duration tokens, which become
   `0ms` there; Stylelint keeps literal durations out of the site's CSS, and
@@ -474,8 +474,8 @@ Target: WCAG 2.2 AA.
   the heading levels, the link underlines, and the rhythm; the shared
   components in their states;
   every template in each mode, with print previews in the wide and narrow print layouts; gallery
-  cards with and without art; filter controls in their states; and the export
-  controls with Download's menu closed and open. Edit a
+  cards with and without art; filter controls in their states; and the Collection
+  drawer in its populated (with export controls) and empty states. Edit a
   token, and every affected
   surface updates under `npm run dev`.
 - **Stress fixtures:** a creature with legendary actions and spellcasting, a

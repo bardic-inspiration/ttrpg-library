@@ -10,10 +10,10 @@ things up and prep sessions, on a phone at the table or a laptop at a desk.
 ## What you can do
 
 - **Look things up.** Browse one type at a time, filter, and search entries.
-- **Take entries with you.** Add entries to the cart, then print them or
-  download them as JSON or PNG from Export. Creatures, spells, magic items,
-  and custom conditions and equipment also download for Open5e. Classes,
-  subclasses, and species print and download as JSON, but have no PNG.
+- **Take entries with you.** Collect entries as you browse, then print them or
+  download them as JSON or PNG from the Collection drawer. Creatures, spells,
+  magic items, and custom conditions and equipment also download for Open5e.
+  Classes, subclasses, and species print and download as JSON, but have no PNG.
 - **Know what's what.** SRD 5.2 entries are reproduced as published, and
   original entries are kept separate.
 
@@ -29,8 +29,9 @@ far:
 - **A redesigned interface** for fast lookup and one-button export.
 - **Import and export with Open5e.**
 
-Built on `main` for the next release, v1.2.0: characters, maps, encounters,
-and modules, and a revised interface.
+Built on `main` for the next release, v1.3.0: a sourcebook redesign of the
+site, with a contents sidebar, landing and source pages, filterable type
+tables with an inline preview pane, a Collection drawer, and a search palette.
 
 Three development tracks carry on ([`spec/tracks/`](spec/tracks/README.md)):
 

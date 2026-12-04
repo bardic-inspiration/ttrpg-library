@@ -13,17 +13,17 @@ also the dev queue's order ([Dev Queue](../AGENTS.md#dev-queue)). Work goes in
 this order:
 
 1. **The open version's milestones**, in the order of the Areas table in its
-   spec ([`spec/v1.3.0/`](v1.3.0/README.md#areas)). Each area is one
+   spec (`spec/v<version>/README.md`, while one is open). Each area is one
    milestone, a tracking issue titled `v<version> Milestone <order>: <area>`.
 2. **The version's Spot Fixes issue**, titled `<version> Spot Fixes`, taking
    its turn only while no milestone is open. `<version>` is the latest
-   release's tag (`v1.1.0`), or the open spec's version if there is no
+   release's tag (`v1.2.0`), or the open spec's version if there is no
    release. It is created when it's needed and missing.
 3. **The development tracks**, in the order of the Tracks table in
    [`spec/tracks/`](tracks/README.md#tracks).
 
-Outside the order: each version's "Spec Considerations" issue (#532 for
-v1.3.0, #370 for v2.0.0) holds work earmarked for a version not yet being
+Outside the order: each version's "Spec Considerations" issue (#370 for
+v2.0.0) holds work earmarked for a version not yet being
 built, and the Testing backlog holds checks that need a person. None of them is picked from.
 
 ## Active queue

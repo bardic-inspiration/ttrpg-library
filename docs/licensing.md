@@ -21,7 +21,7 @@ are public, so this is right from day one.
 ### SRD attribution
 
 The full SRD attribution statement is in `ATTRIBUTION.md`, the Attribution
-section of the repository's `README.md`, which every page's footer links
+section of the repository's `README.md`, which the contents sidebar's foot links
 (**Attribution**) and `/about/` redirects to, and after the last entry of
 every print run, which carries its own copy:
 
