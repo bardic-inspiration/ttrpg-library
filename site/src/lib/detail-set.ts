@@ -248,7 +248,8 @@ export function resolveDetailSet(
 /**
  * Resets the type's saved filters to defaults; if the entry is still outside (e.g. homebrew under
  * the official-only default), adds the entry's source (or author if uncollected) to Sources so the
- * set holds it. Saves the new query and set, and returns the resolved set and toast message.
+ * set holds it. Saves the new query and set, and returns the resolved set and toast message. Returns
+ * undefined, saving nothing, if the entry still isn't in the set (it's missing from the library).
  */
 export function resetDetailFilters(
   entry: DetailEntry,
@@ -257,7 +258,7 @@ export function resetDetailFilters(
   facetData: FacetData,
   base: string,
   store?: SessionStore | null,
-): { resolved: Extract<ResolvedSet, { kind: 'in' }>; toast: string } {
+): { resolved: Extract<ResolvedSet, { kind: 'in' }>; toast: string } | undefined {
   const config = detailConfig(entry, registry, facetData);
   const state = initialState(config);
   const info = activeType(config, state.filters);
@@ -283,6 +284,8 @@ export function resetDetailFilters(
     state.filters = filters;
     shown = computeView(rulesetRecords, config, state).results;
   }
+  // An entry missing from the fetched library can't join any set: leave the page outside it.
+  if (!shown.some((r) => cartKey(r) === entryKey)) return undefined;
 
   const query = withoutType(toQuery(state, config));
   const href = `${base}${typePath(entry.ruleset, entry.type)}${query}`;
@@ -321,12 +324,18 @@ export function swipeDirection(dx: number, dy: number, dt: number): 'prev' | 'ne
   return dx < 0 ? 'next' : 'prev';
 }
 
-/** Whether a touch started inside a table container that scrolls sideways. */
+const TABLE_BOX = '.md-table, table';
+
+/**
+ * Whether a touch or key event is inside a table container that scrolls sideways. Checks every
+ * table box up from the target, since the scrolling `.md-table` wrapper sits outside its `<table>`.
+ */
 export function inScrollableTable(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  const box = target.closest('.md-table, table');
-  if (!box) return false;
-  return box.scrollWidth > box.clientWidth;
+  for (let box = target.closest(TABLE_BOX); box; box = box.parentElement?.closest(TABLE_BOX) ?? null) {
+    if (box.scrollWidth > box.clientWidth) return true;
+  }
+  return false;
 }
 
 /** Whether focus or an event target is in an editable form field. */
@@ -341,7 +350,7 @@ export function hasOpenOverlay(root: Document = document): boolean {
   return root.querySelector('dialog[open]:not(.drawer--sample), .contents[data-open], [role="dialog"]:not([hidden])') !== null;
 }
 
-/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight). */
+/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight): not from a field, a table that scrolls sideways, or under an overlay. */
 export function pagerKeyDirection(
   event: { key: string; defaultPrevented?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean; target: EventTarget | null },
   root: Document = document,
@@ -349,6 +358,7 @@ export function pagerKeyDirection(
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return undefined;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return undefined;
   if (isEditableTarget(event.target) || isEditableTarget(root.activeElement)) return undefined;
+  if (inScrollableTable(event.target) || inScrollableTable(root.activeElement)) return undefined;
   if (hasOpenOverlay(root)) return undefined;
   return event.key === 'ArrowLeft' ? 'prev' : 'next';
 }

@@ -116,13 +116,17 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
     setLinkRef.current?.focus();
   }, [resolved]);
 
-  // Clicking a margin link clears the stored set so the target detail page uses its own type's filters.
+  // Clicking a margin link to another page clears the stored set so the target detail page uses its
+  // own type's filters. An "On this page" link stays on this page, so the set is kept.
   useEffect(() => {
     const margin = document.querySelector<HTMLElement>('.entry-margin');
     if (!margin) return;
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if ((event.target as Element | null)?.closest('a[href]')) clearSet();
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!link) return;
+      if (link.pathname === window.location.pathname && link.search === window.location.search) return;
+      clearSet();
     };
     margin.addEventListener('click', onClick);
     return () => margin.removeEventListener('click', onClick);
@@ -189,7 +193,9 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
   if (resolved.kind === 'out') {
     const onReset = () => {
       if (!records) return;
-      const { resolved: next, toast } = resetDetailFilters(entry, records, registry, facetData, base);
+      const reset = resetDetailFilters(entry, records, registry, facetData, base);
+      if (!reset) return;
+      const { resolved: next, toast } = reset;
       focusSetLink.current = true;
       setResolved(next);
       showToast(toast);

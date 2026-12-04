@@ -1204,7 +1204,8 @@ follows the sheet, its sections flowing in columns.
   - **From a detail page in the set**, by previous or next: the same set. The
     set lasts while the reader moves between detail pages in it; every
     non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
-    and clicking a link in the margin clears it before navigation.
+    and clicking a link in the margin to another page clears it before
+    navigation (an "On this page" link keeps it).
   - **From anywhere else** (search, a margin link, a recent list, a direct
     visit): the type's list under its current filters (the session's saved
     query for the type, else the defaults).
@@ -1230,12 +1231,14 @@ follows the sheet, its sections flowing in columns.
     still outside (a homebrew entry under the official-only default), Sources
     also take the entry's source (or author if uncollected) so the set holds
     it. The page then shows its pager in the new set, the toast says
-    "<Plural> filters reset", and focus moves to the set line's link.
+    "<Plural> filters reset", and focus moves to the set line's link. An
+    entry missing from `library.json` can't join a set, so Reset leaves it
+    outside and saves nothing.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
     far horizontally as vertically, within 0.7s, not starting in a table that
     scrolls sideways) goes to the next entry leftward and the previous
-    rightward. ← and → do the same, unless focus is in a field or an overlay is
-    open.
+    rightward. ← and → do the same, unless focus is in a field or in a table
+    that scrolls sideways, or an overlay is open.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator
