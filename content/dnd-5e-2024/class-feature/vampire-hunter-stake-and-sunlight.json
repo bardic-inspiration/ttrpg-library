@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "vampire-hunter-stake-and-sunlight",
+  "name": "Stake and Sunlight",
+  "stats": {
+    "levels": [
+      11
+    ],
+    "text": "Once per turn when you hit the target of your *{ref:spell/hunters-mark}* with a weapon attack, you can force it to make a Constitution saving throw against your spell save DC. On a failed save, the target can’t regain {ref:glossary/hit-points} until the start of your next turn, and it can’t use any shape-shifting or mist-form trait until the start of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

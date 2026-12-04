@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "elixir-of-the-bat",
+  "name": "Elixir of the Bat",
+  "summary": "A smoky bitter potion granting acute hearing and short-range echolocation.",
+  "description": "Brewed in stone alembics from cave moss and crushed nocturnal beetles, the dark draught makes every nearby whisper sound crisp and close.",
+  "stats": {
+    "category": "potion",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, for 1 hour you gain {ref:glossary/blindsight} out to 30 feet while you don’t have the {ref:condition/deafened} condition, and you have {ref:glossary/advantage} on Wisdom (Perception) checks that rely on hearing."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

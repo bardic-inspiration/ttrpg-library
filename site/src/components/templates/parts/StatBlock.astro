@@ -46,5 +46,60 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
     .statblock :global(.statblock-heading--nested) {
       font-size: var(--statblock-subheading-size);
     }
+
+    /*
+     * Screen stat-block look (docs/site.md#detail-page): sits directly on its sheet or preview
+     * pane with thin rules between property groups, 1.3rem section headings over a 35% accent
+     * rule, and no trait or action split across columns. Print and capture keep the look above.
+     */
+    .statblock[data-mode='screen'] {
+      background: transparent;
+      border-block: 0;
+      padding: 0;
+      max-inline-size: none;
+
+      & > :global(* + *) {
+        margin-block-start: var(--statblock-gap);
+        padding-block-start: 0;
+        border-block-start: 0;
+      }
+
+      & > :global(* + .property-list),
+      & > :global(.property-list + .ability-strip),
+      & > :global(.property-list + .rules-text),
+      & > :global(.property-list + .spell-card__text) {
+        padding-block-start: var(--statblock-gap);
+        border-block-start: var(--border-width) solid var(--color-rule);
+      }
+
+      & :global(.statblock-heading) {
+        font-size: var(--statblock-screen-heading-size);
+        font-weight: var(--font-weight-strong);
+        padding-block-end: var(--space-3xs);
+        border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+        break-after: avoid;
+      }
+
+      & :global(.statblock-heading--nested) {
+        font-size: var(--statblock-screen-subheading-size);
+        border-block-end: 0;
+        padding-block-end: 0;
+      }
+
+      & :global(.accordion__summary .statblock-heading) {
+        border-block-end: 0;
+        padding-block-end: 0;
+      }
+
+      & :global(.property-list),
+      & :global(.ability-strip),
+      & :global(.action-list__item) {
+        break-inside: avoid;
+      }
+
+      & > :global(.action-list) {
+        margin-block-start: var(--space-m);
+      }
+    }
   }
 </style>

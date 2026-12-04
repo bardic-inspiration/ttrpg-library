@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "bell-of-waking",
+  "name": "Bell of Waking",
+  "summary": "A tiny silver bell that chimes in your mind if a sleeping ally is harmed or charmed.",
+  "description": "Barely larger than a thimble, this clapperless bell hangs silent from a watchman’s buttonhole until peril brushes the camp. Old caravan guards swear it rings sharpest before midnight.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/magic} action, you can touch up to six willing creatures. Until the next dawn, if any of those creatures takes damage or becomes {ref:condition/charmed} while sleeping within 60 feet of you, the bell rings audibly only to you, waking you if you are asleep."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

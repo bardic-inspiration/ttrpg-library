@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "censer-of-the-red-vigil",
+  "name": "Censer of the Red Vigil",
+  "summary": "A consecrated bladed censer that burns undead foes and projects hallowed wards.",
+  "description": "Forged from heavy electrum and pierced with sunburst vents, this swinging weapon trails bright sparks and sweet frankincense across dark chapels.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/bladed-censer"
+        },
+        {
+          "ref": "equipment/flail"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/crimson-sanctuary"
+        },
+        "saveDc": 17
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon. Targets hit by it take an extra 2d6 Radiant damage if they are Undead. Once per day, you can cast *{ref:spell/crimson-sanctuary}* from the censer without Material components."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

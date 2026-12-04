@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "vampire-hunter-iron-resolve",
+  "name": "Iron Resolve",
+  "stats": {
+    "levels": [
+      7
+    ],
+    "text": "You have {ref:glossary/advantage} on saving throws against being {ref:condition/charmed} or {ref:condition/frightened}, and you have {ref:glossary/resistance} to Necrotic damage.\n\nIn addition, when a creature you can see within 30 feet of you hits another creature with an attack or forces a saving throw that deals Necrotic damage or reduces {ref:glossary/hit-points} maximum, you can take a {ref:glossary/reaction} to make one weapon attack against that creature."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

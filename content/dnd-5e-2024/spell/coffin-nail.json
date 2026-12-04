@@ -1,0 +1,61 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "coffin-nail",
+  "name": "Coffin Nail",
+  "summary": "Drives a spectral spike into a foe’s shadow, pinning it and blocking mist or teleportation.",
+  "description": "An iron-black spike drops from nowhere into the target’s shadow with the dull thud of a closing lid.",
+  "stats": {
+    "level": 4,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/paladin"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a square-headed iron spike"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Choose a creature you can see within range. The target makes a Strength saving throw. On a failed save, it takes 4d8 Necrotic damage, has the {ref:condition/restrained} condition for the duration, and can’t teleport or use any trait or spell that turns it into mist or an ethereal form. At the end of each of its turns, the target repeats the saving throw, ending the spell on a success. On an initial successful save, the target takes half as much damage only.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 4."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

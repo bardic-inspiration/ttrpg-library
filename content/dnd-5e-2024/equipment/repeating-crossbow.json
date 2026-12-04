@@ -1,0 +1,49 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "repeating-crossbow",
+  "name": "Repeating Crossbow",
+  "summary": "A box-fed crossbow built to loose quick bolts down narrow crypt corridors.",
+  "description": "A wooden magazine perched above the stock drops the next bolt into the groove each time the lever is worked. Clockmakers in fortified abbey towns assemble them for patrols who cannot afford to pause and crank a windlass.",
+  "stats": {
+    "group": "martial-ranged-weapons",
+    "cost": {
+      "amount": 75,
+      "unit": "gp"
+    },
+    "weight": 6,
+    "weapon": {
+      "damage": {
+        "dice": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        {
+          "ref": "weapon-property/ammunition"
+        },
+        {
+          "ref": "weapon-property/two-handed"
+        }
+      ],
+      "mastery": {
+        "ref": "mastery-property/vex"
+      },
+      "range": {
+        "normal": 60,
+        "long": 240
+      },
+      "ammunition": "Bolt"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

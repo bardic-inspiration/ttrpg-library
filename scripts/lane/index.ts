@@ -56,6 +56,23 @@ const ORIGINALS_PATHS = ['tests/fixtures/originals/', 'tests/originals/'];
 
 export const isOriginalsPath = (path: string): boolean => ORIGINALS_PATHS.some((prefix) => path.startsWith(prefix));
 
+/**
+ * Paths that affect the built Astro site: templates, shared lib, config, schemas, index builder,
+ * package manifest, and non-guideline ruleset files.
+ */
+const SITE_BUILD_PREFIXES = ['site/', 'lib/', 'config/', 'schemas/', 'scripts/build-index/'];
+const SITE_BUILD_FILES = ['package.json', 'package-lock.json'];
+
+export function isSiteBuildPath(path: string): boolean {
+  if (SITE_BUILD_FILES.includes(path)) return true;
+  if (SITE_BUILD_PREFIXES.some((prefix) => path.startsWith(prefix))) return true;
+  return path.startsWith('rulesets/') && !isTestTextPath(path);
+}
+
+/** Paths that affect `npm run validate` or the site build. */
+export const isValidatePath = (path: string): boolean =>
+  isContentPath(path) || path.startsWith('scripts/validate/') || isSiteBuildPath(path);
+
 /** The label on the PR that closes a milestone, which runs every check (docs/workflow.md#milestone-prs). */
 export const MILESTONE_LABEL = 'milestone';
 
@@ -77,6 +94,10 @@ export interface LaneResult {
   milestone: boolean;
   /** The PR changes the original-ruleset fixtures or their tests, or closes a milestone, so their own tests run. */
   originalsChanged: boolean;
+  /** Whether `content-checks` needs to run `npm run validate` (and `build:index` / `pr-summary`). */
+  validateNeeded: boolean;
+  /** Whether `content-checks` needs to run `astro build` (full on milestone, sampled otherwise). */
+  siteBuildNeeded: boolean;
   errors: string[];
 }
 
@@ -110,6 +131,8 @@ export function checkLane({ branch, paths, labels }: LaneInput): LaneResult {
   const textOnly =
     !milestone && !docsOnly && paths.length > 0 && paths.every((path) => isDocsPath(path) || isTestTextPath(path));
   const originalsChanged = milestone || paths.some(isOriginalsPath);
+  const validateNeeded = milestone || paths.some(isValidatePath);
+  const siteBuildNeeded = milestone || paths.some(isSiteBuildPath);
   const errors: string[] = [];
   const list = (items: string[]) => items.map((item) => `  ${item}`).join('\n');
 
@@ -129,7 +152,7 @@ export function checkLane({ branch, paths, labels }: LaneInput): LaneResult {
       `A dev-lane PR may change content only with the migration label, which the labeler adds. Content paths:\n${list(paths.filter(isContentPath))}`,
     );
   }
-  return { lane, contentChanged, docsOnly, textOnly, milestone, originalsChanged, errors };
+  return { lane, contentChanged, docsOnly, textOnly, milestone, originalsChanged, validateNeeded, siteBuildNeeded, errors };
 }
 
 /** Whether a PR is a dev PR that changes content without the `migration` label the labeler adds. */

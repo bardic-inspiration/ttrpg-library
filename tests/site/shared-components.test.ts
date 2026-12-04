@@ -1,5 +1,5 @@
 // The shared interaction components (docs/styling.md#shared-components): every page builds its
-// disclosures, buttons, checkboxes, and card links through the components in
+// disclosures, buttons, checkboxes, dialogs, and card links through the components in
 // site/src/components/shared/, so each pattern has one look and one behavior. The scan fails when a
 // page or component outside that folder builds one of its own.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -13,6 +13,19 @@ import ButtonAstro from '../../site/src/components/shared/Button.astro';
 import CardLink, { linkedCard } from '../../site/src/components/shared/CardLink.tsx';
 import { Details, DisclosureButton } from '../../site/src/components/shared/Disclosure.tsx';
 import DisclosureAstro from '../../site/src/components/shared/Disclosure.astro';
+import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
+import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
+import EntryRow from '../../site/src/components/shared/EntryRow.astro';
+import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
+import Drawer from '../../site/src/components/shared/Drawer.tsx';
+import SectionHead from '../../site/src/components/shared/SectionHead.astro';
+import StatusTag from '../../site/src/components/shared/StatusTag.astro';
+import TermChip from '../../site/src/components/shared/TermChip.astro';
+import Kbd from '../../site/src/components/shared/Kbd.tsx';
+import KbdAstro from '../../site/src/components/shared/Kbd.astro';
+import Toast from '../../site/src/components/shared/Toast.astro';
+import { PressButton, RemoveChip, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
+import Popover from '../../site/src/components/shared/Popover.tsx';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -33,6 +46,8 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a disclosure', /<details\b|<summary\b|aria-expanded/],
   ['a button', /<button\b/],
   ['a checkbox', /type=["']checkbox["']/],
+  ['a keyboard hint', /<kbd\b/],
+  ['a dialog', /<dialog\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -64,11 +79,13 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, or card link', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
+    expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
+    expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
@@ -105,8 +122,160 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(renderToString(h(Button, { variant: 'icon', label: 'Download', children: '↓' }))).toBe('<button type="button" class="button button--icon" aria-label="Download">↓</button>');
   });
 
+  it('renders a ghost button, with a label as an icon alone, from Preact and from Astro alike', async () => {
+    const container = await AstroContainer.create();
+    const labelled = renderToString(h(Button, { variant: 'ghost', children: 'Copy link' }));
+    expect(labelled).toBe('<button type="button" class="button button--ghost">Copy link</button>');
+    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost' }, slots: { default: 'Copy link' } })).toBe(labelled);
+    const icon = renderToString(h(Button, { variant: 'ghost', label: 'Contents', children: '≡' }));
+    expect(icon).toBe('<button type="button" class="button button--ghost button--icon" aria-label="Contents">≡</button>');
+    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost', label: 'Contents' }, slots: { default: '≡' } })).toBe(icon);
+  });
+
+  it('renders a count badge after a button’s content, from Preact and from Astro alike, marking a zero count', async () => {
+    const container = await AstroContainer.create();
+    for (const count of [3, 0]) {
+      const preact = renderToString(h(Button, { variant: 'primary', count, children: 'Collection' }));
+      expect(preact).toBe(`<button type="button" class="button button--primary">Collection<span class="button__count" data-count="${count}">${count}</span></button>`);
+      expect(await container.renderToString(ButtonAstro, { props: { variant: 'primary', count }, slots: { default: 'Collection' } })).toBe(preact);
+    }
+  });
+
+  it('renders a pressed primary button with aria-pressed', () => {
+    expect(renderToString(h(Button, { variant: 'primary', 'aria-pressed': true, children: 'In collection' }))).toBe(
+      '<button type="button" class="button button--primary" aria-pressed="true">In collection</button>',
+    );
+  });
+
+  it('renders a keyboard hint, from Preact and from Astro alike', async () => {
+    const container = await AstroContainer.create();
+    const preact = renderToString(h(Kbd, { children: 'Esc' }));
+    expect(preact).toBe('<kbd class="kbd">Esc</kbd>');
+    expect(await container.renderToString(KbdAstro, { slots: { default: 'Esc' } })).toBe(preact);
+  });
+
+  it('renders the toast as one polite status region, and its style guide sample as no live region', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(Toast)).toBe('<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>');
+    expect(await container.renderToString(Toast, { props: { sample: 'Link copied' } })).toBe('<p class="toast toast--sample">Link copied</p>');
+  });
+
   it('marks a card link and the card it covers', () => {
     expect(linkedCard).toBe('linked-card');
     expect(renderToString(h(CardLink, { href: '/x/', children: 'Name' }))).toBe('<a class="card-link" href="/x/">Name</a>');
+  });
+
+  it('renders the same source band from Preact and Astro, official in green and homebrew in brown, with a solid status tag, linking to its source page', async () => {
+    const container = await AstroContainer.create();
+    const official = { official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' };
+    const preact = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
+    expect(preact).toBe(
+      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="status-tag status-tag--official status-tag--solid">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
+    );
+    expect(await container.renderToString(SourceBandAstro, { props: { band: official } })).toBe(preact);
+    const homebrew = { official: false, name: 'Uncollected homebrew', author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' };
+    const brown = renderToString(h(SourceBand, { band: homebrew, href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/' }));
+    expect(brown).toContain('class="source-band source-band--homebrew"');
+    expect(brown).toContain('<span class="status-tag status-tag--homebrew status-tag--solid">Homebrew</span>');
+    expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
+  });
+
+  it('renders a section head: its h2, its description, and its action naming its section for assistive technology', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SectionHead, {
+      props: { id: 's-creature', title: 'Creatures', description: '329', action: { href: '/c/', label: 'Browse in the Library', context: 'Creatures' }, accent: true },
+    });
+    expect(html).toBe(
+      '<div class="section-head section-head--accent"><h2 class="section-head__title" id="s-creature">Creatures</h2><span class="section-head__description">329</span><a class="section-head__action" href="/c/">Browse in the Library<span class="visually-hidden">: Creatures</span><span aria-hidden="true"> →</span></a></div>',
+    );
+    expect(await container.renderToString(SectionHead, { props: { id: 'r', title: 'Recently added' } })).toBe('<div class="section-head"><h2 class="section-head__title" id="r">Recently added</h2></div>');
+  });
+
+  it('renders an entry row: its name, its key line, and its second line, in its type’s accent', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(EntryRow, { props: { href: '/a/', name: 'Aboleth', keyLine: 'CR 10 · Aberration' } })).toBe(
+      '<li class="entry-row"><a href="/a/"><span class="entry-row__name">Aboleth</span><span class="entry-row__key">CR 10 · Aberration</span></a></li>',
+    );
+    expect(await container.renderToString(EntryRow, { props: { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew · bardic-inspiration', type: 'character' } })).toBe(
+      '<li class="entry-row" data-type="character"><a href="/b/"><span class="entry-row__name">Aldric</span><span class="entry-row__key">Wizard 6</span><span class="entry-row__line">Uncollected homebrew · bardic-inspiration</span></a></li>',
+    );
+  });
+
+  it('renders the same entry row from Preact and from Astro, including cross-source tagging, overflow, and Preact actions', async () => {
+    const container = await AstroContainer.create();
+    const props = { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew', type: 'character' };
+    expect(renderToString(h(EntryRowPreact, props))).toBe(await container.renderToString(EntryRow, { props }));
+    const cross = { href: '/c/', name: 'Bramble Scale Mail', keyLine: 'Uncommon Armor', type: 'item', source: { official: false, name: 'Bardic Compendium' }, overflow: true };
+    const crossHtml = renderToString(h(EntryRowPreact, cross));
+    expect(crossHtml).toBe(
+      '<li class="entry-row entry-row--homebrew" data-type="item" data-overflow><a href="/c/"><span class="entry-row__name">Bramble Scale Mail</span><span class="entry-row__key">Uncommon Armor</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Bardic Compendium</span></span></a></li>',
+    );
+    expect(await container.renderToString(EntryRow, { props: cross })).toBe(crossHtml);
+    expect(renderToString(h(EntryRowPreact, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
+      '<li class="entry-row entry-row--action"><a href="/a/"><span class="entry-row__name">Aboleth</span></a><button type="button" class="button button--icon" aria-label="Remove Aboleth">×</button></li>',
+    );
+  });
+
+  it('renders a drawer as a dialog named by its heading, with a head, a body, and a foot when given', () => {
+    const html = renderToString(
+      h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
+    );
+    expect(html).toBe(
+      '<dialog id="d" class="drawer" aria-labelledby="d-title"><div class="drawer__sheet"><header class="drawer__head"><h2 id="d-title">Collection</h2></header><div class="drawer__body">Body</div><footer class="drawer__foot">Foot</footer></div></dialog>',
+    );
+    const sample = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(sample).toContain('<dialog id="d" class="drawer drawer--sample" aria-labelledby="d-title" open>');
+    expect(sample).not.toContain('drawer__foot');
+  });
+
+  it('renders a drawer risen from the bottom with `placement="bottom"`, styled in the shared sheet', async () => {
+    const html = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, placement: 'bottom', onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(html).toContain('<dialog id="d" class="drawer drawer--bottom" aria-labelledby="d-title">');
+    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    expect(css).toMatch(/\.drawer--bottom \{[^}]*inset: var\(--modal-sheet-top\) 0 0;[^}]*border-radius: var\(--modal-sheet-radius\);/);
+  });
+
+  it('covers the card with the card link only in a card with `linked-card`', () => {
+    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    expect(css).toMatch(/\.linked-card \.card-link \{\s*&::after \{\s*content: '';\s*position: absolute;\s*inset: 0;/);
+    expect(css).not.toMatch(/^\s*\.card-link \{/m);
+  });
+
+  it('renders a status tag, official in green and homebrew in brown', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(StatusTag, { props: { official: true } })).toBe('<span class="status-tag status-tag--official">Official</span>');
+    expect(await container.renderToString(StatusTag, { props: { official: false } })).toBe('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(await container.renderToString(StatusTag, { props: { official: true, solid: true } })).toBe('<span class="status-tag status-tag--official status-tag--solid">Official</span>');
+  });
+
+  it('renders a term chip: a link to a rule’s section', async () => {
+    const container = await AstroContainer.create();
+    expect(await container.renderToString(TermChip, { props: { href: '/dnd-5e-2024/rules/glossary/#glossary-dash', name: 'Dash' } })).toBe(
+      '<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash">Dash</a>',
+    );
+  });
+
+  it('renders a pressed button, active while it is pressed', () => {
+    expect(renderToString(h(PressButton, { pressed: true, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="true" data-active="true">Ritual</button>');
+    expect(renderToString(h(PressButton, { pressed: false, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="false">Ritual</button>');
+  });
+
+  it('renders a segmented control as a named group with its choice pressed', () => {
+    const html = renderToString(h(Segmented, { label: 'Layout', value: 'b', onChange: () => {}, options: [{ value: 'a', children: 'A' }, { value: 'b', children: 'B' }] }));
+    expect(html).toBe('<div class="segmented" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="false">A</button><button type="button" class="segmented__option" aria-pressed="true">B</button></div>');
+  });
+
+  it('renders a removable chip named for what it removes', () => {
+    expect(renderToString(h(RemoveChip, { label: 'Undead', onRemove: () => {} }))).toBe('<button type="button" class="filter-chip" aria-label="Remove Undead">Undead<span aria-hidden="true"> ×</span></button>');
+  });
+
+  it('renders a sort button with its direction’s arrow only while its column is the sort', () => {
+    expect(renderToString(h(SortButton, { direction: 'desc', onClick: () => {}, class: 's', children: 'CR' }))).toBe('<button type="button" class="s">CR<span aria-hidden="true"> ↓</span></button>');
+    expect(renderToString(h(SortButton, { onClick: () => {}, class: 's', children: 'CR' }))).toBe('<button type="button" class="s">CR</button>');
+  });
+
+  it('renders a closed popover as its button, naming the dialog it opens', () => {
+    const html = renderToString(h(Popover, { id: 'f', label: 'Size', class: 'w', buttonClass: 'b', active: true, trigger: 'Size', focus: [], children: 'Body' }));
+    expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 });

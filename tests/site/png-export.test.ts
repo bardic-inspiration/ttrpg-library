@@ -1,18 +1,20 @@
-// PNG export (docs/export.md#png, docs/export.md#export-config): capture width, filename, and scope.
+// PNG export (docs/export.md#png, docs/export.md#export-config): which entries capture wide, the
+// files one or several entries download as, and a failed capture.
 import { describe, expect, it } from 'vitest';
 import config from '../../config/export.json' with { type: 'json' };
-import { captureWidth, isWide, png } from '../../site/src/exporters/png.ts';
+import { captureUrl, isWide, png } from '../../site/src/exporters/png.ts';
 import { DIAGRAM_STYLES, inlineDiagramStyles } from '../../site/src/lib/capture.ts';
-import type { CaptureRequest, ExportFile, ExportItem } from '../../site/src/exporters/types.ts';
+import { crc32, zip } from '../../site/src/lib/zip.ts';
+import { EntryError, type CaptureRequest, type EntryKey, type ExportFile } from '../../site/src/exporters/types.ts';
 import type { Entry } from '../../site/src/lib/library.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();
-const item = (id: string): ExportItem => {
-  const { entry, derived } = lib.byId(id);
-  return { entry, derived };
-};
 const hound = lib.byId('cinder-hound').entry;
+const key = (id: string): { entry: EntryKey } => {
+  const { ruleset, type } = lib.byId(id).entry;
+  return { entry: { ruleset, type, id } };
+};
 const withStats = (entry: Entry, stats: Record<string, unknown>): Entry => ({
   ...entry,
   stats: { ...(entry.stats as Record<string, unknown>), ...stats },
@@ -22,80 +24,107 @@ const actions = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Act
 function fakeIO() {
   const downloads: ExportFile[] = [];
   const captures: CaptureRequest[] = [];
-  const blob = new Blob(['png bytes'], { type: 'image/png' });
   return {
-    blob,
     downloads,
     captures,
     io: {
       capture: async (request: CaptureRequest) => {
         captures.push(request);
-        return blob;
+        return new Blob([`png of ${request.url}`], { type: 'image/png' });
       },
       download: (file: ExportFile) => void downloads.push(file),
+      now: () => new Date(2026, 10, 29, 12, 0, 0),
     },
   };
 }
 
 const BASE = '/ttrpg-library/';
+const request = (id: string): CaptureRequest => ({ url: captureUrl(BASE, key(id).entry), width: config.png.width, wideWidth: config.png.wideWidth, scale: config.png.scale });
 
-describe('PNG capture width (docs/export.md#export-config)', () => {
-  it('uses the normal width for a creature with six or fewer actions and no legendary actions', () => {
+/** The files a stored zip holds, by name, read back from its central directory. */
+function unzip(bytes: Uint8Array): Map<string, string> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const end = bytes.length - 22;
+  expect(view.getUint32(end, true)).toBe(0x06054b50);
+  const count = view.getUint16(end + 10, true);
+  let at = view.getUint32(end + 16, true);
+  const files = new Map<string, string>();
+  for (let i = 0; i < count; i++) {
+    expect(view.getUint32(at, true)).toBe(0x02014b50);
+    const crc = view.getUint32(at + 16, true);
+    const size = view.getUint32(at + 20, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const data = bytes.subarray(start, start + size);
+    expect(crc32(data)).toBe(crc);
+    files.set(name, new TextDecoder().decode(data));
+    at += 46 + nameLength;
+  }
+  return files;
+}
+
+describe('which entries capture wide (docs/export.md#export-config)', () => {
+  it('a creature with more than six actions, or with legendary actions', () => {
     expect(isWide(hound)).toBe(false);
     expect(isWide(withStats(hound, { actions: actions(6) }))).toBe(false);
-    expect(captureWidth(hound)).toBe(config.png.width);
+    expect(isWide(withStats(hound, { actions: actions(7) }))).toBe(true);
+    expect(isWide(withStats(hound, { legendaryActions: { uses: 3, items: actions(1) } }))).toBe(true);
   });
 
-  it('uses the wide width for a creature with more than six actions', () => {
-    const entry = withStats(hound, { actions: actions(7) });
-    expect(isWide(entry)).toBe(true);
-    expect(captureWidth(entry)).toBe(config.png.wideWidth);
-  });
-
-  it('uses the wide width for a creature with legendary actions', () => {
-    const entry = withStats(hound, { legendaryActions: { uses: 3, items: actions(1) } });
-    expect(captureWidth(entry)).toBe(config.png.wideWidth);
-  });
-
-  it('uses the normal width for every other type', () => {
-    expect(captureWidth(lib.byId('frost-lance').entry)).toBe(config.png.width);
-    expect(captureWidth(lib.byId('wand-of-frost-lances').entry)).toBe(config.png.width);
-    const item = lib.byId('wand-of-frost-lances').entry;
-    expect(captureWidth(withStats(item, { actions: actions(9) }))).toBe(config.png.width);
-  });
-
-  it('reads widths from the given settings', () => {
-    expect(captureWidth(hound, { scale: 3, width: 300, wideWidth: 600 })).toBe(300);
+  it('no other type', () => {
+    expect(isWide(lib.byId('frost-lance').entry)).toBe(false);
+    expect(isWide(withStats(lib.byId('wand-of-frost-lances').entry, { actions: actions(9) }))).toBe(false);
   });
 });
 
 describe('PNG export (docs/export.md#png)', () => {
-  it('captures the entry at its width and the configured scale and downloads <id>.png', async () => {
+  it('captures one entry’s fragment at the configured widths and scale and downloads <id>.png', async () => {
     const fake = fakeIO();
-    await png.run([item('cinder-hound')], { scope: 'entry', base: BASE, io: fake.io });
-    expect(fake.captures).toEqual([{ id: 'cinder-hound', width: config.png.width, scale: config.png.scale }]);
-    expect(fake.downloads).toEqual([{ name: 'cinder-hound.png', type: 'image/png', data: fake.blob }]);
+    await png.run([key('cinder-hound')], { scope: 'set', base: BASE, io: fake.io });
+    expect(fake.captures).toEqual([request('cinder-hound')]);
+    expect(fake.captures[0]!.url).toBe('/ttrpg-library/capture/dnd-5e-2024/creature/cinder-hound/');
+    expect(fake.downloads.map((f) => [f.name, f.type])).toEqual([['cinder-hound.png', 'image/png']]);
   });
 
-  it('offers entry scope only', async () => {
-    expect(png.scopes).toEqual(['entry']);
+  it('downloads several entries as one zip of <type>-<id>.png, in cart order', async () => {
     const fake = fakeIO();
-    await expect(png.run([item('cinder-hound')], { scope: 'set', base: BASE, io: fake.io })).rejects.toThrow(/entry scope/);
-    expect(fake.captures).toEqual([]);
+    await png.run([key('frost-lance'), key('cinder-hound')], { scope: 'set', base: BASE, io: fake.io });
+    expect(fake.captures).toEqual([request('frost-lance'), request('cinder-hound')]);
+    const [file] = fake.downloads;
+    expect([file?.name, file?.type]).toEqual(['library-20261129.png.zip', 'application/zip']);
+    const files = unzip(new Uint8Array(await (file!.data as Blob).arrayBuffer()));
+    expect([...files.keys()]).toEqual(['spell-frost-lance.png', 'creature-cinder-hound.png']);
+    expect(files.get('creature-cinder-hound.png')).toBe('png of /ttrpg-library/capture/dnd-5e-2024/creature/cinder-hound/');
   });
 
-  it('takes exactly one entry', async () => {
+  it('downloads nothing when a capture fails, naming the entry', async () => {
     const fake = fakeIO();
-    await expect(
-      png.run([item('cinder-hound'), item('frost-lance')], { scope: 'entry', base: BASE, io: fake.io }),
-    ).rejects.toThrow(/exactly one/);
-  });
-
-  it('downloads nothing when the capture fails', async () => {
-    const fake = fakeIO();
-    const io = { ...fake.io, capture: async () => Promise.reject(new Error('no capture source')) };
-    await expect(png.run([item('cinder-hound')], { scope: 'entry', base: BASE, io })).rejects.toThrow(/no capture source/);
+    const io = { ...fake.io, capture: async (r: CaptureRequest) => (r.url.includes('cinder-hound') ? Promise.reject(new Error('404')) : fake.io.capture(r)) };
+    const failed = png.run([key('frost-lance'), key('cinder-hound')], { scope: 'set', base: BASE, io });
+    await expect(failed).rejects.toBeInstanceOf(EntryError);
+    await expect(failed).rejects.toMatchObject({ entry: 'creature/cinder-hound' });
     expect(fake.downloads).toEqual([]);
+  });
+
+  it('exports card entries only, reading only their keys', () => {
+    expect(png).toMatchObject({ cardsOnly: true, keysOnly: true });
+    expect(png.scopes).toContain('set');
+  });
+});
+
+describe('the zip (site/src/lib/zip.ts)', () => {
+  it('stores each file with its CRC-32, readable by unzip', () => {
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+    const bytes = zip([
+      { name: 'a.png', data: new TextEncoder().encode('first') },
+      { name: 'b.png', data: new TextEncoder().encode('second') },
+    ]);
+    expect([...unzip(bytes)]).toEqual([
+      ['a.png', 'first'],
+      ['b.png', 'second'],
+    ]);
   });
 });
 
@@ -107,10 +136,10 @@ describe('PNG capture source (docs/export.md#png, docs/styling.md#styling-system
     return container.renderToString(CaptureSource, { props: { loaded, names: lib.names } });
   }
 
-  it('renders the template in capture mode inside an inert <template>', async () => {
+  it('renders the template in capture mode as bare markup, a capture fragment', async () => {
     const html = await render(lib.byId('cinder-hound'));
-    expect(html).toMatch(/^\s*<template data-capture="cinder-hound"[ >]/);
-    expect(html).toMatch(/<div class="capture[^"]*"/);
+    expect(html).toMatch(/^\s*<div class="capture[^"]*"/);
+    expect(html).not.toContain('<template');
     expect(html).toContain('data-mode="capture"');
     expect(html).toContain('Includes adapted SRD 5.2 material, CC-BY-4.0');
     expect(html).not.toContain('data-wide');

@@ -24,12 +24,17 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 1 | [`library-menu.md`](library-menu.md) | #532 | One type at a time, chosen from a dropdown, with a flat filter list per type |
-| 2 | [`header.md`](header.md) | #532 | A one-row header with the cart menu and one Export button; a footer of two links; no top bar or About page |
-| 3 | [`layout.md`](layout.md) | #532 | Results that scroll in their own container, a static sidebar on desktop, and a thin bar on phones |
+| 7 | [`lookup.md`](lookup.md) | #532 | Built but for its open question: conditions in the sidebar |
 
-Each area becomes a build milestone, in this order. Each milestone starts with
-a pilot on the area's hardest cases.
+The prototype these areas describe is on the `spike/sourcebook-prototype`
+branch (`prototype/README.md`), which never merges. Where an area and the
+prototype differ, the area holds; every difference is a decision in
+[`docs/decisions.md`](../../docs/decisions.md).
+
+Each area becomes a build milestone, in this order, which is the first part of
+the [roadmap](../roadmap.md#order). Each milestone is one or two tasks, the
+first taking the area's hardest cases
+([Task size](../../AGENTS.md#task-size)).
 
 ## Area files
 

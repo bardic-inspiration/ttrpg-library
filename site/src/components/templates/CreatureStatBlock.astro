@@ -71,7 +71,7 @@ const details: PropertyLine[] = [
 <StatBlock name={`${entry.name} stat block`} type="creature" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={sizeTypeLine(s)} level={level} />
   <PropertyList lines={core} refs={refs} />
-  <AbilityTable rows={abilityRows(s, d)} />
+  <AbilityTable rows={abilityRows(s, d)} mode={mode} />
   <PropertyList lines={details} refs={refs} />
   {sections.map((section) => <ActionList title={section.title} items={section.items} level={level + 1} refs={refs} />)}
   {legendary && (

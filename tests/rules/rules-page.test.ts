@@ -1,6 +1,8 @@
 // Rules pages and links to rules on the site (docs/site.md#rules-pages, docs/content-model.md#references),
 // rendered from the fixture ruleset.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { anchorId, extensionPage, placeRules, rulePath } from '../../lib/rules.ts';
 import ExtensionsPage from '../../site/src/components/rules/ExtensionsPage.astro';
@@ -15,9 +17,18 @@ import { fixtureSite } from './fixture.ts';
 
 const { data, all, ctx, module } = await fixtureSite();
 const page = (id: string) => data.pages.find((p) => p.id === id)!;
+const container = await AstroContainer.create();
+container.addServerRenderer({
+  name: '@astrojs/preact',
+  renderer: {
+    name: '@astrojs/preact',
+    check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+    renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+  },
+});
 /** Renders a component, without Astro's scoped-style attributes. */
 const render = async (component: any, props: Record<string, unknown>) =>
-  (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+  (await container.renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
 
 describe('placement', () => {
   it('puts each primitive and group on one page, at an anchor', () => {
@@ -73,16 +84,16 @@ describe('links to rules', () => {
 });
 
 describe('a rules page', () => {
-  it('renders its prose, then every primitive of a type, each in an anchored section with its back-references', async () => {
+  it('renders its hero, prose, and every primitive in an anchored section with its collapsed Links disclosure', async () => {
     const html = await render(RulesPage, { ctx, page: page('glossary') });
-    const text = textOf(withoutContents(html));
-    expect(text.trim()).toMatch(/^Glossary Print Conventions Terms are listed alphabetically\. Tags Some terms have tags\. Advantage/);
+    const text = textOf(html.replace(/<aside class="rules-toc"[\s\S]*?<\/aside>/, ''));
+    expect(text.trim()).toMatch(/^Rules Glossary 3 sections Conventions Terms are listed alphabetically\. Tags Some terms have tags\. Advantage/);
     expect(html).toContain('id="term-advantage"');
     expect(html).toContain('id="term-disadvantage"');
-    // Advantage links Disadvantage in its text, and the note links Advantage.
-    // Field Notes is homebrew, so it's listed under Homebrew, apart from the SRD links (docs/site.md#rules-pages).
-    expect(html).toMatch(/id="term-advantage"[\s\S]*References[\s\S]*Disadvantage[\s\S]*<\/dl>\s*<p class="rule-links__homebrew">Homebrew<\/p>\s*<dl class="rule-links">\s*<dt>Referenced by<\/dt>[\s\S]*Field Notes/);
-    expect(html).toMatch(/id="term-disadvantage"[\s\S]*Referenced by[\s\S]*href="\/fixture-rules\/rules\/glossary\/#term-advantage">Advantage/);
+    // Advantage links Disadvantage, is linked by Tools, and Field Notes (homebrew) links Advantage.
+    // All links collapse into one closed disclosure ("Links · 3"), with homebrew labels prefixed "Homebrew: ".
+    expect(html).toMatch(/id="term-advantage"[\s\S]*<details class="rule-links-disclosure"><summary class="disclosure">[\s\S]*Links · 3<\/summary><dl class="rule-links"><dt>References<\/dt>[\s\S]*Disadvantage[\s\S]*<dt>Homebrew: Referenced by<\/dt>[\s\S]*Field Notes/);
+    expect(html).toMatch(/id="term-disadvantage"[\s\S]*Links · 1[\s\S]*Referenced by[\s\S]*href="\/fixture-rules\/rules\/glossary\/#term-advantage">Advantage/);
     expect(text).not.toContain('Extensions');
   });
 
@@ -100,27 +111,28 @@ describe('a rules page', () => {
     expect(textOf(html)).toContain('Hand Tools (1 Hand)');
     expect(html).toMatch(/id="gear-hand-tools"[\s\S]*id="gear-hammer"[\s\S]*id="gear-big-tools"[\s\S]*id="gear-ladder"[\s\S]*id="gear-any-tools"/);
     // The Tools group's text links Advantage.
-    expect(html).toMatch(/id="gear-tools"[\s\S]*href="\/fixture-rules\/rules\/glossary\/#term-advantage">Advantage/);
+    expect(html).toMatch(/id="gear-tools"[\s\S]*href="\/fixture-rules\/rules\/glossary\/#term-advantage"[^>]*>Advantage/);
     // The union lists its members as links.
     expect(html).toMatch(/id="gear-any-tools"[\s\S]*href="\/fixture-rules\/rules\/tools\/#gear-hammer">Hammer[\s\S]*#gear-ladder">Ladder/);
     // Back-references: the note links the Hammer, the Hand Tools group, and the Ladder.
-    expect(html).toMatch(/id="gear-hand-tools"[\s\S]*Referenced by[\s\S]*Field Notes/);
-    expect(html).toMatch(/id="gear-ladder"[\s\S]*Used by[\s\S]*Field Notes/);
+    expect(html).toMatch(/id="gear-hand-tools"[\s\S]*Homebrew: Referenced by[\s\S]*Field Notes/);
+    expect(html).toMatch(/id="gear-ladder"[\s\S]*Homebrew: Used by[\s\S]*Field Notes/);
   });
 
-  it('has Print after its title and no Download (docs/export.md#controls)', async () => {
+  it('has no export of its own: no Print and no Download (docs/export.md#controls)', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<\/h1>\s*<ul class="export-buttons"[^>]*data-page-print[^>]*hidden/);
+    expect(html).not.toContain('export-buttons');
+    expect(html).not.toContain('Print');
     expect(html).not.toContain('Download');
   });
 
   it('lists its extensions at the bottom, searchable, linked to their cards', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<section class="text-section rules-page__extensions" id="section-extensions"><h2>Extensions<\/h2>[\s\S]*<input type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
+    expect(html).toMatch(/<section class="text-section rules-section rules-page__extensions" id="section-extensions"[^>]*>[\s\S]*<h2>Extensions<\/h2>[\s\S]*<input type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
   });
 });
 
-describe('a rules page as text', () => {
+describe('a rules page as a reference chapter', () => {
   it('lists its titled prose, its primitives, and its groups in its contents, but not a cross-listed primitive', () => {
     expect(pageContents(ctx, page('glossary'))).toEqual([
       { id: 'section-conventions', label: 'Conventions' },
@@ -141,25 +153,28 @@ describe('a rules page as text', () => {
     ]);
   });
 
-  it('renders each titled prose section and primitive as text under its heading, its subsections inside it, after its contents', async () => {
+  it('renders a contents sidebar, hero, copy-link buttons, and prose/primitive sections as text', async () => {
     const html = await render(RulesPage, { ctx, page: page('glossary') });
-    expect(html).toMatch(/<h1>Glossary<\/h1><ul class="export-buttons"[^>]*>[\s\S]*?<\/ul>(?:<script[^>]*><\/script>)?<nav class="toc" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>[\s\S]*<\/nav>/);
-    expect(html).toMatch(/<section class="rule-prose" id="section-conventions"><h2>Conventions<\/h2>[\s\S]*<h3>Tags<\/h3>/);
-    expect(html).toContain('<section class="text-section rule" id="term-advantage" data-type="term"><h2>Advantage</h2><div class="text-section__body">');
-    expect(html).not.toContain('<details');
-    expect(html).not.toContain('<summary');
+    expect(html).toMatch(/<aside class="rules-toc" aria-label="On this page">[\s\S]*<nav class="rules-toc__nav" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>/);
+    // 3 sections <= 12, so no Find field.
+    expect(html).not.toContain('data-rules-find');
+    expect(html).toMatch(/<section class="rule-prose rules-section" id="section-conventions"[^>]*>[\s\S]*<h2>Conventions<\/h2>[\s\S]*data-copy-id="section-conventions"[\s\S]*<h3>Tags<\/h3>/);
+    expect(html).toMatch(/<section class="text-section rules-section rule" id="term-advantage" data-type="term"[^>]*>[\s\S]*<h2>Advantage<\/h2>[\s\S]*data-copy-id="term-advantage"[\s\S]*<div class="text-section__body">/);
   });
 
   it('renders a group over its members, each a section a level below it', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toContain('<section class="rule-group" id="gear-hand-tools" data-type="gear"><h3>Hand Tools');
-    expect(html).toContain('<section class="text-section rule" id="gear-hammer" data-type="gear"><h4>Hammer</h4>');
+    expect(html).toMatch(/<section class="rule-group" id="gear-hand-tools" data-type="gear">[\s\S]*<h3>Hand Tools/);
+    expect(html).toMatch(/<section class="text-section rule" id="gear-hammer" data-type="gear">[\s\S]*<h4>Hammer<\/h4>/);
   });
 
-  it('reads a group whose subgroups nest nothing as one line in its contents, its label then their links', async () => {
+  it('nests a group’s subgroups in the contents sidebar', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    const toc = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
-    expect(toc).toContain('<li class="toc__run"><a href="#gear-tools">Tools</a>: <a href="#gear-hand-tools">Hand Tools</a>, <a href="#gear-big-tools">Big Tools</a>, <a href="#gear-any-tools">Any Tools</a></li>');
+    const toc = html.match(/<nav class="rules-toc__nav"[\s\S]*?<\/nav>/)![0];
+    expect(toc).toContain('<a href="#gear-tools">Tools</a>');
+    expect(toc).toContain('<a href="#gear-hand-tools">Hand Tools</a>');
+    expect(toc).toContain('<a href="#gear-big-tools">Big Tools</a>');
+    expect(toc).toContain('<a href="#gear-any-tools">Any Tools</a>');
   });
 });
 

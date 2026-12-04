@@ -1,0 +1,60 @@
+---
+// The breadcrumb (docs/site.md#breadcrumbs): a `nav` labelled "Breadcrumb" at the head of the page,
+// its items in an ordered list, each but the last a link; the last is the current page. A drawn `/`
+// sits between them, hidden from assistive technology. It reads in muted Alegreya Sans, links too.
+import type { Crumb } from '../../lib/breadcrumb';
+import { url } from '../../lib/url';
+
+interface Props {
+  trail: Crumb[];
+}
+
+const { trail } = Astro.props;
+---
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    {trail.map((crumb, i) => (
+      <li class="breadcrumb__item">
+        {i > 0 && <span class="breadcrumb__separator" aria-hidden="true">/</span>}
+        {crumb.path !== undefined ? <a href={url(crumb.path)}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style is:global>
+  @layer components {
+    .breadcrumb {
+      font-family: var(--font-ui);
+      font-size: var(--breadcrumb-size);
+      line-height: var(--leading-ui);
+      color: var(--color-text-muted);
+    }
+
+    .breadcrumb__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-2xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .breadcrumb__item {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Hidden from assistive technology, which reads the list as a list. */
+    .breadcrumb__separator {
+      margin-inline-end: var(--space-2xs);
+      color: var(--breadcrumb-separator-color);
+    }
+
+    @media print {
+      .breadcrumb {
+        display: none;
+      }
+    }
+  }
+</style>

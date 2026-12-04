@@ -18,7 +18,7 @@ import StatBlockHeader from './parts/StatBlockHeader.astro';
 type Props = TemplateProps;
 
 const { entry, names, paths, shown = [], diagrams, mode = 'screen', level = 2 } = Astro.props;
-const refs = { names, ruleset: entry.ruleset, paths };
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
 const s = entry.stats as EncounterStats;
 const sub = level + 1;
 const byKey = new Map(shown.map((loaded) => [entryKey(loaded.entry), loaded]));

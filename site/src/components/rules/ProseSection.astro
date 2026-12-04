@@ -1,11 +1,13 @@
 ---
 // SRD chapter text on a rules page that isn't a primitive (docs/site.md#rules-pages), with its
 // nested sections a level down. A titled section at the top of the page is anchored at
-// `section-<title>`, so the page's contents link to it.
+// `section-<title>`, so the page's contents link to it, and carries a Copy link button.
 import type { ProseSection as Prose } from '../../../../lib/rules';
 import { sectionId } from '../../lib/accordion';
 import { renderMarkdown } from '../../lib/markdown';
 import type { RulesContext } from '../../lib/rules';
+import LinkIcon from '../../icons/Link.astro';
+import Button from '../shared/Button.astro';
 import Heading from '../templates/parts/Heading.astro';
 
 interface Props {
@@ -19,9 +21,37 @@ interface Props {
 
 const { ctx, section, level, top = false } = Astro.props;
 const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
+const id = top && section.title ? sectionId(section.title) : undefined;
 ---
-<section class="rule-prose" id={top && section.title ? sectionId(section.title) : undefined}>
-  {section.title && <Heading level={level}>{section.title}</Heading>}
+<section
+  class:list={['rule-prose', id && 'rules-section']}
+  id={id}
+  data-rules-section={id ? '' : undefined}
+  data-rules-title={id && section.title ? section.title : undefined}
+>
+  {section.title && (
+    id ? (
+      <div class="rule-heading">
+        <Heading level={level}>{section.title}</Heading>
+        <Button variant="ghost" class="rule-copy" label="Copy link" data-copy-id={id} data-copy-title={section.title}>
+          <LinkIcon />
+        </Button>
+      </div>
+    ) : (
+      <Heading level={level}>{section.title}</Heading>
+    )
+  )}
   {section.text && <div set:html={renderMarkdown(section.text, refs)} />}
   {(section.sections ?? []).map((inner) => <Astro.self ctx={ctx} section={inner} level={level + 1} />)}
 </section>
+
+<style>
+  @layer components {
+    .rule-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+  }
+</style>

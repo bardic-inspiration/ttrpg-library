@@ -1,0 +1,118 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "catacomb-hydra",
+  "name": "Catacomb Hydra",
+  "summary": "A multi-headed skeletal serpent stitched from drowned crypt snakes that regrows severed heads.",
+  "description": "Coiling through flooded ossuaries beneath sunken chapels, a catacomb hydra weaves five ivory-bone necks crowned with flickering green socket-flames. Cutting off one skull without searing the stump only wakes two more.",
+  "stats": {
+    "size": [
+      "huge"
+    ],
+    "creatureType": "undead",
+    "shortName": "hydra",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 17,
+      "note": "fused bone"
+    },
+    "hitDice": 20,
+    "speed": {
+      "walk": 30,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 12,
+      "con": 18,
+      "int": 4,
+      "wis": 12,
+      "cha": 8
+    },
+    "saveProficiencies": [
+      "con",
+      "wis"
+    ],
+    "skills": {
+      "perception": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/blinded"
+        },
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/deafened"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/stunned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 11,
+    "traits": [
+      {
+        "name": "Multiple Heads",
+        "kind": "other",
+        "text": "The hydra has five heads. Whenever it takes 25 or more damage in a single turn, one of its heads shatters. At the end of its turn, it grows two heads for each head shattered since its last turn, unless it took Radiant or Fire damage since its last turn. It regains 15 {ref:glossary/hit-points} for each head regrown."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The hydra makes three Bone Fang attacks (or up to five if it has five or more heads, dealing {dmg:1d8+str:piercing} plus {dmg:1d4:necrotic} each instead)."
+      },
+      {
+        "name": "Bone Fang",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

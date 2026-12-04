@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "garlic-pomander",
+  "name": "Garlic Pomander",
+  "summary": "A silver filigree sphere of spiced garlic that keeps bats and rats at a distance.",
+  "description": "Pierced with crescent airholes and hung from a braided ribbon, this small globe smells sharply of dried garlic, cloves, and cedar. Innkeepers hang one beside attic shutters.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While you wear this pomander openly, Tiny Beasts such as bats and rats won’t willingly enter a 5-foot {ref:glossary/emanation} around you unless forced or commanded by magic."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

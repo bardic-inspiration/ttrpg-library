@@ -1,0 +1,201 @@
+---
+// A detail page's sheet (docs/site.md#detail-page): the hero (source band, eyebrow, h1 name,
+// extracted subtitle without repeating the type or summary, summary, and actions), the body (the
+// type template in screen mode without its name header, any page-specific section such as an
+// encounter's Difficulty, and lore with its drop cap), and the provenance line at its foot.
+import type { LoadedEntry } from '../../lib/library';
+import type { Provenance } from '../../lib/detail';
+import { heroSubtitle, splitNameHeader } from '../../lib/detail';
+import type { SourceBandData } from '../../lib/source-band';
+import { present } from '../../lib/display';
+import { renderMarkdown } from '../../lib/markdown';
+import { url } from '../../lib/url';
+import SourceBand from '../shared/SourceBand.astro';
+import ArtFrame from '../templates/parts/ArtFrame.astro';
+
+interface Props {
+  loaded: LoadedEntry;
+  typeLabel: string;
+  eyebrow: string;
+  band?: SourceBandData;
+  provenance: Provenance;
+  names: Map<string, string>;
+  paths?: Map<string, string>;
+  /** Pre-rendered body HTML (template, page sections, and lore) with heading anchors injected. */
+  bodyHtml?: string;
+  /** Pre-extracted hero subtitle HTML paired with `bodyHtml`. */
+  subtitleHtml?: string;
+}
+
+const { loaded, typeLabel, eyebrow, band, provenance, names, paths, bodyHtml, subtitleHtml } = Astro.props;
+const { entry } = loaded;
+const split = bodyHtml === undefined ? splitNameHeader(await Astro.slots.render('body')) : undefined;
+const body = bodyHtml ?? split!.body;
+const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabel, entry.summary) : subtitleHtml;
+// A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
+const nameParts = entry.name.split('/');
+---
+<article class="entry-sheet" data-type={entry.type}>
+  <header class="entry-hero">
+    {entry.image && (
+      <div class="entry-detail__art">
+        <ArtFrame name={entry.name} src={url(entry.image)} />
+      </div>
+    )}
+    <div class="entry-detail__intro">
+      {band && <SourceBand band={band} />}
+      <p class="eyebrow entry-detail__eyebrow">{eyebrow}</p>
+      <h1 class="entry-detail__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
+      {subtitle && <p class="entry-detail__subtitle" set:html={subtitle} />}
+      {present(entry.summary) && <p class="entry-detail__summary">{entry.summary}</p>}
+      <slot name="actions" />
+    </div>
+  </header>
+
+  <div class="entry-body">
+    <Fragment set:html={body} />
+    {bodyHtml === undefined && (
+      <>
+        <slot />
+        {present(entry.description) && (
+          <section class="entry-detail__lore" aria-labelledby="lore-heading">
+            <h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2>
+            <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
+          </section>
+        )}
+      </>
+    )}
+  </div>
+
+  <p class="entry-detail__provenance">
+    <small>
+      Added {provenance.createdAt}{present(provenance.updatedAt) && `, revised ${provenance.updatedAt}`}.
+      {provenance.credit && (
+        <>
+          {' '}Adapted from <a href={provenance.credit.source}>a work by {provenance.credit.author}</a>, licensed under{' '}
+          <a href={provenance.credit.licenseUrl}>{provenance.credit.license}</a>.
+        </>
+      )}
+    </small>
+  </p>
+</article>
+
+<style>
+  @layer components {
+    .entry-sheet {
+      background: var(--sheet-bg);
+      border: var(--sheet-border);
+      border-radius: var(--sheet-radius);
+      box-shadow: var(--sheet-shadow);
+      padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
+      min-inline-size: 0;
+      container-type: inline-size;
+      container-name: entry-sheet;
+    }
+
+    .entry-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
+      gap: var(--space-m);
+      align-items: start;
+      padding-block-end: var(--space-m);
+      margin-block-end: var(--space-m);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-end: calc(-1 * var(--border-width-strong));
+        inline-size: var(--detail-hero-bar-width);
+        block-size: var(--detail-hero-bar-height);
+        background: var(--accent);
+      }
+    }
+
+    .entry-detail__intro {
+      display: grid;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+
+      & > :global(.source-band) {
+        justify-self: start;
+      }
+    }
+
+    .entry-detail__eyebrow {
+      --eyebrow-color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-detail__name {
+      font-size: var(--title-detail);
+    }
+
+    .entry-detail__subtitle {
+      font-style: italic;
+      font-size: var(--detail-subtitle-size);
+      color: var(--color-text-secondary);
+    }
+
+    .entry-detail__summary {
+      font-size: var(--entry-summary-size);
+      color: var(--color-text-secondary);
+      max-inline-size: var(--detail-summary-width);
+    }
+
+    /* One column as wide as the sheet: an `auto` track would grow to a wide table's width. */
+    .entry-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--flow-section);
+    }
+
+    /* Creatures flow in two columns with a rule between them from a 42rem sheet (tokens/components.css). */
+    .entry-sheet[data-type='creature'] :global(.statblock[data-mode='screen']) {
+      columns: var(--creature-columns);
+      column-gap: var(--detail-column-gap);
+      column-rule: var(--creature-column-rule);
+    }
+
+    .entry-body :global(.entry-detail__lore) {
+      padding-block-start: var(--space-s);
+      border-block-start: var(--border-width) solid var(--color-rule);
+    }
+
+    .entry-body :global(.entry-detail__lore-heading) {
+      font-size: var(--statblock-screen-heading-size);
+      color: var(--accent);
+      margin-block-end: var(--flow-text);
+    }
+
+    .entry-body :global(.lore) {
+      color: var(--color-text-secondary);
+      display: flow-root;
+
+      & > :global(* + *) {
+        margin-block-start: var(--flow-text);
+      }
+
+      & > :global(p:first-of-type)::first-letter {
+        float: inline-start;
+        font-family: var(--font-display);
+        font-size: var(--lore-dropcap-size);
+        line-height: var(--lore-dropcap-leading);
+        padding-block-start: var(--lore-dropcap-pad-top);
+        padding-inline-end: var(--lore-dropcap-pad-end);
+        color: var(--accent);
+      }
+    }
+
+    .entry-detail__provenance {
+      margin-block-start: var(--space-l);
+      padding-block-start: var(--space-xs);
+      border-block-start: var(--border-width) solid var(--color-rule);
+      font-family: var(--font-ui);
+      font-size: var(--detail-provenance-size);
+      color: var(--color-text-muted);
+    }
+  }
+</style>

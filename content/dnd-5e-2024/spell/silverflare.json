@@ -1,0 +1,53 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "silverflare",
+  "name": "Silverflare",
+  "summary": "Hurls a cold bolt of silver light that strips away invisibility and false shapes.",
+  "description": "The spell snaps with the sharp ring of struck silver and leaves pale moon-motes drifting in the air.",
+  "stats": {
+    "level": 1,
+    "school": "evocation",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/paladin"
+      },
+      {
+        "ref": "class/ranger"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Make a ranged spell attack against a creature within range. On a hit, the target takes 2d8 Radiant damage, and until the end of your next turn it sheds {ref:glossary/dim-light} in a 5-foot radius, can’t benefit from the {ref:condition/invisible} condition, and has {ref:glossary/disadvantage} on Constitution saving throws to maintain {ref:glossary/concentration} on a shape-shifting effect.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 1."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

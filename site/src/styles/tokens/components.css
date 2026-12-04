@@ -5,15 +5,56 @@
  */
 @layer tokens {
   :root {
-    /* Page shell. */
+    /* Page shell: the frame (docs/site.md#the-frame). Below the breakpoint (below), one column. */
     --page-width: var(--content-width);
     --page-gutter: var(--space-s);
-    --header-bg: var(--color-surface);
-    --header-border-color: var(--color-border);
-    --footer-text-color: var(--color-text-muted);
+    --desk-bg: var(--color-desk);
+    --sheet-bg: var(--color-sheet);
+    /* A sheet (lists, detail pages, rules pages): the sheet color, a thin-rule border, a small radius, and the sheet shadow. */
+    --sheet-border: var(--border-width) solid var(--color-rule);
+    --sheet-radius: var(--radius-sheet);
+    --sheet-shadow: var(--shadow-sheet);
+    /* The top bar: the sheet at 94% over the page, blurred behind, a thin rule under it. */
+    --header-bg: color-mix(in srgb, var(--color-sheet) 94%, transparent);
+    --header-blur: var(--blur-bar);
+    --header-border-color: var(--color-rule);
     --site-title-size: var(--text-h4);
-    /* The header's search field (docs/site.md#page-header): the width it grows from. */
-    --header-search-width: var(--size-card-min);
+    --shell-columns: minmax(0, 1fr);
+    --menu-button-display: inline-flex;
+    /* The contents sidebar: in flow after the page without JavaScript, a drawer with it. */
+    --contents-width: var(--size-contents);
+    --contents-order: 2;
+    --contents-position: static;
+    --contents-block-size: auto;
+    --drawer-position: fixed;
+    --drawer-width: min(var(--contents-width) + var(--space-l), 86vw);
+    --drawer-closed-transform: translateX(-102%);
+    --drawer-closed-visibility: hidden;
+    --drawer-shadow: var(--shadow-raised);
+    --scrim-display: block;
+    --scrim-bg: var(--ink-scrim);
+    --contents-bg: var(--color-binding);
+    --contents-text: var(--color-binding-text);
+    --contents-title: var(--color-binding-title);
+    --contents-muted: var(--color-binding-muted);
+    --contents-rule: var(--color-binding-rule);
+    --contents-hover-bg: var(--color-binding-raised);
+    --contents-gilt: var(--color-gilt);
+    --contents-focus: var(--color-binding-focus);
+    --contents-padding: var(--space-s) var(--space-xs) var(--space-l);
+    --contents-swatch-size: var(--size-swatch);
+    --contents-swatch-radius: var(--radius-1);
+    --contents-swatch-ring: var(--color-binding-muted);
+    --contents-current-width: var(--stroke-thick);
+    /* The top bar's grid: below the breakpoint, the menu button and the cart, then search full width on a row of its own when the page has it. */
+    --header-columns: auto minmax(0, 1fr);
+    --header-areas: 'menu cart';
+    --header-search-area: 2 / 1 / 3 / -1;
+    --header-search-max-width: none;
+    /* The top bar's least height: one row of controls, which a type list's sticky toolbar sits under. */
+    --top-bar-block-size: var(--size-top-bar);
+    /* Anchor scroll offset below the sticky top bar: two rows below 56rem, one row from 56rem up. */
+    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s));
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --preview-notice-bg: var(--color-bg);
     --preview-notice-rule: var(--border-width-strong) solid var(--color-accent);
@@ -28,14 +69,10 @@
     --card-shadow: var(--shadow-card);
     --card-title-size: var(--text-h4);
     --art-aspect: var(--ratio-art);
-    --filters-width: var(--size-filters);
-    /* Below the desktop breakpoint (below), the filter menu stacks over the results, closed. */
-    --gallery-columns: minmax(0, 1fr);
-    --filters-toggle-display: inline-flex;
-    --filters-closed-display: none;
+    /* A filter popover's gaps, its values' counts, and a group's indent. */
     --filters-gap: var(--space-s);
     --filter-count-text: var(--color-text-muted);
-    --tree-indent: var(--space-s);
+    --menu-indent: var(--space-s);
 
     /* Accordion pages: the table of contents' column width. */
     --toc-column-width: var(--size-card-min);
@@ -64,9 +101,48 @@
     /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
     --kit-thumbnail-size: 4rem;
     --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
+    --kit-read-aloud-screen-bg: var(--color-sheet-raised);
+    --kit-read-aloud-bar-width: var(--stroke-thick);
+    --kit-read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
 
-    /* A detail page's summary line, under its title. */
-    --entry-summary-size: var(--text-h4);
+    /* Detail page (docs/site.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
+    --detail-margin-width: var(--size-detail-margin);
+    --detail-margin-min: var(--size-detail-margin-min);
+    --detail-columns: minmax(0, 1fr);
+    --detail-margin-position: static;
+    --detail-margin-max-height: none;
+    --detail-margin-overflow: visible;
+    --detail-margin-columns: repeat(auto-fit, minmax(min(100%, var(--detail-margin-min)), 1fr));
+    --detail-sheet-padding-top: var(--size-sheet-pad-top);
+    --detail-sheet-padding-inline: var(--size-sheet-pad-inline);
+    --detail-sheet-padding-bottom: var(--size-sheet-pad-bottom);
+    --detail-subtitle-size: var(--font-size-lede);
+    --entry-summary-size: var(--font-size-summary-text);
+    --detail-summary-width: var(--size-detail-summary-width);
+    --detail-hero-bar-width: var(--size-hero-bar);
+    --detail-hero-bar-height: var(--stroke-thick);
+    --detail-provenance-size: var(--font-size-detail);
+    --detail-margin-label-size: var(--font-size-margin-label);
+    --detail-margin-label-tracking: var(--tracking-margin);
+    --detail-action-flex: 1 1 auto;
+    /* Detail page set navigation: breadcrumb, pager, and set line (docs/site.md#detail-page). */
+    --detail-nav-columns: minmax(0, 1fr);
+    --detail-nav-areas: 'breadcrumb' 'set-line' 'pager';
+    --detail-pager-display: grid;
+    --detail-pager-columns: repeat(2, minmax(0, 1fr));
+    --detail-pager-max-width: none;
+    --detail-pager-width: 100%;
+    --detail-pager-prev-col: 1;
+    --detail-pager-next-col: 2;
+    --detail-pager-height: var(--size-button-small);
+    --detail-set-line-size: var(--font-size-crumb);
+    --detail-column-gap: var(--size-detail-column-gap);
+    --creature-columns: 1;
+    --creature-column-rule: none;
+    --lore-dropcap-size: var(--font-size-dropcap);
+    --lore-dropcap-leading: var(--leading-dropcap);
+    --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
+    --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -76,12 +152,28 @@
     --statblock-heading-size: var(--text-h4);
     /* A section nested in a stat block's section (a class feature under Class Features): a step smaller. */
     --statblock-subheading-size: var(--text-h5);
+    /* Screen stat block section sizes and raised boxes (print and capture keep the role sizes above). */
+    --statblock-screen-heading-size: var(--font-size-statblock-heading);
+    --statblock-screen-subheading-size: var(--font-size-statblock-subheading);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
+    --statblock-box-radius: var(--radius-statblock-box);
     --statblock-label-font: var(--font-heading);
     --statblock-rule-color: var(--accent);
     --statblock-rule-width: var(--border-width-strong);
     --statblock-padding: var(--space-s);
     --statblock-gap: var(--space-xs);
     --statblock-column-gap: var(--space-l);
+
+    /* Ability strip on screen: six boxes across, three in two-column creature mode or on narrow sheets. */
+    --ability-strip-columns: 6;
+    --ability-strip-gap: var(--size-ability-gap);
+    --ability-box-bg: var(--color-sheet-raised);
+    --ability-box-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-ability-pad-bottom);
+    --ability-label-size: var(--font-size-ability-label);
+    --ability-label-tracking: var(--tracking-ability);
+    --ability-score-size: var(--font-size-ability-score);
+    --ability-mod-size: var(--font-size-ability-mod);
+    --ability-save-size: var(--font-size-ability-save);
 
     /* Tables in rules text and lore (pipe tables, docs/content-model.md#tables-in-text). */
     --table-caption-font: var(--font-heading);
@@ -90,6 +182,10 @@
     --table-row-rule: var(--border-width) solid var(--color-border);
     --table-cell-padding-block: var(--space-3xs);
     --table-cell-padding-inline: var(--space-2xs);
+    --table-screen-size: var(--font-size-table-screen);
+    --table-screen-head-size: var(--font-size-table-screen-head);
+    --table-head-tracking: var(--tracking-subtle);
+    --table-stripe-bg: color-mix(in srgb, var(--color-sheet-raised) 55%, transparent);
 
     /* Controls: buttons, inputs, chips. */
     --control-font: var(--font-ui);
@@ -105,10 +201,25 @@
     --disclosure-chevron: var(--space-2xs);
     --disclosure-gap: var(--space-2xs);
     --disclosure-icon-size: var(--icon-size);
-    --button-gap: var(--space-3xs);
-    --button-primary-bg: var(--color-accent);
-    --button-primary-text: var(--color-surface);
-    --button-primary-hover-bg: var(--color-text);
+    /* Buttons: the prototype's shape; primary in paper on ink, pressed on the confirm green. */
+    --button-gap: var(--space-2xs);
+    --button-height: var(--size-button);
+    --button-padding-inline: var(--space-s);
+    --button-radius: var(--radius-control);
+    --button-size: var(--font-size-control);
+    --button-primary-bg: var(--color-text);
+    --button-primary-text: var(--color-sheet);
+    --button-primary-hover-bg: var(--color-ink-deep);
+    --button-primary-pressed-bg: var(--color-confirm);
+    /* A link button's underline: the accent, as a link in running text. */
+    --button-link-underline: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    /* A count badge: white on the accent, muted (the inset sheet, the muted ink) at zero. */
+    --button-count-size: var(--size-badge);
+    --button-count-text-size: var(--font-size-badge);
+    --button-count-bg: var(--color-accent);
+    --button-count-text: var(--color-on-accent);
+    --button-count-zero-bg: var(--color-sheet-inset);
+    --button-count-zero-text: var(--color-text-muted);
     --chip-pressed-bg: var(--color-accent);
     --chip-pressed-text: var(--color-surface);
     --toggle-track-width: var(--space-l);
@@ -117,18 +228,186 @@
     --toggle-off-bg: var(--color-control-border);
     --toggle-thumb-bg: var(--color-surface);
 
+    /* Eyebrows (docs/styling.md#visual-direction): the muted ink unless a caller sets its accent. */
+    --eyebrow-color: var(--color-text-muted);
+
+    /* Section heads, entry rows, and status tags (docs/styling.md#shared-components). */
+    --section-head-title-size: var(--text-section-head);
+    --section-head-rule: var(--border-width) solid var(--color-rule-strong);
+    --entry-row-rule: var(--border-width) solid var(--color-rule);
+    --entry-row-key-size: var(--text-key-line);
+    --entry-rows-min-width: var(--size-row-column);
+    --entry-rows-gap: var(--space-l);
+    --status-tag-size: var(--text-tag);
+    --status-tag-radius: var(--radius-tag);
+
+    /* The type bar's widest on a source page. */
+    --source-type-bar-width: var(--size-type-bar);
+
+    /* Source bands (docs/styling.md#shared-components "Source band"). */
+    --source-band-radius: var(--radius-control);
+
+    /* The toast: paper on ink with the float shadow, lifted off the bottom edge above the safe area. */
+    --toast-bg: var(--color-text);
+    --toast-text: var(--color-sheet);
+    --toast-shadow: var(--shadow-float);
+    --toast-radius: var(--radius-control);
+    --toast-size: var(--font-size-control);
+    --toast-offset: var(--size-toast-offset);
+    --toast-rise: var(--space-s);
+    /* Above the drawer and its scrim, the highest of the frame's layers. */
+    --toast-z: 10;
+
+    /* A drawer (docs/styling.md#shared-components "Drawer"): the sheet from the right edge with the float shadow, over the ink scrim blurred behind; its foot on the raised sheet. */
+    --modal-drawer-width: var(--size-drawer);
+    --modal-drawer-bg: var(--color-sheet);
+    --modal-drawer-shadow: var(--shadow-float);
+    --modal-drawer-rule: var(--border-width) solid var(--color-rule);
+    --modal-drawer-foot-bg: var(--color-sheet-raised);
+    --modal-drawer-scrim: var(--ink-scrim);
+    --modal-drawer-blur: var(--blur-scrim);
+    --modal-drawer-padding: var(--space-s);
+    /* A drawer risen from the bottom stops 10vh from the top, its top corners rounded. */
+    --modal-sheet-top: 10vh;
+    --modal-sheet-radius: var(--radius-7) var(--radius-7) 0 0;
+
+    /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
+    --collection-title-size: var(--font-size-drawer-title);
+    /* Below the frame's breakpoint, the Collection button's word is visually hidden, still read in its name. */
+    --collection-word-position: absolute;
+    /* stylelint-disable-next-line unit-disallowed-list -- the standard 1px clip, not a design value */
+    --collection-word-size: 1px;
+    --collection-word-clip: inset(50%);
+    --bookmark-size: var(--size-bookmark);
+    --bookmark-color: var(--color-text-muted);
+    --bookmark-on-color: var(--color-accent);
+    --bookmark-hover-color: var(--color-text);
+    --bookmark-hover-bg: var(--color-sheet);
+    --bookmark-hover-border: var(--color-rule-strong);
+
+    /* Keyboard hints: a key in Alegreya Sans, its border the strong rule, thicker under it. */
+    --kbd-size: var(--font-size-kbd);
+    --kbd-border: var(--border-width) solid var(--color-rule-strong);
+    --kbd-border-bottom: var(--border-width-strong);
+    --kbd-radius: var(--radius-key);
+    --kbd-bg: var(--color-sheet);
+    --kbd-text: var(--color-text-secondary);
+    --kbd-padding: var(--size-kbd-block) var(--size-kbd-inline);
+
+    /* Term chips: a rule as a pill on the sheet, taking the rules accent when hovered. */
+    --term-chip-size: var(--font-size-chip);
+    --term-chip-border: var(--border-width) solid var(--color-rule-strong);
+    --term-chip-hover: var(--accent-rule);
+
+    /* The breadcrumb: muted Alegreya Sans, its separator in the strong rule's color. */
+    --breadcrumb-size: var(--font-size-crumb);
+    --breadcrumb-separator-color: var(--color-rule-strong);
+
+    /* The landing page (docs/site.md#landing-page): its hero, and its grids' least column widths. */
+    --landing-lede-size: var(--font-size-lede);
+    --landing-search-height: var(--size-hero-search);
+    --landing-search-width: var(--size-hero-search-width);
+    --quick-reference-min-width: var(--size-quick-reference-column);
+    --tile-min-width: var(--size-tile-min);
+    --tile-title-size: var(--font-size-tile);
+    --source-card-min-width: var(--size-source-card-min);
+    --source-card-title-size: var(--font-size-card);
+    --source-card-detail-size: var(--font-size-detail);
+    --spine-width: var(--size-spine);
+
+    /*
+     * Type lists (docs/site.md#gallery): the head, the toolbar, the active filters bar, and the
+     * table, joined as one sheet, and the cards on the desk.
+     */
+    --list-title-size: var(--title-page);
+    --list-count-size: var(--font-size-control);
+    --list-sheet-radius: var(--radius-6);
+    --list-raised-bg: var(--color-sheet-raised);
+    --list-head-size: var(--font-size-table-head);
+    --list-name-size: var(--font-size-row-name);
+    --list-cell-size: var(--font-size-cell);
+    --list-row-rule: var(--border-width) solid var(--color-rule);
+    --list-row-hover: var(--color-sheet-raised);
+    --list-bar-width: var(--stroke-thick);
+    /* Priority columns show until their container narrows (below). */
+    --list-p1-display: table-cell;
+    --list-p2-display: table-cell;
+    --hb-tag-size: var(--font-size-hb-tag);
+    --hb-tag-text: var(--color-homebrew);
+    --hb-tag-bg: var(--color-homebrew-bg);
+    --flag-size: var(--font-size-tag);
+    --list-flag-size: 1.6em;
+    /* The toolbar's height, which the island sets on its sheet, for the sticky header row under it. */
+    --toolbar-block-size: 0px;
+    --list-dot-size: 0.6em;
+    --flag-border: var(--border-width) solid var(--color-rule-strong);
+    --filter-button-height: var(--size-filter-button);
+    --filter-button-radius: var(--radius-control);
+    --filter-chip-border: var(--border-width) solid var(--color-rule-strong);
+    --filter-chip-hover: var(--color-accent);
+    --popover-width: var(--size-popover-width);
+    --popover-height: var(--size-popover-height);
+    --popover-radius: var(--radius-filter-popover);
+    --popover-border: var(--border-width) solid var(--color-rule-strong);
+    /* On phones, the filter buttons are one row that scrolls sideways; the hint alone hides. */
+    --toolbar-name-width: 100%;
+    --toolbar-filters-wrap: nowrap;
+    --toolbar-filters-overflow: auto;
+    --active-hint-display: none;
+    --list-card-name-size: var(--font-size-card);
+    --list-card-foot-size: var(--font-size-card-foot);
+    --list-card-diagram-height: var(--size-card-diagram);
+
+    /*
+     * The preview pane (docs/site.md#gallery "The preview pane"): beside the results from 69rem
+     * (PANE_QUERY in lib/gallery/preview.ts), on the sheet with a thin-rule border, the pane radius,
+     * and the float shadow; below it, a drawer risen from the bottom.
+     */
+    --preview-width: clamp(var(--size-preview-min), 32vw, var(--size-preview-max));
+    --preview-radius: var(--radius-6);
+    --preview-shadow: var(--shadow-float);
+    --preview-border: var(--border-width) solid var(--color-rule);
+    --preview-name-size: var(--font-size-preview-name);
+    --preview-foot-size: var(--font-size-preview-foot);
+    --preview-foot-bg: var(--color-sheet-raised);
+
     /* Badges. */
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
 
-    /* A card's source line: smaller and muted, so it never reads as a type or a rarity. */
-    --card-source-font: var(--font-ui);
-    --card-source-text: var(--color-text-muted);
+    /* Top bar search trigger and Search palette (docs/site.md#search-palette). */
+    --header-search-height: var(--size-header-search-height);
+    --header-search-kbd-display: none;
+    --palette-width: 100%;
+    --palette-max-height: 100dvb;
+    --palette-top: 0;
+    --palette-radius: 0;
+    --palette-results-width: 100%;
+    --palette-preview-display: none;
+    --palette-input-size: var(--font-size-palette-input);
+    --palette-title-size: var(--font-size-palette-title);
+    --palette-selected-bg: var(--color-text);
+    --palette-selected-text: var(--color-sheet);
 
-    /* The official star in a card's top right corner, and the slot every card keeps for it. */
-    --card-star-size: var(--size-icon);
-    --card-star-color: var(--color-accent);
+    /* Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews). */
+    --hover-preview-width: var(--size-hover-preview-width);
+    --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
+    --hover-preview-radius: var(--radius-filter-popover);
+    --hover-preview-title-size: var(--font-size-hover-title);
+    --hover-preview-z: 9;
+
+    /* Rules pages as reference chapters (docs/site.md#rules-pages). */
+    --rules-columns: minmax(0, 1fr);
+    --rules-toc-position: static;
+    --rules-toc-max-height: var(--size-rules-toc-mobile);
+    --rules-toc-border: var(--sheet-border);
+    --rules-toc-radius: var(--sheet-radius);
+    --rules-toc-bg: var(--sheet-bg);
+    --rules-toc-padding: var(--space-xs);
+    --rules-heading-size: var(--font-size-rules-heading);
+    --rules-toc-size: var(--font-size-chip);
+    --rules-flash-bg: color-mix(in srgb, var(--color-gilt) 28%, transparent);
   }
 
   /*
@@ -139,22 +418,150 @@
   [data-type],
   [data-rarity] {
     --statblock-rule-color: var(--accent);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
     --table-header-rule: var(--border-width-strong) solid var(--accent);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
+    /* The selected row's tint, and an active filter button's. */
+    --list-selected-bg: color-mix(in srgb, var(--accent) 8%, transparent);
+    /* The selected row's accent bar, at its start. */
+    --list-selected-bar: inset var(--list-bar-width) 0 0 var(--accent);
+    --filter-active-bg: color-mix(in srgb, var(--accent) 9%, transparent);
   }
 }
 
 /*
- * The desktop breakpoint (docs/site.md#gallery "Layout"): from here up, the filter menu is a
- * sidebar beside the results and always shows; phones and tablets get the collapsible container.
+ * A type list's narrow tables (docs/site.md#gallery "The table"): below a 46rem container, priority 2
+ * columns hide; below 34rem, priority 1 and Source too, so the table never scrolls sideways.
  */
 @layer tokens {
-  @media (width >= 64rem) {
-    :root {
-      --gallery-columns: var(--filters-width) minmax(0, 1fr);
-      --filters-toggle-display: none;
-      --filters-closed-display: grid;
+  @container type-list (width < 46rem) {
+    .list-table {
+      --list-p2-display: none;
+    }
+  }
+
+  @container type-list (width < 34rem) {
+    .list-table {
+      --list-p1-display: none;
     }
   }
 }
+
+/*
+ * Screen stat blocks on a detail sheet (docs/site.md#detail-page): a creature flows in two columns
+ * from a 42rem sheet with three ability boxes per row, and any narrow sheet puts three boxes across.
+ */
+@layer tokens {
+  @container entry-sheet (width >= 42rem) {
+    .entry-sheet[data-type='creature'] .statblock[data-mode='screen'] {
+      --creature-columns: 2;
+      --creature-column-rule: var(--border-width) solid var(--color-rule);
+      --ability-strip-columns: 3;
+    }
+  }
+
+  @container (width < 30rem) {
+    .ability-strip {
+      --ability-strip-columns: 3;
+    }
+  }
+}
+
+/*
+ * Search palette phone breakpoint: from 35rem up, the palette floats 8vh from the top with rounded
+ * corners, and the top bar's search button shows its `/` keyboard hint.
+ */
+@layer tokens {
+  @media (width >= 35rem) {
+    :root {
+      --header-search-kbd-display: inline-flex;
+      --palette-width: min(var(--size-palette-width), calc(100vw - var(--space-l)));
+      --palette-max-height: min(var(--size-palette-max-height), 80vh);
+      --palette-top: 8vh;
+      --palette-radius: var(--radius-palette);
+    }
+  }
+}
+
+/*
+ * A type list's and detail hero's phone breakpoint (docs/site.md#gallery "Phones",
+ * docs/site.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
+ * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
+ */
+@layer tokens {
+  @media (width >= 40rem) {
+    :root {
+      --toolbar-name-width: var(--size-filters);
+      --toolbar-filters-wrap: wrap;
+      --toolbar-filters-overflow: visible;
+      --active-hint-display: flex;
+      --detail-action-flex: 0 1 auto;
+      --detail-nav-columns: minmax(0, 1fr) auto;
+      --detail-nav-areas: 'breadcrumb pager' 'set-line set-line';
+      --detail-pager-display: flex;
+      --detail-pager-columns: none;
+      --detail-pager-max-width: var(--size-pager-max);
+      --detail-pager-width: auto;
+      --detail-pager-prev-col: auto;
+      --detail-pager-next-col: auto;
+    }
+  }
+}
+
+/*
+ * The frame's breakpoint (docs/site.md#the-frame): from here up, the contents sidebar is a column
+ * beside the main column, sticky and scrolling on its own, and the top bar is one row with no menu
+ * button. Below it, the sidebar is a drawer the menu button opens.
+ */
+@layer tokens {
+  @media (width >= 56rem) {
+    :root {
+      --shell-columns: var(--contents-width) minmax(0, 1fr);
+      --menu-button-display: none;
+      --contents-order: 0;
+      --contents-position: sticky;
+      --contents-block-size: 100dvb;
+      --drawer-position: sticky;
+      --drawer-width: auto;
+      --drawer-closed-transform: none;
+      --drawer-closed-visibility: visible;
+      --drawer-shadow: none;
+      --scrim-display: none;
+      --header-columns: minmax(0, 1fr) auto;
+      --header-areas: 'search cart';
+      --header-search-area: search;
+      --header-search-max-width: var(--size-header-search-width);
+      --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
+      --collection-word-position: static;
+      --collection-word-size: auto;
+      --collection-word-clip: none;
+      --palette-results-width: var(--size-palette-results);
+      --palette-preview-display: flex;
+      --rules-columns: var(--size-rules-toc) minmax(0, 1fr);
+      --rules-toc-position: sticky;
+      --rules-toc-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --rules-toc-border: 0;
+      --rules-toc-radius: 0;
+      --rules-toc-bg: transparent;
+      --rules-toc-padding: 0;
+    }
+  }
+}
+
+/*
+ * Detail page layout (docs/site.md#detail-page): from 74rem up, the sheet sits beside its sticky
+ * 17.5rem margin; below it, the margin follows the sheet and flows in columns.
+ */
+@layer tokens {
+  @media (width >= 74rem) {
+    :root {
+      --detail-columns: minmax(0, 1fr) var(--detail-margin-width);
+      --detail-margin-position: sticky;
+      --detail-margin-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --detail-margin-overflow: auto;
+      --detail-margin-columns: minmax(0, 1fr);
+    }
+  }
+}
+

@@ -1,0 +1,53 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "crimson-thorn",
+  "name": "Crimson Thorn",
+  "summary": "Launches a blood-red thorn that pierces the target and punishes movement.",
+  "description": "A barbed shard of congealed ruby light whistles from your fingertip and leaves a trailing thread of mist.",
+  "stats": {
+    "level": 0,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Make a ranged spell attack against a creature within range. On a hit, the target takes 1d8 Piercing damage, and spectral thorns cling to it until the start of your next turn. The first time the target willingly moves 5 feet or more before then, it takes 1d4 Necrotic damage and the thorns wither.",
+    "cantripUpgrade": "The Piercing damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8), and the Necrotic damage increases by 1d4 at levels 5 (2d4), 11 (3d4), and 17 (4d4)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

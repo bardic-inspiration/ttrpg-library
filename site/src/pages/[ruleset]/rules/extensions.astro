@@ -23,6 +23,6 @@ export const getStaticPaths = (() => {
 
 const { ctx, plurals } = Astro.props;
 ---
-<Base title={`Extensions · TTRPG Content Library`}>
+<Base title={`Extensions · TTRPG Content Library`} crumb="Extensions">
   <ExtensionsPage ctx={ctx} plurals={plurals} />
 </Base>

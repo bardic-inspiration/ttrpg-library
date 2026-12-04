@@ -62,6 +62,9 @@ export function rulesetModule(id: string): RulesetModule {
   return module.ruleset;
 }
 
+/** Every file under content/ as written, components included: neither derived nor linked. */
+export const rawEntries = (): Entry[] => Object.values(files);
+
 /** Every entry under content/, derived and linked, sorted by name. */
 export const loadEntries = (rules: RulesData[] = []): LoadedEntry[] => loadLibrary(Object.values(files), rules);
 
@@ -207,4 +210,22 @@ export function refTargets(all: LoadedEntry[], rules: RulesData[] = []): Map<str
     // A link to a map's zone reads "Map › Zone", to the zone's anchor on the map's page.
     ...zoneTargets(all).map(({ key, name, path, entry }) => [key, { type: entry.type, name, path, official: isOfficial(entry) }] as [string, RefTarget]),
   ]);
+}
+
+/**
+ * When `SITE_SAMPLE=1` (used by non-milestone PR builds to verify Astro templates without
+ * rendering thousands of identical entry pages), keeps the first entry of each ruleset and type.
+ */
+export function sampleEntries<T extends { entry: { ruleset: string; type: string } }>(
+  entries: T[],
+  sample: boolean = process.env.SITE_SAMPLE === '1',
+): T[] {
+  if (!sample) return entries;
+  const seen = new Set<string>();
+  return entries.filter(({ entry }) => {
+    const key = `${entry.ruleset}/${entry.type}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

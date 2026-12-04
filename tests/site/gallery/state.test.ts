@@ -10,10 +10,24 @@ beforeAll(async () => {
 });
 
 describe('defaults', () => {
-  it('each type keeps its default sort and filters from the registry', () => {
+  it('each type keeps its default sort and its menu filters from the registry', () => {
     const creature = library.types.get('dnd-5e-2024/creature')!;
     expect(creature.defaultSort).toEqual({ path: 'stats.cr', dir: 'asc' });
-    expect(creature.defaultFilters).toEqual(['stats.cr', 'stats.creatureType']);
+    expect(creature.filters.map((f) => [f.path, f.label, f.control])).toEqual([
+      ['stats.cr', 'CR', 'range'],
+      ['stats.creatureType', 'Creature type', 'checkboxes'],
+      ['stats.size', 'Size', 'chips'],
+      ['stats.immunities.damage', 'Damage immunities', 'combobox'],
+      ['stats.immunities.conditions', 'Condition immunities', 'combobox'],
+    ]);
+    expect(library.types.get('dnd-5e-2024/module')!.filters).toEqual([]);
+  });
+
+  it('opens on the ruleset’s defaultType, else its first type', () => {
+    expect(library.defaultType).toBe('dnd-5e-2024/creature');
+    const reg = { r: { label: 'R', types: { b: { label: 'B', plural: 'Bs', template: 't', facets: [] }, a: { label: 'A', plural: 'As', template: 't', facets: [] } } } };
+    expect(galleryConfig(reg).defaultType).toBe('r/b');
+    expect(galleryConfig({ r: { ...reg.r, defaultType: 'a' } }).defaultType).toBe('r/a');
   });
 
   it('the Library sorts by name, with the ruleset, source, author, and type filters first', () => {
@@ -43,15 +57,15 @@ describe('parseQuery and toQuery', () => {
     expect(parseQuery('?f.stats.cr=..4', library).filters.get('stats.cr')).toEqual({ kind: 'range', max: 4 });
     expect(parseQuery('?f.stats.cr=0.125..', library).filters.get('stats.cr')).toEqual({ kind: 'range', min: 0.125 });
     expect(parseQuery('?f.stats.cr=1/8..1/2', library).filters.get('stats.cr')).toEqual({ kind: 'range', min: 0.125, max: 0.5 });
-    expect([...parseQuery('?f.stats.cr=..', library).filters.keys()]).toEqual(['author']);
+    expect([...parseQuery('?f.stats.cr=..', library).filters.keys()]).toEqual(['author', 'type']);
   });
 
   it('ignores unknown parameters, unknown paths, unknown sorts, and malformed values', () => {
     const state = parseQuery('?utm_source=x&f.stats.nope=1&f.stats.cr=a..b&sort=stats.nope:asc&f.tags.theme=fire&f.stats.cr=3..4..5', library);
-    // Only the default ruleset set remains.
-    expect([...state.filters.keys()]).toEqual(['author']);
+    // Only the default ruleset set and the default type remain.
+    expect([...state.filters.keys()]).toEqual(['author', 'type']);
     expect(state.sort).toEqual(library.defaultSort);
-    expect(toQuery(state, library)).toBe('');
+    expect(toQuery(state, library)).toBe('?f.type=dnd-5e-2024/creature');
   });
 
   it('case-folds enum values, so links differing only in case give one view', () => {
@@ -63,10 +77,10 @@ describe('parseQuery and toQuery', () => {
     const state = parseQuery('?f.stats.creatureType=Grey%2C%20Hawk,sea%20of%20%C3%A9toiles&q=ice+storm', library);
     expect(state.filters.get('stats.creatureType')).toEqual({ kind: 'enum', values: ['grey, hawk', 'sea of étoiles'] });
     expect(state.q).toBe('ice storm');
-    expect(toQuery(state, library)).toBe('?q=ice%20storm&f.stats.creatureType=grey%2C%20hawk,sea%20of%20%C3%A9toiles');
+    expect(toQuery(state, library)).toBe('?q=ice%20storm&f.type=dnd-5e-2024/creature&f.stats.creatureType=grey%2C%20hawk,sea%20of%20%C3%A9toiles');
   });
 
-  it('writes filters in the Library’s order, and leaves out the default sort', () => {
+  it('writes filters in the Library’s order, then the type’s menu order, and leaves out the default sort', () => {
     const state = parseQuery('?f.stats.size=medium&f.stats.cr=1..&f.type=creature&f.ruleset=dnd-5e-2024&sort=name:asc', library);
     expect(toQuery(state, library)).toBe('?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/creature&f.stats.cr=1..&f.stats.size=medium');
   });
@@ -77,21 +91,53 @@ describe('parseQuery and toQuery', () => {
   });
 });
 
+describe('one type at a time (docs/site.md#gallery "URL state")', () => {
+  const type = (query: string) => parseQuery(query, library).filters.get('type');
+
+  it('reads the first type the Library has from a link naming several', () => {
+    expect(type('?f.type=dnd-5e-2024/spell,dnd-5e-2024/creature')).toEqual({ kind: 'enum', values: ['dnd-5e-2024/spell'] });
+    expect(type('?f.type=nope,feat&f.type=spell')).toEqual({ kind: 'enum', values: ['dnd-5e-2024/feat'] });
+  });
+
+  it('reads the default type from a link naming none, or none the Library has', () => {
+    expect(type('')).toEqual({ kind: 'enum', values: ['dnd-5e-2024/creature'] });
+    expect(type('?f.type=other-ruleset/spell,nope')).toEqual({ kind: 'enum', values: ['dnd-5e-2024/creature'] });
+  });
+
+  it('writes the type back in every URL', () => {
+    expect(toQuery(parseQuery('', library), library)).toBe('?f.type=dnd-5e-2024/creature');
+    expect(toQuery(parseQuery('?f.type=spell,creature&q=fire', library), library)).toBe('?q=fire&f.type=dnd-5e-2024/spell');
+  });
+
+  it('ignores filters on another type’s paths, and on facets its menu leaves out', () => {
+    expect([...parseQuery('?f.type=spell&f.stats.cr=1..2&f.stats.school=evocation', library).filters.keys()]).toEqual(['author', 'type', 'stats.school']);
+    expect([...parseQuery('?f.type=creature&f.stats.ac.value=10..', library).filters.keys()]).toEqual(['author', 'type']);
+  });
+
+  it('reads a path two types share by the active type’s control', () => {
+    // A spell's level is chips, so its values are numbers; a feat's is a range.
+    expect(parseQuery('?f.type=spell&f.stats.level=3,0', library).filters.get('stats.level')).toEqual({ kind: 'enum', values: ['3', '0'] });
+    expect(parseQuery('?f.type=spell&f.stats.level=1..3', library).filters.has('stats.level')).toBe(false);
+    expect(parseQuery('?f.type=feat&f.stats.level=4..', library).filters.get('stats.level')).toEqual({ kind: 'range', min: 4 });
+    expect(parseQuery('?f.type=feat&f.stats.level=4', library).filters.has('stats.level')).toBe(false);
+  });
+});
+
 describe('the ruleset set in the URL (#380)', () => {
   it('starts on the publisher’s entries, written as no parameter', () => {
     const state = parseQuery('', library);
     expect(state.filters.get('author')).toEqual({ kind: 'enum', values: ['publisher'] });
-    expect(toQuery(state, library)).toBe('');
+    expect(toQuery(state, library)).toBe('?f.type=dnd-5e-2024/creature');
     expect(toQuery(parseQuery('?f.type=spell', library), library)).toBe('?f.type=dnd-5e-2024/spell');
     expect(toQuery(parseQuery('?f.author=publisher&f.type=spell', library), library)).toBe('?f.type=dnd-5e-2024/spell');
   });
 
   it('takes the whole set from a query that names any of it, and writes a set other than the default', () => {
     const state = parseQuery('?f.source=srd%205.2', library);
-    expect([...state.filters.keys()]).toEqual(['source']);
-    expect(toQuery(state, library)).toBe('?f.source=srd%205.2');
-    expect(toQuery(parseQuery('?f.author=publisher,bardic-inspiration', library), library)).toBe('?f.author=publisher,bardic-inspiration');
-    expect(toQuery(parseQuery('?f.ruleset=dnd-5e-2024', library), library)).toBe('?f.ruleset=dnd-5e-2024');
+    expect([...state.filters.keys()]).toEqual(['type', 'source']);
+    expect(toQuery(state, library)).toBe('?f.source=srd%205.2&f.type=dnd-5e-2024/creature');
+    expect(toQuery(parseQuery('?f.author=publisher,bardic-inspiration&f.type=spell', library), library)).toBe('?f.author=publisher,bardic-inspiration&f.type=dnd-5e-2024/spell');
+    expect(toQuery(parseQuery('?f.ruleset=dnd-5e-2024&f.type=spell', library), library)).toBe('?f.ruleset=dnd-5e-2024&f.type=dnd-5e-2024/spell');
   });
 
   it('reads and writes an empty set as f.ruleset with no value', () => {
@@ -106,24 +152,14 @@ describe('sort choices follow the filters', () => {
   const paths = (filters: Map<string, { kind: 'enum'; values: string[] }>) => sortChoices(library, filters).map((c) => c.path);
   const facetsOf = (type: string) => library.types.get(`dnd-5e-2024/${type}`)!.facets.map((f) => f.path);
 
-  it('offers name, date added, and only the checked type’s facets, in registry order', () => {
-    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).toEqual(['name', 'createdAt', ...facetsOf('spell')]);
+  it('offers name, date added, only the active type’s facets, in registry order, then the source', () => {
+    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).toEqual(['name', 'createdAt', ...facetsOf('spell'), 'source']);
     expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/spell'])]]))).not.toContain('stats.cr');
   });
 
-  it('offers each checked type’s facets once, in registry order, a shared path as one choice', () => {
-    const both = paths(new Map([['type', enumFilter(['dnd-5e-2024/spell', 'dnd-5e-2024/feat'])]]));
-    expect(both).toEqual(['name', 'createdAt', ...new Set([...facetsOf('feat'), ...facetsOf('spell')])]);
-    expect(both.filter((p) => p === 'stats.level')).toHaveLength(1);
-  });
-
-  it('offers every type’s facets when no type is checked', () => {
-    expect(paths(new Map())).toEqual(expect.arrayContaining(['stats.cr', 'stats.school']));
-    expect(paths(new Map([['ruleset', enumFilter(['dnd-5e-2024'])]]))).toEqual(paths(new Map()));
-  });
-
-  it('offers no facet for a ruleset with no types', () => {
-    expect(paths(new Map([['ruleset', enumFilter(['nope'])]]))).toEqual(['name', 'createdAt']);
+  it('offers the default type’s facets when no type is set, and never a card-only one', () => {
+    expect(paths(new Map())).toEqual(['name', 'createdAt', ...facetsOf('creature'), 'source']);
+    expect(paths(new Map([['type', enumFilter(['dnd-5e-2024/module'])]]))).toEqual(['name', 'createdAt', 'source']);
   });
 
   it('falls back to the default sort when the filters no longer offer the chosen one', () => {

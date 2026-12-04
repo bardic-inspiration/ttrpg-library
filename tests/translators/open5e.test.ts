@@ -97,6 +97,16 @@ describe('Open5e round trip (docs/export.md#open5e)', () => {
     expect(out.skipped.filter((s) => s.path === '').map((s) => s.reason)).toEqual(["Open5e's Tools category doesn't name one equipment group, so it exports but doesn't import back."]);
     expect(open5e.import(JSON.parse(out.data), context).entries).toEqual([]);
   });
+
+  it('reports stats.shortName on a Spellcasting creature only when it matches the name\'s last word', () => {
+    const lich = bundle('creature/lich');
+    const withDefault = { ...lich, entry: { ...lich.entry, stats: { ...(lich.entry.stats as object), shortName: 'lich' } } };
+    expect(open5e.export([item(withDefault)]).skipped.some((s) => s.path === 'stats.shortName')).toBe(true);
+    const withCustom = { ...lich, entry: { ...lich.entry, stats: { ...(lich.entry.stats as object), shortName: 'archlich' } } };
+    const out = open5e.export([item(withCustom)]);
+    expect(out.skipped.some((s) => s.path === 'stats.shortName')).toBe(false);
+    expect((open5e.import(JSON.parse(out.data), context).entries[0]!.stats as Record<string, unknown>).shortName).toBe('archlich');
+  });
 });
 
 const KIND_FIXTURES: Record<string, string[]> = {

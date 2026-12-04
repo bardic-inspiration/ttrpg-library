@@ -1,26 +1,36 @@
-// A ruleset's Library gallery island (docs/site.md#pages-and-navigation, docs/site.md#gallery). It
-// loads library.json once, then filters, searches, and sorts the ruleset's entries in memory, keeping the view in the query
-// string. Its search box heads the filter menu; its set export sits in the page header
-// (docs/site.md#page-header), where the gallery publishes its view. The logic lives in
-// lib/gallery/; this file is the view.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+// A type's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). It loads
+// library.json once, then filters, searches, and sorts the type's entries in memory, keeping the
+// view in the query string. Top to bottom: the count line and the Table | Cards switch; the toolbar
+// (name field, filter buttons, Sort); the active filters bar; and the results, as a table or cards,
+// with the preview pane beside them or over them. The logic lives in lib/gallery/; this file is the view.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { defaultScope, galleryConfig, isScopePath, sortChoices, validSort, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
-import { isActive, isDefaultScope, parseQuery, toQuery, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
-import { filterTree } from '../../lib/gallery/tree.ts';
+import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '../../lib/gallery/config.ts';
+import { isActive, isDefaultScope, parseQuery, toQuery, typeConfig, typeValue, withoutType, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
+import { libraryMenu } from '../../lib/gallery/menu.ts';
 import { computeView } from '../../lib/gallery/view.ts';
+import { activeChips, clearAll, countLine, narrowed, sourceNames } from '../../lib/gallery/list.ts';
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
-import FilterIcon from '../../icons/Filter.tsx';
+import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '../../lib/gallery/preview.ts';
+import type { SourceBandData } from '../../lib/source-band.ts';
+import { keyLine } from '../../lib/key-line.ts';
+import { phraseBook } from '../../lib/phrases.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import SortIcon from '../../icons/Sort.tsx';
-import { cartKey, pruneCart, setInCart, writeCart } from '../../lib/cart.ts';
+import TableIcon from '../../icons/Table.tsx';
+import CardsIcon from '../../icons/Cards.tsx';
+import { cartKey, pruneCart } from '../../lib/cart.ts';
+import { collect, collectAll } from '../../lib/collection.ts';
 import { publishView } from '../../lib/library-view.ts';
 import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
-import { DisclosureButton } from '../shared/Disclosure.tsx';
-import Card from './Card.tsx';
-import { FilterTree } from './Filters.tsx';
+import { Segmented } from '../shared/Controls.tsx';
+import ActiveFilters from './ActiveFilters.tsx';
+import Card, { cardSubtitle } from './Card.tsx';
+import { FilterButtons, TypeSelect } from './Filters.tsx';
+import PreviewPane from './PreviewPane.tsx';
+import Table, { type RowHandlers } from './Table.tsx';
 import './gallery.css';
 
 export interface GalleryProps {
@@ -36,32 +46,77 @@ export interface GalleryProps {
   facetData?: FacetData;
   /** The ruleset whose Library this is; every ruleset's entries when it's left out, as in the style guide. */
   ruleset?: string;
-  /** The ruleset's rules pages, listed under the filter menu (docs/site.md#gallery "Layout"). */
-  rules?: RulesLink[];
+  /** The type whose page this is: the list shows it alone, with no Type dropdown, and leaves it out of the URL. */
+  type?: string;
+  /** Each entry's subtitle by URL, from the build (docs/site.md#gallery "The table"). */
+  subtitles?: Record<string, string>;
+  /** Each entry's source band by URL, from the build, for the preview pane's head. */
+  bands?: Record<string, SourceBandData>;
+  /** The screen's width as the preview reads it, for tests; else read from the browser. */
+  media?: Media;
 }
 
-export interface RulesLink {
-  title: string;
-  href: string;
+/** Whether the screen is wide enough for the preview at all, and for the pane beside the results. */
+export interface Media {
+  preview: boolean;
+  pane: boolean;
+}
+
+/** Whether a media query matches, following it as the window resizes; false where there's no window. */
+function useMatches(query: string, given: boolean | undefined): boolean {
+  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query));
+  const [matches, setMatches] = useState(() => given ?? list()?.matches ?? false);
+  useEffect(() => {
+    if (given !== undefined) return;
+    const media = list();
+    if (!media) return;
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [query, given]);
+  return given ?? matches;
 }
 
 const registry = registryJson as unknown as Registry;
 
-const resultText = (n: number) => (n === 0 ? 'No entries match.' : n === 1 ? '1 entry' : `${n} entries`);
-
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, rules = [] }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, bands = {}, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
-  const config = useMemo(() => galleryConfig(own, facetData), [own, facetData]);
-  // Every ruleset's records, which the cart reads; the gallery shows only its ruleset's.
+  const config = useMemo(() => {
+    const library = galleryConfig(own, facetData);
+    return fixed !== undefined && ruleset !== undefined ? typeConfig(library, typeKey(ruleset, fixed)) : library;
+  }, [own, facetData, ruleset, fixed]);
+  // A type page reads and writes its query without the type, which its route names.
+  const pageQuery = (query: string) => (fixed === undefined ? query : withoutType(query));
+  // Every ruleset's records, which the Collection reads; the list shows only its ruleset's.
   const [all, setRecords] = useState<LibraryRecord[] | undefined>(given);
   const records = useMemo(() => all?.filter((r) => Object.hasOwn(own, r.ruleset)), [all, own]);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<GalleryState>(() =>
-    parseQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search), config),
+    parseQuery(pageQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search)), config),
   );
+  const info = activeType(config, state.filters);
+  const [view, setView] = useState<ListView>(info?.view ?? 'table');
   const cart = useCart();
-  // The filter menu's container on phones and tablets, closed by default; on desktop it's a sidebar and always shows.
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLElement>(null);
+  // The previewed entry's URL, and the row that takes Tab focus (docs/site.md#gallery "Keyboard").
+  const [previewed, setPreviewed] = useState<string>();
+  const [current, setCurrent] = useState<string>();
+  // The row that takes focus once the preview has closed: a modal sheet's page is inert until then.
+  const refocus = useRef<string | undefined>(undefined);
+  const canPreview = useMatches(PREVIEW_QUERY, media?.preview);
+  const pane = useMatches(PANE_QUERY, media?.pane);
+
+  // The table's header row sticks under the toolbar, whose height changes as its buttons wrap.
+  useEffect(() => {
+    const bar = toolbar.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => sheet.current?.style.setProperty('--toolbar-block-size', `${bar.offsetHeight}px`));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  });
 
   useEffect(() => {
     if (given) return;
@@ -71,7 +126,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       .catch(() => setFailed(true));
   }, [indexUrl, given]);
 
-  // An entry the library no longer has drops out of the cart once the library loads.
+  // An entry the library no longer has drops out of the Collection once the library loads.
   useEffect(() => {
     if (all && !given) pruneCart(new Set(all.map(cartKey)));
   }, [all, given]);
@@ -79,26 +134,46 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   // Keep the URL in step with the view, without adding a history entry per keystroke.
   useEffect(() => {
     if (initialQuery !== undefined || typeof window === 'undefined') return;
-    const query = toQuery(state, config);
+    const query = pageQuery(toQuery(state, config));
     if (query !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${query}${window.location.hash}`);
-  }, [state, config, initialQuery]);
+  }, [state, config, initialQuery, fixed]);
 
-  const view = useMemo(() => computeView(records ?? [], config, state), [records, config, state]);
+  const shown = useMemo(() => computeView(records ?? [], config, state).results, [records, config, state]);
+  const ofType = useMemo(() => (records ?? []).filter((r) => info !== undefined && r.ruleset === info.ruleset && r.type === info.type), [records, info]);
+  const sources = useMemo(() => sourceNames(ofType, own), [ofType, own]);
 
-  // The header's set export follows the results.
   useEffect(() => {
-    publishView(all ? { records: all, results: view.results } : {});
-  }, [all, view.results]);
+    if (refocus.current === undefined) return;
+    results.current?.querySelector<HTMLElement>(`[data-key="${refocus.current}"]`)?.focus();
+    refocus.current = undefined;
+  });
+
+  // A type's list saves its query, so a detail page opened from elsewhere reads its filters
+  // (docs/site.md#gallery "Opening an entry").
+  useEffect(() => {
+    if (initialQuery !== undefined || fixed === undefined || ruleset === undefined) return;
+    saveQuery(ruleset, fixed, pageQuery(toQuery(state, config)));
+  }, [state, config, initialQuery, fixed, ruleset]);
+
+  // Opening an entry hands the list's results to its page as its set.
+  const handOff = useCallback(() => {
+    if (typeof window === 'undefined' || !info) return;
+    saveSet(listSet(shown, `${window.location.pathname}${window.location.search}`, info.plural));
+  }, [shown, info]);
+
+  // The header's Collection and Export read the records the list loaded.
+  useEffect(() => {
+    publishView(all ? { records: all } : {});
+  }, [all]);
 
   if (failed) return <p class="gallery__status">The library couldn’t be loaded. Try reloading the page.</p>;
-  if (!records) return <p class="gallery__status">Loading the library…</p>;
+  if (!records || !info) return <p class="gallery__status">Loading the library…</p>;
 
-  const update = (change: (next: GalleryState) => void) =>
+  const update = (change: (next: GalleryState) => GalleryState | void) =>
     setState((current) => {
-      const next = { ...current, filters: new Map(current.filters) };
-      change(next);
-      next.sort = validSort(config, next.sort, next.filters);
-      return next;
+      const draft = { ...current, filters: new Map(current.filters) };
+      const next = change(draft) ?? draft;
+      return { ...next, sort: validSort(config, next.sort, next.filters) };
     });
   const setFilter = (path: string, value: FilterValue) =>
     update((next) => {
@@ -106,22 +181,105 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       else next.filters.delete(path);
     });
 
-  const tree = filterTree(config, state, records);
+  const menu = libraryMenu(config, state, records);
+  // In the style guide's gallery, changing type clears the filters of the type it leaves, keeps the
+  // search and Sources, and returns the sort to the new type's default (docs/site.md#gallery "Changing type").
+  const changeType = (key: string) =>
+    update((next) => {
+      next.filters = new Map([...next.filters].filter(([path]) => isScopePath(path)));
+      next.filters.set(TYPE, typeValue(key));
+      const to = activeType(config, next.filters);
+      next.sort = to?.defaultSort ?? config.defaultSort;
+      if (to) setView(to.view);
+    });
   const inCart = new Set(cart);
   const choices = sortChoices(config, state.filters);
+  const book = phraseBook(info.ruleset);
+  const plural = info.plural;
+  const isNarrowed = narrowed(state);
+  const chips = activeChips(config, info.filters, state, ofType);
+  const onCart = (record: LibraryRecord, on: boolean) => collect(cartKey(record), record.name, on);
+  const nameId = 'gallery-q';
+
+  // The row or card of an entry, to move focus to it.
+  const rowOf = (url: string) => {
+    const record = shown.find((r) => r.url === url);
+    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${cartKey(record)}"]`) : undefined;
+  };
+  const openPage = (record: LibraryRecord) => {
+    handOff();
+    window.location.assign(record.url);
+  };
+  const closePreview = () => {
+    const record = shown.find((r) => r.url === previewed);
+    if (record) refocus.current = cartKey(record);
+    setPreviewed(undefined);
+  };
+  const rows: RowHandlers = {
+    selected: canPreview ? previewed : undefined,
+    current: current !== undefined && shown.some((r) => r.url === current) ? current : undefined,
+    onClick: (record, event) => {
+      if (onControl(event.target)) return;
+      if (!canPreview) return openPage(record);
+      setCurrent(record.url);
+      setPreviewed(record.url);
+    },
+    onDblClick: (record, event) => {
+      if (!onControl(event.target)) openPage(record);
+    },
+    onFocus: (record) => setCurrent(record.url),
+    onFollow: () => handOff(),
+    onKeyDown: (record, event) => {
+      if (event.target !== event.currentTarget) return;
+      const index = shown.findIndex((r) => r.url === record.url);
+      const to = step(index, event.key, shown.length);
+      if (to !== undefined) {
+        event.preventDefault();
+        const next = shown[to]!;
+        setCurrent(next.url);
+        if (previewed !== undefined && canPreview) setPreviewed(next.url);
+        rowOf(next.url)?.focus();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (activation(record.url, canPreview ? previewed : undefined, canPreview) === 'page') openPage(record);
+        else setPreviewed(record.url);
+      } else if (event.key === 'Escape' && previewed !== undefined) {
+        event.preventDefault();
+        closePreview();
+      }
+    },
+  };
+  const preview = canPreview && previewed !== undefined ? records.find((r) => r.url === previewed) : undefined;
 
   return (
-    <div class="gallery">
-      <div class="gallery__layout">
-        <div class="gallery__menu">
-          <div class="gallery__search" role="search">
-            <label for="gallery-q">
-              <SearchIcon /> Search
+    <div class="gallery type-list" data-type={info.type}>
+      <div class="type-list__bar">
+        <p role="status" class="type-list__count">
+          {countLine(info.label, plural, shown.length, ofType, own)}
+        </p>
+        <Segmented<ListView>
+          label="Layout"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'table', children: <><TableIcon /> Table</> },
+            { value: 'cards', children: <><CardsIcon /> Cards</> },
+          ]}
+        />
+      </div>
+
+      <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
+      <div ref={sheet} class="type-list__sheet" data-view={view}>
+        <div ref={toolbar} class="toolbar">
+          <div class="toolbar__name" role="search">
+            <SearchIcon />
+            <label for={nameId} class="visually-hidden">
+              Filter {plural.toLowerCase()} by name
             </label>
             <input
-              id="gallery-q"
+              id={nameId}
               type="search"
-              placeholder="Name"
+              placeholder={`Filter ${plural.toLowerCase()} by name`}
               value={state.q}
               onInput={(e) => {
                 const q = (e.currentTarget as HTMLInputElement).value;
@@ -129,55 +287,17 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               }}
             />
           </div>
-          <DisclosureButton
-            class="gallery__filters-toggle"
-            controls="gallery-filters"
-            open={filtersOpen}
-            onToggle={setFiltersOpen}
-            label={
-              <>
-                <FilterIcon /> Filters
-              </>
-            }
-          />
-          <section id="gallery-filters" class="gallery__filters" aria-label="Filters" data-open={filtersOpen || undefined}>
-            <FilterTree
-              nodes={tree}
+          <div class="toolbar__filters">
+            {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
+            <FilterButtons
+              menu={menu}
               filters={state.filters}
+              sourcesActive={!isDefaultScope(state.filters)}
               onEnum={(path, values) => setFilter(path, { kind: 'enum', values })}
               onRange={(path, min, max) => setFilter(path, { kind: 'range', ...(min !== undefined && { min }), ...(max !== undefined && { max }) })}
             />
-            {(!isDefaultScope(state.filters) || [...state.filters.keys()].some((path) => !isScopePath(path))) && (
-              <Button
-                class="gallery__clear"
-                onClick={() =>
-                  update((next) => {
-                    next.filters = new Map(defaultScope());
-                  })
-                }
-              >
-                Clear filters
-              </Button>
-            )}
-          </section>
-          {rules.length > 0 && (
-            <nav class="gallery__rules" aria-labelledby="gallery-rules">
-              <h2 id="gallery-rules" class="gallery__rules-heading">
-                Rules
-              </h2>
-              <ul class="gallery__rules-list">
-                {rules.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href}>{link.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </div>
-
-        <section class="gallery__results" aria-label="Results">
-          <div class="gallery__sort">
+          </div>
+          <div class="toolbar__sort">
             <label for="gallery-sort">
               <SortIcon /> Sort
             </label>
@@ -197,52 +317,83 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 </option>
               ))}
             </select>
-            <label for="gallery-dir" class="visually-hidden">
-              Direction
-            </label>
-            <select
-              id="gallery-dir"
-              value={state.sort.dir}
-              onChange={(e) => {
-                const dir = (e.currentTarget as HTMLSelectElement).value === 'desc' ? 'desc' : 'asc';
+            <Button
+              variant="ghost"
+              class="toolbar__direction"
+              label={state.sort.dir === 'asc' ? 'Sorted ascending; sort descending' : 'Sorted descending; sort ascending'}
+              onClick={() =>
                 update((next) => {
-                  next.sort = { ...next.sort, dir };
-                });
-              }}
+                  next.sort = { ...next.sort, dir: next.sort.dir === 'asc' ? 'desc' : 'asc' };
+                })
+              }
             >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
+              <span aria-hidden="true">{state.sort.dir === 'asc' ? '↑' : '↓'}</span>
+            </Button>
           </div>
-          <div class="gallery__summary">
-            <p role="status" class="gallery__count">
-              {resultText(view.results.length)}
-            </p>
-            {cart.length > 0 && (
-              <p class="gallery__cart">
-                {cart.length} in cart{' '}
-                <Button onClick={() => writeCart([])}>Empty cart</Button>
-              </p>
-            )}
-          </div>
-          <ul class="gallery__grid">
-            {view.results.map((record) => {
-              const typeInfo = config.types.get(`${record.ruleset}/${record.type}`);
-              return (
+        </div>
+
+        <ActiveFilters
+          chips={chips}
+          narrowed={isNarrowed}
+          count={shown.length}
+          onRemove={(chip) => update((next) => chip.remove(next))}
+          onClear={() => update((next) => clearAll(next))}
+          onAddAll={() => collectAll(shown.map(cartKey))}
+        />
+
+        <section ref={results} class="type-list__results" aria-label="Results">
+          {shown.length === 0 ? (
+            <div class="no-results">
+              <p class="no-results__title">No {plural.toLowerCase()} match</p>
+              <p>Try removing a filter.</p>
+              <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
+            </div>
+          ) : view === 'table' ? (
+            <Table
+              records={shown}
+              columns={info.columns}
+              subtitles={subtitles}
+              sources={sources}
+              sort={state.sort}
+              onSort={(sort) => update((next) => ({ ...next, sort }))}
+              inCart={inCart}
+              onCart={onCart}
+              rows={rows}
+            />
+          ) : (
+            <ul class="gallery__grid">
+              {shown.map((record, index) => (
                 <li key={record.url}>
                   <Card
                     record={record}
-                    typeLabel={typeInfo?.label ?? record.type}
-                    cardFields={typeInfo?.cardFields ?? []}
+                    keyLine={keyLine(book, info, record.facets)}
+                    subtitle={cardSubtitle(subtitles[record.url], info.label, record.summary)}
+                    source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}
-                    onCart={(on) => setInCart(cartKey(record), on)}
+                    onCart={(on) => onCart(record, on)}
+                    rows={rows}
+                    first={index === 0}
                   />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </section>
+      </div>
+      {preview && (
+        <PreviewPane
+          record={preview}
+          base={base}
+          keyLine={keyLine(book, info, preview.facets)}
+          subtitle={subtitles[preview.url]}
+          band={bands[preview.url]}
+          source={sources.get(preview.url) ?? ''}
+          modal={!pane}
+          onClose={closePreview}
+          onOpen={handOff}
+        />
+      )}
       </div>
     </div>
   );

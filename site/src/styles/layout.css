@@ -1,32 +1,106 @@
 /*
- * Page shell (docs/styling.md#styling-system): header, main column, footer. Widths and gutters
- * come from components.css.
+ * Page shell (docs/styling.md#styling-system, docs/site.md#the-frame): the frame of every page, the
+ * contents sidebar beside a main column that holds the sticky top bar and the page. Widths,
+ * gutters, and the breakpoint's knobs come from components.css.
  */
 @layer layout {
   /*
    * Keep the scrollbar's room whether or not the page scrolls, so the shell doesn't shift sideways
-   * when a page grows or shrinks past the viewport, as the Library does as its filters change
-   * (docs/site.md#gallery "Layout").
+   * when a page grows or shrinks past the viewport, as the Library does as its filters change.
    */
   html {
     scrollbar-gutter: stable;
+    scroll-padding-block-start: var(--header-scroll-padding);
   }
 
   body {
+    background: var(--desk-bg);
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: var(--shell-columns);
+    align-items: start;
+    min-block-size: 100dvb;
+  }
+
+  /* Without JavaScript, below the breakpoint, the sidebar follows the page; from it, a column. */
+  .contents {
+    order: var(--contents-order);
+    position: var(--contents-position);
+    inset-block-start: 0;
+    block-size: var(--contents-block-size);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* With JavaScript, below the breakpoint, the sidebar is a drawer over the page, closed until opened. */
+  .shell[data-drawer] .contents {
+    position: var(--drawer-position);
+    inset-inline-start: 0;
+    z-index: 6;
+    inline-size: var(--drawer-width);
+    block-size: 100dvb;
+    /* Closed, it's hidden too, so its links leave the tab order. It hides once it has slid out
+       while closing, and shows at once on opening so focus can move into it. The closing
+       transition runs only with `data-closing`, so initial setup on page load never flashes open. */
+    visibility: var(--drawer-closed-visibility);
+    transform: var(--drawer-closed-transform);
+
+    &[data-closing] {
+      transition:
+        transform var(--duration-base) ease,
+        visibility var(--duration-base) step-end;
+    }
+
+    &[data-open] {
+      visibility: visible;
+      transform: none;
+      box-shadow: var(--drawer-shadow);
+      transition: transform var(--duration-base) ease;
+    }
+  }
+
+  .shell__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: var(--scrim-display);
+    background: var(--scrim-bg);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .shell__main {
+    order: 1;
     display: flex;
     flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 100dvb;
   }
 
   .site-header,
-  .site-main,
-  .site-footer {
+  .site-main {
     padding-inline: var(--page-gutter);
   }
 
+  /*
+   * The top bar: sticky at the top of the main column as the page scrolls under it, the sheet at
+   * 94% over the page, blurred behind, padded to the safe areas.
+   */
   .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    box-sizing: border-box;
+    min-block-size: var(--top-bar-block-size);
     background: var(--header-bg);
+    backdrop-filter: blur(var(--header-blur));
     border-block-end: var(--border-width) solid var(--header-border-color);
     padding-block: var(--space-xs);
+    padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
   }
 
   .site-main {
@@ -34,26 +108,18 @@
     padding-block: var(--space-l);
   }
 
-  .site-footer {
-    color: var(--footer-text-color);
-    font-size: var(--text-small);
-    border-block-start: var(--border-width) solid var(--header-border-color);
-    padding-block: var(--space-m);
-  }
-
   .site-header__inner,
-  .site-main__inner,
-  .site-footer__inner {
+  .site-main__inner {
     max-inline-size: var(--page-width);
     margin-inline: auto;
   }
 
   .site-header__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: var(--header-columns);
+    grid-template-areas: var(--header-areas);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs);
+    gap: var(--space-2xs) var(--space-xs);
   }
 
   /* A part may grow past its page's measure, up to the main column (`cqi`), as a class page does. */
@@ -63,5 +129,21 @@
 
   .site-main__inner > * + * {
     margin-block-start: var(--flow-block);
+  }
+
+  @media print {
+    body {
+      background: none;
+    }
+
+    .shell {
+      display: block;
+    }
+
+    .contents,
+    .shell__scrim,
+    .site-header {
+      display: none;
+    }
   }
 }

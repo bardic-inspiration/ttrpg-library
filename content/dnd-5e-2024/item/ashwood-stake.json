@@ -1,0 +1,34 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ashwood-stake",
+  "name": "Ashwood Stake",
+  "summary": "A fire-hardened stake etched with ward notches that warms near the undead.",
+  "description": "Whittled from lightning-struck white ash and rubbed with sage oil, this stake bears three neat rings along its grip. Novice hunters sleep with one beneath their pillow.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/wooden-stake"
+        }
+      ]
+    },
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While you hold this magic stake, its carved tip grows faintly warm whenever an Undead is within 30 feet of you, though it doesn’t reveal the creature’s exact direction."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

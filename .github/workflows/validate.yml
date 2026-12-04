@@ -31,6 +31,8 @@ jobs:
       text-only: ${{ steps.lane.outputs.text-only }}
       milestone: ${{ steps.lane.outputs.milestone }}
       originals-changed: ${{ steps.lane.outputs.originals-changed }}
+      validate-needed: ${{ steps.lane.outputs.validate-needed }}
+      site-build-needed: ${{ steps.lane.outputs.site-build-needed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -55,7 +57,7 @@ jobs:
 
   content-checks:
     needs: lane
-    if: needs.lane.outputs.docs-only != 'true' && needs.lane.outputs.text-only != 'true'
+    if: needs.lane.outputs.docs-only != 'true' && needs.lane.outputs.text-only != 'true' && needs.lane.outputs.validate-needed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -68,13 +70,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run validate
-      - run: npm run build
+      - if: needs.lane.outputs.site-build-needed == 'true'
+        run: npm run build
+        env:
+          SITE_SAMPLE: ${{ needs.lane.outputs.milestone != 'true' && '1' || '' }}
+      - if: needs.lane.outputs.site-build-needed != 'true'
+        run: npm run build:index
       - if: needs.lane.outputs.content-changed == 'true'
         run: npx tsx scripts/pr-summary/cli.ts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/upload-artifact@v7
+      - if: needs.lane.outputs.site-build-needed == 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: site/dist
@@ -87,6 +95,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -96,7 +106,11 @@ jobs:
       # Types, `astro check`, and Stylelint read no Markdown; the lane job ran the link check.
       - if: needs.lane.outputs.text-only != 'true'
         run: npm run check
-      - run: npm test
+      - run: node scripts/lane/test-cli.ts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MILESTONE: ${{ needs.lane.outputs.milestone }}
 
   # docs/rulesets.md#fixture-rulesets: the original-ruleset fixtures' own tests, which `npm test`
   # leaves out, and their site (docs/site.md#library-root), uploaded to browse but never deployed,
@@ -132,19 +146,20 @@ jobs:
           DOCS_ONLY: ${{ needs.lane.outputs.docs-only }}
           TEXT_ONLY: ${{ needs.lane.outputs.text-only }}
           ORIGINALS: ${{ needs.lane.outputs.originals-changed }}
+          VALIDATE_NEEDED: ${{ needs.lane.outputs.validate-needed }}
           LANE_RESULT: ${{ needs.lane.result }}
           CONTENT_RESULT: ${{ needs.content-checks.result }}
           DEV_RESULT: ${{ needs.dev-checks.result }}
           ORIGINALS_RESULT: ${{ needs.originals.result }}
         run: |
-          echo "lane: $LANE_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, text only: ${TEXT_ONLY:-false}, originals changed: ${ORIGINALS:-false}), content-checks: $CONTENT_RESULT, dev-checks: $DEV_RESULT, originals: $ORIGINALS_RESULT"
+          echo "lane: $LANE_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, text only: ${TEXT_ONLY:-false}, originals changed: ${ORIGINALS:-false}, validate needed: ${VALIDATE_NEEDED:-false}), content-checks: $CONTENT_RESULT, dev-checks: $DEV_RESULT, originals: $ORIGINALS_RESULT"
           [ "$LANE_RESULT" = success ] || { echo "::error::lane did not pass"; exit 1; }
           if [ "$DOCS_ONLY" = true ]; then
             [ "$CONTENT_RESULT" = skipped ] && [ "$DEV_RESULT" = skipped ] && [ "$ORIGINALS_RESULT" = skipped ] || { echo "::error::checks ran on a docs-only PR"; exit 1; }
             exit 0
           fi
-          if [ "$TEXT_ONLY" = true ]; then
-            [ "$CONTENT_RESULT" = skipped ] || { echo "::error::content-checks ran on a text-only PR"; exit 1; }
+          if [ "$TEXT_ONLY" = true ] || [ "$VALIDATE_NEEDED" != true ]; then
+            [ "$CONTENT_RESULT" = skipped ] || { echo "::error::content-checks ran when skipped"; exit 1; }
           else
             [ "$CONTENT_RESULT" = success ] || { echo "::error::content-checks did not pass"; exit 1; }
           fi

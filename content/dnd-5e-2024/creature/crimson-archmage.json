@@ -1,0 +1,194 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "crimson-archmage",
+  "name": "Crimson Archmage",
+  "summary": "An immortal vampire wizard wielding eclipse rituals, shadow-pins, and devastating necromancy.",
+  "description": "Refusing the brittle decay of lichdom, crimson archmages feed their spellbooks and bodies alike on living blood. They build obsidian observatories high above mountain clouds where daylight passes swiftly.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 18,
+      "note": "arcane ward"
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 32,
+    "speed": {
+      "walk": 35,
+      "fly": 35,
+      "hover": true
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 16,
+      "con": 18,
+      "int": 20,
+      "wis": 16,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "con",
+      "int",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "arcana": "expertise",
+      "history": "proficient",
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "senses": {
+      "truesight": 60,
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus four other languages"
+      ]
+    },
+    "cr": 16,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day"
+      },
+      {
+        "name": "Misty Escape",
+        "kind": "other",
+        "text": "If the vampire drops to 0 {ref:glossary/hit-points} outside its resting place, it uses Shape-Shift to become mist (no action required) instead of falling unconscious, provided it isn’t in sunlight or running water. While it has 0 Hit Points in mist form, it can’t return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once there, it returns to its vampire form, has the {ref:condition/paralyzed} condition until it regains any Hit Points, and regains 1 Hit Point after 1 hour."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Blood Lance attacks."
+      },
+      {
+        "name": "Blood Lance",
+        "kind": "ranged-attack",
+        "ability": "int",
+        "range": {
+          "normal": 120
+        },
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "int",
+            "type": "necrotic"
+          },
+          {
+            "dice": "3d8",
+            "type": "force"
+          }
+        ],
+        "onHit": "The target can’t regain {ref:glossary/hit-points} until the start of the vampire’s next turn."
+      },
+      {
+        "name": "Grave Grasp",
+        "kind": "melee-attack",
+        "ability": "int",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "int",
+            "type": "necrotic"
+          },
+          {
+            "dice": "3d8",
+            "type": "cold"
+          }
+        ],
+        "onHit": "The vampire regains {ref:glossary/hit-points} equal to half the Necrotic damage dealt."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Shape-Shift",
+        "kind": "other",
+        "text": "If the vampire isn’t in sunlight or running water, it shape-shifts into a Tiny bat ({ref:glossary/speed} 5 ft., {ref:glossary/fly-speed} 40 ft.) or a Medium cloud of mist (Speed 5 ft., Fly Speed 25 ft. [hover]), or returns to its vampire form."
+      }
+    ],
+    "spellcasting": {
+      "ability": "int",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/crimson-thorn"
+        },
+        {
+          "ref": "spell/misty-step"
+        },
+        {
+          "ref": "spell/dispel-magic"
+        }
+      ],
+      "perDay": {
+        "1": [
+          {
+            "ref": "spell/sanguine-flood"
+          },
+          {
+            "ref": "spell/crimson-eclipse"
+          }
+        ],
+        "2": [
+          {
+            "ref": "spell/coffin-nail"
+          },
+          {
+            "ref": "spell/bloodcurdle"
+          }
+        ]
+      }
+    },
+    "legendaryActions": {
+      "uses": 3,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Arcane Dart",
+          "kind": "other",
+          "text": "The vampire makes one Blood Lance attack."
+        },
+        {
+          "name": "Blink Through Dusk",
+          "kind": "other",
+          "text": "The vampire teleports up to 30 feet to an unoccupied space it can see in {ref:glossary/dim-light} or {ref:glossary/darkness}."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

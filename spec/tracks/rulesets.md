@@ -22,8 +22,9 @@ where it's licensed).
 - [Source and author](../../docs/content-model.md#source-and-author):
   official content and each ruleset's publisher.
 - [Licenses](../../docs/licensing.md#licenses).
-- [Gallery](../../docs/site.md#gallery) "Layout": each ruleset's Library
-  lists its rules pages and its Extensions page below the filter menu.
+- [Contents sidebar](../../docs/site.md#contents-sidebar) and
+  [Landing page](../../docs/site.md#landing-page): each ruleset's rules pages
+  and its Extensions page.
 
 ## Design
 
@@ -46,3 +47,6 @@ questions are answered.
   rulesets, once maps have their spatial schema. Such a map shows in the
   Library of every ruleset it's compatible with, since each ruleset has its
   own Library.
+- **A ruleset switcher** in the contents sidebar
+  ([Contents sidebar](../../docs/site.md#contents-sidebar)), once a second
+  ruleset has a landing page.

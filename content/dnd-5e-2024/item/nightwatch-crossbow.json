@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "nightwatch-crossbow",
+  "name": "Nightwatch Crossbow",
+  "summary": "A heavy hunter’s crossbow that pins shadows and looses bolts of sunlit timber.",
+  "description": "Fitted with iron sights marked in silver wire, this stock-heavy crossbow carries a small hawthorn-wood reliquary screwed beneath the foregrip.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/heavy-crossbow"
+        },
+        {
+          "ref": "equipment/repeating-crossbow"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/stake-of-dawn"
+        },
+        "attackBonus": 7
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 2
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon, and bolts fired from it deal an extra 1d6 Radiant damage on a hit against Undead. Once per day, you can cast *{ref:spell/stake-of-dawn}* from the crossbow as an action."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

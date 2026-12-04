@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "shroud-of-eternal-dusk",
+  "name": "Shroud of Eternal Dusk",
+  "summary": "A weightless cloak of living twilight granting unmatched defense, flight, and shadow concealment.",
+  "description": "Woven from spider-silk dyed in eclipsed moonlight, the cloak drifts slightly behind its wearer even in still subterranean air.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 3
+      },
+      {
+        "kind": "save-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "While wearing this shroud, you gain a +3 bonus to Armor Class, a +2 bonus to saving throws, {ref:glossary/immunity} to Necrotic damage, and a {ref:glossary/fly-speed} of 40 feet. In addition, while in {ref:glossary/dim-light} or {ref:glossary/darkness}, you can give yourself the {ref:condition/invisible} condition as a {ref:glossary/bonus-action}; this Invisibility ends only when you choose to end it or enter {ref:glossary/bright-light}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

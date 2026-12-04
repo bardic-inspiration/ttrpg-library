@@ -26,7 +26,7 @@ within the one repo, not by convention.
 | Opened by | Routines, or the owner for `manual/`, or a session the owner starts for SRD work | The owner, or a Claude session the owner starts |
 | Lane label (auto) | `content` | `dev` |
 | Area labels (auto, from paths) | none | `ui` (`site/**`), `ruleset` (`rulesets/**` except guidelines), `generation` (`rulesets/*/guidelines/**`, `.claude/skills/**`, `config/defaults.json`, `docs/routines.md`), `ci` (`.github/**`), `migration` (`content/**`, `assets/images/**`) |
-| Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`). The `queue` label marks the one tracking issue that is the active dev queue ([Dev Queue](../AGENTS.md#dev-queue)) |
+| Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`) |
 | PR template | `content.md`, filled by the routine | `dev.md`: what and why, decisions, testing, migration notes (`ui` screenshots go in chat, [UI screenshots](#ui-screenshots)) |
 | PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>`, such as `ui: tighten stat-block spacing` |
 | CI | Content checks | Full checks |
@@ -84,38 +84,53 @@ metadata and changed paths; it never checks out or runs PR code.
    the base, applies the lane rules with `scripts/lane/`, and runs the link
    check ([Link check](#link-check)). It outputs the lane, whether content
    changed, whether the PR is docs-only or text-only, whether it has the
-   `milestone` label, and whether it changes the fixture rulesets
-   (`tests/fixtures/originals/` or `tests/originals/`) or has that label. Its scripts use only Node built-ins and run on Node's
-   type stripping, so it skips `npm ci`.
-2. **`content-checks`** (every PR except docs-only and text-only, after
-   `lane`): set up the latest Node 22 release (`check-latest`, so a runner's
-   older cached patch can't fail Astro's engine check) with npm cache,
-   `npm ci`, `npm run validate`, and `npm run build`. When content changed,
-   `scripts/pr-summary/` writes the job summary from the validator's result
-   for the PR: a table of the changed entries with name (a component's as
-   "Parent › Name"), type, summary field (its facet's label and value, "Level: 3"), and
-   summary, a removed entry's read from the merge base; for each changed
-   creature, its AC, derived HP, and each action's attack bonus, DC, and
-   damage with its average; every warning the validator reports, which
-   includes every formula adjustment; and the new back-links, each link from a
-   changed entry to a target its merge-base version didn't link to, labeled
-   as the target's page labels it, without the links among a page's own parts.
-   The built site is uploaded as an artifact for 7 days.
+   `milestone` label, whether it changes the fixture rulesets
+   (`tests/fixtures/originals/` or `tests/originals/`) or has that label,
+   whether validation is needed (`validate-needed`), and whether the Astro
+   site build is needed (`site-build-needed`). Its scripts use only Node
+   built-ins and run on Node's type stripping, so it skips `npm ci`.
+2. **`content-checks`** (PRs that aren't docs-only or text-only and have
+   `validate-needed`, after `lane`): set up the latest Node 22 release
+   (`check-latest`, so a runner's older cached patch can't fail Astro's engine
+   check) with npm cache, `npm ci`, and `npm run validate`. When
+   `site-build-needed` is true, it runs `npm run build`—with `SITE_SAMPLE=1`
+   on non-milestone PRs (building one representative entry per ruleset and type
+   alongside all index, rules, source, and landing pages) and the full site on
+   `milestone` PRs—and uploads the built site as an artifact for 7 days. When
+   `site-build-needed` is false (such as a content-only PR), it runs
+   `npm run build:index` instead of building thousands of HTML pages. When
+   content changed, `scripts/pr-summary/` writes the job summary from the
+   validator's result for the PR: a table of the changed entries with name (a
+   component's as "Parent › Name"), type, summary field (its facet's label
+   and value, "Level: 3"), and summary, a removed entry's read from the merge
+   base; for each changed creature, its AC, derived HP, and each action's
+   attack bonus, DC, and damage with its average; every warning the validator
+   reports, which includes every formula adjustment; and the new back-links,
+   each link from a changed entry to a target its merge-base version didn't
+   link to, labeled as the target's page labels it, without the links among a
+   page's own parts.
 3. **`dev-checks`** (dev lane, not docs-only, after `lane`, alongside
    `content-checks`): `npm run check` (types, `astro check`, Stylelint, the link
-   check) and `npm test`. A text-only PR skips `npm run check`.
+   check) and `node scripts/lane/test-cli.ts`. A text-only PR skips
+   `npm run check`. On `milestone` PRs or changes to shared test
+   infrastructure (`scripts/validate/`, `lib/`, `tests/helpers.ts`,
+   `vitest.config.ts`, `package.json`, `package-lock.json`), `test-cli.ts`
+   runs the full `vitest run` suite; otherwise it runs `vitest run --changed`
+   against the base commit plus any test suites whose non-imported inputs
+   (schemas, config, content, guidelines, skills, `.github/`, `spec/`) changed.
 4. **`originals`** (dev lane, when the fixture rulesets changed or on a
    milestone PR, after `lane`): `npm run test:originals`, the fixture
    rulesets' own tests ([Fixture rulesets](rulesets.md#fixture-rulesets)),
    then `npm run build:originals`, their site, uploaded as an artifact for 7
    days and never deployed ([Library root](site.md#library-root)).
 5. **`validate`** always runs and needs all of the above. It passes only if each
-   succeeded or was skipped by lane, by docs-only or text-only, or for want of a
-   change to the fixture rulesets. It's the single required status check, so branch
-   protection never depends on which jobs a lane runs.
+   succeeded or was skipped by lane, by docs-only or text-only, for want of
+   validation-affecting changes, or for want of a change to the fixture
+   rulesets. It's the single required status check, so branch protection never
+   depends on which jobs a lane runs.
 
 Content PRs get fast feedback, since they can't change code; dev PRs get the
-types and tests; a milestone PR gets every check.
+types and affected tests; a milestone PR gets every check and the full site build.
 
 ### Docs-only PRs
 
@@ -254,8 +269,8 @@ themselves; releases name their content changes in the changelog.
   is no manual screen-reader review. Dev PRs don't edit the changelog as they
   go, so parallel sessions never conflict over it. After the merge, the owner
   tags the commit and publishes the GitHub release, and a new "Spot Fixes"
-  issue for the version takes the `queue` label if no milestone is open
-  ([`AGENTS.md`](../AGENTS.md) "Dev Queue").
+  issue for the version is the active queue if no milestone is open
+  ([`spec/roadmap.md`](../spec/roadmap.md#order)).
 - **Version names.** Versions are named by their tags. Until v1.1.0, the
   project called its versions v1, v2, and v3. At the v1.1.0 release they were
   renamed to the tag names: v1 is v1.0.0, v2 is v1.1.0, and v3 is v1.2.0.

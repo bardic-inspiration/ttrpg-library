@@ -4,6 +4,7 @@
 import type { Facet, LibraryRecord, Registry } from '../../../../scripts/build-index/index.ts';
 import { PUBLISHER } from '../../../../rulesets/module.ts';
 import type { PhraseBook } from '../../../../lib/wording/book.ts';
+import { capitalize } from '../../../../lib/wording/grammar.ts';
 import { phraseBook } from '../phrases.ts';
 import { formerTypes } from '../redirects.ts';
 import { typeKey } from '../type-key.ts';
@@ -34,6 +35,58 @@ export interface FilterDef {
   display?: 'chip';
   /** A card field only: no filter or sort offers it (docs/site.md#type-registry). */
   cardOnly?: boolean;
+  /** In a type's menu, the control its values show in (docs/site.md#type-registry `filters`). */
+  control?: Control;
+  /** A range filter's preset ranges, `[min, max]`, with `null` for an open end (docs/site.md#type-registry `filters`). */
+  presets?: Preset[];
+}
+
+/** A range filter's preset: `[min, max]`, either end `null` for open, as creature CR's `[17, null]` reads "17+". */
+export type Preset = [number | null, number | null];
+
+/** A menu filter's control (docs/site.md#type-registry `filters`). */
+export type Control = 'chips' | 'checkboxes' | 'range' | 'toggle' | 'combobox';
+
+export const CONTROLS: readonly Control[] = ['chips', 'checkboxes', 'range', 'toggle', 'combobox'];
+
+/**
+ * The kind of value a filter holds: a range control's min and max, else a list of values. A range
+ * facet under chips, such as a spell's level, holds its numbers as values.
+ */
+export const valueKind = (def: Pick<FilterDef, 'kind' | 'control'>): 'range' | 'enum' =>
+  def.control === undefined ? def.kind : def.control === 'range' ? 'range' : 'enum';
+
+/** One entry of a type's `filters` in config/types.json. */
+export interface FilterConfig {
+  path: string;
+  label?: string;
+  control: Control;
+  presets?: Preset[];
+}
+
+/** The pseudo-path of the flags column: the type's toggle facets as lettered badges (docs/site.md#type-registry `columns`). */
+export const FLAGS = 'flags';
+
+/** One entry of a type's `columns` in config/types.json. */
+export interface ColumnConfig {
+  path: string;
+  label?: string;
+  priority?: 1 | 2;
+}
+
+/** A list's layout (docs/site.md#type-registry `view`). */
+export type ListView = 'table' | 'cards';
+
+/** One of a type's table columns, resolved: a facet, or the flags column with the facets it shows. */
+export interface ColumnDef {
+  path: string;
+  label: string;
+  /** 2 hides first as the table narrows, then 1; none never hides. */
+  priority?: 1 | 2;
+  /** The facet it reads; absent for the flags column. */
+  def?: FilterDef;
+  /** The flags column's facets, each a lettered badge. */
+  flags?: FilterDef[];
 }
 
 /** One group a groups facet offers (docs/rulesets.md#rules-groups). */
@@ -69,10 +122,12 @@ export interface SortKey {
 export interface GalleryConfig {
   /** The `ruleset`, `source`, `author`, and `type` filters, then every facet of every type, in registry order. */
   filters: FilterDef[];
+  /** The type the Library opens on when the URL names none: the first ruleset's `defaultType`, else its first type. */
+  defaultType: string;
   /** Ruleset id → its publisher (FacetData). */
   publishers: Record<string, string>;
   defaultSort: SortKey;
-  /** Per type, keyed `<ruleset>/<type>`: its label, card fields, and facets in registry order. */
+  /** Per type, keyed `<ruleset>/<type>`: its label, facets in registry order, and columns. */
   types: Map<string, TypeInfo>;
 }
 
@@ -80,13 +135,23 @@ export interface TypeInfo {
   ruleset: string;
   type: string;
   label: string;
-  cardFields: FilterDef[];
+  /** The type's plural label, which the Type dropdown lists. */
+  plural: string;
   facets: FilterDef[];
-  /** The registry's `defaultFilters`: nodes that start open while the type is checked. */
-  defaultFilters: string[];
+  /** Every facet in registry order, card-only ones included: what its key line reads (docs/site.md#key-lines). */
+  fields: FilterDef[];
+  /** The registry's `filters`: the facets its menu offers, in order, each with its label and control. */
+  filters: FilterDef[];
   /** The registry's `defaultSort`, which the redirect from the type's old gallery carries. */
   defaultSort: SortKey;
+  /** The registry's `columns`: the table's columns after the name (docs/site.md#type-registry). */
+  columns: ColumnDef[];
+  /** The registry's `view`: the layout its list opens in. */
+  view: ListView;
 }
+
+/** A flag's letter: the first letter of its facet's label, "C" for Concentration. */
+export const flagLetter = (def: Pick<FilterDef, 'label'>): string => capitalize(def.label).slice(0, 1);
 
 /** A type's key is also the type filter's value (docs/site.md#gallery). */
 export { typeKey };
@@ -151,20 +216,32 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
     rulesetLabels[rulesetId] = ruleset.label;
     for (const [typeId, type] of Object.entries(ruleset.types)) {
       typeLabels[typeKey(rulesetId, typeId)] = type.label;
-      // A card-only facet is a card field, never a filter or a sort (docs/site.md#type-registry).
+      // A card-only facet is shown in a column or on a key line, never a filter or a sort (docs/site.md#type-registry).
       const defs = type.facets.map((facet) => facetDef(facet, rulesetId, typeId, data, books));
       const facets = defs.filter((def) => !def.cardOnly);
-      const cardFields = ((type.cardFields as string[] | undefined) ?? [])
-        .map((path) => defs.find((facet) => facet.path === path))
-        .filter((facet): facet is FilterDef => facet !== undefined);
+      const menu = ((type.filters as FilterConfig[] | undefined) ?? []).flatMap((filter) => {
+        const facet = facets.find((f) => f.path === filter.path);
+        return facet ? [{ ...facet, label: filter.label ?? facet.label, control: filter.control, ...(filter.presets && { presets: filter.presets }) }] : [];
+      });
+      // The flags column shows the type's toggle filters, the facets that read true or false.
+      const flags = menu.filter((f) => f.control === 'toggle');
+      const columns = ((type.columns as ColumnConfig[] | undefined) ?? []).flatMap((column): ColumnDef[] => {
+        const priority = column.priority === undefined ? {} : { priority: column.priority };
+        if (column.path === FLAGS) return flags.length === 0 ? [] : [{ path: FLAGS, label: column.label ?? flags.map(flagLetter).join(' · '), ...priority, flags }];
+        const def = defs.find((f) => f.path === column.path);
+        return def ? [{ path: def.path, label: column.label ?? def.label, ...priority, def }] : [];
+      });
       types.set(typeKey(rulesetId, typeId), {
         ruleset: rulesetId,
         type: typeId,
         label: type.label,
-        cardFields,
+        plural: type.plural,
         facets,
-        defaultFilters: (type.defaultFilters as string[] | undefined) ?? [],
+        fields: defs,
+        filters: menu,
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
+        columns,
+        view: type.view === 'cards' ? 'cards' : 'table',
       });
       for (const facet of facets) if (!filters.has(facet.path)) filters.set(facet.path, facet);
     }
@@ -182,8 +259,12 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
     labels: typeLabels,
     ...(Object.keys(aliases).length > 0 && { aliases }),
   };
+  const [firstRuleset, first] = Object.entries(registry)[0] ?? ['', undefined];
+  const named = first?.defaultType;
+  const defaultType = !first ? '' : typeKey(firstRuleset, named !== undefined && first.types[named] ? named : (Object.keys(first.types)[0] ?? ''));
   return {
     filters: [rulesetFilter, sourceFilter, authorFilter, typeFilter, ...filters.values()],
+    defaultType,
     defaultSort: LIBRARY_SORT,
     types,
     publishers: data.publishers,
@@ -221,38 +302,30 @@ export function filterDef(config: GalleryConfig, path: string): FilterDef | unde
   return config.filters.find((f) => f.path === path);
 }
 
-/**
- * The types the ruleset set and the type filter allow, in registry order (docs/site.md#gallery
- * "Sort"). The ruleset filter limits the types to its rulesets only while no source or author is
- * checked, since those add entries from any ruleset. Every type when neither limits them.
- */
-export function typesInScope(config: GalleryConfig, filters: ReadonlyMap<string, ActiveFilter> = new Map()): TypeInfo[] {
-  const values = (path: string) => {
-    const filter = filters.get(path);
-    return filter?.kind === 'enum' ? filter.values : [];
-  };
-  const allowed = (path: string, value: string) => values(path).length === 0 || values(path).includes(value);
-  const byRuleset = values(SOURCE).length === 0 && values(AUTHOR).length === 0;
-  return [...config.types.values()].filter(
-    (t) => (!byRuleset || allowed(RULESET, t.ruleset)) && allowed(TYPE, typeKey(t.ruleset, t.type).toLowerCase()),
-  );
-}
-
-/** The part of an active filter `typesInScope` reads; the gallery state's filter values fit it. */
+/** The part of an active filter the sort menu reads; the gallery state's filter values fit it. */
 export type ActiveFilter = { kind: 'enum'; values: string[] } | { kind: 'range' };
 
 /**
- * Sort choices: name, date added, then each facet of the types the ruleset and type filters
- * allow, in registry order (docs/site.md#gallery "Sort"). A path two types share is one choice,
- * labeled as the first of them labels it.
+ * The active type: the type filter's one value, as `<ruleset>/<type>` (docs/site.md#gallery "URL
+ * state"), or the default type while the filters name none.
+ */
+export function activeType(config: GalleryConfig, filters: ReadonlyMap<string, ActiveFilter> = new Map()): TypeInfo | undefined {
+  const filter = filters.get(TYPE);
+  const key = filter?.kind === 'enum' ? filter.values[0] : config.defaultType.toLowerCase();
+  return [...config.types.entries()].find(([k]) => k.toLowerCase() === key)?.[1];
+}
+
+/**
+ * Sort choices: name, date added, each facet of the active type that isn't card-only, in
+ * registry order, then the source, which the table's Source column sorts by (docs/site.md#gallery "Sort").
  */
 export function sortChoices(config: GalleryConfig, filters?: ReadonlyMap<string, ActiveFilter>): { path: string; label: string }[] {
-  const facets = new Map<string, string>();
-  for (const type of typesInScope(config, filters)) for (const f of type.facets) if (!facets.has(f.path)) facets.set(f.path, f.label);
+  const type = activeType(config, filters);
   return [
     { path: NAME, label: 'Name' },
     { path: CREATED, label: 'Date added' },
-    ...[...facets].map(([path, label]) => ({ path, label })),
+    ...(type?.facets ?? []).map((f) => ({ path: f.path, label: f.label })),
+    { path: SOURCE, label: 'Source' },
   ];
 }
 

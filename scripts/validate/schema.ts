@@ -111,15 +111,23 @@ export function formatErrors(errors: ErrorObject[] | null | undefined, prefix = 
   return [...messages];
 }
 
-export async function loadEnvelopeValidator(): Promise<ValidateFunction> {
-  return newAjv().compile((await readJson(join(PROJECT_ROOT, 'schemas/envelope.schema.json'))) as object);
+let envelopeValidatorCache: Promise<ValidateFunction> | undefined;
+
+export function loadEnvelopeValidator(): Promise<ValidateFunction> {
+  return (envelopeValidatorCache ??= readJson(join(PROJECT_ROOT, 'schemas/envelope.schema.json')).then((schema) =>
+    newAjv().compile(schema as object),
+  ));
 }
 
+let componentValidatorCache: Promise<ValidateFunction> | undefined;
+
 /** The component envelope (docs/content-model.md#components), which reuses the entry envelope's definitions. */
-export async function loadComponentValidator(): Promise<ValidateFunction> {
-  const ajv = newAjv();
-  ajv.addSchema((await readJson(join(PROJECT_ROOT, 'schemas/envelope.schema.json'))) as object);
-  return ajv.compile((await readJson(join(PROJECT_ROOT, 'schemas/component.schema.json'))) as object);
+export function loadComponentValidator(): Promise<ValidateFunction> {
+  return (componentValidatorCache ??= (async () => {
+    const ajv = newAjv();
+    ajv.addSchema((await readJson(join(PROJECT_ROOT, 'schemas/envelope.schema.json'))) as object);
+    return ajv.compile((await readJson(join(PROJECT_ROOT, 'schemas/component.schema.json'))) as object);
+  })());
 }
 
 /** Where the repo's rulesets live. */
@@ -132,10 +140,14 @@ export interface RulesValidators {
   pages: ValidateFunction;
 }
 
-export async function loadRulesValidators(): Promise<RulesValidators> {
-  const ajv = newAjv();
-  const load = async (name: string) => ajv.compile((await readJson(join(PROJECT_ROOT, 'schemas', name))) as object);
-  return { primitive: await load('primitive.schema.json'), groups: await load('rules-groups.schema.json'), pages: await load('rules-pages.schema.json') };
+let rulesValidatorsCache: Promise<RulesValidators> | undefined;
+
+export function loadRulesValidators(): Promise<RulesValidators> {
+  return (rulesValidatorsCache ??= (async () => {
+    const ajv = newAjv();
+    const load = async (name: string) => ajv.compile((await readJson(join(PROJECT_ROOT, 'schemas', name))) as object);
+    return { primitive: await load('primitive.schema.json'), groups: await load('rules-groups.schema.json'), pages: await load('rules-pages.schema.json') };
+  })());
 }
 
 export interface LoadedRuleset {
@@ -146,11 +158,25 @@ export interface LoadedRuleset {
   schemaIssues: { file: string; message: string }[];
 }
 
+const repoRulesetCache = new Map<string, Promise<LoadedRuleset | undefined>>();
+
 /**
  * Loads `rulesets/<id>/`: its module and every `schemas/<type>.schema.json`.
  * Returns undefined when the folder or its index.ts is missing.
  */
-export async function loadRuleset(id: string, rulesetsRoot: string = RULESETS_ROOT): Promise<LoadedRuleset | undefined> {
+export function loadRuleset(id: string, rulesetsRoot: string = RULESETS_ROOT): Promise<LoadedRuleset | undefined> {
+  if (resolve(rulesetsRoot) === resolve(RULESETS_ROOT)) {
+    let cached = repoRulesetCache.get(id);
+    if (!cached) {
+      cached = loadRulesetUncached(id, rulesetsRoot);
+      repoRulesetCache.set(id, cached);
+    }
+    return cached;
+  }
+  return loadRulesetUncached(id, rulesetsRoot);
+}
+
+async function loadRulesetUncached(id: string, rulesetsRoot: string): Promise<LoadedRuleset | undefined> {
   const dir = join(rulesetsRoot, id);
   let schemaFiles: string[];
   try {
@@ -183,9 +209,11 @@ export async function loadRuleset(id: string, rulesetsRoot: string = RULESETS_RO
   return { module: ruleset, stats, schemaIssues };
 }
 
+let registryCache: Promise<Registry> | undefined;
+
 /** config/types.json (docs/site.md#type-registry): the rulesets and types it registers, and each type's display keys. */
-export async function loadRegistry(): Promise<Registry> {
-  return (await readJson(join(PROJECT_ROOT, 'config/types.json'))) as Registry;
+export function loadRegistry(): Promise<Registry> {
+  return (registryCache ??= readJson(join(PROJECT_ROOT, 'config/types.json')) as Promise<Registry>);
 }
 
 export { readJson };

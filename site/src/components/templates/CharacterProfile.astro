@@ -34,7 +34,7 @@ import StatBlockHeader from './parts/StatBlockHeader.astro';
 type Props = TemplateProps;
 
 const { entry, derived, names, paths, mode = 'screen', level = 2 } = Astro.props;
-const refs = { names, ruleset: entry.ruleset, paths };
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
 const s = entry.stats as CharacterStats;
 const d = derived as unknown as Character;
 const casting = [...spellcastingLines(d, names), ...slotLines(d)];
@@ -46,7 +46,7 @@ const sub = level + 1;
   <StatBlockHeader name={entry.name} subtitle={classLevels(s, names)} level={level} />
   <PropertyList lines={identityLines(s)} refs={refs} />
   <PropertyList lines={combatLines(d)} />
-  <AbilityTable rows={abilityRows(d)} />
+  <AbilityTable rows={abilityRows(d)} mode={mode} />
   <section class="character-section">
     <Heading level={sub} class="statblock-heading">Skills</Heading>
     <ul class="character-skills">

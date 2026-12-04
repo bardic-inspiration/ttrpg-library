@@ -16,4 +16,9 @@ describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
     expect(html).toContain('link');
     expect(html).toContain('Title');
   });
+
+  it('renders ref tokens as plain names when plain is set, for print and capture', () => {
+    const names = new Map([['spell/fireball', 'Fireball']]);
+    expect(renderMarkdown('Casts {ref:spell/fireball}.', { names, ruleset: 'dnd-5e-2024', plain: true })).toBe('<p>Casts Fireball.</p>\n');
+  });
 });

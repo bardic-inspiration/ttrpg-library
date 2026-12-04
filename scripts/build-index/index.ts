@@ -12,7 +12,9 @@ import { diagramPath } from '../validate/diagram.ts';
 import { MAP_TYPE } from '../validate/library.ts';
 import { entryZones, type Link } from '../validate/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
-import { cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '../../lib/rules.ts';
+import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '../../lib/rules.ts';
+import { at, refKeys } from './facet-path.ts';
+import { buildRulesIndex, type RulesIndexItem } from './rules-index.ts';
 import { isFlag, type Schema, type SchemaSet } from './schema-walk.ts';
 import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '../../rulesets/module.ts';
 
@@ -33,16 +35,46 @@ export interface Facet {
   cardOnly?: boolean;
 }
 
+/** How a type finds similar entries on its detail page (docs/site.md#type-registry). */
+export interface SimilarConfig {
+  match?: string[];
+  prefer?: string[];
+  near?: string;
+}
+
 export interface TypeConfig {
   label: string;
   plural: string;
   template: string;
   facets: Facet[];
+  similar?: SimilarConfig;
   [key: string]: unknown;
 }
 
 /** config/types.json (docs/site.md#type-registry). */
-export type Registry = Record<string, { label: string; types: Record<string, TypeConfig> }>;
+/** A labelled group of a ruleset's types in the contents sidebar (docs/site.md#type-registry). */
+export interface ChapterGroupConfig {
+  label: string;
+  types: string[];
+}
+
+/**
+ * A group of rule chips on a ruleset's landing page (docs/site.md#type-registry): every primitive
+ * of a rules type, by name, or the rules named by key (`glossary/dash`), in order.
+ */
+export type QuickReferenceGroup = { label: string; type: string } | { label: string; refs: string[] };
+
+export type Registry = Record<
+  string,
+  {
+    label: string;
+    edition?: string;
+    defaultType?: string;
+    chapters?: ChapterGroupConfig[];
+    quickReference?: QuickReferenceGroup[];
+    types: Record<string, TypeConfig>;
+  }
+>;
 
 /** One record of library.json, in the docs/site.md#index-build shape and key order. */
 export interface LibraryRecord {
@@ -79,6 +111,8 @@ export interface BuildResult {
   files: string[];
   /** Each entry's export bundle (docs/site.md#index-build step 2), in record order. */
   bundles: ExportBundle[];
+  /** Each ruleset's rules index (`data/<ruleset>/rules.json`), keyed by ruleset id. */
+  rulesIndex: Map<string, RulesIndexItem[]>;
 }
 
 /** `data/<ruleset>/<type>/<id>.export.json`: the entry and its derived values, as an exporter receives them (docs/export.md#exporter-interface). */
@@ -105,42 +139,11 @@ async function loadSchemas(ruleset: string, rulesetsRoot: string): Promise<{ fil
 }
 
 /**
- * The value at a dotted path such as `stats.abilities.str`, or undefined. Through an array of objects
- * the rest of the path reads each item, `stats.classes.class` giving every class's `class`: nested
- * arrays flatten, each value once in first-seen order, and undefined when no item has it.
- */
-function at(value: unknown, path: string): unknown {
-  return walk(value, path.split('.'));
-}
-
-function walk(current: unknown, keys: string[]): unknown {
-  if (keys.length === 0) return current;
-  if (Array.isArray(current)) {
-    const values = current.flatMap((item) => {
-      if (typeof item !== 'object' || item === null || Array.isArray(item)) return [];
-      const value = walk(item, keys);
-      return value === undefined ? [] : Array.isArray(value) ? value : [value];
-    });
-    const unique = values.filter((v, i) => values.findIndex((w) => JSON.stringify(w) === JSON.stringify(v)) === i);
-    return unique.length > 0 ? unique : undefined;
-  }
-  if (typeof current !== 'object' || current === null) return undefined;
-  return walk((current as Record<string, unknown>)[keys[0]!], keys.slice(1));
-}
-
-/** A ref facet's value as keys: a ref object reads as its `ref`, an array item by item. */
-function refKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(refKeys);
-  const ref = typeof value === 'object' && value !== null ? (value as { ref?: unknown }).ref : undefined;
-  return typeof ref === 'string' ? ref : value;
-}
-
-/**
  * The registry's facets for one entry, in registry order (docs/site.md#type-registry). A missing value
  * is left out, except an omitted optional flag, which reads as `false` (docs/content-model.md#situational-fields).
  * A ref facet holds its refs' keys.
  */
-function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
+export function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
   const source = { stats: item.stats, derived: item.derived };
   const out: Record<string, unknown> = {};
   for (const { path, ref } of facets) {
@@ -159,7 +162,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  */
 export async function buildIndex(root: string, options: BuildOptions = {}): Promise<BuildResult> {
   const { errors, warnings, entries, components, rules, ruleLinks } = await validateLibrary(root, options);
-  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [] };
+  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [], rulesIndex: new Map() };
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
   const assetsRoot = options.assetsRoot ?? dirname(resolve(root));
@@ -265,6 +268,22 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     }
   }
 
+  // Build each ruleset's rules index (`data/<ruleset>/rules.json`).
+  const allPaths = new Map<string, string>();
+  for (const data of rules) {
+    for (const [key, path] of rulePaths(data)) allPaths.set(key, path);
+  }
+  for (const { entry } of components) {
+    const parent = entry.parent as string | undefined;
+    if (parent) allPaths.set(`${entry.type}/${entry.id}`, `${entry.ruleset}/${parent}/#${anchorId(`${entry.type}/${entry.id}`)}`);
+  }
+  const rulesIndex = new Map<string, RulesIndexItem[]>();
+  for (const data of rules) {
+    if (data.pages.length === 0) continue;
+    const module = (await loadRuleset(data.ruleset, rulesetsRoot))?.module;
+    rulesIndex.set(data.ruleset, buildRulesIndex(data, registry, nameOf, allPaths, module));
+  }
+
   rows.sort(
     (a, b) => compare(a.record.ruleset, b.record.ruleset) || compare(a.record.type, b.record.type) || compare(a.record.id, b.record.id),
   );
@@ -274,13 +293,15 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     records: rows.map((row) => row.record),
     files: rows.map((row) => row.file),
     bundles: rows.map((row) => row.bundle),
+    rulesIndex,
   };
 }
 
 /**
  * Writes `<out>/library.json`, copies each entry's raw file to
- * `<out>/data/<ruleset>/<type>/<id>.json`, and writes its export bundle beside
- * it as `<id>.export.json` (docs/site.md#index-build step 2). `data/` is cleared first, so a
+ * `<out>/data/<ruleset>/<type>/<id>.json`, writes its export bundle beside
+ * it as `<id>.export.json`, and writes `<out>/data/<ruleset>/rules.json`
+ * (docs/site.md#index-build step 2). `data/` is cleared first, so a
  * deleted entry leaves no stale file behind.
  */
 export async function writeIndex(root: string, out: string, result: BuildResult): Promise<void> {
@@ -291,6 +312,11 @@ export async function writeIndex(root: string, out: string, result: BuildResult)
     await mkdir(dirname(target), { recursive: true });
     await copyFile(resolve(root, result.files[i] ?? ''), target);
     await writeFile(join(dirname(target), `${record.id}.export.json`), `${JSON.stringify(result.bundles[i])}\n`);
+  }
+  for (const [ruleset, items] of result.rulesIndex) {
+    const target = join(out, 'data', ruleset, 'rules.json');
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, `${JSON.stringify(items)}\n`);
   }
   await writeFile(join(out, 'library.json'), `${JSON.stringify(result.records)}\n`);
 }

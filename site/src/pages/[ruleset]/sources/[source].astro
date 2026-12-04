@@ -1,0 +1,21 @@
+---
+// A source's page (docs/site.md#source-pages): one per source in each ruleset's contents sidebar.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import SourcePage from '../../../components/source/SourcePage.astro';
+import { loadSourcePages } from '../../../lib/landing-load';
+import type { Registry } from '../../../lib/gallery/config';
+import registryJson from '@library/config/types.json';
+
+export const getStaticPaths = (() => {
+  const registry = registryJson as unknown as Registry;
+  return Object.entries(registry).flatMap(([ruleset, config]) =>
+    loadSourcePages(registry, ruleset).map((page) => ({ params: { ruleset, source: page.source.slug }, props: { page, rulesetLabel: config.label } })),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, rulesetLabel } = Astro.props;
+---
+<Base title={`${page.source.name} · ${rulesetLabel} · TTRPG Content Library`} crumb={page.source.name}>
+  <SourcePage page={page} />
+</Base>

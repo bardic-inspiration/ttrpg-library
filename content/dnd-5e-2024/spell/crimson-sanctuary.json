@@ -1,0 +1,62 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "crimson-sanctuary",
+  "name": "Crimson Sanctuary",
+  "summary": "Surrounds you with a consecrated ward that burns undead and shields allies’ minds.",
+  "description": "Soft rose-gold runes spin in a slow ring around your boots, smelling faintly of frankincense and rain.",
+  "stats": {
+    "level": 4,
+    "school": "abjuration",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/paladin"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self",
+      "area": {
+        "shape": "emanation",
+        "size": 15
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a silver reliquary worth 100+ GP",
+        "costGp": 100
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Consecrated ward-light fills a 15-foot {ref:glossary/emanation} originating from you for the duration. Undead and Fiends treat the area as {ref:glossary/difficult-terrain}, and allies inside the area have {ref:glossary/advantage} on saving throws against being {ref:condition/charmed} or {ref:condition/frightened}. When an Undead or Fiend enters the area for the first time on a turn or starts its turn there, it makes a Charisma saving throw, taking 4d8 Radiant damage on a failed save or half as much damage on a successful one.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 4."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

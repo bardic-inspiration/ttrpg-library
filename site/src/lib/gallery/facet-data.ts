@@ -119,9 +119,42 @@ export function facetData(
 }
 
 /**
+ * The facet data one `<ruleset>/<type>` needs for its filter labels: the ref names its own ref
+ * facets hold, its own groups, and its ruleset's publisher.
+ */
+export function typeFacetData(
+  ruleset: string,
+  type: string,
+  registry: Registry,
+  entries: Source[],
+  names: Map<string, string>,
+  rules: RulesData[],
+  publishers: Record<string, string> = rulesetPublishers(),
+): FacetData {
+  const typeConfig = registry[ruleset]?.types[type];
+  const scopedRegistry: Registry = typeConfig
+    ? { [ruleset]: { ...registry[ruleset]!, types: { [type]: typeConfig } } }
+    : {};
+  const ofType = entries.filter((e) => e.entry.ruleset === ruleset && e.entry.type === type);
+  const full = facetData(scopedRegistry, ofType, names, rules, publishers, {});
+  const publisher = publishers[ruleset];
+  return {
+    names: full.names,
+    groups: full.groups,
+    publishers: publisher !== undefined ? { [ruleset]: publisher } : {},
+    chips: {},
+  };
+}
+
+/**
  * The whole library's facet data, at build time: what the Library's island and the print view,
  * which reads a gallery query (docs/export.md#print), are given. Pass the rules and entries a page
  * has already loaded.
  */
 export const libraryFacetData = (rules: RulesData[] = loadRules(), all: LoadedEntry[] = loadEntries(rules)): FacetData =>
   facetData(registryJson as unknown as Registry, all, entryNames(all, rules), rules);
+
+let headerData: FacetData | undefined;
+
+/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site.md#the-collection). */
+export const headerFacetData = (): FacetData => (headerData ??= libraryFacetData());

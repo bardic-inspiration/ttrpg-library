@@ -1,0 +1,35 @@
+---
+// A card entry's capture fragment (docs/export.md#png): its capture source as bare markup, with no
+// page shell, that the PNG exporter fetches and captures off-screen. Served at
+// `capture/<ruleset>/<type>/<id>/`, so an export loads only the cart's entries. A primitive with a
+// gallery card has one too; a page type (class, subclass, species) has none. Every page carries
+// the styles (layouts/Base.astro).
+import type { GetStaticPaths } from 'astro';
+import CaptureSource from '../../../../components/detail/CaptureSource.astro';
+import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../../lib/library';
+import { loadRules, primitiveCards } from '../../../../lib/rules';
+
+export const partial = true;
+
+export const getStaticPaths = (() => {
+  const rules = loadRules();
+  const all = loadEntries(rules);
+  const names = entryNames(all, rules);
+  const paths = refPaths(rules, all);
+  return sampleEntries(
+    [...all, ...primitiveCards(rules).map((card) => card.loaded)].filter(({ entry }) => !isPageType(entry.ruleset, entry.type)),
+  ).map((loaded) => ({
+    params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
+    props: { loaded, names, paths },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  loaded: LoadedEntry;
+  names: Map<string, string>;
+  paths: Map<string, string>;
+}
+
+const { loaded, names, paths } = Astro.props;
+---
+<CaptureSource loaded={loaded} names={names} paths={paths} />

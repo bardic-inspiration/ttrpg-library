@@ -1,0 +1,122 @@
+/*
+ * The Collection (docs/site.md#the-collection; docs/styling.md#styling-system: an island's styles
+ * sit in one stylesheet beside its components): the bookmark on cards, a detail page's Collection
+ * button, the top bar's Collection button, and the drawer's head, body, and foot.
+ */
+@layer components {
+  /* The bookmark: a square icon with no border or ground, muted; the accent red when collected; ink on the sheet with a strong-rule border when hovered. */
+  .bookmark.button {
+    justify-self: end;
+    inline-size: var(--bookmark-size);
+    block-size: var(--bookmark-size);
+    color: var(--bookmark-color);
+
+    &[aria-pressed='true'] {
+      color: var(--bookmark-on-color);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--bookmark-hover-border);
+      background: var(--bookmark-hover-bg);
+      color: var(--bookmark-hover-color);
+    }
+  }
+
+  .entry-cart {
+    justify-self: start;
+  }
+
+  /* The top bar's button shows the word Collection from the frame's breakpoint up; below it, the word is visually hidden. */
+  .collection-button__word {
+    position: var(--collection-word-position);
+    inline-size: var(--collection-word-size);
+    block-size: var(--collection-word-size);
+    overflow: hidden;
+    clip-path: var(--collection-word-clip);
+    white-space: nowrap;
+  }
+
+  .collection__heading {
+    display: grid;
+    gap: var(--space-3xs);
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  .collection__title {
+    font-family: var(--font-display);
+    font-size: var(--collection-title-size);
+    font-variant: normal;
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
+  }
+
+  .collection__group + .collection__group {
+    margin-block-start: var(--space-m);
+  }
+
+  /* A group's eyebrow, "Creatures · 3", in its type's accent. */
+  .collection__group-title {
+    --eyebrow-color: var(--accent);
+
+    margin: 0;
+  }
+
+  /* One column: the drawer is narrower than two. */
+  .collection__rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collection__empty {
+    display: grid;
+    gap: var(--space-2xs);
+    color: var(--color-text-muted);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .collection__empty-title {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    color: var(--color-text);
+  }
+
+  /* The foot (docs/export.md#controls): the title, the formats two per row, each centered in its cell, then Clear and the export status. */
+  .set-actions {
+    display: grid;
+    gap: var(--space-2xs);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .set-actions__formats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs);
+
+    & > .button {
+      justify-content: center;
+    }
+  }
+
+  .set-actions__clear {
+    justify-self: start;
+  }
+
+  .set-actions__feedback {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .set-actions__status {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+}

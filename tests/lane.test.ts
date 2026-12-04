@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkLane, isDocsPath, isTestTextPath, laneOf, needsMigrationLabel, waitForLabel } from '../scripts/lane/index.ts';
+import { checkLane, isDocsPath, isSiteBuildPath, isTestTextPath, isValidatePath, laneOf, needsMigrationLabel, waitForLabel } from '../scripts/lane/index.ts';
+import { selectTests } from '../scripts/lane/select-tests.ts';
 
 describe('laneOf', () => {
   it.each([
@@ -34,7 +35,17 @@ describe('checkLane', () => {
 
   it('passes an unprefixed branch that touches no content', () => {
     const result = checkLane({ branch: 'user-patch-1', paths: ['README.md'], labels: [] });
-    expect(result).toEqual({ lane: 'dev', contentChanged: false, docsOnly: true, textOnly: false, milestone: false, originalsChanged: false, errors: [] });
+    expect(result).toEqual({
+      lane: 'dev',
+      contentChanged: false,
+      docsOnly: true,
+      textOnly: false,
+      milestone: false,
+      originalsChanged: false,
+      validateNeeded: false,
+      siteBuildNeeded: false,
+      errors: [],
+    });
   });
 
   it('fails an unprefixed branch that touches content without the migration label', () => {
@@ -53,7 +64,17 @@ describe('checkLane', () => {
       paths: ['content/dnd-5e-2024/creature/cinder-hound.json', 'assets/images/x.png'],
       labels: [],
     });
-    expect(result).toEqual({ lane: 'content', contentChanged: true, docsOnly: false, textOnly: false, milestone: false, originalsChanged: false, errors: [] });
+    expect(result).toEqual({
+      lane: 'content',
+      contentChanged: true,
+      docsOnly: false,
+      textOnly: false,
+      milestone: false,
+      originalsChanged: false,
+      validateNeeded: true,
+      siteBuildNeeded: false,
+      errors: [],
+    });
   });
 
   it('passes a content PR that adds an import\'s line to ATTRIBUTION.md (docs/generation.md#imports)', () => {
@@ -90,7 +111,17 @@ describe('checkLane', () => {
 
   it('passes a dev PR that touches no content', () => {
     const result = checkLane({ branch: 'dev/lane-ci', paths: ['SPEC.md'], labels: [] });
-    expect(result).toEqual({ lane: 'dev', contentChanged: false, docsOnly: true, textOnly: false, milestone: false, originalsChanged: false, errors: [] });
+    expect(result).toEqual({
+      lane: 'dev',
+      contentChanged: false,
+      docsOnly: true,
+      textOnly: false,
+      milestone: false,
+      originalsChanged: false,
+      validateNeeded: false,
+      siteBuildNeeded: false,
+      errors: [],
+    });
   });
 
   it('fails a dev PR that touches content without the migration label', () => {
@@ -111,7 +142,17 @@ describe('checkLane', () => {
       paths: ['content/dnd-5e-2024/creature/a.json'],
       labels: ['dev', 'migration'],
     });
-    expect(result).toEqual({ lane: 'dev', contentChanged: true, docsOnly: false, textOnly: false, milestone: false, originalsChanged: false, errors: [] });
+    expect(result).toEqual({
+      lane: 'dev',
+      contentChanged: true,
+      docsOnly: false,
+      textOnly: false,
+      milestone: false,
+      originalsChanged: false,
+      validateNeeded: true,
+      siteBuildNeeded: false,
+      errors: [],
+    });
   });
 });
 
@@ -295,5 +336,37 @@ describe('waiting for the labeler (docs/workflow.md#labeling)', () => {
     const waits: number[] = [];
     await waitForLabel('migration', async () => [], { attempts: 3, delayMs: 5000, sleep: async (ms) => void waits.push(ms) });
     expect(waits).toEqual([5000, 5000, 5000]);
+  });
+});
+
+describe('isValidatePath and isSiteBuildPath (docs/workflow.md#ci-checks)', () => {
+  it('skips content-checks for script-only dev PRs and skips astro build for content-only PRs', () => {
+    expect(isValidatePath('scripts/generate/gap.ts')).toBe(false);
+    expect(isSiteBuildPath('scripts/generate/gap.ts')).toBe(false);
+    expect(isValidatePath('content/dnd-5e-2024/spell/augury.json')).toBe(true);
+    expect(isSiteBuildPath('content/dnd-5e-2024/spell/augury.json')).toBe(false);
+    expect(isSiteBuildPath('site/src/pages/index.astro')).toBe(true);
+    expect(isSiteBuildPath('rulesets/dnd-5e-2024/encounters.ts')).toBe(true);
+    expect(isSiteBuildPath('rulesets/dnd-5e-2024/guidelines/spell.md')).toBe(false);
+  });
+});
+
+describe('selectTests (docs/workflow.md#ci-checks)', () => {
+  it('runs the full suite on milestone PRs and shared-infra changes', () => {
+    expect(selectTests(['site/src/pages/index.astro'], true)).toEqual({ runAll: true, extraTests: [] });
+    expect(selectTests(['scripts/validate/schema.ts'], false)).toEqual({ runAll: true, extraTests: [] });
+    expect(selectTests(['tests/helpers.ts'], false)).toEqual({ runAll: true, extraTests: [] });
+  });
+
+  it('adds non-imported test targets when schemas, config, content, or guidelines change', () => {
+    expect(selectTests(['site/src/components/Shell.astro'], false)).toEqual({ runAll: false, extraTests: [] });
+    expect(selectTests(['rulesets/dnd-5e-2024/guidelines/spell.md'], false)).toEqual({
+      runAll: false,
+      extraTests: ['tests/rulesets/guidelines.test.ts', 'tests/generate-skill.test.ts'],
+    });
+    expect(selectTests(['schemas/envelope.schema.json'], false)).toEqual({
+      runAll: false,
+      extraTests: ['tests/validate.test.ts', 'tests/rulesets/dnd-5e-2024/schemas.test.ts', 'tests/build-index.test.ts'],
+    });
   });
 });

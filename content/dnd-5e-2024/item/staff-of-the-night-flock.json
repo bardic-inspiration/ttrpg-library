@@ -1,0 +1,54 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "staff-of-the-night-flock",
+  "name": "Staff of the Night Flock",
+  "summary": "A bat-carved darkwood staff commanding spectral flocks, terror, and deep darkness.",
+  "description": "Topped with folded obsidian bat wings around a pale moonstone, the staff rustles softly whenever carried under open night skies.",
+  "stats": {
+    "category": "staff",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 10,
+      "recharge": "1d6 + 4 daily at dusk",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the staff scatters into ash."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/darkness"
+        },
+        "chargeCost": 2
+      },
+      {
+        "spell": {
+          "ref": "spell/vesper-flock"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/bloodcurdle"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While holding this staff, you can expend charges to cast *{ref:spell/darkness}* (2 charges), *{ref:spell/vesper-flock}* (3 charges), or *{ref:spell/bloodcurdle}* (3 charges)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -10,7 +10,9 @@ Sessions start with no memory of earlier ones. Decisions, follow-ups, and
 open questions go into the docs, the specs, issues, and PR descriptions,
 never only into a chat. Because they do, a session can stay small: one issue
 per session, and a new session for the next.
-A long session costs more on every turn as its context grows.
+A long session costs more on every turn as its context grows, and one that
+compacts loses detail it can't get back, so a session whose context is filling
+before its issue is done hands off instead ("Dev workflow").
 
 ## Lanes
 
@@ -121,6 +123,18 @@ Every content session, routine or not, follows these:
 7. **Watch it to green.** Fix red CI and conflicts on the same branch, and
    answer review comments.
 
+**Keep the context small.** Most of a session's context goes to reading and
+tool output, not to the diff it writes. Read only the docs and spec sections
+the task touches, keep test and CI output to the failures, and hand broad
+searches to a subagent where the agent has one, so only its findings come back.
+
+**Hand off before compacting.** When a session's context is filling before its
+PR is ready, it stops at a clean point instead of letting the context compact:
+it commits and pushes what builds and passes, opens the PR as a draft if none is
+open, writes in the PR description what is done and what remains, stops
+watching the PR, and reports a handoff. A fresh session continues the same
+issue from the branch and the PR, merging `main` in first if it has moved.
+
 Docs-only changes skip step 3. To explore an idea without committing to it,
 use a `spike/<question>` branch and a draft PR. The lane check rejects that
 prefix, so a spike can't merge. Record what you learned, then close the PR.
@@ -135,6 +149,21 @@ follow [Requests](docs/generation.md#requests).
 
 A dev issue states what to do, the docs or spec section it implements,
 and how to tell it's done.
+
+### Task size
+
+A task is as much as one session can build, see through review, and merge
+without its context compacting. A diff of 1,000 to 1,500 lines, docs included,
+fits. A milestone is one or two tasks:
+
+- **Split only at a seam** where the first task's PR leaves `main` complete
+  (see "Rules"). An area that fits one session is one task.
+- **Group by the code the work touches,** not by the spec's headings, so no
+  session re-reads code a sibling task already loaded.
+- **The hardest cases go first,** in the first task, so what they teach shapes
+  the rest of the area.
+- **A task that hands off twice is too large:** it goes back to the owner to
+  split.
 
 Bundle small related dev issues (a few lines each, same area) into one issue
 and one PR, and close the originals as duplicates. Only a larger change stays
@@ -179,22 +208,18 @@ a pending manual check never blocks a milestone or the next task.
 
 ### Dev Queue
 
-Milestone issues, in milestone order (or, when no milestone is open, the
-"Spot Fixes" issue below), then track issues, in the order
-[`spec/tracks/`](spec/tracks/README.md#tracks) lists them, and their
-sub-issues (GitHub's order) are one queue. Work earmarked for a future version goes in that version's
-"Spec Considerations" issue (#532 for v1.3.0, #370 for v2.0.0), outside the queue; work for
-a version being built is an amendment to its spec.
+The [roadmap](spec/roadmap.md#order) sets the order: the open version's
+milestone issues, then, when none is open, its "Spot Fixes" issue, then the
+track issues. Their sub-issues (GitHub's order) are one queue. Work earmarked
+for a future version goes in that version's "Spec Considerations" issue (#532
+for v1.3.0, #370 for v2.0.0), outside the queue; work for a version being
+built is an amendment to its spec.
 
-- **The active queue** is the one open tracking issue labeled `queue`: the
-  current milestone, or the "Spot Fixes" issue. It is tied to a version;
-  tracks are side queues and never carry the label. "Place" and "Pick" start
-  at the labeled issue, and the tracks come after it. Move the label to the
-  next milestone when one starts, and take it off an issue when it closes.
-- **No open milestone:** new dev issues go under a "<version> Spot Fixes"
-  tracking issue labeled `queue`, where `<version>` is the latest release's
-  tag (`v1.1.0`), or the latest spec's version if there is no release.
-  Create it if it doesn't exist.
+- **The active queue** is the first open tracking issue in the roadmap's order
+  ([Active queue](spec/roadmap.md#active-queue)). No label marks it. "Place"
+  and "Pick" start there, and the tracks come after it.
+- **No open milestone:** new dev issues go under the version's Spot Fixes
+  issue ([Order](spec/roadmap.md#order)).
 - **Place** every new dev issue with `sub_issue_write`. Put it before the
   first issue that depends on it, and say why in a comment. If unsure, leave
   it unattached and ask the user.
@@ -203,6 +228,19 @@ a version being built is an amendment to its spec.
   that PR's CI and comments instead. If that PR is only waiting on human
   review, stop and say so. A milestone waiting only on a human check doesn't
   block the next one.
+
+### Orchestration
+
+An orchestrator session may work the queue by spawning one worker session per
+issue ([`docs/orchestration.md`](docs/orchestration.md)). It follows rules and
+interprets nothing: it edits no file, pushes nothing, and decides nothing an
+issue or the spec leaves open. It resumes a worker paused by a usage limit,
+squash-merges a worker's ready PR only as a fallback, and closes a milestone's
+tracking issue once every sub-issue is closed. A worker is an ordinary
+dev session doing one issue. It follows everything in this file, fixes its PR's
+conflicts by merging `main` in, squash-merges the PR once CI is green, its
+review threads are resolved, and no review requests changes, and ends its turn
+with the report its prompt names.
 
 ## Commands
 

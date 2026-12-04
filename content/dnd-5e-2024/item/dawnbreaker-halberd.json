@@ -1,0 +1,47 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "dawnbreaker-halberd",
+  "name": "Dawnbreaker Halberd",
+  "summary": "A heavy silvered polearm that blazes with golden light and sears the undead.",
+  "description": "Forged for cathedral gate-guards in troubled border keeps, its axe blade carries an etched sun-wheel that catches even the faintest candle spark.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/halberd"
+        },
+        {
+          "ref": "equipment/hooked-glaive"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 2
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon. When you hit an Undead with it, the target takes an extra 1d6 Radiant damage. As a {ref:glossary/bonus-action}, you can cause the blade to shed {ref:glossary/bright-light} in a 20-foot radius and {ref:glossary/dim-light} for an additional 20 feet, or extinguish the light."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

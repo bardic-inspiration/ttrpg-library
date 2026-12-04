@@ -1,0 +1,28 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "garlic-braid",
+  "name": "Garlic Braid",
+  "summary": "A pungent braid of wild garlic crushed to mask scent and turn away keen-nosed predators.",
+  "description": "Harvested in late summer and hung beneath cottage eaves, these thick plaits are woven from sharp-cloved mountain garlic. Hunters tuck a fresh braid inside a coat pocket before entering subterranean lairs.",
+  "stats": {
+    "group": "adventuring-gear",
+    "cost": {
+      "amount": 2,
+      "unit": "gp"
+    },
+    "weight": 1,
+    "text": "As a {ref:glossary/utilize} action, you can crush the braid to fill a 5-foot {ref:glossary/cube} centered on you with acrid fumes for 1 minute. Beasts and Undead within the area have {ref:glossary/disadvantage} on Wisdom (Perception) checks that rely on smell."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

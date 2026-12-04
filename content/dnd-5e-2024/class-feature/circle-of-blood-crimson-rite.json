@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "circle-of-blood-crimson-rite",
+  "name": "Crimson Rite",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "As a {ref:glossary/bonus-action}, you can expend a use of your Wild Shape to shroud yourself in swirling ruby mist for 10 minutes, rather than transforming into a Beast. The shroud ends early if you have the {ref:condition/incapacitated} condition.\n\nWhile the shroud lasts, you gain {ref:glossary/temporary-hit-points} equal to twice your Druid level when you activate it, and once per turn when you hit with a melee attack or deal damage with a Druid spell, you can deal an extra 1d6 Necrotic damage to one target. If you are {ref:glossary/bloodied} when you deal this extra damage, you regain {ref:glossary/hit-points} equal to your Wisdom modifier (minimum of 1)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

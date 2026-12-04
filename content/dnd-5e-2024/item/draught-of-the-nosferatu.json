@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "draught-of-the-nosferatu",
+  "name": "Draught of the Nosferatu",
+  "summary": "A thick crimson draught granting spider climb, necrotic resistance, and life-stealing strikes.",
+  "description": "Stoppered in smoked glass sealed with black wax, the potion looks almost opaque until held against candlelight.",
+  "stats": {
+    "category": "potion",
+    "rarity": "rare",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, for 1 hour you gain {ref:glossary/resistance} to Necrotic damage, a {ref:glossary/climb-speed} equal to your {ref:glossary/speed} on vertical surfaces and ceilings, and your {ref:glossary/unarmed-strike}s deal an extra 1d6 Necrotic damage on a hit, restoring {ref:glossary/hit-points} to you equal to half the Necrotic damage dealt."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

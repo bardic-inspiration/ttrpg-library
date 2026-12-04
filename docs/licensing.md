@@ -20,8 +20,10 @@ are public, so this is right from day one.
 
 ### SRD attribution
 
-The full SRD attribution statement is in `ATTRIBUTION.md`, the site footer on
-every page, the `/about/` page, and after the last entry of every print run:
+The full SRD attribution statement is in `ATTRIBUTION.md`, the Attribution
+section of the repository's `README.md`, which every page's footer links
+(**Attribution**) and `/about/` redirects to, and after the last entry of
+every print run, which carries its own copy:
 
 > This work includes material from the System Reference Document 5.2 ("SRD
 > 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd.
@@ -94,15 +96,18 @@ The blocklist is the minimum. The guidelines' naming rules and the SRD rules
 Another ruleset needs its own licensing review and attribution statement before
 it's added. The statement is text, not configuration: the dev PR that adds the
 ruleset writes it into `ATTRIBUTION.md` and wherever its licensing review says
-it must show, as the SRD statement shows in the site footer, on `/about/`, and
-in short form on PNG captures and printed pages.
+it must show, as the SRD statement shows in the README's Attribution section
+that the contents sidebar's foot links, after a print run, and in short form on PNG captures
+and printed pages.
 
 ## Where the rules live
 
 - `LICENSE`, `LICENSE-CONTENT`, `ATTRIBUTION.md`.
 - `config/licenses.json` and `lib/licenses.ts`: the source allowlist.
 - `config/blocklist.json`; the matcher is `termMatcher` in `lib/text.ts`.
-- `site/src/components/Footer.astro`, `site/src/pages/about.astro`.
+- `README.md` (its Attribution section), `site/src/components/shell/Contents.astro`,
+  `site/src/pages/print/index.astro`, and `site/src/pages/about.astro` (the
+  redirect).
 
 ## Extending
 

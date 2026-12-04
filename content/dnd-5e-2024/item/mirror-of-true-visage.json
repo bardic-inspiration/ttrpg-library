@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "mirror-of-true-visage",
+  "name": "Mirror of True Visage",
+  "summary": "A silver-backed hand mirror that exposes undead disguises and illusory faces.",
+  "description": "Framed in tarnished pewter and etched with weeping willow leaves, its glass turns faintly frosty when turned toward someone hiding behind glamour or undead flesh.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dawn"
+    },
+    "effect": "While holding this mirror, you see Undead and shape-shifted creatures reflected in their true forms (or as empty glass if an Undead casts no reflection). As a {ref:glossary/magic} action, you can expend 1 charge to peer through the mirror at a creature within 30 feet, gaining {ref:glossary/truesight} out to 30 feet against that creature until the end of your turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

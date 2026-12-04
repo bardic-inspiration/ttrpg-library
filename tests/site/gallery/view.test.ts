@@ -23,7 +23,8 @@ describe('finding the example entries', () => {
     expect(view(fixtures, library, '?q=cinder')).toEqual(['Cinder Hound']);
     expect(view(fixtures, library, '?q=CIND')).toEqual(['Cinder Hound']);
     expect(view(fixtures, library, '?q=hound')).toEqual(['Cinder Hound']);
-    expect(view(fixtures, library, '?q=frost')).toHaveLength(2);
+    expect(view(fixtures, library, '?q=frost&f.type=spell')).toEqual(['Frost Lance']);
+    expect(view(fixtures, library, '?q=frost&f.type=item')).toEqual(['Wand of Frost Lances']);
   });
 
   it('with no fuzzy matching', () => {
@@ -37,16 +38,18 @@ describe('finding the example entries', () => {
   it('by facet', () => {
     expect(view(fixtures, library, '?f.stats.cr=2..2')).toEqual(['Cinder Hound']);
     expect(view(fixtures, library, '?f.stats.cr=3..')).toEqual([]);
-    expect(view(fixtures, library, '?f.stats.rarity=uncommon')).toEqual(['Wand of Frost Lances']);
+    expect(view(fixtures, library, '?f.type=item&f.stats.rarity=uncommon')).toEqual(['Wand of Frost Lances']);
+    expect(view(fixtures, library, '?f.type=item&f.stats.rarity=rare')).toEqual([]);
     expect(view(fixtures, library, '?f.type=spell')).toEqual(['Frost Lance']);
   });
 
-  it('by type, through the type filter', () => {
+  it('by type, through the type filter, one type at a time', () => {
     expect(view(fixtures, library, '?f.type=creature')).toEqual(['Cinder Hound']);
+    expect(view(fixtures, library, '?f.type=class')).toEqual(['Sorcerer', 'Wizard']);
   });
 
   it('by ruleset, through the ruleset filter', () => {
-    expect(view(fixtures, library, '?f.ruleset=dnd-5e-2024')).toHaveLength(fixtures.length);
+    expect(view(fixtures, library, '?f.ruleset=dnd-5e-2024&f.type=class')).toHaveLength(2);
     expect(view(fixtures, library, '?f.ruleset=another-ruleset')).toEqual([]);
   });
 });
@@ -96,21 +99,22 @@ describe('a range facet over a span (docs/site.md#type-registry)', () => {
     record({ id: 'ambush', type: 'encounter', facets: { 'derived.xp': { min: 75, max: 675 } } }),
     record({ id: 'bugbear', type: 'encounter', facets: { 'derived.xp': { min: 200, max: 200 } } }),
     record({ id: 'court', type: 'encounter', facets: { 'derived.xp': { min: 1875, max: 1875 } } }),
-    record({ id: 'captain', facets: { 'derived.xp': 450 } }),
+    record({ id: 'captain', type: 'encounter', facets: { 'derived.xp': 450 } }),
     record({ id: 'blank', type: 'encounter' }),
   ];
+  const encounters = (query: string) => view(records, library, `?f.type=encounter&${query}`);
 
   it('matches a range filter the span overlaps, and a number in it', () => {
-    expect(view(records, library, '?f.derived.xp=500..700&sort=name:asc')).toEqual(['ambush']);
-    expect(view(records, library, '?f.derived.xp=400..500&sort=name:asc')).toEqual(['ambush', 'captain']);
-    expect(view(records, library, '?f.derived.xp=..75&sort=name:asc')).toEqual(['ambush']);
-    expect(view(records, library, '?f.derived.xp=675..&sort=name:asc')).toEqual(['ambush', 'court']);
-    expect(view(records, library, '?f.derived.xp=676..1874')).toEqual([]);
+    expect(encounters('f.derived.xp=500..700&sort=name:asc')).toEqual(['ambush']);
+    expect(encounters('f.derived.xp=400..500&sort=name:asc')).toEqual(['ambush', 'captain']);
+    expect(encounters('f.derived.xp=..75&sort=name:asc')).toEqual(['ambush']);
+    expect(encounters('f.derived.xp=675..&sort=name:asc')).toEqual(['ambush', 'court']);
+    expect(encounters('f.derived.xp=676..1874')).toEqual([]);
   });
 
   it('sorts a span by its minimum, with a missing value last either way', () => {
-    expect(view(records, library, '?sort=derived.xp:asc')).toEqual(['ambush', 'bugbear', 'captain', 'court', 'blank']);
-    expect(view(records, library, '?sort=derived.xp:desc')).toEqual(['court', 'captain', 'bugbear', 'ambush', 'blank']);
+    expect(encounters('sort=derived.xp:asc')).toEqual(['ambush', 'bugbear', 'captain', 'court', 'blank']);
+    expect(encounters('sort=derived.xp:desc')).toEqual(['court', 'captain', 'bugbear', 'ambush', 'blank']);
   });
 
   it('bounds the range by the lowest minimum and the highest maximum, and counts a span as a value', () => {
@@ -130,14 +134,14 @@ describe('a range facet over a span (docs/site.md#type-registry)', () => {
 describe('the spec cases for name search (docs/site.md#gallery "Search")', () => {
   it('finds the Barbarian by "barb" but not by "rage", a feature it names', () => {
     const barbarian = [record({ id: 'barbarian', type: 'class', name: 'Barbarian', summary: 'A fierce warrior fueled by Rage.' })];
-    expect(view(barbarian, library, '?q=barb')).toEqual(['Barbarian']);
-    expect(view(barbarian, library, '?q=rage')).toEqual([]);
+    expect(view(barbarian, library, '?q=barb&f.type=class')).toEqual(['Barbarian']);
+    expect(view(barbarian, library, '?q=rage&f.type=class')).toEqual([]);
   });
 
   it('finds Acid Arrow by "ACID" and by "arrow"', () => {
     const spells = [record({ id: 'acid-arrow', type: 'spell', name: 'Acid Arrow' }), record({ id: 'fireball', type: 'spell', name: 'Fireball' })];
-    expect(view(spells, library, '?q=ACID')).toEqual(['Acid Arrow']);
-    expect(view(spells, library, '?q=arrow')).toEqual(['Acid Arrow']);
+    expect(view(spells, library, '?q=ACID&f.type=spell')).toEqual(['Acid Arrow']);
+    expect(view(spells, library, '?q=arrow&f.type=spell')).toEqual(['Acid Arrow']);
   });
 
   it('keeps the active sort: "bandit" by CR descending lists the captain first', () => {
@@ -193,9 +197,9 @@ describe('sorting', () => {
 describe('the Library’s default sort', () => {
   const mixed = () => [
     record({ id: 'zephyr', name: 'Zephyr Drake', createdAt: '2026-11-02', facets: { 'stats.cr': 3 } }),
-    record({ id: 'arcane-bolt', name: 'Arcane Bolt', type: 'spell', createdAt: '2026-10-31' }),
+    record({ id: 'arcane-bolt', name: 'Arcane Bolt', createdAt: '2026-10-31' }),
     record({ id: 'mire-imp', name: 'Mire Imp', createdAt: '2026-11-02', facets: { 'stats.cr': 0.5 } }),
-    record({ id: 'bone-ring', name: 'Bone Ring', type: 'item', createdAt: '2026-11-01' }),
+    record({ id: 'bone-ring', name: 'Bone Ring', createdAt: '2026-11-01' }),
   ];
 
   it('is alphabetical, whatever the library.json order', () => {

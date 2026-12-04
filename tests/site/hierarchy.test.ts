@@ -1,8 +1,9 @@
 // The text hierarchy and its standards (docs/styling.md#hierarchy-and-standards): every heading
 // level has a size role, a stat block's section headings read one size below its name, the
-// spacing rhythm is a set of tokens, and links outside running text underline only on hover and
-// focus, except the current page's.
-import { readFileSync } from 'node:fs';
+// spacing rhythm is a set of tokens, every h1 is in the display face, links in running text read
+// in the text's color with an accent underline, and links outside running text underline only on
+// hover and focus.
+import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
@@ -16,6 +17,14 @@ const semantic = readTokens(readFileSync(`${STYLES}tokens/semantic.css`, 'utf8')
 const declared = new Set(semantic.map((d) => d.name));
 const components = new Map(readTokens(readFileSync(`${STYLES}tokens/components.css`, 'utf8')).map((d) => [d.name, d.value]));
 const component = (path: string) => readFileSync(new URL(`../../site/src/components/${path}`, import.meta.url), 'utf8');
+
+/** Each h1 written with a class in the site's source, as its file and class. */
+function h1Classes(): [string, string][] {
+  const src = new URL('../../site/src/', import.meta.url).pathname;
+  return (readdirSync(src, { recursive: true }) as string[])
+    .filter((f) => /\.(astro|tsx)$/.test(f))
+    .flatMap((f) => [...readFileSync(`${src}${f}`, 'utf8').matchAll(/<h1 class="([^"]+)"/g)].flatMap((m) => m[1]!.split(' ').map((c) => [`${src}${f}`, c] as [string, string])));
+}
 
 /** The class attribute of each heading in rendered markup, as `h<level> <classes>`. */
 const headings = (html: string) =>
@@ -35,20 +44,36 @@ describe('text hierarchy (docs/styling.md#hierarchy-and-standards)', () => {
     expect(declared.has(name)).toBe(true);
   });
 
-  it('underlines links in headings, navigation, and the site header only on hover and focus', () => {
+  it('sets every h1 in the display face, and no component sets an h1 in another', () => {
+    expect(base).toMatch(/\n {2}h1 \{\s*font-family: var\(--font-display\);\s*font-weight: var\(--font-weight-display\);\s*letter-spacing: var\(--display-tracking\);\s*\}/);
+    const tokens = new Map(semantic.map((d) => [d.name, d.value]));
+    expect(tokens.get('--font-display')).toBe('var(--family-serif)');
+    expect(tokens.get('--font-weight-display')).toBe('var(--weight-medium)');
+    // A component that styles its h1 sizes it by a title token, never its face.
+    expect(h1Classes().map(([, cls]) => cls)).toContain('source-page__name');
+    for (const [file, cls] of h1Classes()) {
+      const rules = [...readFileSync(file, 'utf8').matchAll(new RegExp(`\\.${cls}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1]!);
+      for (const body of rules) expect(body, `${file}: .${cls}`).not.toMatch(/font-family|font-weight|letter-spacing/);
+    }
+  });
+
+  it('reads a link in running text in the text’s color, underlined in its accent at 60%, and a rules link dotted in the rules accent', () => {
+    const link = base.match(/\n {2}a \{([\s\S]*?)\n {2}\}/)![1]!;
+    expect(link).toMatch(/--link-accent: var\(--accent\);/);
+    expect(link).toMatch(/color: inherit;/);
+    expect(link).toMatch(/text-decoration-color: color-mix\(in srgb, var\(--link-accent\) 60%, transparent\);/);
+    expect(link).toMatch(/&:hover \{\s*color: var\(--link-accent\);\s*background-color: color-mix\(in srgb, var\(--link-accent\) \d+%, transparent\);/);
+    expect(base).toMatch(/a\[href\*='\/rules\/'\] \{\s*--link-accent: var\(--accent-rule\);\s*text-decoration-style: dotted;/);
+  });
+
+  it('underlines links in headings, navigation, the site header, and entry rows only on hover and focus, in ink', () => {
     const rule = base.match(/:is\(([^)]*)\) a \{([\s\S]*?)\n {2}\}/);
     expect(rule).not.toBeNull();
     const [, selectors = '', body = ''] = rule!;
-    expect(selectors.split(',').map((s) => s.trim())).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', '.site-header']);
+    expect(selectors.split(',').map((s) => s.trim())).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', '.site-header', '.entry-row']);
     expect(body).toMatch(/text-decoration-line: none;/);
-    expect(body).toMatch(/&:hover,\s*&:focus-visible \{\s*text-decoration-line: underline;/);
-  });
-
-  it("marks the current page's link with a heavier underline at rest, in the same rule", () => {
-    const body = base.match(/:is\([^)]*\) a \{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
-    expect(body).toMatch(/&\[aria-current\] \{\s*text-decoration-line: underline;\s*text-decoration-thickness: var\(--border-width-strong\);/);
-    // The nav doesn't take it away again.
-    expect(component('SiteNav.astro')).not.toMatch(/text-decoration(-line)?:\s*none/);
+    expect(body).toMatch(/&:hover,\s*&:focus-visible \{\s*text-decoration-line: underline;\s*color: inherit;/);
+    expect(base).toMatch(/\.entry-row a:is\(:hover, :focus-visible\) \{\s*text-decoration-line: none;\s*& \.entry-row__name \{\s*text-decoration-line: underline;\s*text-decoration-color: var\(--link-accent\);/);
   });
 });
 

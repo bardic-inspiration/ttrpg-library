@@ -1,0 +1,78 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "coffin-rat",
+  "name": "Coffin Rat",
+  "summary": "A pale, red-eyed tomb rat whose bite leaves festering necrotic scratches.",
+  "description": "Nesting inside velvet coffin linings and forgotten reliquary drawers, these bloated white rats grow nearly as large as terriers. Tomb robbers dread their quiet chewing behind bricked-up walls.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "beast",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 4,
+    "speed": {
+      "walk": 30,
+      "climb": 20
+    },
+    "abilities": {
+      "str": 7,
+      "dex": 14,
+      "con": 12,
+      "int": 2,
+      "wis": 11,
+      "cha": 4
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 0.25,
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "kind": "other",
+        "text": "The rat has {ref:glossary/advantage} on Wisdom (Perception) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Grave Bite",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d4",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "amount": 1,
+            "type": "necrotic"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ring-of-sunlit-oaths",
+  "name": "Ring of Sunlit Oaths",
+  "summary": "A gold-and-opal ring that guards your defenses and flashes with true sunlight.",
+  "description": "Engraved inside the band with a vow against the night, the fire opal flashes pale amber whenever an undead creature steps close.",
+  "stats": {
+    "category": "ring",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dawn"
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 1
+      },
+      {
+        "kind": "save-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "While wearing this ring, you gain a +1 bonus to Armor Class and saving throws. As a {ref:glossary/bonus-action}, you can expend 1 charge to unleash a 15-foot-radius pulse of true sunlight centered on you until the start of your next turn; Undead in the area when you activate it take 2d6 Radiant damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

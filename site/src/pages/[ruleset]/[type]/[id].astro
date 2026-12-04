@@ -1,42 +1,54 @@
 ---
 // Detail page for one entry (docs/site.md#pages-and-navigation, docs/site.md#detail-page), with Open Graph tags from
-// the entry's name, summary, and art, its export controls, an encounter's Difficulty section
-// (docs/site.md#difficulty-calculator), and the PNG
-// exporter's capture source (docs/export.md). A renamed type's old detail URLs
-// redirect here (docs/site.md#redirects).
+// the entry's name, summary, and art, its Collection button, and an encounter's Difficulty section
+// (docs/site.md#difficulty-calculator). The header's Export acts on the Collection (docs/export.md#controls).
+// A renamed type's old detail URLs redirect here (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
-import CaptureSource from '../../../components/detail/CaptureSource.astro';
 import EntryDetail from '../../../components/detail/EntryDetail.astro';
+import EntryActions from '../../../components/detail/EntryActions';
+import EntrySetNav from '../../../components/detail/EntrySetNav';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import ExportControls from '../../../components/detail/ExportControls';
-import { linkNames } from '../../../exporters/io';
-import { entryNames, isPageType, loadEntries, refPaths, refTargets, type LoadedEntry } from '../../../lib/library';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../lib/library';
+import { buildMarginIndex } from '../../../lib/margin';
 import { loadRules } from '../../../lib/rules';
 import { hasCalculator } from '../../../lib/encounter';
 import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { formerTypes } from '../../../lib/redirects';
 import type { RefTarget } from '../../../lib/refs';
 import { url } from '../../../lib/url';
-import type { Registry } from '../../../lib/gallery/config';
+import type { FacetData, Registry } from '../../../lib/gallery/config';
+import { typeFacetData } from '../../../lib/gallery/facet-data';
 import registry from '@library/config/types.json';
 
 type Props =
-  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; moved?: undefined }
+  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; similar: RefTarget[]; facetData: FacetData; moved?: undefined }
   | { moved: { name: string; to: string } };
 
 export const getStaticPaths = (() => {
+  const reg = registry as unknown as Registry;
   const rules = loadRules();
   const all = loadEntries(rules);
   const names = entryNames(all, rules);
   const paths = refPaths(rules, all);
-  const targets = refTargets(all, rules);
-  const pages = all.map((loaded) => ({
+  const margin = buildMarginIndex(all, rules, reg);
+  const byType = new Map<string, FacetData>();
+  const facetDataFor = (ruleset: string, type: string): FacetData => {
+    const key = `${ruleset}/${type}`;
+    let cached = byType.get(key);
+    if (!cached) {
+      cached = typeFacetData(ruleset, type, reg, all, names, rules);
+      byType.set(key, cached);
+    }
+    return cached;
+  };
+  const built = sampleEntries(all);
+  const pages = built.map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
-    props: { loaded, names, paths, targets } as Props,
+    props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded), facetData: facetDataFor(loaded.entry.ruleset, loaded.entry.type) } as Props,
   }));
-  const moved = formerTypes(registry as unknown as Registry).flatMap((former) =>
-    all
+  const moved = formerTypes(reg).flatMap((former) =>
+    built
       .filter(({ entry }) => entry.ruleset === former.ruleset && entry.type === former.to)
       .map(({ entry }) => ({
         params: { ruleset: entry.ruleset, type: former.from, id: entry.id },
@@ -47,8 +59,6 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 
 const props = Astro.props;
-// A page type prints and has no Download, so it needs no PNG capture source (docs/export.md#controls).
-const page = !props.moved && isPageType(props.loaded.entry.ruleset, props.loaded.entry.type);
 ---
 {props.moved ? (
   <Base title={`${props.moved.name} · TTRPG Content Library`} redirect={props.moved.to}>
@@ -57,6 +67,7 @@ const page = !props.moved && isPageType(props.loaded.entry.ruleset, props.loaded
 ) : (
   <Base
     title={`${props.loaded.entry.name} · TTRPG Content Library`}
+    crumb={props.loaded.entry.name}
     og={{
       title: props.loaded.entry.name,
       description: props.loaded.entry.summary,
@@ -64,18 +75,29 @@ const page = !props.moved && isPageType(props.loaded.entry.ruleset, props.loaded
       type: 'article',
     }}
   >
-    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets}>
-      <ExportControls
-        slot="export"
+    <EntrySetNav
+      slot="pager"
+      client:load
+      base={url()}
+      entry={{
+        ruleset: props.loaded.entry.ruleset,
+        type: props.loaded.entry.type,
+        id: props.loaded.entry.id,
+        name: props.loaded.entry.name,
+        source: props.loaded.entry.source ?? null,
+        author: props.loaded.entry.author,
+      }}
+      facetData={props.facetData}
+    />
+    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets} similar={props.similar}>
+      <EntryActions
+        slot="actions"
         client:load
-        item={{ entry: props.loaded.entry, derived: props.loaded.derived, names: linkNames(props.loaded.refs, props.names) }}
-        base={url()}
-        page={page}
+        entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
       />
       {hasCalculator(props.loaded.entry) && (
         <EncounterDifficulty stats={props.loaded.entry.stats as EncounterStats} derived={props.loaded.derived as unknown as DerivedEncounter} />
       )}
     </EntryDetail>
-    {!page && <CaptureSource loaded={props.loaded} names={props.names} paths={props.paths} />}
   </Base>
 )}

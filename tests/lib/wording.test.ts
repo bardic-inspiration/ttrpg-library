@@ -79,6 +79,13 @@ describe('the phrase book', () => {
     expect(() => sentence(book, 'missing')).toThrow('no sentence "missing"');
   });
 
+  it('reads a {slot:lower} slot’s value in lower case', () => {
+    const lowered: PhraseBook = { ...book, sentences: { line: '{rarity} {category:lower}' } };
+    expect(toPlain(sentence(lowered, 'line', { rarity: 'Rare', category: 'Wondrous Item' }))).toBe('Rare wondrous item');
+    expect(sentence(lowered, 'line', { rarity: 'Rare', category: [{ ref: 'item/x', text: 'Armor' }] })).toEqual([{ text: 'Rare' }, { text: ' ' }, { ref: 'item/x', text: 'armor' }]);
+    expect(() => sentence(lowered, 'line', { rarity: 'Rare' })).toThrow('sentence "line" needs slot "category"');
+  });
+
   it('names enum values from the vocabulary, and fails on a missing one', () => {
     expect(word(book, 'size', 'tiny')).toBe('Tiny');
     expect(() => word(book, 'size', 'huge')).toThrow('no "huge" in the phrase book\'s size vocabulary');

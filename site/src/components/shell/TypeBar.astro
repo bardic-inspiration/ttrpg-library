@@ -1,0 +1,32 @@
+---
+// A source's type bar (docs/site.md#landing-page, docs/site.md#source-pages): its entries by type
+// as one bar, each type's part in its accent and as wide as its count. Hidden from assistive
+// technology: the page says the same counts in words.
+import type { SourcePart } from '../../lib/landing';
+
+interface Props {
+  parts: SourcePart[];
+}
+
+const { parts } = Astro.props;
+---
+<span class="type-bar" aria-hidden="true">
+  {parts.map((part) => <span data-type={part.type} style={`flex-grow: ${part.count}`}></span>)}
+</span>
+
+<style>
+  @layer components {
+    .type-bar {
+      display: flex;
+      inline-size: 100%;
+      block-size: var(--space-2xs);
+      overflow: hidden;
+      border-radius: var(--chip-radius);
+
+      & > span {
+        flex-basis: 0;
+        background: var(--accent);
+      }
+    }
+  }
+</style>

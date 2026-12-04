@@ -1,9 +1,9 @@
 ---
 // The PNG exporter's capture source (docs/export.md#png): the entry's type
 // template in `capture` mode, its art when present, and
-// the short SRD attribution in a footer. It sits
-// in a <template>, so it is inert and outside the accessibility tree until the
-// exporter clones it off-screen (site/src/lib/capture.ts).
+// the short SRD attribution in a footer. The build serves it as bare markup, a capture
+// fragment at `capture/<ruleset>/<type>/<id>/`, which the exporter fetches and renders
+// off-screen (site/src/lib/capture.ts); every page carries its styles (layouts/Base.astro).
 import type { LoadedEntry } from '../../lib/library';
 import { isWide } from '../../exporters/png';
 import { url } from '../../lib/url';
@@ -21,13 +21,11 @@ interface Props {
 const { loaded, names, paths } = Astro.props;
 const { entry, derived } = loaded;
 ---
-<template data-capture={entry.id}>
-  <div class="capture" data-type={entry.type} data-wide={isWide(entry) ? '' : undefined}>
-    {entry.image && <ArtFrame name={entry.name} src={url(entry.image)} />}
-    <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="capture" level={2} />
-    <p class="capture__footer">Includes adapted SRD 5.2 material, CC-BY-4.0</p>
-  </div>
-</template>
+<div class="capture" data-type={entry.type} data-wide={isWide(entry) ? '' : undefined}>
+  {entry.image && <ArtFrame name={entry.name} src={url(entry.image)} />}
+  <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="capture" level={2} />
+  <p class="capture__footer">Includes adapted SRD 5.2 material, CC-BY-4.0</p>
+</div>
 
 <style>
   @layer components {

@@ -45,9 +45,18 @@ export const combatLines = (d: Character): PropertyLine[] => [
   { label: 'Passive Perception', value: String(d.passivePerception) },
 ];
 
-/** The ability table's rows: each score, modifier, and saving throw. */
+/** The ability table's rows: each score, modifier, and saving throw, with proficient saves marked. */
 export const abilityRows = (d: Character) =>
-  tables.abilities.map((ability) => ({ ability: ability.toUpperCase(), score: d.scores[ability], mod: signed(d.abilityMods[ability]), save: signed(d.saves[ability]) }));
+  tables.abilities.map((ability) => {
+    const proficient = d.proficiencies.saves.some((s) => s.abilities.includes(ability));
+    return {
+      ability: ability.toUpperCase(),
+      score: d.scores[ability],
+      mod: signed(d.abilityMods[ability]),
+      save: signed(d.saves[ability]),
+      proficient,
+    };
+  });
 
 export interface SkillItem {
   skill: string;

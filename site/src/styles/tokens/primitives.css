@@ -6,12 +6,31 @@
 @layer tokens {
   :root {
     /* Palette: warm paper and ink. */
-    --parchment-50: #fffaf0;
+    --parchment-50: #fdfbf6;
+    --parchment-75: #f5f0e5;
     --parchment-100: #f6f0e1;
+    --parchment-150: #ede6d7;
+    --parchment-250: #e4dccd;
+    --parchment-300: #cdc2ad;
     --parchment-400: #b9ab90;
     --ink-400: #857865;
+    --ink-500: #6b6458;
     --ink-600: #5b5246;
-    --ink-900: #1f1a14;
+    --ink-700: #554f46;
+    --ink-900: #1f1c18;
+    /* The desk: the main column's ground, a step darker than the sheets on it. */
+    --parchment-200: #ece6da;
+
+    /* The binding: the contents sidebar's dark ground and its inks. */
+    --binding-900: #1c2624;
+    --binding-800: #24302d;
+    --binding-700: #34413d;
+    --binding-300: #a3aba2;
+    --binding-100: #e6dfd1;
+    --gilt-400: #d9b56c;
+    --sky-300: #8ab4f8;
+    /* The scrim over the page while a drawer is open. */
+    --ink-scrim: rgb(28 22 14 / 0.42);
 
     /* Hues: -700 reads on the paper surfaces. */
     --red-700: #8a1c1c;
@@ -19,7 +38,30 @@
     --sea-700: #1f5f8b;
     --green-700: #2f6b2f;
     --amber-700: #9a5200;
-    --blue-700: #1d4ed8;
+    --blue-700: #2b67a8;
+    --umber-700: #6a542c;
+    --pine-700: #2b6748;
+    --rust-700: #7a4719;
+    --olive-700: #5b5a24;
+    --plum-700: #7a3858;
+    --slate-700: #3b4e69;
+    --brick-700: #8a3926;
+    --teal-700: #335d57;
+    --indigo-700: #4a4a7c;
+    --walnut-700: #6b3e28;
+    --forest-700: #24563a;
+    --moss-700: #2f6b3a;
+    --walnut-900: #5a2f22;
+
+    /* Tints: the grounds the official and homebrew colors sit on. */
+    --forest-50: #eef4ef;
+    --rust-50: #f8eee1;
+    /* Mid tints: the borders of a source band. */
+    --forest-200: #cddfd1;
+    --rust-200: #e5cdae;
+    /* White: a solid status badge's word and a count badge's number. Black: a hovered primary button. */
+    --white: #ffffff;
+    --black: #000000;
 
     /* Font families: the Alegreya superfamily, self-hosted (docs/architecture.md#technology). */
     --family-serif: 'Alegreya', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -43,7 +85,57 @@
     --font-size-4: clamp(2.0736rem, 1.9872rem + 0.432vw, 2.3328rem);
     --font-size-5: clamp(2.4883rem, 2.3846rem + 0.5184vw, 2.7994rem);
 
+    /* Fixed sizes: body text on screen, eyebrows, key lines, and the section head's title. */
+    --font-size-body: 1.0625rem;
+    --font-size-eyebrow: 0.8rem;
+    --font-size-key: 0.82rem;
+    --font-size-tag: 0.72rem;
+    --font-size-section: 1.35rem;
+    /* The landing page's ruleset line, a chapter tile's and a source card's names, a term chip, and the breadcrumb. */
+    --font-size-lede: 1.15rem;
+    --font-size-tile: 1.45rem;
+    --font-size-card: 1.3rem;
+    --font-size-chip: 0.93rem;
+    --font-size-crumb: 0.92rem;
+    --font-size-detail: 0.85rem;
+    /* A button's label and a toast's message, a count badge, and a keyboard hint (relative to its text). */
+    --font-size-control: 0.95rem;
+    --font-size-badge: 0.78rem;
+    --font-size-kbd: 0.78em;
+    --font-size-drawer-title: 1.6rem;
+    /* Type lists: the table's header row, names, and cells, the HB tag, and a card's footer. */
+    --font-size-table-head: 0.76rem;
+    --font-size-row-name: 1.06rem;
+    --font-size-cell: 0.95rem;
+    --font-size-hb-tag: 0.68rem;
+    --font-size-card-foot: 0.82rem;
+    --font-size-preview-name: 1.65rem;
+    --font-size-preview-foot: 0.78rem;
+    /* Detail sheet and screen stat blocks. */
+    --font-size-summary-text: 1.12rem;
+    --font-size-statblock-heading: 1.3rem;
+    --font-size-statblock-subheading: 1.1rem;
+    --font-size-ability-label: 0.82rem;
+    --font-size-ability-score: 1.15rem;
+    --font-size-ability-mod: 0.85rem;
+    --font-size-ability-save: 0.76rem;
+    --font-size-table-screen: 0.9rem;
+    --font-size-table-screen-head: 0.78rem;
+    --font-size-margin-label: 0.74rem;
+    --font-size-dropcap: 3.3em;
+    /* Search palette, rule/entry previews, and rules pages. */
+    --font-size-palette-input: 1.25rem;
+    --font-size-palette-title: 1.7rem;
+    --font-size-hover-title: 1.35rem;
+    --font-size-rules-heading: 1.4rem;
+
+    /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
+    --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
+    --font-size-title-page: clamp(2rem, 3.6vw, 2.75rem);
+    --font-size-title-detail: clamp(2.2rem, 4.6vw, 3.25rem);
+
     /* Line heights. */
+    --leading-dropcap: 0.85;
     --leading-tight: 1.15;
     --leading-snug: 1.3;
     --leading-normal: 1.5;
@@ -64,26 +156,102 @@
     --size-card-min: 16rem;
     --size-filters: 16rem;
     --size-icon: 1.25em;
+    --size-contents: 16.5rem;
+    --size-swatch: 0.55rem;
+    --size-top-bar: 3.75rem;
+    --size-row-column: 19rem;
+    --size-type-bar: 30rem;
+    /* The landing page: its search's height and widest, and its grids' least column widths. */
+    --size-hero-search: 3.1rem;
+    --size-hero-search-width: 34rem;
+    --size-quick-reference-column: 17rem;
+    --size-tile-min: 15rem;
+    --size-source-card-min: 20rem;
+    --size-spine: 3.2rem;
+    /* A button's height, a small button's height, a pager button's widest, a count badge's least size, and the toast's lift off the bottom edge. */
+    --size-button: 2.4rem;
+    --size-button-small: 2rem;
+    --size-pager-max: 14rem;
+    --size-badge: 1.4rem;
+    --size-toast-offset: 1.4rem;
+    /* A drawer's width, and a bookmark's square on rows and cards. */
+    --size-drawer: 25rem;
+    --size-bookmark: 2rem;
+    /* Type lists: a filter button's height, a filter popover's largest size, and a card's diagram's height. */
+    --size-filter-button: 2.3rem;
+    --size-popover-width: 20rem;
+    --size-popover-height: 26rem;
+    --size-card-diagram: 9rem;
+    --size-preview-min: 22rem;
+    --size-preview-max: 34rem;
+    /* Detail page: the sheet, its margin, hero accent bar, summary measure, and screen stat-block geometry. */
+    --size-detail-margin: 17.5rem;
+    --size-detail-margin-min: 15rem;
+    --size-detail-summary-width: 44rem;
+    --size-hero-bar: 4.5rem;
+    --size-sheet-pad-top: clamp(1.25rem, 3.5vw, 2.75rem);
+    --size-sheet-pad-inline: clamp(1.1rem, 4vw, 3.25rem);
+    --size-sheet-pad-bottom: 2.5rem;
+    --size-detail-column-gap: 2.4rem;
+    --size-dropcap-pad-top: 0.06em;
+    --size-dropcap-pad-end: 0.08em;
+    --size-ability-gap: 0.35rem;
+    --size-ability-pad-top: 0.35rem;
+    --size-ability-pad-inline: 0.2rem;
+    --size-ability-pad-bottom: 0.4rem;
+    /* Search palette, rule/entry hover preview, and rules pages. */
+    --size-header-search-width: 40rem;
+    --size-header-search-height: 2.5rem;
+    --size-palette-width: 60rem;
+    --size-palette-results: 22rem;
+    --size-palette-max-height: 42rem;
+    --size-hover-preview-width: 26rem;
+    --size-hover-preview-height: 28rem;
+    --size-rules-toc: 15rem;
+    --size-rules-toc-mobile: 16rem;
+    /* A keyboard hint's padding, relative to its text. */
+    --size-kbd-block: 0.05em;
+    --size-kbd-inline: 0.45em;
+
+    /* Letter spacing. */
+    --tracking-tight: -0.01em;
+    --tracking-wide: 0.09em;
+    --tracking-lede: 0.02em;
+    --tracking-subtle: 0.05em;
+    --tracking-ability: 0.06em;
+    --tracking-margin: 0.12em;
 
     /* Line widths. */
     --stroke-thin: 1px;
     --stroke-medium: 2px;
     --stroke-thick: 3px;
 
+    /* Blur: behind the top bar, and behind a drawer's scrim. */
+    --blur-bar: 8px;
+    --blur-scrim: 2px;
+
     /* Radii. */
     --radius-1: 2px;
-    --radius-2: 4px;
-    --radius-3: 8px;
+    --radius-2: 3px;
+    --radius-3: 4px;
+    --radius-4: 6px;
+    --radius-5: 7px;
+    --radius-6: 10px;
+    --radius-7: 14px;
+    --radius-statblock-box: 5px;
+    --radius-filter-popover: 9px;
+    --radius-palette: 12px;
     --radius-pill: 999px;
 
-    /* Shadows. */
-    --shadow-1: 0 1px 2px rgb(31 26 20 / 0.12);
-    --shadow-2: 0 2px 8px rgb(31 26 20 / 0.16);
+    /* Shadows: a sheet's on the desk, and a float's over the page. */
+    --shadow-1: 0 1px 0 rgb(60 45 20 / 0.06), 0 10px 30px -18px rgb(60 45 20 / 0.35);
+    --shadow-2: 0 18px 50px -12px rgb(30 22 10 / 0.38), 0 2px 6px rgb(30 22 10 / 0.12);
 
     /* Durations. Every one becomes 0ms under reduced motion (docs/styling.md#accessibility). */
     --duration-fast: 120ms;
     --duration-normal: 200ms;
     --duration-slow: 320ms;
+    --duration-flash: 1400ms;
 
     /* Aspect ratios. */
     --ratio-art: 4 / 3;
@@ -95,6 +263,7 @@
       --duration-fast: 0ms;
       --duration-normal: 0ms;
       --duration-slow: 0ms;
+      --duration-flash: 0ms;
     }
   }
 }

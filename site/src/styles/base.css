@@ -37,37 +37,64 @@
   h5 { font-size: var(--text-h5); }
   h6 { font-size: var(--text-h6); }
 
+  /* Page titles, every h1, in the display face (docs/styling.md#visual-direction). */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
+  }
+
   small {
     font-size: var(--text-small);
   }
 
+  /*
+   * Links (docs/styling.md#hierarchy-and-standards "Underlines"): in running text, a link reads in
+   * the text's own color, underlined in its accent at 60%: the entry's, or the rules accent, dotted,
+   * for a link to a rules page. Hovered, it takes the accent with a faint tint of it behind.
+   */
   a {
-    color: var(--color-accent);
+    --link-accent: var(--accent);
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, var(--link-accent) 60%, transparent);
     text-decoration-thickness: var(--border-width);
     text-underline-offset: var(--space-3xs);
-    transition: color var(--duration-quick);
+    transition:
+      color var(--duration-quick),
+      background-color var(--duration-quick);
 
     &:hover {
-      color: var(--color-text);
+      color: var(--link-accent);
+      background-color: color-mix(in srgb, var(--link-accent) 8%, transparent);
     }
   }
 
+  a[href*='/rules/'] {
+    --link-accent: var(--accent-rule);
+    text-decoration-style: dotted;
+  }
+
   /*
-   * Underlines (docs/styling.md#hierarchy-and-standards): links in running text stay underlined;
-   * links in headings, navigation, and the site header underline only on hover and focus. The
-   * current page's link keeps a heavier underline at rest, so it isn't marked by color alone.
+   * Links in headings, navigation, the site header, and entry rows read in ink and underline only
+   * on hover and focus. An entry row underlines its name alone, in its type's accent.
    */
-  :is(h1, h2, h3, h4, h5, h6, nav, .site-header) a {
+  :is(h1, h2, h3, h4, h5, h6, nav, .site-header, .entry-row) a {
     text-decoration-line: none;
 
     &:hover,
     &:focus-visible {
       text-decoration-line: underline;
+      color: inherit;
+      background-color: transparent;
     }
+  }
 
-    &[aria-current] {
+  .entry-row a:is(:hover, :focus-visible) {
+    text-decoration-line: none;
+
+    & .entry-row__name {
       text-decoration-line: underline;
-      text-decoration-thickness: var(--border-width-strong);
+      text-decoration-color: var(--link-accent);
     }
   }
 
@@ -165,11 +192,55 @@
   .md-table .md-table__cell--right { text-align: end; }
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
+  /* On screen, a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
+  :is(.entry-sheet, [data-mode='screen']) .md-table {
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--statblock-box-radius);
+
+    & table {
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & caption {
+      padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
+    }
+
+    & th {
+      background: var(--color-sheet-raised);
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-head-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--table-head-tracking);
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+    }
+
+    & td {
+      border-block-end: var(--border-width) solid var(--color-rule);
+    }
+
+    & tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    & tbody tr:nth-child(even) td {
+      background: var(--table-stripe-bg);
+    }
+  }
+
   .icon {
     display: inline-block;
     inline-size: var(--icon-size);
     block-size: var(--icon-size);
     vertical-align: middle;
     flex-shrink: 0;
+  }
+
+  /* A filled icon, such as a bookmark whose entry is collected. */
+  .icon--filled {
+    fill: currentColor;
   }
 }

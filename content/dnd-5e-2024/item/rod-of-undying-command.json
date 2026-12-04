@@ -1,0 +1,47 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "rod-of-undying-command",
+  "name": "Rod of Undying Command",
+  "summary": "A scepter of bone and dark silver that dominates mortals and shakes crowds with dread.",
+  "description": "Crowned with a silver skull wearing a miniature iron circlet, this heavy rod turns heads toward its bearer whenever it enters a candlelit chamber.",
+  "stats": {
+    "category": "rod",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 10,
+      "recharge": "1d6 + 4 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/bloodcurdle"
+        },
+        "chargeCost": 3,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/dominate-person"
+        },
+        "chargeCost": 5,
+        "saveDc": 17
+      }
+    ],
+    "effect": "While holding this rod, you can expend charges to cast *{ref:spell/bloodcurdle}* (3 charges) or *{ref:spell/dominate-person}* (5 charges). Undead of CR 4 or lower that see you hold the rod have {ref:glossary/disadvantage} on saving throws against your spells and effects."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

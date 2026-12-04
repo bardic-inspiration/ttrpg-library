@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "vampire-hunter-silvered-quarry",
+  "name": "Silvered Quarry",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "Your weapon attacks against the target of your *{ref:spell/hunters-mark}* count as silvered. Once per turn when you hit that target with a weapon attack, you deal an extra 1d4 Radiant damage (1d6 at Ranger level 11), and you immediately learn whether the target has any damage Immunities, Resistances, or Vulnerabilities and what they are."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

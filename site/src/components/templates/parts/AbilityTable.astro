@@ -1,30 +1,105 @@
 ---
 // The six ability scores with modifiers and saves (docs/rulesets.md#creatures, docs/site.md#templates).
-// Every number arrives formatted from the derived values.
+// Every number arrives formatted from the derived values. On screen they render as a strip of six
+// boxes (three across in two-column creature mode and on narrow sheets), marking proficient saves;
+// print and capture keep the ability table.
+import type { TemplateMode } from '../../../lib/template';
+
 interface Row {
   ability: string;
   score: number;
   mod: string;
   save: string;
+  /** Whether the save is proficient; falls back to save differing from modifier. */
+  proficient?: boolean;
 }
 
 interface Props {
   rows: Row[];
+  mode?: TemplateMode;
 }
 
-const { rows } = Astro.props;
+const { rows, mode = 'screen' } = Astro.props;
 ---
-<table class="ability-table">
-  <thead><tr><th scope="col">Ability</th><th scope="col">Score</th><th scope="col">Mod</th><th scope="col">Save</th></tr></thead>
-  <tbody>
-    {rows.map((row) => (
-      <tr><th scope="row">{row.ability}</th><td>{row.score}</td><td>{row.mod}</td><td>{row.save}</td></tr>
-    ))}
-  </tbody>
-</table>
+{mode === 'screen' ? (
+  <div class="ability-strip" role="table" aria-label="Ability scores">
+    {rows.map((row) => {
+      const prof = row.proficient ?? row.save !== row.mod;
+      return (
+        <div class="ability-strip__box" role="row">
+          <span class="ability-strip__ability" role="rowheader">{row.ability}</span>
+          <span class="ability-strip__score" role="cell">{row.score}</span>
+          <span class="ability-strip__mod" role="cell">{row.mod}</span>
+          <span class:list={['ability-strip__save', prof && 'ability-strip__save--proficient']} role="cell" data-proficient={prof ? '' : undefined}>Save {row.save}</span>
+        </div>
+      );
+    })}
+  </div>
+) : (
+  <table class="ability-table">
+    <thead><tr><th scope="col">Ability</th><th scope="col">Score</th><th scope="col">Mod</th><th scope="col">Save</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr><th scope="row">{row.ability}</th><td>{row.score}</td><td>{row.mod}</td><td>{row.save}</td></tr>
+      ))}
+    </tbody>
+  </table>
+)}
 
 <style>
   @layer components {
+    .ability-strip {
+      display: grid;
+      grid-template-columns: repeat(var(--ability-strip-columns), minmax(0, 1fr));
+      gap: var(--ability-strip-gap);
+      font-family: var(--font-ui);
+      break-inside: avoid;
+    }
+
+    .ability-strip__box {
+      text-align: center;
+      padding: var(--ability-box-padding);
+      border-radius: var(--statblock-box-radius);
+      background: var(--ability-box-bg);
+      border: var(--border-width) solid var(--color-rule);
+    }
+
+    .ability-strip__ability {
+      display: block;
+      font-family: var(--statblock-label-font);
+      font-size: var(--ability-label-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--ability-label-tracking);
+      color: var(--accent);
+    }
+
+    .ability-strip__score {
+      font-size: var(--ability-score-size);
+      font-weight: var(--font-weight-strong);
+      color: var(--color-text);
+      line-height: var(--leading-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ability-strip__mod {
+      font-size: var(--ability-mod-size);
+      color: var(--color-text-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-inline-start: var(--space-3xs);
+    }
+
+    .ability-strip__save {
+      display: block;
+      font-size: var(--ability-save-size);
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ability-strip__save--proficient {
+      color: var(--accent);
+      font-weight: var(--font-weight-strong);
+    }
+
     .ability-table {
       inline-size: 100%;
       text-align: center;
