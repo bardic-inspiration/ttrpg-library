@@ -721,7 +721,8 @@ preview (`components/header/HoverPreview.tsx`, logic in
 - **Hover** (fine pointers) shows a rule preview after 220ms and an entry-link
   preview (in rules text, `a.ref-link` pointing to `/<ruleset>/<type>/<id>/`)
   after 380ms, staying open while the pointer is over the link or preview,
-  closing 260ms after leaving or immediately on scroll. Links in the contents
+  closing 260ms after leaving or immediately on scroll; leaving the link before
+  the preview has loaded opens nothing. Links in the contents
   sidebar, pager, breadcrumb, list rows and cards, drawer, and palette show no
   preview.
 - **Click or tap** on a rule link opens the preview as a non-modal dialog

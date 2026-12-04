@@ -64,6 +64,8 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   const closeTimer = useRef<number | undefined>(undefined);
   const openRef = useRef<OpenPreview | null>(null);
   openRef.current = open;
+  // The preview being loaded: a newer request, or the pointer leaving a hovered link, makes it stale.
+  const pending = useRef<{ anchor: HTMLAnchorElement; mode: 'hover' | 'dialog' } | null>(null);
 
   const clearTimers = () => {
     if (openTimer.current !== undefined) window.clearTimeout(openTimer.current);
@@ -119,7 +121,12 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
 
   /** Opens the target's preview; resolves to false when there's nothing to preview. */
   const showTarget = async (target: PreviewTarget, mode: 'hover' | 'dialog', pushHistory = false): Promise<boolean> => {
+    const request = { anchor: target.anchor, mode };
+    pending.current = request;
     const content = await resolveTarget(target);
+    // Superseded or abandoned while loading: open nothing, and don't follow the link either.
+    if (pending.current !== request) return true;
+    pending.current = null;
     if (!content) return false;
     setOpen((prev) => {
       if (pushHistory && prev && prev.content.kind === 'rule' && content.kind === 'rule') {
@@ -167,11 +174,13 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       if (openRef.current?.mode === 'dialog') return;
       const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
       const current = openRef.current;
-      if (related && (panelRef.current?.contains(related) || current?.anchor.contains(related))) return;
+      const loading = pending.current;
+      if (related && (panelRef.current?.contains(related) || current?.anchor.contains(related) || loading?.anchor.contains(related))) return;
       if (openTimer.current !== undefined) {
         window.clearTimeout(openTimer.current);
         openTimer.current = undefined;
       }
+      if (loading?.mode === 'hover') pending.current = null;
       if (!current) return;
       closeTimer.current = window.setTimeout(() => {
         setOpen((prev) => (prev?.mode === 'hover' ? null : prev));
