@@ -96,6 +96,9 @@ describe('the contents drawer', () => {
     expect(closing()).toBe(false);
     button().click();
     expect(closing()).toBe(true);
+    // A transition ending on a link inside the drawer bubbles up but doesn't end the slide.
+    contents().querySelector('a')!.dispatchEvent(new Event('transitionend', { bubbles: true }));
+    expect(closing()).toBe(true);
     contents().dispatchEvent(new Event('transitionend'));
     expect(closing()).toBe(false);
 
