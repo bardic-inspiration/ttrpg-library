@@ -147,6 +147,7 @@
     --duration-quick: var(--duration-fast);
     --duration-base: var(--duration-normal);
     --duration-gentle: var(--duration-slow);
+    --duration-highlight: var(--duration-flash);
 
     --focus-ring-width: var(--stroke-medium);
     --focus-ring-offset: var(--stroke-medium);

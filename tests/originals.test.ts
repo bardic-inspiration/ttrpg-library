@@ -3,6 +3,8 @@
 // take two rulesets that share nothing with dnd-5e-2024 through the same paths.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { rm } from 'node:fs/promises';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it } from 'vitest';
 import { placeRules, ruleKey } from '../lib/rules.ts';
 import RulesPage from '../site/src/components/rules/RulesPage.astro';
@@ -226,8 +228,21 @@ describe('the gallery', () => {
 });
 
 describe('the site', () => {
+  let cached: Promise<Awaited<ReturnType<typeof AstroContainer.create>>> | undefined;
+  const getContainer = () =>
+    (cached ??= AstroContainer.create().then((c) => {
+      c.addServerRenderer({
+        name: '@astrojs/preact',
+        renderer: {
+          name: '@astrojs/preact',
+          check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+          renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+        },
+      });
+      return c;
+    }));
   const render = async (component: any, props: Record<string, unknown>) =>
-    (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+    (await (await getContainer()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
 
   it('links each entry to what it references, entries and primitives alike, and back', async () => {
     const { all } = await originalsSite();

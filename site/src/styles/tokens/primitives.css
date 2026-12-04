@@ -123,6 +123,11 @@
     --font-size-table-screen-head: 0.78rem;
     --font-size-margin-label: 0.74rem;
     --font-size-dropcap: 3.3em;
+    /* Search palette, rule/entry previews, and rules pages. */
+    --font-size-palette-input: 1.25rem;
+    --font-size-palette-title: 1.7rem;
+    --font-size-hover-title: 1.35rem;
+    --font-size-rules-heading: 1.4rem;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -194,6 +199,16 @@
     --size-ability-pad-top: 0.35rem;
     --size-ability-pad-inline: 0.2rem;
     --size-ability-pad-bottom: 0.4rem;
+    /* Search palette, rule/entry hover preview, and rules pages. */
+    --size-header-search-width: 40rem;
+    --size-header-search-height: 2.5rem;
+    --size-palette-width: 60rem;
+    --size-palette-results: 22rem;
+    --size-palette-max-height: 42rem;
+    --size-hover-preview-width: 26rem;
+    --size-hover-preview-height: 28rem;
+    --size-rules-toc: 15rem;
+    --size-rules-toc-mobile: 16rem;
     /* A keyboard hint's padding, relative to its text. */
     --size-kbd-block: 0.05em;
     --size-kbd-inline: 0.45em;
@@ -225,6 +240,7 @@
     --radius-7: 14px;
     --radius-statblock-box: 5px;
     --radius-filter-popover: 9px;
+    --radius-palette: 12px;
     --radius-pill: 999px;
 
     /* Shadows: a sheet's on the desk, and a float's over the page. */
@@ -235,6 +251,7 @@
     --duration-fast: 120ms;
     --duration-normal: 200ms;
     --duration-slow: 320ms;
+    --duration-flash: 1400ms;
 
     /* Aspect ratios. */
     --ratio-art: 4 / 3;
@@ -246,6 +263,7 @@
       --duration-fast: 0ms;
       --duration-normal: 0ms;
       --duration-slow: 0ms;
+      --duration-flash: 0ms;
     }
   }
 }

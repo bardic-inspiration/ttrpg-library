@@ -6,6 +6,8 @@ import { anchorId, ruleKey, sortMembers, type GroupTree } from '../../../../lib/
 import { renderMarkdown } from '../../lib/markdown';
 import type { RulesContext } from '../../lib/rules';
 import { url } from '../../lib/url';
+import LinkIcon from '../../icons/Link.astro';
+import Button from '../shared/Button.astro';
 import Heading from '../templates/parts/Heading.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RefLinks from './RefLinks.astro';
@@ -20,14 +22,27 @@ interface Props {
 const { ctx, tree, id, level } = Astro.props;
 const group = tree.byId.get(id)!;
 const key = ruleKey({ type: tree.type, id });
+const anchor = anchorId(key);
+const top = level === 2;
 const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const primitives = ctx.data.primitives.filter((p) => p.type === tree.type);
 const children = tree.children(id);
 const members = tree.isLeaf(id) ? sortMembers(group, tree.membersOf(id, primitives), ctx.derive) : [];
 const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
 ---
-<section class="rule-group" id={anchorId(key)} data-type={tree.type}>
-  <Heading level={level}>{group.name}{group.note && <span class="rule-group__note"> ({group.note})</span>}</Heading>
+<section
+  class:list={['rule-group', top && 'rules-section']}
+  id={anchor}
+  data-type={tree.type}
+  data-rules-section={top ? '' : undefined}
+  data-rules-title={top ? group.name : undefined}
+>
+  <div class="rule-heading">
+    <Heading level={level}>{group.name}{group.note && <span class="rule-group__note"> ({group.note})</span>}</Heading>
+    <Button variant="ghost" class="rule-copy" label="Copy link" data-copy-id={anchor} data-copy-title={group.name}>
+      <LinkIcon />
+    </Button>
+  </div>
   {group.text && <div class="rule-group__text" set:html={renderMarkdown(group.text, refs)} />}
   <RefLinks ctx={ctx} key={key} />
   {unionMembers.length > 0 && (
@@ -43,6 +58,13 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
   @layer components {
     .rule-group > :global(* + *) {
       margin-block-start: var(--flow-block);
+    }
+
+    .rule-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
     }
 
     .rule-group__note {
