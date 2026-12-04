@@ -49,8 +49,11 @@ describe('the profile of a multiclass build', async () => {
 
   it('shows its combat lines and each score, modifier, and saving throw', () => {
     expect(text).toContain('Armor Class 18 Hit Points 45 Initiative +0 Speed 30 ft. Proficiency Bonus +3 Passive Perception 14');
-    expect(html).toContain('<tr><th scope="row">STR</th><td>17</td><td>+3</td><td>+6</td></tr>');
-    expect(html).toContain('<tr><th scope="row">CHA</th><td>8</td><td>−1</td><td>−1</td></tr>');
+    expect(text).toContain('STR 17 +3 Save +6');
+    expect(text).toContain('CHA 8 −1 Save −1');
+    expect(html).toContain('ability-strip__save--proficient" role="cell" data-proficient>Save +6');
+    expect(printed).toContain('<tr><th scope="row">STR</th><td>17</td><td>+3</td><td>+6</td></tr>');
+    expect(printed).toContain('<tr><th scope="row">CHA</th><td>8</td><td>−1</td><td>−1</td></tr>');
   });
 
   it('lists every skill with its bonus, its proficiency and Expertise marked', () => {

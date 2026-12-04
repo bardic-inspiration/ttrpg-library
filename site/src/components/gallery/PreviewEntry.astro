@@ -23,3 +23,11 @@ const { entry, derived } = loaded;
     <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} />
   </WithoutNameHeader>
 </div>
+
+<style>
+  @layer components {
+    .preview-entry {
+      container-type: inline-size;
+    }
+  }
+</style>

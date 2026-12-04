@@ -3,6 +3,7 @@
 // only renders them.
 
 import { cartKey } from '../cart.ts';
+import { splitNameHeader } from '../detail.ts';
 import { isHomebrew } from './list.ts';
 import type { LibraryRecord } from './config.ts';
 
@@ -16,7 +17,7 @@ export const previewUrl = (base: string, entry: { ruleset: string; type: string;
   `${base}preview/${entry.ruleset}/${entry.type}/${entry.id}/`;
 
 /** Rendered template markup without its name header, the first stat-block header, which the pane shows itself. */
-export const withoutNameHeader = (html: string): string => html.replace(/<header class="statblock-header"[^>]*>[\s\S]*?<\/header>/, '');
+export const withoutNameHeader = (html: string): string => splitNameHeader(html).body;
 
 /** Where ↑ or ↓ moves from row `index` of `length`; undefined for any other key. Neither wraps at the ends. */
 export function step(index: number, key: string, length: number): number | undefined {

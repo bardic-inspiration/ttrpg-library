@@ -1071,30 +1071,81 @@ reader sees says "Collection", while code and storage keep `cart`.
 
 ### Detail page
 
-- Art (only when the entry has it), name, and summary. Under the name: the
-  type, then the source band
-  ([Shared components](styling.md#shared-components) "Source band"), naming
-  the source the entry counts under in the contents sidebar, with its status
-  and who it's by, and linking to the source's page
-  ([Source and author](content-model.md#source-and-author),
-  [Source pages](#source-pages)). An author of `"publisher"` reads as the
-  ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
-- The full stat block or card from the type's template, then a page type's
-  components, in its order: each a section with its name as a heading one
-  level below the entry's, anchored at `#<type>-<id>`, holding its rules text
-  as paragraphs or its other `stats` as the generic lines
+From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
+`components/detail/EntrySheet.astro`) lays out in two columns: the **sheet**
+(the entry, on `--sheet-bg` with `--sheet-border`, `--sheet-radius`, and
+`--sheet-shadow`, padded `--detail-sheet-padding-top` above and
+`--detail-sheet-padding-inline` at the sides) beside a `17.5rem` **margin**
+that sticks under the top bar and scrolls on its own. Below `74rem`, the margin
+follows the sheet, its sections flowing in columns.
+
+- **The hero**, at the top of the sheet, ends in a strong rule with a `4.5rem`
+  by `3px` bar in the type's accent at its start:
+  1. Art, only when the entry has it.
+  2. **The source band**
+     ([Shared components](styling.md#shared-components) "Source band"), naming
+     the source the entry counts under in the contents sidebar, with its status
+     and who it's by, and linking to the source's page
+     ([Source and author](content-model.md#source-and-author),
+     [Source pages](#source-pages)). An author of `"publisher"` reads as the
+     ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
+  3. **An eyebrow** in the type's accent: the type's label and its key line
+     ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
+     the type's label when the key line is the type's label alone
+     (`entryEyebrow` in `site/src/lib/detail.ts`).
+  4. **The name**, the page's only `h1`, in the display face at the detail size
+     (`--title-detail`).
+  5. **The subtitle** (the stat block's header subtitle, keeping any inline
+     links), in italics at `1.15rem` in the secondary ink, omitted when it
+     reads only the type's label or repeats the summary (`heroSubtitle` in
+     `site/src/lib/detail.ts`).
+  6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
+  7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
+     renders once hydrated): the Collection button
+     ([The Collection](#the-collection)) and **Copy link**, a Ghost button with
+     a link icon, which copies the page's URL and confirms in the toast
+     ([Shared components](styling.md#shared-components) "Toast"): "Link
+     copied", or "Copying isn't allowed here" when the browser refuses
+     (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
+     row's width. The page has no export controls of its own: the Collection's
+     export acts on the Collection alone ([Controls](export.md#controls)).
+- **The body** is the type's template in `screen` mode at `level={1}` with its
+  first stat-block header removed (`splitNameHeader` in
+  `site/src/lib/detail.ts`), so the name isn't repeated on screen and the
+  template's top-level sections are `h2`s under the hero's `h1`. Then a page
+  type's components, in its order: each a section with its name as a heading
+  one level below the entry's, anchored at `#<type>-<id>`, holding its rules
+  text as paragraphs or its other `stats` as the generic lines
   (`PageComponents`), unless its template places them itself
   (`PLACES_COMPONENTS` in `site/src/lib/template.ts`), as the species page
   prints its traits as titled paragraphs and the class and subclass pages
-  print their features and options in their own sections. On screen a page
-  type is an accordion page ([Accordion pages](#accordion-pages)); print and
-  PNG capture show every section open, the species page's traits as titled
-  paragraphs.
-- A card entry's page has no sections to collapse. It is reached from the
-  Library, and the browser's Back returns to the results, since the Library
-  keeps its state in the URL ([Gallery](#gallery)).
-- `description` as lore, visually distinct from rules text.
-- Forward refs and back-refs as links
+  print their features and options in their own sections.
+  - **Creatures:** from a `42rem` sheet (`@container entry-sheet`), the stat
+    block flows in two columns with a thin rule between them, with no property
+    group, ability strip, trait, or action split across columns.
+  - **Ability scores** read on screen as a strip of six boxes (three across in
+    two-column creature mode and on sheets narrower than `30rem`), each on the
+    raised sheet with a thin-rule border and a `5px` radius: the ability in
+    small caps in the accent, the score bold beside its modifier, and its save
+    under them ("Save +7"), a proficient save in the accent and bold. Print and
+    capture keep the ability table.
+  - **Page types** keep their accordion sections and contents
+    ([Accordion pages](#accordion-pages)); print and PNG capture show every
+    section open, the species page's traits as titled paragraphs. A card
+    entry's page has no sections to collapse.
+  - **Lore** (`description`) opens with a drop cap in the type's accent, three
+    lines deep in the display face, under a thin rule, in the secondary ink.
+  - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
+    adds a **Difficulty** section after its template
+    ([Difficulty calculator](#difficulty-calculator)). A module's page opens
+    with its structured summary, then renders its kit parts.
+- **The provenance line** sits at the foot of the sheet, under a thin rule:
+  created and updated dates, without naming the entry's source issues (an entry
+  page links nothing on GitHub outside the contents sidebar's foot). An
+  imported entry's line adds "Adapted from a work by <author>", linked to the
+  source, "licensed under <license>", linked to its legal code
+  ([Meta](content-model.md#meta)).
+- **Forward refs and back-refs** sit in the margin `<aside>` as links
   ([content-model.md](content-model.md#references)); a page type's include
   its components' ([content-model.md](content-model.md#components)). A
   back-link into one of a map's zones is listed under that zone by the map's
@@ -1112,20 +1163,6 @@ reader sees says "Collection", while code and storage keep `cart`.
   spell list. A label with links on both sides shows in both sections, and
   a page without homebrew links has no Homebrew section. A homebrew page's
   links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
-- The type, linked to its page ([Gallery](#gallery)).
-- A provenance line: created and updated dates. It doesn't name the entry's
-  source issues: an entry page links nothing on GitHub but the contents
-  sidebar's foot. An imported entry's line adds "Adapted from a work by <author>",
-  linked to the source, "licensed under <license>", linked to its legal code
-  ([Meta](content-model.md#meta)).
-- The Collection button below the summary ([The Collection](#the-collection)),
-  in a Preact island (`components/cart/EntryCart.tsx`) that renders once
-  hydrated. The page has no export controls of its own: the Collection's
-  export acts on the Collection alone ([Controls](export.md#controls)).
-- An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
-  adds a **Difficulty** section after its template
-  ([Difficulty calculator](#difficulty-calculator)). A module's page opens
-  with its structured summary, then renders its kit parts.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator
@@ -1178,17 +1215,30 @@ through the ruleset's `difficulty.ts`.
   from the registry's `template`, falling back to `generic`. The generic
   lines render a ref as its target's name, linked to its page or rules
   anchor; a rules page renders a primitive's `stats` with the same lines.
-- The same component renders on the detail page, in PNG capture, and in print,
-  with a `mode` prop (`screen`, `capture`, `print`) that adjusts only spacing,
-  columns, and interactive elements.
+- The same component renders on the detail page, in the preview pane, in PNG
+  capture, and in print, with a `mode` prop (`screen`, `capture`, `print`) that
+  adjusts presentation, spacing, columns, and interactive elements.
+- **Screen look.** In `screen` mode, a stat block sits directly on its sheet or
+  preview pane with thin rules between property groups; property labels read in
+  small caps in the accent in a two-column grid with their values; section
+  headings read in small caps at `1.3rem` in the accent over a rule of the
+  accent at 35%, and nested headings a step smaller (`1.1rem`) with no rule;
+  trait and action names read in bold italic ink; ability scores read as the
+  six-box strip (`AbilityTable`); markdown tables sit in a thin-ruled box with
+  their header row on the raised sheet, uppercase at `0.78rem`, and alternate
+  rows faintly tinted; a read-aloud box sits on the raised sheet with a `3px`
+  accent bar on its start edge and italic text; and an embedded stat block sits
+  in a raised box. Print and capture keep their framed stat-block look, ability
+  table, and print table styles.
 - Each template is built from small parts with one job each (`StatBlockHeader`,
   `AbilityTable`, `PropertyLine`, `ActionList`, `ArtFrame`, …), so refining one
   part never means editing a large file. Markup is semantic: the entry name is a
   heading, section labels are subheadings, property lines and ability scores are
   definition lists or tables, and action names are inline headings.
 - Each template renders the entry name as a heading at a `level` its page
-  chooses (2 by default; the detail page's own `h1` sits above it), with
-  sections one level below.
+  chooses (2 by default; the detail page renders at `1` with the header removed
+  so sections sit directly under the hero's `h1`), with sections one level
+  below.
 - Templates receive the entry and its derived values and render tokens through
   the ruleset's `tokens.ts`; they never compute rules values. A template that
   lists the entry's back-links itself gets them as `refBy`, as `map-page` does
@@ -1211,17 +1261,20 @@ through the ruleset's `difficulty.ts`.
   its column; the page never does. A titled table puts its title in a
   `<caption>` above the headers, in the heading font and bold. The box is
   focusable and labeled "Table: " plus the title, or the column headers when
-  there's none. One style in `base.css` serves every template and mode:
-  headers in the heading font over an accent rule, thin rules between rows, no
-  striping, and wrapping cell text, except that a one-word cell such as `9–10`
-  stays on one line. Its knobs are the `--table-*` tokens; print and capture
-  take their size from the surrounding text.
+  there's none. One style in `base.css` serves every template and mode: on
+  screen, a thin-ruled box with a raised uppercase header and faint striping;
+  in print and capture, headers in the heading font over an accent rule, thin
+  rules between rows, no striping, and wrapping cell text, except that a
+  one-word cell such as `9–10` stays on one line. Its knobs are the
+  `--table-*` tokens; print and capture take their size from the surrounding
+  text.
 - A spell or item's embedded stat blocks render after its rules text, inside its
   card, with the creature stat block's parts (`EmbeddedStatBlock`): the block's
   name one heading level below the entry's, its type line, the AC, Initiative,
-  HP, and Speed lines, the ability table, the remaining lines, then its Traits,
-  Actions, Bonus Actions, and Reactions. Lines display as written; the ability
-  table's modifiers and saves come from the derived values.
+  HP, and Speed lines, the ability strip on screen or ability table in print
+  and capture, the remaining lines, then its Traits, Actions, Bonus Actions,
+  and Reactions. Lines display as written; the ability modifiers and saves come
+  from the derived values.
 - Template tests render components with Astro's container API.
 
 ### Kit parts
