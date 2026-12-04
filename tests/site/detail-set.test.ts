@@ -20,6 +20,7 @@ import {
   type DetailEntry,
 } from '../../site/src/lib/detail-set.ts';
 import type { FacetData, LibraryRecord, Registry } from '../../site/src/lib/gallery/config.ts';
+import { typeFacetData } from '../../site/src/lib/gallery/facet-data.ts';
 import {
   SET_STORAGE_KEY,
   clearSet,
@@ -34,6 +35,7 @@ import {
 } from '../../site/src/lib/gallery/preview.ts';
 import { TOAST_ID, TOAST_SHOWN } from '../../site/src/lib/toast.ts';
 import { record } from './gallery/helpers.ts';
+import { fixtureLibrary } from './library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const BASE = '/ttrpg-library/';
@@ -470,5 +472,18 @@ describe('EntrySetNav interaction', () => {
       marginLink.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
     });
     expect(sessionStorage.getItem(SET_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('typeFacetData', () => {
+  it('keeps only the ref names, groups, and publisher the given type needs for filter labels', async () => {
+    const lib = await fixtureLibrary();
+    const creatureData = typeFacetData('dnd-5e-2024', 'creature', registry, lib.all, lib.names, [], { 'dnd-5e-2024': 'Official' });
+    expect(creatureData).toEqual({ names: {}, groups: {}, publishers: { 'dnd-5e-2024': 'Official' }, chips: {} });
+
+    const spellData = typeFacetData('dnd-5e-2024', 'spell', registry, lib.all, lib.names, [], { 'dnd-5e-2024': 'Official' });
+    expect(spellData.names).toEqual({ 'class/sorcerer': 'Sorcerer', 'class/wizard': 'Wizard' });
+    expect(spellData.groups).toEqual({});
+    expect(spellData.chips).toEqual({});
   });
 });
