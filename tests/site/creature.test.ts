@@ -141,7 +141,7 @@ describe('creature stat block text (docs/rulesets.md#creatures)', () => {
     expect(sensesLine({ ...s, senses: { darkvision: 60, blindsight: 10 } }, d)).toBe('Blindsight 10 ft., Darkvision 60 ft.; Passive Perception 11');
     expect(initiativeLine(d)).toBe('\u22121 (9)');
     expect(hpLine(d)).toBe('17 (5d8 \u2212 5)');
-    expect(abilityRows(s, d).find((row) => row.ability === 'INT')).toEqual({ ability: 'INT', score: 5, mod: '\u22123', save: '\u22123' });
+    expect(abilityRows(s, d).find((row) => row.ability === 'INT')).toEqual({ ability: 'INT', score: 5, mod: '\u22123', save: '\u22123', proficient: false });
     expect(plain(actionBlock(s.actions![0]!, d.actions[0], d))).toBe(
       'Slam. *Melee Attack Roll:* \u22121, reach 5 ft. *Hit:* 6 (2d8 \u2212 3) Bludgeoning damage.',
     );
@@ -316,5 +316,13 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
   it('joins three or more understood languages as an English list (#166)', async () => {
     const { s } = await build({ languages: { spoken: [], understood: ['Abyssal', 'Common', 'Infernal'] } });
     expect(languagesLine(s)).toBe("Understands Abyssal, Common, and Infernal but can't speak");
+  });
+  it('marks save proficiency from saveProficiencies when present, even if a save differs from its modifier', async () => {
+    const { s, d } = await build({ saveProficiencies: ['dex'] });
+    const boosted = { ...d, saves: { ...d.saves, str: d.abilityMods.str + 1 } };
+    expect(abilityRows(s, boosted).find((row) => row.ability === 'STR')?.proficient).toBe(false);
+    expect(abilityRows(s, boosted).find((row) => row.ability === 'DEX')?.proficient).toBe(true);
+    const { saveProficiencies: _omitted, ...withoutList } = s;
+    expect(abilityRows(withoutList, boosted).find((row) => row.ability === 'STR')?.proficient).toBe(true);
   });
 });

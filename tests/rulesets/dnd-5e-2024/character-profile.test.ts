@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { attackText } from '../../../site/src/lib/character.ts';
+import { abilityRows, attackText, type Character } from '../../../site/src/lib/character.ts';
 import { entryNames, loadLibrary, refPaths, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
@@ -54,6 +54,17 @@ describe('the profile of a multiclass build', async () => {
     expect(html).toContain('ability-strip__save--proficient" role="cell" data-proficient>Save +6');
     expect(printed).toContain('<tr><th scope="row">STR</th><td>17</td><td>+3</td><td>+6</td></tr>');
     expect(printed).toContain('<tr><th scope="row">CHA</th><td>8</td><td>−1</td><td>−1</td></tr>');
+  });
+
+  it('does not mark an unproficient save as proficient when its bonus differs from the modifier', async () => {
+    const d = structuredClone(brannoc.derived as unknown as Character);
+    d.saves.cha = d.abilityMods.cha + 1;
+    expect(abilityRows(d).find((row) => row.ability === 'CHA')?.proficient).toBe(false);
+    const adjusted = await render({ ...brannoc, derived: d as unknown as Record<string, unknown> });
+    const chaBox = [...adjusted.matchAll(/<div class="ability-strip__box"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]!).find((b) => b.includes('CHA')) ?? '';
+    expect(chaBox).toContain('Save +0');
+    expect(chaBox).not.toContain('data-proficient');
+    expect(chaBox).not.toContain('ability-strip__save--proficient');
   });
 
   it('lists every skill with its bonus, its proficiency and Expertise marked', () => {

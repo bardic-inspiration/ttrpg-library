@@ -70,13 +70,13 @@ export function speedLine(s: CreatureStats): string {
 /** The ability table's rows, for a creature or an embedded stat block, from its scores and derived modifiers and saves. */
 export function abilityRows(s: Pick<CreatureStats, 'abilities'> & Partial<Pick<CreatureStats, 'saveProficiencies'>>, d: DerivedStatBlock) {
   return tables.abilities.map((ability) => {
-    const proficient = (s.saveProficiencies?.includes(ability) ?? false) || d.saves[ability] !== d.abilityMods[ability];
+    const proficient = s.saveProficiencies !== undefined ? s.saveProficiencies.includes(ability) : d.saves[ability] !== d.abilityMods[ability];
     return {
       ability: ability.toUpperCase(),
       score: s.abilities[ability],
       mod: signed(d.abilityMods[ability]),
       save: signed(d.saves[ability]),
-      ...(proficient && { proficient: true }),
+      proficient,
     };
   });
 }

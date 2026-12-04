@@ -48,13 +48,13 @@ export const combatLines = (d: Character): PropertyLine[] => [
 /** The ability table's rows: each score, modifier, and saving throw, with proficient saves marked. */
 export const abilityRows = (d: Character) =>
   tables.abilities.map((ability) => {
-    const proficient = d.proficiencies.saves.some((s) => s.abilities.includes(ability)) || d.saves[ability] !== d.abilityMods[ability];
+    const proficient = d.proficiencies.saves.some((s) => s.abilities.includes(ability));
     return {
       ability: ability.toUpperCase(),
       score: d.scores[ability],
       mod: signed(d.abilityMods[ability]),
       save: signed(d.saves[ability]),
-      ...(proficient && { proficient: true }),
+      proficient,
     };
   });
 
