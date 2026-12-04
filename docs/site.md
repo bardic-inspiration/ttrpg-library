@@ -413,7 +413,9 @@ every source has its own page. Top to bottom, after the breadcrumb:
    collected entries ([Gallery](#gallery) "Filters"). Under it, its first
    twelve entries and carded primitives by name, as entry rows with their key
    lines ([Key lines](#key-lines)) and no second line, each linking to its
-   page or section. A type with more than twelve ends with **See all <n>**, a
+   page or section. Opening an entry from a source page hands all of that
+   source's entries of the type, by name, to the detail page as its set
+   ([Detail page](#detail-page)). A type with more than twelve ends with **See all <n>**, a
    link to the same place as Browse.
 
 ### Breadcrumbs
@@ -429,12 +431,15 @@ items that assistive technology skips. It reads in Alegreya Sans at
 | Page | Breadcrumb |
 |---|---|
 | A type's page | Library / <Plural> |
-| A detail page | Library / <Plural> / <name> |
+| A detail page | Library / <Plural> / <name>, or Library / <source> / <Plural> / <name> from a source |
 | A rules page, the Extensions page | Library / Rules / <page> |
 | A source page | Library / Sources / <source> |
 
-Library links to the landing page, a type's `plural` to its page, Rules to the
-landing page's `#rules`, and Sources to its `#sources`. `layouts/Base.astro`
+Library links to the landing page, a type's `plural` to its page (or, on a
+detail page, to the active list set's URL), Rules to the
+landing page's `#rules`, and Sources to its `#sources`; a detail page opened
+from a source inserts the source's name, linked to its page, before the type
+([Detail page](#detail-page)). `layouts/Base.astro`
 draws the trail from the page's path and the name the page gives it (its
 `crumb`), and fails the build of a page below a landing page that gives none,
 so a new route can't leave one out. The landing page, pages outside a ruleset
@@ -1189,6 +1194,48 @@ follows the sheet, its sections flowing in columns.
      then distance on `near`, then name; a type without `similar` lists entries
      from the same source, by name. Entries from another source than the page's
      carry the same source color, status tag, and source name.
+- **The set** (`components/detail/EntrySetNav.tsx`, logic in
+  `site/src/lib/detail-set.ts`): a detail page steps through the list it was
+  opened from:
+  - **From a type's list:** its results in their order, under its filters
+    ([Gallery](#gallery) "Opening an entry").
+  - **From a source page:** that source's entries of the type, by name
+    ([Source pages](#source-pages)).
+  - **From a detail page in the set**, by previous or next: the same set. The
+    set lasts while the reader moves between detail pages in it; every
+    non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
+    and clicking a link in the margin clears it before navigation.
+  - **From anywhere else** (search, a margin link, a recent list, a direct
+    visit): the type's list under its current filters (the session's saved
+    query for the type, else the defaults).
+  - The set is kept in session storage (`ttrpg-library:set`): its keys, the
+    href of its list or source page, its label, and its kind. It needs
+    JavaScript; without it the page has no pager or set line.
+  - **The pager**, beside the breadcrumb: **previous** and **next** links, each
+    with a chevron and the neighbor's name, ellipsized, titled and labelled
+    "Previous: <name>" or "Next: <name>"; either end leaves its button out.
+    Each is a small bordered button on the sheet, up to `14rem` wide. From
+    `40rem` they sit at the breadcrumb's right; below `40rem` they fill a row
+    of two equal columns, a lone button keeping its own column (next on the
+    right).
+  - **The set line**, on its own line under the breadcrumb, wrapping, in
+    Alegreya Sans at `0.92rem` in the muted ink: a link back to the set,
+    underlined in the secondary ink, "27 of 45 creatures · SRD 5.2, Dragon"
+    for a list (its active filters, the first two then "+n") or "2 of 73
+    creatures in Bardic's Compendium of Test Fixtures" for a source.
+  - **Outside the set:** when the entry isn't in the type's current filters,
+    the page has no pager, and the set line reads "Not in your current filters
+    (<the filters>)" in italic with a small secondary **Reset filters** button.
+    Reset clears the type's saved filters to the defaults; if the entry is
+    still outside (a homebrew entry under the official-only default), Sources
+    also take the entry's source (or author if uncollected) so the set holds
+    it. The page then shows its pager in the new set, the toast says
+    "<Plural> filters reset", and focus moves to the set line's link.
+  - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
+    far horizontally as vertically, within 0.7s, not starting in a table that
+    scrolls sideways) goes to the next entry leftward and the previous
+    rightward. ← and → do the same, unless focus is in a field or an overlay is
+    open.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator

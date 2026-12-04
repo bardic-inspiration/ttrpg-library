@@ -3,6 +3,7 @@
 // Pure functions over the sidebar's data and the landing page's records, so the page and its tests
 // read the same rules.
 
+import { cartKey } from './cart.ts';
 import type { ChapterGroup, SourceItem } from './contents.ts';
 import type { Registry } from './gallery/config.ts';
 import { typePath } from './gallery/library-url.ts';
@@ -17,6 +18,8 @@ export interface SourceSection {
   count: number;
   /** Its first entries by name, each with its page or a primitive's section under the site base, and its key line. */
   entries: { name: string; path: string; keyLine: string }[];
+  /** Every entry of this type in this source, by name, as `<ruleset>/<type>/<id>` keys, for the detail page's set. */
+  keys: string[];
   /** The type's page with Sources set to this source, under the site base. */
   browse: string;
 }
@@ -43,7 +46,7 @@ export function sourceLine(source: SourceItem): string {
 
 /**
  * A source's sections: one per type it has entries of, in the chapters' order, each naming its
- * first twelve entries and carded primitives by name.
+ * first twelve entries and carded primitives by name, and carrying every key for the detail set.
  */
 export function sourceSections(registry: Registry, ruleset: string, groups: ChapterGroup[], source: SourceItem, records: LandingRecord[]): SourceSection[] {
   const types = registry[ruleset]?.types ?? {};
@@ -54,11 +57,11 @@ export function sourceSections(registry: Registry, ruleset: string, groups: Chap
     .flatMap((type) => {
       const count = source.types[type];
       if (!count) return [];
-      const entries = own
+      const sorted = own
         .filter((r) => r.type === type)
-        .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
-        .slice(0, SECTION_ENTRIES)
-        .map(({ name, path, keyLine }) => ({ name, path, keyLine }));
-      return [{ type, plural: types[type]!.plural, count, entries, browse: `${typePath(ruleset, type)}?${query}` }];
+        .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      const entries = sorted.slice(0, SECTION_ENTRIES).map(({ name, path, keyLine }) => ({ name, path, keyLine }));
+      const keys = sorted.map(cartKey);
+      return [{ type, plural: types[type]!.plural, count, entries, keys, browse: `${typePath(ruleset, type)}?${query}` }];
     });
 }

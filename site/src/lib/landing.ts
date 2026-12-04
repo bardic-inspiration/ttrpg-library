@@ -47,6 +47,7 @@ export function quickReference(registry: Registry, ruleset: string, data: RulesD
 export interface LandingRecord {
   ruleset: string;
   type: string;
+  id: string;
   name: string;
   /** Its page, or a primitive's section, under the site base. */
   path: string;

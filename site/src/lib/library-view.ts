@@ -1,6 +1,9 @@
-// The Library's records, shared with the page header (docs/site.md#page-header). The header's
-// cart menu and Export live outside the gallery island, so the gallery publishes the records it
-// loaded through a window event, and the header needn't fetch library.json again.
+// The Library's records, shared with the page header and detail page (docs/site.md#page-header,
+// docs/site.md#detail-page). The header's cart menu and Export live outside the gallery island, so
+// the gallery publishes the records it loaded through a window event, and the header needn't fetch
+// library.json again. Off a type's page, `loadLibrary` shares one fetch across islands.
+import { cartKey, pruneCart } from './cart.ts';
+import { fetchFresh } from './fetch-fresh.ts';
 import type { LibraryRecord } from './gallery/config.ts';
 
 /** Dispatched on `window` when the gallery's view changes. */
@@ -12,6 +15,7 @@ export interface LibraryView {
 }
 
 let current: LibraryView | undefined;
+let loading: Promise<LibraryRecord[]> | undefined;
 
 /** The gallery's latest view, if a gallery on this page has published one. */
 export const currentView = (): LibraryView | undefined => current;
@@ -34,3 +38,25 @@ export function onViewChange(listener: (view: LibraryView) => void): () => void 
 export function resetView(): void {
   current = undefined;
 }
+
+/** Fetches library.json once per page load and prunes missing entries from the Collection. */
+export async function loadLibrary(base: string): Promise<LibraryRecord[]> {
+  loading ??= fetchFresh(`${base}library.json`).then((response) => {
+    if (!response.ok) throw new Error(`Fetching library.json failed with status ${response.status}`);
+    return response.json() as Promise<LibraryRecord[]>;
+  });
+  try {
+    const all = await loading;
+    pruneCart(new Set(all.map(cartKey)));
+    return all;
+  } catch (error) {
+    loading = undefined;
+    throw error;
+  }
+}
+
+/** Forgets the loaded library; for tests. */
+export function resetLibraryLoader(): void {
+  loading = undefined;
+}
+

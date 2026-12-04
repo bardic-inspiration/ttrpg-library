@@ -7,14 +7,13 @@
 // has drop out of the cart; on a type's page, the gallery publishes the records it loaded.
 import { useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { cartKey, pruneCart } from '../../lib/cart.ts';
+import { cartKey } from '../../lib/cart.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
 import { keyLine } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import { typeKey } from '../../lib/type-key.ts';
 import { cartTarget, setTarget, type TargetEntry } from '../../lib/gallery/selection.ts';
-import { currentView, onViewChange, type LibraryView } from '../../lib/library-view.ts';
+import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '../../lib/library-view.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import CollectionDrawer, { type CollectionEntry } from '../cart/CollectionDrawer.tsx';
 import { useCart } from '../cart/useCart.ts';
@@ -43,27 +42,8 @@ const typePlural = (ruleset: string, type: string) => registry[ruleset]?.types[t
 /** A type's label, which a type the gallery doesn't know reads as its key line. */
 const typeLabel = (ruleset: string, type: string) => registry[ruleset]?.types[type]?.label ?? type;
 
-// Off the Library, library.json loads once per page, when the Collection or its export first needs it.
-let loading: Promise<LibraryRecord[]> | undefined;
-async function loadLibrary(base: string): Promise<LibraryRecord[]> {
-  loading ??= fetchFresh(`${base}library.json`).then((response) => {
-    if (!response.ok) throw new Error(`Fetching library.json failed with status ${response.status}`);
-    return response.json() as Promise<LibraryRecord[]>;
-  });
-  try {
-    const all = await loading;
-    pruneCart(new Set(all.map(cartKey)));
-    return all;
-  } catch (error) {
-    loading = undefined;
-    throw error;
-  }
-}
-
 /** Forgets the loaded library; for tests. */
-export const resetHeaderLibrary = () => {
-  loading = undefined;
-};
+export const resetHeaderLibrary = resetLibraryLoader;
 
 export default function HeaderActions({ base, search, library = false, pageTypes = [], facetData = NO_FACET_DATA, ready: initial = false }: HeaderActionsProps) {
   const [ready, setReady] = useState(initial);

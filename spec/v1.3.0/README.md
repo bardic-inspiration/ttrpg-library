@@ -24,7 +24,6 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 6 | [`entry-page.md`](entry-page.md) | #532 | Detail pages as a sheet and margin, the source band, similar entries, and previous and next within the reader's set |
 | 7 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
 
 The prototype these areas describe is on the `spike/sourcebook-prototype`

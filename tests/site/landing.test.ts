@@ -54,6 +54,7 @@ describe('the registry’s quickReference (docs/site.md#type-registry)', () => {
 const rec = (type: string, name: string, createdAt: string | null = null, ruleset = 'r'): LandingRecord => ({
   ruleset,
   type,
+  id: name.toLowerCase(),
   name,
   path: `${ruleset}/${type}/${name.toLowerCase()}/`,
   createdAt,

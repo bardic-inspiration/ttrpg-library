@@ -123,6 +123,17 @@
     --detail-margin-label-size: var(--font-size-margin-label);
     --detail-margin-label-tracking: var(--tracking-margin);
     --detail-action-flex: 1 1 auto;
+    /* Detail page set navigation: breadcrumb, pager, and set line (docs/site.md#detail-page). */
+    --detail-nav-columns: minmax(0, 1fr);
+    --detail-nav-areas: 'breadcrumb' 'set-line' 'pager';
+    --detail-pager-display: grid;
+    --detail-pager-columns: repeat(2, minmax(0, 1fr));
+    --detail-pager-max-width: none;
+    --detail-pager-width: 100%;
+    --detail-pager-prev-col: 1;
+    --detail-pager-next-col: 2;
+    --detail-pager-height: var(--size-button-small);
+    --detail-set-line-size: var(--font-size-crumb);
     --detail-column-gap: var(--size-detail-column-gap);
     --creature-columns: 1;
     --creature-column-rule: none;
@@ -435,6 +446,14 @@
       --toolbar-filters-overflow: visible;
       --active-hint-display: flex;
       --detail-action-flex: 0 1 auto;
+      --detail-nav-columns: minmax(0, 1fr) auto;
+      --detail-nav-areas: 'breadcrumb pager' 'set-line set-line';
+      --detail-pager-display: flex;
+      --detail-pager-columns: none;
+      --detail-pager-max-width: var(--size-pager-max);
+      --detail-pager-width: auto;
+      --detail-pager-prev-col: auto;
+      --detail-pager-next-col: auto;
     }
   }
 }
