@@ -690,7 +690,9 @@ scrim with a combobox field (`ComboboxInput`), a listbox of results, and from
 
 - **Data:** fetches `library.json` (shared via `loadLibrary`) and
   `data/<ruleset>/rules.json` (`loadRulesIndex`) once per page load when first
-  needed, through `fetchFresh`. Carded primitives (such as SRD conditions and
+  needed, through `fetchFresh`. It searches the page's ruleset alone (the home
+  ruleset off every ruleset's pages): its entries and its rules index, so
+  results never mix rulesets, as the gallery's don't. Carded primitives (such as SRD conditions and
   equipment) are deduplicated by URL so they appear once under their type
   rather than also under Rules.
 - **Ranking and grouping:** searches entry names and rules-index titles,

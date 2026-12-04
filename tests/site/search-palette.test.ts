@@ -103,6 +103,12 @@ describe('search palette ranking and grouping', () => {
     expect(groups[2]!.items.map((i) => i.name)).toEqual(['Grappler']);
   });
 
+  it("searches only the page's ruleset, whose rules index it searches too", () => {
+    const other = makeRecord({ ruleset: 'other-ruleset', id: 'fireball', type: 'spell', name: 'Fireball' });
+    const groups = buildPaletteGroups('fireb', [...entries, other], rules, registry, undefined, opts);
+    expect(groups.flatMap((g) => g.items.map((i) => i.url))).toEqual(['/ttrpg-library/dnd-5e-2024/spell/fireball/']);
+  });
+
   it('finds homebrew condition/fading and points to its detail page', () => {
     const groups = buildPaletteGroups('fading', entries, rules, registry, undefined, opts);
     expect(groups.map((g) => g.label)).toEqual(['Conditions']);
