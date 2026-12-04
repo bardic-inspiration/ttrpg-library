@@ -37,13 +37,6 @@ export function parseRulePath(path: string): { ruleset: string; page: string; id
   return match ? { ruleset: match[1]!, page: match[2]!, id: match[3]! } : undefined;
 }
 
-/** Parses an entry path `<ruleset>/<type>/<id>/...` (excluding `rules` and `sources`) into its `<ruleset>/<type>/<id>` key, or undefined. */
-export function parseEntryPath(path: string): string | undefined {
-  const match = /^([^/]+)\/([^/]+)\/([^/#]+)\/(?:#.*)?$/.exec(path.replace(/^\//, ''));
-  if (!match || match[2] === 'rules' || match[2] === 'sources') return undefined;
-  return `${match[1]}/${match[2]}/${match[3]}`;
-}
-
 /** The links for the text being rendered now; parsing is synchronous, so one at a time. */
 let current: TextRefs | undefined;
 

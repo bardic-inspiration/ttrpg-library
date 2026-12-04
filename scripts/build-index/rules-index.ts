@@ -23,22 +23,11 @@ import { conditionIntro } from '../../site/src/lib/condition.ts';
 import { equipmentLines, variantsTable } from '../../site/src/lib/equipment.ts';
 import { genericLines } from '../../site/src/lib/generic.ts';
 import { escapeMarkdown, parseRulePath, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../../site/src/lib/markdown.ts';
+import type { RulesIndexItem } from '../../site/src/lib/palette.ts';
 import type { PropertyLine } from '../../site/src/lib/template.ts';
 import type { Registry } from './index.ts';
 
-/** One entry in `data/<ruleset>/rules.json`. */
-export interface RulesIndexItem {
-  /** The section's anchor id on its rules page (`<type>-<id>` or `section-<slug>`). */
-  id: string;
-  /** The rules page id (e.g. `glossary`, `conditions`). */
-  page: string;
-  /** The rules page's title (e.g. `Glossary`, `Conditions`). */
-  pageTitle: string;
-  /** The section's display title (e.g. `Grappled`, `Attack [Action]`). */
-  title: string;
-  /** The rules text as HTML markup, without link lists. */
-  html: string;
-}
+export type { RulesIndexItem };
 
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
