@@ -631,4 +631,18 @@
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
+
+  /* A centered modal dialog (Modal.tsx): reset browser defaults and use the shared ink scrim. */
+  .modal {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    overflow: visible;
+
+    &::backdrop {
+      background: var(--modal-drawer-scrim);
+      backdrop-filter: blur(var(--modal-drawer-blur));
+    }
+  }
 }

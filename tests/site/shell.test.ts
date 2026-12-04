@@ -133,9 +133,11 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(contents(await renderBase({ title: 'Test' }))).not.toContain('aria-current');
   });
 
-  it.each(['/dnd-5e-2024/', '/dnd-5e-2024/spell/'])('leaves the header search out on %s, a landing page or a type’s page, which have their own', async (path) => {
-    const html = await renderBase({ title: 'Test', crumb: 'Spells' }, path);
-    expect(html).not.toContain('header-search');
+  it('leaves the header search out on a landing page, and shows it on a type’s page', async () => {
+    const landing = await renderBase({ title: 'Test' }, '/dnd-5e-2024/');
+    expect(landing).not.toContain('header-search');
+    const typePage = await renderBase({ title: 'Test', crumb: 'Spells' }, '/dnd-5e-2024/spell/');
+    expect(typePage).toContain('header-search');
   });
 
   it('sends the old Rulesets page on to the Rules section of the home ruleset’s landing page (docs/site.md#redirects)', async () => {

@@ -11,6 +11,7 @@ import { defaultType, typePath } from '../../lib/gallery/library-url';
 import { url } from '../../lib/url';
 import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
+import Button from '../shared/Button.astro';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
 import StatusTag from '../shared/StatusTag.astro';
@@ -33,15 +34,19 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   <header class="landing__hero">
     <h1 class="landing__title">TTRPG Library</h1>
     <p class="landing__ruleset">{rulesetHeading(registry, ruleset)}</p>
-    <form class="landing__search" role="search" action={url(typePath(ruleset, searchType))} method="get">
+    <form class="landing__search" data-landing-form role="search" action={url(typePath(ruleset, searchType))} method="get">
       <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
       <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
     </form>
+    <Button variant="secondary" class="landing__search landing__search--button" data-landing-palette hidden>
+      <SearchIcon />
+      <span class="landing__search-label">Look up anything: “grappled”, “fireball”, “aboleth”…</span>
+    </Button>
   </header>
 
   {landing.quickReference.length > 0 && (
     <section class="landing__section" aria-labelledby="quick-reference">
-      <SectionHead id="quick-reference" title="Quick reference" />
+      <SectionHead id="quick-reference" title="Quick reference" description="Hover or tap a rule to read it without leaving the page." />
       <div class="landing__columns">
         {landing.quickReference.map((group) => (
           <div class="landing__group">
@@ -124,6 +129,20 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   )}
 </div>
 
+<script>
+  import { OPEN_PALETTE_EVENT } from '../../lib/palette';
+
+  const form = document.querySelector<HTMLFormElement>('[data-landing-form]');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-landing-palette]');
+  if (form && trigger) {
+    form.hidden = true;
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT, { detail: { trigger } }));
+    });
+  }
+</script>
+
 <style>
   @layer components {
     .landing {
@@ -154,6 +173,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     .landing__search {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       gap: var(--space-xs);
       box-sizing: border-box;
       inline-size: 100%;
@@ -166,6 +186,11 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       background: var(--sheet-bg);
       box-shadow: var(--sheet-shadow);
       font-family: var(--control-font);
+      color: var(--color-text-muted);
+
+      &[hidden] {
+        display: none;
+      }
 
       & label {
         display: flex;
@@ -180,6 +205,24 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
         background: transparent;
         font-size: var(--text-body);
       }
+    }
+
+    .landing__search--button {
+      font-size: var(--text-body);
+      font-weight: var(--font-weight-body);
+      text-align: start;
+
+      &:hover {
+        border-color: var(--color-rule-strong);
+        background: var(--sheet-bg);
+        color: var(--color-text);
+      }
+    }
+
+    .landing__search-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .landing__section {
