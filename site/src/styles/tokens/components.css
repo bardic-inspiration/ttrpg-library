@@ -23,7 +23,7 @@
     --menu-button-display: inline-flex;
     /* The contents sidebar: in flow after the page without JavaScript, a drawer with it. */
     --contents-width: var(--size-contents);
-    --contents-order: 1;
+    --contents-order: 2;
     --contents-position: static;
     --contents-block-size: auto;
     --drawer-position: fixed;
