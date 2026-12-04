@@ -85,6 +85,31 @@ export interface ValidateOptions {
   registry?: Record<string, { types: Record<string, unknown> }>;
 }
 
+let defaultBlocklistCache: Promise<ReturnType<typeof termMatcher>> | undefined;
+const defaultBlocklist = () => (defaultBlocklistCache ??= loadBlocklist(PROJECT_ROOT).then(termMatcher));
+
+let defaultLicensesCache: Promise<Licenses> | undefined;
+const defaultLicenses = () => (defaultLicensesCache ??= loadLicenses(PROJECT_ROOT));
+
+const repoRulesCache = new Map<string, ReturnType<typeof loadRules>>();
+function loadRepoRules(
+  id: string,
+  rulesetsRoot: string,
+  ruleset: LoadedRuleset,
+  rulesValidators: Awaited<ReturnType<typeof loadRulesValidators>>,
+  blocklist: ReturnType<typeof termMatcher>,
+) {
+  if (resolve(rulesetsRoot) === resolve(RULESETS_ROOT)) {
+    let cached = repoRulesCache.get(id);
+    if (!cached) {
+      cached = loadRules(join(rulesetsRoot, id), `rulesets/${id}`, ruleset, rulesValidators, blocklist);
+      repoRulesCache.set(id, cached);
+    }
+    return cached;
+  }
+  return loadRules(join(rulesetsRoot, id), `rulesets/${id}`, ruleset, rulesValidators, blocklist);
+}
+
 /**
  * Validates every entry under `root` (docs/rulesets.md#consistency-checks): JSON, the envelope and
  * `stats` schemas, a known ruleset and type, then the ruleset-independent and
@@ -102,8 +127,8 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
   const componentEnvelope = await loadComponentValidator();
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
-  const blocklist = termMatcher(await loadBlocklist(PROJECT_ROOT));
-  const licenses = await loadLicenses(PROJECT_ROOT);
+  const blocklist = await defaultBlocklist();
+  const licenses = await defaultLicenses();
   const rulesets = new Map<string, LoadedRuleset | undefined>();
   const heads: EntryHead[] = [];
   const entries: Omit<ValidEntry, 'refs' | 'refBy'>[] = [];
@@ -121,7 +146,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     const publisher: unknown = ruleset?.module.definition.publisher;
     if (ruleset && (typeof publisher !== 'string' || publisher.trim() === '')) error(`rulesets/${id}/ruleset.json`, 'publisher: missing; name who publishes the ruleset');
     if (!ruleset?.module.definition.rules?.length) continue;
-    const loaded = await loadRules(join(rulesetsRoot, id), `rulesets/${id}`, ruleset, rulesValidators, blocklist);
+    const loaded = await loadRepoRules(id, rulesetsRoot, ruleset, rulesValidators, blocklist);
     issues.push(...loaded.issues);
     heads.push(...loaded.heads);
     linkable.push(...loaded.linkable);

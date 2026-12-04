@@ -9,7 +9,7 @@ import EntryDetail from '../../../components/detail/EntryDetail.astro';
 import EntryActions from '../../../components/detail/EntryActions';
 import EntrySetNav from '../../../components/detail/EntrySetNav';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import { entryNames, loadEntries, refPaths, type LoadedEntry } from '../../../lib/library';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../lib/library';
 import { buildMarginIndex } from '../../../lib/margin';
 import { loadRules } from '../../../lib/rules';
 import { hasCalculator } from '../../../lib/encounter';
@@ -32,12 +32,13 @@ export const getStaticPaths = (() => {
   const names = entryNames(all, rules);
   const paths = refPaths(rules, all);
   const margin = buildMarginIndex(all, rules, reg);
-  const pages = all.map((loaded) => ({
+  const built = sampleEntries(all);
+  const pages = built.map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
     props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) } as Props,
   }));
   const moved = formerTypes(reg).flatMap((former) =>
-    all
+    built
       .filter(({ entry }) => entry.ruleset === former.ruleset && entry.type === former.to)
       .map(({ entry }) => ({
         params: { ruleset: entry.ruleset, type: former.from, id: entry.id },
