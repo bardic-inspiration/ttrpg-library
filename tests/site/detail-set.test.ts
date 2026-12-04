@@ -332,6 +332,22 @@ describe('swipe and keyboard navigation', () => {
     expect(isEditableTarget(input)).toBe(true);
     expect(pagerKeyDirection({ key: 'ArrowRight', target: input }, document)).toBeUndefined();
 
+    // A focused table that scrolls sideways keeps ←/→ for scrolling.
+    const box = document.createElement('div');
+    box.className = 'md-table';
+    box.tabIndex = 0;
+    const table = document.createElement('table');
+    box.appendChild(table);
+    document.body.appendChild(box);
+    Object.defineProperty(box, 'scrollWidth', { value: 600, configurable: true });
+    Object.defineProperty(box, 'clientWidth', { value: 300, configurable: true });
+    box.focus();
+    expect(pagerKeyDirection({ key: 'ArrowRight', target: box }, document)).toBeUndefined();
+    expect(pagerKeyDirection({ key: 'ArrowLeft', target: body }, document)).toBeUndefined();
+    Object.defineProperty(box, 'scrollWidth', { value: 300, configurable: true });
+    expect(pagerKeyDirection({ key: 'ArrowRight', target: box }, document)).toBe('next');
+    box.remove();
+
     const dialog = document.createElement('dialog');
     dialog.setAttribute('open', '');
     document.body.appendChild(dialog);

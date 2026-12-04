@@ -347,7 +347,7 @@ export function hasOpenOverlay(root: Document = document): boolean {
   return root.querySelector('dialog[open]:not(.drawer--sample), .contents[data-open], [role="dialog"]:not([hidden])') !== null;
 }
 
-/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight). */
+/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight): not from a field, a table that scrolls sideways, or under an overlay. */
 export function pagerKeyDirection(
   event: { key: string; defaultPrevented?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean; target: EventTarget | null },
   root: Document = document,
@@ -355,6 +355,7 @@ export function pagerKeyDirection(
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return undefined;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return undefined;
   if (isEditableTarget(event.target) || isEditableTarget(root.activeElement)) return undefined;
+  if (inScrollableTable(event.target) || inScrollableTable(root.activeElement)) return undefined;
   if (hasOpenOverlay(root)) return undefined;
   return event.key === 'ArrowLeft' ? 'prev' : 'next';
 }

@@ -1234,8 +1234,8 @@ follows the sheet, its sections flowing in columns.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
     far horizontally as vertically, within 0.7s, not starting in a table that
     scrolls sideways) goes to the next entry leftward and the previous
-    rightward. ← and → do the same, unless focus is in a field or an overlay is
-    open.
+    rightward. ← and → do the same, unless focus is in a field or in a table
+    that scrolls sideways, or an overlay is open.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator
