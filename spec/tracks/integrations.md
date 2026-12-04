@@ -126,8 +126,8 @@ Foundry VTT's dnd5e system, using its 2024-rules ("modern") data model: dnd5e
 
 ## Done when
 
-- Each target has a translator whose export appears in Export's format
-  menu and whose import a routine runs from an import issue.
+- Each target has a translator whose export appears in the Collection drawer's
+  export controls and whose import a routine runs from an import issue.
 - The round-trip test passes for every entry each translator covers.
 - Exported files pass each target's published schema where one exists.
 - Export and import both report what they skipped.
