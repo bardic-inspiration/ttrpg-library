@@ -1204,7 +1204,8 @@ follows the sheet, its sections flowing in columns.
   - **From a detail page in the set**, by previous or next: the same set. The
     set lasts while the reader moves between detail pages in it; every
     non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
-    and clicking a link in the margin clears it before navigation.
+    and clicking a link in the margin to another page clears it before
+    navigation (an "On this page" link keeps it).
   - **From anywhere else** (search, a margin link, a recent list, a direct
     visit): the type's list under its current filters (the session's saved
     query for the type, else the defaults).

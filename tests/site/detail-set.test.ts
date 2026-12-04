@@ -383,7 +383,7 @@ describe('EntrySetNav interaction', () => {
 
     margin = document.createElement('aside');
     margin.className = 'entry-margin';
-    margin.innerHTML = `<a href="${BASE}dnd-5e-2024/creature/goblin/">Goblin</a>`;
+    margin.innerHTML = `<a href="#section-actions">Actions</a><a href="${BASE}dnd-5e-2024/creature/goblin/">Goblin</a>`;
     document.body.appendChild(margin);
 
     toast = document.createElement('div');
@@ -444,8 +444,16 @@ describe('EntrySetNav interaction', () => {
     });
     expect(navigate).toHaveBeenCalledWith(RECORDS[4]!.url);
 
-    // Clicking a margin link clears the stored set so the target detail page uses its type's filters.
-    const marginLink = margin.querySelector('a')!;
+    // An "On this page" link stays on the page, so the set is kept.
+    const tocLink = margin.querySelector<HTMLAnchorElement>('a[href^="#"]')!;
+    tocLink.addEventListener('click', (e) => e.preventDefault());
+    await act(() => {
+      tocLink.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
+    });
+    expect(sessionStorage.getItem(SET_STORAGE_KEY)).not.toBeNull();
+
+    // Clicking a margin link to another page clears the stored set so the target detail page uses its type's filters.
+    const marginLink = margin.querySelector<HTMLAnchorElement>('a:not([href^="#"])')!;
     marginLink.addEventListener('click', (e) => e.preventDefault());
     await act(() => {
       marginLink.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
