@@ -150,10 +150,6 @@ const nameParts = entry.name.split('/');
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-section);
-
-      & :global([id]) {
-        scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--space-s));
-      }
     }
 
     /* Creatures flow in two columns with a rule between them from a 42rem sheet (tokens/components.css). */

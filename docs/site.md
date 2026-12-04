@@ -264,7 +264,8 @@ and the page. The page scrolls as a page, the Library included
   one row: search, then the Collection button, right-justified
   ([Page header](#page-header)). Below it, the menu button and the Collection
   button share the first row, and search, when the page has it, takes a row of
-  its own.
+  its own. `html` sets `scroll-padding-block-start` (`--header-scroll-padding`)
+  so anchor links and `scrollIntoView` land below the top bar at both widths.
 - **Sheets**, the paper lists, detail pages, and rules pages sit on, read
   `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
   `--sheet-shadow`.

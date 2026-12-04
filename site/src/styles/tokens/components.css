@@ -53,6 +53,8 @@
     --header-search-max-width: none;
     /* The top bar's least height: one row of controls, which a type list's sticky toolbar sits under. */
     --top-bar-block-size: var(--size-top-bar);
+    /* Anchor scroll offset below the sticky top bar: two rows below 56rem, one row from 56rem up. */
+    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s));
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --preview-notice-bg: var(--color-bg);
     --preview-notice-rule: var(--border-width-strong) solid var(--color-accent);
@@ -530,6 +532,7 @@
       --header-areas: 'search cart';
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
+      --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
