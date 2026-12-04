@@ -162,7 +162,17 @@ export function exportCreature(item: TranslatorItem, skips: Skips): Record5e {
     ['gear', 'Open5e has no field for gear.'],
     ['lair', 'Open5e has no field for a lair, or the XP in one.'],
   ];
-  for (const [key, reason] of dropped) if (s[key] !== undefined && !(key === 'shortName' && s.spellcasting)) skips.add(`stats.${key}`, reason);
+  const defaultShortName = shortName({} as CreatureStats, item.entry.name);
+  for (const [key, reason] of dropped) {
+    if (s[key] === undefined) continue;
+    if (key === 'shortName' && s.spellcasting) {
+      if (s.shortName === defaultShortName) {
+        skips.add('stats.shortName', 'Open5e has no field for it, and in Spellcasting text a short name matching the name\'s last word reads back as omitted.');
+      }
+      continue;
+    }
+    skips.add(`stats.${key}`, reason);
+  }
   if (s.size.length > 1) skips.add('stats.size', `Open5e takes one size; ${s.size.slice(1).join(', ')} is dropped.`);
   if (s.ac.note !== undefined && s.ac.note.length > 64) skips.add('stats.ac.note', 'Open5e\'s armor detail holds 64 characters.');
   if (s.initiative?.adjust !== undefined) skips.add('stats.initiative.adjust', 'Open5e keeps only the resulting number, not the adjustment.');
