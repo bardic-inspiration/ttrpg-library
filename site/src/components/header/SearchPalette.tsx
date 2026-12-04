@@ -181,46 +181,55 @@ export default function SearchPalette({
         </div>
 
         <div class="palette__body">
-          <div ref={listRef} id="palette-results" class="palette__results" role="listbox" aria-label="Search results">
-            {!loaded && <p class="palette__empty">Loading…</p>}
-            {loaded && flat.length === 0 && query.trim() !== '' && (
-              <p class="palette__empty">Nothing matches “{query.trim()}”. Try a shorter word.</p>
+          <div class="palette__results">
+            {/* Messages stay outside the listbox, which holds only groups of options. */}
+            {!loaded && (
+              <p class="palette__empty" role="status">
+                Loading…
+              </p>
             )}
-            {loaded &&
-              groups.map((group) => (
-                <div class="palette__group" role="group" aria-label={group.label} key={group.label}>
-                  <p class="palette__group-label" aria-hidden="true">
-                    {group.label}
-                  </p>
-                  {group.items.map((item) => {
-                    const idx = flatCursor++;
-                    const isSelected = idx === activeIndex;
-                    return (
-                      <a
-                        key={item.optionId}
-                        id={item.optionId}
-                        role="option"
-                        aria-selected={isSelected}
-                        href={item.url}
-                        class={`palette__option${isSelected ? ' palette__option--selected' : ''}`}
-                        data-type={item.kind === 'entry' ? item.type : undefined}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={(event) => {
-                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                          event.preventDefault();
-                          navigate(item);
-                        }}
-                      >
-                        <span class="palette__option-name">{renderName(item.name)}</span>
-                        <span class="palette__option-meta">{item.meta}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              ))}
+            {loaded && flat.length === 0 && query.trim() !== '' && (
+              <p class="palette__empty" role="status">
+                Nothing matches “{query.trim()}”. Try a shorter word.
+              </p>
+            )}
+            <div ref={listRef} id="palette-results" role="listbox" aria-label="Search results">
+              {loaded &&
+                groups.map((group) => (
+                  <div class="palette__group" role="group" aria-label={group.label} key={group.label}>
+                    <p class="palette__group-label" aria-hidden="true">
+                      {group.label}
+                    </p>
+                    {group.items.map((item) => {
+                      const idx = flatCursor++;
+                      const isSelected = idx === activeIndex;
+                      return (
+                        <a
+                          key={item.optionId}
+                          id={item.optionId}
+                          role="option"
+                          aria-selected={isSelected}
+                          href={item.url}
+                          class={`palette__option${isSelected ? ' palette__option--selected' : ''}`}
+                          data-type={item.kind === 'entry' ? item.type : undefined}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            navigate(item);
+                          }}
+                        >
+                          <span class="palette__option-name">{renderName(item.name)}</span>
+                          <span class="palette__option-meta">{item.meta}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                ))}
+            </div>
           </div>
 
-          <div class="palette__preview" aria-label="Preview">
+          <div class="palette__preview" role="region" aria-label="Preview">
             {selected?.kind === 'rule' && selected.rule && (
               <div class="palette__preview-inner palette__preview-inner--rule">
                 <p class="eyebrow palette__preview-eyebrow">{selected.rule.pageTitle}</p>
