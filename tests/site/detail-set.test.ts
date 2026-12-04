@@ -305,8 +305,13 @@ describe('swipe and keyboard navigation', () => {
   it('ignores swipes starting in a horizontally scrollable table', () => {
     const box = document.createElement('div');
     box.className = 'md-table';
+    // The markup is <div class="md-table"><table>…<td>: the wrapper scrolls, the table inside never does.
+    const table = document.createElement('table');
     const cell = document.createElement('td');
-    box.appendChild(cell);
+    table.appendChild(cell);
+    box.appendChild(table);
+    Object.defineProperty(table, 'scrollWidth', { value: 600, configurable: true });
+    Object.defineProperty(table, 'clientWidth', { value: 600, configurable: true });
     Object.defineProperty(box, 'scrollWidth', { value: 600, configurable: true });
     Object.defineProperty(box, 'clientWidth', { value: 300, configurable: true });
     expect(inScrollableTable(cell)).toBe(true);

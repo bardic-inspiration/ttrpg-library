@@ -321,12 +321,18 @@ export function swipeDirection(dx: number, dy: number, dt: number): 'prev' | 'ne
   return dx < 0 ? 'next' : 'prev';
 }
 
-/** Whether a touch started inside a table container that scrolls sideways. */
+const TABLE_BOX = '.md-table, table';
+
+/**
+ * Whether a touch or key event is inside a table container that scrolls sideways. Checks every
+ * table box up from the target, since the scrolling `.md-table` wrapper sits outside its `<table>`.
+ */
 export function inScrollableTable(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  const box = target.closest('.md-table, table');
-  if (!box) return false;
-  return box.scrollWidth > box.clientWidth;
+  for (let box = target.closest(TABLE_BOX); box; box = box.parentElement?.closest(TABLE_BOX) ?? null) {
+    if (box.scrollWidth > box.clientWidth) return true;
+  }
+  return false;
 }
 
 /** Whether focus or an event target is in an editable form field. */
