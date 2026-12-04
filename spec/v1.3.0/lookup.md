@@ -5,10 +5,18 @@ depends: []
 
 # Lookup at the table
 
-The rest of this area is built ([Search palette](../../docs/site.md#search-palette),
+## Goal
+
+Settle where a type whose official entries are a rules page's primitives
+belongs in the contents. The rest of this area is built
+([Search palette](../../docs/site.md#search-palette),
 [Rule and entry previews](../../docs/site.md#rule-and-entry-previews),
-[Rules pages](../../docs/site.md#rules-pages)). Its open question stays here
-until it's settled.
+[Rules pages](../../docs/site.md#rules-pages)).
+
+## Design
+
+Until the open question is settled, the sidebar and the landing page's
+Chapters keep "More" as they are.
 
 ## Open questions
 
@@ -17,5 +25,4 @@ until it's settled.
   under Rules (16 sections). The prototype lists only the rules page. Should a
   type whose official entries are a rules page's primitives leave the
   chapters, with its homebrew entries reached from that rules page and its
-  Extensions page? Until settled, the sidebar and the landing page's Chapters
-  keep "More".
+  Extensions page?
