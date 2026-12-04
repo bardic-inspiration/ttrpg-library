@@ -727,8 +727,9 @@ preview (`components/header/HoverPreview.tsx`, logic in
 - **Click or tap** on a rule link opens the preview as a non-modal dialog
   (`role="dialog"`), moving focus into it; Escape or clicking outside closes it
   and returns focus to the link. Clicking a rule link inside a preview replaces
-  its content and adds "← Back to <rule>". Clicking an entry link follows the
-  link normally.
+  its content and adds "← Back to <rule>". A rule link whose preview can't be
+  shown (the rules index didn't load, or doesn't hold the rule) follows the
+  link instead. Clicking an entry link follows the link normally.
 - **Content and placement:** up to `26rem` wide and `min(28rem, 60vh)` high,
   placed under the link or flipped above when room is tight, clamped `12px`
   inside the viewport. A rule preview shows its page eyebrow, title, rules text

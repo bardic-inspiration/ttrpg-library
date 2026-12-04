@@ -117,9 +117,10 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     };
   };
 
-  const showTarget = async (target: PreviewTarget, mode: 'hover' | 'dialog', pushHistory = false) => {
+  /** Opens the target's preview; resolves to false when there's nothing to preview. */
+  const showTarget = async (target: PreviewTarget, mode: 'hover' | 'dialog', pushHistory = false): Promise<boolean> => {
     const content = await resolveTarget(target);
-    if (!content) return;
+    if (!content) return false;
     setOpen((prev) => {
       if (pushHistory && prev && prev.content.kind === 'rule' && content.kind === 'rule') {
         return {
@@ -131,6 +132,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       }
       return { mode, anchor: target.anchor, content, history: [] };
     });
+    return true;
   };
 
   // Document-level hover, click, scroll, and outside-click listeners.
@@ -157,7 +159,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       if (openRef.current?.anchor === target.anchor) return;
       const delay = target.kind === 'rule' ? RULE_HOVER_MS : ENTRY_HOVER_MS;
       openTimer.current = window.setTimeout(() => {
-        void showTarget(target, 'hover');
+        showTarget(target, 'hover').catch(() => undefined);
       }, delay);
     };
 
@@ -185,7 +187,9 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
         if (target.anchor.classList.contains('hover-preview__open')) return;
         event.preventDefault();
         clearTimers();
-        void showTarget(target, 'dialog', insidePreview);
+        // The click was taken from the link, so give it back if there's no preview to show.
+        const follow = () => window.location.assign(target.anchor.href);
+        showTarget(target, 'dialog', insidePreview).then((shown) => shown || follow(), follow);
       }
     };
 
