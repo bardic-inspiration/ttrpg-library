@@ -377,6 +377,11 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
+- **Modal** (`Modal.tsx`). A centered modal `<dialog>` over the ink scrim
+  (with `ComboboxInput` for ARIA combobox fields that keep `aria-expanded` in
+  `components/shared/`). Escape and clicking the scrim close it and return
+  focus to the opener. The search palette uses it
+  ([Search palette](site.md#search-palette)).
 - **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
   same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
@@ -448,7 +453,9 @@ Target: WCAG 2.2 AA.
   row or card and checks the page with the preview open, a pane and then a
   sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
   must close the preview and return focus to the row
-  ([Gallery](site.md#gallery) "The preview pane"). On every page it checks, and
+  ([Gallery](site.md#gallery) "The preview pane"). It also checks the search
+  palette open, a rule preview dialog open, and a rules page with Find in use
+  (`scripts/a11y/lookup.ts`). On every page it checks, and
   with the drawer open, it fails on any interface text that says "cart"
   (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that

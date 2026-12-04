@@ -15,6 +15,7 @@ import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
 import { COLLECTION_VIEWPORTS, closeCollectionProblems, openCollection } from './collection.ts';
 import { closePopoverProblems, openPopover } from './popover.ts';
 import { PREVIEW_VIEWPORTS, closePreviewProblems, openPreview } from './preview.ts';
+import { closePaletteProblems, closeRulePreviewProblems, openPalette, openRulePreview, useRulesFind } from './lookup.ts';
 import { cartProblems } from './wording.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
@@ -155,6 +156,66 @@ try {
       console.log(`  ${problem}`);
     }
     await phone.close();
+  }
+
+  // The search palette open, on the first detail page or landing page.
+  const palettePage = drawerPage ?? pages[0];
+  if (palettePage) {
+    const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const tab = await desk.newPage();
+    await tab.goto(server.url + palettePage.path, { waitUntil: 'networkidle' });
+    const label = `search palette open: ${palettePage.label}`;
+    const problems = await openPalette(tab);
+    if (problems.length === 0) {
+      await check(tab, label);
+      problems.push(...(await closePaletteProblems(tab)));
+    }
+    if (problems.length) console.log(`✗ ${label}`);
+    for (const problem of problems) {
+      failures++;
+      console.log(`  ${problem}`);
+    }
+    await desk.close();
+  }
+
+  // A rule preview dialog open, on the landing page (Quick reference chips) or a detail page.
+  const previewRulePage = pages.find((p) => p.label.includes('landing')) ?? palettePage;
+  if (previewRulePage) {
+    const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const tab = await desk.newPage();
+    await tab.goto(server.url + previewRulePage.path, { waitUntil: 'networkidle' });
+    const label = `rule preview open: ${previewRulePage.label}`;
+    const problems = await openRulePreview(tab);
+    if (problems.length === 0) {
+      await check(tab, label);
+      problems.push(...(await closeRulePreviewProblems(tab)));
+    }
+    if (problems.length) console.log(`✗ ${label}`);
+    for (const problem of problems) {
+      failures++;
+      console.log(`  ${problem}`);
+    }
+    await desk.close();
+  }
+
+  // A rules page with Find in use (Glossary).
+  const glossaryPage = pages.find((p) => p.path.endsWith('/rules/glossary/'));
+  if (glossaryPage) {
+    const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const tab = await desk.newPage();
+    await tab.goto(server.url + glossaryPage.path, { waitUntil: 'networkidle' });
+    const label = `rules page with Find in use: ${glossaryPage.label}`;
+    const problems = await useRulesFind(tab);
+    if (problems.length === 0) {
+      await check(tab, label);
+    } else {
+      console.log(`✗ ${label}`);
+      for (const problem of problems) {
+        failures++;
+        console.log(`  ${problem}`);
+      }
+    }
+    await desk.close();
   }
 } finally {
   await browser.close();

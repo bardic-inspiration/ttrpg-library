@@ -24,7 +24,7 @@ that its front matter names.
 
 | Order | Area | Design issue | Builds |
 |---|---|---|---|
-| 7 | [`lookup.md`](lookup.md) | #532 | A search palette over entries and rules, rule previews in place, and rules pages as reference chapters |
+| — | *(all areas built; ready for v1.3.0 close-out)* | #532 | — |
 
 The prototype these areas describe is on the `spike/sourcebook-prototype`
 branch (`prototype/README.md`), which never merges. Where an area and the
