@@ -16,7 +16,7 @@ import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, DerivedClass, LinkedClass, SpellStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { linkedLibrary } from '../../../rulesets/module.ts';
-import { FIXTURES, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
 import { withoutContents } from '../../site/library-fixtures.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -43,6 +43,13 @@ const loadWithSpells = async () => {
 /** Read once per file; each caller gets its own copy, so a test's changes stay its own. */
 let library: ReturnType<typeof loadWithSpells> | undefined;
 const withSpells = async () => structuredClone(await (library ??= loadWithSpells()));
+
+const loadMinimal = async () => {
+  const own = await fixtures();
+  return [...own, ...(await fixtureDependencies<Entry & Record<string, any>>(own, [...FIXTURE_TYPES], 'dnd-5e-2024', ['spell/fireball']))];
+};
+let minimalLibrary: ReturnType<typeof loadMinimal> | undefined;
+const minimalWithSpells = async () => structuredClone(await (minimalLibrary ??= loadMinimal()));
 /**
  * Each validation test writes and validates the whole library, once or twice, which takes a few
  * seconds alone and more when other test files share the machine; Vitest's 5 s default is too tight.
@@ -54,14 +61,17 @@ afterEach(async () => {
   await Promise.all(temps.splice(0).map((d) => rm(d, { recursive: true, force: true })));
 });
 
-async function validate(change: (entries: Record<string, any>[]) => Record<string, any>[] | void = () => {}) {
-  let entries: Record<string, any>[] = await withSpells();
+async function validateEntries(entries: Record<string, any>[], change: (entries: Record<string, any>[]) => Record<string, any>[] | void = () => {}) {
   entries = change(entries) ?? entries;
   const lib = await tempLibrary(entries);
   temps.push(lib.repo);
   const result = await validateLibrary(lib.content, { assetsRoot: lib.repo });
   return { ...result, messages: result.errors.map((e) => `${e.file}: ${e.message}`), warns: result.warnings.map((e) => `${e.file}: ${e.message}`) };
 }
+const validate = async (change: (entries: Record<string, any>[]) => Record<string, any>[] | void = () => {}) =>
+  validateEntries(await withSpells(), change);
+const validateMinimal = async (change: (entries: Record<string, any>[]) => Record<string, any>[] | void = () => {}) =>
+  validateEntries(await minimalWithSpells(), change);
 const byId = (entries: Record<string, any>[], type: string, id: string) => entries.find((e) => e.type === type && e.id === id)!;
 
 describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
@@ -84,7 +94,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects a primary ability join with one ability, a third saving throw, a short column, and a ref of another type', async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       const s = byId(entries, 'class', 'sorcerer').stats;
       s.primaryAbility.join = 'or';
       s.savingThrows.push('wis');
@@ -99,7 +109,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('requires a join with two primary abilities, and 20 prepared-spell values', async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       const s = byId(entries, 'class', 'sorcerer').stats;
       s.primaryAbility.abilities.push('con');
       s.spellcasting.prepared.push(23);
@@ -109,7 +119,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects features out of level order, a first subclass level with no feature, and levels that descend', async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       const s = byId(entries, 'class', 'sorcerer').stats;
       [s.features[0], s.features[2]] = [s.features[2], s.features[0]];
       s.subclassLevels = [4, 3, 14, 18];
@@ -122,13 +132,13 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects an official class that lists spells, and allows a homebrew one', async () => {
-    const srd = await validate((entries) => {
+    const srd = await validateMinimal((entries) => {
       byId(entries, 'class', 'sorcerer').stats.spells = [{ ref: 'spell/fireball' }];
     });
     expect(srd.messages).toContain(
       "content/dnd-5e-2024/class/sorcerer.json: stats.spells: an official class's spell list is derived from its spells' classes; only a homebrew class lists spells",
     );
-    const custom = await validate((entries) => {
+    const custom = await validateMinimal((entries) => {
       const sorcerer = byId(entries, 'class', 'sorcerer');
       sorcerer.stats.spells = [{ ref: 'spell/fireball' }];
       sorcerer.author = 'bardic-inspiration';
@@ -137,11 +147,11 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('warns a custom class about a missing level 1 feature and an empty level', async () => {
-    const { warns } = await validate((entries) => {
+    const { warns } = await validateMinimal((entries) => {
       for (const e of entries.filter((e) => ['class', 'class-feature', 'class-option', 'subclass'].includes(e.type))) e.author = 'bardic-inspiration';
     });
     expect(warns).toContain('content/dnd-5e-2024/class/sorcerer.json: stats.features: no feature or subclass level at level 9, 11, 13, 15');
-    const { warns: noFirst } = await validate((entries) => {
+    const { warns: noFirst } = await validateMinimal((entries) => {
       const sorcerer = byId(entries, 'class', 'sorcerer');
       sorcerer.author = 'bardic-inspiration';
       byId(entries, 'class-feature', 'sorcerer-spellcasting').stats.levels = [2];
@@ -151,7 +161,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it("rejects a subclass feature off its class's subclass levels, and a subclass level with no feature", async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       byId(entries, 'class-feature', 'draconic-sorcery-dragon-wings').stats.levels = [13];
     });
     const file = 'content/dnd-5e-2024/subclass/draconic-sorcery.json';
@@ -160,7 +170,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects subclass features out of level order', async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       const s = byId(entries, 'subclass', 'draconic-sorcery').stats;
       [s.features[2], s.features[3]] = [s.features[3], s.features[2]];
     });
@@ -170,7 +180,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects a subclass whose class is missing or another type', async () => {
-    const { messages } = await validate((entries) => {
+    const { messages } = await validateMinimal((entries) => {
       byId(entries, 'subclass', 'draconic-sorcery').stats.class = { ref: 'class/artificer' };
     });
     expect(messages).toContain('content/dnd-5e-2024/subclass/draconic-sorcery.json: stats.class: ref "class/artificer" does not resolve: no class has id "artificer"');

@@ -211,3 +211,21 @@ export function refTargets(all: LoadedEntry[], rules: RulesData[] = []): Map<str
     ...zoneTargets(all).map(({ key, name, path, entry }) => [key, { type: entry.type, name, path, official: isOfficial(entry) }] as [string, RefTarget]),
   ]);
 }
+
+/**
+ * When `SITE_SAMPLE=1` (used by non-milestone PR builds to verify Astro templates without
+ * rendering thousands of identical entry pages), keeps the first entry of each ruleset and type.
+ */
+export function sampleEntries<T extends { entry: { ruleset: string; type: string } }>(
+  entries: T[],
+  sample: boolean = process.env.SITE_SAMPLE === '1',
+): T[] {
+  if (!sample) return entries;
+  const seen = new Set<string>();
+  return entries.filter(({ entry }) => {
+    const key = `${entry.ruleset}/${entry.type}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

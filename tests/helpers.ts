@@ -77,6 +77,95 @@ export async function tempLibrary(
 
 const PROJECT = join(import.meta.dirname, '..');
 
+const contentCache = new Map<string, Promise<Record<string, any>[]>>();
+const typesCache = new Map<string, Promise<string[]>>();
+
+async function contentTypes(ruleset: string): Promise<string[]> {
+  let cached = typesCache.get(ruleset);
+  if (!cached) {
+    cached = readdir(join(PROJECT, 'content', ruleset));
+    typesCache.set(ruleset, cached);
+  }
+  return cached;
+}
+
+async function readContent(ruleset: string): Promise<Record<string, any>[]> {
+  let cached = contentCache.get(ruleset);
+  if (!cached) {
+    cached = (async () => {
+      const root = join(PROJECT, 'content', ruleset);
+      const types = await contentTypes(ruleset);
+      return (await Promise.all(types.map((t) => readDir(join(root, t))))).flat();
+    })();
+    contentCache.set(ruleset, cached);
+  }
+  return cached;
+}
+
+const TOKEN_REF_RE = /\{ref:([a-z0-9-]+\/[a-z0-9-]+)(?:[|#][^}]*)?\}/g;
+
+function extractRefs(entry: Record<string, any>, types: string[]): string[] {
+  const isRef = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(v) && types.includes(v.split('/')[0]!);
+  const refs: string[] = [];
+  const walk = (v: unknown) => {
+    if (typeof v === 'string') {
+      if (isRef(v)) refs.push(v);
+      for (const m of v.matchAll(TOKEN_REF_RE)) {
+        if (types.includes(m[1]!.split('/')[0]!)) refs.push(m[1]!);
+      }
+      return;
+    }
+    if (Array.isArray(v)) {
+      for (const item of v) walk(item);
+      return;
+    }
+    if (v && typeof v === 'object') {
+      for (const val of Object.values(v)) walk(val);
+    }
+  };
+  walk(entry.description);
+  walk(entry.stats);
+  return refs;
+}
+
+/**
+ * The transitive dependencies of `fixtures` in `content/<ruleset>/`, excluding any types in `standIn`.
+ * Used by mutation tests after a file's baseline test has already validated `libraryWithout(...)`.
+ */
+export async function fixtureDependencies<T extends Record<string, any>>(
+  fixtures: Record<string, any>[],
+  standIn: string[] = [],
+  ruleset = 'dnd-5e-2024',
+  extraKeys: string[] = [],
+): Promise<T[]> {
+  const types = await contentTypes(ruleset);
+  const whole = (await readContent(ruleset)) as T[];
+  const byKey = new Map(whole.map((e) => [`${e.type}/${e.id}`, e]));
+  const present = new Set(fixtures.map((e) => `${e.type}/${e.id}`));
+  const queue = [...fixtures];
+  const deps: T[] = [];
+  for (const key of extraKeys) {
+    if (present.has(key) || !byKey.has(key)) continue;
+    const dep = byKey.get(key)!;
+    present.add(key);
+    deps.push(dep);
+    queue.push(dep);
+  }
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    for (const ref of extractRefs(cur, types)) {
+      const type = ref.split('/')[0]!;
+      if (standIn.includes(type) || present.has(ref)) continue;
+      const dep = byKey.get(ref);
+      if (!dep) continue;
+      present.add(ref);
+      deps.push(dep);
+      queue.push(dep);
+    }
+  }
+  return deps;
+}
+
 /**
  * The library's entries of one ruleset minus the types a test's own fixtures stand in for
  * (AGENTS.md "Dev workflow" step 3), then `fixtures`. A library entry that links to a library entry
@@ -85,9 +174,8 @@ const PROJECT = join(import.meta.dirname, '..');
  * link to a class `tempLibrary` adds for the spells that name it stays.
  */
 export async function libraryWithout<T extends Record<string, any>>(standIn: string[], fixtures: Record<string, any>[] = [], ruleset = 'dnd-5e-2024'): Promise<T[]> {
-  const root = join(PROJECT, 'content', ruleset);
-  const types = await readdir(root);
-  const whole = (await Promise.all(types.map((t) => readDir(join(root, t))))).flat() as T[];
+  const types = await contentTypes(ruleset);
+  const whole = (await readContent(ruleset)) as T[];
   const kept = whole.filter((e) => !standIn.includes(e.type));
   const existed = new Set(whole.map((e) => `${e.type}/${e.id}`));
   const isRef = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(v) && types.includes(v.split('/')[0]!);
