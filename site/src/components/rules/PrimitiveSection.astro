@@ -29,9 +29,10 @@ const skip = ctx.data.groups.has(primitive.type) ? ['group'] : [];
 const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 // A text-only primitive reads as paragraphs, its tag in its heading.
 const onlyText = textOnly(primitive);
+const title = primitiveTitle(primitive);
 ---
-<TextSection class="rule" id={anchorId(key)} type={primitive.type} level={level}>
-  <Fragment slot="title">{primitiveTitle(primitive)}</Fragment>
+<TextSection class="rule" id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
+  <Fragment slot="title">{title}</Fragment>
   {template === 'condition-card' ? (
     <ConditionEffects name={primitive.name} stats={primitive.stats as unknown as ConditionStats} refs={refs} />
   ) : template === 'equipment-card' ? (

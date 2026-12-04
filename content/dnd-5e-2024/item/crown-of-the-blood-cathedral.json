@@ -1,0 +1,54 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "crown-of-the-blood-cathedral",
+  "name": "Crown of the Blood Cathedral",
+  "summary": "A ruby-spired iron crown conferring sovereign presence and command over the night.",
+  "description": "Hammered into jagged gothic arches studded with cabochon rubies, the circlet feels heavier each time its wearer commands another soul.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 12,
+      "recharge": "1d6 + 6 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/dominate-person"
+        },
+        "chargeCost": 5,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/crimson-eclipse"
+        },
+        "chargeCost": 7,
+        "saveDc": 18
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ability-set",
+        "ability": "cha",
+        "value": 22
+      }
+    ],
+    "effect": "While wearing this crown, your Charisma score is 22 unless it is already 22 or higher, and you have {ref:glossary/advantage} on saving throws against spells and magical effects. You can expend charges from the crown to cast *{ref:spell/dominate-person}* (5 charges) or *{ref:spell/crimson-eclipse}* (7 charges)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "grimoire-of-the-crimson-eclipse",
+  "name": "Grimoire of the Crimson Eclipse",
+  "summary": "A velvet-and-iron spellbook brimming with blood rituals and life-harvesting sorcery.",
+  "description": "Bound in red calfskin over spiked iron corners, its vellum pages rustle softly whenever darkness falls across the sky.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "legendary",
+    "attunement": {
+      "required": true,
+      "requirement": "by a spellcaster"
+    },
+    "charges": {
+      "max": 20,
+      "recharge": "2d6 + 4 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/sanguine-flood"
+        },
+        "chargeCost": 5,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/black-harvest"
+        },
+        "chargeCost": 7,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/crimson-eclipse"
+        },
+        "chargeCost": 7,
+        "saveDc": 18
+      }
+    ],
+    "effect": "You can use this tome as a {ref:glossary/spellcasting-focus}, and while holding it you have a +3 bonus to spell attack rolls and your spell save DC. You can expend charges from the grimoire to cast *{ref:spell/sanguine-flood}* (5 charges), *{ref:spell/black-harvest}* (7 charges), or *{ref:spell/crimson-eclipse}* (7 charges)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

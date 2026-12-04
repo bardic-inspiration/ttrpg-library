@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "ring-of-the-night-watch",
+  "name": "Ring of the Night Watch",
+  "summary": "A tarnished silver band that sharpens darkvision and steadies your nerve against terror.",
+  "description": "Stamped with a hooded lantern emblem, these rings were minted for city watch sergeants assigned to cemetery gates. The metal feels cool even beside a hearth.",
+  "stats": {
+    "category": "ring",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this ring, you gain {ref:glossary/darkvision} out to 60 feet (or increase existing Darkvision by 30 feet), and you have {ref:glossary/advantage} on saving throws against being {ref:condition/frightened}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

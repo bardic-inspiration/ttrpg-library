@@ -84,41 +84,56 @@ metadata and changed paths; it never checks out or runs PR code.
    the base, applies the lane rules with `scripts/lane/`, and runs the link
    check ([Link check](#link-check)). It outputs the lane, whether content
    changed, whether the PR is docs-only or text-only, whether it has the
-   `milestone` label, and whether it changes the fixture rulesets
-   (`tests/fixtures/originals/` or `tests/originals/`) or has that label. Its scripts use only Node built-ins and run on Node's
-   type stripping, so it skips `npm ci`.
-2. **`content-checks`** (every PR except docs-only and text-only, after
-   `lane`): set up the latest Node 22 release (`check-latest`, so a runner's
-   older cached patch can't fail Astro's engine check) with npm cache,
-   `npm ci`, `npm run validate`, and `npm run build`. When content changed,
-   `scripts/pr-summary/` writes the job summary from the validator's result
-   for the PR: a table of the changed entries with name (a component's as
-   "Parent › Name"), type, summary field (its facet's label and value, "Level: 3"), and
-   summary, a removed entry's read from the merge base; for each changed
-   creature, its AC, derived HP, and each action's attack bonus, DC, and
-   damage with its average; every warning the validator reports, which
-   includes every formula adjustment; and the new back-links, each link from a
-   changed entry to a target its merge-base version didn't link to, labeled
-   as the target's page labels it, without the links among a page's own parts.
-   The built site is uploaded as an artifact for 7 days.
+   `milestone` label, whether it changes the fixture rulesets
+   (`tests/fixtures/originals/` or `tests/originals/`) or has that label,
+   whether validation is needed (`validate-needed`), and whether the Astro
+   site build is needed (`site-build-needed`). Its scripts use only Node
+   built-ins and run on Node's type stripping, so it skips `npm ci`.
+2. **`content-checks`** (PRs that aren't docs-only or text-only and have
+   `validate-needed`, after `lane`): set up the latest Node 22 release
+   (`check-latest`, so a runner's older cached patch can't fail Astro's engine
+   check) with npm cache, `npm ci`, and `npm run validate`. When
+   `site-build-needed` is true, it runs `npm run build`—with `SITE_SAMPLE=1`
+   on non-milestone PRs (building one representative entry per ruleset and type
+   alongside all index, rules, source, and landing pages) and the full site on
+   `milestone` PRs—and uploads the built site as an artifact for 7 days. When
+   `site-build-needed` is false (such as a content-only PR), it runs
+   `npm run build:index` instead of building thousands of HTML pages. When
+   content changed, `scripts/pr-summary/` writes the job summary from the
+   validator's result for the PR: a table of the changed entries with name (a
+   component's as "Parent › Name"), type, summary field (its facet's label
+   and value, "Level: 3"), and summary, a removed entry's read from the merge
+   base; for each changed creature, its AC, derived HP, and each action's
+   attack bonus, DC, and damage with its average; every warning the validator
+   reports, which includes every formula adjustment; and the new back-links,
+   each link from a changed entry to a target its merge-base version didn't
+   link to, labeled as the target's page labels it, without the links among a
+   page's own parts.
 3. **`dev-checks`** (dev lane, not docs-only, after `lane`, alongside
    `content-checks`): `npm run check` (types, `astro check`, Stylelint, the link
-   check) and `npm test`. A text-only PR skips `npm run check`.
+   check) and `node scripts/lane/test-cli.ts`. A text-only PR skips
+   `npm run check`. On `milestone` PRs or changes to shared test
+   infrastructure (`scripts/validate/`, `lib/`, `tests/helpers.ts`,
+   `vitest.config.ts`, `package.json`, `package-lock.json`), `test-cli.ts`
+   runs the full `vitest run` suite; otherwise it runs `vitest run --changed`
+   against the base commit plus any test suites whose non-imported inputs
+   (schemas, config, content, guidelines, skills, `.github/`, `spec/`) changed.
 4. **`originals`** (dev lane, when the fixture rulesets changed or on a
    milestone PR, after `lane`): `npm run test:originals`, the fixture
    rulesets' own tests ([Fixture rulesets](rulesets.md#fixture-rulesets)),
    then `npm run build:originals`, their site, uploaded as an artifact for 7
    days and never deployed ([Library root](site.md#library-root)).
-5. **`a11y`** (milestone PRs only, after `content-checks`): installs
-   Playwright's Chromium and runs `npm run a11y` against the built site
-   artifact ([Milestone PRs](#milestone-prs)).
+5. **`a11y`** (milestone PRs only, after `content-checks`): caches
+   Playwright's Chromium binary by `package-lock.json` hash and runs
+   `npm run a11y` against the built site artifact ([Milestone PRs](#milestone-prs)).
 6. **`validate`** always runs and needs all of the above. It passes only if each
-   succeeded or was skipped by lane, by docs-only or text-only, for want of a
-   change to the fixture rulesets, or for want of the `milestone` label. It's the single required status check, so branch
-   protection never depends on which jobs a lane runs.
+   succeeded or was skipped by lane, by docs-only or text-only, for want of
+   validation-affecting changes, for want of a change to the fixture rulesets,
+   or for want of the `milestone` label. It's the single required status check,
+   so branch protection never depends on which jobs a lane runs.
 
 Content PRs get fast feedback, since they can't change code; dev PRs get the
-types and tests; a milestone PR gets every check.
+types and affected tests; a milestone PR gets every check and the full site build.
 
 ### Docs-only PRs
 

@@ -1,0 +1,30 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "crimson-chalice",
+  "name": "Crimson Chalice",
+  "summary": "A ruby-inlaid goblet that drinks spilled life force to mend your wounds.",
+  "description": "Hammered from tarnished silver and engraved with climbing bats around its stem, the chalice feels warmer whenever violence breaks out nearby.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 3
+    },
+    "effect": "This chalice starts with 1 charge and can hold up to 3 charges. Whenever a hostile creature with blood drops to 0 {ref:glossary/hit-points} within 30 feet of you while you hold or carry the chalice, it regains 1 charge. As a {ref:glossary/bonus-action}, you can drink from the chalice and expend 1 charge to regain 2d4 + 2 Hit Points."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

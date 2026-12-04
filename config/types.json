@@ -158,7 +158,8 @@
           { "path": "stats.immunities.conditions", "label": "Condition immunities", "control": "combobox" }
         ],
         "summaryField": "stats.cr",
-        "gapBuckets": [{ "path": "stats.cr", "bins": [[0, 1], [2, 4], [5, 10], [11, 16], [17, 30]] }]
+        "gapBuckets": [{ "path": "stats.cr", "bins": [[0, 1], [2, 4], [5, 10], [11, 16], [17, 30]] }],
+        "similar": { "match": ["stats.creatureType"], "near": "stats.cr" }
       },
       "encounter": {
         "label": "Encounter",
@@ -271,7 +272,8 @@
           { "path": "stats.cursed", "control": "toggle" }
         ],
         "summaryField": "stats.rarity",
-        "gapBuckets": [{ "path": "stats.rarity", "enum": ["common", "uncommon", "rare", "very-rare", "legendary"] }]
+        "gapBuckets": [{ "path": "stats.rarity", "enum": ["common", "uncommon", "rare", "very-rare", "legendary"] }],
+        "similar": { "match": ["stats.category"], "prefer": ["stats.rarity"] }
       },
       "map": {
         "label": "Map",
@@ -372,7 +374,8 @@
             "path": "stats.school",
             "enum": ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"]
           }
-        ]
+        ],
+        "similar": { "match": ["stats.level"], "prefer": ["stats.school"] }
       },
       "subclass": {
         "label": "Subclass",
@@ -389,7 +392,8 @@
         "view": "table",
         "filters": [
           { "path": "stats.class", "control": "checkboxes" }
-        ]
+        ],
+        "similar": { "match": ["stats.class"] }
       }
     }
   }

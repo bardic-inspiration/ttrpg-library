@@ -60,13 +60,18 @@ on one page, and tests catch accessibility regressions.
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site.md#the-frame)),
-  and the type list's (`40rem`) is another that switches the toolbar's knobs
-  (`--toolbar-name-width`, `--toolbar-filters-wrap`,
-  `--toolbar-filters-overflow`, and `--active-hint-display`), since a media
+  and the type list's (`40rem`) is another that switches the toolbar's and
+  detail hero actions' knobs (`--toolbar-name-width`, `--toolbar-filters-wrap`,
+  `--toolbar-filters-overflow`, `--active-hint-display`, and
+  `--detail-action-flex`), and the detail page's (`74rem`) switches the sheet
+  and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
   which set `--list-p2-display` and `--list-p1-display`
-  ([Gallery](site.md#gallery) "The table").
+  ([Gallery](site.md#gallery) "The table"), and a detail sheet switches
+  creatures to two columns from `42rem` (`--creature-columns`,
+  `--creature-column-rule`, `--ability-strip-columns`) and narrow sheets to
+  three ability boxes across below `30rem` ([Detail page](site.md#detail-page)).
 
 ### Palette
 
@@ -184,8 +189,11 @@ shows.
   `section`), which reads as a section of the entry that holds it. A section
   nested in one, such as a class feature under Class Features or an embedded
   stat block's Actions, adds `statblock-heading--nested` and reads
-  `--statblock-subheading-size`, a step smaller (the `h5` role). The print
-  view maps each of these tokens to its print size
+  `--statblock-subheading-size`, a step smaller (the `h5` role). On screen,
+  stat-block sections read `--statblock-screen-heading-size` (`1.3rem`) over a
+  35% accent rule and nested ones `--statblock-screen-subheading-size`
+  (`1.1rem`) with no rule; print and capture keep the role sizes, and the print
+  view maps each role token to its print size
   ([Print layout](export.md#print-layout)).
 - **Rhythm.** The gap a flow of siblings takes is one of four tokens, aliases
   of the spacing scale:
@@ -236,7 +244,7 @@ caller styles it.
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
-  `<details>` whose `<summary>` is the toggle. Accordion sections, a detail page's link lists, and the export report
+  `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
@@ -257,7 +265,7 @@ caller styles it.
   | Secondary | Every other action: the Collection, the export formats after Print, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
-  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection | Under or after the buttons it goes with |
+  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection, Show all | Under or after the buttons or list it goes with |
 
   Any variant takes a **count badge** with `count`: the number after the
   content, white on the accent red in a pill, tabular, and muted (the inset
@@ -307,7 +315,7 @@ caller styles it.
   name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
   or author>" in the status color, all one link to the source's page
   ([Source pages](site.md#source-pages)). It sizes to its content, never wider
-  than its column, and wraps inside it. A detail page shows it under the name
+  than its column, and wraps inside it. A detail page opens its hero with it
   ([Detail page](site.md#detail-page)).
 - **Section head** (`SectionHead.astro`). A small-caps `h2` at
   `--section-head-title-size`, a muted description beside it ("329"), an
@@ -321,11 +329,14 @@ caller styles it.
   the body face at weight 500, ellipsized; its key line
   ([Key lines](site.md#key-lines)) at the right in its type's accent, in
   Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
-  muted ink. Rows sit in a `<ul class="entry-rows">` with a thin rule under
+  muted ink. With `source`, the row reads in that source's color
+  (`--color-official` or `--color-homebrew`) and renders a second line holding a
+  status tag and the source's name; `overflow` marks rows past a margin list's
+  first eight. Rows sit in a `<ul class="entry-rows">` with a thin rule under
   each, flowing in as many columns as fit at `--entry-rows-min-width` with
-  `--entry-rows-gap` between them. Source pages use it. From Preact, a row
-  takes an `action`, a control after its link at the row's end
-  (`entry-row--action`), as the Collection's Remove
+  `--entry-rows-gap` between them. Source pages and detail page margins use it.
+  From Preact, a row takes an `action`, a control after its link at the row's
+  end (`entry-row--action`), as the Collection's Remove
   ([The Collection](site.md#the-collection)).
 - **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
   named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
@@ -346,12 +357,14 @@ caller styles it.
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
   its status color, as a source band's (`statusTagClass` in
-  `SourceBand.tsx` gives the band the same classes). A source page's head and
-  the landing page's source cards show it.
+  `SourceBand.tsx` gives the band the same classes). A source page's head,
+  the landing page's source cards, and cross-source rows in a detail page's
+  margin show it.
 - **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
   at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
-  border and text take the rules accent. Quick reference uses it
-  ([Landing page](site.md#landing-page)).
+  border and text take the rules accent. Quick reference and detail page
+  margins use it ([Landing page](site.md#landing-page),
+  [Detail page](site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
   `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
@@ -364,6 +377,11 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
+- **Modal** (`Modal.tsx`). A centered modal `<dialog>` over the ink scrim
+  (with `ComboboxInput` for ARIA combobox fields that keep `aria-expanded` in
+  `components/shared/`). Escape and clicking the scrim close it and return
+  focus to the opener. The search palette uses it
+  ([Search palette](site.md#search-palette)).
 - **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
   same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
@@ -435,7 +453,9 @@ Target: WCAG 2.2 AA.
   row or card and checks the page with the preview open, a pane and then a
   sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
   must close the preview and return focus to the row
-  ([Gallery](site.md#gallery) "The preview pane"). On every page it checks, and
+  ([Gallery](site.md#gallery) "The preview pane"). It also checks the search
+  palette open, a rule preview dialog open, and a rules page with Find in use
+  (`scripts/a11y/lookup.ts`). On every page it checks, and
   with the drawer open, it fails on any interface text that says "cart"
   (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that

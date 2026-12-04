@@ -23,7 +23,7 @@
     --menu-button-display: inline-flex;
     /* The contents sidebar: in flow after the page without JavaScript, a drawer with it. */
     --contents-width: var(--size-contents);
-    --contents-order: 1;
+    --contents-order: 2;
     --contents-position: static;
     --contents-block-size: auto;
     --drawer-position: fixed;
@@ -99,9 +99,48 @@
     /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
     --kit-thumbnail-size: 4rem;
     --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
+    --kit-read-aloud-screen-bg: var(--color-sheet-raised);
+    --kit-read-aloud-bar-width: var(--stroke-thick);
+    --kit-read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
 
-    /* A detail page's summary line, under its title. */
-    --entry-summary-size: var(--text-h4);
+    /* Detail page (docs/site.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
+    --detail-margin-width: var(--size-detail-margin);
+    --detail-margin-min: var(--size-detail-margin-min);
+    --detail-columns: minmax(0, 1fr);
+    --detail-margin-position: static;
+    --detail-margin-max-height: none;
+    --detail-margin-overflow: visible;
+    --detail-margin-columns: repeat(auto-fit, minmax(min(100%, var(--detail-margin-min)), 1fr));
+    --detail-sheet-padding-top: var(--size-sheet-pad-top);
+    --detail-sheet-padding-inline: var(--size-sheet-pad-inline);
+    --detail-sheet-padding-bottom: var(--size-sheet-pad-bottom);
+    --detail-subtitle-size: var(--font-size-lede);
+    --entry-summary-size: var(--font-size-summary-text);
+    --detail-summary-width: var(--size-detail-summary-width);
+    --detail-hero-bar-width: var(--size-hero-bar);
+    --detail-hero-bar-height: var(--stroke-thick);
+    --detail-provenance-size: var(--font-size-detail);
+    --detail-margin-label-size: var(--font-size-margin-label);
+    --detail-margin-label-tracking: var(--tracking-margin);
+    --detail-action-flex: 1 1 auto;
+    /* Detail page set navigation: breadcrumb, pager, and set line (docs/site.md#detail-page). */
+    --detail-nav-columns: minmax(0, 1fr);
+    --detail-nav-areas: 'breadcrumb' 'set-line' 'pager';
+    --detail-pager-display: grid;
+    --detail-pager-columns: repeat(2, minmax(0, 1fr));
+    --detail-pager-max-width: none;
+    --detail-pager-width: 100%;
+    --detail-pager-prev-col: 1;
+    --detail-pager-next-col: 2;
+    --detail-pager-height: var(--size-button-small);
+    --detail-set-line-size: var(--font-size-crumb);
+    --detail-column-gap: var(--size-detail-column-gap);
+    --creature-columns: 1;
+    --creature-column-rule: none;
+    --lore-dropcap-size: var(--font-size-dropcap);
+    --lore-dropcap-leading: var(--leading-dropcap);
+    --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
+    --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -111,12 +150,28 @@
     --statblock-heading-size: var(--text-h4);
     /* A section nested in a stat block's section (a class feature under Class Features): a step smaller. */
     --statblock-subheading-size: var(--text-h5);
+    /* Screen stat block section sizes and raised boxes (print and capture keep the role sizes above). */
+    --statblock-screen-heading-size: var(--font-size-statblock-heading);
+    --statblock-screen-subheading-size: var(--font-size-statblock-subheading);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
+    --statblock-box-radius: var(--radius-statblock-box);
     --statblock-label-font: var(--font-heading);
     --statblock-rule-color: var(--accent);
     --statblock-rule-width: var(--border-width-strong);
     --statblock-padding: var(--space-s);
     --statblock-gap: var(--space-xs);
     --statblock-column-gap: var(--space-l);
+
+    /* Ability strip on screen: six boxes across, three in two-column creature mode or on narrow sheets. */
+    --ability-strip-columns: 6;
+    --ability-strip-gap: var(--size-ability-gap);
+    --ability-box-bg: var(--color-sheet-raised);
+    --ability-box-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-ability-pad-bottom);
+    --ability-label-size: var(--font-size-ability-label);
+    --ability-label-tracking: var(--tracking-ability);
+    --ability-score-size: var(--font-size-ability-score);
+    --ability-mod-size: var(--font-size-ability-mod);
+    --ability-save-size: var(--font-size-ability-save);
 
     /* Tables in rules text and lore (pipe tables, docs/content-model.md#tables-in-text). */
     --table-caption-font: var(--font-heading);
@@ -125,6 +180,10 @@
     --table-row-rule: var(--border-width) solid var(--color-border);
     --table-cell-padding-block: var(--space-3xs);
     --table-cell-padding-inline: var(--space-2xs);
+    --table-screen-size: var(--font-size-table-screen);
+    --table-screen-head-size: var(--font-size-table-screen-head);
+    --table-head-tracking: var(--tracking-subtle);
+    --table-stripe-bg: color-mix(in srgb, var(--color-sheet-raised) 55%, transparent);
 
     /* Controls: buttons, inputs, chips. */
     --control-font: var(--font-ui);
@@ -314,6 +373,39 @@
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
+
+    /* Top bar search trigger and Search palette (docs/site.md#search-palette). */
+    --header-search-height: var(--size-header-search-height);
+    --header-search-kbd-display: none;
+    --palette-width: 100%;
+    --palette-max-height: 100dvb;
+    --palette-top: 0;
+    --palette-radius: 0;
+    --palette-results-width: 100%;
+    --palette-preview-display: none;
+    --palette-input-size: var(--font-size-palette-input);
+    --palette-title-size: var(--font-size-palette-title);
+    --palette-selected-bg: var(--color-text);
+    --palette-selected-text: var(--color-sheet);
+
+    /* Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews). */
+    --hover-preview-width: var(--size-hover-preview-width);
+    --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
+    --hover-preview-radius: var(--radius-filter-popover);
+    --hover-preview-title-size: var(--font-size-hover-title);
+    --hover-preview-z: 9;
+
+    /* Rules pages as reference chapters (docs/site.md#rules-pages). */
+    --rules-columns: minmax(0, 1fr);
+    --rules-toc-position: static;
+    --rules-toc-max-height: var(--size-rules-toc-mobile);
+    --rules-toc-border: var(--sheet-border);
+    --rules-toc-radius: var(--sheet-radius);
+    --rules-toc-bg: var(--sheet-bg);
+    --rules-toc-padding: var(--space-xs);
+    --rules-heading-size: var(--font-size-rules-heading);
+    --rules-toc-size: var(--font-size-chip);
+    --rules-flash-bg: color-mix(in srgb, var(--color-gilt) 28%, transparent);
   }
 
   /*
@@ -324,6 +416,7 @@
   [data-type],
   [data-rarity] {
     --statblock-rule-color: var(--accent);
+    --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
     --table-header-rule: var(--border-width-strong) solid var(--accent);
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
@@ -354,8 +447,45 @@
 }
 
 /*
- * A type list's phone breakpoint (docs/site.md#gallery "Phones"): from 40rem up, the name field sits
- * beside the filter buttons, which wrap, and the active filters bar shows its hint.
+ * Screen stat blocks on a detail sheet (docs/site.md#detail-page): a creature flows in two columns
+ * from a 42rem sheet with three ability boxes per row, and any narrow sheet puts three boxes across.
+ */
+@layer tokens {
+  @container entry-sheet (width >= 42rem) {
+    .entry-sheet[data-type='creature'] .statblock[data-mode='screen'] {
+      --creature-columns: 2;
+      --creature-column-rule: var(--border-width) solid var(--color-rule);
+      --ability-strip-columns: 3;
+    }
+  }
+
+  @container (width < 30rem) {
+    .ability-strip {
+      --ability-strip-columns: 3;
+    }
+  }
+}
+
+/*
+ * Search palette phone breakpoint: from 35rem up, the palette floats 8vh from the top with rounded
+ * corners, and the top bar's search button shows its `/` keyboard hint.
+ */
+@layer tokens {
+  @media (width >= 35rem) {
+    :root {
+      --header-search-kbd-display: inline-flex;
+      --palette-width: min(var(--size-palette-width), calc(100vw - var(--space-l)));
+      --palette-max-height: min(var(--size-palette-max-height), 80vh);
+      --palette-top: 8vh;
+      --palette-radius: var(--radius-palette);
+    }
+  }
+}
+
+/*
+ * A type list's and detail hero's phone breakpoint (docs/site.md#gallery "Phones",
+ * docs/site.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
+ * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
  */
 @layer tokens {
   @media (width >= 40rem) {
@@ -364,6 +494,15 @@
       --toolbar-filters-wrap: wrap;
       --toolbar-filters-overflow: visible;
       --active-hint-display: flex;
+      --detail-action-flex: 0 1 auto;
+      --detail-nav-columns: minmax(0, 1fr) auto;
+      --detail-nav-areas: 'breadcrumb pager' 'set-line set-line';
+      --detail-pager-display: flex;
+      --detail-pager-columns: none;
+      --detail-pager-max-width: var(--size-pager-max);
+      --detail-pager-width: auto;
+      --detail-pager-prev-col: auto;
+      --detail-pager-next-col: auto;
     }
   }
 }
@@ -390,10 +529,35 @@
       --header-columns: minmax(0, 1fr) auto;
       --header-areas: 'search cart';
       --header-search-area: search;
-      --header-search-max-width: calc(var(--size-card-min) * 2);
+      --header-search-max-width: var(--size-header-search-width);
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
+      --palette-results-width: var(--size-palette-results);
+      --palette-preview-display: flex;
+      --rules-columns: var(--size-rules-toc) minmax(0, 1fr);
+      --rules-toc-position: sticky;
+      --rules-toc-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --rules-toc-border: 0;
+      --rules-toc-radius: 0;
+      --rules-toc-bg: transparent;
+      --rules-toc-padding: 0;
+    }
+  }
+}
+
+/*
+ * Detail page layout (docs/site.md#detail-page): from 74rem up, the sheet sits beside its sticky
+ * 17.5rem margin; below it, the margin follows the sheet and flows in columns.
+ */
+@layer tokens {
+  @media (width >= 74rem) {
+    :root {
+      --detail-columns: minmax(0, 1fr) var(--detail-margin-width);
+      --detail-margin-position: sticky;
+      --detail-margin-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --detail-margin-overflow: auto;
+      --detail-margin-columns: minmax(0, 1fr);
     }
   }
 }

@@ -1,0 +1,128 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "shatterglass-golem",
+  "name": "Shatterglass Golem",
+  "summary": "A cathedral guardian assembled from lead-camed stained glass that blinds and slices foes.",
+  "description": "Constructed to stand silent inside rose-window apses until an intruder crosses the nave, a shatterglass golem flashes ruby and violet light across stone pillars whenever it raises its jagged arms.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "construct",
+    "shortName": "golem",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 18,
+      "note": "leaded glass armor"
+    },
+    "hitDice": 24,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 16,
+      "con": 18,
+      "int": 3,
+      "wis": 10,
+      "cha": 1
+    },
+    "resistances": [
+      "radiant"
+    ],
+    "immunities": {
+      "damage": [
+        "poison",
+        "psychic"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 13,
+    "traits": [
+      {
+        "name": "Razor Shards",
+        "kind": "other",
+        "text": "Whenever the golem takes Bludgeoning or Thunder damage, each creature within 5 feet of it takes {dmg:2d6:slashing}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The golem makes three Glass Edge attacks."
+      },
+      {
+        "name": "Glass Edge",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d8",
+            "type": "radiant"
+          }
+        ]
+      },
+      {
+        "name": "Prismatic Burst",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "dex",
+          "targets": "each creature within 20 feet"
+        },
+        "damage": [
+          {
+            "dice": "8d8",
+            "type": "radiant"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/blinded} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "fledgling-bloodkin",
+  "name": "Fledgling Bloodkin",
+  "summary": "A newly risen vampire thrall driven by ravenous hunger and clumsy fury.",
+  "description": "Abandoned in shallow graves by careless sires, fledgling bloodkin claw their way out before they have learned mist or charm. They haunt slaughterhouses and stray livestock lanes, desperate to dull the ache in their throats.",
+  "stats": {
+    "size": [
+      "medium",
+      "small"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 8,
+    "speed": {
+      "walk": 30,
+      "climb": 30
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 14,
+      "con": 14,
+      "int": 9,
+      "wis": 10,
+      "cha": 11
+    },
+    "skills": {
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 1,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Blood Starved",
+        "kind": "other",
+        "text": "The vampire has {ref:glossary/advantage} on melee attack rolls against any {ref:glossary/bloodied} creature."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes one Claw attack and uses Blood Sip."
+      },
+      {
+        "name": "Claw",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "slashing"
+          }
+        ],
+        "onHit": "If the target is Medium or smaller, it has the {ref:condition/grappled} condition (escape {dc:str})."
+      },
+      {
+        "name": "Blood Sip",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled or Incapacitated condition"
+        },
+        "damage": [
+          {
+            "dice": "1d4",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The vampire regains {ref:glossary/hit-points} equal to the Necrotic damage dealt."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

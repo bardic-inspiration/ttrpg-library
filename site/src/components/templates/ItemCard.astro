@@ -44,7 +44,7 @@ const subtitle = { markdown: subtitleMarkdown(s, baseLookup(loadRules())), refs 
       </ul>
     </section>
   )}
-  {present(s.statBlocks) && s.statBlocks.map((block, i) => <EmbeddedStatBlock block={block} derived={blocks[i]!} level={level + 1} refs={refs} />)}
+  {present(s.statBlocks) && s.statBlocks.map((block, i) => <EmbeddedStatBlock block={block} derived={blocks[i]!} level={level + 1} refs={refs} mode={mode} />)}
 </StatBlock>
 
 <style>

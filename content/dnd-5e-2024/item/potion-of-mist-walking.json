@@ -1,0 +1,34 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "potion-of-mist-walking",
+  "name": "Potion of Mist Walking",
+  "summary": "A swirling silver-gray elixir that turns your body into drifting fog for a short time.",
+  "description": "Inside the stoppered crystal flask, pale vapor coils endlessly without ever settling. Alchemists distill it from graveside dew collected before sunrise.",
+  "stats": {
+    "category": "potion",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/gaseous-form"
+        }
+      }
+    ],
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, you gain the effect of the *{ref:spell/gaseous-form}* spell for 1 minute (no {ref:glossary/concentration} required), except you can end the effect early as a Bonus Action."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

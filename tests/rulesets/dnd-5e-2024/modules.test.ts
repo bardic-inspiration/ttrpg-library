@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import { refLabels } from '../../../rulesets/dnd-5e-2024/refs.ts';
-import { FIXTURES, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -18,6 +18,13 @@ const MAPS = join(FIXTURES, 'map');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Record<string, any>;
 const jsonIn = async (path: string) => Promise.all((await readdir(path)).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(path, f))));
 
+const loadFixtures = async () => [
+  ...(await jsonIn(MODULES)),
+  ...(await jsonIn(ENCOUNTERS)),
+  ...(await jsonIn(CHARACTERS)),
+  ...(await jsonIn(MAPS)).filter((m) => m.id !== 'broken-weir'),
+];
+
 /**
  * The module fixtures (with the encounters the five-room dungeon adds), the encounter, character, and
  * valid map fixtures they ref, and the library minus its modules, encounters, characters, and maps,
@@ -25,11 +32,18 @@ const jsonIn = async (path: string) => Promise.all((await readdir(path)).filter(
  */
 const STOOD_IN = new Set(['module', 'encounter', 'character', 'map']);
 const loadAll = async () => {
-  const fixtures = [...(await jsonIn(MODULES)), ...(await jsonIn(ENCOUNTERS)), ...(await jsonIn(CHARACTERS)), ...(await jsonIn(MAPS)).filter((m) => m.id !== 'broken-weir')];
+  const fixtures = await loadFixtures();
   return [...fixtures, ...(await libraryWithout([...STOOD_IN], fixtures))];
 };
 let library: ReturnType<typeof loadAll> | undefined;
 const all = async () => structuredClone(await (library ??= loadAll()));
+
+const loadMinimal = async () => {
+  const fixtures = await loadFixtures();
+  return [...fixtures, ...(await fixtureDependencies(fixtures, [...STOOD_IN]))];
+};
+let minimalLibrary: ReturnType<typeof loadMinimal> | undefined;
+const minimal = async () => structuredClone(await (minimalLibrary ??= loadMinimal()));
 
 const temps: string[] = [];
 afterEach(async () => {
@@ -40,10 +54,9 @@ afterEach(async () => {
 const VALIDATION_TIMEOUT = 30_000;
 
 /** Validates the library with the fixtures, the map fixtures' diagrams beside it, after `change` edits the entries. */
-async function validate(change: (entries: Record<string, any>[]) => void = () => {}) {
-  const entries = await all();
-  change(entries);
-  const lib = await tempLibrary(entries);
+async function validateEntries(base: Record<string, any>[], change: (entries: Record<string, any>[]) => void = () => {}) {
+  change(base);
+  const lib = await tempLibrary(base);
   temps.push(lib.repo);
   const images = join(lib.repo, 'assets/images/dnd-5e-2024/map');
   await mkdir(images, { recursive: true });
@@ -52,6 +65,8 @@ async function validate(change: (entries: Record<string, any>[]) => void = () =>
   const moduleErrors = result.errors.filter((i) => i.file.includes('/module/')).map((i) => `${i.file.replace(/^.*\/module\//, '')}: ${i.message}`);
   return { errors: result.errors.map((e) => `${e.file}: ${e.message}`), moduleErrors, result };
 }
+const validate = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await all(), change);
+const validateMinimal = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await minimal(), change);
 
 const mod = (entries: Record<string, any>[], id: string) => entries.find((e) => e.type === 'module' && e.id === id)!;
 
@@ -91,14 +106,14 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('lets one encounter be in several modules', async () => {
-    const { errors } = await validate((entries) => {
+    const { errors } = await validateMinimal((entries) => {
       mod(entries, 'the-stilled-mill').stats.parts.push({ part: 'arrangement', arrangement: { ref: 'encounter/warren-kings-court' } });
     });
     expect(errors).toEqual([]);
   });
 
   it('fails a module that contains itself, directly or through others', async () => {
-    const { moduleErrors } = await validate((entries) => {
+    const { moduleErrors } = await validateMinimal((entries) => {
       mod(entries, 'sunken-cistern-delve').stats.parts.push({ part: 'arrangement', arrangement: { ref: 'module/the-stilled-mill' } });
       const loop: Record<string, any> = { ...structuredClone(mod(entries, 'sunken-cistern-delve')), id: 'mirror-pool' };
       loop.name = 'The Mirror Pool';
@@ -115,7 +130,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it("fails a malformed part: an encounter's own part, a hook without text, an arrangement that isn't one, and a table holding more than a table", async () => {
-    const { moduleErrors } = await validate((entries) => {
+    const { moduleErrors } = await validateMinimal((entries) => {
       const parts = mod(entries, 'the-stilled-mill').stats.parts;
       parts.push({ part: 'roster', creatures: [{ ref: 'creature/bandit', count: 2 }] });
       parts.push({ part: 'hook', refs: [{ ref: 'creature/bandit' }] });
@@ -130,7 +145,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
       ]),
     );
     // A schema error stops the entry's checks and refs, so these run on their own.
-    const checked = await validate((entries) => {
+    const checked = await validateMinimal((entries) => {
       const parts = mod(entries, 'the-stilled-mill').stats.parts;
       parts.push({ part: 'arrangement', arrangement: { ref: 'module/no-such-module' } });
       parts.push({ part: 'table', title: 'Notes', text: 'Some words.\n\n| a | b |\n|---|---|\n| 1 | 2 |' });
@@ -144,7 +159,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it("fails a module without a length or levels, an unknown length, and levels that run backward or past 20", async () => {
-    const { moduleErrors } = await validate((entries) => {
+    const { moduleErrors } = await validateMinimal((entries) => {
       delete mod(entries, 'the-stilled-mill').stats.length;
       mod(entries, 'the-stilled-mill').stats.levels = { min: 5, max: 3 };
       const delve = mod(entries, 'sunken-cistern-delve');
@@ -158,14 +173,14 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
         'sunken-cistern-delve.json: stats.levels.max: must be <= 20',
       ]),
     );
-    const backward = await validate((entries) => {
+    const backward = await validateMinimal((entries) => {
       mod(entries, 'the-stilled-mill').stats.levels = { min: 5, max: 3 };
     });
     expect(backward.moduleErrors).toEqual(['the-stilled-mill.json: stats.levels: levels 5–3 run backward; `min` is at most `max`']);
   });
 
   it("fails a module part in an encounter", async () => {
-    const { errors } = await validate((entries) => {
+    const { errors } = await validateMinimal((entries) => {
       const court = entries.find((e) => e.type === 'encounter' && e.id === 'warren-kings-court')!;
       court.stats.parts.push({ part: 'hook', text: 'Come along.' });
     });

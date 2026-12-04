@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "bloodthirst-greatsword",
+  "name": "Bloodthirst Greatsword",
+  "summary": "A cursed crimson-edged greatsword that drinks life force and drives wounded bearers into fury.",
+  "description": "Quenched in iron-rich springwater beneath a blood moon, the broad blade gleams wetly along its edge even when wiped clean with oiled wool.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/greatsword"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "cursed": true,
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature with it, the target takes an extra 2d6 Necrotic damage, and whenever you reduce a hostile creature to 0 {ref:glossary/hit-points} with it, you regain 2d8 Hit Points.\n\n***Curse.*** Attuning to this sword curses you until you are targeted by *{ref:spell/remove-curse}* or similar magic. While cursed and {ref:glossary/bloodied}, you must succeed on a DC 15 Wisdom saving throw at the start of your turn or spend your movement and {ref:glossary/attack} action attacking the nearest creature."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -278,7 +278,7 @@ describe('the build', () => {
     await writeIndex(valid, out, await buildIndex(valid));
     const lib = await temp([await cinderHound()]);
     await writeIndex(lib.content, out, await buildIndex(lib.content, { assetsRoot: lib.repo }));
-    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['condition', 'creature', 'equipment']);
+    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['condition', 'creature', 'equipment', 'rules.json']);
     expect(await readdir(join(out, 'data/dnd-5e-2024/creature'))).toEqual(['cinder-hound.export.json', 'cinder-hound.json']);
   });
 
@@ -336,8 +336,22 @@ describe('the type registry', () => {
           if (min !== null && max !== null) expect(min).toBeLessThan(max);
         }
       }
+      // Every similar path is one of the type's facets, and near is a range facet (docs/site.md#type-registry).
+      const similar = config.similar as { match?: string[]; prefer?: string[]; near?: string } | undefined;
+      if (similar !== undefined) {
+        for (const path of [...(similar.match ?? []), ...(similar.prefer ?? [])]) expect(paths, `${type} similar ${path}`).toContain(path);
+        if (similar.near !== undefined) {
+          const nearFacet = config.facets.find((f) => f.path === similar.near);
+          expect(nearFacet, `${type} similar near ${similar.near}`).toBeDefined();
+          expect(nearFacet!.kind, `${type} similar near kind`).toBe('range');
+        }
+      }
     }
     expect(registry['dnd-5e-2024']!.defaultType).toBe('creature');
+    expect(registry['dnd-5e-2024']!.types.creature!.similar).toEqual({ match: ['stats.creatureType'], near: 'stats.cr' });
+    expect(registry['dnd-5e-2024']!.types.spell!.similar).toEqual({ match: ['stats.level'], prefer: ['stats.school'] });
+    expect(registry['dnd-5e-2024']!.types.item!.similar).toEqual({ match: ['stats.category'], prefer: ['stats.rarity'] });
+    expect(registry['dnd-5e-2024']!.types.subclass!.similar).toEqual({ match: ['stats.class'] });
   });
 
   it('declares each ordered enum in the schema order', async () => {

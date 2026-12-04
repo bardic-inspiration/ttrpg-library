@@ -60,15 +60,15 @@ describe('the header search', () => {
     expect(html).not.toContain('collection');
   });
 
-  it('submits to the type’s page from any other page', async () => {
+  it('becomes a palette trigger button with a / hint once hydrated', async () => {
     await act(() => render(h(HeaderActions, { base: BASE, search: SEARCH }), root));
-    const submit = new Event('submit', { cancelable: true });
-    root.querySelector('form')!.dispatchEvent(submit);
-    expect(submit.defaultPrevented).toBe(false);
+    const trigger = root.querySelector<HTMLButtonElement>('.header-search--button');
+    expect(trigger).not.toBeNull();
+    expect(trigger!.textContent).toContain('Search creatures, spells, items, rules…');
+    expect(trigger!.querySelector('kbd')?.textContent).toBe('/');
   });
 
-  it('leaves search out when the page gives it no target: a landing page or a type’s page, which have their own', () => {
-    expect(renderToString(h(HeaderActions, { base: BASE, library: true }))).not.toContain('header-search');
+  it('leaves search out when the page gives it no target (the landing page)', () => {
     expect(renderToString(h(HeaderActions, { base: BASE }))).not.toContain('header-search');
   });
 });

@@ -14,7 +14,7 @@ import { rulesData } from '../../../site/src/lib/rules.ts';
 import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
 import type { DerivedCharacter, LinkedCharacter } from '../../../rulesets/dnd-5e-2024/types.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -29,6 +29,35 @@ const loadAll = async () => {
 };
 let library: ReturnType<typeof loadAll> | undefined;
 const all = async () => structuredClone(await (library ??= loadAll()));
+
+const loadMinimal = async () => {
+  const fixtures = await dir(join(FIXTURES, 'character'));
+  return [
+    ...fixtures,
+    ...(await fixtureDependencies<Entry & Record<string, any>>(fixtures, ['character'], 'dnd-5e-2024', [
+      'item/belt-of-giant-strength',
+      'item/cloak-of-protection',
+      'class-feature/monk-unarmored-defense',
+      'class-feature/monk-martial-arts',
+      'feat/defense',
+      'species-trait/dwarf-dwarven-toughness',
+      'class-feature/fighter-fighting-style',
+      'species-trait/human-skillful',
+      'class-feature/sorcerer-metamagic',
+      'feat/magic-initiate',
+      'feat/grappler',
+      'class/monk',
+      'class/bard',
+      'class/cleric',
+      'species/elf',
+      'species/gnome',
+      'class-feature/warlock-mystic-arcanum',
+      'class-feature/druid-druidic',
+    ])),
+  ];
+};
+let minimalLibrary: ReturnType<typeof loadMinimal> | undefined;
+const minimal = async () => structuredClone(await (minimalLibrary ??= loadMinimal()));
 
 const files: Record<string, unknown> = {};
 const rulesDir = join(ROOT, 'rulesets/dnd-5e-2024/rules');
@@ -51,8 +80,7 @@ afterEach(async () => {
 /** Validating the whole library takes a few seconds; Vitest's 5 s default is too tight. */
 const VALIDATION_TIMEOUT = 30_000;
 
-async function validate(change: (entries: Record<string, any>[]) => void = () => {}) {
-  const entries: Record<string, any>[] = await all();
+async function validateEntries(entries: Record<string, any>[], change: (entries: Record<string, any>[]) => void = () => {}) {
   change(entries);
   const lib = await tempLibrary(entries);
   temps.push(lib.repo);
@@ -60,6 +88,8 @@ async function validate(change: (entries: Record<string, any>[]) => void = () =>
   const ofCharacters = (issues: { file: string; message: string }[]) => issues.filter((i) => i.file.includes('/character/')).map((i) => `${i.file}: ${i.message}`);
   return { errors: result.errors.map((e) => `${e.file}: ${e.message}`), characterWarnings: ofCharacters(result.warnings), components: result.components };
 }
+const validate = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await all(), change);
+const validateMinimal = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await minimal(), change);
 
 describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   it('passes the fixtures, a multiclass build and a single-class one', async () => {
@@ -79,7 +109,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects a feat from a class without the class level that grants it, and a derived value written as an input', async () => {
-    const result = await validate((entries) => {
+    const result = await validateMinimal((entries) => {
       const brannoc = entries.find((e) => e.id === 'brannoc-ashguard')!;
       brannoc.stats.feats[1].source = { ref: 'class/fighter' };
       brannoc.stats.hp = 40;
@@ -90,7 +120,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('rejects a ref of the wrong type', async () => {
-    const result = await validate((entries) => {
+    const result = await validateMinimal((entries) => {
       entries.find((e) => e.id === 'sister-maelis')!.stats.species = { ref: 'background/acolyte' };
     });
     expect(result.errors.some((m) => m.includes('sister-maelis') && m.includes('stats.species'))).toBe(true);
@@ -412,14 +442,14 @@ describe('modifier schema', { timeout: VALIDATION_TIMEOUT }, () => {
     const set = (entries: Record<string, any>[], key: string, modifiers: unknown[]) => {
       entries.find((e) => `${e.type}/${e.id}` === key)!.stats.modifiers = modifiers;
     };
-    const ok = await validate((entries) => {
+    const ok = await validateMinimal((entries) => {
       set(entries, 'class-feature/monk-unarmored-defense', MONK['class-feature/monk-unarmored-defense']);
       set(entries, 'class-feature/monk-martial-arts', MONK['class-feature/monk-martial-arts']);
       set(entries, 'feat/defense', [{ kind: 'ac-bonus', value: 1, while: ['armored'] }]);
       set(entries, 'species-trait/dwarf-dwarven-toughness', [{ kind: 'hp-per-level', value: 1 }]);
     });
     expect(ok.errors).toEqual([]);
-    const bad = await validate((entries) => {
+    const bad = await validateMinimal((entries) => {
       set(entries, 'feat/defense', [{ kind: 'ac-magic', value: 1 }]);
       set(entries, 'species-trait/dwarf-dwarven-toughness', [{ kind: 'speed-bonus', while: ['no-heavy-armor'] }]);
     });
@@ -432,7 +462,7 @@ describe('grant schema', { timeout: VALIDATION_TIMEOUT }, () => {
   it('validates grants on a feature, a trait, and a feat, a class\'s grants and training, and a feat\'s requires; rejects an unknown kind, a missing field, or a class without training', async () => {
     // The library's entries carry their grants, so the passing validation reads them on every entry.
     const set = (entries: Record<string, any>[], key: string, fields: Record<string, unknown>) => Object.assign(entries.find((e) => `${e.type}/${e.id}` === key)!.stats, fields);
-    const bad = await validate((entries) => {
+    const bad = await validateMinimal((entries) => {
       set(entries, 'class-feature/fighter-fighting-style', { grants: [{ kind: 'feat-choice', categories: ['fighting-style'] }] });
       set(entries, 'species-trait/human-skillful', { grants: [{ kind: 'skills' }] });
       set(entries, 'class-feature/sorcerer-metamagic', { grants: [{ kind: 'options', list: 'Metamagic Options' }] });
@@ -453,7 +483,7 @@ describe('grant schema', { timeout: VALIDATION_TIMEOUT }, () => {
 
   it("rejects a choice of one option, an option that gives nothing, a spell pick above level 9, and a modifier's missing proficiency", async () => {
     const set = (entries: Record<string, any>[], key: string, fields: Record<string, unknown>) => Object.assign(entries.find((e) => `${e.type}/${e.id}` === key)!.stats, fields);
-    const bad = await validate((entries) => {
+    const bad = await validateMinimal((entries) => {
       set(entries, 'species-trait/elf-elven-lineage', { grants: [{ kind: 'choice', options: [{ name: 'Drow', grants: [{ kind: 'languages', count: 1 }] }] }] });
       set(entries, 'species-trait/gnome-gnomish-lineage', { grants: [{ kind: 'choice', options: [{ name: 'Forest Gnome' }, { name: 'Rock Gnome' }] }] });
       set(entries, 'class-feature/warlock-mystic-arcanum', { grants: [{ kind: 'spells', pickByLevel: { '11': 10 } }] });
@@ -574,7 +604,7 @@ describe('item modifiers (docs/rulesets.md#item-modifiers)', () => {
 
 describe('item modifier schema', { timeout: VALIDATION_TIMEOUT }, () => {
   it("rejects a feature's kind on an item, and passes a worn item with a variant and attunement", async () => {
-    const result = await validate((entries) => {
+    const result = await validateMinimal((entries) => {
       entries.find((e) => e.id === 'cloak-of-protection')!.stats.modifiers = [{ kind: 'skill-floor', proficiency: 'half' }];
       entries.find((e) => e.id === 'sister-maelis')!.stats.equipped.push({ ref: 'item/belt-of-giant-strength', variant: 'hill', attuned: true });
     });

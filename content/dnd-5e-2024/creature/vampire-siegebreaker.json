@@ -1,0 +1,181 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "vampire-siegebreaker",
+  "name": "Vampire Siegebreaker",
+  "summary": "A towering armored vampire warlord whose shockwaves splinter walls and cleave ranks apart.",
+  "description": "Chosen champions of nocturnal armies, vampire siegebreakers march straight through fortified barbicans beneath clouds of arrow fire. Their crimson shockwaves buckle oak doors and scatter shield walls alike.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 19,
+      "note": "plate armor"
+    },
+    "hitDice": 30,
+    "speed": {
+      "walk": 40,
+      "climb": 40
+    },
+    "abilities": {
+      "str": 20,
+      "dex": 16,
+      "con": 20,
+      "int": 14,
+      "wis": 15,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "str",
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "athletics": "expertise",
+      "intimidation": "expertise",
+      "perception": "proficient"
+    },
+    "resistances": [
+      "bludgeoning",
+      "necrotic",
+      "piercing",
+      "slashing"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/plate-armor"
+      },
+      {
+        "ref": "equipment/greatsword"
+      }
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus two other languages"
+      ]
+    },
+    "cr": 18,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day"
+      },
+      {
+        "name": "Siege Monster",
+        "kind": "other",
+        "text": "The vampire deals double damage to objects and structures."
+      },
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Crimson Greatsword attacks."
+      },
+      {
+        "name": "Crimson Greatsword",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "4d6",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The vampire regains 10 {ref:glossary/hit-points} if the target has blood."
+      },
+      {
+        "name": "Sanguine Shockwave",
+        "kind": "save",
+        "ability": "str",
+        "recharge": "5-6",
+        "save": {
+          "ability": "str",
+          "targets": "each creature in a 30-foot Emanation centered on the vampire"
+        },
+        "damage": [
+          {
+            "dice": "6d8",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": ", and the target is pushed 15 feet away and has the {ref:condition/prone} condition.",
+        "onSuccess": "Half damage."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Blood Rush",
+        "kind": "other",
+        "text": "The vampire moves up to its {ref:glossary/speed} toward a hostile creature it can see."
+      }
+    ],
+    "legendaryActions": {
+      "uses": 3,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Cleave",
+          "kind": "other",
+          "text": "The vampire makes one Crimson Greatsword attack."
+        },
+        {
+          "name": "Crushing Advance",
+          "kind": "other",
+          "text": "The vampire moves up to half its {ref:glossary/speed}, ignoring {ref:glossary/difficult-terrain}."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

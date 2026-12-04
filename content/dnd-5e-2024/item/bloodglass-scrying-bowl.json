@@ -1,0 +1,35 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "bloodglass-scrying-bowl",
+  "name": "Bloodglass Scrying Bowl",
+  "summary": "A dark crystal basin that reveals distant targets through a single drop of blood.",
+  "description": "Ground from smoky obsidian streaked with red agate veins, the shallow bowl mirrors faces clearly even in pitch darkness when filled with rainwater.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/scrying"
+        },
+        "saveDc": 15
+      }
+    ],
+    "effect": "As an action, you can fill this bowl with water and add a single drop of a creature’s blood to cast *{ref:spell/scrying}* targeting that creature without needing any other Material components. Once used, this property can’t be used again until the next dusk."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silver-reliquary-ward",
+  "name": "Silver Reliquary Ward",
+  "summary": "A small hinged locket that steadies your defenses and blunts undead curses.",
+  "description": "Inside the chased silver capsule rests a pinch of consecrated salt and a splinter of hawthorn. Travelers wear it beneath a tunic where thieves will not notice it.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "save-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "While wearing this reliquary, you gain a +1 bonus to saving throws. You also have {ref:glossary/advantage} on saving throws against spells and abilities used by Undead."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

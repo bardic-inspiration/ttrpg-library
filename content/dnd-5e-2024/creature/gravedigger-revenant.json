@@ -1,0 +1,125 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gravedigger-revenant",
+  "name": "Gravedigger Revenant",
+  "summary": "An undead sexton wielding a heavy iron spade who tries to bury intruders alive.",
+  "description": "Still wearing stained canvas gaiters and a tarnished parish lantern hook, a gravedigger revenant remembers only one duty: everything unburied above the turf belongs six feet below it.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "revenant",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 14,
+      "note": "leather coat"
+    },
+    "hitDice": 12,
+    "speed": {
+      "walk": 30,
+      "burrow": 15
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 10,
+      "con": 16,
+      "int": 9,
+      "wis": 12,
+      "cha": 10
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "skills": {
+      "athletics": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/shovel"
+      }
+    ],
+    "senses": {
+      "darkvision": 60,
+      "tremorsense": 30
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 3,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The revenant makes two Iron Spade attacks."
+      },
+      {
+        "name": "Iron Spade",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "1d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is Medium or smaller, it has the {ref:condition/prone} condition if it fails a {dc:str} Strength saving throw."
+      },
+      {
+        "name": "Shower of Grave Dirt",
+        "kind": "save",
+        "ability": "str",
+        "recharge": "5-6",
+        "save": {
+          "ability": "dex",
+          "targets": "each creature in a 15-foot Cone"
+        },
+        "damage": [
+          {
+            "dice": "3d8",
+            "type": "bludgeoning"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/blinded} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

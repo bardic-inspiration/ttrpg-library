@@ -39,7 +39,7 @@ import MenuIcon from '../icons/Menu';
 import Button from '../components/shared/Button.astro';
 import Toast from '../components/shared/Toast.astro';
 import { isPageType } from '../lib/library';
-import { breadcrumbTrail } from '../lib/breadcrumb';
+import { breadcrumbTrail, isDetailPage } from '../lib/breadcrumb';
 import { redirectScript } from '../lib/redirects';
 import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url';
 import type { Registry } from '../lib/gallery/config';
@@ -74,10 +74,13 @@ const path = here.startsWith(url()) ? here.slice(url().length) : '';
 const ruleset = pageRuleset(registry, path) || homeRuleset(registry);
 const landing = path === libraryPath(ruleset);
 const gallery = pageType(registry, path) !== undefined;
-const search = landing || gallery ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
+const detail = !redirect && isDetailPage(registry, path);
+const search = landing ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
+const detailKey = detail ? path.replace(/\/$/, '') : undefined;
 // Every page below a landing page opens with its breadcrumb, so a page without its crumb fails the build.
 const trail = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
 if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site.md#breadcrumbs)`);
+const hasPager = Astro.slots.has('pager');
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
 // The page types, which have no capture fragment (docs/export.md#png).
@@ -116,19 +119,26 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   </head>
   <body>
     {preview && <PreviewNotice />}
-    <div class="shell">
+    <div class="shell" data-detail={detail ? '' : undefined} data-entry-key={detailKey}>
       <Contents registry={registry} ruleset={ruleset} path={path} />
       <div class="shell__scrim" hidden></div>
       <div class="shell__main">
         <header class="site-header">
           <div class="site-header__inner">
             <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
-            <HeaderActions client:load base={url()} search={search} library={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
+            <HeaderActions client:load base={url()} ruleset={ruleset} search={search} library={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
           </div>
         </header>
         <main class="site-main">
           <div class="site-main__inner">
-            {trail && <Breadcrumb trail={trail} />}
+            {trail && (hasPager ? (
+              <div class="detail-nav">
+                <Breadcrumb trail={trail} />
+                <slot name="pager" />
+              </div>
+            ) : (
+              <Breadcrumb trail={trail} />
+            ))}
             <slot />
           </div>
         </main>
@@ -140,8 +150,15 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
 
 <script>
   import { initDrawer } from '../lib/drawer';
+  import { clearSet } from '../lib/gallery/preview';
+  import { recordRecent } from '../lib/palette';
 
   const shell = document.querySelector<HTMLElement>('.shell');
+  // Every page that isn't a detail page ends any active set on load (docs/site.md#detail-page).
+  if (shell && !shell.hasAttribute('data-detail')) clearSet();
+  const entryKey = shell?.getAttribute('data-entry-key');
+  if (entryKey) recordRecent(entryKey);
+
   const button = document.querySelector<HTMLButtonElement>('.site-header__menu');
   const contents = document.querySelector<HTMLElement>('#contents');
   const scrim = document.querySelector<HTMLElement>('.shell__scrim');

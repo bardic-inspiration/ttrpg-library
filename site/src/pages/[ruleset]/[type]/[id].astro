@@ -6,9 +6,11 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import EntryDetail from '../../../components/detail/EntryDetail.astro';
+import EntryActions from '../../../components/detail/EntryActions';
+import EntrySetNav from '../../../components/detail/EntrySetNav';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import EntryCart from '../../../components/cart/EntryCart';
-import { entryNames, loadEntries, refPaths, refTargets, type LoadedEntry } from '../../../lib/library';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../lib/library';
+import { buildMarginIndex } from '../../../lib/margin';
 import { loadRules } from '../../../lib/rules';
 import { hasCalculator } from '../../../lib/encounter';
 import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
@@ -16,24 +18,27 @@ import { formerTypes } from '../../../lib/redirects';
 import type { RefTarget } from '../../../lib/refs';
 import { url } from '../../../lib/url';
 import type { Registry } from '../../../lib/gallery/config';
+import { headerFacetData } from '../../../lib/gallery/facet-data';
 import registry from '@library/config/types.json';
 
 type Props =
-  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; moved?: undefined }
+  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; similar: RefTarget[]; moved?: undefined }
   | { moved: { name: string; to: string } };
 
 export const getStaticPaths = (() => {
+  const reg = registry as unknown as Registry;
   const rules = loadRules();
   const all = loadEntries(rules);
   const names = entryNames(all, rules);
   const paths = refPaths(rules, all);
-  const targets = refTargets(all, rules);
-  const pages = all.map((loaded) => ({
+  const margin = buildMarginIndex(all, rules, reg);
+  const built = sampleEntries(all);
+  const pages = built.map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
-    props: { loaded, names, paths, targets } as Props,
+    props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) } as Props,
   }));
-  const moved = formerTypes(registry as unknown as Registry).flatMap((former) =>
-    all
+  const moved = formerTypes(reg).flatMap((former) =>
+    built
       .filter(({ entry }) => entry.ruleset === former.ruleset && entry.type === former.to)
       .map(({ entry }) => ({
         params: { ruleset: entry.ruleset, type: former.from, id: entry.id },
@@ -60,9 +65,23 @@ const props = Astro.props;
       type: 'article',
     }}
   >
-    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets}>
-      <EntryCart
-        slot="cart"
+    <EntrySetNav
+      slot="pager"
+      client:load
+      base={url()}
+      entry={{
+        ruleset: props.loaded.entry.ruleset,
+        type: props.loaded.entry.type,
+        id: props.loaded.entry.id,
+        name: props.loaded.entry.name,
+        source: props.loaded.entry.source ?? null,
+        author: props.loaded.entry.author,
+      }}
+      facetData={headerFacetData()}
+    />
+    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets} similar={props.similar}>
+      <EntryActions
+        slot="actions"
         client:load
         entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
       />

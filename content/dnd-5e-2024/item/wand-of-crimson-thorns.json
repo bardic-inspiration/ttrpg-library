@@ -1,0 +1,48 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "wand-of-crimson-thorns",
+  "name": "Wand of Crimson Thorns",
+  "summary": "A gnarled hawthorn wand that flings barbed crimson bolts and saps vitality.",
+  "description": "Wrapped in dark red leather wire and tipped with a shard of garnet, the wand hums softly when pointed at an injured creature.",
+  "stats": {
+    "category": "wand",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 7,
+      "recharge": "1d6 + 1 daily at dusk",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the wand crumbles into crimson dust."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/crimson-thorn"
+        },
+        "chargeCost": 1,
+        "attackBonus": 5
+      },
+      {
+        "spell": {
+          "ref": "spell/sanguine-tether"
+        },
+        "chargeCost": 2,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While holding this wand, you can expend 1 of its charges to cast *{ref:spell/crimson-thorn}*, or 2 charges to cast *{ref:spell/sanguine-tether}*."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

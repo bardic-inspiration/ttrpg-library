@@ -23,5 +23,12 @@ const { text, readAloud = false, kit } = Astro.props;
       border-inline-start: var(--border-width-strong) solid var(--accent);
       break-inside: avoid;
     }
+
+    :global(.statblock[data-mode='screen'] .kit-text--read-aloud) {
+      background: var(--kit-read-aloud-screen-bg);
+      border-inline-start: var(--kit-read-aloud-bar-width) solid var(--accent);
+      border-radius: var(--kit-read-aloud-radius);
+      font-style: italic;
+    }
   }
 </style>

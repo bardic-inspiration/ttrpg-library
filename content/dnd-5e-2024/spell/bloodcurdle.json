@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "bloodcurdle",
+  "name": "Bloodcurdle",
+  "summary": "Sends an icy dread through nearby enemies that freezes them in terror.",
+  "description": "A low chime hangs in the air like frost on iron, leaving listeners staring wide-eyed at nothing.",
+  "stats": {
+    "level": 3,
+    "school": "enchantment",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Choose up to three creatures you can see within range. Each target makes a Wisdom saving throw. On a failed save, a target takes 4d6 Psychic damage and has the {ref:condition/frightened} condition until the end of your next turn; while {ref:condition/frightened} in this way, its {ref:glossary/speed} is 0. On a successful save, a target takes half as much damage only.",
+    "higherLevels": "You can target one additional creature for each spell slot level above 3."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

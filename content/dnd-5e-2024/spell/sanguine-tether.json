@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "sanguine-tether",
+  "name": "Sanguine Tether",
+  "summary": "Binds a foe with a pulsing crimson line that drains life each turn.",
+  "description": "A taut strand of dark red light snaps from your palm into the target’s chest, humming like a plucked bowstring.",
+  "stats": {
+    "level": 2,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 30
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Choose a creature you can see within range. It makes a Constitution saving throw. On a failed save, a crimson thread links you to the target for the duration, dealing 2d8 Necrotic damage immediately and granting you {ref:glossary/temporary-hit-points} equal to half the damage dealt. While linked, whenever the target starts its turn within 30 feet of you, it takes 2d6 Necrotic damage. At the end of each of its turns, the target can repeat the saving throw, ending the spell on a success. The spell also ends if the target is ever more than 60 feet away from you.",
+    "higherLevels": "Both the initial damage and the ongoing damage increase by 1d6 for each spell slot level above 2."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

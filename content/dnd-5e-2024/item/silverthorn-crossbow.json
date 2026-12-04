@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silverthorn-crossbow",
+  "name": "Silverthorn Crossbow",
+  "summary": "A repeating or light crossbow whose bolts glow faintly and reveal invisible ambushers.",
+  "description": "Inlaid with filigree briars along its prod, this dark walnut crossbow clicks smoothly without catching on cloak hems. Silver shavings glint inside its bolt groove.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/light-crossbow"
+        },
+        {
+          "ref": "equipment/repeating-crossbow"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/silverflare"
+        },
+        "saveDc": 13,
+        "attackBonus": 5
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon. Once per day, when you take the {ref:glossary/attack} action, you can replace one attack with casting *{ref:spell/silverflare}* from the crossbow."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

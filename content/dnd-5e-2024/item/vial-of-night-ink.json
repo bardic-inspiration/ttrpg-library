@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "vial-of-night-ink",
+  "name": "Vial of Night Ink",
+  "summary": "Charcoal ink that vanishes in daylight and shines silver under moonlight or flame.",
+  "description": "Mixed from soot, crushed moonstone dust, and nightshade sap, this thick ink dries matte black on parchment. Courier networks in haunted provinces write secret dispatches with it.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "A vial holds enough ink to write up to 10 pages. Writing made with this ink is invisible in {ref:glossary/bright-light} from the sun, but becomes clearly legible in {ref:glossary/dim-light}, moonlight, or {ref:glossary/darkness} to creatures with {ref:glossary/darkvision}."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

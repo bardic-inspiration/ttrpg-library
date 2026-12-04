@@ -1,0 +1,47 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "wand-of-heartseeking",
+  "name": "Wand of Heartseeking",
+  "summary": "A slender silver-tipped wand that exposes vital flaws and launches radiant stakes.",
+  "description": "Turned from pale ivory inlaid with thin crimson glass threads, the wand points slightly toward the nearest beating heart when held loosely.",
+  "stats": {
+    "category": "wand",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 10,
+      "recharge": "1d6 + 4 daily at dawn",
+      "depletion": "If you expend the last charge, roll 1d20. On a 1, the wand melts into silver slag."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/stake-of-dawn"
+        },
+        "chargeCost": 2,
+        "attackBonus": 9
+      },
+      {
+        "spell": {
+          "ref": "spell/heartseeker"
+        },
+        "chargeCost": 5
+      }
+    ],
+    "effect": "While holding this wand, you can expend 2 charges to cast *{ref:spell/stake-of-dawn}* or 5 charges to cast *{ref:spell/heartseeker}*."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

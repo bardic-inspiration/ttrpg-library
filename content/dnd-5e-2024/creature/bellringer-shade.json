@@ -1,0 +1,138 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "bellringer-shade",
+  "name": "Bellringer Shade",
+  "summary": "A hooded steeple phantom whose spectral bell tolls with thunder and terror.",
+  "description": "Bound to abandoned belfries by forgotten oaths, bellringer shades haul endlessly on phantom bell-ropes. Anyone climbing the rotting stairs hears a bronze note vibrate right inside their ribs.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "shade",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 15,
+    "speed": {
+      "walk": 0,
+      "fly": 40,
+      "hover": true
+    },
+    "abilities": {
+      "str": 6,
+      "dex": 16,
+      "con": 14,
+      "int": 11,
+      "wis": 14,
+      "cha": 16
+    },
+    "resistances": [
+      "acid",
+      "cold",
+      "fire",
+      "lightning",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison",
+        "thunder"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Incorporeal Movement",
+        "kind": "other",
+        "text": "The shade can move through other creatures and objects as if they were {ref:glossary/difficult-terrain}. It takes {dmg:1d10:force} if it ends its turn inside an object."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The shade makes two Clapper Touch attacks."
+      },
+      {
+        "name": "Clapper Touch",
+        "kind": "melee-attack",
+        "ability": "cha",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "cha",
+            "type": "necrotic"
+          },
+          {
+            "dice": "1d8",
+            "type": "thunder"
+          }
+        ]
+      },
+      {
+        "name": "Funeral Knell",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature within 30 feet that can hear it"
+        },
+        "damage": [
+          {
+            "dice": "4d8",
+            "type": "thunder"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/frightened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

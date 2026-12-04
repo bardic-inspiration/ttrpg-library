@@ -18,7 +18,7 @@ import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
 import { countSpan, lowestCount } from '../../../rulesets/dnd-5e-2024/encounters.ts';
 import { difficultyOf, partyBudget } from '../../../rulesets/dnd-5e-2024/difficulty.ts';
 import { linkedLibrary, type LinkedEntry } from '../../../rulesets/module.ts';
-import { FIXTURES, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -27,16 +27,25 @@ const MAPS = join(FIXTURES, 'map');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Record<string, any>;
 const jsonIn = async (path: string) => Promise.all((await readdir(path)).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(path, f))));
 
+const loadFixtures = async () => [...(await jsonIn(ENCOUNTERS)), ...(await jsonIn(MAPS)).filter((m) => m.id !== 'broken-weir')];
+
 /**
  * The encounter fixtures (with the custom creature the bandit attack adds), the valid map fixtures,
  * and the library minus its encounters and maps, and the entries that link to them.
  */
 const loadAll = async () => {
-  const fixtures = [...(await jsonIn(ENCOUNTERS)), ...(await jsonIn(MAPS)).filter((m) => m.id !== 'broken-weir')];
+  const fixtures = await loadFixtures();
   return [...fixtures, ...(await libraryWithout(['encounter', 'map'], fixtures))];
 };
 let library: ReturnType<typeof loadAll> | undefined;
 const all = async () => structuredClone(await (library ??= loadAll()));
+
+const loadMinimal = async () => {
+  const fixtures = await loadFixtures();
+  return [...fixtures, ...(await fixtureDependencies(fixtures, ['encounter', 'map']))];
+};
+let minimalLibrary: ReturnType<typeof loadMinimal> | undefined;
+const minimal = async () => structuredClone(await (minimalLibrary ??= loadMinimal()));
 
 const temps: string[] = [];
 afterEach(async () => {
@@ -57,14 +66,15 @@ async function fixtureLibrary(entries: Record<string, any>[]) {
 }
 
 /** Validates the library with the fixtures, after `change` edits the entries. */
-async function validate(change: (entries: Record<string, any>[]) => void = () => {}) {
-  const entries = await all();
-  change(entries);
-  const lib = await fixtureLibrary(entries);
+async function validateEntries(base: Record<string, any>[], change: (entries: Record<string, any>[]) => void = () => {}) {
+  change(base);
+  const lib = await fixtureLibrary(base);
   const result = await validateLibrary(lib.content, { assetsRoot: lib.repo });
   const ofEncounters = (issues: { file: string; message: string }[]) => issues.filter((i) => i.file.includes('/encounter/')).map((i) => `${i.file.replace(/^.*\/encounter\//, '')}: ${i.message}`);
   return { errors: result.errors.map((e) => `${e.file}: ${e.message}`), encounterErrors: ofEncounters(result.errors), result };
 }
+const validate = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await all(), change);
+const validateMinimal = async (change: (entries: Record<string, any>[]) => void = () => {}) => validateEntries(await minimal(), change);
 
 const encounter = (entries: Record<string, any>[], id: string) => entries.find((e) => e.type === 'encounter' && e.id === id)!;
 const part = (entries: Record<string, any>[], id: string, kind: string) => encounter(entries, id).stats.parts.find((p: { part: string }) => p.part === kind);
@@ -101,7 +111,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('fails an encounter with no roster or spawn table, or with two', async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       const ambush = encounter(entries, 'bandit-ambush');
       ambush.stats.parts = ambush.stats.parts.filter((p: { part: string }) => p.part !== 'spawn-table');
       const court = encounter(entries, 'warren-kings-court');
@@ -116,7 +126,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('fails a malformed part: an unknown kind, a missing or unknown key, and a module part', async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       const parts = encounter(entries, 'warren-kings-court').stats.parts;
       parts.push({ part: 'epilogue', text: 'And then?' });
       parts.push({ part: 'prose', title: 'Aftermath' });
@@ -143,14 +153,14 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('fails a table part that holds more than a table', async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       part(entries, 'warren-kings-court', 'table').text = 'The king keeps it all in a crate.\n\n| d4 | Treasure |\n|---|---|\n| 1 | A sack of 300 CP |';
     });
     expect(encounterErrors).toEqual(['warren-kings-court.json: stats.parts[4].text: a table part holds one pipe table and nothing else; its title is `title`']);
   });
 
   it("fails a malformed roster: no count, a count of 0, dice, a creature that isn't, and one not in the library", async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       const creatures = part(entries, 'warren-kings-court', 'roster').creatures;
       delete creatures[0].count;
       creatures[1].count = 0;
@@ -167,48 +177,48 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
         `${at}[5].show: must be one of "link", "card", "thumbnail"`,
       ]),
     );
-    const { encounterErrors: unresolved } = await validate((entries) => {
+    const { encounterErrors: unresolved } = await validateMinimal((entries) => {
       part(entries, 'warren-kings-court', 'roster').creatures.push({ ref: 'creature/goblin-emperor', count: 1 });
     });
     expect(unresolved.join('\n')).toMatch(/warren-kings-court\.json: .*creature\/goblin-emperor.* does not resolve/);
   });
 
   it('fails a malformed spawn table: a count that can roll 0, ranges that overlap or miss a face, and a range with no roll', async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       const rows = part(entries, 'bandit-ambush', 'spawn-table').rows;
       rows.low.creatures[1].count = '1d4-1';
       rows.moderate.range = { min: 2, max: 4 };
     });
     const at = 'bandit-ambush.json: stats.parts[2]';
     expect(encounterErrors).toEqual([`${at}.rows.low.creatures[1].count: 1d4-1 can roll 0; a count is at least 1`, `${at}.rows.moderate.range: 2 on 1d6 already picks the low row`]);
-    const { encounterErrors: gaps } = await validate((entries) => {
+    const { encounterErrors: gaps } = await validateMinimal((entries) => {
       part(entries, 'bandit-ambush', 'spawn-table').rows.high.range = { min: 6, max: 7 };
     });
     expect(gaps).toEqual([`${at}.rows.high.range: 6–7 isn't a range of faces on 1d6 (1–6)`]);
-    const { encounterErrors: missing } = await validate((entries) => {
+    const { encounterErrors: missing } = await validateMinimal((entries) => {
       const table = part(entries, 'bandit-ambush', 'spawn-table');
       delete table.rows.high;
     });
     expect(missing).toEqual([`${at}.rows: no row's range covers 6 on 1d6; the ranges cover every face`]);
-    const { encounterErrors: unrolled } = await validate((entries) => {
+    const { encounterErrors: unrolled } = await validateMinimal((entries) => {
       const table = part(entries, 'bandit-ambush', 'spawn-table');
       delete table.roll;
       delete table.rows.low.range;
       delete table.rows.moderate.range;
     });
     expect(unrolled).toEqual([`${at}.rows.high.range: a range needs the table's \`roll\`, the die it's on`]);
-    const { encounterErrors: unranged } = await validate((entries) => {
+    const { encounterErrors: unranged } = await validateMinimal((entries) => {
       delete part(entries, 'bandit-ambush', 'spawn-table').rows.low.range;
     });
     expect(unranged).toEqual([`${at}.rows.low: the table rolls 1d6, so every row has a range on it`]);
-    const { encounterErrors: empty } = await validate((entries) => {
+    const { encounterErrors: empty } = await validateMinimal((entries) => {
       part(entries, 'bandit-ambush', 'spawn-table').rows = {};
     });
     expect(empty).toEqual([`${at}.rows: must NOT have fewer than 1 properties`]);
   });
 
   it("fails a setIn or map part naming a zone the map doesn't have", async () => {
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       const court = encounter(entries, 'warren-kings-court');
       court.stats.setIn.zone = 'throne-room';
       court.stats.parts[0].map.zone = 'throne-room';
@@ -239,7 +249,7 @@ describe('environment', { timeout: VALIDATION_TIMEOUT }, () => {
     const warnings = result.warnings.filter((w) => w.file.includes('/encounter/')).map((w) => `${w.file.replace(/^.*\/encounter\//, '')}: ${w.message}`);
     expect(warnings).toEqual(["warren-kings-court.json: stats.environment.multiplier: the environment multiplies the encounter's XP by 1.25; confirm the deviation"]);
 
-    const { encounterErrors } = await validate((entries) => {
+    const { encounterErrors } = await validateMinimal((entries) => {
       encounter(entries, 'warren-kings-court').stats.environment.multiplier = 1;
       encounter(entries, 'druids-and-stirges').stats.environment = { multiplier: 0, note: 'Nothing.' };
       encounter(entries, 'bugbear-warrior-alone').stats.environment = { multiplier: 1.5 };

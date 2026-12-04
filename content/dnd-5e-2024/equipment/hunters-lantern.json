@@ -1,0 +1,28 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "hunters-lantern",
+  "name": "Hunter's Lantern",
+  "summary": "A shuttered iron lantern with sliding ruby and silvered panes for night patrols.",
+  "description": "Fitted with brass louvers that silence the rattle of glass, this lantern lets a tracker step between full illumination and a narrow blood-red beam. Experienced stalkers favor the ruby pane because its glow barely carries across open fog.",
+  "stats": {
+    "group": "adventuring-gear",
+    "cost": {
+      "amount": 15,
+      "unit": "gp"
+    },
+    "weight": 3,
+    "text": "A Hunter’s Lantern burns {ref:equipment/oil} as a fuel source, shedding {ref:glossary/bright-light} in a 30-foot radius and {ref:glossary/dim-light} for an additional 30 feet for 6 hours on 1 pint. As a {ref:glossary/bonus-action}, you can slide its ruby shutter to narrow the light to a 30-foot {ref:glossary/cone} of Dim Light."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

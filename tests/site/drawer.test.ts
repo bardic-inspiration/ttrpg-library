@@ -3,6 +3,8 @@
 // the sidebar over the page with a scrim, moving focus into it; Escape, the scrim, and following a
 // link close it, Escape and the scrim returning focus to the button. The main column is inert
 // while it's open. Without the script, the button stays hidden.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initDrawer } from '../../site/src/lib/drawer.ts';
 
@@ -13,6 +15,7 @@ const contents = () => $('#contents');
 const scrim = () => $('.shell__scrim');
 const main = () => $('.shell__main');
 const open = () => contents().hasAttribute('data-open');
+const closing = () => contents().hasAttribute('data-closing');
 
 beforeEach(() => {
   document.body.innerHTML = `
@@ -24,6 +27,7 @@ beforeEach(() => {
         <main>Page</main>
       </div>
     </div>`;
+  button().getClientRects = () => ({ length: 1 }) as DOMRectList;
   undo = initDrawer({ shell: $('.shell'), button: button(), contents: contents(), scrim: scrim(), main: main() });
 });
 afterEach(() => {
@@ -36,12 +40,14 @@ describe('the contents drawer', () => {
     expect(button().hidden).toBe(false);
     expect($('.shell').hasAttribute('data-drawer')).toBe(true);
     expect(open()).toBe(false);
+    expect(closing()).toBe(false);
     expect(scrim().hidden).toBe(true);
   });
 
   it('opens on the button, with the scrim, moving focus into it and making the main column inert', () => {
     button().click();
     expect(open()).toBe(true);
+    expect(closing()).toBe(false);
     expect(button().getAttribute('aria-expanded')).toBe('true');
     expect(scrim().hidden).toBe(false);
     expect(main().inert).toBe(true);
@@ -52,6 +58,7 @@ describe('the contents drawer', () => {
     button().click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(open()).toBe(false);
+    expect(closing()).toBe(true);
     expect(button().getAttribute('aria-expanded')).toBe('false');
     expect(scrim().hidden).toBe(true);
     expect(main().inert).toBe(false);
@@ -81,5 +88,45 @@ describe('the contents drawer', () => {
     const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     document.dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(false);
+  });
+
+  // #599: the drawer must not flash open and slide shut when a page loads or widens past the breakpoint.
+  it('animates closing only after being opened, clears data-closing on transitionend or reopen, and skips it when widening past the breakpoint', () => {
+    button().click();
+    expect(closing()).toBe(false);
+    button().click();
+    expect(closing()).toBe(true);
+    // A transition ending on a link inside the drawer bubbles up but doesn't end the slide.
+    contents().querySelector('a')!.dispatchEvent(new Event('transitionend', { bubbles: true }));
+    expect(closing()).toBe(true);
+    contents().dispatchEvent(new Event('transitionend'));
+    expect(closing()).toBe(false);
+
+    // Reopening mid-close cancels the closing state.
+    button().click();
+    button().click();
+    expect(closing()).toBe(true);
+    button().click();
+    expect(open()).toBe(true);
+    expect(closing()).toBe(false);
+
+    // Widening past the breakpoint closes without triggering the slide-out transition.
+    button().getClientRects = () => ({ length: 0 }) as DOMRectList;
+    window.dispatchEvent(new Event('resize'));
+    expect(open()).toBe(false);
+    expect(closing()).toBe(false);
+  });
+
+  it('places the sidebar after the main column before JS runs, and applies the closing transition only while closing', () => {
+    const components = readFileSync(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');
+    const layout = readFileSync(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
+    const mainOrder = Number(layout.match(/\.shell__main\s*\{[^}]*order:\s*(\d+)/)?.[1]);
+    const contentsOrder = Number(components.match(/--contents-order:\s*(\d+);/)?.[1]);
+    expect(contentsOrder).toBeGreaterThan(mainOrder);
+
+    const drawerBlock = layout.match(/\.shell\[data-drawer\] \.contents\s*\{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
+    const basePart = drawerBlock.split('&[')[0] ?? '';
+    expect(basePart).not.toContain('transition:');
+    expect(drawerBlock).toMatch(/&\[data-closing\]\s*\{[^}]*transition:/);
   });
 });

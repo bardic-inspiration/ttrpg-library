@@ -32,3 +32,12 @@ export function breadcrumbTrail(registry: Registry, path: string, current: strin
   if (!type) return undefined;
   return third === undefined ? [library, here] : [library, { label: type.plural, path: typePath(ruleset, second) }, here];
 }
+
+/** Whether `path` under the site base is a registered type's detail page (`<ruleset>/<type>/<id>/`). */
+export function isDetailPage(registry: Registry, path: string): boolean {
+  const [ruleset = '', second, third, ...rest] = path.split('/').filter(Boolean);
+  if (second === undefined || third === undefined || rest.length > 0) return false;
+  if (second === 'rules' || second === 'sources') return false;
+  return registry[ruleset]?.types[second] !== undefined;
+}
+

@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "crimson-fang-dagger",
+  "name": "Crimson Fang Dagger",
+  "summary": "A ruby-hilted dagger that drinks warmth from wounded targets and feeds its wielder.",
+  "description": "Its double-edged steel blade holds a narrow fuller stained permanently russet. When drawn in the dark, a faint heartbeat seems to shudder along the tang.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/dagger"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 2
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon. Once per turn when you hit a living creature with it, the target takes an extra 1d6 Necrotic damage, and you gain {ref:glossary/temporary-hit-points} equal to the Necrotic damage dealt."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "sanguine-leech-swarm",
+  "name": "Sanguine Leech Swarm",
+  "summary": "A writhing mass of bloated crimson leeches that feast faster on wounded prey.",
+  "description": "Breeding in stagnant moat water beneath vampire keeps, sanguine leeches drop from wet masonry in slick red ribbons. Once they smell broken skin, hundreds latch on at once.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "swarm": "tiny",
+    "creatureType": "beast",
+    "shortName": "swarm",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 11,
+    "speed": {
+      "walk": 20,
+      "climb": 20,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 16,
+      "con": 12,
+      "int": 1,
+      "wis": 10,
+      "cha": 2
+    },
+    "resistances": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        },
+        {
+          "ref": "condition/stunned"
+        }
+      ]
+    },
+    "senses": {
+      "blindsight": 30
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "Swarm",
+        "kind": "other",
+        "text": "The swarm can occupy another creature’s space and vice versa, and it can move through any opening large enough for a Tiny leech. The swarm can’t regain {ref:glossary/hit-points} or gain {ref:glossary/temporary-hit-points}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Draining Bites",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the swarm has half its {ref:glossary/hit-points} or fewer, it deals half this damage instead."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

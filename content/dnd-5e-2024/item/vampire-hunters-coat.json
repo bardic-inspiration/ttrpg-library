@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "vampire-hunters-coat",
+  "name": "Vampire Hunter's Coat",
+  "summary": "A reinforced night-patrol coat that turns aside fangs and shields the wearer from cold.",
+  "description": "Cut from waxed wool over silvered mail and lined with wolf-fur at the collar, this coat bears brass loops for stakes and vials along the ribs. Few wearers ever button it completely.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/studded-leather-armor"
+        },
+        {
+          "ref": "equipment/silvered-chain-coat"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You gain a +1 bonus to Armor Class while wearing this magic armor. In addition, you have {ref:glossary/advantage} on saving throws against effects that reduce your {ref:glossary/hit-points} maximum."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

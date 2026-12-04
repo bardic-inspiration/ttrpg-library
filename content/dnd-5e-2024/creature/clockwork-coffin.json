@@ -1,0 +1,117 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "clockwork-coffin",
+  "name": "Clockwork Coffin",
+  "summary": "An iron-strapped sarcophagus walking on six brass legs that snaps shut on living prey.",
+  "description": "Built by paranoid vampire artisans to escort priceless relics—or unwilling prisoners—through subterranean vaults, a clockwork coffin ticks relentlessly in the dark before lunging with hinged jaws.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "construct",
+    "shortName": "coffin",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 17,
+      "note": "iron plating"
+    },
+    "hitDice": 19,
+    "speed": {
+      "walk": 35,
+      "climb": 20
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 12,
+      "con": 18,
+      "int": 4,
+      "wis": 10,
+      "cha": 1
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison",
+        "psychic"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "blindsight": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 9,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The coffin makes two Brass Talon attacks and uses Iron Lid Snap if no creature is trapped inside it."
+      },
+      {
+        "name": "Brass Talon",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "slashing"
+          }
+        ]
+      },
+      {
+        "name": "Iron Lid Snap",
+        "kind": "save",
+        "ability": "str",
+        "save": {
+          "ability": "dex",
+          "targets": "one Medium or smaller creature within 5 feet"
+        },
+        "damage": [
+          {
+            "dice": "4d10",
+            "type": "piercing"
+          }
+        ],
+        "onFailure": ", and the target is trapped inside the coffin with the {ref:condition/restrained} condition. While trapped, the target has total {ref:glossary/cover} against outside attacks, takes {dmg:3d8:necrotic} at the start of each of the coffin’s turns, and can use an action to try to pry open the lid with a {dc:str} Strength (Athletics) check."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

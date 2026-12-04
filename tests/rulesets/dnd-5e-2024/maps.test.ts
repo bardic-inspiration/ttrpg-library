@@ -10,7 +10,7 @@ import { validateLibrary } from '../../../scripts/validate/index.ts';
 import { checkDiagram } from '../../../scripts/validate/diagram.ts';
 import { checkMapDiagram } from '../../../scripts/validate/library.ts';
 import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import { FIXTURES, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -26,6 +26,13 @@ const loadAll = async () => {
 let library: ReturnType<typeof loadAll> | undefined;
 const all = async () => structuredClone(await (library ??= loadAll()));
 
+const loadMinimal = async () => {
+  const fixtures = await jsonIn(MAPS);
+  return [...fixtures, ...(await fixtureDependencies(fixtures, ['map']))];
+};
+let minimalLibrary: ReturnType<typeof loadMinimal> | undefined;
+const minimal = async () => structuredClone(await (minimalLibrary ??= loadMinimal()));
+
 const temps: string[] = [];
 afterEach(async () => {
   await Promise.all(temps.splice(0).map((d) => rm(d, { recursive: true, force: true })));
@@ -35,10 +42,9 @@ afterEach(async () => {
 const VALIDATION_TIMEOUT = 30_000;
 
 /** Validates the library with the map fixtures and their diagrams, after `change` edits the entries; `skip` leaves diagrams out, and `index` builds its records too. */
-async function validate(change: (entries: Record<string, any>[]) => void = () => {}, skip: string[] = [], index = false) {
-  const entries = await all();
-  change(entries);
-  const lib = await tempLibrary(entries);
+async function validateEntries(base: Record<string, any>[], change: (entries: Record<string, any>[]) => void = () => {}, skip: string[] = [], index = false) {
+  change(base);
+  const lib = await tempLibrary(base);
   temps.push(lib.repo);
   const images = join(lib.repo, 'assets/images/dnd-5e-2024/map');
   await mkdir(images, { recursive: true });
@@ -48,6 +54,10 @@ async function validate(change: (entries: Record<string, any>[]) => void = () =>
   const ofMaps = (issues: { file: string; message: string }[]) => issues.filter((i) => i.file.includes('/map/')).map((i) => `${i.file}: ${i.message}`);
   return { errors: result.errors.map((e) => `${e.file}: ${e.message}`), mapErrors: ofMaps(result.errors), mapWarnings: ofMaps(result.warnings), result };
 }
+const validate = async (change: (entries: Record<string, any>[]) => void = () => {}, skip: string[] = [], index = false) =>
+  validateEntries(await all(), change, skip, index);
+const validateMinimal = async (change: (entries: Record<string, any>[]) => void = () => {}, skip: string[] = [], index = false) =>
+  validateEntries(await minimal(), change, skip, index);
 
 const withoutBroken = (entries: Record<string, any>[]) => entries.splice(entries.findIndex((e) => e.id === 'broken-weir'), 1);
 const map = (entries: Record<string, any>[], id: string) => entries.find((e) => e.type === 'map' && e.id === id)!;
@@ -106,19 +116,19 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('fails a parent zone the parent lacks, and a parent that is not a map', async () => {
-    const missing = await validate((entries) => {
+    const missing = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'drowned-shrine').stats.within.zone = 'gatehouse';
     });
     expect(missing.mapErrors).toEqual([
       'content/dnd-5e-2024/map/drowned-shrine.json: stats.within: ref "map/sunken-cistern#gatehouse" does not resolve: map/sunken-cistern has no zone "gatehouse"; name one of its zones (sluice-gate, flooded-hall, drowned-shrine, keepers-cells, overflow)',
     ]);
-    const unknown = await validate((entries) => {
+    const unknown = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'drowned-shrine').stats.within.ref = 'map/nowhere';
     });
     expect(unknown.mapErrors).toEqual([expect.stringMatching(/drowned-shrine\.json: .*map\/nowhere/)]);
-    const spell = await validate((entries) => {
+    const spell = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'drowned-shrine').stats.within.ref = 'spell/fireball';
     });
@@ -126,14 +136,14 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('links a zone token both ways, and fails one naming a zone the map lacks', async () => {
-    const linked = await validate((entries) => {
+    const linked = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'harrowfield').description = 'Children dare each other down to the {ref:map/sunken-cistern#overflow}.';
     });
     expect(linked.errors).toEqual([]);
     const town = linked.result.entries.find((e) => e.entry.id === 'harrowfield')!;
     expect(town.refs).toEqual([{ path: 'description', key: 'map/sunken-cistern', zone: 'overflow' }]);
-    const missing = await validate((entries) => {
+    const missing = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'harrowfield').description = 'Down in the {ref:map/sunken-cistern#boiler-room}.';
     });
@@ -141,12 +151,12 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('fails a map within itself, directly or through others', async () => {
-    const direct = await validate((entries) => {
+    const direct = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'harrowfield').stats.within = { ref: 'map/harrowfield', zone: 'millside' };
     });
     expect(direct.mapErrors).toEqual(["content/dnd-5e-2024/map/harrowfield.json: stats.within: a map can't be within itself: map/harrowfield › map/harrowfield"]);
-    const loop = await validate((entries) => {
+    const loop = await validateMinimal((entries) => {
       withoutBroken(entries);
       map(entries, 'sunken-cistern').stats.within = { ref: 'map/drowned-shrine', zone: 'pool' };
     });

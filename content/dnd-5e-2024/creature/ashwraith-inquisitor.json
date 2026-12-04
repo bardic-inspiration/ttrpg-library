@@ -1,0 +1,159 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "ashwraith-inquisitor",
+  "name": "Ashwraith Inquisitor",
+  "summary": "A fanatical hunter wreathed in consecrated cinders who pins shape-shifters with silvered bolts.",
+  "description": "Bearing branded palms and soot-gray cloaks lined with wooden stakes, ashwraith inquisitors purge entire manor estates once a single noble turns. They ask few questions of survivors.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "humanoid",
+    "shortName": "inquisitor",
+    "alignment": "lawful neutral",
+    "ac": {
+      "value": 17,
+      "note": "silvered chain coat"
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 24,
+    "speed": {
+      "walk": 35
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 18,
+      "con": 16,
+      "int": 12,
+      "wis": 18,
+      "cha": 14
+    },
+    "saveProficiencies": [
+      "dex",
+      "wis"
+    ],
+    "skills": {
+      "investigation": "proficient",
+      "perception": "expertise",
+      "stealth": "proficient",
+      "survival": "proficient"
+    },
+    "resistances": [
+      "necrotic",
+      "radiant"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/silvered-chain-coat"
+      },
+      {
+        "ref": "equipment/repeating-crossbow"
+      },
+      {
+        "ref": "equipment/wooden-stake",
+        "count": 4
+      },
+      {
+        "ref": "equipment/holy-water"
+      }
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common plus two other languages"
+      ]
+    },
+    "cr": 10,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The inquisitor makes three Silvered Bolt or Ashblade attacks."
+      },
+      {
+        "name": "Ashblade",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d8",
+            "type": "radiant"
+          }
+        ]
+      },
+      {
+        "name": "Silvered Bolt",
+        "kind": "ranged-attack",
+        "ability": "dex",
+        "range": {
+          "normal": 60,
+          "long": 240
+        },
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "3d6",
+            "type": "radiant"
+          }
+        ],
+        "onHit": "If the target is an Undead, it can’t use any shape-shifting trait until the start of the inquisitor’s next turn."
+      }
+    ],
+    "spellcasting": {
+      "ability": "wis",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/silverflare"
+        }
+      ],
+      "perDay": {
+        "2": [
+          {
+            "ref": "spell/stake-of-dawn"
+          },
+          {
+            "ref": "spell/coffin-nail"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "sanguine-matron",
+  "name": "Sanguine Matron",
+  "summary": "A coven-ruling vampire sorceress who commands scarlet threads, spectral bats, and mortals alike.",
+  "description": "Presiding over sprawling hilltop estates and centuries of quiet patronage, sanguine matrons rarely dirty their own lace sleeves. When cornered, they turn an intruder’s own heartbeat into a weapon.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 17
+    },
+    "initiative": {
+      "proficiency": "proficient"
+    },
+    "hitDice": 26,
+    "speed": {
+      "walk": 40,
+      "climb": 40
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 18,
+      "con": 18,
+      "int": 16,
+      "wis": 15,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "dex",
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "arcana": "proficient",
+      "deception": "expertise",
+      "perception": "proficient",
+      "persuasion": "expertise",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus three other languages"
+      ]
+    },
+    "cr": 12,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "2/day"
+      },
+      {
+        "name": "Misty Escape",
+        "kind": "other",
+        "text": "If the vampire drops to 0 {ref:glossary/hit-points} outside its resting place, it uses Shape-Shift to become mist (no action required) instead of falling unconscious, provided it isn’t in sunlight or running water. While it has 0 Hit Points in mist form, it can’t return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once there, it returns to its vampire form, has the {ref:condition/paralyzed} condition until it regains any Hit Points, and regains 1 Hit Point after 1 hour."
+      },
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Crimson Lash attacks. It can replace one attack with Sanguine Bolt."
+      },
+      {
+        "name": "Crimson Lash",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "3d6",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The target can’t regain {ref:glossary/hit-points} until the start of the vampire’s next turn."
+      },
+      {
+        "name": "Sanguine Bolt",
+        "kind": "ranged-attack",
+        "ability": "cha",
+        "range": {
+          "normal": 90
+        },
+        "damage": [
+          {
+            "dice": "4d10",
+            "ability": "cha",
+            "type": "necrotic"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Charm",
+        "kind": "other",
+        "text": "The vampire casts *{ref:spell/charm-person}* (spell save {dc:cha}) without spell components, and the duration is 24 hours. A {ref:condition/charmed} target treats the vampire as a trusted patron.",
+        "recharge": "5-6"
+      },
+      {
+        "name": "Shape-Shift",
+        "kind": "other",
+        "text": "If the vampire isn’t in sunlight or running water, it shape-shifts into a Tiny bat ({ref:glossary/speed} 5 ft., {ref:glossary/fly-speed} 40 ft.) or a Medium cloud of mist (Speed 5 ft., Fly Speed 20 ft. [hover]), or back into its true form. In mist form, it can’t take actions and has {ref:glossary/resistance} to all damage except sunlight."
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/crimson-thorn"
+        },
+        {
+          "ref": "spell/misty-step"
+        }
+      ],
+      "perDay": {
+        "1": [
+          {
+            "ref": "spell/sanguine-flood"
+          }
+        ],
+        "2": [
+          {
+            "ref": "spell/sanguine-tether"
+          },
+          {
+            "ref": "spell/vesper-flock"
+          }
+        ]
+      }
+    },
+    "legendaryActions": {
+      "uses": 2,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Vein Lash",
+          "kind": "other",
+          "text": "The vampire makes one Crimson Lash attack."
+        },
+        {
+          "name": "Step of Mist",
+          "kind": "other",
+          "text": "The vampire moves up to half its {ref:glossary/speed} without provoking {ref:glossary/opportunity-attacks}."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "belfry-gargoyle",
+  "name": "Belfry Gargoyle",
+  "summary": "A limestone steeple guardian whose bronze-tongue toll stuns trespassers on cathedral roofs.",
+  "description": "Unlike wild cave gargoyles, belfry gargoyles are carved with open mouths holding cast-bronze clappers. Mason guilds bolt them onto bell-tower corners to scare off midnight climbers and winged prowlers.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "construct",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 14,
+      "note": "natural armor"
+    },
+    "hitDice": 7,
+    "speed": {
+      "walk": 25,
+      "fly": 40
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 10,
+      "con": 14,
+      "int": 4,
+      "wis": 11,
+      "cha": 5
+    },
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 1,
+    "traits": [
+      {
+        "name": "False Appearance",
+        "kind": "other",
+        "text": "While the gargoyle remains motionless, it is indistinguishable from an ordinary stone spire statue."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Stone Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "str",
+            "type": "slashing"
+          }
+        ]
+      },
+      {
+        "name": "Bronze Toll",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature within 15 feet"
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "thunder"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/deafened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "vampire-hunter-vampire-hunter-spells",
+  "name": "Vampire Hunter Spells",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "The magic of silver wards and midnight hunts infuses your Ranger spellcasting. When you reach a Ranger level specified in the Vampire Hunter Spells table, you thereafter always have the listed spells prepared.\n\n**Vampire Hunter Spells**\n\n| Ranger Level | Prepared Spells |\n|---|---|\n| 3 | *{ref:spell/silverflare}* |\n| 5 | *{ref:spell/stake-of-dawn}* |\n| 9 | *{ref:spell/daylight}* |\n| 13 | *{ref:spell/coffin-nail}* |\n| 17 | *{ref:spell/heartseeker}* |",
+    "grants": [
+      {
+        "kind": "spells",
+        "byLevel": {
+          "3": [
+            {
+              "ref": "spell/silverflare"
+            }
+          ],
+          "5": [
+            {
+              "ref": "spell/stake-of-dawn"
+            }
+          ],
+          "9": [
+            {
+              "ref": "spell/daylight"
+            }
+          ],
+          "13": [
+            {
+              "ref": "spell/coffin-nail"
+            }
+          ],
+          "17": [
+            {
+              "ref": "spell/heartseeker"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "coffinmakers-tools",
+  "name": "Coffinmaker's Tools",
+  "summary": "Saws, iron wedges, and sealing pitch for building, opening, or spiking coffins.",
+  "description": "Every parish carpenter near a haunted moor keeps a roll of brass hinges, oak dowels, and broad-headed nails separate from everyday lumber tools. A heavy pry bar and mallet sit strapped to the canvas case.",
+  "stats": {
+    "group": "artisans-tools",
+    "cost": {
+      "amount": 20,
+      "unit": "gp"
+    },
+    "weight": 12,
+    "tool": {
+      "ability": "str",
+      "utilize": "Pry open or nail shut a coffin or sarcophagus lid (DC 12), or spot false bottoms and hidden compartments in funerary woodwork (DC 15)",
+      "craft": "Coffin, {ref:equipment/wooden-stake}"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

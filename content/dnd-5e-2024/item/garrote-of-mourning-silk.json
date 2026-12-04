@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "garrote-of-mourning-silk",
+  "name": "Garrote of Mourning Silk",
+  "summary": "A weighted silk-and-wire lash that strikes deftly and silences spellcasters on a critical hit.",
+  "description": "Braided from dark funeral silk over a fine silver wire core, this slender whip coils cleanly around the forearm between fights.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/whip"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon. When you score a {ref:glossary/critical-hit} with it against a creature, the target can’t speak or cast spells with Verbal components until the end of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "rod-of-the-red-liturgy",
+  "name": "Rod of the Red Liturgy",
+  "summary": "A ruby-crowned silver rod that consecrates wards and channels blood magic.",
+  "description": "Carried by inquisitors who walk the razor line between prayer and blood-rite, the rod’s crystal core glows warm rose in the presence of evil.",
+  "stats": {
+    "category": "rod",
+    "rarity": "rare",
+    "attunement": {
+      "required": true,
+      "requirement": "by a spellcaster"
+    },
+    "charges": {
+      "max": 8,
+      "recharge": "1d4 + 2 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/sanguine-tether"
+        },
+        "chargeCost": 2,
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/crimson-sanctuary"
+        },
+        "chargeCost": 4,
+        "saveDc": 15
+      }
+    ],
+    "effect": "You can use this rod as a {ref:glossary/spellcasting-focus}, and while holding it you have a +2 bonus to spell attack rolls. You can expend charges from the rod to cast *{ref:spell/sanguine-tether}* (2 charges) or *{ref:spell/crimson-sanctuary}* (4 charges)."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

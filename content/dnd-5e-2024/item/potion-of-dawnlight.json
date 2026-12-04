@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "potion-of-dawnlight",
+  "name": "Potion of Dawnlight",
+  "summary": "A warm golden draught that heals wounds, sheds brief sunlight, and breaks charms.",
+  "description": "Sealed in a faceted amber vial, the liquid glows like sunrise on frost when shaken and tastes sharply of honey and cinnamon.",
+  "stats": {
+    "category": "potion",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, you regain 2d4 + 2 {ref:glossary/hit-points}, any {ref:condition/charmed} condition affecting you ends, and you shed {ref:glossary/bright-light} (sunlight) in a 10-foot radius until the end of your next turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

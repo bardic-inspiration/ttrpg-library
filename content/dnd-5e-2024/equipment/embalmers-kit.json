@@ -1,0 +1,32 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "embalmers-kit",
+  "name": "Embalmer's Kit",
+  "summary": "Preserving salts, linen wraps, and fine probes for tending corpses and reading causes of death.",
+  "description": "Housed in a latched walnut box smelling sharply of myrrh and alum, this kit holds bone needles, glass syringes, and wax stoppers. Morticians and investigators alike rely on it to tell a natural passing from a vampire’s drain.",
+  "stats": {
+    "group": "other-tools",
+    "cost": {
+      "amount": 25,
+      "unit": "gp"
+    },
+    "weight": 6,
+    "tool": {
+      "ability": "int",
+      "utilize": "Determine when and how a corpse died (DC 12), or embalm a body to prevent decay for 7 days (DC 15)",
+      "craft": "Preserved specimen, {ref:equipment/vial} of embalming fluid"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

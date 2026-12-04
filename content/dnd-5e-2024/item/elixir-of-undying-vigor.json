@@ -1,0 +1,27 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "elixir-of-undying-vigor",
+  "name": "Elixir of Undying Vigor",
+  "summary": "A shimmering ruby-gold draught that mends grievous wounds and grants brief regeneration.",
+  "description": "Swirling with suspended specks of sunlit gold inside deep carmine wine, the heavy flask warms the palm like living skin.",
+  "stats": {
+    "category": "potion",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion as a {ref:glossary/bonus-action}, you regain 8d8 + 8 {ref:glossary/hit-points}, any {ref:condition/charmed} condition or levels of {ref:condition/exhaustion} affecting you end, and for 1 minute you regain 5 Hit Points at the start of each of your turns as long as you have at least 1 Hit Point."
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

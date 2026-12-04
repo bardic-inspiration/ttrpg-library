@@ -45,6 +45,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `view` | `"table"` or `"cards"`: the layout the type's list opens in ([Gallery](#gallery) "The page"). Default `"table"` |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
+| `similar` | `{ "match"?: [paths], "prefer"?: [paths], "near"?: path }`: how a detail page ranks similar entries of the type ([Detail page](#detail-page)); each path names one of the type's `facets` (`near` a `range` facet). A type without it falls back to entries from the same source, by name |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
 
 A facet's `kind` is `range` (numbers) or `enum` (strings, string arrays,
@@ -117,13 +118,16 @@ Two flags change what a facet's values are:
    (the build fails if validation fails), computes each entry's derived values
    with its ruleset module, resolves refs, and computes back-references. It
    never computes a rules value itself.
-2. It writes `site/public/library.json`, the index, and copies each entry's raw
+2. It writes `site/public/library.json`, the index, copies each entry's raw
    JSON to `site/public/data/<ruleset>/<type>/<id>.json` for export (another
-   library's own folder for another library; [Library root](#library-root)). Beside each
-   copy it writes the entry's export bundle, `<id>.export.json`:
-   `{ "entry": …, "derived": …, "names": … }`, as an exporter receives it
-   ([export.md](export.md#exporter-interface)). `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`.
+   library's own folder for another library; [Library root](#library-root)),
+   writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
+   [export.md](export.md#exporter-interface); `names` holds the name of each
+   entry and rule the entry links to, by `<type>/<id>`), and writes each
+   ruleset's rules index to `site/public/data/<ruleset>/rules.json`: for every
+   primitive, group, and titled top-level prose section on a rules page, its
+   anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
+   markup (`html`) without its link lists (`scripts/build-index/rules-index.ts`).
 3. Astro builds static pages, reading the full entries and derived values at
    build time.
 
@@ -192,12 +196,13 @@ which renders the repo's example fixtures
 
 ### Fresh data
 
-`library.json`, the raw files, the export bundles, and print fragments live at
-fixed URLs, and GitHub Pages lets browsers cache them for several minutes. Every
-data fetch goes through `fetchFresh` (`site/src/lib/fetch-fresh.ts`), which
-requests with `cache: "no-cache"`: the browser revalidates its copy before using
-it, so a deploy shows on the next load, and an unchanged file costs only a
-`304`. A test fails if site code calls `fetch` directly.
+`library.json`, `data/<ruleset>/rules.json`, the raw files, the export bundles,
+and print/preview fragments live at fixed URLs, and GitHub Pages lets browsers
+cache them for several minutes. Every data fetch goes through `fetchFresh`
+(`site/src/lib/fetch-fresh.ts`), which requests with `cache: "no-cache"`: the
+browser revalidates its copy before using it, so a deploy shows on the next
+load, and an unchanged file costs only a `304`. A test fails if site code calls
+`fetch` directly.
 
 ### Pages and navigation
 
@@ -246,8 +251,10 @@ and the page. The page scrolls as a page, the Library included
   to its first link, and makes the main column inert. Escape and the scrim
   close it and return focus to the button; following a link closes it. A drawer
   left open as the window widens past the breakpoint closes. Closed, it's
-  hidden (`--drawer-closed-visibility`) once it has slid out, so its links
-  aren't in the tab order, and opening shows it at once so focus can move in.
+  hidden (`--drawer-closed-visibility`) once it has slid out (the closing
+  transition runs only with `data-closing`, so initial setup on page load never
+  flashes open), so its links aren't in the tab order, and opening shows it at
+  once so focus can move in.
 - **Without JavaScript** the menu button stays hidden, and below `56rem` the
   sidebar follows the page instead.
 - **The top bar** (`.site-header`) is sticky at the top of the main column,
@@ -324,18 +331,21 @@ bottom:
    and under it the ruleset's `label` and `edition`, as the sidebar heads ("D&D
    5e · 2024 rules"), in Alegreya Sans at `--landing-lede-size`, tracked, in the
    muted ink.
-2. **Search**, a field `--landing-search-height` high and up to
-   `--landing-search-width` wide, with a search icon and the sheet shadow
-   (`role="search"`, labelled "Search"), that opens the `defaultType` page with
-   the query, `/<ruleset>/<defaultType>/?q=…`, so it works without JavaScript.
-   Its placeholder says what it searches: "Search creatures by name". The top
-   bar leaves its own search out here ([Page header](#page-header)).
-3. **Quick reference**: the registry's `quickReference` groups
+2. **Search**, a wide field-styled button (`--landing-search-height` high and up
+   to `--landing-search-width` wide, with a search icon and the sheet shadow)
+   reading "Look up anything: “grappled”, “fireball”, “aboleth”…" that opens the
+   [search palette](#search-palette). Without JavaScript, it stays a search form
+   (`role="search"`, labelled "Search") that opens the `defaultType` page with
+   the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
+   out here ([Page header](#page-header)).
+3. **Quick reference**, headed with the description "Hover or tap a rule to read
+   it without leaving the page.": the registry's `quickReference` groups
    ([Type registry](#type-registry)), side by side as columns, as many as fit
    at `--quick-reference-min-width`, each under its label as a muted eyebrow,
    its rules as term chips
-   ([Shared components](styling.md#shared-components) "Term chip") linking to
-   their sections on the rules pages. A `type` group lists only the rules
+   ([Shared components](styling.md#shared-components) "Term chip") that open rule
+   previews in place ([Rule and entry previews](#rule-and-entry-previews)) and
+   link to their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
    homebrew condition. A key the rules don't have, and a group left with none,
    are left out; a ruleset with no `quickReference` has no section.
@@ -410,7 +420,9 @@ every source has its own page. Top to bottom, after the breadcrumb:
    collected entries ([Gallery](#gallery) "Filters"). Under it, its first
    twelve entries and carded primitives by name, as entry rows with their key
    lines ([Key lines](#key-lines)) and no second line, each linking to its
-   page or section. A type with more than twelve ends with **See all <n>**, a
+   page or section. Opening an entry from a source page hands all of that
+   source's entries of the type, by name, to the detail page as its set
+   ([Detail page](#detail-page)). A type with more than twelve ends with **See all <n>**, a
    link to the same place as Browse.
 
 ### Breadcrumbs
@@ -426,12 +438,15 @@ items that assistive technology skips. It reads in Alegreya Sans at
 | Page | Breadcrumb |
 |---|---|
 | A type's page | Library / <Plural> |
-| A detail page | Library / <Plural> / <name> |
+| A detail page | Library / <Plural> / <name>, or Library / <source> / <Plural> / <name> from a source |
 | A rules page, the Extensions page | Library / Rules / <page> |
 | A source page | Library / Sources / <source> |
 
-Library links to the landing page, a type's `plural` to its page, Rules to the
-landing page's `#rules`, and Sources to its `#sources`. `layouts/Base.astro`
+Library links to the landing page, a type's `plural` to its page (or, on a
+detail page, to the active list set's URL), Rules to the
+landing page's `#rules`, and Sources to its `#sources`; a detail page opened
+from a source inserts the source's name, linked to its page, before the type
+([Detail page](#detail-page)). `layouts/Base.astro`
 draws the trail from the page's path and the name the page gives it (its
 `crumb`), and fails the build of a page below a landing page that gives none,
 so a new route can't leave one out. The landing page, pages outside a ruleset
@@ -481,19 +496,48 @@ A link to a primitive or group, from any entry or rules page, renders as its
 name linked to its anchor; refs carry the anchors' paths alongside the names
 (`refPaths` in `site/src/lib/library.ts`).
 
-Each rules page renders as text, with nothing to open: its untitled opening
-prose, then its structured summary, the "Contents" list
-([Accordion pages](#accordion-pages); `pageContents` in
-`site/src/lib/rules.ts`), then its sections. Each titled prose section, each
-primitive, and the Extensions list is a plain section under its own heading,
-a level below the page's or its group's (`TextSection`), with its body
-under it; a prose section's own subsections show inside it, a level down. A
-group's heading, note, text, and links sit over its members' sections and
-the groups nested in it. A cross-listed primitive is a heading among the
-sections, not a section. Titled top-level prose sections are anchored at
-`section-<slug>` ([Accordion pages](#accordion-pages)). The contents list
-each titled prose section, each primitive (not a cross-listed one), each group
-with its subgroups nested under it, and Extensions.
+Each rules page is laid out as a reference chapter (`RulesPage.astro`, client
+logic in `site/src/lib/rules-page.ts`):
+
+- **Two columns** from `56rem`: a sticky contents list (`15rem`) on the left,
+  and the page's sheet ([The frame](#the-frame) "Sheets") on the right. Below
+  `56rem`, the contents list sits above the sheet in a bordered box up to
+  `16rem` high that scrolls on its own.
+- **The hero** opens the sheet, as a detail page's does
+  ([Detail page](#detail-page)): "Rules" as an eyebrow in the rules accent, the
+  page's title as the `h1`, "<n> sections" as its summary, and the accent bar
+  on its strong bottom rule. The contents list in the left column replaces the
+  sheet's own "Contents" block.
+- **Look:** each section's heading reads in small caps at `1.4rem` in the rules
+  accent, with thin rules between sections. The contents list reads in Alegreya
+  Sans at `0.93rem` with a `2px` strong rule on its start edge; a hovered item
+  takes the rules accent, and the current item (`aria-current="location"`)
+  reads bold in ink with the rules-accent start border.
+- **Find:** a page with more than twelve top-level sections (`RULES_FIND_THRESHOLD`)
+  shows a "Find in <page>…" field over its contents; typing hides the sections
+  and contents items whose titles don't contain the text, ignoring case and
+  accents.
+- **Collapsed links:** each section's forward refs, back-refs, and homebrew
+  links collapse into one closed disclosure (`RefLinks.astro`), "Links · <n>",
+  whose homebrew group labels read "Homebrew: <label>".
+- **Copy link:** each section's heading carries a Ghost icon button at its end
+  that shows while the section is hovered or the button is focused, copies the
+  section's URL, and confirms in the toast ("Link to Grappled copied").
+- **Arriving at a section**, by anchor on load, hash change, or clicking a
+  contents item, scrolls it under the top bar, marks it briefly with a gilt
+  flash (instant / none under reduced motion), and marks its contents item
+  current.
+
+Each titled prose section, each primitive, and the Extensions list renders as a
+plain section under its own heading, a level below the page's or its group's
+(`TextSection`), with its body under it; a prose section's own subsections show
+inside it, a level down. A group's heading, note, text, and links sit over its
+members' sections and the groups nested in it. A cross-listed primitive is a
+heading among the sections, not an anchored section. Titled top-level prose
+sections are anchored at `section-<slug>` ([Accordion pages](#accordion-pages)).
+The contents list each titled prose section, each primitive (not a cross-listed
+one), each group with its subgroups nested under it, and Extensions
+(`pageContents` in `site/src/lib/rules.ts`).
 
 ### Accordion pages
 
@@ -613,17 +657,15 @@ The top bar's controls ([The frame](#the-frame)): search, and the Collection
 button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
-- **Search** is a form, labeled "Search", whose field (placeholder "Name")
-  opens a ruleset's `defaultType` page with the query,
-  `/<ruleset>/<defaultType>/?q=<query>`, when the reader submits it, so it
-  works without JavaScript: on one of a ruleset's entries' or rules pages,
-  that ruleset's; on every other page, the home ruleset's (`pageRuleset` and
-  `defaultType` in `site/src/lib/gallery/library-url.ts`). The query reads as
-  the gallery's search ([Gallery](#gallery) "Search") under the default
-  filters. A landing page leads with its own search
-  ([Landing page](#landing-page)), and a type's page has its gallery's, which
-  filters as the reader types ([Gallery](#gallery) "Layout"), so the header
-  leaves this one out on both (`pageType` reads a type's page from its path).
+- **Search** becomes a field-styled button once hydrated, "Search creatures,
+  spells, items, rules…", with a `/` keyboard hint (hidden below `35rem`), up
+  to `40rem` wide and `2.5rem` high, shown on every page except the landing
+  page (type pages included, since it searches everything). Clicking it opens
+  the [search palette](#search-palette). Without JavaScript, it stays a form,
+  labeled "Search", whose field opens a ruleset's `defaultType` page with the
+  query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
+  or rules pages, that ruleset's; on every other page, the home ruleset's
+  (`pageRuleset` and `defaultType` in `site/src/lib/gallery/library-url.ts`).
 - **The Collection button** opens the Collection's drawer
   ([The Collection](#the-collection)), whose foot holds export, the one
   export control on every page ([Controls](export.md#controls)). Off a type's
@@ -635,7 +677,68 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   loaded, and the header reads the Collection's entries from them.
   `layouts/Base.astro` gives the header the library's facet data
   (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
-  build), which the drawer reads key lines with.
+  build), which the drawer and palette read key lines with.
+
+### Search palette
+
+`/` (outside an editable field) or Ctrl/⌘ K anywhere, or the top bar's and
+landing page's search buttons, opens the search palette
+(`components/header/SearchPalette.tsx`, logic in `site/src/lib/palette.ts`), and
+the shortcuts close it again when open: a modal dialog (`Modal.tsx`) over the
+scrim with a combobox field (`ComboboxInput`), a listbox of results, and from
+`56rem` a live preview beside them. Below `35rem`, it fills the screen.
+
+- **Data:** fetches `library.json` (shared via `loadLibrary`) and
+  `data/<ruleset>/rules.json` (`loadRulesIndex`) once per page load when first
+  needed, through `fetchFresh`. It searches the page's ruleset alone (the home
+  ruleset off every ruleset's pages): its entries and its rules index, so
+  results never mix rulesets, as the gallery's don't. Carded primitives (such as SRD conditions and
+  equipment) are deduplicated by URL so they appear once under their type
+  rather than also under Rules.
+- **Ranking and grouping:** searches entry names and rules-index titles,
+  ignoring case and accents (stripping bracketed rule tags like `[Action]` for
+  matching). Ranks exact matches, then starts-with, then all query words
+  starting name words, then contains; within each rank, conditions and rules
+  come ahead of other entries, then shorter names first. Results group by type
+  `plural` or `"Rules"`, ordered by each group's best result, up to six per
+  group (`MAX_PER_GROUP`), with the matched substring underlined in gilt.
+- **Empty query:** lists Recently viewed (the last eight detail pages in local
+  storage under `ttrpg-library:recent`, recorded by `Base.astro`), then
+  Conditions.
+- **No results:** "Nothing matches “<query>”. Try a shorter word."
+- **Preview:** shows the selected rule's markup from `rules.json`, or the
+  selected entry's key line, name, subtitle, summary, and preview fragment
+  fetched on demand.
+- **Keys and pointer:** ↑ and ↓ move, wrapping at either end; Enter opens;
+  Escape closes and returns focus. Hovering selects a result and clicking opens
+  it.
+
+### Rule and entry previews
+
+A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
+`TermChip` in Quick reference or a detail page's margin) opens an in-place
+preview (`components/header/HoverPreview.tsx`, logic in
+`site/src/lib/preview-popover.ts`):
+
+- **Hover** (fine pointers) shows a rule preview after 220ms and an entry-link
+  preview (in rules text, `a.ref-link` pointing to `/<ruleset>/<type>/<id>/`)
+  after 380ms, staying open while the pointer is over the link or preview,
+  closing 260ms after leaving or immediately on scroll; leaving the link before
+  the preview has loaded opens nothing. Links in the contents
+  sidebar, pager, breadcrumb, list rows and cards, drawer, and palette show no
+  preview.
+- **Click or tap** on a rule link opens the preview as a non-modal dialog
+  (`role="dialog"`), moving focus into it; Escape or clicking outside closes it
+  and returns focus to the link. Clicking a rule link inside a preview replaces
+  its content and adds "← Back to <rule>". A rule link whose preview can't be
+  shown (the rules index didn't load, or doesn't hold the rule) follows the
+  link instead. Clicking an entry link follows the link normally.
+- **Content and placement:** up to `26rem` wide and `min(28rem, 60vh)` high,
+  placed under the link or flipped above when room is tight, clamped `12px`
+  inside the viewport, and placed again as the page scrolls or resizes. A rule preview shows its page eyebrow, title, rules text
+  from `rules.json` (with no link lists), and "Open in <page> →"; an entry
+  preview shows its key line, name, subtitle, summary, source, and "Open page
+  →".
 
 ### Gallery
 
@@ -1071,61 +1174,166 @@ reader sees says "Collection", while code and storage keep `cart`.
 
 ### Detail page
 
-- Art (only when the entry has it), name, and summary. Under the name: the
-  type, then the source band
-  ([Shared components](styling.md#shared-components) "Source band"), naming
-  the source the entry counts under in the contents sidebar, with its status
-  and who it's by, and linking to the source's page
-  ([Source and author](content-model.md#source-and-author),
-  [Source pages](#source-pages)). An author of `"publisher"` reads as the
-  ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
-- The full stat block or card from the type's template, then a page type's
-  components, in its order: each a section with its name as a heading one
-  level below the entry's, anchored at `#<type>-<id>`, holding its rules text
-  as paragraphs or its other `stats` as the generic lines
+From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
+`components/detail/EntryFrame.astro`, `components/detail/EntrySheet.astro`,
+`components/detail/EntryMargin.astro`) lays out in two columns: the **sheet**
+(the entry, on `--sheet-bg` with `--sheet-border`, `--sheet-radius`, and
+`--sheet-shadow`, padded `--detail-sheet-padding-top` above and
+`--detail-sheet-padding-inline` at the sides) beside a `17.5rem` **margin**
+that sticks under the top bar and scrolls on its own. Below `74rem`, the margin
+follows the sheet, its sections flowing in columns.
+
+- **The hero**, at the top of the sheet, ends in a strong rule with a `4.5rem`
+  by `3px` bar in the type's accent at its start:
+  1. Art, only when the entry has it.
+  2. **The source band**
+     ([Shared components](styling.md#shared-components) "Source band"), naming
+     the source the entry counts under in the contents sidebar, with its status
+     and who it's by, and linking to the source's page
+     ([Source and author](content-model.md#source-and-author),
+     [Source pages](#source-pages)). An author of `"publisher"` reads as the
+     ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
+  3. **An eyebrow** in the type's accent: the type's label and its key line
+     ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
+     the type's label when the key line is the type's label alone
+     (`entryEyebrow` in `site/src/lib/detail.ts`).
+  4. **The name**, the page's only `h1`, in the display face at the detail size
+     (`--title-detail`).
+  5. **The subtitle** (the stat block's header subtitle, keeping any inline
+     links), in italics at `1.15rem` in the secondary ink, omitted when it
+     reads only the type's label or repeats the summary (`heroSubtitle` in
+     `site/src/lib/detail.ts`).
+  6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
+  7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
+     renders once hydrated): the Collection button
+     ([The Collection](#the-collection)) and **Copy link**, a Ghost button with
+     a link icon, which copies the page's URL and confirms in the toast
+     ([Shared components](styling.md#shared-components) "Toast"): "Link
+     copied", or "Copying isn't allowed here" when the browser refuses
+     (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
+     row's width. The page has no export controls of its own: the Collection's
+     export acts on the Collection alone ([Controls](export.md#controls)).
+- **The body** is the type's template in `screen` mode at `level={1}` with its
+  first stat-block header removed (`splitNameHeader` in
+  `site/src/lib/detail.ts`), so the name isn't repeated on screen and the
+  template's top-level sections are `h2`s under the hero's `h1`. Then a page
+  type's components, in its order: each a section with its name as a heading
+  one level below the entry's, anchored at `#<type>-<id>`, holding its rules
+  text as paragraphs or its other `stats` as the generic lines
   (`PageComponents`), unless its template places them itself
   (`PLACES_COMPONENTS` in `site/src/lib/template.ts`), as the species page
   prints its traits as titled paragraphs and the class and subclass pages
-  print their features and options in their own sections. On screen a page
-  type is an accordion page ([Accordion pages](#accordion-pages)); print and
-  PNG capture show every section open, the species page's traits as titled
-  paragraphs.
-- A card entry's page has no sections to collapse. It is reached from the
-  Library, and the browser's Back returns to the results, since the Library
-  keeps its state in the URL ([Gallery](#gallery)).
-- `description` as lore, visually distinct from rules text.
-- Forward refs and back-refs as links
-  ([content-model.md](content-model.md#references)); a page type's include
-  its components' ([content-model.md](content-model.md#components)). A
-  back-link into one of a map's zones is listed under that zone by the map's
-  template ([Maps](rulesets.md#maps)), not again here (`outsideZones` in
-  `site/src/lib/map.ts`). Each
-  label's links are a shared disclosure (`Details`,
-  [Shared components](styling.md#shared-components)) that starts open, with
-  the label as its toggle. A target listed under a specific label isn't
-  listed again under the generic "References" or "Referenced by"
-  ([The ruleset module](rulesets.md#the-ruleset-module)).
-- **Homebrew links.** On an official entry's page, links to homebrew entries
-  ([Source and author](content-model.md#source-and-author)) are moved out of Links into a
-  **Homebrew** section after it, under the same labels: a custom spell that
-  names an SRD class is listed there under "Spells", not in the class's
-  spell list. A label with links on both sides shows in both sections, and
-  a page without homebrew links has no Homebrew section. A homebrew page's
-  links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
-- The type, linked to its page ([Gallery](#gallery)).
-- A provenance line: created and updated dates. It doesn't name the entry's
-  source issues: an entry page links nothing on GitHub but the contents
-  sidebar's foot. An imported entry's line adds "Adapted from a work by <author>",
-  linked to the source, "licensed under <license>", linked to its legal code
+  print their features and options in their own sections.
+  - **Creatures:** from a `42rem` sheet (`@container entry-sheet`), the stat
+    block flows in two columns with a thin rule between them, with no property
+    group, ability strip, trait, or action split across columns.
+  - **Ability scores** read on screen as a strip of six boxes (three across in
+    two-column creature mode and on sheets narrower than `30rem`), each on the
+    raised sheet with a thin-rule border and a `5px` radius: the ability in
+    small caps in the accent, the score bold beside its modifier, and its save
+    under them ("Save +7"), a proficient save in the accent and bold. Print and
+    capture keep the ability table.
+  - **Page types** keep their accordion sections and contents
+    ([Accordion pages](#accordion-pages)); print and PNG capture show every
+    section open, the species page's traits as titled paragraphs. A card
+    entry's page has no sections to collapse.
+  - **Lore** (`description`) opens with a drop cap in the type's accent, three
+    lines deep in the display face, under a thin rule, in the secondary ink.
+  - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
+    adds a **Difficulty** section after its template
+    ([Difficulty calculator](#difficulty-calculator)). A module's page opens
+    with its structured summary, then renders its kit parts.
+- **The provenance line** sits at the foot of the sheet, under a thin rule:
+  created and updated dates, without naming the entry's source issues (an entry
+  page links nothing on GitHub outside the contents sidebar's foot). An
+  imported entry's line adds "Adapted from a work by <author>", linked to the
+  source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
-- The Collection button below the summary ([The Collection](#the-collection)),
-  in a Preact island (`components/cart/EntryCart.tsx`) that renders once
-  hydrated. The page has no export controls of its own: the Collection's
-  export acts on the Collection alone ([Controls](export.md#controls)).
-- An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
-  adds a **Difficulty** section after its template
-  ([Difficulty calculator](#difficulty-calculator)). A module's page opens
-  with its structured summary, then renders its kit parts.
+- **The margin** (`components/detail/EntryMargin.astro`, data from
+  `site/src/lib/margin.ts` and `site/src/lib/similar.ts`) holds its sections in
+  order, each omitted when empty, each under a small uppercase label
+  (Alegreya Sans 700 at `0.74rem`, tracked `0.12em`, muted ink, over a strong
+  rule):
+  1. **On this page:** links to the body's top-level `h2` section headings
+     (`bodyHeadings` in `site/src/lib/detail.ts`, reusing existing section or
+     accordion ids and adding `section-<slug>` ids to bare headings) when there
+     are two or more, with a `2px` strong rule on the start edge that takes the
+     type's accent on hover or focus.
+  2. **Each label's links** ([content-model.md](content-model.md#references)):
+     forward refs and back-refs grouped under the ruleset's labels; a page
+     type's include its components'
+     ([content-model.md](content-model.md#components)), and a back-link into a
+     map's zone stays under its zone (`outsideZones` in `site/src/lib/map.ts`).
+     A target listed under a specific label isn't listed again under the generic
+     "References" or "Referenced by"
+     ([The ruleset module](rulesets.md#the-ruleset-module)).
+     - Links to rules (primitives and groups of the ruleset) render as term
+       chips ([Shared components](styling.md#shared-components) "Term chip");
+       under the generic forward label they sit under **Rules referenced**.
+     - Links to entries render as entry rows with their key lines
+       ([Shared components](styling.md#shared-components) "Entry row"), under
+       **Mentions** for the generic forward label, with the list's count after
+       the label ("Casts · 5"). One list per label holds the page's own source's
+       entries first, then entries from other sources, which read in their
+       source's color (green for official, brown for homebrew) with a second
+       line holding an "Official" or "Homebrew" tag and the source's name. With
+       JavaScript, the first eight rows show and a **Show all <n>** link button
+       reveals the rest (`initMarginMore` in `site/src/lib/detail.ts`); without
+       JavaScript every row stays visible and the button stays hidden.
+  3. **Similar <plural>:** up to six entries like this one, computed at build
+     time (`buildMarginIndex` in `site/src/lib/margin.ts`, `similarEntries` in
+     `site/src/lib/similar.ts`). When the type declares `similar` in the
+     registry (`creature`: creature type near CR; `spell`: level preferring
+     school; `item`: category preferring rarity; `subclass`: class), candidates
+     are the type's other entries matching `match`, ordered by `prefer` matches,
+     then distance on `near`, then name; a type without `similar` lists entries
+     from the same source, by name. Entries from another source than the page's
+     carry the same source color, status tag, and source name.
+- **The set** (`components/detail/EntrySetNav.tsx`, logic in
+  `site/src/lib/detail-set.ts`): a detail page steps through the list it was
+  opened from:
+  - **From a type's list:** its results in their order, under its filters
+    ([Gallery](#gallery) "Opening an entry").
+  - **From a source page:** that source's entries of the type, by name
+    ([Source pages](#source-pages)).
+  - **From a detail page in the set**, by previous or next: the same set. The
+    set lasts while the reader moves between detail pages in it; every
+    non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
+    and clicking a link in the margin to another page clears it before
+    navigation (an "On this page" link keeps it).
+  - **From anywhere else** (search, a margin link, a recent list, a direct
+    visit): the type's list under its current filters (the session's saved
+    query for the type, else the defaults).
+  - The set is kept in session storage (`ttrpg-library:set`): its keys, the
+    href of its list or source page, its label, and its kind. It needs
+    JavaScript; without it the page has no pager or set line.
+  - **The pager**, beside the breadcrumb: **previous** and **next** links, each
+    with a chevron and the neighbor's name, ellipsized, titled and labelled
+    "Previous: <name>" or "Next: <name>"; either end leaves its button out.
+    Each is a small bordered button on the sheet, up to `14rem` wide. From
+    `40rem` they sit at the breadcrumb's right; below `40rem` they fill a row
+    of two equal columns, a lone button keeping its own column (next on the
+    right).
+  - **The set line**, on its own line under the breadcrumb, wrapping, in
+    Alegreya Sans at `0.92rem` in the muted ink: a link back to the set,
+    underlined in the secondary ink, "27 of 45 creatures · SRD 5.2, Dragon"
+    for a list (its active filters, the first two then "+n") or "2 of 73
+    creatures in Bardic's Compendium of Test Fixtures" for a source.
+  - **Outside the set:** when the entry isn't in the type's current filters,
+    the page has no pager, and the set line reads "Not in your current filters
+    (<the filters>)" in italic with a small secondary **Reset filters** button.
+    Reset clears the type's saved filters to the defaults; if the entry is
+    still outside (a homebrew entry under the official-only default), Sources
+    also take the entry's source (or author if uncollected) so the set holds
+    it. The page then shows its pager in the new set, the toast says
+    "<Plural> filters reset", and focus moves to the set line's link. An
+    entry missing from `library.json` can't join a set, so Reset leaves it
+    outside and saves nothing.
+  - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
+    far horizontally as vertically, within 0.7s, not starting in a table that
+    scrolls sideways) goes to the next entry leftward and the previous
+    rightward. ← and → do the same, unless focus is in a field or in a table
+    that scrolls sideways, or an overlay is open.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator
@@ -1178,17 +1386,30 @@ through the ruleset's `difficulty.ts`.
   from the registry's `template`, falling back to `generic`. The generic
   lines render a ref as its target's name, linked to its page or rules
   anchor; a rules page renders a primitive's `stats` with the same lines.
-- The same component renders on the detail page, in PNG capture, and in print,
-  with a `mode` prop (`screen`, `capture`, `print`) that adjusts only spacing,
-  columns, and interactive elements.
+- The same component renders on the detail page, in the preview pane, in PNG
+  capture, and in print, with a `mode` prop (`screen`, `capture`, `print`) that
+  adjusts presentation, spacing, columns, and interactive elements.
+- **Screen look.** In `screen` mode, a stat block sits directly on its sheet or
+  preview pane with thin rules between property groups; property labels read in
+  small caps in the accent in a two-column grid with their values; section
+  headings read in small caps at `1.3rem` in the accent over a rule of the
+  accent at 35%, and nested headings a step smaller (`1.1rem`) with no rule;
+  trait and action names read in bold italic ink; ability scores read as the
+  six-box strip (`AbilityTable`); markdown tables sit in a thin-ruled box with
+  their header row on the raised sheet, uppercase at `0.78rem`, and alternate
+  rows faintly tinted; a read-aloud box sits on the raised sheet with a `3px`
+  accent bar on its start edge and italic text; and an embedded stat block sits
+  in a raised box. Print and capture keep their framed stat-block look, ability
+  table, and print table styles.
 - Each template is built from small parts with one job each (`StatBlockHeader`,
   `AbilityTable`, `PropertyLine`, `ActionList`, `ArtFrame`, …), so refining one
   part never means editing a large file. Markup is semantic: the entry name is a
   heading, section labels are subheadings, property lines and ability scores are
   definition lists or tables, and action names are inline headings.
 - Each template renders the entry name as a heading at a `level` its page
-  chooses (2 by default; the detail page's own `h1` sits above it), with
-  sections one level below.
+  chooses (2 by default; the detail page renders at `1` with the header removed
+  so sections sit directly under the hero's `h1`), with sections one level
+  below.
 - Templates receive the entry and its derived values and render tokens through
   the ruleset's `tokens.ts`; they never compute rules values. A template that
   lists the entry's back-links itself gets them as `refBy`, as `map-page` does
@@ -1211,17 +1432,20 @@ through the ruleset's `difficulty.ts`.
   its column; the page never does. A titled table puts its title in a
   `<caption>` above the headers, in the heading font and bold. The box is
   focusable and labeled "Table: " plus the title, or the column headers when
-  there's none. One style in `base.css` serves every template and mode:
-  headers in the heading font over an accent rule, thin rules between rows, no
-  striping, and wrapping cell text, except that a one-word cell such as `9–10`
-  stays on one line. Its knobs are the `--table-*` tokens; print and capture
-  take their size from the surrounding text.
+  there's none. One style in `base.css` serves every template and mode: on
+  screen, a thin-ruled box with a raised uppercase header and faint striping;
+  in print and capture, headers in the heading font over an accent rule, thin
+  rules between rows, no striping, and wrapping cell text, except that a
+  one-word cell such as `9–10` stays on one line. Its knobs are the
+  `--table-*` tokens; print and capture take their size from the surrounding
+  text.
 - A spell or item's embedded stat blocks render after its rules text, inside its
   card, with the creature stat block's parts (`EmbeddedStatBlock`): the block's
   name one heading level below the entry's, its type line, the AC, Initiative,
-  HP, and Speed lines, the ability table, the remaining lines, then its Traits,
-  Actions, Bonus Actions, and Reactions. Lines display as written; the ability
-  table's modifiers and saves come from the derived values.
+  HP, and Speed lines, the ability strip on screen or ability table in print
+  and capture, the remaining lines, then its Traits, Actions, Bonus Actions,
+  and Reactions. Lines display as written; the ability modifiers and saves come
+  from the derived values.
 - Template tests render components with Astro's container API.
 
 ### Kit parts

@@ -54,6 +54,7 @@ describe('the registry’s quickReference (docs/site.md#type-registry)', () => {
 const rec = (type: string, name: string, createdAt: string | null = null, ruleset = 'r'): LandingRecord => ({
   ruleset,
   type,
+  id: name.toLowerCase(),
   name,
   path: `${ruleset}/${type}/${name.toLowerCase()}/`,
   createdAt,
@@ -185,11 +186,13 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
   });
 
   it('lists twelve recent entries as entry rows with their key lines and source lines', () => {
+    const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+    const decodeHtml = (text: string): string => text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity);
     const recent = main.slice(main.indexOf('id="recently-added"'));
     const rows = [...recent.matchAll(/<li class="entry-row" data-type="[^"]+"><a href="([^"]+)"><span class="entry-row__name">[^<]+<\/span><span class="entry-row__key">([^<]+)<\/span><span class="entry-row__line">([^<]+)<\/span><\/a><\/li>/g)];
     expect(rows).toHaveLength(RECENT);
     const first = loadLanding(registry, 'dnd-5e-2024').recent[0]!;
-    expect(rows[0]!.slice(1)).toEqual([`/${first.path}`, first.keyLine, recentLine(first)]);
+    expect(rows[0]!.slice(1).map(decodeHtml)).toEqual([`/${first.path}`, first.keyLine, recentLine(first)]);
   });
 
   it('reads character/aldric-marrowquill as “Wizard 6” from Uncollected homebrew, and encounter/forbidden-words as “2,800 XP”', () => {

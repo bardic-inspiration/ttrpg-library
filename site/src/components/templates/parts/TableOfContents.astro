@@ -54,8 +54,23 @@ const href = (item: TocItem): string | undefined => item.href ?? (item.id ? `#${
       gap: var(--space-3xs);
     }
 
+    :global(.statblock[data-mode='screen']) .toc {
+      background: var(--color-sheet-raised);
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--statblock-box-radius);
+      padding: var(--space-xs) var(--space-s);
+      font-family: var(--font-ui);
+    }
+
     .toc__title {
       font-weight: var(--font-weight-strong);
+    }
+
+    :global(.statblock[data-mode='screen']) .toc__title {
+      font-size: var(--text-eyebrow);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--color-text-muted);
     }
 
     .toc > ul {

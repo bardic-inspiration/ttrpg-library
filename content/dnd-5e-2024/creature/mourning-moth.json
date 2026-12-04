@@ -1,0 +1,83 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "mourning-moth",
+  "name": "Mourning Moth",
+  "summary": "A palm-sized skull-marked moth whose pale wing-dust brings drowsy grief.",
+  "description": "Drawn to funeral tapers and open crypt doors, mourning moths flutter silently around lanterns at dusk. Sleepers who inhale too much of their silver scale-dust wake weeping without remembering their dreams.",
+  "stats": {
+    "size": [
+      "tiny"
+    ],
+    "creatureType": "beast",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 3,
+    "speed": {
+      "walk": 5,
+      "fly": 35
+    },
+    "abilities": {
+      "str": 2,
+      "dex": 14,
+      "con": 12,
+      "int": 2,
+      "wis": 11,
+      "cha": 6
+    },
+    "skills": {
+      "stealth": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 0.125,
+    "actions": [
+      {
+        "name": "Proboscis",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d4",
+            "type": "piercing"
+          }
+        ]
+      },
+      {
+        "name": "Lulling Dust",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "one creature within 5 feet"
+        },
+        "damage": [
+          {
+            "dice": "1d4",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has {ref:glossary/disadvantage} on Wisdom (Perception) checks until the end of its next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

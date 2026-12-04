@@ -1,0 +1,229 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "elder-nightlord",
+  "name": "Elder Nightlord",
+  "summary": "A primordial progenitor vampire commanding night skies, blood magic, and legions of thralls.",
+  "description": "Elder nightlords predate the kingdoms that raise stone walls against them. When one wakes from a century-long slumber beneath a mountain citadel, storms blot out the stars and whole provinces bar their shutters.",
+  "stats": {
+    "size": [
+      "medium",
+      "large"
+    ],
+    "creatureType": "undead",
+    "shortName": "vampire",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 19,
+      "note": "natural armor"
+    },
+    "initiative": {
+      "proficiency": "expertise"
+    },
+    "hitDice": 45,
+    "speed": {
+      "walk": 45,
+      "climb": 45,
+      "fly": 45,
+      "hover": true
+    },
+    "abilities": {
+      "str": 22,
+      "dex": 20,
+      "con": 22,
+      "int": 18,
+      "wis": 18,
+      "cha": 22
+    },
+    "saveProficiencies": [
+      "str",
+      "dex",
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "deception": "expertise",
+      "perception": "expertise",
+      "persuasion": "proficient",
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "necrotic"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "senses": {
+      "truesight": 60,
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common plus five other languages"
+      ],
+      "telepathy": 120
+    },
+    "cr": 22,
+    "lair": true,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day, or 4/day in lair"
+      },
+      {
+        "name": "Night Regeneration",
+        "kind": "other",
+        "text": "The vampire regains 20 {ref:glossary/hit-points} at the start of its turn if it has at least 1 Hit Point and isn’t in sunlight or running water."
+      },
+      {
+        "name": "Misty Escape",
+        "kind": "other",
+        "text": "If the vampire drops to 0 {ref:glossary/hit-points} outside its resting place, it uses Shape-Shift to become mist (no action required) instead of falling unconscious, provided it isn’t in sunlight or running water. While it has 0 Hit Points in mist form, it can’t return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once there, it returns to its vampire form, has the {ref:condition/paralyzed} condition until it regains any Hit Points, and regains 1 Hit Point after 1 hour."
+      },
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Vampire Weakness",
+        "kind": "other",
+        "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The vampire makes three Sovereign Claw attacks and uses Sovereign Bite."
+      },
+      {
+        "name": "Sovereign Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "4d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "If the target is Huge or smaller, it has the {ref:condition/grappled} condition (escape {dc:str})."
+      },
+      {
+        "name": "Sovereign Bite",
+        "kind": "save",
+        "ability": "con",
+        "save": {
+          "ability": "con",
+          "targets": "one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition"
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "8d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": "The target’s {ref:glossary/hit-points} maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount. A Humanoid reduced to 0 Hit Points by this damage and buried rises the next sunset as a {ref:creature/vampire-spawn}."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Sovereign Charm",
+        "kind": "other",
+        "text": "The vampire casts *{ref:spell/dominate-person}* (spell save {dc:cha}) without spell components, lasting 24 hours. A {ref:condition/charmed} target is a willing recipient of Sovereign Bite.",
+        "recharge": "5-6"
+      },
+      {
+        "name": "Shape-Shift",
+        "kind": "other",
+        "text": "If the vampire isn’t in sunlight or running water, it shape-shifts into a {ref:creature/giant-bat}, a Huge cloud of crimson mist (Fly Speed 60 ft. [hover]), or back into its vampire form."
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/command"
+        },
+        {
+          "ref": "spell/misty-step"
+        }
+      ],
+      "perDay": {
+        "1": [
+          {
+            "ref": "spell/crimson-eclipse"
+          }
+        ],
+        "2": [
+          {
+            "ref": "spell/bloodcurdle"
+          },
+          {
+            "ref": "spell/sanguine-flood"
+          }
+        ]
+      }
+    },
+    "legendaryActions": {
+      "uses": 3,
+      "usesInLair": 4,
+      "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Night Strike",
+          "kind": "other",
+          "text": "The vampire moves up to half its {ref:glossary/speed} and makes one Sovereign Claw attack."
+        },
+        {
+          "name": "Command the Weak",
+          "kind": "other",
+          "text": "The vampire casts *{ref:spell/command}* (spell save {dc:cha}) without spell components."
+        },
+        {
+          "name": "Drain Essence",
+          "kind": "other",
+          "text": "The vampire uses Sovereign Bite on a creature within 5 feet."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}

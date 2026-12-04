@@ -1,0 +1,32 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Volume of Vampires",
+  "author": "bardic-inspiration",
+  "type": "equipment",
+  "id": "silvered-chain-coat",
+  "name": "Silvered Chain Coat",
+  "summary": "A high-collared long coat lined with fine silver-washed mail links.",
+  "description": "Tailored from oiled wool over a hidden vest of tight-linked rings, this coat looks like formal evening wear until a blade meets its lining. The stiffened gorget shields the throat from sudden bites in dark alleys.",
+  "stats": {
+    "group": "medium-armor",
+    "cost": {
+      "amount": 90,
+      "unit": "gp"
+    },
+    "weight": 22,
+    "armor": {
+      "ac": 13,
+      "dex": true,
+      "dexMax": 2
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-03",
+    "source": {
+      "kind": "routine",
+      "issues": [
+        596
+      ]
+    }
+  }
+}
