@@ -121,6 +121,7 @@
     --font-size-ability-save: 0.76rem;
     --font-size-table-screen: 0.9rem;
     --font-size-table-screen-head: 0.78rem;
+    --font-size-margin-label: 0.74rem;
     --font-size-dropcap: 3.3em;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
@@ -201,6 +202,7 @@
     --tracking-lede: 0.02em;
     --tracking-subtle: 0.05em;
     --tracking-ability: 0.06em;
+    --tracking-margin: 0.12em;
 
     /* Line widths. */
     --stroke-thin: 1px;

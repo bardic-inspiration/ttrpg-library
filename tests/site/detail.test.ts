@@ -4,44 +4,55 @@ import { join } from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
+import registryJson from '../../config/types.json' with { type: 'json' };
 import { validateLibrary } from '../../scripts/validate/index.ts';
 import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
 import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
 import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import { copyLink, entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
-import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '../../site/src/lib/library.ts';
+import type { Registry } from '../../site/src/lib/gallery/config.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
+import { buildMarginIndex } from '../../site/src/lib/margin.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 
+const registry = registryJson as unknown as Registry;
 const lib = await fixtureLibrary();
+const fixtureMargin = buildMarginIndex(lib.all, [], registry);
 
 async function render(id: string): Promise<string> {
+  const loaded = lib.byId(id);
   const container = await AstroContainer.create();
-  return container.renderToString(EntryDetail, { props: { loaded: lib.byId(id), names: lib.names, targets: lib.targets } });
+  return container.renderToString(EntryDetail, {
+    props: { loaded, names: lib.names, targets: fixtureMargin.targets, similar: fixtureMargin.similarFor(loaded) },
+  });
 }
 
 describe('detail page (docs/site.md#detail-page)', () => {
   it('links Frost Lance to the wand that casts it, and the wand to Frost Lance', async () => {
     const spell = await render('frost-lance');
-    expect(textOf(spell)).toContain('Cast by Wand of Frost Lances');
-    expect(spell).toMatch(/<a href="[^"]*\/dnd-5e-2024\/item\/wand-of-frost-lances\/"[^>]*>Wand of Frost Lances<\/a>/);
+    expect(textOf(spell)).toContain('Cast by · 1 Wand of Frost Lances');
+    expect(spell).toMatch(/<a href="[^"]*\/dnd-5e-2024\/item\/wand-of-frost-lances\/"[^>]*><span class="entry-row__name">Wand of Frost Lances<\/span>/);
     const wand = await render('wand-of-frost-lances');
-    expect(textOf(wand)).toContain('Casts Frost Lance');
-    expect(wand).toMatch(/<a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"[^>]*>Frost Lance<\/a>/);
+    expect(textOf(wand)).toContain('Casts · 1 Frost Lance');
+    expect(wand).toMatch(/<a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"[^>]*><span class="entry-row__name">Frost Lance<\/span>/);
   });
 
-  it('lists an SRD page\'s links to homebrew in a Homebrew section after its links, and a homebrew page\'s links unsplit', async () => {
+  it('keeps one list per label with the page’s source first and different sources colored and tagged (no separate Homebrew section)', async () => {
     const html = await render('sorcerer');
-    // Frost Lance is homebrew and names the Sorcerer: not on its spell list, and only under Homebrew.
-    const at = html.indexOf('<h2 id="homebrew-heading"');
-    expect(at).toBeGreaterThan(html.indexOf('<h2 id="links-heading"'));
-    const [before, homebrew] = [html.slice(0, at), html.slice(at)];
-    expect(before).not.toContain('Frost Lance');
-    expect(textOf(homebrew).trim()).toMatch(/^Homebrew Spells Frost Lance/);
-    expect(homebrew).toMatch(/<a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"[^>]*>Frost Lance<\/a>/);
+    expect(html).not.toContain('homebrew-heading');
+    const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
+    expect(textOf(margin)).toContain('Spells · 1');
+    expect(margin).toMatch(/<li class="entry-row entry-row--homebrew" data-type="spell"><a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"><span class="entry-row__name">Frost Lance<\/span>/);
+    expect(margin).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span>');
+
+    // On a homebrew page, official targets read in green with Official tags, while same-source targets carry no tag.
     const spell = await render('frost-lance');
-    expect(spell).not.toContain('homebrew-heading');
-    expect(textOf(spell)).toContain('Classes Sorcerer, Wizard');
+    const spellMargin = spell.slice(spell.indexOf('<aside class="entry-margin"'));
+    expect(textOf(spellMargin)).toContain('Classes · 2');
+    expect(spellMargin).toMatch(/<li class="entry-row entry-row--official" data-type="class"><a href="[^"]*\/dnd-5e-2024\/class\/sorcerer\/"><span class="entry-row__name">Sorcerer<\/span>/);
+    expect(spellMargin).toContain('<span class="status-tag status-tag--official">Official</span><span>SRD 5.2</span>');
+    expect(spellMargin).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/wand-of-frost-lances\/">/);
   });
 
   it('shows the hero, template without repeated name, ability strip, and lore, with no art frame when there is no art', async () => {
@@ -70,7 +81,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
       props: {
         loaded: { ...loaded, entry: { ...loaded.entry, image: 'assets/images/dnd-5e-2024/creature/cinder-hound.webp' } },
         names: lib.names,
-        targets: lib.targets,
+        targets: fixtureMargin.targets,
       },
     });
     expect(html).toContain('entry-detail__art');
@@ -80,7 +91,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
   it('orders the hero: source band, eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EntryDetail, {
-      props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: lib.targets },
+      props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: fixtureMargin.targets },
       slots: { actions: '<div class="actions-slot-probe"></div>' },
     });
     expect(html).not.toContain('f.tags.');
@@ -115,7 +126,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const loaded = lib.byId('cinder-hound');
     const container = await AstroContainer.create();
     const sourced = await container.renderToString(EntryDetail, {
-      props: { loaded: { ...loaded, entry: { ...loaded.entry, source: "Bardic's Compendium of Test Fixtures" } }, names: lib.names, targets: lib.targets },
+      props: { loaded: { ...loaded, entry: { ...loaded.entry, source: "Bardic's Compendium of Test Fixtures" } }, names: lib.names, targets: fixtureMargin.targets },
     });
     expect(band(sourced)).toMatchObject({
       href: '/dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/',
@@ -136,9 +147,12 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(provAt).toBeLessThan(sheetEnd);
   });
 
-  it('lists each label\'s links in the margin, as a disclosure that starts open', async () => {
+  it('renders each label’s links in the margin under a small uppercase label with its count and entry rows (no disclosures)', async () => {
     const html = await render('frost-lance');
-    expect(html).toMatch(/<aside class="entry-margin"[^>]*>[\s\S]*<details class="entry-detail__refs" open><summary class="disclosure entry-detail__refs-label"><span class="chevron" aria-hidden="true"><\/span>Cast by<\/summary>/);
+    const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
+    expect(margin).not.toContain('<details');
+    expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*<span class="entry-margin__count[^"]*"[^>]*> · 1<\/span>\s*<\/h2>/);
+    expect(margin).toContain('class="entry-rows entry-margin__rows');
   });
 
   it('credits an imported entry\'s author, source, and license (docs/content-model.md#meta)', async () => {
@@ -213,14 +227,18 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   const all = loadLibrary(entries, library.rules);
   const names = entryNames(all, library.rules);
   const paths = refPaths(library.rules, all);
-  const targets = refTargets(all, library.rules);
+  const margin = buildMarginIndex(all, library.rules, registry);
   const byKey = (key: string) => all.find(({ entry }) => `${entry.type}/${entry.id}` === key)!;
-
-  it('renders creature/adult-black-dragon with a two-column stat block token and an ability strip marking DEX and WIS saves', async () => {
+  const renderReal = async (key: string) => {
+    const loaded = byKey(key);
     const container = await AstroContainer.create();
-    const html = await container.renderToString(EntryDetail, {
-      props: { loaded: byKey('creature/adult-black-dragon'), names, paths, targets },
+    return container.renderToString(EntryDetail, {
+      props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
     });
+  };
+
+  it('renders creature/adult-black-dragon with a two-column stat block, ability strip, and full margin (On this page, Rules referenced, Casts · 5, Similar creatures)', async () => {
+    const html = await renderReal('creature/adult-black-dragon');
     expect(html).toContain('Creature · CR 14 · Dragon');
     expect(html).toContain('Huge Dragon (Chromatic), Chaotic Evil');
     expect(html).toMatch(/<h1[^>]*>Adult Black Dragon<\/h1>/);
@@ -235,17 +253,64 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(boxes[1]!)).toContain('DEX 14 +2 Save +7');
     expect(textOf(boxes[4]!)).toContain('WIS 13 +1 Save +6');
     expect(textOf(boxes[0]!)).toContain('STR 23 +6 Save +6');
+
+    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!).trim());
+    expect(headings).toEqual(['On this page', 'Rules referenced', 'Casts · 5', 'Similar creatures']);
+
+    // On this page links to Traits, Actions, and Legendary Actions, with matching ids in the body.
+    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
+      ['section-traits', 'Traits'],
+      ['section-actions', 'Actions'],
+      ['section-legendary-actions', 'Legendary Actions'],
+    ]);
+    for (const id of ['section-traits', 'section-actions', 'section-legendary-actions']) expect(html).toContain(`id="${id}"`);
+
+    // Rules referenced as term chips.
+    const chips = [...aside.matchAll(/<a class="term-chip"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+    expect(chips).toEqual(['Disadvantage', 'Concentration', 'Speed']);
+
+    // Casts · 5 lists the five spells with key lines.
+    const casts = aside.slice(aside.indexOf('id="margin-casts"'), aside.indexOf('id="margin-similar"'));
+    expect([...casts.matchAll(/<span class="entry-row__name">([^<]+)<\/span>/g)].map((m) => m[1])).toEqual([
+      'Acid Arrow',
+      'Detect Magic',
+      'Fear',
+      'Speak with Dead',
+      'Vitriolic Sphere',
+    ]);
+
+    // Similar creatures lists six dragons nearest CR 14.
+    const similar = aside.slice(aside.indexOf('id="margin-similar"'));
+    expect([...similar.matchAll(/<span class="entry-row__name">([^<]+)<\/span>/g)].map((m) => m[1])).toEqual([
+      'Adult Copper Dragon',
+      'Adult Brass Dragon',
+      'Adult Bronze Dragon',
+      'Adult Green Dragon',
+      'Adult White Dragon',
+      'Adult Blue Dragon',
+    ]);
+
     // The sheet switches creatures to two columns from 42rem via tokens/components.css.
     const tokens = readFileSync(new URL('../../site/src/styles/tokens/components.css', import.meta.url), 'utf8');
     expect(tokens).toMatch(/@container entry-sheet \(width >= 42rem\)[\s\S]*--creature-columns:\s*2;/);
     expect(tokens).toMatch(/@media \(width >= 74rem\)[\s\S]*--detail-columns:\s*minmax\(0,\s*1fr\)\s+var\(--detail-margin-width\);/);
   });
 
-  it('renders class/wizard keeping its contents summary and collapsed accordion sections, with no redundant Class subtitle', async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(EntryDetail, {
-      props: { loaded: byKey('class/wizard'), names, paths, targets },
-    });
+  it('lists homebrew armors in brown with Homebrew tags in item/adamantine-armor’s Similar items', async () => {
+    const html = await renderReal('item/adamantine-armor');
+    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    const similar = aside.slice(aside.indexOf('id="margin-similar"'));
+    expect(textOf(similar)).toContain('Similar items');
+    expect(similar).toContain('class="entry-row entry-row--homebrew"');
+    expect(similar).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    // Mithral Armor is from the same source (SRD 5.2), so it stays untagged.
+    expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
+  });
+
+  it('renders class/wizard keeping its contents summary, accordion sections, On this page, and Spells with source-first order and Show all', async () => {
+    const html = await renderReal('class/wizard');
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toMatch(/<h1[^>]*>Wizard<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Wizard<\/h[2-6]>/);
@@ -255,6 +320,27 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toMatch(/<details class="accordion class-section"[^>]*id="section-core-wizard-traits"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>Core Wizard Traits<\/h2>/);
     expect(html).toMatch(/<h3 class="statblock-heading statblock-heading--nested"[^>]*>Level 1: Spellcasting<\/h3>/);
+
+    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    expect(tocLinks).toEqual([
+      ['section-core-wizard-traits', 'Core Wizard Traits'],
+      ['section-becoming-a-wizard-as-a-level-1-or-multiclass-character', 'Becoming a Wizard as a Level 1 or Multiclass Character'],
+      ['section-wizard-class-features', 'Wizard Class Features'],
+      ['section-wizard-spell-list', 'Wizard Spell List'],
+      ['section-wizard-subclasses', 'Wizard Subclasses'],
+    ]);
+
+    // Spells lists SRD spells first, then homebrew spells tagged in brown, marks rows past 8 as overflow, and includes Show all.
+    const spells = aside.slice(aside.indexOf('id="margin-spells"'), aside.indexOf('</section>', aside.indexOf('id="margin-spells"')));
+    const rows = [...spells.matchAll(/<li class="([^"]+)"[^>]*>/g)].map((m) => m[1]!);
+    const firstHomebrew = rows.findIndex((cls) => cls.includes('entry-row--homebrew'));
+    const lastOfficial = rows.findLastIndex((cls) => !cls.includes('entry-row--homebrew'));
+    expect(firstHomebrew).toBeGreaterThan(0);
+    expect(lastOfficial).toBeLessThan(firstHomebrew);
+    expect(spells).toContain('data-overflow');
+    expect(spells).toMatch(/data-margin-more[^>]*>\s*Show all \d+/);
   });
 
   it('gives every type\'s detail page exactly one h1 and no repeated entry name heading on screen', async () => {
@@ -265,7 +351,9 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(firstByType.size).toBeGreaterThanOrEqual(10);
     const container = await AstroContainer.create();
     for (const [type, loaded] of firstByType) {
-      const html = await container.renderToString(EntryDetail, { props: { loaded, names, paths, targets } });
+      const html = await container.renderToString(EntryDetail, {
+        props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
+      });
       expect(html.match(/<h1\b/g), type).toHaveLength(1);
       const headings = [...html.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => ({
         level: Number(m[1]),

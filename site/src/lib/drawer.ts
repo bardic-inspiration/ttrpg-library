@@ -16,7 +16,12 @@ export interface DrawerParts {
 /** Wires the drawer up, returning a function that undoes it. */
 export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts): () => void {
   const isOpen = () => contents.hasAttribute('data-open');
-  const set = (open: boolean, refocus: boolean) => {
+  // From the breakpoint up the button is hidden and the sidebar is a column, so a drawer left
+  // open by widening the window closes without sliding.
+  const shown = () => button.getClientRects().length > 0;
+  const set = (open: boolean, refocus: boolean, animate = true) => {
+    const wasOpen = isOpen();
+    contents.toggleAttribute('data-closing', !open && wasOpen && animate && shown());
     contents.toggleAttribute('data-open', open);
     scrim.hidden = !open;
     main.inert = open;
@@ -24,9 +29,6 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     if (open) contents.querySelector<HTMLElement>('a[href], button')?.focus();
     else if (refocus) button.focus();
   };
-  // From the breakpoint up the button is hidden and the sidebar is a column, so a drawer left
-  // open by widening the window closes.
-  const shown = () => button.getClientRects().length > 0;
 
   const onButton = () => set(!isOpen(), true);
   const onScrim = () => set(false, true);
@@ -40,7 +42,13 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     if (isOpen() && (event.target as Element).closest('a[href]')) set(false, false);
   };
   const onResize = () => {
-    if (isOpen() && !shown()) set(false, false);
+    if (!shown()) {
+      if (isOpen()) set(false, false, false);
+      else contents.removeAttribute('data-closing');
+    }
+  };
+  const onTransitionEnd = () => {
+    if (!isOpen()) contents.removeAttribute('data-closing');
   };
 
   shell.setAttribute('data-drawer', '');
@@ -50,15 +58,18 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
   scrim.addEventListener('click', onScrim);
   document.addEventListener('keydown', onKey);
   contents.addEventListener('click', onLink);
+  contents.addEventListener('transitionend', onTransitionEnd);
   window.addEventListener('resize', onResize);
   return () => {
-    set(false, false);
+    set(false, false, false);
+    contents.removeAttribute('data-closing');
     shell.removeAttribute('data-drawer');
     button.hidden = true;
     button.removeEventListener('click', onButton);
     scrim.removeEventListener('click', onScrim);
     document.removeEventListener('keydown', onKey);
     contents.removeEventListener('click', onLink);
+    contents.removeEventListener('transitionend', onTransitionEnd);
     window.removeEventListener('resize', onResize);
   };
 }

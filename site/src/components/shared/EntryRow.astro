@@ -2,6 +2,7 @@
 // An entry row (docs/styling.md#shared-components "Entry row"): one link per entry or rule, its name
 // ellipsized, its key line at the right in its type's accent, and an optional second line in the
 // muted ink. Rows sit in a `<ul class="entry-rows">`, which flows them in as many columns as fit.
+import StatusTag from './StatusTag.astro';
 import './shared.css';
 
 interface Props {
@@ -13,8 +14,13 @@ interface Props {
   line?: string;
   /** Its type, for the accent; a row inside an element with data-type takes that one's. */
   type?: string;
+  /** A different source than the page's: reads in its status color with a tagged source line. */
+  source?: { official: boolean; name?: string };
+  /** Marks rows past a margin list's first eight, collapsed until "Show all" is clicked. */
+  overflow?: boolean;
 }
 
-const { href, name, keyLine, line, type } = Astro.props;
+const { href, name, keyLine, line, type, source, overflow } = Astro.props;
+const cls = source ? `entry-row entry-row--${source.official ? 'official' : 'homebrew'}` : 'entry-row';
 ---
-<li class="entry-row" data-type={type}><a href={href}><span class="entry-row__name">{name}</span>{keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}{line !== undefined && <span class="entry-row__line">{line}</span>}</a></li>
+<li class={cls} data-type={type} data-overflow={overflow ? '' : undefined}><a href={href}><span class="entry-row__name">{name}</span>{keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}{line !== undefined && <span class="entry-row__line">{line}</span>}{source !== undefined && <span class="entry-row__line entry-row__source"><StatusTag official={source.official} />{source.name !== undefined && <span>{source.name}</span>}</span>}</a></li>

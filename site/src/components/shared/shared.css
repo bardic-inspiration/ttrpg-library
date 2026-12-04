@@ -76,6 +76,10 @@
     font-size: var(--button-size);
     font-weight: var(--font-weight-label);
     white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .button--primary {
@@ -380,11 +384,41 @@
     white-space: nowrap;
   }
 
+  .entry-row[hidden] {
+    display: none;
+  }
+
+  .entry-row--official {
+    --entry-row-status: var(--color-official);
+    --link-accent: var(--color-official);
+  }
+
+  .entry-row--homebrew {
+    --entry-row-status: var(--color-homebrew);
+    --link-accent: var(--color-homebrew);
+  }
+
+  .entry-row--official,
+  .entry-row--homebrew {
+    & .entry-row__name,
+    & .entry-row__source {
+      color: var(--entry-row-status);
+    }
+  }
+
   .entry-row__line {
     grid-column: 1 / -1;
     font-family: var(--font-ui);
     font-size: var(--text-small);
     color: var(--color-text-muted);
+  }
+
+  .entry-row__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
   }
 
   /* Status tag: the status word, uppercase and tracked, in its color on its tint. */

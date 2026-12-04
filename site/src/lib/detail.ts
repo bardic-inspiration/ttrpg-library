@@ -4,6 +4,7 @@
 
 import licenses from '../../../config/licenses.json' with { type: 'json' };
 import type { Licenses } from '../../../lib/licenses.ts';
+import { sectionId } from './accordion.ts';
 import type { Entry } from './library.ts';
 import { showToast } from './toast.ts';
 
@@ -53,12 +54,70 @@ export function splitNameHeader(html: string): { subtitle?: string; body: string
   return subtitle ? { subtitle, body } : { body };
 }
 
+/** One top-level body section heading for the margin's "On this page" list. */
+export interface PageHeading {
+  id: string;
+  label: string;
+}
+
+const ENCLOSING_ID = /<(?:section|details)\b[^>]*\bid="([^"]+)"[^>]*>(?:\s*<summary\b[^>]*>(?:\s*<span\b[^>]*><\/span>)?\s*)?$/;
+
+/**
+ * Extracts every `<h2>` heading from rendered detail-body HTML and ensures each has a reachable
+ * anchor: reusing an existing `id` on the `<h2>` or its immediately enclosing `<section>` or
+ * `<details>`, or injecting a unique `section-<slug>` `id` onto the `<h2>`.
+ */
+export function bodyHeadings(html: string): { body: string; headings: PageHeading[] } {
+  const taken = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!));
+  const headings: PageHeading[] = [];
+  const body = html.replace(/<h2(\b[^>]*)>([\s\S]*?)<\/h2>/g, (full, attrs: string, inner: string, offset: number) => {
+    const label = plainHtml(inner);
+    if (!label) return full;
+    const ownId = /\bid="([^"]+)"/.exec(attrs)?.[1];
+    if (ownId) {
+      headings.push({ id: ownId, label });
+      return full;
+    }
+    const parentId = ENCLOSING_ID.exec(html.slice(Math.max(0, offset - 320), offset))?.[1];
+    if (parentId) {
+      headings.push({ id: parentId, label });
+      return full;
+    }
+    const base = sectionId(label);
+    let id = base;
+    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+    taken.add(id);
+    headings.push({ id, label });
+    return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+  });
+  return { body, headings };
+}
+
 /** The hero's subtitle HTML when it says more than the type's label and isn't the summary. */
 export function heroSubtitle(subtitleHtml: string | undefined, typeLabel: string, summary: string): string | undefined {
   if (!subtitleHtml) return undefined;
   const plain = plainHtml(subtitleHtml);
   if (!plain || plain === typeLabel || plain === summary.trim()) return undefined;
   return subtitleHtml;
+}
+
+/**
+ * Collapses margin link rows marked `[data-overflow]` and reveals each section's "Show all <n>"
+ * button; clicking it unhides the rest of that section and moves focus to the first revealed link.
+ */
+export function initMarginMore(root: ParentNode): void {
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-margin-more]')) {
+    const section = button.closest('.entry-margin__section');
+    const overflow = section ? [...section.querySelectorAll<HTMLElement>('[data-overflow]')] : [];
+    if (overflow.length === 0) continue;
+    for (const item of overflow) item.hidden = true;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      for (const item of overflow) item.hidden = false;
+      button.hidden = true;
+      overflow[0]?.querySelector<HTMLElement>('a[href]')?.focus();
+    });
+  }
 }
 
 /** Copies the page's URL to the clipboard and confirms or reports refusal in the toast. */

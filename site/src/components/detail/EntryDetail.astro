@@ -2,13 +2,16 @@
 // The body of a detail page (docs/site.md#detail-page): from 74rem, the sheet beside its sticky
 // 17.5rem margin; below it, the margin follows the sheet in columns. The sheet holds the hero,
 // the type template without its name header, any page-specific section in the default slot, lore,
-// and provenance. The page passes its hero actions island in the `actions` slot.
+// and provenance. The margin holds On this page, each label's links (rules as term chips, entries
+// as entry rows with the page's source first), and Similar <plural>. The page passes its hero
+// actions island in the `actions` slot.
 import { at, refKeys } from '../../../../scripts/build-index/facet-path';
 import { isOfficial } from '../../../../rulesets/module';
 import type { LoadedEntry } from '../../lib/library';
 import { rulesetModule } from '../../lib/library';
 import { outsideZones } from '../../lib/map';
-import { groupPageRefs, groupRefs, splitHomebrew, type RefTarget } from '../../lib/refs';
+import { marginLinkSections } from '../../lib/margin';
+import { groupPageRefs, groupRefs, type RefTarget } from '../../lib/refs';
 import { entryEyebrow, provenance } from '../../lib/detail';
 import { entrySource } from '../../lib/contents-load';
 import { galleryConfig, type Registry } from '../../lib/gallery/config';
@@ -17,11 +20,9 @@ import { keyLine } from '../../lib/key-line';
 import { phraseBook } from '../../lib/phrases';
 import { sourceBand } from '../../lib/source-band';
 import { typeKey } from '../../lib/type-key';
-import { url } from '../../lib/url';
 import registry from '@library/config/types.json';
-import Details from '../shared/Disclosure.astro';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import EntrySheet from './EntrySheet.astro';
+import EntryFrame from './EntryFrame.astro';
 
 interface Props {
   loaded: LoadedEntry;
@@ -31,12 +32,16 @@ interface Props {
   paths?: Map<string, string>;
   /** `<type>/<id>` → link target. */
   targets: Map<string, RefTarget>;
+  /** Up to six similar entries computed at build time. */
+  similar?: RefTarget[];
 }
 
-const { loaded, names, paths, targets } = Astro.props;
+const { loaded, names, paths, targets, similar = [] } = Astro.props;
 const { entry, derived } = loaded;
 const reg = registry as unknown as Registry;
-const typeLabel = reg[entry.ruleset]?.types[entry.type]?.label ?? entry.type;
+const typeConfig = reg[entry.ruleset]?.types[entry.type];
+const typeLabel = typeConfig?.label ?? entry.type;
+const typePlural = typeConfig?.plural ?? typeLabel;
 const module = rulesetModule(entry.ruleset);
 const labelFor = (type: string, path: string) => module.refLabels(type, path);
 // A page type's links are its own and its components' (docs/content-model.md#components). A
@@ -44,12 +49,11 @@ const labelFor = (type: string, path: string) => module.refLabels(type, path);
 const links = loaded.components
   ? groupPageRefs(loaded, loaded.components, targets, labelFor)
   : groupRefs(entry.type, loaded.refs, outsideZones(loaded.refBy), targets, labelFor);
-// An SRD page lists its links to homebrew in a Homebrew section of their own, after its SRD links.
-const allGroups = [...links.forward, ...links.back];
-const { official: linkGroups, homebrew: homebrewGroups } = isOfficial(entry) ? splitHomebrew(allGroups) : { official: allGroups, homebrew: [] };
 const source = provenance(entry);
 const counted = entrySource(reg, entry);
 const band = counted ? sourceBand(entry.ruleset, counted) : undefined;
+const pageSource = { ...(counted && { sourceKey: counted.key }), official: isOfficial(entry) };
+const sections = marginLinkSections(links.forward, links.back, pageSource, labelFor('', '').forward);
 
 const baseData = headerFacetData();
 const baseConfig = galleryConfig(reg, baseData);
@@ -68,87 +72,32 @@ const info = missingRef
   : baseInfo;
 const key = info ? keyLine(phraseBook(entry.ruleset), info, facets) : typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
-const marginSections = [
-  { id: 'links-heading', heading: 'Links', groups: linkGroups },
-  { id: 'homebrew-heading', heading: 'Homebrew', groups: homebrewGroups },
-].filter(({ groups }) => groups.length > 0);
 ---
-<div class="entry-detail" data-type={entry.type}>
-  <EntrySheet loaded={loaded} typeLabel={typeLabel} eyebrow={eyebrow} band={band} provenance={source} names={names} paths={paths}>
-    <slot name="actions" slot="actions" />
-    <EntryTemplate
-      slot="body"
-      entry={entry}
-      derived={derived}
-      names={names}
-      paths={paths}
-      components={loaded.components}
-      refBy={loaded.refBy}
-      shown={loaded.shown}
-      mode="screen"
-      level={1}
-    />
-    <slot />
-  </EntrySheet>
-
-  {marginSections.length > 0 && (
-    <aside class="entry-margin" aria-label="About this entry">
-      {marginSections.map(({ id, heading, groups }) => (
-        <section class="entry-margin__section" aria-labelledby={id}>
-          <h2 id={id}>{heading}</h2>
-          <div class="entry-detail__links">
-            {groups.map((group) => (
-              <Details class="entry-detail__refs" summaryClass="entry-detail__refs-label" open>
-                <Fragment slot="summary">{group.label}</Fragment>
-                <p class="entry-detail__refs-list">
-                  {group.targets.map((target, i) => (
-                    <>{i > 0 && ', '}<a href={url(target.path)}>{target.name}</a></>
-                  ))}
-                </p>
-              </Details>
-            ))}
-          </div>
-        </section>
-      ))}
-    </aside>
-  )}
-</div>
-
-<style>
-  @layer components {
-    .entry-detail {
-      display: grid;
-      grid-template-columns: var(--detail-columns);
-      gap: var(--space-l);
-      align-items: start;
-    }
-
-    .entry-margin {
-      display: grid;
-      grid-template-columns: var(--detail-margin-columns);
-      gap: var(--space-m) var(--space-l);
-      position: var(--detail-margin-position);
-      inset-block-start: calc(var(--top-bar-block-size) + var(--space-s));
-      max-block-size: var(--detail-margin-max-height);
-      overflow-y: var(--detail-margin-overflow);
-      scrollbar-width: thin;
-      min-inline-size: 0;
-    }
-
-    .entry-detail__links {
-      display: grid;
-      gap: var(--space-2xs);
-      margin-block-start: var(--space-2xs);
-    }
-
-    /* The disclosure is rendered by the shared component, outside this file's scope. */
-    .entry-detail__links :global(.entry-detail__refs-label) {
-      font-weight: var(--font-weight-strong);
-    }
-
-    /* Under the label's text, past the chevron. */
-    .entry-detail__refs-list {
-      padding-inline-start: calc(var(--disclosure-chevron) + var(--disclosure-gap));
-    }
-  }
-</style>
+<EntryFrame
+  loaded={loaded}
+  typeLabel={typeLabel}
+  typePlural={typePlural}
+  eyebrow={eyebrow}
+  band={band}
+  provenance={source}
+  names={names}
+  paths={paths}
+  sections={sections}
+  similar={similar}
+  pageSource={pageSource}
+>
+  <slot name="actions" slot="actions" />
+  <EntryTemplate
+    slot="body"
+    entry={entry}
+    derived={derived}
+    names={names}
+    paths={paths}
+    components={loaded.components}
+    refBy={loaded.refBy}
+    shown={loaded.shown}
+    mode="screen"
+    level={1}
+  />
+  <slot />
+</EntryFrame>

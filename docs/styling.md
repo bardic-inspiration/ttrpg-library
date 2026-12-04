@@ -244,7 +244,7 @@ caller styles it.
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
-  `<details>` whose `<summary>` is the toggle. Accordion sections, a detail page's link lists, and the export report
+  `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
@@ -265,7 +265,7 @@ caller styles it.
   | Secondary | Every other action: the Collection, the export formats after Print, Clear filters | After the primary, or first when there is none |
   | Icon | An icon alone, named by its `label` for assistive technology | At the end of the row or card it acts on |
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
-  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection | Under or after the buttons it goes with |
+  | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection, Show all | Under or after the buttons or list it goes with |
 
   Any variant takes a **count badge** with `count`: the number after the
   content, white on the accent red in a pill, tabular, and muted (the inset
@@ -329,11 +329,14 @@ caller styles it.
   the body face at weight 500, ellipsized; its key line
   ([Key lines](site.md#key-lines)) at the right in its type's accent, in
   Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
-  muted ink. Rows sit in a `<ul class="entry-rows">` with a thin rule under
+  muted ink. With `source`, the row reads in that source's color
+  (`--color-official` or `--color-homebrew`) and renders a second line holding a
+  status tag and the source's name; `overflow` marks rows past a margin list's
+  first eight. Rows sit in a `<ul class="entry-rows">` with a thin rule under
   each, flowing in as many columns as fit at `--entry-rows-min-width` with
-  `--entry-rows-gap` between them. Source pages use it. From Preact, a row
-  takes an `action`, a control after its link at the row's end
-  (`entry-row--action`), as the Collection's Remove
+  `--entry-rows-gap` between them. Source pages and detail page margins use it.
+  From Preact, a row takes an `action`, a control after its link at the row's
+  end (`entry-row--action`), as the Collection's Remove
   ([The Collection](site.md#the-collection)).
 - **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
   named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
@@ -354,12 +357,14 @@ caller styles it.
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
   its status color, as a source band's (`statusTagClass` in
-  `SourceBand.tsx` gives the band the same classes). A source page's head and
-  the landing page's source cards show it.
+  `SourceBand.tsx` gives the band the same classes). A source page's head,
+  the landing page's source cards, and cross-source rows in a detail page's
+  margin show it.
 - **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
   at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
-  border and text take the rules accent. Quick reference uses it
-  ([Landing page](site.md#landing-page)).
+  border and text take the rules accent. Quick reference and detail page
+  margins use it ([Landing page](site.md#landing-page),
+  [Detail page](site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
   `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region

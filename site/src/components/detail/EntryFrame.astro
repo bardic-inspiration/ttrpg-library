@@ -1,0 +1,67 @@
+---
+// Coordinates a detail page's sheet and margin (docs/site.md#detail-page): renders the body slot
+// once, removes its repeated stat-block header, extracts and anchors top-level `<h2>` headings for
+// the margin's "On this page" list, and lays out the sheet beside the sticky margin.
+import type { LoadedEntry } from '../../lib/library';
+import type { Provenance } from '../../lib/detail';
+import { bodyHeadings, heroSubtitle, splitNameHeader } from '../../lib/detail';
+import type { MarginSection, PageSource } from '../../lib/margin';
+import type { RefTarget } from '../../lib/refs';
+import type { SourceBandData } from '../../lib/source-band';
+import { present } from '../../lib/display';
+import { renderMarkdown } from '../../lib/markdown';
+import EntryMargin from './EntryMargin.astro';
+import EntrySheet from './EntrySheet.astro';
+
+interface Props {
+  loaded: LoadedEntry;
+  typeLabel: string;
+  typePlural: string;
+  eyebrow: string;
+  band?: SourceBandData;
+  provenance: Provenance;
+  names: Map<string, string>;
+  paths?: Map<string, string>;
+  sections: MarginSection[];
+  similar: RefTarget[];
+  pageSource: PageSource;
+}
+
+const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource } = Astro.props;
+const { entry } = loaded;
+const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
+const extraBody = await Astro.slots.render('default');
+const subtitle = heroSubtitle(rawSubtitle, typeLabel, entry.summary);
+const loreHtml = present(entry.description)
+  ? `<section class="entry-detail__lore" aria-labelledby="lore-heading"><h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2><div class="lore">${renderMarkdown(entry.description!, { names, ruleset: entry.ruleset, paths })}</div></section>`
+  : '';
+const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
+---
+<div class="entry-detail" data-type={entry.type}>
+  <EntrySheet
+    loaded={loaded}
+    typeLabel={typeLabel}
+    eyebrow={eyebrow}
+    band={band}
+    provenance={provenance}
+    names={names}
+    paths={paths}
+    bodyHtml={bodyHtml}
+    subtitleHtml={subtitle}
+  >
+    <slot name="actions" slot="actions" />
+  </EntrySheet>
+
+  <EntryMargin headings={headings} sections={sections} similar={similar} typePlural={typePlural} pageSource={pageSource} />
+</div>
+
+<style>
+  @layer components {
+    .entry-detail {
+      display: grid;
+      grid-template-columns: var(--detail-columns);
+      gap: var(--space-l);
+      align-items: start;
+    }
+  }
+</style>
