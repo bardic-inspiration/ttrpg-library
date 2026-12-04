@@ -47,7 +47,9 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
       else contents.removeAttribute('data-closing');
     }
   };
-  const onTransitionEnd = () => {
+  // Only the drawer's own slide ends the closing state; a link's transition inside it bubbles here too.
+  const onTransitionEnd = (event: Event) => {
+    if (event.target !== contents) return;
     if (!isOpen()) contents.removeAttribute('data-closing');
   };
 
