@@ -71,7 +71,7 @@ export function applyFilters(records: LibraryRecord[], filters: Map<string, Matc
 }
 
 /** Text folded for matching: lowercase, with accents stripped, so "é" matches "e". */
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /**
  * Records whose name contains the query (docs/site.md#gallery "Search"), ignoring case and
