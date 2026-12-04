@@ -1,0 +1,183 @@
+---
+// The detail page's margin (docs/site.md#detail-page): On this page (two or more top-level
+// headings), each label's links (rules as term chips, entries as entry rows with the page's own
+// source first and different sources colored and tagged, first eight then "Show all <n>"), and
+// Similar <plural>. Each section sits under a small uppercase label over a strong rule, omitted
+// when empty.
+import type { PageHeading } from '../../lib/detail';
+import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '../../lib/margin';
+import type { RefTarget } from '../../lib/refs';
+import { url } from '../../lib/url';
+import Button from '../shared/Button.astro';
+import EntryRow from '../shared/EntryRow.astro';
+import TermChip from '../shared/TermChip.astro';
+
+interface Props {
+  headings: PageHeading[];
+  sections: MarginSection[];
+  similar: RefTarget[];
+  typePlural: string;
+  pageSource: PageSource;
+}
+
+const { headings, sections, similar, typePlural, pageSource } = Astro.props;
+const showToc = headings.length >= 2;
+const hasContent = showToc || sections.length > 0 || similar.length > 0;
+const crossSource = (target: RefTarget) =>
+  isDifferentSource(target, pageSource) ? { official: target.official, ...(target.sourceName !== undefined && { name: target.sourceName }) } : undefined;
+---
+{hasContent && (
+  <aside class="entry-margin" aria-label="About this entry">
+    {showToc && (
+      <nav class="entry-margin__section entry-margin__toc" aria-labelledby="on-this-page-heading">
+        <h2 id="on-this-page-heading" class="entry-margin__label">On this page</h2>
+        <ul class="entry-margin__toc-list">
+          {headings.map((heading) => (
+            <li><a href={`#${heading.id}`}>{heading.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {sections.map((section) => (
+      <section class="entry-margin__section" aria-labelledby={section.id}>
+        <h2 id={section.id} class="entry-margin__label">
+          {section.label}
+          {section.entries.length > 0 && (
+            <span class="entry-margin__count"> · {(section.rules.length + section.entries.length).toLocaleString('en')}</span>
+          )}
+        </h2>
+        {section.rules.length > 0 && (
+          <div class="entry-margin__chips">
+            {section.rules.map((target) => <TermChip href={url(target.path)} name={target.name} />)}
+          </div>
+        )}
+        {section.entries.length > 0 && (
+          <>
+            <ul class="entry-rows entry-margin__rows">
+              {section.entries.map((target, i) => (
+                <EntryRow
+                  href={url(target.path)}
+                  name={target.name}
+                  keyLine={target.keyLine}
+                  type={target.type}
+                  source={crossSource(target)}
+                  overflow={i >= MARGIN_VISIBLE}
+                />
+              ))}
+            </ul>
+            {section.entries.length > MARGIN_VISIBLE && (
+              <Button variant="link" class="entry-margin__more" data-margin-more hidden>
+                Show all {section.entries.length.toLocaleString('en')}<span class="visually-hidden"> {section.label}</span>
+              </Button>
+            )}
+          </>
+        )}
+      </section>
+    ))}
+
+    {similar.length > 0 && (
+      <section class="entry-margin__section" aria-labelledby="margin-similar">
+        <h2 id="margin-similar" class="entry-margin__label">Similar {typePlural.toLowerCase()}</h2>
+        <ul class="entry-rows entry-margin__rows">
+          {similar.map((target) => (
+            <EntryRow
+              href={url(target.path)}
+              name={target.name}
+              keyLine={target.keyLine}
+              type={target.type}
+              source={crossSource(target)}
+            />
+          ))}
+        </ul>
+      </section>
+    )}
+  </aside>
+)}
+
+<script>
+  import { initMarginMore } from '../../lib/detail';
+
+  for (const margin of document.querySelectorAll<HTMLElement>('.entry-margin')) initMarginMore(margin);
+</script>
+
+<style>
+  @layer components {
+    .entry-margin {
+      display: grid;
+      grid-template-columns: var(--detail-margin-columns);
+      gap: var(--space-m) var(--space-l);
+      position: var(--detail-margin-position);
+      inset-block-start: calc(var(--top-bar-block-size) + var(--space-s));
+      max-block-size: var(--detail-margin-max-height);
+      overflow-y: var(--detail-margin-overflow);
+      scrollbar-width: thin;
+      min-inline-size: 0;
+    }
+
+    .entry-margin__section {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .entry-margin__label {
+      margin: 0;
+      padding-block-end: var(--space-3xs);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+      font-family: var(--font-ui);
+      font-size: var(--detail-margin-label-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--detail-margin-label-tracking);
+      line-height: var(--leading-ui);
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .entry-margin__count {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-margin__toc-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      & a {
+        display: block;
+        padding: var(--space-3xs) 0 var(--space-3xs) var(--space-xs);
+        border-inline-start: var(--border-width-strong) solid var(--color-rule-strong);
+        font-family: var(--font-ui);
+        font-size: var(--text-small);
+        line-height: var(--leading-ui);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition:
+          border-color var(--duration-quick),
+          color var(--duration-quick);
+
+        &:hover,
+        &:focus-visible {
+          border-inline-start-color: var(--accent);
+          color: var(--accent);
+          text-decoration: none;
+        }
+      }
+    }
+
+    .entry-margin__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs);
+    }
+
+    .entry-margin__rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entry-margin__more {
+      justify-self: start;
+    }
+  }
+</style>

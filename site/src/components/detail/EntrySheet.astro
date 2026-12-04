@@ -21,12 +21,17 @@ interface Props {
   provenance: Provenance;
   names: Map<string, string>;
   paths?: Map<string, string>;
+  /** Pre-rendered body HTML (template, page sections, and lore) with heading anchors injected. */
+  bodyHtml?: string;
+  /** Pre-extracted hero subtitle HTML paired with `bodyHtml`. */
+  subtitleHtml?: string;
 }
 
-const { loaded, typeLabel, eyebrow, band, provenance, names, paths } = Astro.props;
+const { loaded, typeLabel, eyebrow, band, provenance, names, paths, bodyHtml, subtitleHtml } = Astro.props;
 const { entry } = loaded;
-const { subtitle: rawSubtitle, body } = splitNameHeader(await Astro.slots.render('body'));
-const subtitle = heroSubtitle(rawSubtitle, typeLabel, entry.summary);
+const split = bodyHtml === undefined ? splitNameHeader(await Astro.slots.render('body')) : undefined;
+const body = bodyHtml ?? split!.body;
+const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabel, entry.summary) : subtitleHtml;
 // A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
 const nameParts = entry.name.split('/');
 ---
@@ -49,12 +54,16 @@ const nameParts = entry.name.split('/');
 
   <div class="entry-body">
     <Fragment set:html={body} />
-    <slot />
-    {present(entry.description) && (
-      <section class="entry-detail__lore" aria-labelledby="lore-heading">
-        <h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2>
-        <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
-      </section>
+    {bodyHtml === undefined && (
+      <>
+        <slot />
+        {present(entry.description) && (
+          <section class="entry-detail__lore" aria-labelledby="lore-heading">
+            <h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2>
+            <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
+          </section>
+        )}
+      </>
     )}
   </div>
 
@@ -141,6 +150,10 @@ const nameParts = entry.name.split('/');
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-section);
+
+      & :global([id]) {
+        scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--space-s));
+      }
     }
 
     /* Creatures flow in two columns with a rule between them from a 42rem sheet (tokens/components.css). */
@@ -150,18 +163,18 @@ const nameParts = entry.name.split('/');
       column-rule: var(--creature-column-rule);
     }
 
-    .entry-detail__lore {
+    .entry-body :global(.entry-detail__lore) {
       padding-block-start: var(--space-s);
       border-block-start: var(--border-width) solid var(--color-rule);
     }
 
-    .entry-detail__lore-heading {
+    .entry-body :global(.entry-detail__lore-heading) {
       font-size: var(--statblock-screen-heading-size);
       color: var(--accent);
       margin-block-end: var(--flow-text);
     }
 
-    .lore {
+    .entry-body :global(.lore) {
       color: var(--color-text-secondary);
       display: flow-root;
 

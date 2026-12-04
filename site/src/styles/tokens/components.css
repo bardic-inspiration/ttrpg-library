@@ -120,6 +120,8 @@
     --detail-hero-bar-width: var(--size-hero-bar);
     --detail-hero-bar-height: var(--stroke-thick);
     --detail-provenance-size: var(--font-size-detail);
+    --detail-margin-label-size: var(--font-size-margin-label);
+    --detail-margin-label-tracking: var(--tracking-margin);
     --detail-action-flex: 1 1 auto;
     --detail-column-gap: var(--size-detail-column-gap);
     --creature-columns: 1;

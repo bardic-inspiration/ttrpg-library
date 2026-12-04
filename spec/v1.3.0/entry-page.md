@@ -19,62 +19,18 @@ content kept distinct), P6, and P9.
 ## Current
 
 - [Detail page](../../docs/site.md#detail-page): the two-column sheet and margin
-  layout, hero, screen stat block, Links and Homebrew links in the margin, and
-  provenance.
+  layout, hero, screen stat block, On this page, one-list-per-label links with
+  rule chips and entry rows, similar entries, and provenance.
 - [Breadcrumbs](../../docs/site.md#breadcrumbs): the detail page's trail.
 - Code: `site/src/components/detail/EntryDetail.astro`,
+  `site/src/components/detail/EntryFrame.astro`,
   `site/src/components/detail/EntrySheet.astro`,
+  `site/src/components/detail/EntryMargin.astro`,
   `site/src/components/detail/EntryActions.tsx`, `site/src/lib/refs.ts`,
+  `site/src/lib/margin.ts`, `site/src/lib/similar.ts`,
   `site/src/pages/[ruleset]/[type]/[id].astro`.
 
 ## Design
-
-### The margin
-
-The margin's sections, each under a small uppercase label, in order, each left
-out when empty:
-
-1. **On this page:** links to the body's top-level section headings (Traits,
-   Actions, Legendary Actions; a class's sections), when there are two or more.
-2. **Each label's links** ([Detail page](../../docs/site.md#detail-page)
-   "Forward refs and back-refs"), under the ruleset's labels:
-   - Links to rules (glossary terms, conditions, equipment) as chips linking
-     to the rule's section, which [lookup.md](lookup.md) "Rule and entry
-     previews" makes open in place; "Rules referenced" for the generic
-     references label.
-   - Links to entries as rows: name and key line, "Mentions" for the generic
-     references label, with its count. The first eight show, then "Show all
-     <n>".
-3. **Similar <plural>:** up to six entries like this one ("Similar entries").
-
-**Look.** Each label is Alegreya Sans 700 at `0.74rem`, uppercase, tracked
-`0.12em`, in the muted ink, over a strong rule; a list's count follows it
-("Casts · 5"). On this page is a list of links with a `2px` strong rule on
-its start edge, which takes the type's accent on the hovered link. Rule links
-are term chips ([Shared components](../../docs/styling.md#shared-components)), and entry links are
-entry rows with their key lines. "Show all <n>" is a link button.
-
-**One list per label.** The Homebrew section after Links goes. A label's
-links are one list: the page's own source's entries first, then the others.
-An entry from a different source than the page's reads in that source's
-color (green for official, brown for homebrew), with a second line holding an
-"Official" or "Homebrew" tag and the source's name.
-
-### Similar entries
-
-Each type may declare `similar` in the registry:
-`{ "match": [paths], "prefer": [paths], "near": path }`. Candidates are the
-type's other entries whose `match` facets equal this one's; those whose
-`prefer` facets also match come first, then by distance on `near`, then by
-name. The build computes the first six per entry. A type without `similar`
-lists entries from the same source, by name.
-
-| Type | match | prefer | near |
-|---|---|---|---|
-| creature | creature type | | CR |
-| spell | level | school | |
-| item | category | rarity | |
-| subclass | class | | |
 
 ### The set
 
@@ -132,11 +88,6 @@ Every item but the entry is a link.
 
 ## Cases
 
-- `creature/adult-black-dragon`: margin lists On this page (Traits, Actions,
-  Legendary Actions), Rules referenced (Disadvantage, Concentration, Speed),
-  Casts (five spells), and Similar creatures (dragons nearest CR 14).
-- `item/adamantine-armor`: Similar items lists homebrew armors in brown with
-  Homebrew tags.
 - `creature/blindclaw-crayfish` opened from its source page: "2 of 73 creatures
   in Bardic's Compendium of Test Fixtures"; next is the third creature by name.
 - `creature/scree-pika` opened from search with the creature list on official
@@ -144,15 +95,12 @@ Every item but the entry is a link.
   with Official and its source.
 - `item/arrow-catching-shield` on a phone: previous and next fill the width in
   two equal columns.
-- `class/wizard`: On this page lists its top-level sections.
 
 ## Done when
 
 - Tests cover the set: its choice by where the page was opened, its kept and
   cleared states, the outside case, and Reset filters adding the entry's
   source.
-- Tests cover `similar` for each declared type, and the fallback.
-- A test checks a label's links list the page's source first and tag the rest.
 - `npm run a11y` passes on the first detail page of each type.
 
 ## Out of scope

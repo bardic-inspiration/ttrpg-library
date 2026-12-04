@@ -34,11 +34,19 @@ export interface Facet {
   cardOnly?: boolean;
 }
 
+/** How a type finds similar entries on its detail page (docs/site.md#type-registry). */
+export interface SimilarConfig {
+  match?: string[];
+  prefer?: string[];
+  near?: string;
+}
+
 export interface TypeConfig {
   label: string;
   plural: string;
   template: string;
   facets: Facet[];
+  similar?: SimilarConfig;
   [key: string]: unknown;
 }
 

@@ -22,6 +22,13 @@ export interface RefTarget {
   path: string;
   /** Whether it's official: official content (docs/content-model.md#source-and-author), or a primitive or group of the rules. */
   official: boolean;
+  /** True for a ruleset primitive or group (linking to a rules page section). */
+  rule?: boolean;
+  /** The entry's key line (docs/site.md#key-lines), when known. */
+  keyLine?: string;
+  /** The sidebar source key and name the target counts under (docs/site.md#contents-sidebar). */
+  sourceKey?: string;
+  sourceName?: string;
 }
 
 export interface RefGroup {

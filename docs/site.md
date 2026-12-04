@@ -45,6 +45,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `view` | `"table"` or `"cards"`: the layout the type's list opens in ([Gallery](#gallery) "The page"). Default `"table"` |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
+| `similar` | `{ "match"?: [paths], "prefer"?: [paths], "near"?: path }`: how a detail page ranks similar entries of the type ([Detail page](#detail-page)); each path names one of the type's `facets` (`near` a `range` facet). A type without it falls back to entries from the same source, by name |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
 
 A facet's `kind` is `range` (numbers) or `enum` (strings, string arrays,
@@ -246,8 +247,10 @@ and the page. The page scrolls as a page, the Library included
   to its first link, and makes the main column inert. Escape and the scrim
   close it and return focus to the button; following a link closes it. A drawer
   left open as the window widens past the breakpoint closes. Closed, it's
-  hidden (`--drawer-closed-visibility`) once it has slid out, so its links
-  aren't in the tab order, and opening shows it at once so focus can move in.
+  hidden (`--drawer-closed-visibility`) once it has slid out (the closing
+  transition runs only with `data-closing`, so initial setup on page load never
+  flashes open), so its links aren't in the tab order, and opening shows it at
+  once so focus can move in.
 - **Without JavaScript** the menu button stays hidden, and below `56rem` the
   sidebar follows the page instead.
 - **The top bar** (`.site-header`) is sticky at the top of the main column,
@@ -1072,7 +1075,8 @@ reader sees says "Collection", while code and storage keep `cart`.
 ### Detail page
 
 From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
-`components/detail/EntrySheet.astro`) lays out in two columns: the **sheet**
+`components/detail/EntryFrame.astro`, `components/detail/EntrySheet.astro`,
+`components/detail/EntryMargin.astro`) lays out in two columns: the **sheet**
 (the entry, on `--sheet-bg` with `--sheet-border`, `--sheet-radius`, and
 `--sheet-shadow`, padded `--detail-sheet-padding-top` above and
 `--detail-sheet-padding-inline` at the sides) beside a `17.5rem` **margin**
@@ -1145,24 +1149,46 @@ follows the sheet, its sections flowing in columns.
   imported entry's line adds "Adapted from a work by <author>", linked to the
   source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
-- **Forward refs and back-refs** sit in the margin `<aside>` as links
-  ([content-model.md](content-model.md#references)); a page type's include
-  its components' ([content-model.md](content-model.md#components)). A
-  back-link into one of a map's zones is listed under that zone by the map's
-  template ([Maps](rulesets.md#maps)), not again here (`outsideZones` in
-  `site/src/lib/map.ts`). Each
-  label's links are a shared disclosure (`Details`,
-  [Shared components](styling.md#shared-components)) that starts open, with
-  the label as its toggle. A target listed under a specific label isn't
-  listed again under the generic "References" or "Referenced by"
-  ([The ruleset module](rulesets.md#the-ruleset-module)).
-- **Homebrew links.** On an official entry's page, links to homebrew entries
-  ([Source and author](content-model.md#source-and-author)) are moved out of Links into a
-  **Homebrew** section after it, under the same labels: a custom spell that
-  names an SRD class is listed there under "Spells", not in the class's
-  spell list. A label with links on both sides shows in both sections, and
-  a page without homebrew links has no Homebrew section. A homebrew page's
-  links aren't split (`splitHomebrew` in `site/src/lib/refs.ts`).
+- **The margin** (`components/detail/EntryMargin.astro`, data from
+  `site/src/lib/margin.ts` and `site/src/lib/similar.ts`) holds its sections in
+  order, each omitted when empty, each under a small uppercase label
+  (Alegreya Sans 700 at `0.74rem`, tracked `0.12em`, muted ink, over a strong
+  rule):
+  1. **On this page:** links to the body's top-level `h2` section headings
+     (`bodyHeadings` in `site/src/lib/detail.ts`, reusing existing section or
+     accordion ids and adding `section-<slug>` ids to bare headings) when there
+     are two or more, with a `2px` strong rule on the start edge that takes the
+     type's accent on hover or focus.
+  2. **Each label's links** ([content-model.md](content-model.md#references)):
+     forward refs and back-refs grouped under the ruleset's labels; a page
+     type's include its components'
+     ([content-model.md](content-model.md#components)), and a back-link into a
+     map's zone stays under its zone (`outsideZones` in `site/src/lib/map.ts`).
+     A target listed under a specific label isn't listed again under the generic
+     "References" or "Referenced by"
+     ([The ruleset module](rulesets.md#the-ruleset-module)).
+     - Links to rules (primitives and groups of the ruleset) render as term
+       chips ([Shared components](styling.md#shared-components) "Term chip");
+       under the generic forward label they sit under **Rules referenced**.
+     - Links to entries render as entry rows with their key lines
+       ([Shared components](styling.md#shared-components) "Entry row"), under
+       **Mentions** for the generic forward label, with the list's count after
+       the label ("Casts · 5"). One list per label holds the page's own source's
+       entries first, then entries from other sources, which read in their
+       source's color (green for official, brown for homebrew) with a second
+       line holding an "Official" or "Homebrew" tag and the source's name. With
+       JavaScript, the first eight rows show and a **Show all <n>** link button
+       reveals the rest (`initMarginMore` in `site/src/lib/detail.ts`); without
+       JavaScript every row stays visible and the button stays hidden.
+  3. **Similar <plural>:** up to six entries like this one, computed at build
+     time (`buildMarginIndex` in `site/src/lib/margin.ts`, `similarEntries` in
+     `site/src/lib/similar.ts`). When the type declares `similar` in the
+     registry (`creature`: creature type near CR; `spell`: level preferring
+     school; `item`: category preferring rarity; `subclass`: class), candidates
+     are the type's other entries matching `match`, ordered by `prefer` matches,
+     then distance on `near`, then name; a type without `similar` lists entries
+     from the same source, by name. Entries from another source than the page's
+     carry the same source color, status tag, and source name.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator

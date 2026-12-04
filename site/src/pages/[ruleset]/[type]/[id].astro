@@ -8,7 +8,8 @@ import Base from '../../../layouts/Base.astro';
 import EntryDetail from '../../../components/detail/EntryDetail.astro';
 import EntryActions from '../../../components/detail/EntryActions';
 import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import { entryNames, loadEntries, refPaths, refTargets, type LoadedEntry } from '../../../lib/library';
+import { entryNames, loadEntries, refPaths, type LoadedEntry } from '../../../lib/library';
+import { buildMarginIndex } from '../../../lib/margin';
 import { loadRules } from '../../../lib/rules';
 import { hasCalculator } from '../../../lib/encounter';
 import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
@@ -19,20 +20,21 @@ import type { Registry } from '../../../lib/gallery/config';
 import registry from '@library/config/types.json';
 
 type Props =
-  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; moved?: undefined }
+  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; similar: RefTarget[]; moved?: undefined }
   | { moved: { name: string; to: string } };
 
 export const getStaticPaths = (() => {
+  const reg = registry as unknown as Registry;
   const rules = loadRules();
   const all = loadEntries(rules);
   const names = entryNames(all, rules);
   const paths = refPaths(rules, all);
-  const targets = refTargets(all, rules);
+  const margin = buildMarginIndex(all, rules, reg);
   const pages = all.map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
-    props: { loaded, names, paths, targets } as Props,
+    props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) } as Props,
   }));
-  const moved = formerTypes(registry as unknown as Registry).flatMap((former) =>
+  const moved = formerTypes(reg).flatMap((former) =>
     all
       .filter(({ entry }) => entry.ruleset === former.ruleset && entry.type === former.to)
       .map(({ entry }) => ({
@@ -60,7 +62,7 @@ const props = Astro.props;
       type: 'article',
     }}
   >
-    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets}>
+    <EntryDetail loaded={props.loaded} names={props.names} paths={props.paths} targets={props.targets} similar={props.similar}>
       <EntryActions
         slot="actions"
         client:load

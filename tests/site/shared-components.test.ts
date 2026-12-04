@@ -201,10 +201,16 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     );
   });
 
-  it('renders the same entry row from Preact and from Astro, and from Preact a control after its link', async () => {
+  it('renders the same entry row from Preact and from Astro, including cross-source tagging, overflow, and Preact actions', async () => {
     const container = await AstroContainer.create();
     const props = { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew', type: 'character' };
     expect(renderToString(h(EntryRowPreact, props))).toBe(await container.renderToString(EntryRow, { props }));
+    const cross = { href: '/c/', name: 'Bramble Scale Mail', keyLine: 'Uncommon Armor', type: 'item', source: { official: false, name: 'Bardic Compendium' }, overflow: true };
+    const crossHtml = renderToString(h(EntryRowPreact, cross));
+    expect(crossHtml).toBe(
+      '<li class="entry-row entry-row--homebrew" data-type="item" data-overflow><a href="/c/"><span class="entry-row__name">Bramble Scale Mail</span><span class="entry-row__key">Uncommon Armor</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Bardic Compendium</span></span></a></li>',
+    );
+    expect(await container.renderToString(EntryRow, { props: cross })).toBe(crossHtml);
     expect(renderToString(h(EntryRowPreact, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
       '<li class="entry-row entry-row--action"><a href="/a/"><span class="entry-row__name">Aboleth</span></a><button type="button" class="button button--icon" aria-label="Remove Aboleth">×</button></li>',
     );
