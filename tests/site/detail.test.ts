@@ -422,5 +422,15 @@ describe('detail helpers and actions (docs/site.md#detail-page)', () => {
     expect(html).toContain('button--ghost');
     expect(html).toContain('Copy link');
   });
+
+  it('passes type-scoped facetData to detail pages instead of the full library facetData', async () => {
+    const route = (await import('../../site/src/pages/[ruleset]/[type]/[id].astro')) as unknown as {
+      getStaticPaths: () => { params: { ruleset: string; type: string; id: string }; props: { facetData?: { names: Record<string, string>; groups: Record<string, unknown> } } }[];
+    };
+    const creaturePage = route.getStaticPaths().find((p) => p.params.type === 'creature' && p.props.facetData !== undefined);
+    expect(creaturePage?.props.facetData).toBeDefined();
+    expect(Object.keys(creaturePage?.props.facetData?.names ?? {}).every((k) => k.startsWith('condition/'))).toBe(true);
+    expect(creaturePage?.props.facetData?.groups).toEqual({});
+  });
 });
 
