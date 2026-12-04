@@ -1231,7 +1231,9 @@ follows the sheet, its sections flowing in columns.
     still outside (a homebrew entry under the official-only default), Sources
     also take the entry's source (or author if uncollected) so the set holds
     it. The page then shows its pager in the new set, the toast says
-    "<Plural> filters reset", and focus moves to the set line's link.
+    "<Plural> filters reset", and focus moves to the set line's link. An
+    entry missing from `library.json` can't join a set, so Reset leaves it
+    outside and saves nothing.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
     far horizontally as vertically, within 0.7s, not starting in a table that
     scrolls sideways) goes to the next entry leftward and the previous

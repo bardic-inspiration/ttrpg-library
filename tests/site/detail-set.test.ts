@@ -210,7 +210,7 @@ describe('resetDetailFilters', () => {
   it('adds a homebrew entry’s source alongside Official so the reset set holds it', () => {
     const s = memoryStore();
     saveQuery('dnd-5e-2024', 'creature', '?f.stats.cr=10..20', s);
-    const { resolved, toast } = resetDetailFilters(detailOf(RECORDS[7]!), RECORDS, registry, facetData, BASE, s);
+    const { resolved, toast } = resetDetailFilters(detailOf(RECORDS[7]!), RECORDS, registry, facetData, BASE, s)!;
     expect(toast).toBe('Creatures filters reset');
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
@@ -225,7 +225,7 @@ describe('resetDetailFilters', () => {
 
   it('adds an uncollected homebrew entry’s author alongside Official', () => {
     const s = memoryStore();
-    const { resolved } = resetDetailFilters(detailOf(RECORDS[8]!), RECORDS, registry, facetData, BASE, s);
+    const { resolved } = resetDetailFilters(detailOf(RECORDS[8]!), RECORDS, registry, facetData, BASE, s)!;
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
     expect(readQuery('dnd-5e-2024', 'creature', s)).toContain('bardic-inspiration');
@@ -235,7 +235,7 @@ describe('resetDetailFilters', () => {
   it('resets to defaults alone for an official entry excluded by a type filter', () => {
     const s = memoryStore();
     saveQuery('dnd-5e-2024', 'creature', '?f.stats.cr=10..20', s);
-    const { resolved, toast } = resetDetailFilters(detailOf(RECORDS[3]!), RECORDS, registry, facetData, BASE, s);
+    const { resolved, toast } = resetDetailFilters(detailOf(RECORDS[3]!), RECORDS, registry, facetData, BASE, s)!;
     expect(toast).toBe('Creatures filters reset');
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
@@ -243,6 +243,17 @@ describe('resetDetailFilters', () => {
     // Goblin (CR 0.25) is first under creature defaultSort (stats.cr:asc).
     expect(resolved.setLine).toBe('1 of 4 creatures · Official');
     expect(readQuery('dnd-5e-2024', 'creature', s)).toBe('');
+  });
+});
+
+describe('resetDetailFilters when the entry is missing from the library', () => {
+  it('returns nothing and saves nothing, so the page stays outside the set', () => {
+    const s = memoryStore();
+    saveQuery('dnd-5e-2024', 'creature', '?f.stats.cr=10..20', s);
+    const result = resetDetailFilters(detailOf(creature('missing-wisp', 'Missing Wisp')), RECORDS, registry, facetData, BASE, s);
+    expect(result).toBeUndefined();
+    expect(readSet(s)).toBeUndefined();
+    expect(readQuery('dnd-5e-2024', 'creature', s)).toBe('?f.stats.cr=10..20');
   });
 });
 

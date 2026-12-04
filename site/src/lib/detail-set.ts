@@ -248,7 +248,8 @@ export function resolveDetailSet(
 /**
  * Resets the type's saved filters to defaults; if the entry is still outside (e.g. homebrew under
  * the official-only default), adds the entry's source (or author if uncollected) to Sources so the
- * set holds it. Saves the new query and set, and returns the resolved set and toast message.
+ * set holds it. Saves the new query and set, and returns the resolved set and toast message. Returns
+ * undefined, saving nothing, if the entry still isn't in the set (it's missing from the library).
  */
 export function resetDetailFilters(
   entry: DetailEntry,
@@ -257,7 +258,7 @@ export function resetDetailFilters(
   facetData: FacetData,
   base: string,
   store?: SessionStore | null,
-): { resolved: Extract<ResolvedSet, { kind: 'in' }>; toast: string } {
+): { resolved: Extract<ResolvedSet, { kind: 'in' }>; toast: string } | undefined {
   const config = detailConfig(entry, registry, facetData);
   const state = initialState(config);
   const info = activeType(config, state.filters);
@@ -283,6 +284,8 @@ export function resetDetailFilters(
     state.filters = filters;
     shown = computeView(rulesetRecords, config, state).results;
   }
+  // An entry missing from the fetched library can't join any set: leave the page outside it.
+  if (!shown.some((r) => cartKey(r) === entryKey)) return undefined;
 
   const query = withoutType(toQuery(state, config));
   const href = `${base}${typePath(entry.ruleset, entry.type)}${query}`;

@@ -193,7 +193,9 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
   if (resolved.kind === 'out') {
     const onReset = () => {
       if (!records) return;
-      const { resolved: next, toast } = resetDetailFilters(entry, records, registry, facetData, base);
+      const reset = resetDetailFilters(entry, records, registry, facetData, base);
+      if (!reset) return;
+      const { resolved: next, toast } = reset;
       focusSetLink.current = true;
       setResolved(next);
       showToast(toast);
