@@ -4,7 +4,7 @@
 # the `migration` label, which the labeler adds; its label event starts no new
 # run (it uses GITHUB_TOKEN), so the lane job reads the PR's live labels and
 # waits for it. Label events from people re-run the workflow, so adding
-# `milestone` runs every check, accessibility included. A docs-only PR runs only
+# `milestone` runs every check. A docs-only PR runs only
 # the lane rules; a text-only PR adds the tests.
 name: validate
 
@@ -135,38 +135,9 @@ jobs:
           path: site/dist-originals
           retention-days: 7
 
-  # docs/workflow.md#milestone-prs: accessibility checks against the site
-  # content-checks built (docs/styling.md#accessibility), on milestone PRs only.
-  a11y:
-    needs: [lane, content-checks]
-    if: needs.lane.outputs.milestone == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          check-latest: true
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v8
-        with:
-          name: site
-          path: site/dist
-      - id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - run: npm run a11y
-
   validate:
     if: always()
-    needs: [lane, content-checks, dev-checks, originals, a11y]
+    needs: [lane, content-checks, dev-checks, originals]
     runs-on: ubuntu-latest
     steps:
       - name: Every job the lane needs passed
@@ -174,19 +145,17 @@ jobs:
           LANE: ${{ needs.lane.outputs.lane }}
           DOCS_ONLY: ${{ needs.lane.outputs.docs-only }}
           TEXT_ONLY: ${{ needs.lane.outputs.text-only }}
-          MILESTONE: ${{ needs.lane.outputs.milestone }}
           ORIGINALS: ${{ needs.lane.outputs.originals-changed }}
           VALIDATE_NEEDED: ${{ needs.lane.outputs.validate-needed }}
           LANE_RESULT: ${{ needs.lane.result }}
           CONTENT_RESULT: ${{ needs.content-checks.result }}
           DEV_RESULT: ${{ needs.dev-checks.result }}
-          A11Y_RESULT: ${{ needs.a11y.result }}
           ORIGINALS_RESULT: ${{ needs.originals.result }}
         run: |
-          echo "lane: $LANE_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, text only: ${TEXT_ONLY:-false}, milestone: ${MILESTONE:-false}, originals changed: ${ORIGINALS:-false}, validate needed: ${VALIDATE_NEEDED:-false}), content-checks: $CONTENT_RESULT, dev-checks: $DEV_RESULT, originals: $ORIGINALS_RESULT, a11y: $A11Y_RESULT"
+          echo "lane: $LANE_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, text only: ${TEXT_ONLY:-false}, originals changed: ${ORIGINALS:-false}, validate needed: ${VALIDATE_NEEDED:-false}), content-checks: $CONTENT_RESULT, dev-checks: $DEV_RESULT, originals: $ORIGINALS_RESULT"
           [ "$LANE_RESULT" = success ] || { echo "::error::lane did not pass"; exit 1; }
           if [ "$DOCS_ONLY" = true ]; then
-            [ "$CONTENT_RESULT" = skipped ] && [ "$DEV_RESULT" = skipped ] && [ "$ORIGINALS_RESULT" = skipped ] && [ "$A11Y_RESULT" = skipped ] || { echo "::error::checks ran on a docs-only PR"; exit 1; }
+            [ "$CONTENT_RESULT" = skipped ] && [ "$DEV_RESULT" = skipped ] && [ "$ORIGINALS_RESULT" = skipped ] || { echo "::error::checks ran on a docs-only PR"; exit 1; }
             exit 0
           fi
           if [ "$TEXT_ONLY" = true ] || [ "$VALIDATE_NEEDED" != true ]; then
@@ -203,9 +172,4 @@ jobs:
             [ "$ORIGINALS_RESULT" = success ] || { echo "::error::originals did not pass"; exit 1; }
           else
             [ "$ORIGINALS_RESULT" = skipped ] || { echo "::error::originals ran without a change to the original-ruleset fixtures"; exit 1; }
-          fi
-          if [ "$MILESTONE" = true ]; then
-            [ "$A11Y_RESULT" = success ] || { echo "::error::a11y did not pass on a milestone PR"; exit 1; }
-          else
-            [ "$A11Y_RESULT" = skipped ] || { echo "::error::a11y ran without the milestone label"; exit 1; }
           fi

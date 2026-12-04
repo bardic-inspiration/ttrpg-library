@@ -3,8 +3,7 @@
  * site has one palette. Components read these, never the primitives. Edit this
  * file to change what a role looks like.
  *
- * The milestone accessibility review checks the docs/styling.md#accessibility
- * contrast pairs.
+ * The docs/styling.md#accessibility contrast pairs apply to these tokens.
  */
 @layer tokens {
   :root {

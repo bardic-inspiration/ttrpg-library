@@ -405,8 +405,8 @@ Target: WCAG 2.2 AA.
   desk, the sheet, and the raised sheet, the sheet on the confirm green, and
   the gilt on the homebrew spine. The sheet reaches 4.5:1 on the ink and the
   deep ink (a primary button and the toast), white on the accent (a count
-  badge), and the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts` checks these. Axe checks rendered contrast on milestone PRs, and the
-  milestone review checks the rest ([Milestone review](workflow.md#milestone-review)).
+  badge), and the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts` checks these. Axe checks rendered contrast when `npm run a11y` runs
+  before a release.
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
 - **Keyboard.** Every control is reachable and operable by keyboard, in visual
@@ -459,10 +459,11 @@ Target: WCAG 2.2 AA.
   with the drawer open, it fails on any interface text that says "cart"
   (`scripts/a11y/wording.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
-  fails and the path exists, as in cloud sessions. CI runs it only on the PR that closes a milestone
-  ([Milestone PRs](workflow.md#milestone-prs)).
-- **Milestone review.** Everything axe can't check is reviewed by a human once
-  per milestone against WCAG 2.2 AA ([Milestone review](workflow.md#milestone-review)).
+  fails and the path exists, as in cloud sessions. CI doesn't run it; the session
+  runs it as part of the review before a release ([Releases](workflow.md#releases)).
+- **No manual review.** The project has one owner and no manual screen-reader
+  or keyboard audit. What axe can't check is held to the rules above when the
+  code is written.
 
 ### Refinement workflow
 
@@ -483,8 +484,8 @@ Target: WCAG 2.2 AA.
 - **Snapshots on demand.** `npm run snapshots [label]` captures the style guide,
   the home page (the first entry's ruleset's landing page), and one detail page per
   type from the built site, full-page at 390, 820, and 1440px wide (an 800px viewport height), into the git-ignored
-  `snapshots/<label>/` folder as `<page>-<width>.png`. These are the widths a
-  UI PR shows ([UI screenshots](workflow.md#ui-screenshots)). A label is one
+  `snapshots/<label>/` folder as `<page>-<width>.png`. These are the widths
+  UI screenshots show ([UI screenshots](workflow.md#ui-screenshots)). A label is one
   plain folder name; without one it's the current UTC time. It's not a CI
   gate, so deliberate design changes never fight a failing snapshot test.
 - **Audits.** The [`ui-review`](../.claude/skills/ui-review/SKILL.md) skill

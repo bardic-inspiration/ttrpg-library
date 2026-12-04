@@ -80,7 +80,7 @@ When the issue is the last open task of the active milestone, the
 orchestrator adds this line after the first paragraph:
 
 ```text
-This is the last open task of #<milestone>: its PR is the milestone PR (docs/workflow.md "Milestone PRs" and "Milestone review").
+This is the last open task of #<milestone>: its PR is the milestone PR (docs/workflow.md "Milestone PRs").
 ```
 
 When the worker continues a handoff, the orchestrator adds this line after the

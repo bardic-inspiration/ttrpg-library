@@ -6,7 +6,7 @@ description: Run a UI/UX audit of chosen page types on the built site, score eac
 # UI review
 
 An audit of how the site's pages look and work, judged from the built site
-in a real browser at the three widths a UI PR shows. Its output is issues the
+in a real browser at the three widths UI screenshots show. Its output is issues the
 owner answers with direction; nothing is built until they do.
 
 ## When to use this skill
@@ -16,10 +16,9 @@ owner answers with direction; nothing is built until they do.
 - A version's UX revision needs evidence before its spec is written.
 
 Not for checking one PR's change (that's its screenshots,
-[UI screenshots](../../../docs/workflow.md#ui-screenshots)), and not for the
-WCAG review a milestone files
-([Milestone review](../../../docs/workflow.md#milestone-review)). Accessibility
-findings may appear in an audit's rows, but they don't replace that review.
+[UI screenshots](../../../docs/workflow.md#ui-screenshots)), and not a
+replacement for the automated accessibility check (`npm run a11y`,
+[Accessibility](../../../docs/styling.md#accessibility)).
 
 ## Inputs
 

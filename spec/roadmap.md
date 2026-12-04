@@ -24,8 +24,7 @@ this order:
 
 Outside the order: each version's "Spec Considerations" issue (#532 for
 v1.3.0, #370 for v2.0.0) holds work earmarked for a version not yet being
-built, and the Testing backlog and Accessibility review backlog hold checks
-that need a person. None of them is picked from.
+built, and the Testing backlog holds checks that need a person. None of them is picked from.
 
 ## Active queue
 
