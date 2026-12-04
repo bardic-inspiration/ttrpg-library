@@ -16,7 +16,7 @@ const BASE = '/ttrpg-library/';
 const HREF = `${BASE}dnd-5e-2024/rules/glossary/#glossary-disadvantage`;
 const RULES = [{ id: 'glossary-disadvantage', page: 'glossary', pageTitle: 'Glossary', title: 'Disadvantage', html: '<p>Roll twice.</p>' }];
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const flush = () => act(() => wait(20));
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 

@@ -10,7 +10,7 @@ import SearchPalette from '../../site/src/components/header/SearchPalette.tsx';
 import { NO_FACET_DATA, type Registry } from '../../site/src/lib/gallery/config.ts';
 import { resetRulesIndexLoader } from '../../site/src/lib/palette.ts';
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 let root: HTMLElement;
 
 beforeEach(() => {
