@@ -168,8 +168,8 @@ or spec amendment ([`AGENTS.md`](../../../AGENTS.md) "Rules").
 - **Audit only.** Change no code, docs, or content, and open no PR.
 - **Evidence over impression.** Every row rests on a capture or a
   measurement from this run, at a stated width.
-- **Respect the record.** A finding that disagrees with
-  [`docs/decisions.md`](../../../docs/decisions.md) or the styling docs cites
-  the decision and argues for changing it.
+- **Respect the record.** A finding that disagrees with the
+  [Principles](../../../AGENTS.md#principles) or the styling docs cites
+  the principle or doc and argues for changing it.
 - **Clean up.** Stop any server you started; leave captures in the
   git-ignored `snapshots/` folder.

@@ -2,9 +2,8 @@
 
 ## Purpose
 
-How changes reach `main`: the two work lanes and the rules that keep them
-apart, the CI that checks every PR, deployment, repository settings, and what
-review covers. How to work day to day (branching, tests, the dev queue) is in
+How changes reach `main`: the two work lanes and guard rules, the CI checks,
+deployment, releases, and repository settings. Day-to-day workflow is in
 [`AGENTS.md`](../AGENTS.md).
 
 ## Behavior
@@ -12,334 +11,151 @@ review covers. How to work day to day (branching, tests, the dev queue) is in
 ### Work lanes
 
 One repository holds two kinds of work. **Content** is entries and art, made by
-routines. **Development** is everything that decides how content is validated,
-generated, and shown. They share the ruleset module, so a schema change and the
-migration of every affected entry land in one commit; separate repos would turn
-that into a cross-repo version dance. The lanes are kept apart by enforced rules
-within the one repo, not by convention.
+routines or by hand. **Development** is everything that decides how content is
+validated, generated, and shown.
 
 | | Content lane | Dev lane |
 |---|---|---|
-| Purpose | Add, revise, or remove entries and art | Change the ruleset module, config, site, scripts, workflows, skills, docs, specs |
-| Paths it may change | `content/**`, `assets/images/**`, `ATTRIBUTION.md` | Everything else; content paths with the `migration` label, which the labeler adds |
-| Branch prefixes | `gen/`, `revise/` (routines), `manual/` (hand-made entries) | `dev/`, `dependabot/`, or any branch without a content prefix (such as a web-editor `<user>-patch-1`) |
-| Opened by | Routines, or the owner for `manual/`, or a session the owner starts for SRD work | The owner, or a Claude session the owner starts |
-| Lane label (auto) | `content` | `dev` |
-| Area labels (auto, from paths) | none | `ui` (`site/**`), `ruleset` (`rulesets/**` except guidelines), `generation` (`rulesets/*/guidelines/**`, `.claude/skills/**`, `config/defaults.json`, `docs/routines.md`), `ci` (`.github/**`), `migration` (`content/**`, `assets/images/**`) |
-| Issue templates and labels | Content request (`request`), import request (`import`), revise request (`revise`) ([generation.md](generation.md#requests)) | Bug report (`bug`), feature request (`feature`), UI refinement (`ui`) |
-| PR template | `content.md`, filled by the routine | `dev.md`: what and why, decisions, testing, migration notes (`ui` screenshots go in chat, [UI screenshots](#ui-screenshots)) |
-| PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>`, such as `ui: tighten stat-block spacing` |
-| CI | Content checks | Full checks |
-| Review focus | Balance, tone, originality, licensing | Code, design, behavior, docs accuracy |
+| Purpose | Add, revise, or remove entries and art | Change rulesets, config, site, scripts, CI, skills, docs, specs |
+| Paths it may change | `content/**`, `assets/images/**`, `ATTRIBUTION.md` | Anything (`pr-summary` surfaces content diffs) |
+| Branch prefixes | `gen/`, `revise/` (routines), `manual/` (hand-made) | `dev/`, `dependabot/`, or any other non-content prefix |
+| PR template | `content.md` | `dev.md` |
+| PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>` (or `release: v<version>`) |
+| Merge | Owner reviews and merges; routines never auto-merge | Self-merges on green CI unless flagged for review |
 
 Merges are squashed with the PR title as the message, so `git log` on `main`
-reads as two visibly distinct streams: "Add/Revise …" for content and
-"`<area>:` …" for development.
-
-**Guidelines count as development.** A guideline edit changes every future
-generation run, so it's reviewed as behavior (`generation`), not as content. So
-are the skills, the defaults file, and the routine prompts.
+reads as two distinct streams.
 
 **Routines work only the content lane.** They take only `request`, `import`,
-and `revise` issues and push only `gen/` and `revise/` branches. Dev issues are worked in
-sessions the owner starts, on `dev/` branches.
+and `revise` issues and push only `gen/` and `revise/` branches.
 
 ### Lane rules
 
-The `lane` job enforces these:
+The `guard` job (`scripts/lane/`) enforces two rules:
 
-- A PR's lane comes from its branch prefix: `gen/`, `revise/`, and `manual/` are
-  content; every other branch is dev. `spike/` branches get no lane and fail, so
-  a spike can't merge.
-- A content PR fails if it changes any path outside `content/**`,
-  `assets/images/**`, and `ATTRIBUTION.md`, so routines can't alter schemas,
-  guidelines, config, or the site, even by accident. `ATTRIBUTION.md` is
-  there for an import's credit line ([Imports](generation.md#imports)).
-- A dev PR that changes `content/**` or `assets/images/**` gets the `migration`
-  label from the labeler, and fails without it. The label keeps every content
-  change made by code visible in review, and needs no manual step. A migration
-  PR's body states what changed in the entries and why.
-- The labeler adds `migration` a few seconds after the run starts, with the
-  workflow's `GITHUB_TOKEN`, and GitHub starts no new run for a label event made
-  with that token. So when a dev PR changes content and its event payload lacks
-  `migration`, the `lane` job reads the PR's current labels every 5 seconds for
-  up to a minute, and passes once the label appears. It fails if the label never
-  comes, or the labels can't be read. Label events from people still re-run the
-  job, so removing `migration` by hand fails the PR again.
+- `spike/` branches get no lane and fail CI, so a spike can't merge.
+- A content-lane PR (`gen/`, `revise/`, `manual/`) fails if it changes any path
+  outside `content/**`, `assets/images/**`, and `ATTRIBUTION.md` (for import
+  credits, [Imports](generation.md#imports)).
 
-### Labeling
-
-`actions/labeler` runs in `labeler.yml` on `pull_request_target`, configured by
-`.github/labeler.yml`: lane labels from the branch prefix, area labels from the
-changed paths. `migration` combines the two: it goes on a PR whose branch has no
-content prefix and that changes content paths. The labeler only reads PR
-metadata and changed paths; it never checks out or runs PR code.
+Dev-lane PRs may change any path; when they change content or images,
+`pr-summary` reports the changed entries in the job summary.
 
 ### CI checks
 
 `validate.yml` runs on `pull_request` to `main` (`opened`, `synchronize`,
-`reopened`, `labeled`, `unlabeled`, so label changes re-run the checks):
+`reopened`):
 
-1. **`lane`** gets the lane from the branch prefix, lists changed paths against
-   the base, applies the lane rules with `scripts/lane/`, and runs the link
-   check ([Link check](#link-check)). It outputs the lane, whether content
-   changed, whether the PR is docs-only or text-only, whether it has the
-   `milestone` label, whether it changes the fixture rulesets
-   (`tests/fixtures/originals/` or `tests/originals/`) or has that label,
-   whether validation is needed (`validate-needed`), and whether the Astro
-   site build is needed (`site-build-needed`). Its scripts use only Node
-   built-ins and run on Node's type stripping, so it skips `npm ci`.
-2. **`content-checks`** (PRs that aren't docs-only or text-only and have
-   `validate-needed`, after `lane`): set up the latest Node 22 release
-   (`check-latest`, so a runner's older cached patch can't fail Astro's engine
-   check) with npm cache, `npm ci`, and `npm run validate`. When
-   `site-build-needed` is true, it runs `npm run build`—with `SITE_SAMPLE=1`
-   on non-milestone PRs (building one representative entry per ruleset and type
-   alongside all index, rules, source, and landing pages) and the full site on
-   `milestone` PRs—and uploads the built site as an artifact for 7 days. When
-   `site-build-needed` is false (such as a content-only PR), it runs
-   `npm run build:index` instead of building thousands of HTML pages. When
-   content changed, `scripts/pr-summary/` writes the job summary from the
-   validator's result for the PR: a table of the changed entries with name (a
-   component's as "Parent › Name"), type, summary field (its facet's label
-   and value, "Level: 3"), and summary, a removed entry's read from the merge
-   base; for each changed creature, its AC, derived HP, and each action's
-   attack bonus, DC, and damage with its average; every warning the validator
-   reports, which includes every formula adjustment; and the new back-links,
-   each link from a changed entry to a target its merge-base version didn't
-   link to, labeled as the target's page labels it, without the links among a
-   page's own parts.
-3. **`dev-checks`** (dev lane, not docs-only, after `lane`, alongside
-   `content-checks`): `npm run check` (types, `astro check`, Stylelint, the link
-   check) and `node scripts/lane/test-cli.ts`. A text-only PR skips
-   `npm run check`. On `milestone` PRs or changes to shared test
-   infrastructure (`scripts/validate/`, `lib/`, `tests/helpers.ts`,
-   `vitest.config.ts`, `package.json`, `package-lock.json`), `test-cli.ts`
-   runs the full `vitest run` suite; otherwise it runs `vitest run --changed`
-   against the base commit plus any test suites whose non-imported inputs
-   (schemas, config, content, guidelines, skills, `.github/`, `spec/`) changed.
-4. **`originals`** (dev lane, when the fixture rulesets changed or on a
-   milestone PR, after `lane`): `npm run test:originals`, the fixture
-   rulesets' own tests ([Fixture rulesets](rulesets.md#fixture-rulesets)),
-   then `npm run build:originals`, their site, uploaded as an artifact for 7
-   days and never deployed ([Library root](site.md#library-root)).
-5. **`validate`** always runs and needs all of the above. It passes only if each
-   succeeded or was skipped by lane, by docs-only or text-only, for want of
-   validation-affecting changes, or for want of a change to the fixture
-   rulesets. It's the single required status check, so branch protection never
-   depends on which jobs a lane runs.
-
-Content PRs get fast feedback, since they can't change code; dev PRs get the
-types and affected tests; a milestone PR gets every check and the full site build.
+1. **`guard`** (every PR, no `npm ci`): runs `scripts/lane/cli.ts` (enforces
+   the lane rules and classifies `lane`, `content-changed`, `docs-only`, and
+   `originals-changed`) and `scripts/links/cli.ts` ([Link check](#link-check)).
+2. **`checks`** (every non-docs-only PR, after `guard`): `npm ci`,
+   `npm run validate`, `npm run check` and `npm test` (dev lane), and
+   `npm run build` (`SITE_SAMPLE=1` except on `release:` PRs, which build the
+   full site). Uploads `site/dist` as an artifact for 7 days. When
+   `content-changed` is true, `scripts/pr-summary/` writes a summary of changed
+   entries, derived creature numbers, validator warnings, and new back-links.
+3. **`originals`** (dev lane when `tests/fixtures/originals/` or
+   `tests/originals/` changed, after `guard`): `npm run test:originals`,
+   `npm run build:originals`, uploads `site/dist-originals` for 7 days.
+4. **`validate`** (`if: always()`, needs `guard`, `checks`, `originals`): the
+   single required status check. Passes only if every required job succeeded and
+   skipped jobs were legitimately skipped.
 
 ### Docs-only PRs
 
-A PR is docs-only when it changes at least one path and every changed path is
-one no code, test, or build reads: a Markdown file at the repo root other than
-`ATTRIBUTION.md`, anything under `docs/` except `docs/routines.md`, a Markdown
-issue template, or `.github/PULL_REQUEST_TEMPLATE/dev.md`. It runs only the
-`lane` job, so the lane rules and the link check still apply. `ATTRIBUTION.md`
-is left out because `npm run import` rewrites it and a test checks the result
-([Imports](generation.md#imports)). The list is `isDocsPath` in
-`scripts/lane/`. When a test, script, or the build starts reading one of these
-paths, remove it from the list in the same PR.
+A PR is docs-only when every changed path is one no code, test, or build reads:
+root `*.md` other than `ATTRIBUTION.md`, `docs/**` other than `docs/routines.md`,
+Markdown issue templates, or `.github/PULL_REQUEST_TEMPLATE/dev.md`. It runs
+only `guard` (lane rules + link check) and skips `checks`.
 
-### Text-only PRs
-
-A PR is text-only when it isn't docs-only and every changed path is docs or
-Markdown that tests read but no build, type, or style check does: anything under
-`spec/`, `.claude/skills/`, or `rulesets/*/guidelines/` ending in `.md`,
-`docs/routines.md`, `ATTRIBUTION.md`, and
-`.github/PULL_REQUEST_TEMPLATE/content.md`. It skips
-`content-checks`, and `dev-checks` runs only `npm test`; the lane job's link
-check still applies. The list is `isTestTextPath` in `scripts/lane/`. When the
-build, `validate`, or a type or style check starts reading one of these paths,
-remove it from the list in the same PR. Any other change (code, config, schemas,
-content, issue forms) gets the full checks.
-
-### Milestone PRs
-
-The PR that closes a milestone's last task carries the `milestone` label, added
-by hand. It gets every check whatever its paths, so it is never docs-only or
-text-only. Adding the label re-runs `validate`. The accessibility checks don't
-run on it; they run on the release ([Releases](#releases)).
+Paths read by tests (`docs/routines.md`, `ATTRIBUTION.md`, `spec/**`,
+`.claude/skills/**`, guidelines, and the content PR template) are intentionally
+excluded from `isDocsPath` in `scripts/lane/index.ts` so `npm test` runs on
+them.
 
 ### UI screenshots
 
-When a change alters the site in a way a person can see, the session posts
-screenshots in chat, not in the PR description: phone (390px), tablet (820px),
-and desktop (1440px) widths, taken with Playwright. `npm run build` then
-`npm run snapshots <label>` captures the standard pages at all three
-([Refinement workflow](styling.md#refinement-workflow)); add any page the change
-touches that it doesn't cover. A change with no visible effect, such as a
-refactor or a hidden attribute, needs none. Screenshots aren't a CI check.
+UI PRs self-merge on green CI and are reviewed on `/next/` before tagging. When
+a UI change is flagged for owner review or screenshots are requested, post
+screenshots at 390px, 820px, and 1440px in chat using `npm run build` and
+`npm run snapshots <label>` ([Refinement workflow](styling.md#refinement-workflow)).
+Screenshots aren't a CI check.
 
 ### Link check
 
-Docs are cited by file and heading ([docs/README.md](README.md#headings-and-citations)).
-`npm run links` (`scripts/links/`) scans every tracked text file and fails on:
-
-- a citation `docs/<file>.md#<heading>`, `spec/tracks/<file>.md#<heading>`,
-  or a version spec's `spec/v<version>/<file>.md#<heading>` whose file or
-  heading doesn't exist;
-- a relative Markdown link, in a Markdown file, whose target or heading doesn't
-  exist;
-- a section-number citation (`§` and a number).
-
-Entries, test fixtures, and the lockfile aren't scanned. It runs in the `lane`
-job, so docs-only and text-only PRs get it, and in `npm run check`.
+`npm run links` (`scripts/links/`) scans tracked text files and fails on broken
+`docs/<file>.md#<heading>` / `spec/...#<heading>` citations, broken relative
+Markdown links, or section-number citations (`§N`). It runs in `guard` and in
+`npm run check`.
 
 ### Deploy
 
-`deploy.yml` publishes two builds of the site in one GitHub Pages artifact:
+`deploy.yml` publishes two builds in one GitHub Pages artifact on every push to
+`main`, pushed `v*` tag, or `workflow_dispatch`:
 
 | Site | Built from | Served at |
 |---|---|---|
-| **Production** | The latest release tag (`v*`, by version order) | The site base, `/ttrpg-library/` |
+| **Production** | Latest release tag (`v*`, by version order) | `/ttrpg-library/` |
 | **Preview** | `main` | `/ttrpg-library/next/` |
 
-It runs on a push to `main`, on a pushed `v*` tag, and on
-`workflow_dispatch`, and every run rebuilds both, so the artifact always holds
-the latest tag and the latest `main`. Each build runs from its own checkout
-(`production/` and `preview/`), with that checkout's `.nvmrc`, lockfile, code,
-and content: install, validate, then `npm run build` for production and
-`npm run build:preview` for the preview. A tag's code needs nothing from the
-preview, so any tag builds as it did when it was made. The two outputs are
-combined into one folder, the preview's under `next/`, and uploaded with
-`actions/upload-pages-artifact`, then published by `actions/deploy-pages`.
-Permissions are `contents: read`, `pages: write`, and `id-token: write`, in
-the concurrency group `pages` without cancelling runs in progress. The Pages
-source is GitHub Actions.
+Each build runs from its own checkout (`production/` and `preview/`): install,
+validate, then `npm run build` for production and `npm run build:preview`
+(`SITE_BASE=/ttrpg-library/next/`, via `scripts/build-preview/`) for the
+preview. Preview pages carry `<meta name="robots" content="noindex">` and
+`site/src/components/PreviewNotice.astro`, which links to the matching
+production page via `fetchFresh` ([Fresh data](site.md#fresh-data)).
 
-**Content waits for the release.** Content merged to `main` shows on the
-preview, and on production only once a release tags it.
-
-**The site base** is `SITE_BASE`, read by `lib/site.ts`: `/ttrpg-library/`,
-production's, when it's unset or empty. Astro's `base`, the URLs in
-`library.json`, and the Open5e document's permalink follow it. A build at any
-other base is a **preview**, and `npm run build:preview` builds one at
-`/ttrpg-library/next/`, setting the variable from a Node script
-(`scripts/build-preview/`). `npm run a11y` and `npm run snapshots` serve the
-built site under `SITE_BASE` too, so a preview build is checked with it set as
-it was built.
-
-**The preview:** every page of a preview build carries
-`<meta name="robots" content="noindex">` and a notice above the header
-(`site/src/components/PreviewNotice.astro`) naming it a preview of the next
-version. The notice links to the same path under production's base. Once the
-page loads, its script asks production for that page through `fetchFresh`
-([Fresh data](site.md#fresh-data)), and when production doesn't have it,
-points the link at production's Library instead.
+**Content waits for the release.** Content merged to `main` appears on `/next/`,
+and on production only once a release tags it.
 
 ### Releases
 
-A release is a tagged point on `main`, and tagging it publishes it: the pushed
-tag deploys the release to production ([Deploy](#deploy)). Merges to `main`
-publish only to the preview, and content PRs never make a release by
-themselves; releases name their content changes in the changelog.
+A release is a tagged point (`v<MAJOR>.<MINOR>.<PATCH>`) on `main`; pushing the
+tag deploys it to production ([Deploy](#deploy)).
 
-- **Version numbers** take [Semantic Versioning](https://semver.org/)'s
-  `MAJOR.MINOR.PATCH` form, read for a site with one user and no outside API:
-  - **Minor** (`v1.2.0`): a planned version, built through its milestones.
-  - **Patch** (`v1.1.1`): fixes from the Spot Fixes queue, released between
-    planned versions. A patch release is made only while `main` holds nothing
-    past the last release but Spot Fixes. Every tag is a point on `main`, so
-    once the next version's work has merged, a patch tag would publish it
-    unfinished; Spot Fixes then ship with the next minor release. Branches
-    and the lane check don't change for this.
-  - **Major**: kept for a change the owner names, such as opening the site to
-    more users or breaking the published entry files for outside readers.
-- **Tags** are `v<version>`, on the release PR's squash commit on `main`, each
-  with a GitHub release whose notes are its changelog section. `package.json`'s
-  `version` is the latest release's.
-- **The changelog**, [`CHANGELOG.md`](../CHANGELOG.md), follows
-  [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): newest release
-  first, one section per release under `## [<version>] - <YYYY-MM-DD>`, with
-  only the groups that apply of `Added`, `Changed`, `Deprecated`, `Removed`,
-  `Fixed`, and `Security`. Lines are written for someone using the library,
-  not copied from commits, and cite their PRs. Each version links to its
-  compare view at the bottom of the file.
-- **A release PR** is a dev PR titled `release: v<version>`. It sets
-  `version` in `package.json` and the lockfile (`npm version <version>
-  --no-git-tag-version`), writes the release's changelog section from the PRs
-  merged since the last tag (`git log <tag>..main`, one squash commit per PR),
-  and dates it the day it merges. Before the release PR is merged, the
-  session runs `npm run a11y` against the built site as part of the review
-  ([Accessibility](styling.md#accessibility)) and fixes what it reports. There
-  is no manual screen-reader review. Dev PRs don't edit the changelog as they
-  go, so parallel sessions never conflict over it. After the merge, the owner
-  tags the commit and publishes the GitHub release, and a new "Spot Fixes"
-  issue for the version is the active queue if no milestone is open
-  ([`spec/roadmap.md`](../spec/roadmap.md#order)).
-- **Version names.** Versions are named by their tags. Until v1.1.0, the
-  project called its versions v1, v2, and v3. At the v1.1.0 release they were
-  renamed to the tag names: v1 is v1.0.0, v2 is v1.1.0, and v3 is v1.2.0.
-  Issue and PR titles from before the rename keep the old names (such as
-  "spec: v2 close-out"), and the `spec/v2/` folder that
-  [`decisions.md`](decisions.md) names is the folder as it was.
+- **A release PR** is a dev PR titled `release: v<version>`. It bumps
+  `package.json` and the lockfile (`npm version <version> --no-git-tag-version`),
+  adds a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) section to
+  [`CHANGELOG.md`](../CHANGELOG.md) from `git log <last-tag>..main`, and builds
+  the full site in CI. Before merge, run `npm run a11y` against the built site
+  ([Accessibility](styling.md#accessibility)) and fix what it reports.
+- After merge, the owner tags the squash commit and publishes the GitHub
+  release.
 
 ### Repository settings
 
 Set by hand by the owner:
 
-- **Visibility:** public.
 - **Branch protection on `main`:** require the `validate` check and up-to-date
-  branches; require pull requests (no direct pushes, including from routines);
-  block force-pushes and deletion. No required approvals: routines open PRs
-  under the owner's identity, GitHub blocks self-approval, and the merge is the
-  approval.
-- **The `github-pages` environment** allows deployments from `main` and from
-  `v*` tags, so a pushed release tag can deploy ([Deploy](#deploy)).
-- **Merge method:** squash only, with the PR title as the commit message.
-  Delete head branches after merge.
-- **Labels:** the content issue labels ([generation.md](generation.md#labels)),
-  the lane and area labels above, the dev issue labels, and `milestone`
-  ([Milestone PRs](#milestone-prs)).
+  branches; require pull requests; block force-pushes and deletion; no required
+  approvals (routines open PRs under the owner's identity).
+- **Merge method:** squash only, with PR title as commit message; delete head
+  branches after merge.
+- **GitHub Pages:** source is GitHub Actions; the `github-pages` environment
+  allows deployments from `main` and `v*` tags.
 
 ### Dependencies
 
 Dependabot opens grouped, monthly npm and GitHub Actions updates on
-`dependabot/` branches. They go through the dev lane with the full checks.
+`dependabot/` branches, checked through the dev lane.
 
 ### Review
 
-| Check | CI | Human review |
-|---|---|---|
-| Envelope and `stats` schemas, unknown keys rejected | Yes | |
-| File path, ID, and name uniqueness | Yes | |
-| Derived values | Not stored, so nothing to check | |
-| Text tokens valid; no literal derived numbers in creature prose | Yes | |
-| Formula adjustments (`adjust`, damage `bonus`) | Warning | Confirm each one |
-| References resolve; deletions don't orphan refs | Yes | |
-| Blocklist | Yes | Edit the blocklist for false positives |
-| Site builds | Yes | |
-| Balance against guideline targets (custom entries) | | Yes |
-| Flavor, tone, originality (custom entries) | | Yes |
-| Fidelity to SRD 5.2 (SRD entries) | | Yes |
-| Rules legality beyond the checks | | Yes |
-
-Review is driven by comments on the PR ([generation.md](generation.md#revisions));
-merging is the only step that publishes.
-
-### Escape hatch
-
-Content lives only under `content/` and `assets/images/`, and
-`scripts/build-index/` is the one place the site reads it. If the lanes ever
-need separate repositories (outside contributors, a second consumer of the
-content), `git filter-repo` can extract those two folders with history, and the
-ruleset module would become a versioned package both repos depend on.
+CI enforces schemas, IDs/names, derived-value tokens, references, blocklist,
+links, unit tests, and the site build. Human review covers balance, tone,
+originality, SRD fidelity, formula adjustments (`adjust`, damage `bonus`), and
+pre-release review on `/next/`.
 
 ## Where the rules live
 
-- `.github/workflows/validate.yml`, `deploy.yml`, and `labeler.yml`;
-  `.github/labeler.yml` and `.github/dependabot.yml`.
-- `scripts/lane/`, `scripts/links/`, and `scripts/pr-summary/`.
+- `.github/workflows/validate.yml`, `.github/workflows/deploy.yml`, `.github/dependabot.yml`.
+- `scripts/lane/`, `scripts/links/`, `scripts/pr-summary/`.
 - `.github/PULL_REQUEST_TEMPLATE/` and `.github/ISSUE_TEMPLATE/`.
 
 ## Extending
 
 | To change | Touch |
 |---|---|
-| Which paths are docs-only | `isDocsPath` in `scripts/lane/`, with its test |
-| An area label | `.github/labeler.yml`, and the table above |
-| A required check | The `validate` job's `needs`, so the single required check still covers it |
+| Which paths are docs-only | `isDocsPath` in `scripts/lane/index.ts`, with its test |
+| A required check | The `validate` job's `needs` in `.github/workflows/validate.yml` |

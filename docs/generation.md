@@ -243,7 +243,7 @@ validation passes.
 2. **The tests pass.** `npm test`. Content CI doesn't run it, but the tests
    load the whole library, so a new entry can break one (#351, #360). If a
    test fails on an entry and fixing the entry would break the content rules,
-   the bug is in code: file a dev issue, place it in the dev queue, name it
+   the bug is in code: file a dev issue, name it
    in the Self-review section, and leave the item unticked. The PR waits for
    the fix.
 3. **IDs.** Each new ID is its name's slug, apostrophes dropped, and unique
@@ -415,9 +415,8 @@ every content rule applies to them.
 
 The library holds the whole SRD 5.2, so `npm run srd-coverage` reports
 nothing missing. SRD entries never come through routines: SRD work (a link
-pass, a transcription fix, a missed entry) is a dev-queue issue without the
-`request` label, under the current queue (a milestone, a "Spot Fixes" issue,
-or a track issue) ([Dev Queue](../AGENTS.md#dev-queue)), worked in a session
+pass, a transcription fix, a missed entry) is a dev issue without the
+`request` label, worked in a session
 the owner starts through the `generate` and `revise` skills. The `generate`
 skill takes such an issue as an SRD import stage: no `in-progress` claim, the
 branch `gen/srd-<stage>-<type>-<YYYYMMDD>` (`-2`, `-3` for more PRs that

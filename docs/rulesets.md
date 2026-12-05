@@ -1335,7 +1335,7 @@ Tests run in two places:
 - `tests/originals/`, the rulesets' own derived values, checks, and ref
   labels, runs only in `npm run test:originals`, so work on `dnd-5e-2024`
   never runs it. CI runs it in the `originals` job on a dev PR that changes
-  the fixtures or these tests, or closes a milestone
+  the fixtures or these tests
   ([CI checks](workflow.md#ci-checks)).
 
 `tests/originals/fixture.ts` validates, indexes, and loads the fixtures, or a

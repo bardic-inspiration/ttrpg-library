@@ -39,23 +39,7 @@ Keep tool output small: filter test runs to their failures, read GitHub
 items with field filters or `minimal_output`, and tail CI logs to the
 failing lines. Send broad searches across many files to an `Explore`
 subagent, so only its conclusion enters the session's context
-([`AGENTS.md`](AGENTS.md) "Dev workflow", "Keep the context small").
-
-## Sub-issues
-
-Attach a task issue to its milestone, "Spot Fixes", or track issue ([the roadmap's active queue](spec/roadmap.md#active-queue)) with `sub_issue_write` (`add`),
-then move it into place with `reprioritize` ([`AGENTS.md`](AGENTS.md) "Dev
-Queue"). Read progress and order with `issue_read` (`get_sub_issues`), and
-find a task's parent with `get_parent`.
-
-## Orchestration
-
-An orchestrator ([`docs/orchestration.md`](docs/orchestration.md)) never
-pushes, so the branch rules above bind only its workers. Each worker watches
-its own PR, as "Watching PRs" says, and merges it when it is ready ([Ready to merge](docs/orchestration.md#ready-to-merge)); the orchestrator doesn't subscribe to
-worker PRs, since a PR's events reach only one session. The model and effort
-for each role in [Roles](docs/orchestration.md#roles) are the standing
-instructions for `create_session`.
+([`AGENTS.md`](AGENTS.md) "Dev workflow").
 
 ## Configuration and skills
 
@@ -72,7 +56,7 @@ instructions for `create_session`.
   with `f` after its first letter (`-uf`), an option before `push`
   (`git -C <dir> push -f`), `--mirror`, or a push run from a script or an
   alias. The block is a backstop: the rule against rewriting pushed
-  history ([`AGENTS.md`](AGENTS.md) "Rules") holds without it.
+  history ([`AGENTS.md`](AGENTS.md) "Never") holds without it.
 - [`.claude/hooks/session-start.sh`](.claude/hooks/session-start.sh)
   installs dependencies when a cloud session starts.
 - [`srd-import`](.claude/archive/srd-import/SKILL.md), the SRD import's

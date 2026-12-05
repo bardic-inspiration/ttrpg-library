@@ -1,17 +1,12 @@
-# docs/workflow.md#ci-checks: lane rules, then checks by lane and by what the PR
-# changed. `validate` is the single required status check, so branch protection
-# never depends on which jobs a lane runs. A dev PR that changes content needs
-# the `migration` label, which the labeler adds; its label event starts no new
-# run (it uses GITHUB_TOKEN), so the lane job reads the PR's live labels and
-# waits for it. Label events from people re-run the workflow, so adding
-# `milestone` runs every check. A docs-only PR runs only
-# the lane rules; a text-only PR adds the tests.
+# docs/workflow.md#ci-checks: guard rules and links, then checks on non-docs PRs,
+# plus originals when the fixture rulesets change. `validate` is the single
+# required status check so branch protection never depends on skipped jobs.
 name: validate
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -22,17 +17,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lane:
+  guard:
     runs-on: ubuntu-latest
     outputs:
-      lane: ${{ steps.lane.outputs.lane }}
-      content-changed: ${{ steps.lane.outputs.content-changed }}
-      docs-only: ${{ steps.lane.outputs.docs-only }}
-      text-only: ${{ steps.lane.outputs.text-only }}
-      milestone: ${{ steps.lane.outputs.milestone }}
-      originals-changed: ${{ steps.lane.outputs.originals-changed }}
-      validate-needed: ${{ steps.lane.outputs.validate-needed }}
-      site-build-needed: ${{ steps.lane.outputs.site-build-needed }}
+      lane: ${{ steps.guard.outputs.lane }}
+      content-changed: ${{ steps.guard.outputs.content-changed }}
+      docs-only: ${{ steps.guard.outputs.docs-only }}
+      originals-changed: ${{ steps.guard.outputs.originals-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,23 +32,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           check-latest: true
-      # The lane script uses only Node built-ins, and Node 22 strips its types,
-      # so this job skips `npm ci`.
-      - id: lane
+      # The guard and link scripts use only Node built-ins, so this job skips `npm ci`.
+      - id: guard
         run: node scripts/lane/cli.ts
         env:
           BRANCH: ${{ github.head_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-      # Every cited doc file and heading must exist, on docs-only PRs too.
       - run: node scripts/links/cli.ts
 
-  content-checks:
-    needs: lane
-    if: needs.lane.outputs.docs-only != 'true' && needs.lane.outputs.text-only != 'true' && needs.lane.outputs.validate-needed == 'true'
+  checks:
+    needs: guard
+    if: needs.guard.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -70,54 +56,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run validate
-      - if: needs.lane.outputs.site-build-needed == 'true'
-        run: npm run build
+      - if: needs.guard.outputs.lane == 'dev'
+        run: npm run check
+      - if: needs.guard.outputs.lane == 'dev'
+        run: npm test
+      - run: npm run build
         env:
-          SITE_SAMPLE: ${{ needs.lane.outputs.milestone != 'true' && '1' || '' }}
-      - if: needs.lane.outputs.site-build-needed != 'true'
-        run: npm run build:index
-      - if: needs.lane.outputs.content-changed == 'true'
+          SITE_SAMPLE: ${{ startsWith(github.event.pull_request.title, 'release:') && '' || '1' }}
+      - if: needs.guard.outputs.content-changed == 'true'
         run: npx tsx scripts/pr-summary/cli.ts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      - if: needs.lane.outputs.site-build-needed == 'true'
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: site
           path: site/dist
           retention-days: 7
 
-  # Runs alongside content-checks: neither needs the other's output.
-  dev-checks:
-    needs: lane
-    if: needs.lane.outputs.lane == 'dev' && needs.lane.outputs.docs-only != 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          check-latest: true
-          cache: npm
-      - run: npm ci
-      # Types, `astro check`, and Stylelint read no Markdown; the lane job ran the link check.
-      - if: needs.lane.outputs.text-only != 'true'
-        run: npm run check
-      - run: node scripts/lane/test-cli.ts
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MILESTONE: ${{ needs.lane.outputs.milestone }}
-
-  # docs/rulesets.md#fixture-rulesets: the original-ruleset fixtures' own tests, which `npm test`
-  # leaves out, and their site (docs/site.md#library-root), uploaded to browse but never deployed,
-  # on a dev PR that changes them or closes a milestone.
+  # docs/rulesets.md#fixture-rulesets: the original-ruleset fixtures' own tests,
+  # which `npm test` leaves out, and their site (docs/site.md#library-root).
   originals:
-    needs: lane
-    if: needs.lane.outputs.lane == 'dev' && needs.lane.outputs.originals-changed == 'true'
+    needs: guard
+    if: needs.guard.outputs.lane == 'dev' && needs.guard.outputs.originals-changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -137,37 +98,25 @@ jobs:
 
   validate:
     if: always()
-    needs: [lane, content-checks, dev-checks, originals]
+    needs: [guard, checks, originals]
     runs-on: ubuntu-latest
     steps:
-      - name: Every job the lane needs passed
+      - name: Every required job passed
         env:
-          LANE: ${{ needs.lane.outputs.lane }}
-          DOCS_ONLY: ${{ needs.lane.outputs.docs-only }}
-          TEXT_ONLY: ${{ needs.lane.outputs.text-only }}
-          ORIGINALS: ${{ needs.lane.outputs.originals-changed }}
-          VALIDATE_NEEDED: ${{ needs.lane.outputs.validate-needed }}
-          LANE_RESULT: ${{ needs.lane.result }}
-          CONTENT_RESULT: ${{ needs.content-checks.result }}
-          DEV_RESULT: ${{ needs.dev-checks.result }}
+          LANE: ${{ needs.guard.outputs.lane }}
+          DOCS_ONLY: ${{ needs.guard.outputs.docs-only }}
+          ORIGINALS: ${{ needs.guard.outputs.originals-changed }}
+          GUARD_RESULT: ${{ needs.guard.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
           ORIGINALS_RESULT: ${{ needs.originals.result }}
         run: |
-          echo "lane: $LANE_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, text only: ${TEXT_ONLY:-false}, originals changed: ${ORIGINALS:-false}, validate needed: ${VALIDATE_NEEDED:-false}), content-checks: $CONTENT_RESULT, dev-checks: $DEV_RESULT, originals: $ORIGINALS_RESULT"
-          [ "$LANE_RESULT" = success ] || { echo "::error::lane did not pass"; exit 1; }
+          echo "guard: $GUARD_RESULT (${LANE:-none}, docs only: ${DOCS_ONLY:-false}, originals changed: ${ORIGINALS:-false}), checks: $CHECKS_RESULT, originals: $ORIGINALS_RESULT"
+          [ "$GUARD_RESULT" = success ] || { echo "::error::guard did not pass"; exit 1; }
           if [ "$DOCS_ONLY" = true ]; then
-            [ "$CONTENT_RESULT" = skipped ] && [ "$DEV_RESULT" = skipped ] && [ "$ORIGINALS_RESULT" = skipped ] || { echo "::error::checks ran on a docs-only PR"; exit 1; }
+            [ "$CHECKS_RESULT" = skipped ] && [ "$ORIGINALS_RESULT" = skipped ] || { echo "::error::checks ran on a docs-only PR"; exit 1; }
             exit 0
           fi
-          if [ "$TEXT_ONLY" = true ] || [ "$VALIDATE_NEEDED" != true ]; then
-            [ "$CONTENT_RESULT" = skipped ] || { echo "::error::content-checks ran when skipped"; exit 1; }
-          else
-            [ "$CONTENT_RESULT" = success ] || { echo "::error::content-checks did not pass"; exit 1; }
-          fi
-          if [ "$LANE" = dev ]; then
-            [ "$DEV_RESULT" = success ] || { echo "::error::dev-checks did not pass"; exit 1; }
-          else
-            [ "$DEV_RESULT" = skipped ] || { echo "::error::dev-checks ran outside the dev lane"; exit 1; }
-          fi
+          [ "$CHECKS_RESULT" = success ] || { echo "::error::checks did not pass"; exit 1; }
           if [ "$LANE" = dev ] && [ "$ORIGINALS" = true ]; then
             [ "$ORIGINALS_RESULT" = success ] || { echo "::error::originals did not pass"; exit 1; }
           else

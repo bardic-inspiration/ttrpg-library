@@ -146,7 +146,7 @@ describe('import CLI (docs/generation.md#imports)', () => {
       'npx',
       ['tsx', join(PROJECT_ROOT, 'scripts/import/cli.ts'), `--issue=${issue}`, '--format', 'open5e', '--file', join(FIXTURES, 'import/missing.json'),
         '--work', 'W', '--author', 'A', '--url', 'https://example.com', '--license', 'CC-BY-4.0'],
-      { encoding: 'utf8', cwd: PROJECT_ROOT },
+      { encoding: 'utf8', cwd: PROJECT_ROOT, env: { ...process.env, NPM_CONFIG_LOGLEVEL: 'silent' } },
     );
 
   it('exits 2 when --issue isn\'t a positive integer', () => {
