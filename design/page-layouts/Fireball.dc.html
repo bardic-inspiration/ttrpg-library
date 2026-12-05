@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fireball spell page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Alegreya+SC:wght@400;500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ece6da}
+a{color:#1f5f8b}a:hover{color:#1f1c18}
+button{font:inherit;cursor:pointer}
+.k{font-family:'Alegreya SC';font-weight:700;color:#1f5f8b;font-size:17px}
+.lk{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,#1f5f8b 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.lk:hover{color:#1f5f8b;background:color-mix(in srgb,#1f5f8b 8%,transparent)}
+.term{color:inherit;border:0;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,#3b4e69 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.term:hover{color:#3b4e69;background:color-mix(in srgb,#3b4e69 8%,transparent)}
+.row .rn{font-weight:500}
+.row:hover .rn{text-decoration:underline;text-decoration-color:#1f5f8b}
+.hb .rn,.hb .rs{color:#7a4719}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100%;background:#ece6da;font-family:Alegreya, Georgia, serif;color:#1f1c18">
+<dc-import name="Sidebar" current="spell" hint-size="248px,1100px"></dc-import>
+<main style="flex:999 1 560px;min-width:0">
+  <div style="display:flex;gap:16px;align-items:center;padding:12px 24px;border-bottom:1px solid #e4dccd;background:#f5f0e5;flex-wrap:wrap">
+    <label style="flex:1 1 320px;max-width:640px;display:flex;align-items:center;gap:10px;border:1px solid #cdc2ad;border-radius:7px;padding:8px 12px;background:#fdfbf6;font-family:'Alegreya Sans';color:#6b6458"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input aria-label="Search the library" placeholder="Search creatures, spells, items, rules…" style="border:0;background:none;flex:1;font:inherit;outline:none"></label>
+    <button style="margin-left:auto;border:1px solid #1f1c18;background:#fdfbf6;border-radius:7px;padding:8px 14px;font-family:'Alegreya Sans'">Collection · 0</button>
+  </div>
+  <div style="padding:20px 24px 56px;max-width:1180px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Alegreya Sans';font-size:14px;color:#6b6458;flex-wrap:wrap;gap:8px">
+      <span><a href="Main.dc.html" style="color:#6b6458">Library</a> / <a href="Spells.dc.html" style="color:#6b6458">Spells</a> / Fireball</span>
+      <span style="display:flex;gap:6px"><a href="#" style="border:1px solid #cdc2ad;border-radius:7px;padding:6px 12px;color:#1f1c18;text-decoration:none;background:#fdfbf6">‹ Fear</a><a href="#" style="border:1px solid #cdc2ad;border-radius:7px;padding:6px 12px;color:#1f1c18;text-decoration:none;background:#fdfbf6">Fly ›</a></span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Alegreya Sans';font-size:14.5px"><span style="background:#eef4ef;color:#24563a;font-size:10.5px;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:2px 6px">OFFICIAL</span><span style="font-weight:500;color:#24563a">SRD 5.2</span><span style="color:#6b6458">by Wizards of the Coast</span></div>
+
+    <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">
+      <article style="flex:999 1 600px;min-width:0;background:#fdfbf6;border:1px solid #e4dccd;border-radius:4px;box-shadow:0 1px 3px rgba(40,30,10,.08);padding:30px 36px 28px">
+        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1 1 380px;min-width:0">
+            <div style="font-family:'Alegreya Sans';font-weight:700;font-size:12.8px;letter-spacing:.12em;text-transform:uppercase;color:#1f5f8b">Spell · Level 3 Evocation</div>
+            <h1 style="margin:4px 0 4px;font-weight:500;font-size:54px;letter-spacing:-.01em;line-height:1">Fireball</h1>
+            <div style="font-style:italic;font-size:18px;color:#554f46">Level 3 Evocation (<a href="Main.dc.html" class="lk">Sorcerer</a>, <a href="Wizard.dc.html" class="lk">Wizard</a>)</div>
+            <p style="margin:10px 0 0;font-size:18px;color:#554f46">A streak of flame that bursts into a fiery explosion, scorching every creature in a 20-foot-radius sphere.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button style="background:#1f1c18;color:#fdfbf6;border:0;border-radius:7px;padding:10px 18px;font-family:'Alegreya Sans';font-weight:500">+ Add to collection</button><button style="background:transparent;border:1px solid #cdc2ad;border-radius:7px;padding:9px 18px;font-family:'Alegreya Sans'">Copy link</button></div>
+          </div>
+        </div>
+
+        <div style="height:2px;background:linear-gradient(90deg,#1f5f8b 0 90px,#cdc2ad 90px);margin:22px 0 18px"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px;row-gap:5px;font-size:17px">
+          <div style="display:grid;grid-template-columns:140px minmax(0,1fr);row-gap:5px;align-items:baseline">
+            <span class="k">Casting Time</span><span>Action</span>
+            <span class="k">Range</span><span>150 feet</span>
+          </div>
+          <div style="display:grid;grid-template-columns:130px minmax(0,1fr);row-gap:5px;align-items:baseline">
+            <span class="k">Components</span><span>V, S, M <span style="color:#6b6458;font-style:italic">(a ball of bat guano and sulfur)</span></span>
+            <span class="k">Duration</span><span>Instantaneous</span>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #e4dccd;margin:18px 0 14px"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:18px;line-height:1.6;max-width:760px">
+          <p style="margin:0">A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius <a href="Conditions.dc.html" class="term">Sphere</a> centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.</p>
+          <p style="margin:0">Flammable objects in the area that aren’t being worn or carried start burning.</p>
+          <div style="background:#eef3f8;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.45"><b style="font-family:'Alegreya Sans';font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#1f5f8b;display:block">Using a higher-level spell slot</b>The damage increases by 1d6 for each spell slot level above 3.</div>
+        </div>
+        <div style="margin-top:24px;padding-top:12px;border-top:1px solid #e4dccd;font-family:'Alegreya Sans';font-size:13.5px;color:#6b6458">Added 2026-11-03, revised 2026-11-09</div>
+      </article>
+
+      <aside style="flex:1 1 260px;max-width:300px;display:flex;flex-direction:column;gap:18px;font-family:'Alegreya Sans'">
+        <section>
+          <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458;padding-bottom:6px;border-bottom:1px solid #cdc2ad;margin-bottom:4px">Classes · 2</div>
+          <a class="row" href="Main.dc.html" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18"><span class="rn" style="font-family:Alegreya;font-size:16.5px">Sorcerer</span><span style="font-size:13px;color:#2b6748">d6 Hit Die</span></a>
+          <a class="row" href="Wizard.dc.html" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18"><span class="rn" style="font-family:Alegreya;font-size:16.5px">Wizard</span><span style="font-size:13px;color:#2b6748">d6 Hit Die</span></a>
+        </section>
+        <section>
+          <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458;padding-bottom:6px;border-bottom:1px solid #cdc2ad;margin-bottom:4px">Referenced by</div>
+          <div role="tablist" style="display:flex;gap:2px;border-bottom:1px solid #e4dccd">
+            <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}} <span style="color:#6b6458">{{t.n}}</span></button></sc-for>
+          </div>
+          <sc-for list="{{rel}}" as="r" hint-placeholder-count="5">
+            <a class="row {{r.cls}}" href="{{r.href}}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18">
+              <span class="rn" style="font-family:Alegreya;font-size:16.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><span style="{{r.metaStyle}}">{{r.sub}}</span><sc-if value="{{r.hb}}" hint-placeholder-val="{{ false }}"><span class="rs" style="flex-basis:100%;display:flex;gap:6px;align-items:center;font-size:13px;margin-top:1px"><span style="background:#f8eee1;color:#7a4719;font-size:10.5px;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:1px 6px">HOMEBREW</span>Uncollected homebrew</span></sc-if>
+            </a>
+          </sc-for>
+          <a href="#" style="display:inline-block;margin-top:8px;font-size:14px">See all →</a>
+        </section>
+        <section>
+          <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458;padding-bottom:6px;border-bottom:1px solid #cdc2ad;margin-bottom:8px">Rules used</div>
+          <a href="Conditions.dc.html" style="border:1px solid #b9c4d4;color:#3b4e69;border-radius:999px;padding:3px 10px;text-decoration:none;font-size:14px">Sphere</a>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab:'creatures' }; }
+  renderVals() {
+    const { tab } = this.state;
+    const R = {
+      creatures: [['Adult Red Dragon','CR 17 · Dragon','Dragon.dc.html'],['Ancient Red Dragon','CR 24 · Dragon','Dragon.dc.html'],['Lich','CR 21 · Undead','#'],['Mage','CR 6 · Humanoid','#'],['Pit Fiend','CR 20 · Fiend','#']],
+      items: [['Helm of Brilliance','Very rare','FlameTongue.dc.html'],['Necklace of Fireballs','Rare','FlameTongue.dc.html'],['Ring of Elemental Command','Legendary','FlameTongue.dc.html']],
+      options: [['Circle of the Land','Druid subclass','#'],['Fiend Patron','Warlock subclass','#'],['Aldric Marrowquill','Wizard 6','#',1]]
+    };
+    const MC = { creatures:'#8a1c1c', items:'#6b3fa0', options:'#2b6748' };
+    return {
+      tabs: [['creatures','Creatures',5],['items','Items',3],['options','Character',3]].map(([k,l,c]) => ({ label:l, n:c, on:k===tab, pick: () => this.setState({ tab:k }),
+        style:`border:0;background:none;padding:7px 8px;font-size:14px;margin-bottom:-1px;border-bottom:2px solid ${k===tab?'#1f5f8b':'transparent'};color:${k===tab?'#1f1c18':'#554f46'};font-weight:${k===tab?700:400}` })),
+      rel: R[tab].map(([name,sub,href,hb]) => ({ name, sub, href, hb: !!hb, cls: hb?'hb':'', metaStyle:`font-size:13px;white-space:nowrap;color:${MC[tab]}` }))
+    };
+  }
+}
+</script>
+</body>
+</html>

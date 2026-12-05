@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conditions rules page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&amp;family=Alegreya+SC:wght@400;500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ece6da}
+a{color:#3b4e69}a:hover{color:#1f1c18}
+button{font:inherit;cursor:pointer}
+.crow:hover{background:#f5f0e5}
+.lk{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,#3b4e69 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.lk:hover{color:#3b4e69;background:color-mix(in srgb,#3b4e69 8%,transparent)}
+.term{color:inherit;border:0;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,#3b4e69 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.term:hover{color:#3b4e69;background:color-mix(in srgb,#3b4e69 8%,transparent)}
+.row .rn{font-weight:500}
+.row:hover .rn{text-decoration:underline;text-decoration-color:#3b4e69}
+.hb .rn,.hb .rs{color:#7a4719}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100%;background:#ece6da;font-family:Alegreya, Georgia, serif;color:#1f1c18">
+<dc-import name="Sidebar" current="conditions" hint-size="248px,1100px"></dc-import>
+<main style="flex:999 1 560px;min-width:0">
+  <div style="display:flex;gap:16px;align-items:center;padding:12px 24px;border-bottom:1px solid #e4dccd;background:#f5f0e5;flex-wrap:wrap">
+    <label style="flex:1 1 320px;max-width:640px;display:flex;align-items:center;gap:10px;border:1px solid #cdc2ad;border-radius:7px;padding:8px 12px;background:#fdfbf6;font-family:'Alegreya Sans';color:#6b6458"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input aria-label="Search the library" placeholder="Search creatures, spells, items, rules…" style="border:0;background:none;flex:1;font:inherit;outline:none"></label>
+    <button style="margin-left:auto;border:1px solid #1f1c18;background:#fdfbf6;border-radius:7px;padding:8px 14px;font-family:'Alegreya Sans'">Collection · 0</button>
+  </div>
+  <div style="padding:20px 24px 56px;max-width:1240px;display:flex;flex-direction:column;gap:18px">
+    <div>
+      <div style="font-family:'Alegreya Sans';font-size:14px;color:#6b6458"><a href="Main.dc.html" style="color:#6b6458">Library</a> / Rules / Conditions</div>
+      <div style="font-family:'Alegreya Sans';font-weight:700;font-size:12.8px;letter-spacing:.12em;text-transform:uppercase;color:#3b4e69;margin-top:14px">Rules</div>
+      <h1 style="margin:2px 0 4px;font-weight:500;font-size:46px;letter-spacing:-.01em;line-height:1.05">Conditions</h1>
+      <p style="margin:0;color:#554f46;font-size:18px;max-width:720px">Fifteen states that change what a creature can do.</p>
+    </div>
+
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+      <section style="flex:999 1 620px;min-width:0;background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;overflow:hidden">
+        <div style="display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #e4dccd;flex-wrap:wrap;font-family:'Alegreya Sans'">
+          <input aria-label="Find a condition" placeholder="Find a condition…" value="{{q}}" onInput="{{setQ}}" style="flex:0 1 240px;border:1px solid #cdc2ad;border-radius:7px;padding:7px 10px;font:inherit;background:#fdfbf6">
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="15">
+          <button class="crow" onClick="{{r.pick}}" aria-pressed="{{r.sel}}" style="{{r.style}}">
+            <span style="font-family:'Alegreya SC';font-size:19px;font-weight:500">{{r.name}}</span>
+            <span style="font-family:'Alegreya Sans';font-size:14.5px;color:#554f46;line-height:1.4">{{r.summary}}</span>
+          </button>
+        </sc-for>
+      </section>
+
+      <aside style="flex:1 1 340px;max-width:420px;background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;box-shadow:0 8px 28px rgba(40,30,10,.10);overflow:hidden">
+        <div style="padding:20px 22px 14px;background:#eef0f4;border-bottom:1px solid #d6dce6">
+          <div style="font-family:'Alegreya Sans';font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3b4e69">Condition</div>
+          <h2 style="margin:2px 0 0;font-weight:500;font-size:36px;line-height:1.05">{{d.name}}</h2>
+          <sc-if value="{{d.hasIncl}}" hint-placeholder-val="{{ false }}"><div style="font-family:'Alegreya Sans';font-size:14px;color:#554f46;margin-top:6px">Includes <sc-for list="{{d.incl}}" as="i" hint-placeholder-count="1"><button onClick="{{i.pick}}" style="border:1px solid #b9c4d4;background:#fdfbf6;color:#3b4e69;border-radius:999px;padding:2px 10px;margin-left:4px;font-size:13.5px">{{i.n}}</button></sc-for></div></sc-if>
+        </div>
+        <div style="padding:16px 22px 20px;display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{d.effects}}" as="e" hint-placeholder-count="3">
+            <div><div style="font-family:'Alegreya Sans';font-weight:700;font-size:15px">{{e.n}}</div><div style="font-size:16.5px;line-height:1.5;color:#2c2822">{{e.t}}</div></div>
+          </sc-for>
+          <div style="border-top:1px solid #e4dccd;padding-top:12px;font-family:'Alegreya Sans'">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458"><span>Caused by</span><span>{{d.total}} entries</span></div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">
+              <sc-for list="{{d.by}}" as="b" hint-placeholder-count="4">
+                <a href="{{b.href}}" style="display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;align-items:center;text-decoration:none;color:#1f1c18;font-size:14px">
+                  <span>{{b.label}}</span><span style="height:10px;border-radius:5px;background:#ede6d7;overflow:hidden"><span style="{{b.bar}}"></span></span><b style="text-align:right">{{b.n}}</b>
+                </a>
+              </sc-for>
+            </div>
+            <a href="#" style="display:inline-block;margin-top:10px;font-size:14px">Browse everything that causes {{d.name}} →</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel:'paralyzed', q:'' }; }
+  renderVals() {
+    const B='b', G='g', N='n';
+    // [id, name, cells: [value, tone] x6, includes, effects, causedBy counts c/s/i/f]
+    const C = [
+      ['blinded','Blinded',[['',N],['',N],['Adv',B],['Dis',B],['',N],['Fail · sight',B]],[],[["Can’t See","You can’t see and automatically fail any ability check that requires sight."],["Attacks Affected","Attack rolls against you have Advantage, and your attack rolls have Disadvantage."]],[36,15,6,1]],
+      ['charmed','Charmed',[['',N],['',N],['',N],['Not the charmer',B],['',N],['Social · charmer Adv',B]],[],[["Can’t Harm the Charmer","You can’t attack the charmer or target the charmer with damaging abilities or magical effects."],["Social Advantage","The charmer has Advantage on any ability check to interact with you socially."]],[113,45,15,7]],
+      ['deafened','Deafened',[['',N],['',N],['',N],['',N],['',N],['Fail · hearing',B]],[],[["Can’t Hear","You can’t hear and automatically fail any ability check that requires hearing."]],[28,9,5,1]],
+      ['exhaustion','Exhaustion',[['',N],['−5 ft / level',B],['',N],['−2 / level',B],['−2 / level',B],['−2 / level',B]],[],[["Exhaustion Levels","This condition is cumulative. Each time you receive it, you gain 1 Exhaustion level. You die if your Exhaustion level is 6."],["D20 Tests Affected","When you make a D20 Test, the roll is reduced by 2 times your Exhaustion level."],["Speed Reduced","Your Speed is reduced by 5 feet times your Exhaustion level."],["Removing Exhaustion Levels","Finishing a Long Rest removes 1 Exhaustion level. At level 0, the condition ends."]],[78,2,5,2]],
+      ['frightened','Frightened',[['',N],['Can’t approach',B],['',N],['Dis',B],['',N],['Dis',B]],[],[["Ability Checks and Attacks Affected","You have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight."],["Can’t Approach","You can’t willingly move closer to the source of fear."]],[114,30,14,13]],
+      ['grappled','Grappled',[['',N],['0',B],['',N],['Dis · not grappler',B],['',N],['',N]],[],[["Speed 0","Your Speed is 0 and can’t increase."],["Attacks Affected","You have Disadvantage on attack rolls against any target other than the grappler."],["Movable","The grappler can drag or carry you, at 1 extra foot per foot unless you are Tiny or two or more sizes smaller."]],[107,2,1,0]],
+      ['incapacitated','Incapacitated',[['●',B],['',N],['',N],['',N],['',N],['',N]],[],[["Inactive","You can’t take any action, Bonus Action, or Reaction."],["No Concentration","Your Concentration is broken."],["Speechless","You can’t speak."],["Surprised","If you’re Incapacitated when you roll Initiative, you have Disadvantage on the roll."]],[62,11,6,16]],
+      ['invisible','Invisible',[['',N],['',N],['Dis',G],['Adv',G],['',N],['',N]],[],[["Surprise","If you’re Invisible when you roll Initiative, you have Advantage on the roll."],["Concealed","You aren’t affected by any effect that requires its target to be seen unless its creator can somehow see you."],["Attacks Affected","Attack rolls against you have Disadvantage, and your attack rolls have Advantage, unless the creature can see you."]],[3,18,9,3]],
+      ['paralyzed','Paralyzed',[['●',B],['0',B],['Adv · crit ≤5 ft',B],['',N],['Fail STR, DEX',B],['',N]],['incapacitated'],[["Incapacitated","You have the Incapacitated condition."],["Speed 0","Your Speed is 0 and can’t increase."],["Saving Throws Affected","You automatically fail Strength and Dexterity saving throws."],["Attacks Affected","Attack rolls against you have Advantage."],["Automatic Critical Hits","Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you."]],[79,5,5,1]],
+      ['petrified','Petrified',[['●',B],['0',B],['Adv',B],['',N],['Fail STR, DEX',B],['',N]],['incapacitated'],[["Turned to Inanimate Substance","You and your nonmagical gear become a solid inanimate substance, usually stone. Your weight increases tenfold, and you cease aging."],["Incapacitated","You have the Incapacitated condition."],["Speed 0","Your Speed is 0 and can’t increase."],["Attacks Affected","Attack rolls against you have Advantage."],["Saving Throws Affected","You automatically fail Strength and Dexterity saving throws."],["Resist Damage","You have Resistance to all damage."],["Poison Immunity","You have Immunity to the Poisoned condition."]],[44,5,1,0]],
+      ['poisoned','Poisoned',[['',N],['',N],['',N],['Dis',B],['',N],['Dis',B]],[],[["Ability Checks and Attacks Affected","You have Disadvantage on attack rolls and ability checks."]],[155,17,10,5]],
+      ['prone','Prone',[['',N],['Crawl',B],['Adv ≤5 ft · else Dis',B],['Dis',B],['',N],['',N]],[],[["Restricted Movement","You can only crawl, or spend half your Speed to right yourself and end the condition. At Speed 0 you can’t right yourself."],["Attacks Affected","You have Disadvantage on attack rolls. An attack against you has Advantage within 5 feet, otherwise Disadvantage."]],[138,13,6,3]],
+      ['restrained','Restrained',[['',N],['0',B],['Adv',B],['Dis',B],['Dis DEX',B],['',N]],[],[["Speed 0","Your Speed is 0 and can’t increase."],["Attacks Affected","Attack rolls against you have Advantage, and your attack rolls have Disadvantage."],["Saving Throws Affected","You have Disadvantage on Dexterity saving throws."]],[97,23,11,0]],
+      ['stunned','Stunned',[['●',B],['',N],['Adv',B],['',N],['Fail STR, DEX',B],['',N]],['incapacitated'],[["Incapacitated","You have the Incapacitated condition."],["Saving Throws Affected","You automatically fail Strength and Dexterity saving throws."],["Attacks Affected","Attack rolls against you have Advantage."]],[21,6,4,2]],
+      ['unconscious','Unconscious',[['●',B],['0',B],['Adv · crit ≤5 ft',B],['',N],['Fail STR, DEX',B],['Unaware',B]],['incapacitated','prone'],[["Inert","You have the Incapacitated and Prone conditions and drop whatever you’re holding. When this ends, you remain Prone."],["Speed 0","Your Speed is 0 and can’t increase."],["Attacks Affected","Attack rolls against you have Advantage."],["Saving Throws Affected","You automatically fail Strength and Dexterity saving throws."],["Automatic Critical Hits","Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you."],["Unaware","You’re unaware of your surroundings."]],[19,6,0,3]]
+    ];
+    const { sel, q } = this.state;
+    const tone = t => t===B ? 'background:#fbefd9;color:#7a3f00' : t===G ? 'background:#e6eef8;color:#1f4f88' : 'color:#cdc2ad';
+    const rows = C.filter(c => !q || c[1].toLowerCase().includes(q.toLowerCase())).map(c => ({
+      name:c[1], sel:c[0]===sel, pick: () => this.setState({ sel:c[0] }),
+      summary: c[4].map(e => e[0]).join(' · '),
+      style:`width:100%;text-align:left;border:0;border-top:1px solid #ede6d7;display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 16px;color:#1f1c18;${c[0]===sel?'background:#eef0f4;box-shadow:inset 3px 0 0 #3b4e69':'background:transparent'}`
+    }));
+    const cur = C.find(c => c[0]===sel);
+    const [nc,ns,ni,nf] = cur[5];
+    const max = Math.max(nc,ns,ni,nf,1);
+    const byName = id => C.find(c => c[0]===id)[1];
+    return { rows, q, setQ: e => this.setState({ q: e.target.value }),
+      d: { name: cur[1], hasIncl: cur[3].length>0, incl: cur[3].map(id => ({ n: byName(id), pick: () => this.setState({ sel:id }) })),
+        effects: cur[4].map(([n,t]) => ({ n, t })), total: nc+ns+ni+nf,
+        by: [['Creatures',nc,'#8a1c1c','Dragon.dc.html'],['Spells',ns,'#1f5f8b','Spells.dc.html'],['Items',ni,'#6b3fa0','FlameTongue.dc.html'],['Class features',nf,'#2b6748','Wizard.dc.html']].map(([label,n,c,href]) => ({ label, n, href, bar:`display:block;height:100%;width:${n/max*100}%;background:${c}` })) } };
+  }
+}
+</script>
+</body>
+</html>

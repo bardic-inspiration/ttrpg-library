@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Classes library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&amp;family=Alegreya+SC:wght@400;500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ece6da}
+a{color:#2b6748}a:hover{color:#1f1c18}
+.card{transition:transform .15s, box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,30,10,.14)}
+button{font:inherit;cursor:pointer}
+.lk{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,#2b6748 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.lk:hover{color:#2b6748;background:color-mix(in srgb,#2b6748 8%,transparent)}
+.term{color:inherit;border:0;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,#3b4e69 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.term:hover{color:#3b4e69;background:color-mix(in srgb,#3b4e69 8%,transparent)}
+.row .rn{font-weight:500}
+.row:hover .rn{text-decoration:underline;text-decoration-color:#2b6748}
+.hb .rn,.hb .rs{color:#7a4719}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100%;background:#ece6da;font-family:Alegreya, Georgia, serif;color:#1f1c18">
+<dc-import name="Sidebar" current="class" hint-size="248px,1100px"></dc-import>
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+  <div style="display:flex;gap:16px;align-items:center;padding:12px 24px;border-bottom:1px solid #e4dccd;background:#f5f0e5;flex-wrap:wrap">
+    <label style="flex:1 1 320px;max-width:640px;display:flex;align-items:center;gap:10px;border:1px solid #cdc2ad;border-radius:7px;padding:8px 12px;background:#fdfbf6;font-family:'Alegreya Sans';color:#6b6458">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input aria-label="Search the library" placeholder="Search creatures, spells, items, rules…" style="border:0;background:none;flex:1;font:inherit;outline:none">
+    </label>
+    <button style="margin-left:auto;border:1px solid #1f1c18;background:#fdfbf6;border-radius:7px;padding:8px 14px;font-family:'Alegreya Sans'">Collection · 0</button>
+  </div>
+
+  <div style="padding:24px 24px 48px;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div style="flex:1 1 400px">
+        <div style="font-family:'Alegreya Sans';font-size:14px;color:#6b6458">Library / Classes</div>
+        <div style="font-family:'Alegreya Sans';font-weight:700;font-size:12.8px;letter-spacing:.12em;text-transform:uppercase;color:#2b6748;margin-top:14px">Character options</div>
+        <h1 style="margin:2px 0 4px;font-weight:500;font-size:46px;letter-spacing:-.01em;line-height:1.05">Classes</h1>
+        <p style="margin:0;color:#554f46;font-size:18px;max-width:640px">The twelve classes and their subclasses.</p>
+      </div>
+      <div style="display:flex;gap:6px;font-family:'Alegreya Sans';font-size:14px;color:#6b6458;align-items:center">
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#2b6748"></span>Primary ability</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-left:10px"><span style="width:7px;height:7px;border-radius:50%;background:#9a5200"></span>Saving throw</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;padding:12px 16px;font-family:'Alegreya Sans'">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Primary ability</span>
+        <sc-for list="{{abilChips}}" as="a" hint-placeholder-count="6">
+          <button aria-pressed="{{a.on}}" onClick="{{a.toggle}}" style="{{a.style}}">{{a.label}}</button>
+        </sc-for>
+      </div>
+      <div style="width:1px;align-self:stretch;background:#e4dccd"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Magic</span>
+        <div style="display:flex;border:1px solid #cdc2ad;border-radius:7px;overflow:hidden">
+          <sc-for list="{{magicChips}}" as="m" hint-placeholder-count="5">
+            <button aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="margin-left:auto;color:#6b6458;font-size:15px">{{countLabel}}</div>
+    </div>
+
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:999 1 520px;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px">
+        <sc-for list="{{shown}}" as="c" hint-placeholder-count="9">
+          <button class="card" onClick="{{c.pick}}" aria-pressed="{{c.sel}}" style="{{c.cardStyle}}">
+            <div style="min-width:0">
+              <div style="font-family:'Alegreya SC';font-size:24px;font-weight:500;line-height:1.1">{{c.name}}</div>
+              <div style="font-family:'Alegreya Sans';font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2b6748;margin-top:3px">{{c.die}} Hit Die</div>
+              <div style="color:#554f46;font-size:15.5px;line-height:1.35;margin-top:6px">{{c.summary}}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px">
+              <sc-for list="{{c.abils}}" as="ab" hint-placeholder-count="6">
+                <div style="{{ab.style}}">{{ab.label}}<span style="{{ab.dot}}"></span></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #e4dccd;font-family:'Alegreya Sans';font-size:13.5px;color:#554f46">
+              <span style="flex:1">{{c.magicLabel}}</span><span>{{c.subCount}}</span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+
+      <aside style="flex:1 1 360px;max-width:440px;background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;box-shadow:0 8px 28px rgba(40,30,10,.12);overflow:hidden">
+        <div style="padding:20px 22px 14px;background:linear-gradient(#eef4ef,#fdfbf6)">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Alegreya Sans';font-size:12.8px;font-weight:700;letter-spacing:.12em;color:#2b6748;text-transform:uppercase"><span>Class preview</span></div>
+          <div style="margin-top:10px">
+            <div style="font-size:34px;font-weight:500;line-height:1">{{p.name}}</div>
+            <div style="font-family:'Alegreya Sans';font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2b6748;margin-top:5px">{{p.die}} Hit Die</div>
+            <div style="color:#554f46;font-size:16px;margin-top:6px;line-height:1.35">{{p.summary}}</div>
+          </div>
+        </div>
+        <div style="padding:4px 22px 22px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:'Alegreya Sans'">
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Primary ability</div><div style="font-size:18px;font-weight:700;color:#2b6748;margin-top:2px">{{p.primary}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Saving throws</div><div style="font-size:18px;font-weight:700;margin-top:2px">{{p.saves}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">HP at level 1</div><div style="font-size:18px;font-weight:700;margin-top:2px">{{p.hp1}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Spellcasting</div><div style="font-size:15px;margin-top:3px;line-height:1.25">{{p.magicShort}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Armor</div><div style="font-size:15px;margin-top:3px;line-height:1.25">{{p.armorFull}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Weapons</div><div style="font-size:15px;margin-top:3px;line-height:1.25">{{p.weapons}}</div></div>
+            <div style="background:#f5f0e5;border-radius:6px;padding:10px 12px;grid-column:span 2"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458">Skills · {{p.skillCount}}</div><div style="font-size:15px;margin-top:3px;line-height:1.35">{{p.skills}}</div></div>
+          </div>
+          <div>
+            <div style="font-family:'Alegreya SC';font-size:19px;color:#2b6748;border-bottom:1px solid #cdc2ad;padding-bottom:4px">Features by level</div>
+            <div style="display:grid;grid-template-columns:44px 40px minmax(0,1fr);font-family:'Alegreya Sans';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458;padding:8px 0 4px"><span>Level</span><span>PB</span><span>Features</span></div>
+            <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="14">
+              <div style="display:grid;grid-template-columns:44px 40px minmax(0,1fr);padding:5px 0;border-top:1px solid #ede6d7;font-size:15px;line-height:1.35">
+                <span style="font-family:'Alegreya Sans';font-weight:700">{{r.l}}</span><span style="font-family:'Alegreya Sans';color:#6b6458">+{{r.pb}}</span><span style="{{r.style}}">{{r.f}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div>
+            <div style="font-family:'Alegreya SC';font-size:19px;color:#2b6748;border-bottom:1px solid #cdc2ad;padding-bottom:4px">Subclasses</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+              <sc-for list="{{p.subs}}" as="s" hint-placeholder-count="2">
+                <a href="Evoker.dc.html" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:#1f1c18;border:1px solid #e4dccd;border-radius:6px;padding:9px 12px;background:#fdfbf6">
+                  <svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" transform="rotate(45 5 5)" fill="#9a5200"></rect></svg>
+                  <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;font-weight:500">{{s.name}}</span><span style="display:block;font-size:14px;color:#6b6458;font-style:italic">{{s.tag}}</span></span>
+                  <span style="{{s.badgeStyle}}">{{s.src}}</span>
+                </a>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="Wizard.dc.html" style="background:#1f1c18;color:#fdfbf6;text-decoration:none;border-radius:7px;padding:10px 16px;font-family:'Alegreya Sans';font-weight:500">Open full page →</a>
+            <button style="border:1px solid #cdc2ad;background:#fdfbf6;border-radius:7px;padding:10px 14px;font-family:'Alegreya Sans'">+ Add to collection</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 'wizard', abil: [], magic: 'any' }; }
+  renderVals() {
+    const P = { d6:'6,6 34,6 34,34 6,34', d8:'20,2 37,20 20,38 3,20', d10:'20,2 37,16 20,38 3,16', d12:'20,2 38,15 31,37 9,37 2,15' };
+    const A = ['str','dex','con','int','wis','cha'];
+    const rng = (a,b,skip) => { const o=[]; for(let i=a;i<=b;i++){ if(!(skip||[]).includes(i)) o.push(i);} return o; };
+    const C = [
+      ['barbarian','Barbarian','d12',['str'],'',['str','con'],'none',[3,6,10,14],rng(1,20,[6,10,14]),'Light and Medium armor, Shields','A fierce warrior who enters a Rage for extra damage and resilience.',[['Path of the Berserker','Channel Rage into Violent Fury',1],['Path of the Stone Ward','Become an Unyielding Bulwark',0]]],
+      ['bard','Bard','d8',['cha'],'',['dex','cha'],'full',[3,6,14],[1,2,3,4,5,7,8,9,10,12,16,18,19,20],'Light armor','A performer whose music and words cast spells and inspire allies.',[['College of Lore','Plumb the Depths of Magical Knowledge',1],['College of Echoes','Let Every Sound Return',0]]],
+      ['cleric','Cleric','d8',['wis'],'',['wis','cha'],'full',[3,6,17],[1,2,3,4,5,7,8,10,12,14,16,19,20],'Light and Medium armor, Shields','A divine spellcaster who channels the power of a god or pantheon.',[['Life Domain','Soothe the Hurts of the World',1],['Hearth Domain','Kindle Warmth and Welcome',0]]],
+      ['druid','Druid','d8',['wis'],'',['int','wis'],'full',[3,6,10,14],[1,2,3,4,5,7,8,12,15,16,18,19,20],'Light armor, Shields','A nature caster who can take the shapes of beasts with Wild Shape.',[['Circle of the Land','Celebrate Connection to the Natural World',1],['Circle of Blood','Draw Power from the Pulse of Life',0],['Circle of Embers','Tend the Fire That Renews',0]]],
+      ['fighter','Fighter','d10',['str','dex'],'or',['str','con'],'none',[3,7,10,15,18],[1,2,3,4,5,6,8,9,11,12,13,14,16,17,19,20],'All armor, Shields','A master of weapons and armor with Action Surge and Second Wind.',[['Champion','Pursue Physical Excellence in Combat',1],['Bulwark','Stand Where Others Fall',0]]],
+      ['monk','Monk','d8',['dex','wis'],'and',['str','dex'],'none',[3,6,11,17],rng(1,20,[11,17]),'None','An unarmored martial artist who fuels Focus abilities with Focus Points.',[['Warrior of the Open Hand','Master Unarmed Combat Techniques',1],['Warrior of the Quiet Step','Move Unheard, Strike Unseen',0]]],
+      ['paladin','Paladin','d10',['str','cha'],'and',['wis','cha'],'half',[3,7,15,20],[1,2,3,4,5,6,8,9,10,11,12,14,16,18,19],'All armor, Shields','A holy warrior who smites foes and heals with Lay On Hands.',[['Oath of Devotion','Uphold the Ideals of Justice and Order',1],['Oath of the Lantern','Carry Light Into Dark Places',0]]],
+      ['ranger','Ranger','d10',['dex','wis'],'and',['str','dex'],'half',[3,7,11,15],[1,2,3,4,5,6,8,9,10,12,13,14,16,17,18,19,20],'Light and Medium armor, Shields','A wilderness warrior who mixes weapons with nature magic.',[['Hunter','Protect Nature and People from Destruction',1],['Trailblazer','Open the Way Ahead',0],['Vampire Hunter','Stalk the Undying Through the Dark',0]]],
+      ['rogue','Rogue','d8',['dex'],'',['dex','int'],'none',[3,9,13,17],[1,2,3,4,5,6,7,8,10,11,12,14,15,16,18,19,20],'Light armor','A skilled expert who deals Sneak Attack damage and slips out of danger.',[['Thief','Hunt for Treasure as a Classic Adventurer',1],['Shadow Courier','Deliver What Cannot Be Found',0]]],
+      ['sorcerer','Sorcerer','d6',['cha'],'',['con','cha'],'full',[3,6,14,18],[1,2,3,4,5,7,8,10,12,16,17,19,20],'None','A spellcaster whose innate magic is shaped with Metamagic.',[['Draconic Sorcery','Breathe the Magic of Dragons',1],['Tidal Sorcery','Command the Rise and Fall',0]]],
+      ['warlock','Warlock','d8',['cha'],'',['wis','cha'],'pact',[3,6,10,14],[1,2,3,4,8,9,11,12,13,15,16,17,19,20],'Light armor','A caster who gains Pact Magic and Invocations from a patron.',[['Fiend Patron','Make a Deal with the Lower Planes',1],['Hollow Star Patron','Answer the Light That Never Reached You',0]]],
+      ['wizard','Wizard','d6',['int'],'',['int','wis'],'full',[3,6,10,14],[1,2,3,4,5,8,12,16,18,19,20],'None','A scholarly spellcaster who prepares spells from a spellbook.',[['Evoker','Create Explosive Elemental Effects',1],['Chronicler','Record, Recall, and Rewrite',0]]]
+    ];
+    const MG = { full:['Full caster · slots to level 9',9], half:['Half caster · slots to level 5',5], pact:['Pact Magic · slots to level 5',5], none:['No spellcasting',0] };
+    const CD = {"barbarian":["Light and Medium armor and Shields","Simple and Martial weapons",2,"Animal Handling, Athletics, Intimidation, Nature, Perception, Survival",[[1,"Rage, Unarmored Defense, Weapon Mastery"],[2,"Danger Sense, Reckless Attack"],[3,"Barbarian Subclass, Primal Knowledge"],[4,"Ability Score Improvement"],[5,"Extra Attack, Fast Movement"],[6,"Subclass feature"],[7,"Feral Instinct, Instinctive Pounce"],[8,"Ability Score Improvement"],[9,"Brutal Strike"],[10,"Subclass feature"],[11,"Relentless Rage"],[12,"Ability Score Improvement"],[13,"Improved Brutal Strike"],[14,"Subclass feature"],[15,"Persistent Rage"],[16,"Ability Score Improvement"],[17,"Improved Brutal Strike"],[18,"Indomitable Might"],[19,"Epic Boon"],[20,"Primal Champion"]]],"bard":["Light armor","Simple weapons",3,"Any skills",[[1,"Bardic Inspiration, Spellcasting"],[2,"Expertise, Jack of All Trades"],[3,"Bard Subclass"],[4,"Ability Score Improvement"],[5,"Font of Inspiration"],[6,"Subclass feature"],[7,"Countercharm"],[8,"Ability Score Improvement"],[9,"Expertise"],[10,"Magical Secrets"],[12,"Ability Score Improvement"],[14,"Subclass feature"],[16,"Ability Score Improvement"],[18,"Superior Inspiration"],[19,"Epic Boon"],[20,"Words of Creation"]]],"cleric":["Light and Medium armor and Shields","Simple weapons",2,"History, Insight, Medicine, Persuasion, Religion",[[1,"Spellcasting, Divine Order"],[2,"Channel Divinity"],[3,"Cleric Subclass"],[4,"Ability Score Improvement"],[5,"Sear Undead"],[6,"Subclass feature"],[7,"Blessed Strikes"],[8,"Ability Score Improvement"],[10,"Divine Intervention"],[12,"Ability Score Improvement"],[14,"Improved Blessed Strikes"],[16,"Ability Score Improvement"],[17,"Subclass feature"],[19,"Epic Boon"],[20,"Greater Divine Intervention"]]],"druid":["Light armor and Shields","Simple weapons",2,"Animal Handling, Arcana, Insight, Medicine, Nature, Perception, Religion, Survival",[[1,"Spellcasting, Druidic, Primal Order"],[2,"Wild Shape, Wild Companion"],[3,"Druid Subclass"],[4,"Ability Score Improvement"],[5,"Wild Resurgence"],[6,"Subclass feature"],[7,"Elemental Fury"],[8,"Ability Score Improvement"],[10,"Subclass feature"],[12,"Ability Score Improvement"],[14,"Subclass feature"],[15,"Improved Elemental Fury"],[16,"Ability Score Improvement"],[18,"Beast Spells"],[19,"Epic Boon"],[20,"Archdruid"]]],"fighter":["Light, Medium, and Heavy armor and Shields","Simple and Martial weapons",2,"Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, Survival",[[1,"Fighting Style, Second Wind, Weapon Mastery"],[2,"Action Surge (one use), Tactical Mind"],[3,"Fighter Subclass"],[4,"Ability Score Improvement"],[5,"Extra Attack, Tactical Shift"],[6,"Ability Score Improvement"],[7,"Subclass feature"],[8,"Ability Score Improvement"],[9,"Indomitable (one use), Tactical Master"],[10,"Subclass feature"],[11,"Two Extra Attacks"],[12,"Ability Score Improvement"],[13,"Indomitable (two uses), Studied Attacks"],[14,"Ability Score Improvement"],[15,"Subclass feature"],[16,"Ability Score Improvement"],[17,"Action Surge (two uses), Indomitable (three uses)"],[18,"Subclass feature"],[19,"Epic Boon"],[20,"Three Extra Attacks"]]],"monk":["None","Simple weapons and Martial weapons that have the Light property",2,"Acrobatics, Athletics, History, Insight, Religion, Stealth",[[1,"Martial Arts, Unarmored Defense"],[2,"Monk’s Focus, Unarmored Movement, Uncanny Metabolism"],[3,"Deflect Attacks, Monk Subclass"],[4,"Ability Score Improvement, Slow Fall"],[5,"Extra Attack, Stunning Strike"],[6,"Empowered Strikes, Subclass feature"],[7,"Evasion"],[8,"Ability Score Improvement"],[9,"Acrobatic Movement"],[10,"Heightened Focus, Self-Restoration"],[11,"Subclass feature"],[12,"Ability Score Improvement"],[13,"Deflect Energy"],[14,"Disciplined Survivor"],[15,"Perfect Focus"],[16,"Ability Score Improvement"],[17,"Subclass feature"],[18,"Superior Defense"],[19,"Epic Boon"],[20,"Body and Mind"]]],"paladin":["Light, Medium, and Heavy armor and Shields","Simple and Martial weapons",2,"Athletics, Insight, Intimidation, Medicine, Persuasion, Religion",[[1,"Lay On Hands, Spellcasting, Weapon Mastery"],[2,"Fighting Style, Paladin’s Smite"],[3,"Channel Divinity, Paladin Subclass"],[4,"Ability Score Improvement"],[5,"Extra Attack, Faithful Steed"],[6,"Aura of Protection"],[7,"Subclass feature"],[8,"Ability Score Improvement"],[9,"Abjure Foes"],[10,"Aura of Courage"],[11,"Radiant Strikes"],[12,"Ability Score Improvement"],[14,"Restoring Touch"],[15,"Subclass feature"],[16,"Ability Score Improvement"],[18,"Aura Expansion"],[19,"Epic Boon"],[20,"Subclass feature"]]],"ranger":["Light and Medium armor and Shields","Simple and Martial weapons",3,"Animal Handling, Athletics, Insight, Investigation, Nature, Perception, Stealth, Survival",[[1,"Spellcasting, Favored Enemy, Weapon Mastery"],[2,"Deft Explorer, Fighting Style"],[3,"Ranger Subclass"],[4,"Ability Score Improvement"],[5,"Extra Attack"],[6,"Roving"],[7,"Subclass feature"],[8,"Ability Score Improvement"],[9,"Expertise"],[10,"Tireless"],[11,"Subclass feature"],[12,"Ability Score Improvement"],[13,"Relentless Hunter"],[14,"Nature’s Veil"],[15,"Subclass feature"],[16,"Ability Score Improvement"],[17,"Precise Hunter"],[18,"Feral Senses"],[19,"Epic Boon"],[20,"Foe Slayer"]]],"rogue":["Light armor","Simple weapons and Martial weapons that have the Finesse or Light property",4,"Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Persuasion, Sleight of Hand, Stealth",[[1,"Expertise, Sneak Attack, Thieves’ Cant, Weapon Mastery"],[2,"Cunning Action"],[3,"Rogue Subclass, Steady Aim"],[4,"Ability Score Improvement"],[5,"Cunning Strike, Uncanny Dodge"],[6,"Expertise"],[7,"Evasion, Reliable Talent"],[8,"Ability Score Improvement"],[9,"Subclass feature"],[10,"Ability Score Improvement"],[11,"Improved Cunning Strike"],[12,"Ability Score Improvement"],[13,"Subclass feature"],[14,"Devious Strikes"],[15,"Slippery Mind"],[16,"Ability Score Improvement"],[17,"Subclass feature"],[18,"Elusive"],[19,"Epic Boon"],[20,"Stroke of Luck"]]],"sorcerer":["None","Simple weapons",2,"Arcana, Deception, Insight, Intimidation, Persuasion, Religion",[[1,"Spellcasting, Innate Sorcery"],[2,"Font of Magic, Metamagic"],[3,"Sorcerer Subclass"],[4,"Ability Score Improvement"],[5,"Sorcerous Restoration"],[6,"Subclass feature"],[7,"Sorcery Incarnate"],[8,"Ability Score Improvement"],[10,"Metamagic"],[12,"Ability Score Improvement"],[14,"Subclass feature"],[16,"Ability Score Improvement"],[17,"Metamagic"],[18,"Subclass feature"],[19,"Epic Boon"],[20,"Arcane Apotheosis"]]],"warlock":["Light armor","Simple weapons",2,"Arcana, Deception, History, Intimidation, Investigation, Nature, Religion",[[1,"Eldritch Invocations, Pact Magic"],[2,"Magical Cunning"],[3,"Warlock Subclass"],[4,"Ability Score Improvement"],[6,"Subclass feature"],[8,"Ability Score Improvement"],[9,"Contact Patron"],[10,"Subclass feature"],[11,"Mystic Arcanum (level 6 spell)"],[12,"Ability Score Improvement"],[13,"Mystic Arcanum (level 7 spell)"],[14,"Subclass feature"],[15,"Mystic Arcanum (level 8 spell)"],[16,"Ability Score Improvement"],[17,"Mystic Arcanum (level 9 spell)"],[19,"Epic Boon"],[20,"Eldritch Master"]]],"wizard":["None","Simple weapons",2,"Arcana, History, Insight, Investigation, Medicine, Nature, Religion",[[1,"Spellcasting, Ritual Adept, Arcane Recovery"],[2,"Scholar"],[3,"Wizard Subclass"],[4,"Ability Score Improvement"],[5,"Memorize Spell"],[6,"Subclass feature"],[8,"Ability Score Improvement"],[10,"Subclass feature"],[12,"Ability Score Improvement"],[14,"Subclass feature"],[16,"Ability Score Improvement"],[18,"Spell Mastery"],[19,"Epic Boon"],[20,"Signature Spells"]]]};
+    const MS = { full:'Full caster', half:'Half caster', pact:'Pact Magic', none:'None' };
+    const { sel, abil, magic } = this.state;
+    const tick = (l, cf, sl, big) => {
+      if (sl.includes(l)) return `width:${big?10:7}px;height:${big?10:7}px;justify-self:center;transform:rotate(45deg);background:#9a5200`;
+      if (cf.includes(l)) return `height:${big?(l===1||l===20?28:18):10}px;border-radius:2px;background:#2b6748`;
+      return `height:${big?6:4}px;border-radius:2px;background:#e4dccd`;
+    };
+    const all = C.map(([id,name,die,prim,join,saves,mag,sl,cf,armor,summary,subs]) => ({
+      id, name, die, dieNum: die.slice(1), diePoints: P[die], summary, armor,
+      sel: sel === id,
+      cardStyle: `text-align:left;background:#fdfbf6;border:${sel===id?'2px solid #2b6748':'1px solid #e4dccd'};padding:${sel===id?'15px':'16px'};border-radius:8px;box-shadow:0 1px 3px rgba(40,30,10,.08);color:#1f1c18;font-family:Alegreya, Georgia, serif`,
+      abils: A.map(a => ({ label: a.toUpperCase(),
+        style: `position:relative;text-align:center;font-family:'Alegreya Sans';font-weight:700;font-size:11.5px;letter-spacing:.04em;padding:6px 0 9px;border-radius:4px;${prim.includes(a)?'background:#2b6748;color:#fff':'background:#ede6d7;color:#6b6458'}`,
+        dot: saves.includes(a) ? 'position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#9a5200' : 'display:none' })),
+      ticks: rng(1,20).map(l => tick(l, cf, sl, false)),
+      armorFull: CD[id][0], weapons: CD[id][1], skillCount: 'choose ' + CD[id][2], skills: CD[id][3], magicShort: MS[mag],
+      rows: CD[id][4].map(([l,f]) => ({ l, pb: 2 + Math.floor((l-1)/4), f, style: f.includes('Subclass') ? 'color:#9a5200;font-weight:500' : '' })),
+      slots: rng(1,9).map(i => `width:6px;height:${6+i}px;align-self:flex-end;border-radius:1px;background:${i<=MG[mag][1]?'#1f5f8b':'#e4dccd'}`),
+      magicLabel: MG[mag][0], mag, cardMagic: MG[mag][0],
+      subCount: subs.length + ' subclasses',
+      primary: prim.map(a=>a.toUpperCase()).join(join==='or'?' or ':' + '),
+      saves: saves.map(a=>a.toUpperCase()).join(' · '),
+      hp1: die.slice(1) + ' + CON',
+      subLevels: sl.join(', '),
+      subs: subs.map(([n,t,srd]) => ({ name:n, tag:t, src: srd?'SRD':'Homebrew', badgeStyle: `font-family:'Alegreya Sans';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:2px 6px;${srd?'background:#eef4ef;color:#24563a':'background:#f8eee1;color:#7a4719'}` })),
+      prim, pick: () => this.setState({ sel: id })
+    }));
+    const shown = all.filter(c => (abil.length===0 || abil.some(a => c.prim.includes(a))) && (magic==='any' || c.mag===magic));
+    const p = all.find(c => c.id === sel) || all[0];
+    return {
+      shown, p,
+      countLabel: shown.length + ' of 12 classes · 26 subclasses',
+      abilChips: A.map(a => { const on = abil.includes(a); return { label:a.toUpperCase(), on,
+        style:`min-width:44px;min-height:36px;border-radius:999px;border:1px solid ${on?'#2b6748':'#cdc2ad'};background:${on?'#2b6748':'#fdfbf6'};color:${on?'#fff':'#1f1c18'};font-weight:700;font-size:13px;letter-spacing:.05em`,
+        toggle: () => this.setState({ abil: on ? abil.filter(x=>x!==a) : abil.concat(a) }) }; }),
+      magicChips: [['any','Any'],['full','Full'],['half','Half'],['pact','Pact'],['none','None']].map(([k,l]) => { const on = magic===k; return { label:l, on,
+        style:`min-height:36px;padding:0 14px;border:0;border-left:1px solid #e4dccd;background:${on?'#1f1c18':'#fdfbf6'};color:${on?'#fdfbf6':'#1f1c18'};font-size:14px`,
+        pick: () => this.setState({ magic:k }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

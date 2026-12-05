@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wizard class page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&amp;family=Alegreya+SC:wght@400;500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ece6da}
+a{color:#2b6748}a:hover{color:#1f1c18}
+button{font:inherit;cursor:pointer}
+.lv:hover{outline:2px solid #2b6748;outline-offset:1px}
+.lk{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,#2b6748 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.lk:hover{color:#2b6748;background:color-mix(in srgb,#2b6748 8%,transparent)}
+.term{color:inherit;border:0;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,#3b4e69 60%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.term:hover{color:#3b4e69;background:color-mix(in srgb,#3b4e69 8%,transparent)}
+.row .rn{font-weight:500}
+.row:hover .rn{text-decoration:underline;text-decoration-color:#2b6748}
+.hb .rn,.hb .rs{color:#7a4719}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100%;background:#ece6da;font-family:Alegreya, Georgia, serif;color:#1f1c18">
+<dc-import name="Sidebar" current="class" hint-size="248px,1100px"></dc-import>
+<main style="flex:999 1 560px;min-width:0">
+  <div style="display:flex;gap:16px;align-items:center;padding:12px 24px;border-bottom:1px solid #e4dccd;background:#f5f0e5;flex-wrap:wrap">
+    <label style="flex:1 1 320px;max-width:640px;display:flex;align-items:center;gap:10px;border:1px solid #cdc2ad;border-radius:7px;padding:8px 12px;background:#fdfbf6;font-family:'Alegreya Sans';color:#6b6458"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input aria-label="Search the library" placeholder="Search creatures, spells, items, rules…" style="border:0;background:none;flex:1;font:inherit;outline:none"></label>
+    <button style="margin-left:auto;border:1px solid #1f1c18;background:#fdfbf6;border-radius:7px;padding:8px 14px;font-family:'Alegreya Sans'">Collection · 0</button>
+  </div>
+
+  <div style="padding:20px 24px 56px;max-width:1180px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Alegreya Sans';font-size:14px;color:#6b6458;flex-wrap:wrap;gap:8px">
+      <span><a href="Main.dc.html" style="color:#6b6458">Library</a> / <a href="Main.dc.html" style="color:#6b6458">Classes</a> / Wizard</span>
+      <span style="display:flex;gap:6px"><a href="#" style="border:1px solid #cdc2ad;border-radius:7px;padding:6px 12px;color:#1f1c18;text-decoration:none;background:#fdfbf6">‹ Warlock</a><a href="#" style="border:1px solid #cdc2ad;border-radius:7px;padding:6px 12px;color:#1f1c18;text-decoration:none;background:#fdfbf6">Barbarian ›</a></span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Alegreya Sans';font-size:14.5px"><span style="background:#eef4ef;color:#24563a;font-size:10.5px;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:2px 6px">OFFICIAL</span><span style="font-weight:500;color:#24563a">SRD 5.2</span><span style="color:#6b6458">by Wizards of the Coast</span></div>
+
+    <!-- HERO -->
+    <section style="background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;box-shadow:0 1px 3px rgba(40,30,10,.08);overflow:hidden">
+      <div style="display:flex;gap:28px;padding:28px 32px;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,#eef4ef 0%,#fdfbf6 60%)">
+        <div style="flex:1 1 380px;min-width:0">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:'Alegreya Sans'"><span style="font-weight:700;font-size:12.8px;letter-spacing:.12em;text-transform:uppercase;color:#2b6748">Class</span></div>
+          <h1 style="margin:4px 0 6px;font-weight:500;font-size:60px;letter-spacing:-.01em;line-height:1">Wizard</h1>
+          <p style="margin:0;font-size:20px;color:#554f46">A scholarly spellcaster who prepares spells from a spellbook.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button style="background:#1f1c18;color:#fdfbf6;border:0;border-radius:7px;padding:10px 18px;font-family:'Alegreya Sans';font-weight:500">+ Add to collection</button><button style="background:transparent;border:1px solid #cdc2ad;border-radius:7px;padding:9px 18px;font-family:'Alegreya Sans'">Copy link</button></div>
+        </div>
+      </div>
+      <!-- at a glance -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid #e4dccd;font-family:'Alegreya Sans'">
+        <div style="padding:16px 20px;border-right:1px solid #e4dccd">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Primary ability</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="background:#2b6748;color:#fff;font-weight:700;border-radius:5px;padding:4px 9px;font-size:16px">INT</span><span style="color:#554f46">Intelligence</span></div>
+        </div>
+        <div style="padding:16px 20px;border-right:1px solid #e4dccd">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Saving throws</div>
+          <div style="display:flex;gap:6px;margin-top:6px"><span style="border:1.5px solid #9a5200;color:#9a5200;font-weight:700;border-radius:5px;padding:3px 8px">INT</span><span style="border:1.5px solid #9a5200;color:#9a5200;font-weight:700;border-radius:5px;padding:3px 8px">WIS</span></div>
+        </div>
+        <div style="padding:16px 20px;border-right:1px solid #e4dccd">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Hit die</div>
+          <div style="margin-top:4px;font-size:15px;line-height:1.35"><b style="font-size:18px">d6</b> <span style="color:#554f46">· 6 + CON at level 1</span><br><span style="color:#554f46">1d6 (or 4) + CON per level</span></div>
+        </div>
+        <div style="padding:16px 20px;border-right:1px solid #e4dccd">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Training</div>
+          <div style="margin-top:4px;font-size:15px;line-height:1.35">Armor: <b>none</b><br>Weapons: <b>Simple</b></div>
+        </div>
+        <div style="padding:16px 20px">
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b6458">Skills · choose 2</div>
+          <div style="margin-top:4px;font-size:14px;line-height:1.35;color:#554f46">Arcana, History, Insight, Investigation, Medicine, Nature, Religion</div>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+    <div style="flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:22px">
+
+    <!-- PROGRESSION -->
+    <section id="progression" style="background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;padding:24px 26px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-family:'Alegreya SC';font-weight:500;font-size:28px;color:#2b6748">Progression</h2>
+        <span style="font-family:'Alegreya Sans';font-size:14px;color:#6b6458">Levels 1–20</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;margin-top:16px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:14px;flex:1 1 420px;font-family:'Alegreya Sans';font-size:14px;color:#554f46">Wizard level
+          <span style="flex:1;display:flex;flex-direction:column;gap:2px">
+            <input type="range" min="1" max="20" value="{{lvl}}" onInput="{{setLvl}}" onChange="{{setLvl}}" style="width:100%;accent-color:#2b6748">
+            <span style="display:flex;justify-content:space-between;font-size:12px;color:#6b6458"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span></span>
+          </span>
+        </label>
+      </div>
+
+      <div style="margin-top:16px;background:#f5f0e5;border-radius:8px;padding:18px 22px">
+        <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e4dccd">
+          <div style="font-size:36px;font-weight:500;line-height:1">Level {{cur.n}}</div>
+          <div style="display:flex;gap:22px;flex-wrap:wrap;font-family:'Alegreya Sans';font-size:15px;color:#554f46">
+            <span>Proficiency bonus <b style="color:#1f1c18">+{{cur.pb}}</b></span>
+            <span>Cantrips <b style="color:#1f1c18">{{cur.can}}</b></span>
+            <span>Prepared spells <b style="color:#1f1c18">{{cur.prep}}</b></span>
+            <span>Spell slots <b style="color:#1f1c18">{{cur.slotText}}</b></span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;max-width:820px">
+          <sc-for list="{{cur.feats}}" as="f" hint-placeholder-count="2">
+            <p style="margin:0;font-size:17px;line-height:1.55"><b><i>{{f.name}}.</i></b> <span style="{{f.chip}}">{{f.kind}}</span> {{f.text}}</p>
+          </sc-for>
+          <sc-if value="{{cur.none}}" hint-placeholder-val="{{ false }}"><p style="margin:0;color:#6b6458;font-style:italic">No new features at this level.</p></sc-if>
+        </div>
+        <sc-if value="{{cur.hasPrior}}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e4dccd;font-family:'Alegreya Sans';font-size:14px;color:#554f46;line-height:1.5"><b style="font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#6b6458;margin-right:6px">Earlier</b>{{cur.prior}}</div>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- SUBCLASSES -->
+    <section id="subclasses" style="background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;padding:24px 26px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-family:'Alegreya SC';font-weight:500;font-size:28px;color:#2b6748">Subclasses</h2>
+        <span style="font-family:'Alegreya Sans';font-size:14px;color:#6b6458">Features at 3 · 6 · 10 · 14</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px">
+        <sc-for list="{{subs}}" as="s" hint-placeholder-count="2">
+          <div style="{{s.cardStyle}}">
+          <button onClick="{{s.pick}}" aria-pressed="{{s.sel}}" style="display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font-family:inherit">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="{{s.badge}}">{{s.src}}</span><sc-if value="{{s.sel}}" hint-placeholder-val="{{ false }}"><span style="font-family:'Alegreya Sans';font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a5200">On timeline</span></sc-if></div>
+            <div style="font-size:28px;font-weight:500;margin-top:8px;line-height:1.05">{{s.name}}</div>
+            <div style="font-style:italic;color:#554f46;font-size:16.5px;margin-top:2px">{{s.tag}}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px">
+              <sc-for list="{{s.feats}}" as="f" hint-placeholder-count="4">
+                <div style="display:flex;gap:10px;align-items:center;font-size:16px"><span style="font-family:'Alegreya Sans';font-weight:700;font-size:12px;width:30px;height:24px;border-radius:4px;background:#fbefd9;color:#9a5200;display:inline-flex;align-items:center;justify-content:center;flex:none">{{f.l}}</span>{{f.n}}</div>
+              </sc-for>
+            </div>
+          </button>
+            <a href="Evoker.dc.html" style="display:inline-block;margin-top:14px;font-family:'Alegreya Sans';font-size:14.5px;font-weight:500">Read the {{s.name}} →</a>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- EQUIPMENT -->
+    <section id="equipment" style="background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;padding:24px 26px">
+      <h2 style="margin:0;font-family:'Alegreya SC';font-weight:500;font-size:28px;color:#2b6748">Starting equipment</h2>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,200px);gap:14px;align-items:stretch;margin-top:14px">
+        <div style="border:1px solid #e4dccd;border-radius:8px;padding:14px 16px">
+          <div style="font-family:'Alegreya Sans';font-size:12px;font-weight:700;letter-spacing:.1em;color:#6b6458">OPTION A</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-family:'Alegreya Sans';font-size:14.5px">
+            <a href="#" style="border:1px solid #cdc2ad;border-radius:999px;padding:4px 11px;text-decoration:none;color:#1f1c18">2 × Dagger</a>
+            <a href="#" style="border:1px solid #cdc2ad;border-radius:999px;padding:4px 11px;text-decoration:none;color:#1f1c18">Arcane Focus (Quarterstaff)</a>
+            <a href="#" style="border:1px solid #cdc2ad;border-radius:999px;padding:4px 11px;text-decoration:none;color:#1f1c18">Robe</a>
+            <span style="border:1px dashed #cdc2ad;border-radius:999px;padding:4px 11px">Spellbook</span>
+            <a href="#" style="border:1px solid #cdc2ad;border-radius:999px;padding:4px 11px;text-decoration:none;color:#1f1c18">Scholar’s Pack</a>
+            <span style="background:#fbefd9;color:#9a5200;border-radius:999px;padding:4px 11px;font-weight:700">5 GP</span>
+          </div>
+        </div>
+        <div style="align-self:center;font-family:'Alegreya SC';color:#6b6458;font-size:18px">or</div>
+        <div style="border:1px solid #e4dccd;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#f5f0e5">
+          <div style="font-family:'Alegreya Sans';font-size:12px;font-weight:700;letter-spacing:.1em;color:#6b6458">OPTION B</div>
+          <div style="font-size:34px;font-weight:700;color:#9a5200">55 GP</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPELL LIST -->
+    <section id="spells" style="background:#fdfbf6;border:1px solid #e4dccd;border-radius:10px;padding:24px 26px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-family:'Alegreya SC';font-weight:500;font-size:28px;color:#2b6748">Wizard spell list</h2>
+        <a href="Spells.dc.html" style="font-family:'Alegreya Sans';font-size:15px">All Wizard spells in the Spells list →</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:14px">
+        <sc-for list="{{spellBars}}" as="b" hint-placeholder-count="10">
+          <button onClick="{{b.pick}}" aria-pressed="{{b.sel}}" aria-label="{{b.aria}}" style="display:block;border:0;background:none;padding:0;color:#1f1c18">
+            <span style="{{b.labStyle}}"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85">{{b.cap}}</span><span style="display:block;font-family:Alegreya;font-size:22px;font-weight:700;line-height:1">{{b.l}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="margin-top:18px;border:1px solid #e4dccd;border-radius:8px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;background:#f5f0e5;border-bottom:1px solid #cdc2ad">
+          <span style="font-family:'Alegreya SC';font-size:19px;color:#1f5f8b">{{spTitle}}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 130px 100px 90px 70px;gap:10px;padding:7px 14px;font-family:'Alegreya Sans';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b6458;border-bottom:1px solid #e4dccd">
+          <span>Spell</span><span>School</span><span>Casting time</span><span>Range</span><span>Tags</span>
+        </div>
+        <div style="max-height:420px;overflow-y:auto">
+          <sc-for list="{{spRows}}" as="r" hint-placeholder-count="8">
+            <a href="Fireball.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) 130px 100px 90px 70px;gap:10px;align-items:center;padding:6px 14px;border-top:1px solid #ede6d7;text-decoration:none;color:#1f1c18;font-size:16px">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span>
+              <span style="display:flex;align-items:center;gap:6px;font-family:'Alegreya Sans';font-size:14px;color:#554f46"><span style="{{r.dot}}"></span>{{r.school}}</span>
+              <span style="font-family:'Alegreya Sans';font-size:14px;color:#554f46">{{r.cast}}</span>
+              <span style="font-family:'Alegreya Sans';font-size:14px;color:#554f46">{{r.range}}</span>
+              <span style="display:flex;gap:3px">
+                <sc-for list="{{r.tags}}" as="t" hint-placeholder-count="1"><span title="{{t.title}}" style="{{t.style}}">{{t.k}}</span></sc-for>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:#f5f0e5;border:1px solid #e4dccd;border-radius:10px;padding:18px 22px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div style="font-family:'Alegreya SC';font-size:20px;color:#2b6748;flex:0 0 200px">Multiclassing in</div>
+      <ul style="margin:0;padding-left:18px;flex:1 1 300px;font-size:16px;line-height:1.5"><li>Gain the Hit Point Die from Core Wizard Traits.</li><li>Gain the Wizard’s level 1 features. See “Character Creation” for your spell slots.</li></ul>
+    </section>
+    </div>
+
+    <!-- RAIL -->
+    <aside style="flex:1 1 260px;max-width:300px;display:flex;flex-direction:column;gap:18px;font-family:'Alegreya Sans'">
+      <nav aria-label="On this page">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458;padding-bottom:6px;border-bottom:1px solid #cdc2ad;margin-bottom:4px">On this page</div>
+        <a class="row" href="#progression" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#2b6748"><span class="rn" style="font-family:Alegreya;font-size:16.5px;font-weight:700">Progression</span></a>
+        <a class="row" href="#subclasses" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18"><span class="rn" style="font-family:Alegreya;font-size:16.5px;">Subclasses</span></a>
+        <a class="row" href="#equipment" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18"><span class="rn" style="font-family:Alegreya;font-size:16.5px;">Starting equipment</span></a>
+        <a class="row" href="#spells" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid #ede6d7;text-decoration:none;color:#1f1c18"><span class="rn" style="font-family:Alegreya;font-size:16.5px;">Spell list</span></a>
+      </nav>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b6458;padding-bottom:6px;border-bottom:1px solid #cdc2ad;margin-bottom:8px">Rules used</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:14px">
+          <a href="Conditions.dc.html" style="border:1px solid #b9c4d4;color:#3b4e69;border-radius:999px;padding:3px 10px;text-decoration:none">Short Rest</a>
+          <a href="Conditions.dc.html" style="border:1px solid #b9c4d4;color:#3b4e69;border-radius:999px;padding:3px 10px;text-decoration:none">Long Rest</a>
+          <a href="Conditions.dc.html" style="border:1px solid #b9c4d4;color:#3b4e69;border-radius:999px;padding:3px 10px;text-decoration:none">Spellcasting Focus</a>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#6b6458">Added 2026-11-10</div>
+    </aside>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2950}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { lvl: 3, sub: 'evoker' }; }
+  renderVals() {
+    const can = [3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5];
+    const prep = [4,5,6,7,9,10,11,12,14,15,16,16,17,18,19,21,22,23,24,25];
+    const SL = [[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
+    const F = {
+      1: [['Spellcasting','Cast Wizard spells using Intelligence. Know three cantrips; your spellbook starts with six level 1 spells, and you prepare spells from it after each Long Rest.'],['Ritual Adept','Cast any Ritual spell in your spellbook as a Ritual without preparing it, reading from the book.'],['Arcane Recovery','After a Short Rest, recover expended slots with a combined level up to half your Wizard level (round up), none level 6+. Once per Long Rest.']],
+      2: [['Scholar','Choose Arcana, History, Investigation, Medicine, Nature, or Religion that you are proficient in. You gain Expertise in it.']],
+      3: [['Wizard Subclass','Choose a subclass. You gain its features at Wizard levels 3, 6, 10, and 14.']],
+      5: [['Memorize Spell','After a Short Rest, swap one prepared level 1+ spell for another from your spellbook.']],
+      18: [['Spell Mastery','Choose a level 1 and a level 2 spell with a casting time of an action. Always prepared; cast them at lowest level without a slot.']],
+      20: [['Signature Spells','Choose two level 3 spells. Always prepared; cast each once at level 3 without a slot, again after a Short or Long Rest.']]
+    };
+    const FEAT = { 4:['Ability Score Improvement','Gain the Ability Score Improvement feat or another feat you qualify for.'], 8:0, 12:0, 16:0, 19:['Epic Boon','Gain an Epic Boon feat or another feat you qualify for. Boon of Spell Recall is recommended.'] };
+    [8,12,16].forEach(l => FEAT[l] = FEAT[4]);
+    const SUBS = {
+      evoker: { name:'Evoker', tag:'Create Explosive Elemental Effects', srd:true, f:{3:[['Evocation Savant','Add two Evocation spells of level 2 or lower to your spellbook for free, plus one more each time you gain a new spell-slot level.'],['Potent Cantrip','When a damaging cantrip misses or the target saves, it still takes half damage but no other effect.']],6:[['Sculpt Spells','Choose 1 + the spell’s level creatures to automatically succeed on saves against your Evocation spells and take no damage on half.']],10:[['Empowered Evocation','Add your Intelligence modifier to one damage roll of your Wizard Evocation spells.']],14:[['Overchannel','Deal maximum damage with a level 1–5 damaging spell. Repeat uses before a Long Rest cost escalating Necrotic damage.']]} },
+      chronicler: { name:'Chronicler', tag:'Record, Recall, and Rewrite', srd:false, f:{3:[['Perfect Record','Proficiency in History with double your proficiency bonus; read and understand any written language.'],['Foreseen Page','After a Long Rest, roll two d20s and record them; replace an attack roll, save, or check with one.']],6:[['Marginal Note','When you cast a spell with a slot, add a short note to the record about a creature within 60 feet.']],10:[['Edit the Moment','Reaction: add or subtract your Intelligence modifier to a d20 Test made within 60 feet.']],14:[['Rewrite','Reaction: when a creature within 60 feet rolls a 1 on a d20 Test, have it reroll.']]} }
+    };
+    const { lvl, sub } = this.state;
+    const S = SUBS[sub];
+    const pb = l => 2 + Math.floor((l-1)/4);
+    const levels = [];
+    for (let n=1; n<=20; n++) {
+      const isSub = !!S.f[n], isFeat = !!FEAT[n], isCls = !!F[n], sel = n===lvl, past = n<=lvl;
+      let mark = 'height:6px;width:6px;border-radius:50%;background:transparent';
+      if (isSub) mark = 'width:9px;height:9px;transform:rotate(45deg);background:#9a5200';
+      else if (isFeat) mark = 'width:10px;height:10px;border-radius:50%;border:2px solid #6b6458;box-sizing:border-box';
+      else if (isCls) mark = 'width:12px;height:6px;border-radius:2px;background:#2b6748';
+      if (sel) mark = mark.replace(/#2b6748|#6b6458/g, '#fff');
+      levels.push({ n, sel, mark, pick: () => this.setState({ lvl:n }),
+        style: `min-height:58px;border-radius:6px;border:1px solid ${sel?'#2b6748':'#e4dccd'};background:${sel?'#2b6748':past?'#eef4ef':'#fdfbf6'};color:${sel?'#fff':'#1f1c18'};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 0 10px` });
+    }
+    const shade = v => v>=4?'#1f4a33':v===3?'#2b6748':v===2?'#5d9277':'#a8c9b5';
+    const slotCols = SL.map((row, i) => { const c=[]; for(let s=0;s<9;s++){ const v=row[s]||0; c.push(`height:9px;border-radius:2px;background:${v?shade(v):'#ede6d7'};${i+1===lvl?'outline:1px solid #1f1c18':''}`);} return c; });
+    const kindChip = (bg, fg) => `font-family:'Alegreya Sans';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:2px 7px;background:${bg};color:${fg}`;
+    const feats = [];
+    (F[lvl]||[]).forEach(([n,t]) => feats.push({ name:n, text:t, kind:'Wizard', chip: kindChip('#eef4ef','#2b6748') }));
+    (S.f[lvl]||[]).forEach(([n,t]) => feats.push({ name:n, text:t, kind:S.name, chip: kindChip('#fbefd9','#9a5200') }));
+    if (FEAT[lvl]) feats.push({ name:FEAT[lvl][0], text:FEAT[lvl][1], kind:'Feat', chip: kindChip('#ede6d7','#554f46') });
+    const row = SL[lvl-1];
+    const ord = i => ['1st','2nd','3rd'][i] || (i+1)+'th';
+    const prior = [];
+    for (let n=1; n<lvl; n++) { (F[n]||[]).forEach(x => prior.push(x[0])); (S.f[n]||[]).forEach(x => prior.push(x[0])); if (FEAT[n] && !prior.includes(FEAT[n][0])) prior.push(FEAT[n][0]); }
+    const cur = { n:lvl, slotText: row.map((v,i) => ord(i)+' '+v).join(' · '), prior: prior.join(', '), hasPrior: prior.length>0, pb:pb(lvl), can:can[lvl-1], prep:prep[lvl-1], feats, none: feats.length===0,
+      slotBars: [0,1,2,3,4,5,6,7,8].map(i => ({ t:`Level ${i+1}: ${row[i]||0}`, style:`flex:1;border-radius:2px;height:${row[i]? 8+row[i]*8 : 3}px;background:${row[i]?'#1f5f8b':'#cdc2ad'}` })) };
+    const btnS = on => `font-family:'Alegreya Sans';font-size:13.5px;border-radius:999px;padding:5px 12px;border:1px solid ${on?'#9a5200':'#cdc2ad'};background:${on?'#9a5200':'#fdfbf6'};color:${on?'#fff':'#1f1c18'}`;
+    const subs = Object.keys(SUBS).map(k => { const s=SUBS[k], on=k===sub; return { name:s.name, tag:s.tag, sel:on, src: s.srd?'Official · SRD 5.2':'Homebrew',
+      badge:`font-family:'Alegreya Sans';font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:2px 7px;${s.srd?'background:#eef4ef;color:#24563a':'background:#f8eee1;color:#7a4719'}`,
+      cardStyle:`cursor:pointer;border-radius:8px;padding:18px 20px;border:${on?'2px solid #9a5200':'1px solid #e4dccd'};background:${on?'#fffaf1':'#fdfbf6'}`,
+      btn: btnS(on), btnLabel: on?'✓ Shown on timeline':'Show on timeline', pick: () => this.setState({ sub:k }),
+      feats: Object.keys(s.f).map(l => ({ l, n: s.f[l].map(x=>x[0]).join(' · ') })) }; });
+    const SP = [23,38,44,38,35,34,27,24,19,19];
+    const sp = this.state.sp ?? 3;
+    const spellBars = SP.map((n,i) => ({ n, l: i===0?'C':String(i), sel: i===sp, aria: i===0?'Cantrips':'Level '+i+' spells', pick: () => this.setState({ sp:i }),
+      style:`width:70%;border-radius:4px 4px 0 0;background:${i===sp?'#1f5f8b':'#a9c3d8'};height:${Math.round(n/44*80)}px`,
+      cap: i===0?'Cantrip':'Level', labStyle:`width:100%;box-sizing:border-box;text-align:center;font-family:'Alegreya Sans';border-radius:6px;padding:4px 0 5px;${i===sp?'background:#1f5f8b;color:#fff':'background:#eef3f8;color:#1f5f8b'}` }));
+    const WS = {"6":[["Absolute Loyalty","enc","Action","30 ft",1,0,1],["Aging Touch","tra","Action","Touch",0,0,1],["Chain Lightning","evo","Action","150 ft",0,0,0],["Circle of Death","nec","Action","150 ft",0,0,0],["Contingency","abj","10 minutes","Self",0,0,0],["Create Undead","nec","1 minute","10 ft",0,0,0],["Disintegrate","tra","Action","60 ft",0,0,0],["Eyebite","nec","Action","Self",1,0,0],["Flesh to Stone","tra","Action","60 ft",1,0,0],["Freezing Sphere","evo","Action","300 ft",0,0,0],["Globe of Invulnerability","abj","Action","Self",1,0,0],["Grave Warden","nec","Action","60 ft",1,0,1],["Greater Seal","abj","Action","Touch",0,0,1],["Guards and Wards","abj","1 hour","Touch",0,0,0],["Harvest Moon","con","Action","120 ft",1,0,1],["Instant Summons","con","1 minute","Touch",0,1,0],["Irresistible Dance","enc","Action","30 ft",1,0,0],["Lay Bare","div","Action","60 ft",1,0,1],["Magic Jar","nec","1 minute","Self",0,0,0],["Mass Suggestion","enc","Action","60 ft",0,0,0],["Move Earth","tra","Action","120 ft",1,0,0],["Programmed Illusion","ill","Action","120 ft",0,0,0],["Ruinous Beam","evo","Action","120 ft",0,0,1],["Sunbeam","evo","Action","Self",1,0,0],["True Seeing","div","Action","Touch",0,0,0],["Vanishing Act","ill","Action","Self",1,0,1],["Wall of Ice","evo","Action","120 ft",1,0,0]],"2":[["Acid Arrow","evo","Action","90 ft",0,0,0],["Alter Self","tra","Action","Self",1,0,0],["Arcane Lock","abj","Action","Touch",0,0,0],["Arcanist’s Magic Aura","ill","Action","Touch",0,0,0],["Augury","div","1 minute","Self",0,1,0],["Blindness/Deafness","tra","Action","120 ft",0,0,0],["Blur","ill","Action","Self",1,0,0],["Continual Flame","evo","Action","Touch",0,0,0],["Darkness","evo","Action","60 ft",1,0,0],["Darkvision","tra","Action","Touch",0,0,0],["Detect Thoughts","div","Action","Self",1,0,0],["Dragon’s Breath","tra","Bonus","Touch",1,0,0],["Ember Wake","evo","Action","Self",1,0,1],["Enhance Ability","tra","Action","Touch",1,0,0],["Enlarge/Reduce","tra","Action","30 ft",1,0,0],["Flaming Sphere","con","Action","60 ft",1,0,0],["Gentle Repose","nec","Action","Touch",0,1,0],["Gust of Wind","evo","Action","Self",1,0,0],["Hold Person","enc","Action","60 ft",1,0,0],["Hollow Shield","abj","Action","Touch",0,0,1],["Invisibility","ill","Action","Touch",1,0,0],["Knock","tra","Action","60 ft",0,0,0],["Levitate","tra","Action","60 ft",1,0,0],["Lingering Dread","nec","Action","60 ft",1,0,1],["Locate Object","div","Action","Self",1,0,0],["Magic Mouth","ill","1 minute","30 ft",0,1,0],["Magic Weapon","tra","Bonus","Touch",0,0,0],["Mind Spike","div","Action","120 ft",1,0,0],["Mirror Image","ill","Action","Self",0,0,0],["Misty Step","con","Bonus","Self",0,0,0],["Pace the Maze","div","Action","Self",0,0,1],["Phantasmal Force","ill","Action","60 ft",1,0,0],["Phantom Crowd","ill","Action","90 ft",1,0,1],["Quick Study","tra","Bonus","Self",0,0,1],["Ray of Enfeeblement","nec","Action","60 ft",1,0,0],["Rope Trick","tra","Action","Touch",0,0,0],["Sanguine Tether","nec","Action","30 ft",1,0,1],["Scorching Ray","evo","Action","120 ft",0,0,0],["See Invisibility","div","Action","Self",0,0,0],["Shatter","evo","Action","60 ft",0,0,0],["Spider Climb","tra","Action","Touch",1,0,0],["Sticky Floor","con","Action","60 ft",1,0,1],["Suggestion","enc","Action","30 ft",1,0,0],["Web","con","Action","60 ft",1,0,0]],"0":[["Acid Splash","evo","Action","60 ft",0,0,0],["Chill Touch","nec","Action","Touch",0,0,0],["Crimson Thorn","nec","Action","60 ft",0,0,1],["Dancing Lights","ill","Action","120 ft",1,0,0],["Echo Step","ill","Bonus","Self",0,0,1],["Elementalism","tra","Action","30 ft",0,0,0],["Fire Bolt","evo","Action","120 ft",0,0,0],["Light","evo","Action","Touch",0,0,0],["Mage Hand","con","Action","30 ft",0,0,0],["Mending","tra","1 minute","Touch",0,0,0],["Message","tra","Action","120 ft",0,0,0],["Minor Illusion","ill","Action","30 ft",0,0,0],["Open Ledger","div","Action","Self",0,0,1],["Pinch of Salt","con","Action","10 ft",0,0,1],["Poison Spray","nec","Action","30 ft",0,0,0],["Prestidigitation","tra","Action","10 ft",0,0,0],["Rattle","evo","Action","60 ft",0,0,1],["Ray of Frost","evo","Action","60 ft",0,0,0],["Shocking Grasp","evo","Action","Touch",0,0,0],["Sour Touch","nec","Action","Touch",0,0,1],["Stiffen","tra","Action","30 ft",0,0,1],["True Strike","div","Action","Self",0,0,0],["Warding Mark","abj","Action","30 ft",0,0,1]],"1":[["Alarm","abj","1 minute","30 ft",0,1,0],["Bone Rattle","nec","Action","30 ft",1,0,1],["Burning Hands","evo","Action","Self",0,0,0],["Charm Person","enc","Action","30 ft",0,0,0],["Chromatic Orb","evo","Action","90 ft",0,0,0],["Color Spray","ill","Action","Self",0,0,0],["Comprehend Languages","div","Action","Self",0,1,0],["Detect Magic","div","Action","Self",1,1,0],["Dim Face","ill","Action","Self",0,0,1],["Disguise Self","ill","Action","Self",0,0,0],["Expeditious Retreat","tra","Bonus","Self",1,0,0],["False Life","nec","Action","Self",0,0,0],["Feather Fall","tra","Reaction","60 ft",0,0,0],["Find Familiar","con","1 hour","10 ft",0,1,0],["Floating Disk","con","Action","30 ft",0,1,0],["Fog Cloud","con","Action","120 ft",1,0,0],["Grease","con","Action","60 ft",0,0,0],["Hideous Laughter","enc","Action","30 ft",1,0,0],["Ice Knife","con","Action","60 ft",0,0,0],["Identify","div","1 minute","Touch",0,1,0],["Illusory Script","ill","1 minute","Touch",0,1,0],["Jump","tra","Bonus","Touch",0,0,0],["Longstrider","tra","Action","Touch",0,0,0],["Lull","enc","Action","30 ft",1,0,1],["Mage Armor","abj","Action","Touch",0,0,0],["Magic Missile","evo","Action","120 ft",0,0,0],["Protection from Evil and Good","abj","Action","Touch",1,0,0],["Ray of Sickness","nec","Action","60 ft",0,0,0],["Read Intent","div","Action","30 ft",1,0,1],["Shield","abj","Reaction","Self",0,0,0],["Silent Image","ill","Action","60 ft",1,0,0],["Sleep","enc","Action","60 ft",1,0,0],["Spark Chain","evo","Action","60 ft",0,0,1],["Spring Heel","tra","Bonus","Touch",0,0,1],["Tether Rope","con","Action","30 ft",1,0,1],["Thunderwave","evo","Action","Self",0,0,0],["Turn Aside","abj","Reaction","60 ft",0,0,1],["Unseen Servant","con","Action","60 ft",0,1,0]],"3":[["Animate Dead","nec","1 minute","10 ft",0,0,0],["Bestow Curse","nec","Action","Touch",1,0,0],["Blink","tra","Action","Self",0,0,0],["Bloodcurdle","enc","Action","60 ft",0,0,1],["Bound Ground","abj","Action","60 ft",1,0,1],["Clairvoyance","div","10 minutes","1 mi",1,0,0],["Counterspell","abj","Reaction","60 ft",0,0,0],["Dispel Magic","abj","Action","120 ft",0,0,0],["Fear","ill","Action","Self",1,0,0],["Fireball","evo","Action","150 ft",0,0,0],["Fly","tra","Action","Touch",1,0,0],["Gaseous Form","tra","Action","Touch",1,0,0],["Glyph of Warding","abj","1 hour","Touch",0,0,0],["Grudge","enc","Action","60 ft",1,0,1],["Haste","tra","Action","30 ft",1,0,0],["Heavy Step","tra","Action","30 ft",1,0,1],["Hundred Hands","con","Action","90 ft",1,0,1],["Hungry Dark","nec","Action","60 ft",1,0,1],["Hypnotic Pattern","ill","Action","120 ft",1,0,0],["Lightning Bolt","evo","Action","Self",0,0,0],["Magic Circle","abj","1 minute","10 ft",0,0,0],["Major Image","ill","Action","120 ft",1,0,0],["Nondetection","abj","Action","Touch",0,0,0],["Phantom Steed","ill","1 minute","30 ft",0,1,0],["Protection from Energy","abj","Action","Touch",1,0,0],["Remove Curse","abj","Action","Touch",0,0,0],["Second Skin","ill","Action","Touch",0,0,1],["Sending","div","Action","Unlimited",0,0,0],["Shatterhail","evo","Action","120 ft",0,0,1],["Sleet Storm","con","Action","150 ft",1,0,0],["Slow","tra","Action","120 ft",1,0,0],["Speak with Dead","nec","Action","10 ft",0,0,0],["Stinking Cloud","con","Action","90 ft",1,0,0],["Tiny Hut","evo","1 minute","Self",0,1,0],["Tongues","div","Action","Touch",0,0,0],["Vampiric Touch","nec","Action","Self",1,0,0],["Water Breathing","tra","Action","30 ft",0,1,0],["Window Through Time","div","Action","Self",0,0,1]],"5":[["Animate Objects","tra","Action","120 ft",1,0,0],["Arcane Hand","evo","Action","120 ft",1,0,0],["Cloudkill","con","Action","120 ft",1,0,0],["Cone of Cold","evo","Action","Self",0,0,0],["Conjure Elemental","con","Action","60 ft",1,0,0],["Contact Other Plane","div","1 minute","Self",0,1,0],["Creation","ill","1 minute","30 ft",0,0,0],["Dominate Person","enc","Action","60 ft",1,0,0],["Dream","ill","1 minute","Special",0,0,0],["False Dawn","ill","Action","Self",1,0,1],["Final Rest","nec","Action","30 ft",0,0,1],["Geas","enc","1 minute","60 ft",0,0,0],["Heartseeker","div","Bonus","60 ft",1,0,1],["Hold Monster","enc","Action","90 ft",1,0,0],["Legend Lore","div","10 minutes","Self",0,0,0],["Mislead","ill","Action","Self",1,0,0],["Modify Memory","enc","Action","30 ft",1,0,0],["Passwall","tra","Action","30 ft",0,0,0],["Planar Binding","abj","1 hour","60 ft",0,0,0],["Quiet Sanctum","abj","Action","Self",0,0,1],["Roaring Tide","con","Action","120 ft",0,0,1],["Sanguine Flood","evo","Action","Self",0,0,1],["Scrying","div","10 minutes","Self",1,0,0],["Seeming","ill","Action","30 ft",0,0,0],["Spire of Flame","evo","Action","120 ft",1,0,1],["Stone Tongue","tra","Action","Touch",0,0,1],["Summon Dragon","con","Action","60 ft",1,0,0],["Sworn Enemies","enc","Action","60 ft",1,0,1],["Telekinesis","tra","Action","60 ft",1,0,0],["Telepathic Bond","div","Action","30 ft",0,1,0],["Teleportation Circle","con","1 minute","10 ft",0,0,0],["Wall of Force","evo","Action","120 ft",1,0,0],["Wall of Stone","evo","Action","120 ft",1,0,0],["Weigh Fate","div","Action","Self",1,0,1]],"8":[["Antimagic Field","abj","Action","Self",1,0,0],["Antipathy/Sympathy","enc","1 hour","60 ft",0,0,0],["Befuddlement","enc","Action","150 ft",0,0,0],["Boundless Eye","div","Action","Self",1,0,1],["Clone","nec","1 hour","Touch",0,0,0],["Control Weather","tra","10 minutes","Self",1,0,0],["Demiplane","con","Action","60 ft",0,0,0],["Dominate Monster","enc","Action","60 ft",1,0,0],["Incendiary Cloud","con","Action","150 ft",1,0,0],["Mass Wither","nec","Action","120 ft",0,0,1],["Maze","con","Action","60 ft",1,0,0],["Metal to Silk","tra","Action","60 ft",0,0,1],["Mind Blank","abj","Action","Touch",0,0,0],["Noon Pillar","evo","Action","500 ft",0,0,1],["Paper Kingdom","ill","Action","300 ft",1,0,1],["Power Word Stun","enc","Action","60 ft",0,0,0],["Storm Fleet","con","Action","300 ft",1,0,1],["Sunburst","evo","Action","150 ft",0,0,0],["Unbroken Wall","abj","Action","120 ft",1,0,1]],"4":[["Arcane Eye","div","Action","30 ft",1,0,0],["Banishment","abj","Action","30 ft",1,0,0],["Black Tentacles","con","Action","90 ft",1,0,0],["Blazing Sling","evo","Action","120 ft",0,0,1],["Blight","nec","Action","30 ft",0,0,0],["Bramble Vault","con","Action","60 ft",1,0,1],["Brittle Weapon","tra","Action","30 ft",1,0,1],["Charm Monster","enc","Action","30 ft",0,0,0],["Chart the Dead","div","Action","Self",0,0,1],["Coffin Nail","nec","Action","60 ft",1,0,1],["Confusion","enc","Action","90 ft",1,0,0],["Conjure Minor Elementals","con","Action","Self",1,0,0],["Control Water","tra","Action","300 ft",1,0,0],["Dimension Door","con","Action","500 ft",0,0,0],["Divination","div","Action","Self",0,1,0],["Fabricate","tra","10 minutes","120 ft",0,0,0],["Faithful Hound","con","Action","30 ft",0,0,0],["Fire Shield","evo","Action","Self",0,0,0],["Greater Invisibility","ill","Action","Touch",1,0,0],["Hallucinatory Terrain","ill","10 minutes","300 ft",0,0,0],["Ice Storm","evo","Action","300 ft",0,0,0],["Locate Creature","div","Action","Self",1,0,0],["Phantasmal Killer","ill","Action","120 ft",1,0,0],["Polymorph","tra","Action","60 ft",1,0,0],["Private Sanctum","abj","10 minutes","120 ft",0,0,0],["Reflecting Veil","abj","Action","Self",1,0,1],["Resilient Sphere","abj","Action","30 ft",1,0,0],["Sapping Mist","nec","Action","90 ft",1,0,1],["Secret Chest","con","Action","Touch",0,0,0],["Stolen Shadow","ill","Action","60 ft",1,0,1],["Stone Shape","tra","Action","Touch",0,0,0],["Stoneskin","tra","Action","Touch",1,0,0],["Unbreakable Oath","enc","Action","30 ft",0,0,1],["Vitriolic Sphere","evo","Action","150 ft",0,0,0],["Wall of Fire","evo","Action","120 ft",1,0,0]],"7":[["Arcane Sword","evo","Action","90 ft",1,0,0],["Black Harvest","nec","Action","90 ft",0,0,1],["Crimson Eclipse","nec","Action","120 ft",1,0,1],["Delayed Blast Fireball","evo","Action","150 ft",1,0,0],["Doorway Between","con","Action","500 ft",0,0,1],["Etherealness","con","Action","Self",0,0,0],["Finger of Death","nec","Action","60 ft",0,0,0],["Forcecage","evo","Action","100 ft",1,0,0],["Hindsight","div","Action","Self",0,0,1],["Magnificent Mansion","con","1 minute","300 ft",0,0,0],["Mass Surrender","enc","Action","60 ft",1,0,1],["Mirage Arcane","ill","10 minutes","Sight",0,0,0],["Null Zone","abj","Action","120 ft",1,0,1],["Plane Shift","con","Action","Touch",0,0,0],["Prismatic Spray","evo","Action","Self",0,0,0],["Project Image","ill","Action","500 mi",1,0,0],["Reverse Gravity","tra","Action","100 ft",1,0,0],["Rolling Thunder","evo","Action","150 ft",0,0,1],["Sequester","tra","Action","Touch",0,0,0],["Simulacrum","ill","12 hours","Touch",0,0,0],["Stage Set","ill","Action","120 ft",1,0,1],["Steel Skin","tra","Action","Touch",1,0,1],["Symbol","abj","1 minute","Touch",0,0,0],["Teleport","con","Action","10 ft",0,0,0]],"9":[["Astral Projection","nec","1 hour","10 ft",0,0,0],["End of Days","nec","Action","120 ft",0,0,1],["Foresight","div","1 minute","Touch",0,0,0],["Gate","con","Action","60 ft",1,0,0],["Imprisonment","abj","1 minute","30 ft",0,0,0],["Know All","div","Action","Self",1,0,1],["Last Refuge","abj","Action","Touch",1,0,1],["Meteor Swarm","evo","Action","1 mi",0,0,0],["Perfect Impersonation","ill","Action","Touch",0,0,1],["Power Word Kill","enc","Action","60 ft",0,0,0],["Prismatic Wall","abj","Action","60 ft",0,0,0],["Remake the World","tra","Action","500 ft",0,0,1],["Shapechange","tra","Action","Self",1,0,0],["Skyfall","evo","Action","1000 ft",0,0,1],["Throne of Elements","con","Action","120 ft",1,0,1],["Time Stop","tra","Action","Self",0,0,0],["True Polymorph","tra","Action","30 ft",1,0,0],["Weird","ill","Action","120 ft",1,0,0],["Wish","con","Action","Self",0,0,0]]};
+    const SCH = { abj:['Abjuration','#2b67a8'], con:['Conjuration','#9a5200'], div:['Divination','#5b5a24'], enc:['Enchantment','#7a3858'], evo:['Evocation','#8a3926'], ill:['Illusion','#6b3fa0'], nec:['Necromancy','#24563a'], tra:['Transmutation','#335d57'] };
+    const tag = (k,title,c) => ({ k, title, style:`font-family:'Alegreya Sans';font-size:10.5px;font-weight:700;border:1px solid ${c};color:${c};border-radius:3px;padding:0 4px` });
+    const spRows = (WS[sp]||[]).map(([name,sc,cast,range,c,r,hb]) => ({ name, cast, range, school: SCH[sc][0],
+      dot:`width:10px;height:10px;border-radius:50%;background:${SCH[sc][1]};flex:none`,
+      tags: [].concat(c?[tag('C','Concentration','#1f5f8b')]:[], r?[tag('R','Ritual','#5b5a24')]:[], hb?[tag('HB','Homebrew','#7a4719')]:[]) }));
+    return { lvl, setLvl: e => this.setState({ lvl: Number(e.target.value) }), levels, slotCols, cur, subs, subName: S.name, spellBars, spRows,
+      spTitle: sp===0 ? 'Cantrips' : 'Level '+sp+' spells', spCount: spRows.length+' spells' };
+  }
+}
+</script>
+</body>
+</html>

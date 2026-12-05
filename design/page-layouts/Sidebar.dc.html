@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contents sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Contents" style="width:248px;min-height:1100px;box-sizing:border-box;background:#1c2624;color:#e6dfd1;font-family:'Alegreya Sans', system-ui, sans-serif;padding:20px 12px 24px;display:flex;flex-direction:column;gap:4px">
+  <div style="padding:0 8px 16px;border-bottom:1px solid #34413d;margin-bottom:10px">
+    <div style="font-family:'Alegreya SC';font-weight:700;font-size:20px;color:#fdfbf6">TTRPG Library</div>
+    <div style="color:#d9b56c;font-size:14px">D&amp;D 5e · 2024 rules</div>
+  </div>
+  <a href="Main.dc.html" style="color:#e6dfd1;text-decoration:none;padding:6px 8px;font-size:16px">Library home</a>
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+    <div style="font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a3aba2;padding:14px 8px 4px">{{g.label}}</div>
+    <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+      <a href="{{i.href}}" style="{{i.style}}"><span style="{{i.sw}}"></span><span style="flex:1">{{i.label}}</span><span style="color:#a3aba2;font-size:13px">{{i.n}}</span></a>
+    </sc-for>
+  </sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"text","default":"class"},"$preview":{"width":248,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cur = this.props.current ?? 'class';
+    const G = [
+      ['Bestiary & magic', [['creature','Creatures',511,'#c04848','Dragon.dc.html'],['spell','Spells',431,'#4a8ec0','Spells.dc.html'],['item','Items',390,'#9a72c8','FlameTongue.dc.html'],['equipment','Equipment',195,'#a88b58','#']]],
+      ['Character options', [['class','Classes',12,'#4a9a70','Main.dc.html'],['subclass','Subclasses',26,'#4a9a70','Evoker.dc.html'],['species','Species',9,'#b87a40','Dwarf.dc.html'],['background','Backgrounds',4,'#9a9850','#'],['feat','Feats',19,'#b86a90','#']]],
+      ['Adventures', [['encounter','Encounters',19,'#c06850','#'],['map','Maps',7,'#5a9890','#'],['module','Modules',2,'#7a7ab8','#'],['character','Characters',10,'#a87050','#']]],
+      ['Rules', [['glossary','Glossary',142,'','#'],['conditions','Conditions',16,'','Conditions.dc.html'],['rules-equipment','Equipment',11,'','#'],['weapons','Weapons',24,'','#']]]
+    ];
+    return { groups: G.map(([label, items]) => ({ label, items: items.map(([k,l,n,c,href]) => ({ label:l, n, href,
+      sw: c ? `width:9px;height:9px;border-radius:2px;background:${c}` : 'display:none',
+      style: `display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:5px;text-decoration:none;font-size:16px;color:#e6dfd1;${k===cur?'background:#34413d;box-shadow:inset 3px 0 0 #d9b56c':''}` })) })) };
+  }
+}
+</script>
+</body>
+</html>

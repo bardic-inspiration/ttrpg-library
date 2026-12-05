@@ -1,0 +1,142 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Conditions.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "title": "Rules page · Conditions",
+      "w": 1440,
+      "x": 3040,
+      "y": 5750
+    },
+    "Dragon.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Detail · Creature (Young Red Dragon)",
+      "w": 1440,
+      "x": 3040,
+      "y": 2350
+    },
+    "Dwarf.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Detail · Species (Dwarf)",
+      "w": 1440,
+      "x": 1520,
+      "y": 5750
+    },
+    "Evoker.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "Detail · Subclass (Evoker)",
+      "w": 1440,
+      "x": 1520,
+      "y": 2350
+    },
+    "Fireball.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Detail · Spell (Fireball)",
+      "w": 1440,
+      "x": 4560,
+      "y": 2350
+    },
+    "FlameTongue.dc.html": {
+      "expand": "fill",
+      "h": 950,
+      "is_interactive": true,
+      "title": "Detail · Magic item (Flame Tongue)",
+      "w": 1440,
+      "x": 0,
+      "y": 5750
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1750,
+      "is_interactive": true,
+      "title": "Library · Classes (cards + preview)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Sidebar.dc.html": {
+      "h": 1100,
+      "title": "Component · Contents sidebar",
+      "w": 248,
+      "x": -400,
+      "y": 0
+    },
+    "Spells.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Library · Spells (table + preview)",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Wizard.dc.html": {
+      "expand": "fill",
+      "h": 2700,
+      "is_interactive": true,
+      "title": "Detail · Class (Wizard)",
+      "w": 1440,
+      "x": 0,
+      "y": 2350
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-05T09:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Library + preview",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Detail pages",
+      "w": 240,
+      "x": 0,
+      "y": 2100
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "More details + rules",
+      "w": 240,
+      "x": 0,
+      "y": 5500
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Spells.dc.html",
+    "Wizard.dc.html",
+    "Evoker.dc.html",
+    "Dragon.dc.html",
+    "Fireball.dc.html",
+    "FlameTongue.dc.html",
+    "Dwarf.dc.html",
+    "Conditions.dc.html",
+    "Sidebar.dc.html"
+  ],
+  "pages": [],
+  "title": "TTRPG Library — Page Layout Redesign"
+}
