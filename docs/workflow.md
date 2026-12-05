@@ -4,7 +4,7 @@
 
 How changes reach `main`: the two work lanes and the rules that keep them
 apart, the CI that checks every PR, deployment, repository settings, and what
-review covers. How to work day to day (branching, tests, the dev queue) is in
+review covers. How to work day to day (branching, tests) is in
 [`AGENTS.md`](../AGENTS.md).
 
 ## Behavior
@@ -268,9 +268,7 @@ themselves; releases name their content changes in the changelog.
   ([Accessibility](styling.md#accessibility)) and fixes what it reports. There
   is no manual screen-reader review. Dev PRs don't edit the changelog as they
   go, so parallel sessions never conflict over it. After the merge, the owner
-  tags the commit and publishes the GitHub release, and a new "Spot Fixes"
-  issue for the version is the active queue if no milestone is open
-  ([`spec/roadmap.md`](../spec/roadmap.md#order)).
+  tags the commit and publishes the GitHub release.
 - **Version names.** Versions are named by their tags. Until v1.1.0, the
   project called its versions v1, v2, and v3. At the v1.1.0 release they were
   renamed to the tag names: v1 is v1.0.0, v2 is v1.1.0, and v3 is v1.2.0.

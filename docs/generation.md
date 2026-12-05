@@ -415,9 +415,8 @@ every content rule applies to them.
 
 The library holds the whole SRD 5.2, so `npm run srd-coverage` reports
 nothing missing. SRD entries never come through routines: SRD work (a link
-pass, a transcription fix, a missed entry) is a dev-queue issue without the
-`request` label, under the current queue (a milestone, a "Spot Fixes" issue,
-or a track issue) ([Dev Queue](../AGENTS.md#dev-queue)), worked in a session
+pass, a transcription fix, a missed entry) is a dev issue without the
+`request` label, worked in a session
 the owner starts through the `generate` and `revise` skills. The `generate`
 skill takes such an issue as an SRD import stage: no `in-progress` claim, the
 branch `gen/srd-<stage>-<type>-<YYYYMMDD>` (`-2`, `-3` for more PRs that

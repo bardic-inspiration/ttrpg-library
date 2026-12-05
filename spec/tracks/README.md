@@ -80,6 +80,4 @@ under Cases resolving to a library entry. `npm run links` checks citations of
 - **A gap found while building** follows the rule in `AGENTS.md` "Rules":
   either the session decides it and records the decision in its PR, or the
   question goes into the track's Open questions.
-- **Picking tasks:** tracks join the dev queue after the last milestone, in the
-  order of the table above ([Roadmap](../roadmap.md#order),
-  [`AGENTS.md`](../../AGENTS.md) "Dev Queue").
+- **Picking tasks:** work the tracks in the order of the table above.

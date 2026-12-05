@@ -1053,7 +1053,7 @@ Decisions made after the v1.2.0 release, in the development tracks.
 
 | Decision | Why | Source |
 |---|---|---|
-| An orchestrator session may work the dev queue by spawning one worker session per issue. It edits no file, pushes nothing, and decides nothing an issue or the spec leaves open; workers interpret and build as any dev session does. Its prompts and run order are in `docs/orchestration.md`, shaped as `docs/routines.md` is. | The owner's direction: interpretation stays with sessions that read the spec in full, and a change to the run order lands through a reviewed PR | #558 |
+| An orchestrator session may work the dev queue by spawning one worker session per issue. It edits no file, pushes nothing, and decides nothing an issue or the spec leaves open; workers interpret and build as any dev session does. Its prompts and run order are in the orchestration doc (since removed), shaped as `docs/routines.md` is. | The owner's direction: interpretation stays with sessions that read the spec in full, and a change to the run order lands through a reviewed PR | #558 |
 | The orchestrator runs on `sonnet` at `medium` effort, and workers and planning workers on `opus` at `high`, named by family. | Orchestration follows rules over many turns on a growing context, so a cheaper model per turn pays; spec interpretation is where capability pays. A family name takes the latest model without a doc change | #558 |
 | A planning worker turns a spec area into its milestone issue and ordered task sub-issues; the orchestrator only reads the Areas table's order. | Splitting an area into tasks is interpretation | #558 |
 | Orchestration state is a claim comment with an `orchestrator:claim` marker on the issue, naming the session. | P12: sessions have no memory, so a fresh orchestrator rebuilds from GitHub | #558 |
@@ -1082,3 +1082,7 @@ Decisions made after the v1.2.0 release, in the development tracks.
 |---|---|---|
 | `spec/v1.3.0/` is removed and `AGENTS.md` and `spec/roadmap.md` describe a version spec generically; `tests/stage-spec.test.ts` and the link check keep finding any `spec/v<version>/` folder. | All planned v1.3.0 milestones are built; removing the emptied version spec matches the v1.2.0 close-out | Owner request |
 | `lookup.md`'s one remaining open question ("Conditions in the sidebar") moves to v2.0.0's Spec Considerations (#370), leaving "More" as it is until settled. | No v1.3.0 work depends on it, and it needs the owner's call alongside the rest of v2.0.0's UI considerations | Owner request |
+
+Scratch notes (new model): `decisions.md` is a notepad, not a contract; `docs/` wins. Summarized into `CHANGELOG.md` and cleared at each release.
+
+- AGENTS.md slimmed: dev issues optional, agents self-merge on green CI, no dev queue or orchestrator. Removed `docs/orchestration.md` and `spec/roadmap.md` with it, since both existed only to run the queue.

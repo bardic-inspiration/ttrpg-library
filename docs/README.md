@@ -3,9 +3,7 @@
 The index of `docs/` and the conventions every doc follows. The approach was
 decided in #196. These docs describe what is built; design not yet built is in
 the development tracks' specs, [`spec/tracks/`](../spec/tracks/README.md), and
-in a version spec, `spec/v<version>/`, while one is open. The order work is
-built in is [`spec/roadmap.md`](../spec/roadmap.md).
-What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
+in a version spec, `spec/v<version>/`, while one is open. What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
 [`decisions.md`](decisions.md). The first spec, `SPEC.md`, is kept at the
 `v1.0.0` tag.
 
@@ -24,7 +22,6 @@ What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
 | [`licensing.md`](licensing.md) | Licenses, SRD attribution, the blocklist, new rulesets | Adding content sources, art, or a ruleset |
 | [`decisions.md`](decisions.md) | What each version decided and why, and the principles that carry forward | Weighing a design, or asking why something is the way it is |
 | [`routines.md`](routines.md) | Routine prompts and run order | Setting up or changing a routine; a routine reads it on every run |
-| [`orchestration.md`](orchestration.md) | The orchestrator's scope, the model for each role, the orchestrator, worker, and planning worker prompts, and the run order | Setting up or changing orchestration; an orchestrator reads it on every run |
 | [`SRD_CC_v5.2.pdf`](SRD_CC_v5.2.pdf) | The SRD 5.2 reference copy | Transcribing or checking an SRD entry |
 
 ## Conventions
