@@ -3,9 +3,11 @@
 The index of `docs/` and the conventions every doc follows. The approach was
 decided in #196. These docs describe what is built; design not yet built is in
 the development tracks' specs, [`spec/tracks/`](../spec/tracks/README.md), and
-in a version spec, `spec/v<version>/`, while one is open. What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md), and why in
-[`decisions.md`](decisions.md). The first spec, `SPEC.md`, is kept at the
-`v1.0.0` tag.
+in a version spec, `spec/v<version>/`, while one is open. What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md); decisions
+live in PR descriptions, and the [Principles](../AGENTS.md#principles) live in
+[`AGENTS.md`](../AGENTS.md). Historical decisions through v1.3.0 are kept at
+the `v1.3.0` tag, and the first spec, `SPEC.md`, is kept
+at the `v1.0.0` tag.
 
 ## Index
 
@@ -18,9 +20,8 @@ in a version spec, `spec/v<version>/`, while one is open. What each release chan
 | [`site.md`](site.md) | The type registry, index build, pages, gallery, detail page, templates | Working on `site/`, `config/types.json`, or the index builder |
 | [`styling.md`](styling.md) | The styling system, tokens, palette, visual direction, accessibility, refinement workflow | Changing how anything looks, or checking accessibility |
 | [`export.md`](export.md) | Exporters, JSON, PNG, print, `config/export.json` | Working on exports or adding a translator |
-| [`workflow.md`](workflow.md) | Lanes, labeling, CI, docs-only PRs, the link check, deploy, repo settings, review | Changing CI or lanes, or asking why a check failed |
+| [`workflow.md`](workflow.md) | Lanes, CI, docs-only PRs, the link check, deploy, repo settings, review | Changing CI or lanes, or asking why a check failed |
 | [`licensing.md`](licensing.md) | Licenses, SRD attribution, the blocklist, new rulesets | Adding content sources, art, or a ruleset |
-| [`decisions.md`](decisions.md) | What each version decided and why, and the principles that carry forward | Weighing a design, or asking why something is the way it is |
 | [`routines.md`](routines.md) | Routine prompts and run order | Setting up or changing a routine; a routine reads it on every run |
 | [`SRD_CC_v5.2.pdf`](SRD_CC_v5.2.pdf) | The SRD 5.2 reference copy | Transcribing or checking an SRD entry |
 
@@ -70,12 +71,12 @@ until the project has human newcomers.
 
 ### Decisions
 
-`decisions.md` records what each version did and why. It is history, not a
-set of rules: later versions may change any decision. Each version adds its
-own section, and a PR that makes a decision adds its row (`AGENTS.md`
-"Rules"). The principles carry forward as the guide for weighing new designs.
+Non-obvious calls go in the PR description (and stay in `main`'s squash commit
+history). The [Principles](../AGENTS.md#principles) in [`AGENTS.md`](../AGENTS.md)
+carry forward as the guide for weighing new designs; historical decisions
+through v1.3.0 are kept at the `v1.3.0` tag.
 
 ### Keeping docs current
 
-A dev PR that changes behavior updates the docs that describe it, in the same
-PR, so `main` is complete after every merge.
+Update a doc only when a change makes it wrong, in the same PR, so `main` stays
+accurate.

@@ -148,7 +148,8 @@ the round changed, dropped, or regenerated, comma-separated.
   amend, rebase, or force-push.
 - **Revise issue:** branch from `main` as `revise/<issue>-<YYYYMMDD>`
   (`revise/31-20261102`), push, and open a PR to `main` with the commit
-  message as its title. Fill in `.github/PULL_REQUEST_TEMPLATE/content.md`
+  message as its title (never enable auto-merge or merge the PR; the owner
+  reviews content PRs). Fill in `.github/PULL_REQUEST_TEMPLATE/content.md`
   and delete its comments:
   - **Entries:** one row per revised entry: name, type, the value at the
     type's `summaryField`, and the summary.

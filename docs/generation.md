@@ -243,7 +243,7 @@ validation passes.
 2. **The tests pass.** `npm test`. Content CI doesn't run it, but the tests
    load the whole library, so a new entry can break one (#351, #360). If a
    test fails on an entry and fixing the entry would break the content rules,
-   the bug is in code: file a dev issue, place it in the dev queue, name it
+   the bug is in code: file a dev issue, name it
    in the Self-review section, and leave the item unticked. The PR waits for
    the fix.
 3. **IDs.** Each new ID is its name's slug, apostrophes dropped, and unique

@@ -93,7 +93,7 @@ scripts/
 site/                                    the Astro project (site.md)
 tests/                                   Vitest suites and fixtures
 .claude/                                 session settings, hooks, skills, and archived skills
-.github/                                 workflows, labeler, issue and PR templates, Dependabot
+.github/                                 workflows, issue and PR templates, Dependabot
 docs/                                    these docs (README.md is the index)
 spec/tracks/                             development tracks' specs: ongoing design not yet built
 AGENTS.md, CLAUDE.md, README.md          working guide and repo intro

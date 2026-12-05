@@ -40,8 +40,8 @@ depends: []
 The sections keep this order. Goal and Design are required; leave out any
 other section that doesn't apply.
 
-- **Goal:** the problem the track solves, and the principles in
-  `docs/decisions.md` it serves.
+- **Goal:** the problem the track solves, and the
+  [Principles](../../AGENTS.md#principles) it serves.
 - **Current:** links to the docs and code the design changes. Left out for
   something wholly new.
 - **Design:** the change. Spell out exact shapes only where they're new; link
@@ -52,13 +52,12 @@ other section that doesn't apply.
 - **Migration:** the entries and config the design changes, and how.
 - **Done when:** what CI can prove. A check that needs a human or a live
   service goes to the Testing backlog instead.
-- **Open questions:** what isn't settled yet. No part with an open question is
-  built.
+- **Open questions:** what isn't settled yet.
 - **Out of scope:** what the track deliberately leaves out, pointing to a version's
   "Spec Considerations" issue (#370) for what's earmarked there.
 
-The reasons behind a design go in its PR and in `docs/decisions.md`, not here,
-so nothing is lost when a built part is deleted.
+The reasons behind a design go in its PR description, not here, so nothing is
+lost when a built part is deleted.
 
 ## Checks
 
@@ -71,13 +70,12 @@ under Cases resolving to a library entry. `npm run links` checks citations of
 ## Working with a track
 
 - **Building a part deletes it** from the track's file, updates the docs to
-  describe what now exists, and adds the reasons to
-  [`docs/decisions.md`](../../docs/decisions.md). The track goes on after its
-  file is emptied: the file is deleted, and new design for the track starts a
-  new one.
-- **Amending a design** is a small PR to the track's file that the owner
-  merges. Reopening a design is normal work, not an exception.
-- **A gap found while building** follows the rule in `AGENTS.md` "Rules":
-  either the session decides it and records the decision in its PR, or the
-  question goes into the track's Open questions.
+  describe what now exists, and records the reasons in its PR description. The
+  track goes on after its file is emptied: the file is deleted, and new design
+  for the track starts a new one.
+- **Amending a design** is a small PR to the track's file. Reopening a design
+  is normal work, not an exception.
+- **A gap found while building** follows
+  [`AGENTS.md`](../../AGENTS.md#decide-dont-ask): make the reasonable call and
+  note it in the PR, or stop and ask if it hits the stop-list.
 - **Picking tasks:** work the tracks in the order of the table above.

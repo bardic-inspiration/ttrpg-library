@@ -14,14 +14,13 @@ Closes #
 
 ## Decisions
 
-<!-- Choices this PR makes that the spec or an issue didn't settle, each with
-its reason (AGENTS.md "Rules"). Add each to docs/decisions.md in this PR.
+<!-- Non-obvious calls this PR makes and why (AGENTS.md "Decide, don't ask").
 Delete if there are none. -->
 
 ## Testing
 
 <!-- Tests added or changed, and anything checked by hand. -->
 
-## Migration notes
+## For the owner's eye
 
-<!-- Only with the `migration` label: what changed in the entries, and why. -->
+<!-- Anything that needs review before merge. Delete if none. -->

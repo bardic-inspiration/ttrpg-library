@@ -611,7 +611,8 @@ the dev issue the list describes and leave that item unticked.
    `Add <n> entries`), where `<n>` counts every new entry, dependencies
    included.
 4. Push the branch and open a PR to `main` with the commit message as its
-   title. Fill in `.github/PULL_REQUEST_TEMPLATE/content.md` and delete its
+   title (never enable auto-merge or merge the PR; the owner reviews content
+   PRs). Fill in `.github/PULL_REQUEST_TEMPLATE/content.md` and delete its
    comments:
    - **Entries:** one row per entry: name, type, the value at the type's
      `summaryField` (CR, rarity, or spell level), and the summary.

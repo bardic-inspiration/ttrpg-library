@@ -114,6 +114,6 @@ and printed pages.
 | To add | Touch |
 |---|---|
 | A blocked term | `config/blocklist.json`, base form only |
-| A license or a kind of material | `config/licenses.json`, as a dev PR with a row in `docs/decisions.md`; an `import` license also goes in `import-request.yml`'s dropdown |
+| A license or a kind of material | `config/licenses.json`, as a dev PR explaining the choice in its description; an `import` license also goes in `import-request.yml`'s dropdown |
 | A ruleset | A licensing review, and its attribution statement in `ATTRIBUTION.md` and where the review says it shows ([New rulesets](#new-rulesets)) |
 | Art or another third-party asset | Its credit in `ATTRIBUTION.md` |

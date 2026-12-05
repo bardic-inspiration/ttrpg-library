@@ -42,7 +42,7 @@ describe('build:index with LIBRARY_ROOT', () => {
     const result = spawnSync('npx', ['tsx', cli, join(ORIGINALS, 'content'), out], {
       encoding: 'utf8',
       cwd: REPO_ROOT,
-      env: { ...process.env, LIBRARY_ROOT: 'tests/fixtures/originals' },
+      env: { ...process.env, NPM_CONFIG_LOGLEVEL: 'silent', LIBRARY_ROOT: 'tests/fixtures/originals' },
     });
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
