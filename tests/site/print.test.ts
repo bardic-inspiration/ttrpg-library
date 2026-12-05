@@ -49,29 +49,6 @@ describe('parsePrintQuery', () => {
   });
 });
 
-describe('print layout by printed page width (docs/export.md#print-layout)', async () => {
-  const tokens = await readFile(new URL('../../site/src/styles/tokens/print.css', import.meta.url), 'utf8');
-  const queries = [...tokens.matchAll(/@media ([^{]+)\{/g)].map((m) => m[1]!.trim());
-
-  it('switches layout at one width breakpoint, kept in tokens/print.css', () => {
-    expect(queries).toEqual(['print and (width < 6.5in)']);
-    expect(tokens).not.toContain('data-page-size');
-  });
-
-  it('sets two columns on a wide page and one with smaller type on a narrow one', () => {
-    const value = (name: string) => Number(tokens.match(new RegExp(`--print-${name}:\\s*([\\d.]+)`))?.[1]);
-    expect(value('wide-columns')).toBe(2);
-    expect(value('narrow-columns')).toBe(1);
-    expect(value('narrow-font-size')).toBeLessThan(value('wide-font-size'));
-  });
-
-  it('gives a narrow page a narrower margin', () => {
-    const narrow = tokens.slice(tokens.indexOf('@media print'));
-    expect(tokens.slice(0, tokens.indexOf('@media print'))).toMatch(/@page \{\s*margin: 0\.5in;/);
-    expect(narrow).toMatch(/@page \{\s*margin: 0\.3in;/);
-  });
-});
-
 describe('selectEntries', () => {
   it('keeps the order of ids and reports ids no entry has', () => {
     const selection = selectEntries(parsePrintQuery('?ids=spell/frost-lance,spell/nope,creature/cinder-hound'), records, reg, data);

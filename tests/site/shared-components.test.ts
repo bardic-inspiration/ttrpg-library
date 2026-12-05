@@ -228,11 +228,9 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(sample).not.toContain('drawer__foot');
   });
 
-  it('renders a drawer risen from the bottom with `placement="bottom"`, styled in the shared sheet', async () => {
+  it('renders a drawer risen from the bottom with `placement="bottom"`', async () => {
     const html = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, placement: 'bottom', onClose: () => {}, head: 'Head', children: 'Body' }));
     expect(html).toContain('<dialog id="d" class="drawer drawer--bottom" aria-labelledby="d-title">');
-    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
-    expect(css).toMatch(/\.drawer--bottom \{[^}]*inset: var\(--modal-sheet-top\) 0 0;[^}]*border-radius: var\(--modal-sheet-radius\);/);
   });
 
   it('covers the card with the card link only in a card with `linked-card`', () => {

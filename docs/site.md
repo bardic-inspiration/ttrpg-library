@@ -1161,11 +1161,6 @@ reader sees says "Collection", while code and storage keep `cart`.
   added, whatever the filters show. The Library's filtered results are no
   longer an export scope; a reader collects entries to export them, and a
   single entry is exported the same way.
-- **No reader-facing "cart".** `npm run a11y` fails on any page whose
-  interface says "cart": its text outside `main` and in any button, label,
-  dialog, or status region, and every `aria-label` and placeholder
-  (`scripts/a11y/wording.ts`; [Accessibility](styling.md#accessibility)).
-  The library's own text may say it: an SRD rule lists a cart among vehicles.
 - An export whose exporter reads entries in full, such as Open5e, first
   fetches the export bundles of its entries. If any fails to load, nothing
   runs, and a polite status region says so. Print, JSON, and PNG read only

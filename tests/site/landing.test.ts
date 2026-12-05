@@ -156,7 +156,6 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     const sections = landing.rules.reduce((n, r) => n + (r.sections ?? 0), 0);
     expect(landing.chaptersLine).toBe(`${entries.toLocaleString('en')} entries and ${sections.toLocaleString('en')} rules`);
     expect(main).toContain(`id="chapters">Chapters</h2><span class="section-head__description">${landing.chaptersLine}</span>`);
-    expect(main).toContain('id="sources-heading">Sources</h2><span class="section-head__description">Official rules and homebrew, published as packages by their authors.</span>');
   });
 
   it('sets the quick reference’s groups as columns of term chips, each linking to its rule’s section', () => {

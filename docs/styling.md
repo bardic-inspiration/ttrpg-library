@@ -455,9 +455,7 @@ Target: WCAG 2.2 AA.
   must close the preview and return focus to the row
   ([Gallery](site.md#gallery) "The preview pane"). It also checks the search
   palette open, a rule preview dialog open, and a rules page with Find in use
-  (`scripts/a11y/lookup.ts`). On every page it checks, and
-  with the drawer open, it fails on any interface text that says "cart"
-  (`scripts/a11y/wording.ts`). It launches
+  (`scripts/a11y/lookup.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI doesn't run it; the session
   runs it as part of the review before a release ([Releases](workflow.md#releases)).
