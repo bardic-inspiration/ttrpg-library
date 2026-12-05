@@ -1085,4 +1085,4 @@ Decisions made after the v1.2.0 release, in the development tracks.
 
 Scratch notes (new model): `decisions.md` is a notepad, not a contract; `docs/` wins. Summarized into `CHANGELOG.md` and cleared at each release.
 
-- AGENTS.md slimmed: dev issues optional, agents self-merge on green CI, no dev queue or orchestrator. Removed `docs/orchestration.md` and `spec/roadmap.md` with it, since both existed only to run the queue.
+- AGENTS.md slimmed: dev issues optional, agents self-merge on green CI, no dev queue or orchestrator. Removed the orchestration doc and `spec/roadmap.md` with it, since both existed only to run the queue.
