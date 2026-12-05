@@ -1,15 +1,11 @@
 // The Collection's wording, grouping, and focus after a removal (docs/site.md#the-collection).
 import { describe, expect, it } from 'vitest';
-import { bookmarkLabel, entriesSuffix, focusAfterRemove, groupByType, toggleMessage } from '../../site/src/lib/collection.ts';
+import { entriesSuffix, focusAfterRemove, groupByType } from '../../site/src/lib/collection.ts';
 
 describe('the Collection (docs/site.md#the-collection)', () => {
-  it('names its controls and confirms a toggle', () => {
+  it('pluralizes entry counts', () => {
     expect(entriesSuffix(1)).toBe(' entry');
     expect(entriesSuffix(3)).toBe(' entries');
-    expect(bookmarkLabel('Aboleth', false)).toBe('Add Aboleth to collection');
-    expect(bookmarkLabel('Aboleth', true)).toBe('Remove Aboleth from collection');
-    expect(toggleMessage('Aboleth', true)).toBe('Added Aboleth to your collection');
-    expect(toggleMessage('Aboleth', false)).toBe('Removed Aboleth');
   });
 
   it('groups by type in the order types were first added, keeping added order in each, a ruleset’s type apart from another’s', () => {

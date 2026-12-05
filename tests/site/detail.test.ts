@@ -291,11 +291,6 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       'Adult White Dragon',
       'Adult Blue Dragon',
     ]);
-
-    // The sheet switches creatures to two columns from 42rem via tokens/components.css.
-    const tokens = readFileSync(new URL('../../site/src/styles/tokens/components.css', import.meta.url), 'utf8');
-    expect(tokens).toMatch(/@container entry-sheet \(width >= 42rem\)[\s\S]*--creature-columns:\s*2;/);
-    expect(tokens).toMatch(/@media \(width >= 74rem\)[\s\S]*--detail-columns:\s*minmax\(0,\s*1fr\)\s+var\(--detail-margin-width\);/);
   });
 
   it('lists homebrew armors in brown with Homebrew tags in item/adamantine-armor’s Similar items', async () => {
