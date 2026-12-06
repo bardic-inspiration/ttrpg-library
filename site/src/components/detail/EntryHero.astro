@@ -1,0 +1,110 @@
+---
+// A detail page's hero (docs/site.md#detail-page): optional top slot, optional art, eyebrow,
+// h1 name, extracted subtitle, summary, actions, optional aside slot, and optional footer slot.
+// Rendered inside EntrySheet on standard detail pages, or wide across EntryFrame above the
+// sheet and margin for classes (and subclasses).
+import type { Entry } from '../../lib/library';
+import { present } from '../../lib/display';
+import { url } from '../../lib/url';
+import ArtFrame from '../templates/parts/ArtFrame.astro';
+
+interface Props {
+  entry: Entry;
+  eyebrow: string;
+  subtitle?: string;
+  wide?: boolean;
+}
+
+const { entry, eyebrow, subtitle, wide = false } = Astro.props;
+// A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
+const nameParts = entry.name.split('/');
+---
+<header class:list={['entry-hero', wide && 'entry-hero--wide']}>
+  <slot name="top" />
+  <div class="entry-hero__main">
+    {entry.image && (
+      <div class="entry-detail__art">
+        <ArtFrame name={entry.name} src={url(entry.image)} />
+      </div>
+    )}
+    <div class="entry-detail__intro">
+      <p class="eyebrow entry-detail__eyebrow">{eyebrow}</p>
+      <h1 class="entry-detail__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
+      {subtitle && <p class="entry-detail__subtitle" set:html={subtitle} />}
+      {present(entry.summary) && <p class="entry-detail__summary">{entry.summary}</p>}
+      <slot name="actions" />
+    </div>
+    <slot name="aside" />
+  </div>
+  <slot name="footer" />
+</header>
+
+<style>
+  @layer components {
+    .entry-hero {
+      padding-block-end: var(--space-m);
+      margin-block-end: var(--space-m);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-end: calc(-1 * var(--border-width-strong));
+        inline-size: var(--detail-hero-bar-width);
+        block-size: var(--detail-hero-bar-height);
+        background: var(--accent);
+      }
+    }
+
+    .entry-hero--wide {
+      padding-block-end: 0;
+      margin-block-end: 0;
+      border-block-end: 0;
+
+      &::after {
+        display: none;
+      }
+
+      & > .entry-hero__main {
+        padding: var(--detail-wide-hero-padding);
+        background: var(--detail-wide-hero-bg);
+      }
+    }
+
+    .entry-hero__main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
+      gap: var(--space-m);
+      align-items: start;
+    }
+
+    .entry-detail__intro {
+      display: grid;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .entry-detail__eyebrow {
+      --eyebrow-color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-detail__name {
+      font-size: var(--title-detail);
+    }
+
+    .entry-detail__subtitle {
+      font-style: italic;
+      font-size: var(--detail-subtitle-size);
+      color: var(--color-text-secondary);
+    }
+
+    .entry-detail__summary {
+      font-size: var(--entry-summary-size);
+      color: var(--color-text-secondary);
+      max-inline-size: var(--detail-summary-width);
+    }
+  }
+</style>

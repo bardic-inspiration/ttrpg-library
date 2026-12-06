@@ -1,0 +1,208 @@
+// @vitest-environment happy-dom
+// Interactive ClassProgression island (docs/site.md#detail-page): slider navigation across levels 1–20,
+// full/half/pact/non-caster stats, empty levels, later subclass levels, deduplicated earlier features,
+// fallback table hiding/print-restore toggling, and lean PreviewEntry fragments.
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { h, render } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import { act } from 'preact/test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
+import { anchorId } from '../../lib/rules.ts';
+import definition from '../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '../../rulesets/dnd-5e-2024/types.ts';
+import ClassProgression from '../../site/src/components/templates/parts/ClassProgression.tsx';
+import { classProgressionData, type ClassProgressionData } from '../../site/src/lib/class.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
+import { rulesData } from '../../site/src/lib/rules.ts';
+
+const ROOT = join(import.meta.dirname, '../..');
+const CONTENT = join(ROOT, 'content/dnd-5e-2024');
+const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));
+const dirJson = async (path: string) =>
+  Promise.all((await readdir(path)).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(path, f)) as Promise<Entry>));
+
+const files: Record<string, unknown> = {};
+const rulesDir = join(ROOT, 'rulesets/dnd-5e-2024/rules');
+for (const file of (await readdir(rulesDir, { recursive: true })).filter((f) => f.endsWith('.json'))) {
+  files[file] = await readJson(join(rulesDir, file));
+}
+const rules = rulesData(definition, files);
+const entries = (await Promise.all(['class', 'class-feature', 'class-option', 'subclass', 'spell', 'feat'].map((t) => dirJson(join(CONTENT, t))))).flat();
+const all = loadLibrary(entries, [rules]);
+const names = entryNames(all, [rules]);
+const paths = refPaths([rules], all);
+
+function progressionProps(id: string): ClassProgressionData {
+  const loaded = all.find(({ entry }) => entry.type === 'class' && entry.id === id)!;
+  const s = loaded.entry.stats as ClassStats;
+  const d = loaded.derived as unknown as DerivedClass & LinkedClass;
+  const byKey = new Map((loaded.components ?? []).map(({ entry: c }) => [`${c.type}/${c.id}`, c]));
+  const featuresByRef = new Map(
+    s.features.flatMap(({ ref }) => {
+      const f = byKey.get(ref);
+      return f ? [[ref, { id: anchorId(ref), name: f.name, text: (f.stats as ClassFeatureStats).text }]] : [];
+    }),
+  );
+  return classProgressionData(
+    loaded.entry.id,
+    loaded.entry.name,
+    d,
+    featuresByRef,
+    { names, ruleset: loaded.entry.ruleset, paths },
+    (d.subclasses?.length ?? 0) > 0 ? `#section-${loaded.entry.id}-subclasses` : undefined,
+  );
+}
+
+describe('ClassProgression island', () => {
+  let section: HTMLElement | null = null;
+  let mountEl: HTMLElement | null = null;
+
+  afterEach(() => {
+    if (mountEl) {
+      const el = mountEl;
+      act(() => render(null, el));
+      mountEl = null;
+    }
+    if (section) {
+      section.remove();
+      section = null;
+    }
+  });
+
+  function mount(props: ClassProgressionData, initialLevel = 1) {
+    section = document.createElement('section');
+    section.className = 'class-card class-progression';
+    const fallback = document.createElement('div');
+    fallback.setAttribute('data-progression-fallback', '');
+    fallback.textContent = '1-20 fallback table';
+    mountEl = document.createElement('div');
+    section.append(fallback, mountEl);
+    document.body.appendChild(section);
+
+    act(() => {
+      render(h(ClassProgression, { ...props, initialLevel }), mountEl!);
+    });
+    return { section, fallback, mountEl };
+  }
+
+  function setSlider(root: HTMLElement, level: number) {
+    const input = root.querySelector<HTMLInputElement>('input[type="range"]')!;
+    input.value = String(level);
+    act(() => {
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  it('renders an empty mount shell during SSR before hydration so fallback stays visible without JS', () => {
+    const html = renderToString(h(ClassProgression, progressionProps('wizard')));
+    expect(html).toBe('<div class="class-progression__mount"></div>');
+  });
+
+  it('hides the fallback on mount, restores it on beforeprint, re-hides on afterprint, and restores on unmount', () => {
+    const { fallback } = mount(progressionProps('wizard'));
+    expect(fallback.hidden).toBe(true);
+
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'));
+    });
+    expect(fallback.hidden).toBe(false);
+
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'));
+    });
+    expect(fallback.hidden).toBe(true);
+
+    act(() => {
+      render(null, mountEl!);
+    });
+    mountEl = null;
+    expect(fallback.hidden).toBe(false);
+  });
+
+  it('updates Wizard level via Slider: full caster stats, pre-rendered links, subclass levels, empty levels, and deduplicated Earlier links', () => {
+    const { mountEl: root } = mount(progressionProps('wizard'));
+    const input = root.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const ticks = [...root.querySelectorAll('.slider__ticks span')].map((s) => s.textContent);
+    expect(input.min).toBe('1');
+    expect(input.max).toBe('20');
+    expect(ticks).toEqual(['1', '5', '10', '15', '20']);
+
+    const panel = root.querySelector('[aria-live="polite"]')!;
+    expect(panel.textContent).toContain('Level 1');
+    expect(panel.textContent).toContain('PB +2');
+    expect(panel.textContent).toContain('Cantrips 3');
+    expect(panel.textContent).toContain('Prepared spells 4');
+    expect(panel.textContent).toContain('Spell slots 1st 2');
+    expect(panel.innerHTML).toContain('href="#class-feature-wizard-spellcasting"');
+    expect(panel.innerHTML).toContain('href="/dnd-5e-2024/rules/glossary/#glossary-short-rest"');
+    expect(panel.querySelector('.class-progression__earlier')).toBeNull();
+
+    // Level 6: later subclass level shows Subclass feature, not empty note.
+    setSlider(root, 6);
+    expect(panel.textContent).toContain('Level 6');
+    expect(panel.textContent).toContain('Subclass feature');
+    expect(panel.textContent).not.toContain('No new features at this level.');
+
+    // Level 7: empty level shows empty-level note.
+    setSlider(root, 7);
+    expect(panel.textContent).toContain('No new features at this level.');
+
+    // Level 9: empty level, Earlier lists Ability Score Improvement once despite levels 4 and 8.
+    setSlider(root, 9);
+    expect(panel.textContent).toContain('No new features at this level.');
+    const earlierLinks = [...panel.querySelectorAll('.class-progression__earlier a')].map((a) => a.textContent);
+    expect(earlierLinks.filter((name) => name === 'Ability Score Improvement')).toHaveLength(1);
+    expect(earlierLinks).toEqual([
+      'Spellcasting',
+      'Ritual Adept',
+      'Arcane Recovery',
+      'Scholar',
+      'Wizard Subclass',
+      'Ability Score Improvement',
+      'Memorize Spell',
+    ]);
+  });
+
+  it('deduplicates noted repeated features like Action Surge on Fighter and Mystic Arcanum on Warlock', () => {
+    const { mountEl: fighterRoot } = mount(progressionProps('fighter'), 18);
+    const fighterEarlier = [...fighterRoot.querySelectorAll('.class-progression__earlier a')].map((a) => a.textContent);
+    expect(fighterEarlier.filter((name) => name === 'Action Surge')).toHaveLength(1);
+
+    act(() => render(null, fighterRoot));
+    mountEl = null;
+    section?.remove();
+    section = null;
+
+    const { mountEl: warlockRoot } = mount(progressionProps('warlock'), 18);
+    const warlockPanel = warlockRoot.querySelector('[aria-live="polite"]')!;
+    expect(warlockPanel.textContent).toContain('Pact slots 4 (level 5)');
+    expect(warlockPanel.textContent).not.toContain('Spell slots');
+    const warlockEarlier = [...warlockRoot.querySelectorAll('.class-progression__earlier a')].map((a) => a.textContent);
+    expect(warlockEarlier.filter((name) => name === 'Mystic Arcanum')).toHaveLength(1);
+  });
+
+  it('handles half casters (Paladin: no cantrips) and non-casters (Barbarian: custom columns, no spellcasting)', () => {
+    const { mountEl: paladinRoot } = mount(progressionProps('paladin'), 5);
+    const paladinPanel = paladinRoot.querySelector('[aria-live="polite"]')!;
+    expect(paladinPanel.textContent).toContain('Prepared spells 6');
+    expect(paladinPanel.textContent).toContain('Spell slots 1st 4 · 2nd 2');
+    expect(paladinPanel.textContent).not.toContain('Cantrips');
+
+    act(() => render(null, paladinRoot));
+    mountEl = null;
+    section?.remove();
+    section = null;
+
+    const { mountEl: barbRoot } = mount(progressionProps('barbarian'), 3);
+    const barbPanel = barbRoot.querySelector('[aria-live="polite"]')!;
+    expect(barbPanel.textContent).toContain('PB +2');
+    expect(barbPanel.textContent).toContain('Rages 3');
+    expect(barbPanel.textContent).toContain('Rage Damage +2');
+    expect(barbPanel.textContent).toContain('Weapon Mastery 2');
+    expect(barbPanel.textContent).not.toContain('Cantrips');
+    expect(barbPanel.textContent).not.toContain('Prepared spells');
+    expect(barbPanel.textContent).not.toContain('Spell slots');
+    expect(barbPanel.textContent).not.toContain('Pact slots');
+  });
+});

@@ -1,4 +1,3 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { h } from 'preact';
@@ -15,6 +14,7 @@ import { copyLink, entryEyebrow, heroSubtitle, provenance, splitNameHeader } fro
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
 import { buildMarginIndex } from '../../site/src/lib/margin.ts';
+import { createContainer } from './container.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -23,7 +23,7 @@ const fixtureMargin = buildMarginIndex(lib.all, [], registry);
 
 async function render(id: string): Promise<string> {
   const loaded = lib.byId(id);
-  const container = await AstroContainer.create();
+  const container = await createContainer();
   return container.renderToString(EntryDetail, {
     props: { loaded, names: lib.names, targets: fixtureMargin.targets, similar: fixtureMargin.similarFor(loaded) },
   });
@@ -77,7 +77,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
 
   it('shows the art frame when the entry has art', async () => {
     const loaded = lib.byId('cinder-hound');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryDetail, {
       props: {
         loaded: { ...loaded, entry: { ...loaded.entry, image: 'assets/images/dnd-5e-2024/creature/cinder-hound.webp' } },
@@ -90,7 +90,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
   });
 
   it('places the source band above the sheet and orders the hero: eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryDetail, {
       props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: fixtureMargin.targets },
       slots: { actions: '<div class="actions-slot-probe"></div>' },
@@ -132,7 +132,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     });
     // A homebrew entry in a source names it.
     const loaded = lib.byId('cinder-hound');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const sourced = await container.renderToString(EntryDetail, {
       props: { loaded: { ...loaded, entry: { ...loaded.entry, source: "Bardic's Compendium of Test Fixtures" } }, names: lib.names, targets: fixtureMargin.targets },
     });
@@ -174,7 +174,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
       license: 'Creative Commons Attribution 4.0 International',
       licenseUrl: 'https://creativecommons.org/licenses/by/4.0/legalcode',
     });
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryDetail, { props: { loaded: { ...loaded, entry }, names: lib.names, targets: lib.targets } });
     expect(textOf(html)).toContain('Adapted from a work by A. Author, licensed under Creative Commons Attribution 4.0 International.');
     expect(html).toContain('href="https://example.com/hounds"');
@@ -208,7 +208,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
   // #299: "Antipathy/Sympathy" has no break point, so its heading set the page's width at 320px.
   it('lets the name break after a slash', async () => {
     const loaded = lib.byId('cinder-hound');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryDetail, {
       props: { loaded: { ...loaded, entry: { ...loaded.entry, name: 'Cinder/Ash Hound' } }, names: lib.names, targets: lib.targets },
     });
@@ -217,7 +217,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
 
   it('keeps the ability table in print and capture modes, and renders the ability strip on screen', async () => {
     const loaded = lib.byId('cinder-hound');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const screen = await container.renderToString(EntryTemplate, { props: { ...loaded, names: lib.names, mode: 'screen' } });
     const print = await container.renderToString(EntryTemplate, { props: { ...loaded, names: lib.names, mode: 'print' } });
     const capture = await container.renderToString(EntryTemplate, { props: { ...loaded, names: lib.names, mode: 'capture' } });
@@ -240,7 +240,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   const byKey = (key: string) => all.find(({ entry }) => `${entry.type}/${entry.id}` === key)!;
   const renderReal = async (key: string) => {
     const loaded = byKey(key);
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     return container.renderToString(EntryDetail, {
       props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
     });
@@ -313,24 +313,44 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
   });
 
-  it('renders class/wizard keeping its contents summary, accordion sections, On this page, and Spells with source-first order and Show all', async () => {
+  it('renders class/wizard with wide hero, 5-column glance strip, Progression section, On this page, and Spells with source-first order and Show all', async () => {
     const html = await renderReal('class/wizard');
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toMatch(/<h1[^>]*>Wizard<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Wizard<\/h[2-6]>/);
     expect(html).not.toContain('entry-detail__subtitle');
     expect(html).toContain('Class · d6 hit die');
+
+    // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip (text-only hit die).
+    const heroAt = html.indexOf('entry-detail__hero');
+    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const marginAt = html.indexOf('<aside class="entry-margin"');
+    expect(heroAt).toBeGreaterThan(-1);
+    expect(heroAt).toBeLessThan(sheetAt);
+    expect(sheetAt).toBeLessThan(marginAt);
+    const hero = html.slice(heroAt, sheetAt);
+    const glance = hero.slice(hero.indexOf('class-glance'));
+    expect(glance).not.toContain('<svg');
+    expect(textOf(glance)).toContain('Primary ability INT Intelligence');
+    expect(textOf(glance)).toContain('Saving throws INT WIS');
+    expect(textOf(glance)).toContain('Hit die d6 · 6 + CON at level 1 1d6 (or 4) + CON per level');
+    expect(textOf(glance)).toContain('Training Armor: None Weapons: Simple weapons');
+    expect(textOf(glance)).toContain('Skills · choose 2 Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
+
     expect(html).toContain('<nav class="toc"');
+    expect(html).toMatch(/<section class="class-card class-progression[^"]*" id="section-progression"/);
+    expect(html).toContain('data-progression-fallback');
     expect(html).toMatch(/<details class="accordion class-section"[^>]*id="section-core-wizard-traits"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>Core Wizard Traits<\/h2>/);
     expect(html).toMatch(/<h3 class="statblock-heading statblock-heading--nested"[^>]*>Level 1: Spellcasting<\/h3>/);
 
-    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    const aside = html.slice(marginAt);
     const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
     const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
     expect(tocLinks).toEqual([
       ['section-core-wizard-traits', 'Core Wizard Traits'],
       ['section-becoming-a-wizard-as-a-level-1-or-multiclass-character', 'Becoming a Wizard as a Level 1 or Multiclass Character'],
+      ['section-progression', 'Progression'],
       ['section-wizard-class-features', 'Wizard Class Features'],
       ['section-wizard-spell-list', 'Wizard Spell List'],
       ['section-wizard-subclasses', 'Wizard Subclasses'],
@@ -347,13 +367,49 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(spells).toMatch(/data-margin-more[^>]*>\s*Show all \d+/);
   });
 
+  it('renders tool links in ClassGlanceStrip for Druid/Monk/Rogue, Any N skills for Bard, and joined primary abilities for Fighter', async () => {
+    const druid = await renderReal('class/druid');
+    const druidGlance = druid.slice(druid.indexOf('class-glance'), druid.indexOf('<article class="entry-sheet"'));
+    expect(druidGlance).toContain('Tools:');
+    expect(druidGlance).toContain('<a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-herbalism-kit">Herbalism Kit</a>');
+
+    const bard = await renderReal('class/bard');
+    const bardGlance = textOf(bard.slice(bard.indexOf('class-glance'), bard.indexOf('<article class="entry-sheet"')));
+    expect(bardGlance).toContain('Skills · choose 3 Any 3 skills');
+
+    const fighter = await renderReal('class/fighter');
+    const fighterGlance = textOf(fighter.slice(fighter.indexOf('class-glance'), fighter.indexOf('<article class="entry-sheet"')));
+    expect(fighterGlance).toContain('Primary ability STR DEX Strength or Dexterity');
+  });
+
+  it('keeps non-class detail pages inline unless wide-hero slots are provided', async () => {
+    const standard = await renderReal('spell/fireball');
+    expect(standard).not.toContain('entry-detail__hero');
+
+    const loaded = byKey('spell/fireball');
+    const container = await createContainer();
+    const withSlots = await container.renderToString(EntryDetail, {
+      props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
+      slots: {
+        'hero-top': '<div class="probe-top">Top</div>',
+        'hero-aside': '<div class="probe-aside">Aside</div>',
+        'hero-footer': '<div class="probe-footer">Footer</div>',
+      },
+    });
+    expect(withSlots).toContain('entry-detail__hero');
+    expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('<article class="entry-sheet"'));
+    expect(withSlots).toContain('probe-top');
+    expect(withSlots).toContain('probe-aside');
+    expect(withSlots).toContain('probe-footer');
+  });
+
   it('gives every type\'s detail page exactly one h1 and no repeated entry name heading on screen', async () => {
     const firstByType = new Map<string, (typeof all)[number]>();
     for (const loaded of all) {
       if (!firstByType.has(loaded.entry.type)) firstByType.set(loaded.entry.type, loaded);
     }
     expect(firstByType.size).toBeGreaterThanOrEqual(10);
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     for (const [type, loaded] of firstByType) {
       const html = await container.renderToString(EntryDetail, {
         props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
@@ -392,7 +448,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   });
 
   it('renders EntryMargin sections with unified EntryRows (including homebrew status) and rules TermChips via Container API', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryMargin, {
       props: {
         headings: [],
@@ -470,7 +526,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   });
 
   it('renders EntryMargin tabbed section with per-tab Show all only on tabs exceeding MARGIN_VISIBLE', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const makeEntries = (n: number, type: string) =>
       Array.from({ length: n }, (_, i) => ({
         type,

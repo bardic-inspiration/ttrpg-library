@@ -1,0 +1,151 @@
+---
+// 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page): primary ability,
+// saving throws, hit die (text only), training (with inline ref links), and skills.
+import type { ClassStats, DerivedClass } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+import { classGlanceData } from '../../../lib/class';
+import type { Entry } from '../../../lib/library';
+
+interface Props {
+  entry: Entry;
+  derived: Record<string, unknown>;
+  names: Map<string, string>;
+  paths?: Map<string, string>;
+}
+
+const { entry, derived, names, paths } = Astro.props;
+const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as DerivedClass, {
+  names,
+  ruleset: entry.ruleset,
+  paths,
+});
+---
+<div class="class-glance" data-type={entry.type}>
+  <div class="class-glance__cell">
+    <p class="class-glance__label">{glance.primaryAbility.label}</p>
+    <div class="class-glance__abilities">
+      {glance.primaryAbility.badges.map((badge) => (
+        <span class="class-glance__badge">{badge}</span>
+      ))}
+      <span class="class-glance__ability-name">{glance.primaryAbility.text}</span>
+    </div>
+  </div>
+  <div class="class-glance__cell">
+    <p class="class-glance__label">{glance.savingThrows.label}</p>
+    <div class="class-glance__saves">
+      {glance.savingThrows.badges.map((badge) => (
+        <span class="class-glance__save-badge">{badge}</span>
+      ))}
+    </div>
+  </div>
+  <div class="class-glance__cell">
+    <p class="class-glance__label">{glance.hitDie.label}</p>
+    <p class="class-glance__hit-die">
+      <strong class="class-glance__die">{glance.hitDie.die}</strong>{' '}
+      <span class="class-glance__muted">{glance.hitDie.atLevel1}</span>
+      <br />
+      <span class="class-glance__muted">{glance.hitDie.perLevel}</span>
+    </p>
+  </div>
+  <div class="class-glance__cell">
+    <p class="class-glance__label">{glance.training.label}</p>
+    <div class="class-glance__training">
+      {glance.training.rows.map((row) => (
+        <p class="class-glance__training-row">
+          {row.key} <strong set:html={row.html} />
+        </p>
+      ))}
+    </div>
+  </div>
+  <div class="class-glance__cell">
+    <p class="class-glance__label">{glance.skills.label}</p>
+    <p class="class-glance__skills">{glance.skills.text}</p>
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .class-glance {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--class-glance-min-width)), 1fr));
+      gap: var(--border-width);
+      border-block-start: var(--border-width) solid var(--color-rule);
+      background: var(--color-rule);
+      font-family: var(--font-ui);
+    }
+
+    .class-glance__cell {
+      background: var(--sheet-bg);
+      padding: var(--class-glance-cell-padding);
+      min-inline-size: 0;
+    }
+
+    .class-glance__label {
+      font-size: var(--class-glance-label-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .class-glance__abilities,
+    .class-glance__saves {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .class-glance__badge {
+      background: var(--class-glance-badge-bg);
+      color: var(--class-glance-badge-text);
+      font-size: var(--class-glance-text-size);
+      font-weight: var(--font-weight-strong);
+      border-radius: var(--class-glance-badge-radius);
+      padding: var(--class-glance-badge-padding);
+      line-height: var(--leading-tight);
+    }
+
+    .class-glance__ability-name {
+      color: var(--color-text-secondary);
+      font-size: var(--class-glance-text-size);
+    }
+
+    .class-glance__save-badge {
+      border: var(--border-width-strong) solid var(--class-glance-save-color);
+      color: var(--class-glance-save-color);
+      font-size: var(--class-glance-text-size);
+      font-weight: var(--font-weight-strong);
+      border-radius: var(--class-glance-badge-radius);
+      padding: var(--class-glance-badge-padding);
+      line-height: var(--leading-tight);
+    }
+
+    .class-glance__hit-die,
+    .class-glance__training {
+      margin-block-start: var(--space-3xs);
+      font-size: var(--class-glance-text-size);
+      line-height: var(--leading-snug);
+    }
+
+    .class-glance__die {
+      font-size: var(--class-glance-die-size);
+      font-weight: var(--font-weight-strong);
+    }
+
+    .class-glance__muted {
+      color: var(--color-text-secondary);
+    }
+
+    .class-glance__training-row :global(strong) {
+      font-weight: var(--font-weight-strong);
+    }
+
+    .class-glance__skills {
+      margin-block-start: var(--space-3xs);
+      font-size: var(--class-glance-skills-size);
+      line-height: var(--leading-snug);
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

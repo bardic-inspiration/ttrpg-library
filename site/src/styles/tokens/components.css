@@ -139,10 +139,32 @@
     --detail-column-gap: var(--size-detail-column-gap);
     --creature-columns: 1;
     --creature-column-rule: none;
+    --detail-wide-hero-padding: var(--space-m) var(--detail-sheet-padding-inline);
+    --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --lore-dropcap-size: var(--font-size-dropcap);
     --lore-dropcap-leading: var(--leading-dropcap);
     --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
     --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
+
+    /* Class detail hero strip and progression panel (docs/site.md#detail-page). */
+    --class-glance-min-width: var(--size-class-glance-col);
+    --class-glance-cell-padding: var(--space-s) var(--space-m);
+    --class-glance-label-size: var(--font-size-tag);
+    --class-glance-badge-bg: var(--accent);
+    --class-glance-badge-text: var(--color-on-accent);
+    --class-glance-save-color: var(--amber-700);
+    --class-glance-badge-radius: var(--radius-statblock-box);
+    --class-glance-badge-padding: var(--space-3xs) var(--space-2xs);
+    --class-glance-die-size: var(--font-size-summary-text);
+    --class-glance-text-size: var(--font-size-control);
+    --class-glance-skills-size: var(--font-size-detail);
+    --class-progression-panel-bg: var(--color-sheet-raised);
+    --class-progression-panel-radius: var(--radius-card);
+    --class-progression-panel-padding: var(--space-s) var(--space-m);
+    --class-progression-level-size: var(--font-size-4);
+    --class-progression-stat-size: var(--font-size-control);
+    --class-progression-earlier-size: var(--font-size-detail);
+    --class-progression-earlier-label-size: var(--font-size-tag);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -474,6 +496,8 @@
     --callout-title-color: var(--accent);
     --tabs-active-border: var(--accent);
     --slider-accent: var(--accent);
+    --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
+    --class-glance-badge-bg: var(--accent);
   }
 }
 

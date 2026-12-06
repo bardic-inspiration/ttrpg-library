@@ -1,11 +1,9 @@
 // The site base and the preview (docs/workflow.md#deploy): the base follows SITE_BASE and defaults to
 // production's, and a preview build's pages carry the notice and noindex while production's don't.
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { h } from 'preact';
-import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isPreview, PREVIEW_BASE, PRODUCTION_BASE, productionPath, siteBase } from '../../lib/site.ts';
 import { checkPreviewLink } from '../../site/src/lib/preview.ts';
+import { createContainer } from './container.ts';
 
 describe('siteBase', () => {
   it('is /ttrpg-library/ when SITE_BASE is unset or empty', () => {
@@ -69,15 +67,7 @@ async function renderBase(base: string | undefined, path: string): Promise<strin
   if (base === undefined) vi.stubEnv('SITE_BASE', '');
   else vi.stubEnv('SITE_BASE', base);
   const { default: Base } = await import('../../site/src/layouts/Base.astro');
-  const container = await AstroContainer.create();
-  container.addServerRenderer({
-    name: '@astrojs/preact',
-    renderer: {
-      name: '@astrojs/preact',
-      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
-    },
-  });
+  const container = await createContainer();
   return container.renderToString(Base, { props: { title: 'Test' }, request: new Request(`https://bardic-inspiration.github.io${path}`) });
 }
 

@@ -12,6 +12,7 @@ import type { SourceBandData } from '../../lib/source-band';
 import { present } from '../../lib/display';
 import { renderMarkdown } from '../../lib/markdown';
 import SourceBand from '../shared/SourceBand.astro';
+import EntryHero from './EntryHero.astro';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -27,9 +28,10 @@ interface Props {
   sections: MarginSection[];
   similar: RefTarget[];
   pageSource: PageSource;
+  wideHero?: boolean;
 }
 
-const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource } = Astro.props;
+const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false } = Astro.props;
 const { entry } = loaded;
 const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
 const extraBody = await Astro.slots.render('default');
@@ -38,9 +40,23 @@ const loreHtml = present(entry.description)
   ? `<section class="entry-detail__lore" aria-labelledby="lore-heading"><h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2><div class="lore">${renderMarkdown(entry.description!, { names, ruleset: entry.ruleset, paths })}</div></section>`
   : '';
 const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
+const heroTopHtml = Astro.slots.has('hero-top') ? (await Astro.slots.render('hero-top')).trim() : '';
+const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
+const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.render('hero-footer')).trim() : '';
+const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
 ---
 <div class="entry-detail" data-type={entry.type}>
   {band && <div class="entry-detail__source"><SourceBand band={band} /></div>}
+  {hasWideHero && (
+    <section class="entry-detail__hero" aria-label={entry.name}>
+      <EntryHero wide entry={entry} eyebrow={eyebrow} subtitle={subtitle}>
+        {heroTopHtml && <Fragment slot="top" set:html={heroTopHtml} />}
+        {heroAsideHtml && <Fragment slot="aside" set:html={heroAsideHtml} />}
+        <slot name="actions" slot="actions" />
+        {heroFooterHtml && <Fragment slot="footer" set:html={heroFooterHtml} />}
+      </EntryHero>
+    </section>
+  )}
   <EntrySheet
     loaded={loaded}
     typeLabel={typeLabel}
@@ -50,8 +66,9 @@ const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${
     paths={paths}
     bodyHtml={bodyHtml}
     subtitleHtml={subtitle}
+    hideHero={hasWideHero}
   >
-    <slot name="actions" slot="actions" />
+    {!hasWideHero && <slot name="actions" slot="actions" />}
   </EntrySheet>
 
   <EntryMargin headings={headings} sections={sections} similar={similar} typePlural={typePlural} pageSource={pageSource} />
@@ -71,6 +88,16 @@ const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${
       justify-self: start;
       min-inline-size: 0;
       max-inline-size: 100%;
+    }
+
+    .entry-detail__hero {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+      background: var(--sheet-bg);
+      border: var(--sheet-border);
+      border-radius: var(--sheet-radius);
+      box-shadow: var(--sheet-shadow);
+      overflow: hidden;
     }
   }
 </style>

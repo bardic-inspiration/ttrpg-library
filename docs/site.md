@@ -1185,8 +1185,10 @@ above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 **margin** that sticks under the top bar and scrolls on its own. Below `74rem`,
 the margin follows the sheet, its sections flowing in columns.
 
-- **The hero**, at the top of the sheet, ends in a strong rule with a `4.5rem`
-  by `3px` bar in the type's accent at its start:
+- **The hero**, at the top of the sheet (or spanning full width above the sheet
+  and margin on a class page or when `hero-top`, `hero-aside`, or `hero-footer`
+  slots are given), ends in a strong rule with a `4.5rem`
+  by `3px` bar in the type's accent at its start when inline:
   1. Art, only when the entry has it.
   2. **An eyebrow** in the type's accent: the type's label and its key line
      ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
@@ -1208,6 +1210,10 @@ the margin follows the sheet, its sections flowing in columns.
      (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](export.md#controls)).
+  7. **At-a-glance strip** (`ClassGlanceStrip.astro`, in `hero-footer` on a
+     class page): five columns across the hero's foot holding primary ability,
+     saving throws, text-only hit die, training (armor, weapons, and optional
+     tools with inline links), and skills.
 - **The body** is the type's template in `screen` mode at `level={1}` with its
   first stat-block header removed (`splitNameHeader` in
   `site/src/lib/detail.ts`), so the name isn't repeated on screen and the
@@ -1219,6 +1225,12 @@ the margin follows the sheet, its sections flowing in columns.
   (`PLACES_COMPONENTS` in `site/src/lib/template.ts`), as the species page
   prints its traits as titled paragraphs and the class and subclass pages
   print their features and options in their own sections.
+  - **Classes:** `Progression` (`ClassProgression.tsx`) mounts a level 1–20
+    `Slider` island on screen detail pages (omitted in `PreviewEntry`
+    fragments) over a polite live readout of that level's numbers, gained
+    features, and deduplicated earlier feature links; on mount it hides the
+    1–20 Features table fallback (`[data-progression-fallback]`) and restores it
+    for printing and without JavaScript.
   - **Creatures:** from a `42rem` sheet (`@container entry-sheet`), the stat
     block flows in two columns with a thin rule between them, with no property
     group, ability strip, trait, or action split across columns.

@@ -2,11 +2,11 @@
 // level has a size role, the spacing rhythm is a set of tokens, and rendered stat blocks nest
 // their heading levels cleanly.
 import { readFileSync } from 'node:fs';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import { readTokens } from '../../site/src/lib/design-tokens.ts';
 import { entryNames, loadLibrary } from '../../site/src/lib/library.ts';
+import { createContainer } from './container.ts';
 import { fixtureLibrary, withoutContents } from './library-fixtures.ts';
 
 const STYLES = new URL('../../site/src/styles/', import.meta.url).pathname;
@@ -38,13 +38,13 @@ describe('stat block section headings (docs/styling.md#hierarchy-and-standards)'
 
   it.each(['screen', 'print'])("gives a class page's sections the section size and its features the nested size in %s mode", async (mode) => {
     const wizard = lib.byId('wizard');
-    const html = await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...wizard, names: lib.names, components: wizard.components, mode } });
+    const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...wizard, names: lib.names, components: wizard.components, mode } });
     const all = headings(withoutContents(html));
     const [name, ...rest] = all;
     expect(name).toMatchObject({ level: 2, text: 'Wizard', classes: ['statblock-header__name'] });
     const sections = rest.filter((h) => h.level === 3);
     const nested = rest.filter((h) => h.level === 4);
-    expect(sections.map((h) => h.text)).toEqual(expect.arrayContaining(['Core Wizard Traits', 'Wizard Class Features']));
+    expect(sections.map((h) => h.text)).toEqual(expect.arrayContaining(['Core Wizard Traits', 'Progression', 'Wizard Class Features']));
     expect(nested.map((h) => h.text)).toContain('Level 1: Spellcasting');
     for (const h of sections) expect(h.classes).toEqual(['statblock-heading']);
     for (const h of nested) expect(h.classes).toEqual(['statblock-heading', 'statblock-heading--nested']);
@@ -61,7 +61,7 @@ describe('stat block section headings (docs/styling.md#hierarchy-and-standards)'
       },
     ];
     const all = loadLibrary([spell as never]);
-    const html = await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...all[0]!, names: entryNames(all) } });
+    const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...all[0]!, names: entryNames(all) } });
     const hs = headings(html);
     expect(hs.find((h) => h.text === 'Frost Lance')!.classes).toEqual(['statblock-header__name']);
     expect(hs.find((h) => h.text === 'Frost Sprite')!.classes).toEqual(['statblock-heading']);

@@ -460,6 +460,18 @@ export interface ClassStats {
   training: { start: Training; multiclass?: Training };
 }
 
+/** One level row (1–20) of a class's derived progression. */
+export interface ClassLevel {
+  level: number;
+  proficiencyBonus: number;
+  columns: { name: string; value: string }[];
+  cantrips?: number;
+  prepared?: number;
+  spellSlots?: number[];
+  pactSlots?: { slots: number; slotLevel: number };
+  subclass: boolean;
+}
+
 /** A class's derived values from its own stats (docs/rulesets.md#classes), one per level 1–20. */
 export interface DerivedClass {
   proficiencyBonus: number[];
@@ -467,6 +479,8 @@ export interface DerivedClass {
   spellSlots?: number[][];
   /** Pact Magic slots and their level at each level, for a pact caster. */
   pactSlots?: { slots: number; slotLevel: number }[];
+  hitPoints: { die: number; atLevel1: number; fixedPerLevel: number };
+  levels: ClassLevel[];
 }
 
 /** One spell on a class's derived spell list. */

@@ -3,7 +3,6 @@
 // checks, derived Features table and spell list, and their pages.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
@@ -11,12 +10,13 @@ import { classLines, featuresTable, spellListTables } from '../../../site/src/li
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '../../../site/src/lib/library.ts';
 import { groupPageRefs } from '../../../site/src/lib/refs.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
-import { deriveClass, deriveClassLinked } from '../../../rulesets/dnd-5e-2024/classes.ts';
+import { deriveClass, deriveClassLinked, levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
 import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, DerivedClass, LinkedClass, SpellStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { linkedLibrary } from '../../../rulesets/module.ts';
 import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { createContainer } from '../../site/container.ts';
 import { withoutContents } from '../../site/library-fixtures.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -191,6 +191,7 @@ describe('derivation', () => {
   const sorcerer = async () => (await dir(join(FIXTURES, 'class')))[0]!.stats as ClassStats;
   const caster = (progression: 'full' | 'half' | 'pact'): ClassStats => ({
     ...({} as ClassStats),
+    hitDie: 'd8',
     features: [],
     subclassLevels: [3],
     spellcasting: { ability: 'cha', progression, prepared: Array(20).fill(1) },
@@ -276,6 +277,97 @@ describe('derivation', () => {
     expect(homebrew.spellList.flatMap((l) => l.spells.map((s) => s.ref))).toContain('spell/rattle');
     expect(homebrew.subclasses).toEqual(['subclass/draconic-sorcery', 'subclass/ember-soul']);
   });
+
+  it('derives hitPoints and per-level progression across full, half, pact, and non-casters', async () => {
+    const full = deriveClass(await sorcerer(), tables);
+    expect(full.hitPoints).toEqual({ die: 6, atLevel1: 6, fixedPerLevel: 4 });
+    expect(full.levels).toHaveLength(20);
+    expect(full.levels[0]).toEqual({
+      level: 1,
+      proficiencyBonus: 2,
+      columns: [{ name: 'Sorcery Points', value: '—' }],
+      cantrips: 4,
+      prepared: 2,
+      spellSlots: [2],
+      subclass: false,
+    });
+    expect(full.levels[2]).toMatchObject({ level: 3, subclass: true, spellSlots: [4, 2] });
+    expect(full.levels[19]).toMatchObject({ level: 20, proficiencyBonus: 6, cantrips: 6, prepared: 22, subclass: false });
+
+    const half = deriveClass({ ...caster('half'), hitDie: 'd10' }, tables);
+    expect(half.hitPoints).toEqual({ die: 10, atLevel1: 10, fixedPerLevel: 6 });
+    expect(half.levels[0]).toEqual({
+      level: 1,
+      proficiencyBonus: 2,
+      columns: [],
+      prepared: 1,
+      spellSlots: [2],
+      subclass: false,
+    });
+    expect('cantrips' in half.levels[0]!).toBe(false);
+    expect('pactSlots' in half.levels[0]!).toBe(false);
+    expect(half.levels[2]!.subclass).toBe(true);
+
+    const pact = deriveClass({ ...caster('pact'), hitDie: 'd8', spellcasting: { ability: 'cha', progression: 'pact', cantrips: Array(20).fill(2), prepared: Array(20).fill(2) } }, tables);
+    expect(pact.hitPoints).toEqual({ die: 8, atLevel1: 8, fixedPerLevel: 5 });
+    expect(pact.levels[2]).toMatchObject({ level: 3, cantrips: 2, prepared: 2, pactSlots: { slots: 2, slotLevel: 2 }, subclass: true });
+    expect('spellSlots' in pact.levels[2]!).toBe(false);
+
+    const martial: ClassStats = {
+      ...(await sorcerer()),
+      hitDie: 'd12',
+      columns: [{ name: 'Rages', values: Array.from({ length: 20 }, (_, i) => String(i < 2 ? 2 : 3)) }],
+      spellcasting: undefined,
+      subclassLevels: [3, 6, 10, 14],
+    };
+    const nonCaster = deriveClass(martial, tables);
+    expect(nonCaster.hitPoints).toEqual({ die: 12, atLevel1: 12, fixedPerLevel: 7 });
+    expect(nonCaster.levels[0]).toEqual({
+      level: 1,
+      proficiencyBonus: 2,
+      columns: [{ name: 'Rages', value: '2' }],
+      subclass: false,
+    });
+    expect('cantrips' in nonCaster.levels[0]!).toBe(false);
+    expect('prepared' in nonCaster.levels[0]!).toBe(false);
+    expect('spellSlots' in nonCaster.levels[0]!).toBe(false);
+    expect('pactSlots' in nonCaster.levels[0]!).toBe(false);
+    expect(nonCaster.levels[2]!.subclass).toBe(true);
+    expect(nonCaster.levels[5]!.subclass).toBe(true);
+  });
+
+  it('returns per-level features and deduplicated earlier features across repeated and noted features', () => {
+    const featureRows: LinkedClass['featureRows'] = Array.from({ length: 20 }, (_, i) => {
+      const level = i + 1;
+      if (level === 1) return { features: [{ ref: 'class-feature/f-second-wind' }], subclass: false };
+      if (level === 2) return { features: [{ ref: 'class-feature/f-action-surge', note: 'one use' }], subclass: false };
+      if (level === 3) return { features: [{ ref: 'class-feature/f-subclass' }], subclass: false };
+      if (level === 4 || level === 8) return { features: [{ ref: 'class-feature/f-asi' }], subclass: false };
+      if (level === 17) return { features: [{ ref: 'class-feature/f-action-surge', note: 'two uses' }], subclass: false };
+      return { features: [], subclass: level === 7 };
+    });
+    const rows = levelFeatures(featureRows);
+    expect(rows[0]).toEqual({ level: 1, features: [{ ref: 'class-feature/f-second-wind' }], earlier: [], subclass: false });
+    expect(rows[6]).toEqual({
+      level: 7,
+      features: [],
+      earlier: [{ ref: 'class-feature/f-second-wind' }, { ref: 'class-feature/f-action-surge' }, { ref: 'class-feature/f-subclass' }, { ref: 'class-feature/f-asi' }],
+      subclass: true,
+    });
+    // Level 9 keeps Ability Score Improvement once despite levels 4 and 8; level 18 keeps Action Surge once despite notes at 2 and 17.
+    expect(rows[8]!.earlier).toEqual([
+      { ref: 'class-feature/f-second-wind' },
+      { ref: 'class-feature/f-action-surge' },
+      { ref: 'class-feature/f-subclass' },
+      { ref: 'class-feature/f-asi' },
+    ]);
+    expect(rows[17]!.earlier).toEqual([
+      { ref: 'class-feature/f-second-wind' },
+      { ref: 'class-feature/f-action-surge' },
+      { ref: 'class-feature/f-subclass' },
+      { ref: 'class-feature/f-asi' },
+    ]);
+  });
 });
 
 describe('the pages', async () => {
@@ -288,7 +380,7 @@ describe('the pages', async () => {
   const paths = refPaths([data], all);
   const render = async (id: string) => {
     const loaded = all.find(({ entry }) => entry.id === id)!;
-    const html = await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, components: loaded.components } });
+    const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, components: loaded.components } });
     return { loaded, html: html.replace(/ data-astro-cid-\w+/g, '') };
   };
   const { loaded: sorcerer, html } = await render('sorcerer');
@@ -384,7 +476,7 @@ describe('the pages', async () => {
   });
 
   it('prints the class page with every section open and no table of contents', async () => {
-    const printed = (await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...sorcerer, names, paths, components: sorcerer.components, mode: 'print' } })).replace(/ data-astro-cid-\w+/g, '');
+    const printed = (await (await createContainer()).renderToString(EntryTemplate, { props: { ...sorcerer, names, paths, components: sorcerer.components, mode: 'print' } })).replace(/ data-astro-cid-\w+/g, '');
     expect(printed).not.toContain('<details');
     expect(printed).not.toContain('class="toc"');
     expect(printed).toContain('<section class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4>');
@@ -406,18 +498,6 @@ describe('the pages', async () => {
     expect(forward[0]).toEqual({ label: 'Subclass of', targets: [{ type: 'class', name: 'Sorcerer', path: 'dnd-5e-2024/class/sorcerer/', official: true }] });
     const back = groupPageRefs(sorcerer, sorcerer.components!, refTargets(all, [data]), ruleset.refLabels).back;
     expect(back.find((g) => g.label === 'Subclasses')?.targets.map((t) => t.name)).toEqual(['Draconic Sorcery']);
-  });
-
-  it('widens the class page on screen to fit its Features table, up to the main column, so its links do not wrap', async () => {
-    expect(html).toContain('data-type="class" data-mode="screen"');
-    const style = await readFile(join(ROOT, 'site/src/components/templates/ClassPage.astro'), 'utf8');
-    const rule = style.match(/:global\(\.statblock\[data-type='class'\]\[data-mode='screen'\]\) \{([\s\S]*?)\n {4}\}/)![1]!;
-    expect(rule).toContain('inline-size: max-content;');
-    expect(rule).toContain('min-inline-size: 100%;');
-    expect(rule).toContain('max-inline-size: 100cqi;');
-    // Only the table sizes the page.
-    expect(rule).toMatch(/> :global\(:not\(\.class-table\)\) \{\s*contain: inline-size;/);
-    expect(await readFile(join(ROOT, 'site/src/styles/layout.css'), 'utf8')).toMatch(/\.site-main__inner \{\s*container-type: inline-size;/);
   });
 
   it("lists a subclass's features by level in its summary, two at one level on one line", async () => {

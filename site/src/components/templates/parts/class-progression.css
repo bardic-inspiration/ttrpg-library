@@ -1,0 +1,89 @@
+/*
+ * Class progression island (docs/site.md#detail-page): level slider over a polite live readout
+ * of that level's stats, gained features, and deduplicated earlier features. Browser print restores
+ * the full 1–20 fallback table and hides the interactive controls.
+ */
+@layer components {
+  .class-progression__interactive {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-start: var(--space-xs);
+  }
+
+  .class-progression__panel {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--class-progression-panel-padding);
+    border-radius: var(--class-progression-panel-radius);
+    background: var(--class-progression-panel-bg);
+  }
+
+  .class-progression__stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-m);
+    padding-block-end: var(--space-xs);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .class-progression__level {
+    font-size: var(--class-progression-level-size);
+    font-weight: var(--font-weight-display);
+    line-height: var(--leading-tight);
+  }
+
+  .class-progression__numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    font-family: var(--font-ui);
+    font-size: var(--class-progression-stat-size);
+    color: var(--color-text-secondary);
+
+    & strong {
+      color: var(--color-text);
+      font-weight: var(--font-weight-strong);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .class-progression__features {
+    display: grid;
+    gap: var(--space-xs);
+    max-inline-size: var(--measure);
+  }
+
+  .class-progression__empty {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .class-progression__earlier {
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--class-progression-earlier-size);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+  }
+
+  .class-progression__earlier-label {
+    margin-inline-end: var(--space-2xs);
+    font-size: var(--class-progression-earlier-label-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  @media print {
+    [data-progression-fallback][hidden] {
+      display: block;
+    }
+
+    .class-progression__interactive {
+      display: none;
+    }
+  }
+}
