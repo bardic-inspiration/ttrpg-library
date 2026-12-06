@@ -168,7 +168,7 @@ export function buildMarginIndex(
   for (const c of allComponents(all)) {
     const { sourceKey: sKey, sourceName: sName } = sourceOf(c.entry);
     targets.set(entryKey(c.entry), {
-      type: c.entry.type,
+      type: c.parent.type,
       name: `${c.parent.name} › ${c.entry.name}`,
       path: componentPath(c),
       official: isOfficial(c.entry),

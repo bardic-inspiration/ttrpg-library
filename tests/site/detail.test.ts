@@ -9,6 +9,7 @@ import { validateLibrary } from '../../scripts/validate/index.ts';
 import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
 import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
 import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
+import EntryMargin from '../../site/src/components/detail/EntryMargin.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import { copyLink, entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
@@ -88,7 +89,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).toMatch(/<img class="art-frame art-frame--image[^"]*" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
-  it('orders the hero: source band, eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
+  it('places the source band above the sheet and orders the hero: eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EntryDetail, {
       props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: fixtureMargin.targets },
@@ -97,15 +98,22 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).not.toContain('f.tags.');
     expect(html).not.toMatch(/>Tags</);
     expect(html).not.toContain('entry-detail__type');
+    const sourceAt = html.indexOf('entry-detail__source');
+    const bandAt = html.indexOf('class="source-band');
+    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    expect(sourceAt).toBeGreaterThanOrEqual(0);
+    expect(bandAt).toBeGreaterThan(sourceAt);
+    expect(bandAt).toBeLessThan(sheetAt);
     const hero = html.slice(html.indexOf('entry-hero'), html.indexOf('</header>'));
-    const positions = ['source-band', 'entry-detail__eyebrow', '<h1', 'entry-detail__subtitle', 'entry-detail__summary', 'actions-slot-probe'].map((s) =>
+    expect(hero).not.toContain('source-band');
+    const positions = ['entry-detail__eyebrow', '<h1', 'entry-detail__subtitle', 'entry-detail__summary', 'actions-slot-probe'].map((s) =>
       hero.indexOf(s),
     );
     expect(positions.every((p) => p >= 0)).toBe(true);
     for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
   });
 
-  it('shows the source band at the top of the hero (docs/site.md#detail-page, docs/styling.md#shared-components)', async () => {
+  it('shows the source band above the sheet (docs/site.md#detail-page, docs/styling.md#shared-components)', async () => {
     const band = (html: string) => {
       const m = html.match(/<a class="(source-band[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/);
       return m && { class: m[1], href: m[2], text: textOf(m[3] ?? '').replace(/\s+/g, ' ').trim() };
@@ -361,6 +369,83 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       // Every top-level section under h1 starts at h2 (no skipped h2 before an h3).
       if (headings.length > 1) expect(headings[1]!.level, type).toBe(2);
     }
+  });
+
+  it('gives component margin rows their parent type accent (subclass / class) and renders rules as TermChips', async () => {
+    const fireball = await renderReal('spell/fireball');
+    const fireballMargin = fireball.slice(fireball.indexOf('<aside class="entry-margin"'));
+    expect(fireballMargin).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/circle-of-the-land\/#class-feature-circle-of-the-land-circle-of-the-land-spells"><span class="entry-row__name">Circle of the Land › Circle of the Land Spells<\/span>/);
+    expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/fiend-patron\/#class-feature-fiend-patron-fiend-spells"><span class="entry-row__name">Fiend Patron › Fiend Spells<\/span>/);
+    expect(fireballMargin).not.toContain('data-type="class-feature"');
+
+    const eldritch = await renderReal('spell/eldritch-blast');
+    const eldritchMargin = eldritch.slice(eldritch.indexOf('<aside class="entry-margin"'));
+    expect(eldritchMargin).toMatch(/<li class="entry-row" data-type="class"><a href="[^"]*\/dnd-5e-2024\/class\/warlock\/#class-feature-warlock-pact-magic"><span class="entry-row__name">Warlock › Pact Magic<\/span>/);
+    expect(eldritchMargin).not.toContain('data-type="class-feature"');
+
+    const mageArmor = await renderReal('spell/mage-armor');
+    const mageArmorMargin = mageArmor.slice(mageArmor.indexOf('<aside class="entry-margin"'));
+    expect(mageArmorMargin).toMatch(/<li class="entry-row" data-type="class"><a href="[^"]*\/dnd-5e-2024\/class\/warlock\/#class-option-warlock-armor-of-shadows"><span class="entry-row__name">Warlock › Armor of Shadows<\/span>/);
+    expect(mageArmorMargin).not.toContain('data-type="class-option"');
+  });
+
+  it('renders EntryMargin sections with unified EntryRows (including homebrew status) and rules TermChips via Container API', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(EntryMargin, {
+      props: {
+        headings: [],
+        typePlural: 'Spells',
+        pageSource: { sourceKey: 'srd', official: true },
+        sections: [
+          {
+            id: 'margin-rules-referenced',
+            label: 'Rules referenced',
+            rules: [{ type: 'glossary', name: 'Sphere', path: 'dnd-5e-2024/rules/glossary/#glossary-sphere', official: true, rule: true }],
+            entries: [],
+          },
+          {
+            id: 'margin-referenced-by',
+            label: 'Referenced by',
+            rules: [],
+            entries: [
+              {
+                type: 'subclass',
+                name: 'Circle of the Land › Circle Spells',
+                path: 'dnd-5e-2024/subclass/circle-of-the-land/#class-feature-circle-spells',
+                official: true,
+                sourceKey: 'srd',
+                sourceName: 'SRD 5.2',
+              },
+              {
+                type: 'creature',
+                name: 'Scaleblood Sorcerer',
+                path: 'dnd-5e-2024/creature/scaleblood-sorcerer/',
+                official: false,
+                keyLine: 'CR 7 · Humanoid',
+                sourceKey: 'hb-uncollected',
+                sourceName: 'Uncollected homebrew',
+              },
+            ],
+          },
+        ],
+        similar: [
+          {
+            type: 'spell',
+            name: 'Lightning Bolt',
+            path: 'dnd-5e-2024/spell/lightning-bolt/',
+            official: true,
+            keyLine: 'Level 3 · Evocation',
+            sourceKey: 'srd',
+            sourceName: 'SRD 5.2',
+          },
+        ],
+      },
+    });
+    expect(html).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(html).toContain('<li class="entry-row" data-type="subclass"><a href="/dnd-5e-2024/subclass/circle-of-the-land/#class-feature-circle-spells"><span class="entry-row__name">Circle of the Land › Circle Spells</span></a></li>');
+    expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
+    expect(html).toContain('<li class="entry-row" data-type="spell"><a href="/dnd-5e-2024/spell/lightning-bolt/"><span class="entry-row__name">Lightning Bolt</span><span class="entry-row__key">Level 3 · Evocation</span></a></li>');
   });
 });
 
