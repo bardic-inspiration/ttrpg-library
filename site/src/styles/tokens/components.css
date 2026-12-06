@@ -509,6 +509,23 @@
     --preview-foot-size: var(--font-size-preview-foot);
     --preview-foot-bg: var(--color-sheet-raised);
 
+    /* Class cards and preview (docs/site.md#gallery): 6-cell ability strip, legend, trait tiles, and features table. */
+    --class-ability-bg: var(--color-sheet-inset);
+    --class-ability-color: var(--color-text-muted);
+    --class-ability-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-class-ability-pad-bottom);
+    --class-ability-radius: var(--radius-3);
+    --class-ability-dot-size: var(--size-class-save-dot);
+    --class-ability-dot-color: var(--color-save-dot);
+    --class-legend-swatch-size: var(--space-xs);
+    --class-legend-dot-size: var(--space-2xs);
+    --class-trait-bg: var(--color-sheet-raised);
+    --class-trait-padding: var(--space-2xs) var(--space-xs);
+    --class-trait-radius: var(--radius-card);
+    --class-trait-value-size: var(--font-size-ability-score);
+    --class-subclass-highlight: var(--color-save-dot);
+    --class-table-level-width: var(--size-class-table-level);
+    --class-table-pb-width: var(--size-class-table-pb);
+
     /* Badges. */
     --badge-font: var(--font-ui);
     --badge-border: var(--border-width) solid var(--accent);

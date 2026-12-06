@@ -173,6 +173,18 @@ describe('library.json records', () => {
     expect(facets?.['derived.xp']).toBe(12345);
     expect(facets?.['derived.hp.average']).toBe(999);
   });
+
+  it('lift class derived facets (derived.casterType, derived.subclassCount) and card-only savingThrows', async () => {
+    const { records } = await buildIndex(valid);
+    const wizard = records.find((r) => r.type === 'class' && r.id === 'wizard')!;
+    expect(wizard.facets).toMatchObject({
+      'stats.primaryAbility.abilities': ['int'],
+      'stats.hitDie': 'd6',
+      'derived.casterType': 'none',
+      'stats.savingThrows': ['wis', 'int'],
+      'derived.subclassCount': 0,
+    });
+  });
 });
 
 describe('ruleset primitives (docs/site.md#index-build)', () => {
@@ -346,7 +358,19 @@ describe('the type registry', () => {
           expect(nearFacet!.kind, `${type} similar near kind`).toBe('range');
         }
       }
+      // Optional card layout references only the type's facets; segmented filters sit on enum facets.
+      if (config.card !== undefined) {
+        if (config.card.abilityStrip !== undefined) {
+          expect(paths, `${type} card.abilityStrip.primary`).toContain(config.card.abilityStrip.primary);
+          expect(paths, `${type} card.abilityStrip.saves`).toContain(config.card.abilityStrip.saves);
+        }
+        for (const path of config.card.footer ?? []) expect(paths, `${type} card.footer ${path}`).toContain(path);
+      }
+      for (const filter of filters.filter((f) => f.control === 'segmented')) {
+        expect(config.facets.find((f) => f.path === filter.path)?.kind, `${type} segmented ${filter.path}`).toBe('enum');
+      }
     }
+    expect(CONTROLS).toContain('segmented');
     expect(registry['dnd-5e-2024']!.defaultType).toBe('creature');
     expect(registry['dnd-5e-2024']!.types.creature!.similar).toEqual({ match: ['stats.creatureType'], near: 'stats.cr' });
     expect(registry['dnd-5e-2024']!.types.spell!.similar).toEqual({ match: ['stats.level'], prefer: ['stats.school'] });

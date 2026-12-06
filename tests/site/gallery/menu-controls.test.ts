@@ -220,3 +220,124 @@ describe('the Type dropdown, off a type’s page (the style guide’s gallery)',
     expect(root.querySelector<HTMLSelectElement>('#gallery-sort')!.value).toBe('stats.level');
   });
 });
+
+describe('class segmented filter, ability strip, and legend', () => {
+  const classRecords: LibraryRecord[] = [
+    record({
+      id: 'wizard',
+      name: 'Wizard',
+      type: 'class',
+      author: 'publisher',
+      source: 'SRD 5.2',
+      facets: {
+        'stats.primaryAbility.abilities': ['int'],
+        'stats.hitDie': 'd6',
+        'derived.casterType': 'full',
+        'stats.savingThrows': ['int', 'wis'],
+        'derived.subclassCount': 2,
+      },
+    }),
+    record({
+      id: 'paladin',
+      name: 'Paladin',
+      type: 'class',
+      author: 'publisher',
+      source: 'SRD 5.2',
+      facets: {
+        'stats.primaryAbility.abilities': ['str', 'cha'],
+        'stats.hitDie': 'd10',
+        'derived.casterType': 'half',
+        'stats.savingThrows': ['wis', 'cha'],
+        'derived.subclassCount': 2,
+      },
+    }),
+    record({
+      id: 'warlock',
+      name: 'Warlock',
+      type: 'class',
+      author: 'publisher',
+      source: 'SRD 5.2',
+      facets: {
+        'stats.primaryAbility.abilities': ['cha'],
+        'stats.hitDie': 'd8',
+        'derived.casterType': 'pact',
+        'stats.savingThrows': ['wis', 'cha'],
+        'derived.subclassCount': 1,
+      },
+    }),
+    record({
+      id: 'fighter',
+      name: 'Fighter',
+      type: 'class',
+      author: 'publisher',
+      source: 'SRD 5.2',
+      facets: {
+        'stats.primaryAbility.abilities': ['str', 'dex'],
+        'stats.hitDie': 'd10',
+        'derived.casterType': 'none',
+        'stats.savingThrows': ['str', 'con'],
+        'derived.subclassCount': 2,
+      },
+    }),
+  ];
+
+  const mountClasses = (initialQuery?: string) =>
+    act(() => render(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: classRecords, facetData, ...(initialQuery !== undefined && { initialQuery }), ruleset: 'dnd-5e-2024', type: 'class' }), root));
+
+  const cardNames = () => [...root.querySelectorAll('.card__name a')].map((n) => n.textContent?.trim());
+
+  it('renders Magic segmented control inline in toolbar, filters classes, updates URL and active chip, and clears with Any', () => {
+    window.history.replaceState(null, '', '/ttrpg-library/dnd-5e-2024/class/');
+    mountClasses();
+    const group = root.querySelector('.toolbar__filters [role="group"][aria-label="Magic"]')!;
+    expect(group).not.toBeNull();
+    const options = [...group.querySelectorAll<HTMLButtonElement>('.segmented__option')];
+    expect(options.map((b) => b.textContent?.trim())).toEqual(['Any', 'Full', 'Half', 'Pact', 'None']);
+    expect(options[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(cardNames()).toEqual(['Fighter', 'Paladin', 'Warlock', 'Wizard']);
+
+    act(() => options.find((b) => b.textContent?.trim() === 'Full')!.click());
+    expect(cardNames()).toEqual(['Wizard']);
+    expect(options.find((b) => b.textContent?.trim() === 'Full')!.getAttribute('aria-pressed')).toBe('true');
+    expect(window.location.search).toBe('?f.derived.casterType=full');
+    expect(chipLabels()).toEqual(['Full']);
+
+    act(() => options[0]!.click());
+    expect(cardNames()).toEqual(['Fighter', 'Paladin', 'Warlock', 'Wizard']);
+    expect(options[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(window.location.search).toBe('');
+    expect(chipLabels()).toEqual([]);
+
+    act(() => options.find((b) => b.textContent?.trim() === 'Pact')!.click());
+    expect(cardNames()).toEqual(['Warlock']);
+    act(() => button('Pact', root.querySelector('.active-filters')!).click());
+    expect(cardNames()).toEqual(['Fighter', 'Paladin', 'Warlock', 'Wizard']);
+    expect(window.location.search).toBe('');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('renders the ability-strip legend in cards view and each class card’s 6-cell ability strip, accessible text, and footer metadata', () => {
+    mountClasses('');
+    const legend = root.querySelector('.ability-legend');
+    expect(legend).not.toBeNull();
+    expect(legend!.textContent).toContain('Primary ability');
+    expect(legend!.textContent).toContain('Saving throw');
+
+    const wizard = [...root.querySelectorAll('article.card')].find((c) => c.textContent?.includes('Wizard'))!;
+    const cells = [...wizard.querySelectorAll('.card__ability')];
+    expect(cells.map((c) => c.textContent?.trim())).toEqual(['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']);
+    expect(cells.filter((c) => c.hasAttribute('data-primary')).map((c) => c.textContent?.trim())).toEqual(['INT']);
+    expect(cells.filter((c) => c.querySelector('.card__ability-dot')).map((c) => c.textContent?.trim())).toEqual(['INT', 'WIS']);
+    expect(wizard.querySelector('.card__abilities .visually-hidden')?.textContent).toBe('Primary ability: Intelligence. Saving throws: Intelligence and Wisdom');
+    expect(wizard.querySelector('.card__meta')?.textContent).toContain('Full caster · slots to level 9');
+    expect(wizard.querySelector('.card__meta')?.textContent).toContain('2 subclasses');
+
+    const warlock = [...root.querySelectorAll('article.card')].find((c) => c.textContent?.includes('Warlock'))!;
+    expect(warlock.querySelector('.card__meta')?.textContent).toContain('Pact Magic · slots to level 5');
+    expect(warlock.querySelector('.card__meta')?.textContent).toContain('1 subclass');
+
+    // Switching to table view hides the card ability legend.
+    act(() => root.querySelector<HTMLButtonElement>('[aria-label="Layout"] .segmented__option')!.click());
+    expect(root.querySelector('.ability-legend')).toBeNull();
+  });
+});

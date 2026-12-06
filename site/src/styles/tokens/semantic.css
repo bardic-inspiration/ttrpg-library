@@ -58,6 +58,8 @@
     --color-homebrew-spine: var(--walnut-900);
     /* Callout inset ground: light sea tint. */
     --color-callout-bg: var(--sea-50);
+    /* Class ability strip saving throw dot and subclass feature highlight: warm amber. */
+    --color-save-dot: var(--amber-700);
   }
 
   /* Type, space, shape, motion, and focus roles. */

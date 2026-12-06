@@ -146,6 +146,17 @@
     "class.spellTagMaterial": "Material",
     "class.multiclassSection": "Multiclassing",
     "class.allFeatures": "All {class} features",
+    "class.casterFooter.full": "Full caster · slots to level 9",
+    "class.casterFooter.half": "Half caster · slots to level 5",
+    "class.casterFooter.pact": "Pact Magic · slots to level 5",
+    "class.casterFooter.none": "No spellcasting",
+    "class.casterLabel.full": "Full caster",
+    "class.casterLabel.half": "Half caster",
+    "class.casterLabel.pact": "Pact Magic",
+    "class.casterLabel.none": "None",
+    "class.hpAtLevel1": "{die} + CON",
+    "class.anySkills": "Any skills",
+    "class.skillsChoose": "Skills · choose {count}",
     "classFeature.heading": "Level {level}: {name}",
     "classFeature.level": "Level {level}",
     "classOption.prerequisite": "Prerequisite: {prerequisite}",
@@ -378,11 +389,18 @@
       "full": "Full",
       "half": "Half",
       "pact": "Pact"
+    },
+    "casterType": {
+      "full": "Full",
+      "half": "Half",
+      "pact": "Pact",
+      "none": "None"
     }
   },
   "plurals": {
     "undead": "undead",
-    "fey": "fey"
+    "fey": "fey",
+    "subclass": "subclasses"
   },
   "articles": {
     "hour": "an"

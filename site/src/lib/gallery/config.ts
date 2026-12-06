@@ -1,7 +1,7 @@
 // What the Library offers (docs/site.md#gallery): the filters and sorts available and the
 // defaults, all read from the registry (docs/site.md#type-registry).
 
-import type { Facet, LibraryRecord, Registry } from '../../../../scripts/build-index/index.ts';
+import type { CardConfig, Facet, LibraryRecord, Registry } from '../../../../scripts/build-index/index.ts';
 import { PUBLISHER } from '../../../../rulesets/module.ts';
 import type { PhraseBook } from '../../../../lib/wording/book.ts';
 import { capitalize } from '../../../../lib/wording/grammar.ts';
@@ -9,7 +9,7 @@ import { phraseBook } from '../phrases.ts';
 import { formerTypes } from '../redirects.ts';
 import { typeKey } from '../type-key.ts';
 
-export type { Facet, LibraryRecord, Registry };
+export type { CardConfig, Facet, LibraryRecord, Registry };
 
 /** A filterable path: a registry facet, or the `ruleset`, `source`, `author`, or `type` filter. */
 export interface FilterDef {
@@ -45,9 +45,9 @@ export interface FilterDef {
 export type Preset = [number | null, number | null];
 
 /** A menu filter's control (docs/site.md#type-registry `filters`). */
-export type Control = 'chips' | 'checkboxes' | 'range' | 'toggle' | 'combobox';
+export type Control = 'chips' | 'checkboxes' | 'range' | 'toggle' | 'combobox' | 'segmented';
 
-export const CONTROLS: readonly Control[] = ['chips', 'checkboxes', 'range', 'toggle', 'combobox'];
+export const CONTROLS: readonly Control[] = ['chips', 'checkboxes', 'range', 'toggle', 'combobox', 'segmented'];
 
 /**
  * The kind of value a filter holds: a range control's min and max, else a list of values. A range
@@ -148,6 +148,8 @@ export interface TypeInfo {
   columns: ColumnDef[];
   /** The registry's `view`: the layout its list opens in. */
   view: ListView;
+  /** Optional card layout configuration (`config/types.json`). */
+  card?: CardConfig;
 }
 
 /** A flag's letter: the first letter of its facet's label, "C" for Concentration. */
@@ -242,6 +244,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
         columns,
         view: type.view === 'cards' ? 'cards' : 'table',
+        ...(type.card !== undefined && { card: type.card }),
       });
       for (const facet of facets) if (!filters.has(facet.path)) filters.set(facet.path, facet);
     }

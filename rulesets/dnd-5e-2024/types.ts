@@ -472,9 +472,12 @@ export interface ClassLevel {
   subclass: boolean;
 }
 
+export type CasterType = 'full' | 'half' | 'pact' | 'none';
+
 /** A class's derived values from its own stats (docs/rulesets.md#classes), one per level 1–20. */
 export interface DerivedClass {
   proficiencyBonus: number[];
+  casterType: CasterType;
   /** Slots per spell level (1 first) at each level, for a full or half caster. */
   spellSlots?: number[][];
   /** Pact Magic slots and their level at each level, for a pact caster. */
@@ -523,6 +526,8 @@ export interface LinkedClass {
   subclasses: string[];
   /** Summary cards for all subclasses referencing this class, official first then alphabetical. */
   subclassCards?: ClassSubclassSummary[];
+  /** Count of listed subclasses (matches `subclasses.length`). */
+  subclassCount: number;
 }
 
 /** A class feature's level in the Features table, with the note its row prints. */

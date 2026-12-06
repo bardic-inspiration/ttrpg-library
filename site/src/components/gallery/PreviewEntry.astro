@@ -4,7 +4,10 @@
 // name would be the pane's `h2`, so the template's sections are `h3`s. The preview fragments render
 // this, and a type's page imports it for the templates' styles.
 import type { LoadedEntry } from '../../lib/library';
+import { templateFor } from '../../lib/template';
+import registry from '@library/config/types.json';
 import EntryTemplate from '../templates/EntryTemplate.astro';
+import ClassPreview from './ClassPreview.astro';
 import WithoutNameHeader from './WithoutNameHeader.astro';
 
 interface Props {
@@ -19,11 +22,17 @@ interface Props {
 
 const { loaded, names, paths, embedded = true } = Astro.props;
 const { entry, derived } = loaded;
+const types = (registry as Record<string, { types: Record<string, { template?: string }> }>)[entry.ruleset]?.types;
+const template = templateFor(types?.[entry.type]?.template);
 ---
 <div class="preview-entry" data-id={entry.id} data-type={entry.type}>
-  <WithoutNameHeader>
-    <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} embedded={embedded} />
-  </WithoutNameHeader>
+  {template === 'class-page' ? (
+    <ClassPreview loaded={loaded} names={names} paths={paths} />
+  ) : (
+    <WithoutNameHeader>
+      <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} embedded={embedded} />
+    </WithoutNameHeader>
+  )}
 </div>
 
 <style>

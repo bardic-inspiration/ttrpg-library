@@ -197,22 +197,28 @@ describe('derivation', () => {
     spellcasting: { ability: 'cha', progression, prepared: Array(20).fill(1) },
   });
 
-  it('derives the proficiency bonus and full-caster slots from the tables', async () => {
+  it('derives the proficiency bonus, casterType, and full-caster slots from the tables', async () => {
     const d = deriveClass(await sorcerer(), tables);
     expect(d.proficiencyBonus).toEqual([2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6]);
+    expect(d.casterType).toBe('full');
     expect(d.spellSlots![0]).toEqual([2]);
     expect(d.spellSlots![19]).toEqual([4, 3, 3, 3, 3, 2, 2, 1, 1]);
     expect(d.pactSlots).toBeUndefined();
+    const martial = deriveClass({ ...(await sorcerer()), spellcasting: undefined }, tables);
+    expect(martial.casterType).toBe('none');
   });
 
   it('reads a half caster at half its level rounded up, as the Paladin’s slots are', () => {
-    const slots = deriveClass(caster('half'), tables).spellSlots!;
+    const d = deriveClass(caster('half'), tables);
+    expect(d.casterType).toBe('half');
+    const slots = d.spellSlots!;
     expect(slots.slice(0, 5)).toEqual([[2], [2], [3], [3], [4, 2]]);
     expect(slots[19]).toEqual([4, 3, 3, 3, 2]);
   });
 
   it('reads a pact caster’s slots and slot level from the Pact Magic table, as the Warlock’s are', () => {
     const d = deriveClass(caster('pact'), tables);
+    expect(d.casterType).toBe('pact');
     expect(d.spellSlots).toBeUndefined();
     expect(d.pactSlots!.map((r) => `${r.slots}/${r.slotLevel}`)).toEqual([
       '1/1', '2/1', '2/2', '2/2', '2/3', '2/3', '2/4', '2/4', '2/5', '2/5', '3/5', '3/5', '3/5', '3/5', '3/5', '3/5', '4/5', '4/5', '4/5', '4/5',
@@ -244,8 +250,9 @@ describe('derivation', () => {
 
   it('derives the spell list from the spells whose classes name it, and a custom class’s own spells', async () => {
     const entries = (await withSpells()).map((e) => ({ type: e.type, id: e.id, name: e.name, stats: e.stats, author: e.author }));
-    const { spellList, subclasses } = deriveClassLinked('sorcerer', await sorcerer(), linkedLibrary(entries));
+    const { spellList, subclasses, subclassCount } = deriveClassLinked('sorcerer', await sorcerer(), linkedLibrary(entries));
     expect(subclasses).toEqual(['subclass/draconic-sorcery']);
+    expect(subclassCount).toBe(1);
     // The SRD's Sorcerer cantrips, in its order.
     expect(spellList[0]!.spells.map((s) => s.ref.slice('spell/'.length))).toEqual([
       'acid-splash', 'chill-touch', 'dancing-lights', 'elementalism', 'fire-bolt', 'light', 'mage-hand', 'mending', 'message',
@@ -269,6 +276,7 @@ describe('derivation', () => {
     });
     const custom = deriveClassLinked('wayfinder', { ...(await sorcerer()), spells: [{ ref: 'spell/cure-wounds' }] }, linkedLibrary(entries));
     expect(custom.spellList.flatMap((l) => l.spells.map((s) => s.ref))).toEqual(['spell/cure-wounds']);
+    expect(custom.subclassCount).toBe(0);
   });
 
   it('lists only official spells and subclasses for an official class, and homebrew too for a homebrew one (docs/rulesets.md#classes)', async () => {
@@ -309,12 +317,14 @@ describe('derivation', () => {
       { level: 14, features: [{ ref: 'class-feature/draconic-sorcery-dragon-wings', name: 'Dragon Wings' }] },
       { level: 18, features: [{ ref: 'class-feature/draconic-sorcery-dragon-companion', name: 'Dragon Companion' }] },
     ]);
+    expect(srd.subclassCount).toBe(1);
     // The same class as homebrew: its list takes every spell and subclass that names it.
     const self = all.find((e) => e.type === 'class' && e.id === 'sorcerer')!;
     const custom = all.map((e) => (e === self ? { ...e, author: 'bardic-inspiration' } : e));
     const homebrew = deriveClassLinked('sorcerer', await sorcerer(), linkedLibrary(custom));
     expect(homebrew.spellList.flatMap((l) => l.spells.map((s) => s.ref))).toContain('spell/rattle');
     expect(homebrew.subclasses).toEqual(['subclass/aether-soul', 'subclass/draconic-sorcery', 'subclass/ember-soul']);
+    expect(homebrew.subclassCount).toBe(3);
   });
 
   it('derives hitPoints and per-level progression across full, half, pact, and non-casters', async () => {

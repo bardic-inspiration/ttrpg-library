@@ -222,6 +222,10 @@
     --size-subclass-track-height: 2.125rem;
     --size-subclass-medal: clamp(2.85rem, 8vw, 3.75rem);
     --size-subclass-medal-col: clamp(3.25rem, 9vw, 4.5rem);
+    --size-class-ability-pad-bottom: 0.55rem;
+    --size-class-save-dot: 0.35rem;
+    --size-class-table-level: 2.75rem;
+    --size-class-table-pb: 2.5rem;
     /* Search palette, rule/entry hover preview, and rules pages. */
     --size-header-search-width: 40rem;
     --size-header-search-height: 2.5rem;

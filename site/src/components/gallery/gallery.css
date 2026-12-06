@@ -881,6 +881,116 @@
     color: var(--color-text-muted);
   }
 
+  /* Inline segmented filter in the toolbar (e.g. class Magic filter). */
+  .filter-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    flex: none;
+  }
+
+  .filter-segmented__label {
+    font-size: var(--list-head-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  /* Ability-strip legend beside the count line on class cards view. */
+  .ability-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .ability-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .ability-legend__swatch {
+    inline-size: var(--class-legend-swatch-size);
+    block-size: var(--class-legend-swatch-size);
+    border-radius: var(--radius-3);
+    background: var(--accent);
+  }
+
+  .ability-legend__dot {
+    inline-size: var(--class-legend-dot-size);
+    block-size: var(--class-legend-dot-size);
+    border-radius: 50%;
+    background: var(--class-ability-dot-color);
+  }
+
+  /* 6-cell ability strip on class cards. */
+  .card__ability-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .card__ability {
+    position: relative;
+    padding: var(--class-ability-padding);
+    border-radius: var(--class-ability-radius);
+    background: var(--class-ability-bg);
+    color: var(--class-ability-color);
+    font-family: var(--font-ui);
+    font-size: var(--list-head-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    text-align: center;
+
+    &[data-primary] {
+      background: var(--accent);
+      color: var(--color-on-accent);
+    }
+  }
+
+  .card__ability-dot {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: var(--space-3xs);
+    inline-size: var(--class-ability-dot-size);
+    block-size: var(--class-ability-dot-size);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--class-ability-dot-color);
+  }
+
+  .card__ability[data-primary] .card__ability-dot {
+    outline: var(--border-width) solid var(--color-on-accent);
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xs);
+    border-block-start: var(--sheet-border);
+    font-family: var(--font-ui);
+    font-size: var(--list-card-foot-size);
+    color: var(--color-text-secondary);
+  }
+
+  .card__meta + .card__foot {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
   /* Badges, as the style guide shows them. */
   .badge {
     font-family: var(--badge-font);

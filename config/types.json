@@ -84,12 +84,14 @@
           { "path": "stats.primaryAbility.abilities", "label": "Primary ability", "kind": "enum", "vocabulary": "ability" },
           { "path": "stats.hitDie", "label": "Hit Point Die", "kind": "enum", "vocabulary": "hitDie", "order": ["d6", "d8", "d10", "d12"] },
           {
-            "path": "stats.spellcasting.progression",
+            "path": "derived.casterType",
             "label": "Spellcasting",
             "kind": "enum",
-            "vocabulary": "spellcastingProgression",
-            "order": ["full", "half", "pact"]
-          }
+            "vocabulary": "casterType",
+            "order": ["full", "half", "pact", "none"]
+          },
+          { "path": "stats.savingThrows", "label": "Saving throws", "kind": "enum", "vocabulary": "ability", "cardOnly": true },
+          { "path": "derived.subclassCount", "label": "Subclasses", "kind": "range", "cardOnly": true }
         ],
         "defaultSort": "name:asc",
         "columns": [
@@ -99,9 +101,15 @@
         "view": "cards",
         "filters": [
           { "path": "stats.primaryAbility.abilities", "control": "chips" },
-          { "path": "stats.hitDie", "control": "chips" },
-          { "path": "stats.spellcasting.progression", "control": "chips" }
-        ]
+          { "path": "derived.casterType", "label": "Magic", "control": "segmented" }
+        ],
+        "card": {
+          "abilityStrip": {
+            "primary": "stats.primaryAbility.abilities",
+            "saves": "stats.savingThrows"
+          },
+          "footer": ["derived.casterType", "derived.subclassCount"]
+        }
       },
       "condition": {
         "label": "Condition",
