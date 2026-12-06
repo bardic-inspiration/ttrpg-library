@@ -52,38 +52,6 @@
     color: var(--color-text-muted);
   }
 
-  /* A segmented control: two buttons in one bordered group, the pressed one paper on ink. */
-  .segmented {
-    display: inline-flex;
-    border: var(--border-width) solid var(--color-rule-strong);
-    border-radius: var(--control-radius);
-    background: var(--sheet-bg);
-    overflow: hidden;
-  }
-
-  .segmented__option {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    padding: var(--space-3xs) var(--space-xs);
-    border: 0;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-family: var(--font-ui);
-    font-size: var(--list-cell-size);
-    cursor: pointer;
-
-    &[aria-pressed='true'] {
-      background: var(--color-text);
-      color: var(--sheet-bg);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: calc(var(--focus-ring-width) * -1);
-    }
-  }
-
   /* The sheet, and from the pane breakpoint the preview pane beside it, which narrows the results. */
   .type-list__body {
     display: grid;

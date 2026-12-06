@@ -76,4 +76,19 @@ describe('the frame’s colors (docs/styling.md#palette)', () => {
   it('keeps focus visible on the binding at 3:1', () => {
     expect(contrast('--color-binding-focus', '--color-binding')).toBeGreaterThanOrEqual(3);
   });
+
+  it('sets ink and spell accent on the callout background at 4.5:1', () => {
+    expect(contrast('--color-text', '--color-callout-bg')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--accent-spell', '--color-callout-bg')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+const schools = ['abjuration', 'conjuration', 'divination', 'enchantment', 'evocation', 'illusion', 'necromancy', 'transmutation'] as const;
+
+describe('spell school accents', () => {
+  it.each(schools)('%s has a school token, data-school mapping, and reaches 4.5:1 against white', (school) => {
+    expect(tokens.has(`--school-${school}`)).toBe(true);
+    expect(content).toContain(`[data-school='${school}'] { --school-color: var(--school-${school}); }`);
+    expect(contrast('--white', `--school-${school}`)).toBeGreaterThanOrEqual(4.5);
+  });
 });

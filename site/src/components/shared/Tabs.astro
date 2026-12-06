@@ -1,0 +1,54 @@
+---
+// Tabs for Astro pages (docs/styling.md#shared-components): progressively enhanced via initTabs.
+// Without JS and in print, the tablist stays hidden and every panel is visible under a fallback label.
+import { tabDomId, tabPanelDomId, type TabItem } from '../../lib/tabs';
+import './shared.css';
+
+interface Props {
+  id: string;
+  label: string;
+  items: TabItem[];
+  activeId?: string;
+  class?: string;
+}
+
+const { id, label, items, activeId = items[0]?.id, class: extra } = Astro.props;
+const panels = await Promise.all(
+  items.map(async (item) => ({
+    item,
+    html: Astro.slots.has(`panel-${item.id}`) ? await Astro.slots.render(`panel-${item.id}`) : '',
+  })),
+);
+---
+<div class:list={['tabs', extra]} id={id} data-tabs>
+  <div class="tabs__list" role="tablist" aria-label={label} hidden>
+    {items.map((item) => {
+      const selected = item.id === activeId;
+      return (
+        <button
+          type="button"
+          role="tab"
+          class:list={['tabs__tab', item.sublabel !== undefined && 'tabs__tab--stacked']}
+          id={tabDomId(id, item.id)}
+          aria-selected={selected ? 'true' : 'false'}
+          aria-controls={tabPanelDomId(id, item.id)}
+          tabindex={selected ? 0 : -1}
+        >{item.sublabel !== undefined && <span class="tabs__sublabel">{item.sublabel}</span>}<span class="tabs__label">{item.label}</span>{item.count !== undefined && <span class="tabs__count">{item.count}</span>}</button>
+      );
+    })}
+  </div>
+  {panels.map(({ item, html }) => (
+    <div
+      role="tabpanel"
+      class="tabs__panel"
+      id={tabPanelDomId(id, item.id)}
+      aria-labelledby={tabDomId(id, item.id)}
+    ><p class="tabs__fallback-label">{item.sublabel !== undefined ? `${item.sublabel} · ${item.label}` : item.label}</p><Fragment set:html={html} /></div>
+  ))}
+</div>
+
+<script>
+  import { initTabs } from '../../lib/tabs';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-tabs]')) initTabs(el);
+</script>

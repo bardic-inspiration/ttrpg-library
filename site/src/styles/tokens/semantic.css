@@ -56,6 +56,8 @@
     --color-ink-deep: var(--black);
     /* A homebrew source card's spine; an official one is the binding. */
     --color-homebrew-spine: var(--walnut-900);
+    /* Callout inset ground: light sea tint. */
+    --color-callout-bg: var(--sea-50);
   }
 
   /* Type, space, shape, motion, and focus roles. */

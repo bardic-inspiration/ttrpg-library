@@ -338,6 +338,11 @@ export function inScrollableTable(target: EventTarget | null): boolean {
   return false;
 }
 
+/** Whether an event target is inside a range slider input. */
+export function inRangeInput(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest("input[type='range']") !== null;
+}
+
 /** Whether focus or an event target is in an editable form field. */
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
