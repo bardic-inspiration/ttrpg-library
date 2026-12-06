@@ -451,25 +451,26 @@
     background: var(--color-homebrew);
   }
 
-  /* Term chip: a rule as a pill on the sheet, its border and text taking the rules accent when hovered. */
+  /* Term chip: a rule as a pill on the sheet, slate-tinted and deepening on hover. */
   .term-chip {
     display: inline-block;
     padding: var(--control-padding-block) var(--space-xs);
     border: var(--term-chip-border);
     border-radius: var(--chip-radius);
     background: var(--sheet-bg);
-    color: var(--color-text);
+    color: var(--term-chip-color);
     font-family: var(--font-ui);
     font-size: var(--term-chip-size);
     line-height: var(--leading-ui);
     text-decoration: none;
     transition:
       border-color var(--duration-quick),
+      background-color var(--duration-quick),
       color var(--duration-quick);
 
     &:hover {
       border-color: var(--term-chip-hover);
-      background: var(--sheet-bg);
+      background: var(--term-chip-hover-bg);
       color: var(--term-chip-hover);
     }
   }

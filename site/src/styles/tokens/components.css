@@ -336,10 +336,12 @@
     --kbd-text: var(--color-text-secondary);
     --kbd-padding: var(--size-kbd-block) var(--size-kbd-inline);
 
-    /* Term chips: a rule as a pill on the sheet, taking the rules accent when hovered. */
+    /* Term chips: a rule as a pill on the sheet, slate-tinted and deepening on hover. */
     --term-chip-size: var(--font-size-chip);
-    --term-chip-border: var(--border-width) solid var(--color-rule-strong);
+    --term-chip-border: var(--border-width) solid var(--slate-200);
+    --term-chip-color: var(--accent-rule);
     --term-chip-hover: var(--accent-rule);
+    --term-chip-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
 
     /* The breadcrumb: muted Alegreya Sans, its separator in the strong rule's color. */
     --breadcrumb-size: var(--font-size-crumb);
