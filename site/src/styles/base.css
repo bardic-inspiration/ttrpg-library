@@ -117,7 +117,7 @@
   }
 
   button,
-  input:not([type='checkbox'], [type='radio']),
+  input:not([type='checkbox'], [type='radio'], [type='range']),
   select,
   textarea {
     background: var(--control-bg);

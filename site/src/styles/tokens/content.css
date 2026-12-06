@@ -32,6 +32,15 @@
     --rarity-very-rare: var(--violet-700);
     --rarity-legendary: var(--amber-700);
     --rarity-artifact: var(--red-700);
+    /* Spell schools: 8 hues reaching 4.5:1 with white foreground text. */
+    --school-abjuration: var(--blue-700);
+    --school-conjuration: var(--amber-700);
+    --school-divination: var(--olive-700);
+    --school-enchantment: var(--plum-700);
+    --school-evocation: var(--brick-700);
+    --school-illusion: var(--violet-700);
+    --school-necromancy: var(--forest-700);
+    --school-transmutation: var(--teal-700);
   }
 
   /* Attribute → accent. --accent always resolves, so components can use it. */
@@ -62,4 +71,18 @@
   [data-rarity='very-rare'] { --accent: var(--rarity-very-rare); }
   [data-rarity='legendary'] { --accent: var(--rarity-legendary); }
   [data-rarity='artifact'] { --accent: var(--rarity-artifact); }
+
+  :root,
+  [data-school] {
+    --school-color: var(--accent-spell);
+  }
+
+  [data-school='abjuration'] { --school-color: var(--school-abjuration); }
+  [data-school='conjuration'] { --school-color: var(--school-conjuration); }
+  [data-school='divination'] { --school-color: var(--school-divination); }
+  [data-school='enchantment'] { --school-color: var(--school-enchantment); }
+  [data-school='evocation'] { --school-color: var(--school-evocation); }
+  [data-school='illusion'] { --school-color: var(--school-illusion); }
+  [data-school='necromancy'] { --school-color: var(--school-necromancy); }
+  [data-school='transmutation'] { --school-color: var(--school-transmutation); }
 }

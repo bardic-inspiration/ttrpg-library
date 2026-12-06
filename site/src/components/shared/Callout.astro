@@ -1,0 +1,12 @@
+---
+// Callout for Astro pages (docs/styling.md#shared-components): identical markup to Callout.tsx.
+import './shared.css';
+
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const { title, class: extra } = Astro.props;
+---
+<div class:list={['callout', extra]}>{title !== undefined && title !== '' && <p class="callout__title">{title}</p>}<div class="callout__body"><slot /></div></div>
