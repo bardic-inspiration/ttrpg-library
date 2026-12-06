@@ -3,11 +3,13 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { conditionIntro } from '../../../site/src/lib/condition.ts';
+import { conditionCausedBy, conditionIncludes, conditionIntro } from '../../../site/src/lib/condition.ts';
 import { loadLibrary, type Entry } from '../../../site/src/lib/library.ts';
 import { renderMarkdown } from '../../../site/src/lib/markdown.ts';
 import { rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
@@ -35,8 +37,18 @@ const airElemental = await entryOf('creature/air-elemental.json');
 const contagion = await entryOf('spell/contagion.json');
 const all = loadLibrary([airElemental, contagion, mired], [data]);
 const ctx = rulesContext(data, all, [data]);
-const render = async (component: any, props: Record<string, unknown>) =>
-  (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+const render = async (component: any, props: Record<string, unknown>) => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as any, p as any)) }),
+    },
+  });
+  return (await container.renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+};
 
 describe('the SRD conditions', () => {
   it('are the 15 primitives, on the Conditions page, with no enum or table left', async () => {
@@ -44,7 +56,7 @@ describe('the SRD conditions', () => {
       'Blinded', 'Charmed', 'Deafened', 'Exhaustion', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible',
       'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious',
     ]);
-    expect(data.pages.find((p) => p.id === 'conditions')).toEqual({ id: 'conditions', title: 'Conditions', blocks: [{ kind: 'primitives', type: 'condition' }] });
+    expect(data.pages.find((p) => p.id === 'conditions')).toEqual({ id: 'conditions', title: 'Conditions', layout: 'list', blocks: [{ kind: 'primitives', type: 'condition' }] });
     const common = await readJson(join(ROOT, 'rulesets/dnd-5e-2024/schemas/common.schema.json'));
     expect(common.$defs.Condition).toBeUndefined();
   });
@@ -61,11 +73,119 @@ describe('the SRD conditions', () => {
     expect(effects('unconscious')).toContain('You have the {ref:condition/incapacitated} and {ref:condition/prone} conditions');
     expect(effects('petrified')).toContain('{ref:glossary/immunity} to the {ref:condition/poisoned} condition.');
   });
+
+  it('derives included conditions for all 15 SRD conditions without mistaking Petrified poison immunity', () => {
+    const includesOf = (id: string) =>
+      conditionIncludes(data.primitives.find((p) => p.type === 'condition' && p.id === id)!.stats as { effects: { name: string; text: string }[] });
+    const expected: Record<string, string[]> = {
+      blinded: [],
+      charmed: [],
+      deafened: [],
+      exhaustion: [],
+      frightened: [],
+      grappled: [],
+      incapacitated: [],
+      invisible: [],
+      paralyzed: ['incapacitated'],
+      petrified: ['incapacitated'],
+      poisoned: [],
+      prone: [],
+      restrained: [],
+      stunned: ['incapacitated'],
+      unconscious: ['incapacitated', 'prone'],
+    };
+    for (const [id, want] of Object.entries(expected)) expect(includesOf(id), id).toEqual(want);
+    expect(includesOf('petrified')).not.toContain('poisoned');
+  });
+});
+
+describe('conditionCausedBy', () => {
+  it('excludes immunities and rule-to-rule refs, deduplicates per entry, buckets by type, and exposes immune creature counts', () => {
+    const poisoned = conditionCausedBy('poisoned', ctx);
+    expect(poisoned.immuneCreatureCount).toBe(1);
+    expect(poisoned.immuneUrl).toBe('dnd-5e-2024/creature/?f.stats.immunities.conditions=condition/poisoned');
+    expect(poisoned.total).toBe(2);
+    expect(poisoned.buckets).toEqual([
+      {
+        label: 'Spells',
+        type: 'spell',
+        entries: [
+          expect.objectContaining({
+            key: 'spell/contagion',
+            name: 'Contagion',
+            path: 'dnd-5e-2024/spell/contagion/',
+            type: 'spell',
+            official: true,
+            keyLine: 'Level 5 Necromancy',
+          }),
+        ],
+      },
+      {
+        label: 'Equipment',
+        type: 'equipment',
+        entries: [
+          expect.objectContaining({
+            key: 'equipment/antitoxin',
+            name: 'Antitoxin',
+            path: 'dnd-5e-2024/rules/adventuring-gear/#equipment-antitoxin',
+            type: 'equipment',
+            official: true,
+          }),
+        ],
+      },
+    ]);
+
+    // Rule-to-rule refs (Paralyzed/Petrified/Stunned/Unconscious -> Incapacitated; Mired -> Restrained) are excluded.
+    const incKeys = conditionCausedBy('incapacitated', ctx).buckets.flatMap((b) => b.entries.map((e) => e.key));
+    expect(incKeys.some((k) => k.startsWith('condition/') || k.startsWith('glossary/'))).toBe(false);
+    const resKeys = conditionCausedBy('restrained', ctx).buckets.flatMap((b) => b.entries.map((e) => e.key));
+    expect(resKeys).not.toContain('condition/mired');
+  });
+
+  it('deduplicates repeated refs from the same entry and sorts official entries before homebrew', () => {
+    const customCtx = {
+      data,
+      targets: new Map([
+        ['creature/alpha-beast', { type: 'creature', name: 'Alpha Beast', path: 'dnd-5e-2024/creature/alpha-beast/', official: false, sourceName: 'Homebrew' }],
+        ['creature/zebra-fiend', { type: 'creature', name: 'Zebra Fiend', path: 'dnd-5e-2024/creature/zebra-fiend/', official: true, keyLine: 'CR 3 · Fiend' }],
+        ['class-feature/monk-strike', { type: 'class-feature', name: 'Monk › Stunning Strike', path: 'dnd-5e-2024/class/monk/#class-feature-monk-strike', official: true }],
+      ]),
+      links: new Map([
+        [
+          'condition/stunned',
+          {
+            refs: [],
+            refBy: [
+              { path: 'stats.immunities.conditions[0]', key: 'creature/immune-golem' },
+              { path: 'stats.actions[0].onHit', key: 'creature/alpha-beast' },
+              { path: 'stats.actions[1].onHit', key: 'creature/alpha-beast' },
+              { path: 'stats.actions[0].onFailure', key: 'creature/zebra-fiend' },
+              { path: 'stats.text', key: 'class-feature/monk-strike' },
+              { path: 'stats.effects[0].text', key: 'condition/other' },
+              { path: 'stats.text', key: 'glossary/stun' },
+            ],
+          },
+        ],
+      ]),
+    };
+
+    const result = conditionCausedBy('stunned', customCtx);
+    expect(result.immuneCreatureCount).toBe(1);
+    expect(result.total).toBe(3);
+    expect(result.buckets.map((b) => [b.label, b.type])).toEqual([
+      ['Creatures', 'creature'],
+      ['Class features', 'class'],
+    ]);
+    expect(result.buckets[0]!.entries.map((e) => e.name)).toEqual(['Zebra Fiend', 'Alpha Beast']);
+  });
 });
 
 describe('the Conditions page', () => {
-  it('anchors every condition and prints it as the SRD does, with what links to it and the custom conditions', async () => {
+  it('anchors every condition in noscript fallback, mounts ConditionsList, keeps Extensions below, and leaves Glossary unchanged', async () => {
     const html = await render(RulesPage, { ctx, page: data.pages.find((p) => p.id === 'conditions') });
+    expect(html).toContain('<astro-island');
+    expect(html).toContain('<noscript>');
+    expect(html).not.toContain('class="rules-toc"');
     for (const p of data.primitives.filter((p) => p.type === 'condition')) expect(html).toContain(`id="condition-${p.id}"`);
     const text = textOf(html);
     expect(text).toContain(
@@ -73,7 +193,13 @@ describe('the Conditions page', () => {
     );
     expect(html).toMatch(/id="condition-poisoned"[\s\S]*Immune creatures[\s\S]*Air Elemental[\s\S]*Referenced by[\s\S]*Contagion/);
     expect(html).toMatch(/id="condition-incapacitated"[\s\S]*Referenced by[\s\S]*href="\/dnd-5e-2024\/rules\/conditions\/#condition-paralyzed">Paralyzed/);
-    expect(html).toMatch(/Extensions[\s\S]*href="\/dnd-5e-2024\/condition\/mired\/">Mired<\/a>/);
+    expect(html).toMatch(/<\/noscript>[\s\S]*Extensions[\s\S]*href="\/dnd-5e-2024\/condition\/mired\/">Mired<\/a>/);
+
+    // Glossary keeps its standard sections layout and TOC sidebar unchanged
+    const glossaryHtml = await render(RulesPage, { ctx, page: data.pages.find((p) => p.id === 'glossary') });
+    expect(glossaryHtml).toContain('class="rules-toc"');
+    expect(glossaryHtml).not.toContain('<astro-island');
+    expect(glossaryHtml).not.toContain('<noscript>');
   });
 });
 

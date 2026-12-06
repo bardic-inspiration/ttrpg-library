@@ -25,6 +25,7 @@
   {
     "id": "conditions",
     "title": "Conditions",
+    "layout": "list",
     "blocks": [
       {
         "kind": "primitives",

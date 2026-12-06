@@ -9,8 +9,12 @@ import type { Links } from '../../../scripts/validate/refs.ts';
 import { PUBLISHER } from '../../../rulesets/module.ts';
 import registry from '@library/config/types.json' with { type: 'json' };
 import { allComponents, entryNames, linkAll, refPaths, refTargets, rulesetModule, type Entry, type LoadedEntry } from './library.ts';
+import type { Registry } from './gallery/config.ts';
+import { buildMarginIndex } from './margin.ts';
 import type { RefTarget } from './refs.ts';
 import { sectionId, type TocItem } from './accordion.ts';
+
+export type { RulesPage };
 
 // The library's rulesets (docs/site.md#library-root).
 const definitions = import.meta.glob<RulesetDefinition>('@library/rulesets/*/ruleset.json', { eager: true, import: 'default' });
@@ -78,11 +82,16 @@ export function rulesContext(
   module: RulesetModule = rulesetModule(data.ruleset),
 ): RulesContext {
   const types = new Set(data.types.map((t) => t.type));
+  const reg = registry as unknown as Registry;
+  const targets =
+    reg[data.ruleset] !== undefined && data.pages.some((p) => p.layout === 'list')
+      ? buildMarginIndex(all, rules, reg).targets
+      : refTargets(all, rules);
   return {
     data,
     names: entryNames(all, rules),
     paths: refPaths(rules, all),
-    targets: refTargets(all, rules),
+    targets,
     // Components link too: a rule's back-links include the features that mention it.
     links: linkAll(
       [...all, ...allComponents(all)].map(({ entry }) => entry as Entry),

@@ -2,6 +2,12 @@
   "$comment": "The dnd-5e-2024 phrase book (docs/site.md#wording): fixed sentences with {slot} holes, the display name of each enum value, and irregular plurals and articles.",
   "sentences": {
     "condition.intro": "While you have the {name} condition, you experience the following {effects}.",
+    "condition.effectCount": "{count} {effects}",
+    "condition.entryCount": "{count} {entries}",
+    "condition.immuneCreatures": "Browse {count} immune {creatures}",
+    "condition.noMatches": "No conditions match “{query}”.",
+    "condition.noCausedBy": "No entries cause this condition.",
+    "condition.copyLink": "Copy link to {name}",
     "feat.heading": "{category} Feat",
     "feat.headingWithPrerequisite": "{category} Feat (Prerequisite: {prerequisite})",
     "feat.level": "Level {level}+",

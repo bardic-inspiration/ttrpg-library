@@ -4,7 +4,7 @@
 // stat block from the entry's preview fragment, fetched only when it's shown, and a foot with its
 // source and "Esc closes". Beside the results it's a region the reader keeps stepping the list
 // beside; below the pane breakpoint, it's the shared Drawer risen from the bottom, modal over a scrim.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import type { LibraryRecord } from '../../lib/gallery/config.ts';
 import { footSource, previewUrl } from '../../lib/gallery/preview.ts';
@@ -13,8 +13,8 @@ import CloseIcon from '../../icons/Close.tsx';
 import ExternalIcon from '../../icons/External.tsx';
 import EntryCart from '../cart/EntryCart.tsx';
 import Button from '../shared/Button.tsx';
-import Drawer from '../shared/Drawer.tsx';
 import Kbd from '../shared/Kbd.tsx';
+import PreviewShell from '../shared/PreviewShell.tsx';
 import SourceBand from '../shared/SourceBand.tsx';
 
 export interface PreviewPaneProps {
@@ -48,12 +48,10 @@ export default function PreviewPane({ record, base, keyLine, subtitle, band, sou
     const html = fragment ?? fetched.get(url);
     return html === undefined ? { state: 'loading' } : { state: 'ready', html };
   });
-  const scroller = useRef<HTMLDivElement>(null);
   const nameId = 'preview-pane-name';
 
   useEffect(() => {
     const known = fragment ?? fetched.get(url);
-    scroller.current?.scrollTo?.({ top: 0 });
     if (known !== undefined) {
       setBody({ state: 'ready', html: known });
       return;
@@ -112,29 +110,9 @@ export default function PreviewPane({ record, base, keyLine, subtitle, band, sou
     </p>
   );
 
-  if (modal)
-    return (
-      <Drawer id="preview-sheet" labelledBy={nameId} open onClose={onClose} placement="bottom" class="preview-pane preview-pane--sheet" head={intro} foot={foot}>
-        <div data-type={record.type}>{main}</div>
-      </Drawer>
-    );
-
   return (
-    <section
-      class="preview-pane preview-pane--pane"
-      aria-labelledby={nameId}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }}
-    >
-      <div ref={scroller} class="preview-pane__sheet" data-type={record.type}>
-        <header class="preview-pane__head">{intro}</header>
-        <div class="preview-pane__body">{main}</div>
-        <footer class="preview-pane__foot">{foot}</footer>
-      </div>
-    </section>
+    <PreviewShell id="preview-sheet" labelledBy={nameId} open modal={modal} onClose={onClose} type={record.type} scrollKey={url} head={intro} foot={foot}>
+      {main}
+    </PreviewShell>
   );
 }

@@ -6,9 +6,15 @@
 // disclosure. Arriving at a section scrolls it under the top bar with a gilt flash and marks its
 // contents item current.
 import { entryPath } from '../../lib/library';
-import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
+import { conditionListItems } from '../../lib/condition';
+import { entrySource } from '../../lib/contents-load';
+import type { Registry } from '../../lib/gallery/config';
+import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, rulesetPublishers, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
+import { url } from '../../lib/url';
 import type { RulesPage } from '../../../../lib/rules';
+import registry from '@library/config/types.json';
+import ConditionsList from './ConditionsList';
 import CrossListed from './CrossListed.astro';
 import GroupSection from './GroupSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -30,9 +36,25 @@ const contents = pageContents(ctx, page);
 const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entry.name, path: entryPath(entry), summary: entry.summary }));
 const showFind = contents.length > RULES_FIND_THRESHOLD;
 const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length === 1 ? 'section' : 'sections'}`;
+const isList = page.layout === 'list';
+const listPrimitives = isList
+  ? blocks.flatMap((block) =>
+      block.kind === 'primitives'
+        ? blockPrimitives(ctx.data, block)
+            .filter(({ cross }) => !cross)
+            .map(({ primitive }) => primitive)
+        : [],
+    )
+  : [];
+const conditionItems = isList ? conditionListItems(ctx, listPrimitives) : [];
+const sourceLabel = isList
+  ? entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type: 'condition', author: 'publisher' })?.name ??
+    rulesetPublishers()[ctx.data.ruleset] ??
+    ''
+  : '';
 ---
-<div class="rules-layout" data-rules-page>
-  {contents.length > 0 && (
+<div class:list={['rules-layout', isList && 'rules-layout--list']} data-rules-page>
+  {!isList && contents.length > 0 && (
     <aside class="rules-toc" aria-label="On this page">
       {showFind && (
         <div class="rules-toc__find">
@@ -68,34 +90,77 @@ const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length 
     </aside>
   )}
 
-  <article class="rules-page rules-sheet">
-    <header class="rules-hero">
-      <p class="eyebrow rules-hero__eyebrow">Rules</p>
-      <h1 class="rules-hero__title">{page.title}</h1>
-      <p class="rules-hero__summary">{sectionCount}</p>
-    </header>
+  {isList ? (
+    <div class="rules-list-page">
+      <header class="rules-hero">
+        <p class="eyebrow rules-hero__eyebrow">Rules</p>
+        <h1 class="rules-hero__title">{page.title}</h1>
+        <p class="rules-hero__summary">{sectionCount}</p>
+      </header>
 
-    {intro && <ProseSection ctx={ctx} section={intro} level={2} />}
+      {intro && (
+        <article class="rules-page rules-sheet">
+          <ProseSection ctx={ctx} section={intro} level={2} />
+        </article>
+      )}
 
-    {blocks.map((block) => {
-      if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
-      if (block.kind === 'primitives') {
-        return blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
-          cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
-        );
-      }
-      const slash = block.group.indexOf('/');
-      const tree = ctx.data.groups.get(block.group.slice(0, slash));
-      return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
-    })}
+      <ConditionsList client:load conditions={conditionItems} base={url()} sourceLabel={sourceLabel} />
 
-    {extensions.length > 0 && (
-      <TextSection class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
-        <Fragment slot="title">Extensions</Fragment>
-        <SearchableList label="Search extensions" items={extensions} />
-      </TextSection>
-    )}
-  </article>
+      <noscript>
+        <article class="rules-page rules-sheet">
+          {blocks.map((block) => {
+            if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
+            if (block.kind === 'primitives') {
+              return blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
+                cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
+              );
+            }
+            const slash = block.group.indexOf('/');
+            const tree = ctx.data.groups.get(block.group.slice(0, slash));
+            return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
+          })}
+        </article>
+      </noscript>
+
+      {extensions.length > 0 && (
+        <section class="rules-page rules-sheet rules-list-extensions">
+          <TextSection class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
+            <Fragment slot="title">Extensions</Fragment>
+            <SearchableList label="Search extensions" items={extensions} />
+          </TextSection>
+        </section>
+      )}
+    </div>
+  ) : (
+    <article class="rules-page rules-sheet">
+      <header class="rules-hero">
+        <p class="eyebrow rules-hero__eyebrow">Rules</p>
+        <h1 class="rules-hero__title">{page.title}</h1>
+        <p class="rules-hero__summary">{sectionCount}</p>
+      </header>
+
+      {intro && <ProseSection ctx={ctx} section={intro} level={2} />}
+
+      {blocks.map((block) => {
+        if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
+        if (block.kind === 'primitives') {
+          return blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
+            cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
+          );
+        }
+        const slash = block.group.indexOf('/');
+        const tree = ctx.data.groups.get(block.group.slice(0, slash));
+        return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
+      })}
+
+      {extensions.length > 0 && (
+        <TextSection class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
+          <Fragment slot="title">Extensions</Fragment>
+          <SearchableList label="Search extensions" items={extensions} />
+        </TextSection>
+      )}
+    </article>
+  )}
 </div>
 
 <script>
@@ -112,6 +177,21 @@ const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length 
       align-items: start;
       gap: var(--space-l);
       padding-block-end: var(--space-2xl);
+    }
+
+    .rules-layout--list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rules-list-page {
+      display: grid;
+      gap: var(--flow-block);
+      min-inline-size: 0;
+    }
+
+    .rules-list-extensions :global(.rules-section) {
+      padding-block-start: 0;
+      border-block-start: 0;
     }
 
     .rules-toc {
