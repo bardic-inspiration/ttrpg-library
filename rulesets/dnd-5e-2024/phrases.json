@@ -33,6 +33,11 @@
     "spell.noComponents": "None",
     "spell.higherLevels": "Using a Higher-Level Spell Slot",
     "spell.cantripUpgrade": "Cantrip Upgrade",
+    "spell.cantrips": "Cantrips",
+    "spell.levelGroup": "Level {level}",
+    "spell.sealLevel": "Level",
+    "spell.concentrationTag": "Concentration",
+    "spell.ritualTag": "Ritual",
     "creature.swarm": "Swarm of {size} {types}",
     "creature.understands": "understands {languages} but can't speak",
     "creature.understandsThem": "understands {languages} but can't speak them",
@@ -294,6 +299,16 @@
       "illusion": "Illusion",
       "necromancy": "Necromancy",
       "transmutation": "Transmutation"
+    },
+    "classAbbr": {
+      "bard": "Bd",
+      "cleric": "Cl",
+      "druid": "Dr",
+      "paladin": "Pa",
+      "ranger": "Ra",
+      "sorcerer": "So",
+      "warlock": "Wl",
+      "wizard": "Wz"
     },
     "itemCategory": {
       "armor": "Armor",

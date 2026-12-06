@@ -48,10 +48,15 @@ describe('the library’s type lists (spec cases)', () => {
     expect(rest).toEqual(['10', 'Aberration', 'Large', '17', '150', 'SRD 5.2']);
   });
 
-  it('spell/acid-arrow reads Level 2, Evocation, Action, no flags, Wizard', () => {
-    const [, name, ...rest] = cells(list('spell'), 'Acid Arrow');
+  it('spell/acid-arrow reads Level 2, Evocation glyph, Action pill, no flags, Wz Wizard pill', () => {
+    const html = list('spell');
+    const row = html.split('<tr').find((part) => part.includes('>Acid Arrow</a>'))!;
+    expect(row).toContain('data-school="evocation"');
+    expect(row).toContain('data-cast="action"');
+    expect(row).toContain('title="Wizard"');
+    const [, name, ...rest] = cells(html, 'Acid Arrow');
     expect(name).toMatch(/^Acid Arrow Level 2 Evocation \(Wizard\)$/);
-    expect(rest).toEqual(['2', 'Evocation', 'Action', '—', 'Wizard', 'SRD 5.2']);
+    expect(rest).toEqual(['2', 'E Evocation', 'Action', '—', 'Wz Wizard', 'SRD 5.2']);
   });
 
   it('item/flame-tongue shows its rarity dot', () => {

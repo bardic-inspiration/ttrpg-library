@@ -367,6 +367,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               subtitles={subtitles}
               sources={sources}
               sort={state.sort}
+              groupBy={info.groupBy}
+              groupNoun={{ label: info.label, plural: info.plural }}
               onSort={(sort) => update((next) => ({ ...next, sort }))}
               inCart={inCart}
               onCart={onCart}

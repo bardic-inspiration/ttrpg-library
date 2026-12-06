@@ -59,6 +59,7 @@
     --rust-50: #f8eee1;
     --sea-50: #eef3f8;
     --amber-50: #fbefd9;
+    --plum-50: #f6e6ec;
     /* Mid tints: the borders of a source band and rule chips. */
     --forest-200: #cddfd1;
     --rust-200: #e5cdae;
@@ -142,6 +143,12 @@
     --font-size-subclass-track-label: 0.78rem;
     --font-size-subclass-medal-top: 0.625rem;
     --font-size-subclass-medal: 1.5rem;
+    /* Spell library glyphs, seal, and table group titles. */
+    --font-size-school-glyph: 0.95rem;
+    --font-size-school-glyph-chip: 0.75rem;
+    --font-size-spell-seal-label: 0.625rem;
+    --font-size-spell-seal-value: 1.75rem;
+    --font-size-group-title: 1.25rem;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -226,6 +233,12 @@
     --size-class-save-dot: 0.35rem;
     --size-class-table-level: 2.75rem;
     --size-class-table-pb: 2.5rem;
+    --size-school-glyph: 1.875rem;
+    --size-school-glyph-chip: 1.5rem;
+    --size-spell-seal: 4.5rem;
+    --size-class-pill: 1.45rem;
+    --size-cast-pill-block: 0.15rem;
+    --size-cast-pill-inline: 0.55rem;
     /* Search palette, rule/entry hover preview, and rules pages. */
     --size-header-search-width: 40rem;
     --size-header-search-height: 2.5rem;
@@ -270,9 +283,10 @@
     --radius-palette: 12px;
     --radius-pill: 999px;
 
-    /* Shadows: a sheet's on the desk, and a float's over the page. */
+    /* Shadows: a sheet's on the desk, a float's over the page, and the spell seal's inner ring. */
     --shadow-1: 0 1px 0 rgb(60 45 20 / 0.06), 0 10px 30px -18px rgb(60 45 20 / 0.35);
     --shadow-2: 0 18px 50px -12px rgb(30 22 10 / 0.38), 0 2px 6px rgb(30 22 10 / 0.12);
+    --shadow-spell-seal: inset 0 0 0 4px rgb(255 255 255 / 0.25);
 
     /* Durations. Every one becomes 0ms under reduced motion (docs/styling.md#accessibility). */
     --duration-fast: 120ms;

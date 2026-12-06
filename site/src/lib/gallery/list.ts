@@ -5,7 +5,7 @@
 import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
 import { countedRecord, officialSources, sourceName } from '../contents.ts';
 import { formatValue } from '../format.ts';
-import { nounFor } from '../wording.ts';
+import { countOf, nounFor, sayText } from '../wording.ts';
 import { AUTHOR, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
 import { isActive, isDefaultScope, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, valueAt } from './values.ts';
@@ -31,11 +31,14 @@ export function sourceNames(records: LibraryRecord[], registry: Registry): Map<s
   return new Map(records.map((r) => [r.url, sourceName(registry, countedRecord(contentsRecord(r), official))]));
 }
 
-/** One table cell: a missing value, the flags, a rarity, or text, numbers right-aligned. */
+/** One table cell: a missing value, the flags, a rarity, a school glyph, a cast-time pill, abbreviated badges, or text. */
 export type Cell =
   | { kind: 'missing' }
   | { kind: 'flags'; flags: { letter: string; label: string }[] }
   | { kind: 'rarity'; rarity: string; text: string }
+  | { kind: 'school'; school: string; letter: string; text: string }
+  | { kind: 'cast'; unit: string; text: string }
+  | { kind: 'abbrs'; items: { abbr: string; name: string }[] }
   | { kind: 'text'; text: string; numeric: boolean };
 
 /** What a column reads for a record (docs/site.md#gallery "The table"). A true flag reads "Yes", a false one as missing. */
@@ -49,8 +52,67 @@ export function cell(column: ColumnDef, record: LibraryRecord): Cell {
   if (value === undefined || value === null || value === false || (Array.isArray(value) && value.length === 0)) return { kind: 'missing' };
   if (value === true) return { kind: 'text', text: 'Yes', numeric: false };
   if (def.vocabulary === 'rarity' && typeof value === 'string') return { kind: 'rarity', rarity: value, text: displayValue(def, value) };
+  if (def.vocabulary === 'school' && typeof value === 'string') {
+    const text = displayValue(def, value);
+    return { kind: 'school', school: value, letter: text.slice(0, 1).toUpperCase(), text };
+  }
+  if (def.path === 'stats.castingTime.unit' && typeof value === 'string') {
+    return { kind: 'cast', unit: value, text: displayValue(def, value) };
+  }
+  if (column.abbr && Array.isArray(value)) {
+    const abbrs = column.abbr;
+    return {
+      kind: 'abbrs',
+      items: value.map((v) => {
+        const name = displayValue(def, v);
+        const id = typeof v === 'string' && v.includes('/') ? v.slice(v.indexOf('/') + 1) : String(v);
+        return { abbr: abbrs[id] ?? abbrs[String(v)] ?? name.slice(0, 2), name };
+      }),
+    };
+  }
   const text = Array.isArray(value) ? value.map((v) => displayValue(def, v)).join(', ') : displayValue(def, value);
   return { kind: 'text', text, numeric: def.kind === 'range' && (typeof value === 'number' || isSpan(value)) };
+}
+
+/** One group of records in a grouped table, preserving `records` order. */
+export interface RecordGroup {
+  key: string;
+  label: string;
+  count: string;
+  records: LibraryRecord[];
+}
+
+function groupHeading(def: FilterDef, stored: unknown): { key: string; label: string } {
+  const raw = Array.isArray(stored) ? stored[0] : stored;
+  if (raw === undefined || raw === null) return { key: '', label: '—' };
+  if (def.format === 'spell-level' && typeof raw === 'number') {
+    return {
+      key: String(raw),
+      label: raw === 0 ? sayText('spell.cantrips') : sayText('spell.levelGroup', { level: displayValue(def, raw) }),
+    };
+  }
+  return {
+    key: String(raw).toLowerCase(),
+    label: numberLabel(def, displayValue(def, raw)),
+  };
+}
+
+/**
+ * Groups `records` by `def.path` while preserving their order (so ascending and descending sorts
+ * both keep their group sequence), formatting each group's heading and singular/plural item count.
+ */
+export function groupRecords(records: LibraryRecord[], def: FilterDef, noun?: { label: string; plural: string }): RecordGroup[] {
+  const groups = new Map<string, { key: string; label: string; records: LibraryRecord[] }>();
+  for (const record of records) {
+    const { key, label } = groupHeading(def, valueAt(record, def.path));
+    const existing = groups.get(key);
+    if (existing) existing.records.push(record);
+    else groups.set(key, { key, label, records: [record] });
+  }
+  return [...groups.values()].map((g) => ({
+    ...g,
+    count: noun ? `${g.records.length} ${(g.records.length === 1 ? noun.label : noun.plural).toLowerCase()}` : countOf(g.records.length, 'entry'),
+  }));
 }
 
 /** Whether a column's header sorts: every column but the flags and a card-only facet, which no sort offers. */

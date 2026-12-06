@@ -110,6 +110,50 @@ describe('preview fragments', () => {
     expect(bardHtml).toContain('Skills · choose 3');
     expect(bardHtml).toContain('Any skills');
   });
+
+  it('renders a dedicated spell preview for leveled spells and cantrips with seal, 4 tiles, Callout, class chips, and embedded stat blocks', async () => {
+    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
+    const { entryNames, loadEntries, refPaths } = await import('../../../site/src/lib/library.ts');
+    const { url } = await import('../../../site/src/lib/url.ts');
+    const rules = loadRules();
+    const all = loadEntries(rules);
+    const names = entryNames(all, rules);
+    const paths = refPaths(rules, all);
+    const container = await AstroContainer.create();
+
+    const fireball = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'fireball')!;
+    const fireballHtml = (await container.renderToString(PreviewEntry, { props: { loaded: fireball, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(fireballHtml).not.toContain('statblock-header');
+    expect(fireballHtml).not.toContain('source-band');
+    expect(fireballHtml).not.toMatch(/<h2[^>]*>Fireball<\/h2>/);
+    expect(fireballHtml).toContain('<div class="spell-preview__seal" data-school="evocation" aria-hidden="true">');
+    expect(fireballHtml).toContain('<span class="spell-preview__seal-label">Level</span><span class="spell-preview__seal-value">3</span>');
+    expect(fireballHtml).toContain('<p class="spell-preview__meta">Level 3 Evocation</p>');
+    expect(fireballHtml.match(/<div class="spell-preview__trait/g)).toHaveLength(4);
+    expect(fireballHtml).toContain('<dt>Casting time</dt><dd>Action</dd>');
+    expect(fireballHtml).toContain('<dt>Range</dt><dd>150 feet</dd>');
+    expect(fireballHtml).toContain('<dt>Components</dt><dd>V, S, M (a ball of bat guano and sulfur)</dd>');
+    expect(fireballHtml).toContain('<dt>Duration</dt><dd>Instantaneous</dd>');
+    expect(fireballHtml).toContain('<div class="callout"><p class="callout__title">Using a Higher-Level Spell Slot</p>');
+    expect(fireballHtml).toContain(`href="${url('dnd-5e-2024/class/sorcerer/')}"`);
+    expect(fireballHtml).toContain(`href="${url('dnd-5e-2024/class/wizard/')}"`);
+
+    const acidSplash = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'acid-splash')!;
+    const cantripHtml = (await container.renderToString(PreviewEntry, { props: { loaded: acidSplash, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(cantripHtml).toContain('<div class="spell-preview__seal" data-school="evocation" aria-hidden="true"><span class="spell-preview__seal-value">C</span></div>');
+    expect(cantripHtml).toContain('<p class="spell-preview__meta">Evocation Cantrip</p>');
+    expect(cantripHtml).toContain('<div class="callout"><p class="callout__title">Cantrip Upgrade</p>');
+
+    const detectMagic = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'detect-magic')!;
+    const detectHtml = (await container.renderToString(PreviewEntry, { props: { loaded: detectMagic, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(detectHtml).toContain('<p class="spell-preview__meta">Level 1 Divination · Concentration · Ritual</p>');
+
+    const summonDragon = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'summon-dragon')!;
+    const summonHtml = (await container.renderToString(PreviewEntry, { props: { loaded: summonDragon, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(summonHtml).toContain('embedded-statblock');
+    expect(summonHtml).toContain('Draconic Spirit');
+  });
 });
 
 describe('the list’s keyboard', () => {

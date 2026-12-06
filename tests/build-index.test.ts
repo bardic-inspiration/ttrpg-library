@@ -369,6 +369,10 @@ describe('the type registry', () => {
       for (const filter of filters.filter((f) => f.control === 'segmented')) {
         expect(config.facets.find((f) => f.path === filter.path)?.kind, `${type} segmented ${filter.path}`).toBe('enum');
       }
+      if (config.groupBy !== undefined) {
+        expect(typeof config.groupBy, `${type} groupBy`).toBe('string');
+        expect(paths, `${type} groupBy`).toContain(config.groupBy);
+      }
     }
     expect(CONTROLS).toContain('segmented');
     expect(registry['dnd-5e-2024']!.defaultType).toBe('creature');

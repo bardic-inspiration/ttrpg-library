@@ -1,0 +1,204 @@
+---
+// Spell preview fragment for the Library's preview pane (docs/site.md#gallery "The preview pane"):
+// 72px school seal with level/school/concentration/ritual line, 4 trait tiles in a 2x2 grid,
+// effect prose, Higher-Level / Cantrip Upgrade Callout, linked class chips, and any embedded stat
+// block. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
+import type { DerivedStatBlock, SpellStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import { present } from '../../lib/display';
+import type { LoadedEntry } from '../../lib/library';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { castingTimeLine, componentsLine, durationLine, previewMetaLine, rangeLine } from '../../lib/spell';
+import { url } from '../../lib/url';
+import { sayText } from '../../lib/wording';
+import Callout from '../shared/Callout.astro';
+import EmbeddedStatBlock from '../templates/parts/EmbeddedStatBlock.astro';
+import RulesText from '../templates/parts/RulesText.astro';
+
+interface Props {
+  loaded: LoadedEntry;
+  /** `<type>/<id>` → entry name. */
+  names: Map<string, string>;
+  /** Paths of primitives', groups', and components' anchors. */
+  paths?: Map<string, string>;
+}
+
+const { loaded, names, paths } = Astro.props;
+const { entry, derived } = loaded;
+const s = entry.stats as SpellStats;
+const blocks = (derived as { statBlocks?: DerivedStatBlock[] }).statBlocks ?? [];
+const refs = { names, ruleset: entry.ruleset, paths };
+const castingHtml = renderInlineMarkdown(castingTimeLine(s), refs);
+const classChips = s.classes.map((c) => ({
+  href: url(paths?.get(c.ref) ?? `${entry.ruleset}/${c.ref}/`),
+  name: names.get(c.ref) ?? c.ref,
+}));
+---
+<div class="spell-preview">
+  <div class="spell-preview__header">
+    <div class="spell-preview__seal" data-school={s.school} aria-hidden="true">
+      {s.level > 0 && <span class="spell-preview__seal-label">{sayText('spell.sealLevel')}</span>}
+      <span class="spell-preview__seal-value">{s.level === 0 ? 'C' : String(s.level)}</span>
+    </div>
+    <p class="spell-preview__meta">{previewMetaLine(s)}</p>
+  </div>
+
+  <dl class="spell-preview__traits">
+    <div class="spell-preview__trait">
+      <dt>Casting time</dt>
+      <dd set:html={castingHtml} />
+    </div>
+    <div class="spell-preview__trait">
+      <dt>Range</dt>
+      <dd>{rangeLine(s)}</dd>
+    </div>
+    <div class="spell-preview__trait">
+      <dt>Components</dt>
+      <dd>{componentsLine(s)}</dd>
+    </div>
+    <div class="spell-preview__trait">
+      <dt>Duration</dt>
+      <dd>{durationLine(s)}</dd>
+    </div>
+  </dl>
+
+  <RulesText text={s.effect} refs={refs} />
+
+  {present(s.higherLevels) && (
+    <Callout title={sayText('spell.higherLevels')}>
+      <RulesText text={s.higherLevels} refs={refs} />
+    </Callout>
+  )}
+  {present(s.cantripUpgrade) && (
+    <Callout title={sayText('spell.cantripUpgrade')}>
+      <RulesText text={s.cantripUpgrade} refs={refs} />
+    </Callout>
+  )}
+
+  {classChips.length > 0 && (
+    <ul class="spell-preview__classes" aria-label="Classes">
+      {classChips.map((c) => (
+        <li>
+          <a class="spell-preview__class-chip" href={c.href}>{c.name}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {present(s.statBlocks) && (
+    <div class="statblock" data-mode="screen">
+      {s.statBlocks.map((block, i) => (
+        <EmbeddedStatBlock block={block} derived={blocks[i]!} level={3} refs={refs} mode="screen" />
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .spell-preview {
+      display: grid;
+      gap: var(--space-s);
+    }
+
+    .spell-preview__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+    }
+
+    .spell-preview__seal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--spell-seal-size);
+      block-size: var(--spell-seal-size);
+      border-radius: 50%;
+      background: var(--school-color);
+      color: var(--color-on-accent);
+      box-shadow: var(--spell-seal-shadow);
+    }
+
+    .spell-preview__seal-label {
+      font-family: var(--font-ui);
+      font-size: var(--spell-seal-label-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .spell-preview__seal-value {
+      font-family: var(--font-display);
+      font-size: var(--spell-seal-value-size);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--leading-heading);
+    }
+
+    .spell-preview__meta {
+      margin: 0;
+      font-style: italic;
+      color: var(--color-text-secondary);
+    }
+
+    .spell-preview__traits {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2xs);
+      margin: 0;
+    }
+
+    .spell-preview__trait {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3xs);
+      padding: var(--spell-trait-padding);
+      border-radius: var(--spell-trait-radius);
+      background: var(--spell-trait-bg);
+
+      & dt {
+        font-family: var(--font-ui);
+        font-size: var(--list-head-size);
+        font-weight: var(--font-weight-strong);
+        letter-spacing: var(--label-tracking);
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+      }
+
+      & dd {
+        margin: 0;
+        font-family: var(--font-ui);
+        font-size: var(--text-small);
+        line-height: var(--leading-snug);
+        color: var(--color-text);
+      }
+    }
+
+    .spell-preview__classes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .spell-preview__class-chip {
+      display: inline-block;
+      padding: var(--class-chip-padding);
+      border-radius: var(--chip-radius);
+      background: var(--class-pill-bg);
+      color: var(--class-pill-text);
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      font-weight: var(--font-weight-label);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--class-pill-bg);
+        color: var(--class-pill-text);
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

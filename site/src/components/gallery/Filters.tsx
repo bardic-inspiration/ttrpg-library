@@ -132,11 +132,17 @@ export function FilterControl({ node, filters, onEnum, onRange }: FilterProps) {
   const id = idFor(path);
   if (node.kind === 'range') return <Range id={id} def={node.def} bounds={node.bounds} value={filters.get(path)} onChange={(min, max) => onRange(path, min, max)} />;
   if (node.kind === 'chips') {
+    const isSchool = node.def.vocabulary === 'school';
     return (
       <ul class="menu__chips">
         {node.values.map((value) => (
           <li key={value.key} data-empty={(value.count === 0 && !value.selected) || undefined}>
             <Chip pressed={value.selected} onChange={() => toggle(value.key)}>
+              {isSchool && (
+                <span class="school-glyph school-glyph--chip" data-school={value.key} aria-hidden="true">
+                  {value.label.slice(0, 1).toUpperCase()}
+                </span>
+              )}
               {value.label} <Count n={value.count} />
             </Chip>
           </li>

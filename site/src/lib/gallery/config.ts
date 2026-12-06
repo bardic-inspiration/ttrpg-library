@@ -72,6 +72,7 @@ export interface ColumnConfig {
   path: string;
   label?: string;
   priority?: 1 | 2;
+  abbr?: string;
 }
 
 /** A list's layout (docs/site.md#type-registry `view`). */
@@ -87,6 +88,8 @@ export interface ColumnDef {
   def?: FilterDef;
   /** The flags column's facets, each a lettered badge. */
   flags?: FilterDef[];
+  /** Optional abbreviation vocabulary for the column's values (e.g. `classAbbr`). */
+  abbr?: Record<string, string>;
 }
 
 /** One group a groups facet offers (docs/rulesets.md#rules-groups). */
@@ -148,6 +151,8 @@ export interface TypeInfo {
   columns: ColumnDef[];
   /** The registry's `view`: the layout its list opens in. */
   view: ListView;
+  /** Optional facet to group table rows by when sorted by that facet (`config/types.json`). */
+  groupBy?: FilterDef;
   /** Optional card layout configuration (`config/types.json`). */
   card?: CardConfig;
 }
@@ -231,8 +236,10 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         const priority = column.priority === undefined ? {} : { priority: column.priority };
         if (column.path === FLAGS) return flags.length === 0 ? [] : [{ path: FLAGS, label: column.label ?? flags.map(flagLetter).join(' · '), ...priority, flags }];
         const def = defs.find((f) => f.path === column.path);
-        return def ? [{ path: def.path, label: column.label ?? def.label, ...priority, def }] : [];
+        const abbr = column.abbr ? books(rulesetId)?.vocabulary[column.abbr] : undefined;
+        return def ? [{ path: def.path, label: column.label ?? def.label, ...priority, ...(abbr && { abbr }), def }] : [];
       });
+      const groupBy = typeof type.groupBy === 'string' ? defs.find((f) => f.path === type.groupBy) : undefined;
       types.set(typeKey(rulesetId, typeId), {
         ruleset: rulesetId,
         type: typeId,
@@ -244,6 +251,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
         columns,
         view: type.view === 'cards' ? 'cards' : 'table',
+        ...(groupBy !== undefined && { groupBy }),
         ...(type.card !== undefined && { card: type.card }),
       });
       for (const facet of facets) if (!filters.has(facet.path)) filters.set(facet.path, facet);

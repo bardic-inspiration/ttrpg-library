@@ -359,12 +359,13 @@
           { "path": "stats.castingTime.unit", "label": "Casting time", "kind": "enum", "format": "title" }
         ],
         "defaultSort": "stats.level:asc",
+        "groupBy": "stats.level",
         "columns": [
           { "path": "stats.level" },
           { "path": "stats.school" },
           { "path": "stats.castingTime.unit", "label": "Casting", "priority": 1 },
           { "path": "flags", "priority": 1 },
-          { "path": "stats.classes", "priority": 1 }
+          { "path": "stats.classes", "priority": 1, "abbr": "classAbbr" }
         ],
         "view": "table",
         "filters": [

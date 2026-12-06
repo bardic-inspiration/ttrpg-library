@@ -3,9 +3,12 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
+import { FilterControl } from '../../../site/src/components/gallery/Filters.tsx';
 import Table from '../../../site/src/components/gallery/Table.tsx';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
 import { chipFacets, loadSchemas } from '../../../site/src/lib/gallery/facet-data.ts';
+import { libraryMenu } from '../../../site/src/lib/gallery/menu.ts';
+import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
 import registry from '../../../config/types.json' with { type: 'json' };
 import { fixtureRecords, record, whole } from './helpers.ts';
 
@@ -141,15 +144,50 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     expect(wand).toMatch(/<span class="list-table__rarity" data-rarity="uncommon"><span class="list-table__dot" aria-hidden="true"><\/span>Uncommon<\/span>/);
     const flagged = records.map((r) => (r.id === 'frost-lance' ? { ...r, facets: { ...r.facets, 'stats.duration.concentration': true, 'stats.ritual': true } } : r));
     const lance = row(render({ records: flagged, initialQuery: '?f.type=spell' }), 'Frost Lance');
-    expect(lance).toContain('<span class="list-table__flag" title="Concentration"><span aria-hidden="true">C</span><span class="visually-hidden">Concentration</span></span>');
-    expect(lance).toContain('title="Ritual"><span aria-hidden="true">R</span>');
+    expect(lance).toContain('<span class="list-table__flag" data-flag="c" title="Concentration"><span aria-hidden="true">C</span><span class="visually-hidden">Concentration</span></span>');
+    expect(lance).toContain('data-flag="r" title="Ritual"><span aria-hidden="true">R</span>');
     expect(render({ initialQuery: '?f.type=spell' })).toContain('<th scope="col" class="list-table__head list-table__col--p1">C · R</th>');
   });
 
-  it('reads the spell’s classes by name, and a missing value as a dash', () => {
+  it('reads the spell’s school glyph, cast pill, and class abbreviation pills with accessible names, and a missing value as a dash', () => {
     const lance = row(render({ initialQuery: '?f.type=spell' }), 'Frost Lance');
-    expect(lance).toContain('>Sorcerer, Wizard</td>');
+    expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">E</span><span class="visually-hidden">Evocation</span></span>');
+    expect(lance).toContain('<span class="list-table__cast" data-cast="action">Action</span>');
+    expect(lance).toContain('<span class="list-table__abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
+    expect(lance).toContain('<span class="list-table__abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
     expect(lance).toContain('<span class="list-table__missing">—</span>');
+  });
+
+  it('groups spell rows into tbody sections by level (asc and desc), and renders flat rows for other sorts', () => {
+    const spells: LibraryRecord[] = [
+      record({ id: 'acid-splash', type: 'spell', name: 'Acid Splash', facets: { 'stats.level': 0, 'stats.school': 'evocation', 'stats.castingTime.unit': 'action' } }),
+      record({ id: 'fire-bolt', type: 'spell', name: 'Fire Bolt', facets: { 'stats.level': 0, 'stats.school': 'evocation', 'stats.castingTime.unit': 'action' } }),
+      record({ id: 'fireball', type: 'spell', name: 'Fireball', facets: { 'stats.level': 3, 'stats.school': 'evocation', 'stats.castingTime.unit': 'action' } }),
+    ];
+    const asc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:asc' });
+    expect(asc.match(/<tbody>/g)).toHaveLength(2);
+    expect(asc).toContain('<span class="list-table__group-title">Cantrips</span>');
+    expect(asc).toContain('<span class="list-table__group-count">2 spells</span>');
+    expect(asc).toContain('<span class="list-table__group-title">Level 3</span>');
+    expect(asc).toContain('<span class="list-table__group-count">1 spell</span>');
+    expect(asc.indexOf('Cantrips')).toBeLessThan(asc.indexOf('Level 3'));
+
+    const desc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:desc' });
+    expect(desc.indexOf('Level 3')).toBeLessThan(desc.indexOf('Cantrips'));
+
+    for (const sort of ['name:asc', 'stats.school:asc', 'stats.castingTime.unit:asc', 'source:asc']) {
+      const flat = render({ records: spells, initialQuery: `?f.type=spell&sort=${sort}` });
+      expect(flat.match(/<tbody>/g)).toHaveLength(1);
+      expect(flat).not.toContain('list-table__group-row');
+    }
+  });
+
+  it('renders school glyphs inside school filter chips', () => {
+    const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
+    const state = parseQuery(whole('?f.type=spell'), config);
+    const school = libraryMenu(config, state, records).filters.find((n) => n.def.path === 'stats.school')!;
+    const html = renderToString(h(FilterControl, { node: school, filters: state.filters, onEnum: () => {}, onRange: () => {} }));
+    expect(html).toContain('class="school-glyph school-glyph--chip" data-school="evocation" aria-hidden="true">E</span>Evocation');
   });
 
   it('renders statically without sort buttons or bookmarks, as the page does without JavaScript', () => {

@@ -98,4 +98,16 @@ describe('spell school accents', () => {
     expect(content).toContain(`[data-school='${school}'] { --school-color: var(--school-${school}); }`);
     expect(contrast('--white', `--school-${school}`)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each([
+    ['--color-text-secondary', '--color-sheet-inset'],
+    ['--amber-700', '--amber-50'],
+    ['--plum-700', '--plum-50'],
+    ['--accent-spell', '--color-callout-bg'],
+    ['--accent-class', '--color-official-bg'],
+    ['--accent-spell', '--color-sheet-raised'],
+    ['--olive-700', '--color-sheet-raised'],
+  ])('keeps pill/tag contrast >= 4.5:1 for %s on %s', (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
 });
