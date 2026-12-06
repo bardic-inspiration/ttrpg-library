@@ -3,6 +3,7 @@
 // own source first and other sources flagged) and build-time index of enriched RefTargets and
 // similar entries.
 
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
 import { isOfficial } from '../../../rulesets/module.ts';
 import type { RulesData } from '../../../lib/rules.ts';
@@ -27,6 +28,13 @@ export interface PageSource {
   official: boolean;
 }
 
+export interface MarginTab {
+  id: string;
+  label: string;
+  /** Library entries in this category, ordered with the page's source first. */
+  entries: RefTarget[];
+}
+
 export interface MarginSection {
   id: string;
   label: string;
@@ -34,6 +42,8 @@ export interface MarginSection {
   rules: RefTarget[];
   /** Library entries, ordered with the page's source first, rendered as entry rows. */
   entries: RefTarget[];
+  /** Display-category tabs when back-references span multiple categories. */
+  tabs?: MarginTab[];
 }
 
 export const isRuleTarget = (target: RefTarget): boolean => target.rule ?? target.path.includes('/rules/');
@@ -55,9 +65,60 @@ const slug = (label: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'links';
 
+type RulesetConfig = Registry[string];
+
+const DEFAULT_CONFIG = (registryJson as unknown as Registry)['dnd-5e-2024'];
+const COMPONENT_TYPES = new Set(['class-feature', 'class-option', 'species-trait']);
+const BACK_CONSOLIDATED = new Set(['Cast by', 'Referenced by']);
+const CHARACTER_CATEGORY = 'Character';
+const ADVENTURES_CATEGORY = 'Adventures';
+const REFERENCED_BY = 'Referenced by';
+
+const dedupeTargets = (targets: RefTarget[]): RefTarget[] => {
+  const seen = new Set<string>();
+  const result: RefTarget[] = [];
+  for (const target of targets) {
+    if (seen.has(target.path)) continue;
+    seen.add(target.path);
+    result.push(target);
+  }
+  return result;
+};
+
+/** Maps a target's type to its display category in `Referenced by` tabs using `config/types.json` metadata. */
+function refCategory(type: string, config: RulesetConfig | undefined): { id: string; label: string } {
+  if (type === 'character' || COMPONENT_TYPES.has(type)) {
+    return { id: 'character', label: CHARACTER_CATEGORY };
+  }
+  const chapter = config?.chapters?.find((group) => group.types.includes(type));
+  if (chapter) {
+    if (chapter.label.startsWith(CHARACTER_CATEGORY)) return { id: 'character', label: CHARACTER_CATEGORY };
+    if (chapter.label === ADVENTURES_CATEGORY) return { id: 'adventures', label: ADVENTURES_CATEGORY };
+  }
+  const label = config?.types[type]?.plural ?? type;
+  return { id: slug(label), label };
+}
+
+/** Category tab order derived from `config/types.json` chapters followed by registered types. */
+function categoryOrder(config: RulesetConfig | undefined): Map<string, number> {
+  const order = new Map<string, number>();
+  const types = [
+    ...(config?.chapters ?? []).flatMap((group) => group.types),
+    ...Object.keys(config?.types ?? {}),
+  ];
+  for (const type of types) {
+    const { id } = refCategory(type, config);
+    if (!order.has(id)) order.set(id, order.size);
+  }
+  return order;
+}
+
 /**
  * Converts grouped forward refs and back-refs into the margin's sections:
  * - Generic forward refs split into "Rules referenced" (rule chips) and "Mentions" (entry rows).
+ * - Duplicate section labels across forward and back refs (such as "Classes") merge source-first.
+ * - Back-references across "Cast by" / "Referenced by" spanning >= 2 display categories consolidate
+ *   into a single tabbed "Referenced by" section; single-category back-refs stay untabbed.
  * - Other labels keep their ruleset label; rules render as chips and entries as rows, page's source first.
  * - Empty sections are dropped.
  */
@@ -66,23 +127,71 @@ export function marginLinkSections(
   back: RefGroup[],
   page: PageSource,
   genericForward: string = 'References',
+  config: RulesetConfig | undefined = DEFAULT_CONFIG,
 ): MarginSection[] {
-  const raw: Omit<MarginSection, 'id'>[] = [];
-  const push = (group: RefGroup, side: 'forward' | 'back') => {
-    const rules = group.targets.filter(isRuleTarget);
-    const entries = orderSourceFirst(group.targets.filter((t) => !isRuleTarget(t)), page);
-    if (side === 'forward' && group.label === genericForward) {
-      if (rules.length > 0) raw.push({ label: 'Rules referenced', rules, entries: [] });
-      if (entries.length > 0) raw.push({ label: 'Mentions', rules: [], entries });
+  interface RawSection extends Omit<MarginSection, 'id'> {
+    fromBack: boolean;
+  }
+  const raw: RawSection[] = [];
+  const byLabel = new Map<string, RawSection>();
+
+  const addSection = (label: string, rules: RefTarget[], entries: RefTarget[], fromBack: boolean) => {
+    const cleanRules = dedupeTargets(rules);
+    const cleanEntries = orderSourceFirst(dedupeTargets(entries), page);
+    if (cleanRules.length === 0 && cleanEntries.length === 0) return;
+    const existing = byLabel.get(label);
+    if (existing) {
+      existing.rules = dedupeTargets([...existing.rules, ...cleanRules]);
+      existing.entries = orderSourceFirst(dedupeTargets([...existing.entries, ...cleanEntries]), page);
+      existing.fromBack = existing.fromBack && fromBack;
       return;
     }
-    if (rules.length > 0 || entries.length > 0) raw.push({ label: group.label, rules, entries });
+    const section: RawSection = { label, rules: cleanRules, entries: cleanEntries, fromBack };
+    raw.push(section);
+    byLabel.set(label, section);
   };
+
+  const push = (group: RefGroup, side: 'forward' | 'back') => {
+    const rules = group.targets.filter(isRuleTarget);
+    const entries = group.targets.filter((t) => !isRuleTarget(t));
+    if (side === 'forward' && group.label === genericForward) {
+      addSection('Rules referenced', rules, [], false);
+      addSection('Mentions', [], entries, false);
+      return;
+    }
+    addSection(group.label, rules, entries, side === 'back');
+  };
+
   for (const group of forward) push(group, 'forward');
   for (const group of back) push(group, 'back');
 
+  const consolidated = raw.filter((s) => s.fromBack && BACK_CONSOLIDATED.has(s.label));
+  if (consolidated.length > 0) {
+    const allEntries = dedupeTargets(consolidated.flatMap((s) => s.entries));
+    const buckets = new Map<string, MarginTab>();
+    for (const entry of allEntries) {
+      const cat = refCategory(entry.type, config);
+      const bucket = buckets.get(cat.id);
+      if (bucket) bucket.entries.push(entry);
+      else buckets.set(cat.id, { id: cat.id, label: cat.label, entries: [entry] });
+    }
+    if (buckets.size >= 2) {
+      const order = categoryOrder(config);
+      const tabs = [...buckets.values()]
+        .sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER))
+        .map((tab) => ({ ...tab, entries: orderSourceFirst(tab.entries, page) }));
+      const allRules = dedupeTargets(consolidated.flatMap((s) => s.rules));
+      const firstIndex = raw.indexOf(consolidated[0]!);
+      const merged: RawSection = { label: REFERENCED_BY, rules: allRules, entries: [], tabs, fromBack: true };
+      const kept = raw.filter((s) => !(s.fromBack && BACK_CONSOLIDATED.has(s.label)));
+      const insertAt = Math.min(firstIndex, kept.length);
+      kept.splice(insertAt, 0, merged);
+      raw.splice(0, raw.length, ...kept);
+    }
+  }
+
   const taken = new Set<string>();
-  return raw.map((section) => {
+  return raw.map(({ fromBack: _fromBack, ...section }) => {
     const base = `margin-${slug(section.label)}`;
     let id = base;
     for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
@@ -167,11 +276,13 @@ export function buildMarginIndex(
 
   for (const c of allComponents(all)) {
     const { sourceKey: sKey, sourceName: sName } = sourceOf(c.entry);
+    const parent = targets.get(entryKey(c.parent));
     targets.set(entryKey(c.entry), {
       type: c.parent.type,
       name: `${c.parent.name} › ${c.entry.name}`,
       path: componentPath(c),
       official: isOfficial(c.entry),
+      ...(parent?.keyLine !== undefined && { keyLine: parent.keyLine }),
       sourceKey: sKey,
       sourceName: sName,
     });

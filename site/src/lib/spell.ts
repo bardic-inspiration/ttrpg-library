@@ -56,3 +56,9 @@ export function durationLine(s: SpellStats): string {
   if (concentration) return sayText('spell.concentration', { span });
   return present(upTo) ? sayText('spell.upTo', { span }) : span;
 }
+
+/** Callout title for a spell's higher-level slot scaling. */
+export const higherLevelsLabel = (): string => sayText('spell.higherLevels');
+
+/** Callout title for a cantrip's level scaling. */
+export const cantripUpgradeLabel = (): string => sayText('spell.cantripUpgrade');

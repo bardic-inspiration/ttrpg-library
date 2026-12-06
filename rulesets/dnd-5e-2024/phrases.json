@@ -31,6 +31,8 @@
     "spell.concentration": "Concentration, up to {span}",
     "spell.upTo": "Up to {span}",
     "spell.noComponents": "None",
+    "spell.higherLevels": "Using a Higher-Level Spell Slot",
+    "spell.cantripUpgrade": "Cantrip Upgrade",
     "creature.swarm": "Swarm of {size} {types}",
     "creature.understands": "understands {languages} but can't speak",
     "creature.understandsThem": "understands {languages} but can't speak them",

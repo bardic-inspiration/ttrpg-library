@@ -10,6 +10,7 @@ import type { RefTarget } from '../../lib/refs';
 import { url } from '../../lib/url';
 import Button from '../shared/Button.astro';
 import EntryRow from '../shared/EntryRow.astro';
+import Tabs from '../shared/Tabs.astro';
 import TermChip from '../shared/TermChip.astro';
 
 interface Props {
@@ -43,7 +44,7 @@ const crossSource = (target: RefTarget) =>
       <section class="entry-margin__section" aria-labelledby={section.id}>
         <h2 id={section.id} class="entry-margin__label">
           {section.label}
-          {section.entries.length > 0 && (
+          {!section.tabs && section.entries.length > 0 && (
             <span class="entry-margin__count"> · {(section.rules.length + section.entries.length).toLocaleString('en')}</span>
           )}
         </h2>
@@ -52,7 +53,35 @@ const crossSource = (target: RefTarget) =>
             {section.rules.map((target) => <TermChip href={url(target.path)} name={target.name} />)}
           </div>
         )}
-        {section.entries.length > 0 && (
+        {section.tabs ? (
+          <Tabs
+            id={`${section.id}-tabs`}
+            label={section.label}
+            items={section.tabs.map((tab) => ({ id: tab.id, label: tab.label, count: tab.entries.length }))}
+          >
+            {section.tabs.map((tab) => (
+              <Fragment slot={`panel-${tab.id}`}>
+                <ul class="entry-rows entry-margin__rows">
+                  {tab.entries.map((target, i) => (
+                    <EntryRow
+                      href={url(target.path)}
+                      name={target.name}
+                      keyLine={target.keyLine}
+                      type={target.type}
+                      source={crossSource(target)}
+                      overflow={i >= MARGIN_VISIBLE}
+                    />
+                  ))}
+                </ul>
+                {tab.entries.length > MARGIN_VISIBLE && (
+                  <Button variant="link" class="entry-margin__more" data-margin-more hidden>
+                    Show all {tab.entries.length.toLocaleString('en')}<span class="visually-hidden"> {tab.label}</span>
+                  </Button>
+                )}
+              </Fragment>
+            ))}
+          </Tabs>
+        ) : section.entries.length > 0 && (
           <>
             <ul class="entry-rows entry-margin__rows">
               {section.entries.map((target, i) => (
@@ -178,6 +207,10 @@ const crossSource = (target: RefTarget) =>
 
     .entry-margin__more {
       justify-self: start;
+    }
+
+    :global(.tabs__panel) .entry-margin__more {
+      margin-block-start: var(--space-2xs);
     }
   }
 </style>

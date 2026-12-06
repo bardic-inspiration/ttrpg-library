@@ -159,6 +159,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const html = await render('frost-lance');
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(margin).not.toContain('<details');
+    expect(margin).not.toContain('role="tablist"');
     expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*<span class="entry-margin__count[^"]*"[^>]*> · 1<\/span>\s*<\/h2>/);
     expect(margin).toContain('class="entry-rows entry-margin__rows');
   });
@@ -446,6 +447,68 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toContain('<li class="entry-row" data-type="subclass"><a href="/dnd-5e-2024/subclass/circle-of-the-land/#class-feature-circle-spells"><span class="entry-row__name">Circle of the Land › Circle Spells</span></a></li>');
     expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
     expect(html).toContain('<li class="entry-row" data-type="spell"><a href="/dnd-5e-2024/spell/lightning-bolt/"><span class="entry-row__name">Lightning Bolt</span><span class="entry-row__key">Level 3 · Evocation</span></a></li>');
+  });
+
+  it('renders spell/fireball with Classes · n and a tabbed Referenced by section (Creatures, Items, Character)', async () => {
+    const html = await renderReal('spell/fireball');
+    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
+      textOf(m[1]!).trim(),
+    );
+    expect(headings).toContain('Classes · 2');
+    expect(headings).toContain('Referenced by');
+    expect(headings.some((h) => h.startsWith('Referenced by ·'))).toBe(false);
+
+    const refSection = aside.slice(aside.indexOf('id="margin-referenced-by"'));
+    expect(refSection).toContain('role="tablist" aria-label="Referenced by"');
+    const tabLabels = [...refSection.matchAll(/<span class="tabs__label">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(tabLabels).toEqual(['Creatures', 'Items', 'Character']);
+    const characterPanel = refSection.slice(refSection.indexOf('id="margin-referenced-by-tabs-panel-character"'));
+    expect(characterPanel).toContain('Circle of the Land › Circle of the Land Spells');
+    expect(characterPanel).toContain('Fiend Patron › Fiend Spells');
+    expect(characterPanel).toContain('data-type="subclass"');
+  });
+
+  it('renders EntryMargin tabbed section with per-tab Show all only on tabs exceeding MARGIN_VISIBLE', async () => {
+    const container = await AstroContainer.create();
+    const makeEntries = (n: number, type: string) =>
+      Array.from({ length: n }, (_, i) => ({
+        type,
+        name: `${type} ${i + 1}`,
+        path: `dnd-5e-2024/${type}/entry-${i + 1}/`,
+        official: true,
+        sourceKey: 'srd',
+        sourceName: 'SRD 5.2',
+      }));
+    const html = await container.renderToString(EntryMargin, {
+      props: {
+        headings: [],
+        typePlural: 'Spells',
+        pageSource: { sourceKey: 'srd', official: true },
+        sections: [
+          {
+            id: 'margin-referenced-by',
+            label: 'Referenced by',
+            rules: [],
+            entries: [],
+            tabs: [
+              { id: 'creatures', label: 'Creatures', entries: makeEntries(10, 'creature') },
+              { id: 'items', label: 'Items', entries: makeEntries(2, 'item') },
+            ],
+          },
+        ],
+        similar: [],
+      },
+    });
+    const creaturesPanel = html.slice(
+      html.indexOf('id="margin-referenced-by-tabs-panel-creatures"'),
+      html.indexOf('id="margin-referenced-by-tabs-panel-items"'),
+    );
+    const itemsPanel = html.slice(html.indexOf('id="margin-referenced-by-tabs-panel-items"'));
+    expect(creaturesPanel.match(/data-overflow/g)).toHaveLength(2);
+    expect(creaturesPanel).toMatch(/data-margin-more[^>]*>\s*Show all 10/);
+    expect(itemsPanel).not.toContain('data-overflow');
+    expect(itemsPanel).not.toContain('data-margin-more');
   });
 });
 

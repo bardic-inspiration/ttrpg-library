@@ -46,10 +46,17 @@ describe('marginLinkSections (docs/site.md#detail-page)', () => {
     official: true,
     rule: true,
   });
-  const entryTarget = (id: string, name: string, sourceKey: string, sourceName: string, official: boolean): RefTarget => ({
-    type: 'spell',
+  const entryTarget = (
+    id: string,
+    name: string,
+    sourceKey: string,
+    sourceName: string,
+    official: boolean,
+    type: string = 'spell',
+  ): RefTarget => ({
+    type,
     name,
-    path: `dnd-5e-2024/spell/${id}/`,
+    path: `dnd-5e-2024/${type}/${id}/`,
     official,
     keyLine: 'Level 1 · Evocation',
     sourceKey,
@@ -94,6 +101,65 @@ describe('marginLinkSections (docs/site.md#detail-page)', () => {
     expect(onHbA[0]!.entries.map((e) => e.name)).toEqual(['Frost Lance', 'Fireball', 'Blood Bolt']);
     expect(onHbA[0]!.entries.map((e) => isDifferentSource(e, hbA))).toEqual([false, true, true]);
   });
+
+  it('merges duplicate Classes sections from forward and back refs in source-first order', () => {
+    const wizard = entryTarget('wizard', 'Wizard', 'srd', 'SRD 5.2', true, 'class');
+    const sorcerer = entryTarget('sorcerer', 'Sorcerer', 'srd', 'SRD 5.2', true, 'class');
+    const hbClass = entryTarget('mystic', 'Mystic', 'hb-a', 'Homebrew A', false, 'class');
+    const sections = marginLinkSections(
+      [{ label: 'Classes', targets: [sorcerer, wizard] }],
+      [{ label: 'Classes', targets: [hbClass, wizard] }],
+      hbA,
+      'References',
+    );
+    expect(sections).toHaveLength(1);
+    expect(sections[0]!.label).toBe('Classes');
+    expect(sections[0]!.entries.map((e) => e.name)).toEqual(['Mystic', 'Sorcerer', 'Wizard']);
+  });
+
+  it('consolidates multi-category back-refs across Cast by and Referenced by into a tabbed Referenced by section', () => {
+    const dragon = entryTarget('adult-red-dragon', 'Adult Red Dragon', 'srd', 'SRD 5.2', true, 'creature');
+    const hbMage = entryTarget('ash-mage', 'Ash Mage', 'hb-a', 'Homebrew A', false, 'creature');
+    const wand = entryTarget('wand-of-fire', 'Wand of Fire', 'srd', 'SRD 5.2', true, 'item');
+    const fiendSpells: RefTarget = {
+      type: 'class-feature',
+      name: 'Fiend Patron › Fiend Spells',
+      path: 'dnd-5e-2024/subclass/fiend-patron/#class-feature-fiend-spells',
+      official: true,
+      sourceKey: 'srd',
+      sourceName: 'SRD 5.2',
+    };
+    const aldric = entryTarget('aldric', 'Aldric', 'hb-a', 'Homebrew A', false, 'character');
+    const ambush = entryTarget('ambush', 'Forge Ambush', 'srd', 'SRD 5.2', true, 'encounter');
+
+    const sections = marginLinkSections(
+      [{ label: 'Classes', targets: [entryTarget('wizard', 'Wizard', 'srd', 'SRD 5.2', true, 'class')] }],
+      [
+        { label: 'Cast by', targets: [hbMage, wand, dragon] },
+        { label: 'Referenced by', targets: [ambush, aldric, fiendSpells] },
+      ],
+      srd,
+      'References',
+    );
+    expect(sections.map((s) => s.label)).toEqual(['Classes', 'Referenced by']);
+    const refBy = sections[1]!;
+    expect(refBy.entries).toEqual([]);
+    expect(refBy.tabs?.map((t) => ({ id: t.id, label: t.label, names: t.entries.map((e) => e.name) }))).toEqual([
+      { id: 'creatures', label: 'Creatures', names: ['Adult Red Dragon', 'Ash Mage'] },
+      { id: 'items', label: 'Items', names: ['Wand of Fire'] },
+      { id: 'character', label: 'Character', names: ['Fiend Patron › Fiend Spells', 'Aldric'] },
+      { id: 'adventures', label: 'Adventures', names: ['Forge Ambush'] },
+    ]);
+  });
+
+  it('keeps a single-category back-reference section as an untabbed list', () => {
+    const wand = entryTarget('wand-of-frost-lances', 'Wand of Frost Lances', 'hb-a', 'Homebrew A', false, 'item');
+    const sections = marginLinkSections([], [{ label: 'Cast by', targets: [wand] }], hbA, 'References');
+    expect(sections).toHaveLength(1);
+    expect(sections[0]!.label).toBe('Cast by');
+    expect(sections[0]!.tabs).toBeUndefined();
+    expect(sections[0]!.entries.map((e) => e.name)).toEqual(['Wand of Frost Lances']);
+  });
 });
 
 describe('initMarginMore (docs/site.md#detail-page)', () => {
@@ -124,6 +190,51 @@ describe('initMarginMore (docs/site.md#detail-page)', () => {
     expect(rows[2]!.hidden).toBe(false);
     expect(more.hidden).toBe(true);
     expect(document.activeElement).toBe(rows[1]!.querySelector('a'));
+  });
+
+  it('expands only the active tabpanel when Show all is clicked inside tabbed margin sections', () => {
+    document.body.innerHTML = `
+      <aside class="entry-margin">
+        <section class="entry-margin__section">
+          <div class="tabs" data-tabs>
+            <div role="tabpanel" id="panel-creatures">
+              <ul class="entry-rows">
+                <li class="entry-row"><a href="/c1/">C1</a></li>
+                <li class="entry-row" data-overflow><a href="/c2/">C2</a></li>
+              </ul>
+              <button type="button" class="button button--link entry-margin__more" data-margin-more hidden>Show all 2</button>
+            </div>
+            <div role="tabpanel" id="panel-items" hidden>
+              <ul class="entry-rows">
+                <li class="entry-row"><a href="/i1/">I1</a></li>
+                <li class="entry-row" data-overflow><a href="/i2/">I2</a></li>
+              </ul>
+              <button type="button" class="button button--link entry-margin__more" data-margin-more hidden>Show all 2</button>
+            </div>
+          </div>
+        </section>
+      </aside>`;
+    const margin = document.querySelector<HTMLElement>('.entry-margin')!;
+    const creaturesPanel = margin.querySelector<HTMLElement>('#panel-creatures')!;
+    const itemsPanel = margin.querySelector<HTMLElement>('#panel-items')!;
+    const cOverflow = creaturesPanel.querySelector<HTMLLIElement>('[data-overflow]')!;
+    const iOverflow = itemsPanel.querySelector<HTMLLIElement>('[data-overflow]')!;
+    const cMore = creaturesPanel.querySelector<HTMLButtonElement>('[data-margin-more]')!;
+    const iMore = itemsPanel.querySelector<HTMLButtonElement>('[data-margin-more]')!;
+
+    initMarginMore(margin);
+    expect(cOverflow.hidden).toBe(true);
+    expect(iOverflow.hidden).toBe(true);
+    expect(cMore.hidden).toBe(false);
+    expect(iMore.hidden).toBe(false);
+
+    cMore.click();
+    expect(cOverflow.hidden).toBe(false);
+    expect(cMore.hidden).toBe(true);
+    expect(document.activeElement).toBe(cOverflow.querySelector('a'));
+    // Second tab stays collapsed until its own Show all is clicked.
+    expect(iOverflow.hidden).toBe(true);
+    expect(iMore.hidden).toBe(false);
   });
 });
 

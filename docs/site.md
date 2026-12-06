@@ -1268,11 +1268,16 @@ the margin follows the sheet, its sections flowing in columns.
      - Links to entries render as entry rows with their key lines
        ([Shared components](styling.md#shared-components) "Entry row"), under
        **Mentions** for the generic forward label, with the list's count after
-       the label ("Casts · 5"). One list per label holds the page's own source's
-       entries first, then entries from other sources, which read in their
-       source's color (green for official, brown for homebrew) with a second
-       line holding an "Official" or "Homebrew" tag and the source's name. With
-       JavaScript, the first eight rows show and a **Show all <n>** link button
+       the label ("Casts · 5"). Duplicate section labels across forward and
+       back-links (such as "Classes") merge into one list, and back-links
+       across "Cast by" and "Referenced by" spanning two or more display
+       categories consolidate into one **Referenced by** section with
+       category tabs (`Tabs`); a single-category back-link stays an untabbed
+       list. Each list or tab holds the page's own source's entries first, then
+       entries from other sources, which read in their source's color (green
+       for official, brown for homebrew) with a second line holding an
+       "Official" or "Homebrew" tag and the source's name. With JavaScript, the
+       first eight rows per list or tab show and a **Show all <n>** link button
        reveals the rest (`initMarginMore` in `site/src/lib/detail.ts`); without
        JavaScript every row stays visible and the button stays hidden.
   3. **Similar <plural>:** up to six entries like this one, computed at build
@@ -1419,9 +1424,11 @@ through the ruleset's `difficulty.ts`.
   spells) are escaped before they join generated markdown, so a `*` displays as
   typed.
 - Every inline heading prints bold italic, as SRD 5.2 prints them: the ones a
-  template adds (action and trait names, "Using a Higher-Level Spell Slot.",
-  "Cantrip Upgrade.", the items of an embedded stat block) and the ones rules
-  text writes itself, written `***Regaining Charges.***`.
+  template adds (action and trait names, the items of an embedded stat block)
+  and the ones rules text writes itself, written `***Regaining Charges.***`.
+  On spell cards, higher-level slot scaling and cantrip upgrades sit in a
+  `Callout` titled with the phrase book's heading ("Using a Higher-Level Spell
+  Slot", "Cantrip Upgrade").
 - A pipe table renders as a `<table>` with `scope="col"` header cells, inside a
   `.md-table` box that scrolls sideways on its own when the table is wider than
   its column; the page never does. A titled table puts its title in a
