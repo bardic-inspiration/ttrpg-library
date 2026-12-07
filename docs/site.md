@@ -335,10 +335,11 @@ bottom:
    and under it the ruleset's `label` and `edition`, as the sidebar heads ("D&D
    5e · 2024 rules"), in Alegreya Sans at `--landing-lede-size`, tracked, in the
    muted ink.
-2. **Search**, a wide field-styled button (`--landing-search-height` high and up
-   to `--landing-search-width` wide, with a search icon and the sheet shadow)
-   reading "Look up anything:" followed by an official entry's name, one at a time in random order, fading in and out, that opens the
-   [search palette](#search-palette). Without JavaScript, it stays a search form
+2. **Search**, a wide [search field](#search) (`--landing-search-height` high
+   and up to `--landing-search-width` wide, with a search icon and the sheet
+   shadow; `components/landing/LandingSearch.tsx`) that, empty and out of focus,
+   reads "Look up anything:" followed by an official entry's name, one at a time
+   in random order, fading in and out. Without JavaScript, it stays a search form
    (`role="search"`, labelled "Search") that opens the `defaultType` page with
    the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
    out here ([Page header](#page-header)).
@@ -689,11 +690,10 @@ The top bar's controls ([The frame](#the-frame)): search, and the Collection
 button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
-- **Search** becomes a field-styled button once hydrated, "Search creatures,
-  spells, items, rules…", with a `/` keyboard hint (hidden below `35rem`), up
-  to `40rem` wide and `2.5rem` high, shown on every page except the landing
-  page (type pages included, since it searches everything). Clicking it opens
-  the [search palette](#search-palette). Without JavaScript, it stays a form,
+- **Search** becomes the [search field](#search) once hydrated, "Search
+  creatures, spells, items, rules…", with a `/` keyboard hint (hidden below
+  `35rem`) while out of focus, up to `40rem` wide and `2.5rem` high, shown on
+  every page except the landing page. Without JavaScript, it stays a form,
   labeled "Search", whose field opens a ruleset's `defaultType` page with the
   query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
   or rules pages, that ruleset's; on every other page, the home ruleset's
@@ -709,41 +709,58 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   loaded, and the header reads the Collection's entries from them.
   `layouts/Base.astro` gives the header the library's facet data
   (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
-  build), which the drawer and palette read key lines with.
+  build), which the drawer and the Recent Searches modal read key lines with.
 
-### Search palette
+### Search
 
-`/` (outside an editable field) or Ctrl/⌘ K anywhere, or the top bar's and
-landing page's search buttons, opens the search palette
-(`components/header/SearchPalette.tsx`, logic in `site/src/lib/palette.ts`), and
-the shortcuts close it again when open: a modal dialog (`Modal.tsx`) over the
-scrim with a combobox field (`ComboboxInput`), a listbox of results, and from
-`56rem` a live preview beside them. Below `35rem`, it fills the screen.
+The top bar's and landing page's search field
+(`components/header/SearchBox.tsx`, logic in `site/src/lib/palette.ts`) is a
+combobox. Focusing it, by clicking or with `/` (outside an editable field) or
+Ctrl/⌘ K anywhere, opens a dropdown under it; the shortcuts leave the field
+again when it has focus. It opens no modal.
 
-- **Data:** fetches `library.json` (shared via `loadLibrary`) and
-  `data/<ruleset>/rules.json` (`loadRulesIndex`) once per page load when first
-  needed, through `fetchFresh`. It searches the page's ruleset alone (the home
-  ruleset off every ruleset's pages): its entries and its rules index, so
-  results never mix rulesets, as the gallery's don't. Carded primitives (such as SRD conditions and
-  equipment) are deduplicated by URL so they appear once under their type
-  rather than also under Rules.
-- **Ranking and grouping:** searches entry names and rules-index titles,
-  ignoring case and accents (stripping bracketed rule tags like `[Action]` for
-  matching). Ranks exact matches, then starts-with, then all query words
-  starting name words, then contains; within each rank, conditions and rules
-  come ahead of other entries, then shorter names first. Results group by type
-  `plural` or `"Rules"`, ordered by each group's best result, up to six per
-  group (`MAX_PER_GROUP`), with the matched substring underlined in gilt.
-- **Empty query:** lists Recently viewed (the last eight detail pages in local
-  storage under `ttrpg-library:recent`, recorded by `Base.astro`), then
-  Conditions.
-- **No results:** "Nothing matches “<query>”. Try a shorter word."
-- **Preview:** shows the selected rule's markup from `rules.json`, or the
-  selected entry's key line, name, subtitle, summary, and preview fragment
-  fetched on demand.
+- **Scope:** the current filter set. On a type's page, the entries passing the
+  list's filters, its own search aside (the gallery publishes them through
+  `library-view.ts`), and no rules. On every other page, the page's ruleset
+  (the home ruleset off every ruleset's pages): its entries in `library.json`
+  (shared via `loadLibrary`) and its rules index, `data/<ruleset>/rules.json`
+  (`loadRulesIndex`, fetched once per page load through `fetchFresh`). Carded
+  primitives (such as SRD conditions and equipment) are deduplicated by URL so
+  they appear once, as entries.
+- **Suggestions:** up to six (`MAX_SUGGESTIONS`) matching the field's text,
+  each its name, with the matched substring underlined in gilt, and its type's
+  label in its accent (or a rule's page title in the rules accent). Matching
+  ignores case and accents and strips bracketed rule tags like `[Action]`. It
+  ranks exact matches, then starts-with, then all query words starting name
+  words, then contains; within each rank, conditions and rules come ahead of
+  other entries, then shorter names first. With no text, there are none; with
+  text and no match, "Nothing here matches “<query>”." shows above the list.
+- **Recent Searches** ends the list, under a rule, and opens the
+  [Recent Searches modal](#recent-searches).
+- **Keys and pointer:** ↓ and ↑ move through the suggestions and Recent
+  Searches, wrapping at either end; Enter opens the active one, or the first
+  suggestion when none is active; Escape closes the dropdown, then leaves the
+  field. Hovering activates a row and clicking opens it. Leaving the field
+  closes the dropdown.
+
+### Recent Searches
+
+The search field's Recent Searches opens a modal dialog
+(`components/header/RecentSearches.tsx`, hosted by `HeaderActions.tsx` and opened
+through a window event, `OPEN_RECENT_EVENT`), labeled "Recent Searches", over
+the scrim (`Modal.tsx`), with a field that narrows the list, a listbox, and from
+`56rem` a live preview beside it. Below `35rem`, it fills the screen.
+
+- **Items:** the recently viewed entries alone: the last eight detail pages in
+  local storage under `ttrpg-library:recent` (recorded by `Base.astro`) that the
+  page's ruleset still has, newest first, each with its key line.
+- **Empty:** "No recent searches yet. Entries you open show up here."; with a
+  query and no match, "Nothing recent matches “<query>”."
+- **Preview:** the selected entry's key line, name, subtitle, summary, and
+  preview fragment fetched on demand.
 - **Keys and pointer:** ↑ and ↓ move, wrapping at either end; Enter opens;
-  Escape closes and returns focus. Hovering selects a result and clicking opens
-  it.
+  Escape closes and returns focus to the search field. Hovering selects an
+  entry and clicking opens it.
 
 ### Rule and entry previews
 

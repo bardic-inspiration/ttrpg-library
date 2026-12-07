@@ -1,16 +1,18 @@
-// The search palette (docs/site.md#search-palette): ranking, grouping, empty-query state,
-// deduplication of carded primitives, accent-insensitive matching, highlight ranges, and recent
-// storage.
+// Search (docs/site.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
+// items, deduplication of carded primitives, accent-insensitive matching, highlight ranges, and
+// recent storage.
 import { describe, expect, it } from 'vitest';
 import type { LibraryRecord, Registry } from '../../site/src/lib/gallery/config.ts';
 import {
-  buildPaletteGroups,
+  buildSuggestions,
   highlightMatch,
-  isPaletteShortcut,
-  MAX_PER_GROUP,
+  isSearchShortcut,
   MAX_RECENT,
+  MAX_SUGGESTIONS,
   readRecent,
+  recentItems,
   recordRecent,
+  searchItems,
   type RulesIndexItem,
   type StorageLike,
 } from '../../site/src/lib/palette.ts';
@@ -87,58 +89,64 @@ const rules: RulesIndexItem[] = [
 
 const opts = { base: '/ttrpg-library/', ruleset: 'dnd-5e-2024' };
 
-describe('search palette ranking and grouping', () => {
-  it('lists spell/fireball first under Spells for "fireb"', () => {
-    const groups = buildPaletteGroups('fireb', entries, rules, registry, undefined, opts);
-    expect(groups.map((g) => g.label)).toEqual(['Spells']);
-    expect(groups[0]!.items.map((i) => i.name)).toEqual(['Fireball']);
-    expect(groups[0]!.items[0]!.url).toBe('/ttrpg-library/dnd-5e-2024/spell/fireball/');
+const names = (items: { name: string }[]) => items.map((i) => i.name);
+
+describe('search ranking', () => {
+  it('ranks spell/fireball first for "fireb"', () => {
+    const items = searchItems('fireb', entries, rules, registry, undefined, opts);
+    expect(names(items)).toEqual(['Fireball']);
+    expect(items[0]!.url).toBe('/ttrpg-library/dnd-5e-2024/spell/fireball/');
+    expect(items[0]!.label).toBe('Spell');
   });
 
-  it('ranks "grap" as Grappled condition, then Grappling under Rules, then Grappler feat, with no duplicates or unrelated items', () => {
-    const groups = buildPaletteGroups('grap', entries, rules, registry, undefined, opts);
-    expect(groups.map((g) => g.label)).toEqual(['Conditions', 'Rules', 'Feats']);
-    expect(groups[0]!.items.map((i) => i.name)).toEqual(['Grappled']);
-    expect(groups[1]!.items.map((i) => i.name)).toEqual(['Grappling']);
-    expect(groups[2]!.items.map((i) => i.name)).toEqual(['Grappler']);
+  it('ranks "grap" as Grappled condition, then the Grappling rule, then the Grappler feat, with no duplicates', () => {
+    expect(names(searchItems('grap', entries, rules, registry, undefined, opts))).toEqual(['Grappled', 'Grappling', 'Grappler']);
   });
 
   it("searches only the page's ruleset, whose rules index it searches too", () => {
     const other = makeRecord({ ruleset: 'other-ruleset', id: 'fireball', type: 'spell', name: 'Fireball' });
-    const groups = buildPaletteGroups('fireb', [...entries, other], rules, registry, undefined, opts);
-    expect(groups.flatMap((g) => g.items.map((i) => i.url))).toEqual(['/ttrpg-library/dnd-5e-2024/spell/fireball/']);
+    expect(searchItems('fireb', [...entries, other], rules, registry, undefined, opts).map((i) => i.url)).toEqual(['/ttrpg-library/dnd-5e-2024/spell/fireball/']);
   });
 
   it('finds homebrew condition/fading and points to its detail page', () => {
-    const groups = buildPaletteGroups('fading', entries, rules, registry, undefined, opts);
-    expect(groups.map((g) => g.label)).toEqual(['Conditions']);
-    expect(groups[0]!.items[0]!.name).toBe('Fading');
-    expect(groups[0]!.items[0]!.url).toBe('/ttrpg-library/dnd-5e-2024/condition/fading/');
+    const items = searchItems('fading', entries, rules, registry, undefined, opts);
+    expect(items.map((i) => i.url)).toEqual(['/ttrpg-library/dnd-5e-2024/condition/fading/']);
   });
 
   it('matches ignoring case and accents, and treats bracketed rule tags as exact matches for their base title', () => {
-    const naive = buildPaletteGroups('NAIVE', entries, rules, registry, undefined, opts);
-    expect(naive[0]?.items[0]?.name).toBe('Naïve Mage');
-
-    const attack = buildPaletteGroups('attack', entries, rules, registry, undefined, opts);
-    expect(attack[0]?.label).toBe('Rules');
-    expect(attack[0]?.items[0]?.name).toBe('Attack [Action]');
+    expect(searchItems('NAIVE', entries, rules, registry, undefined, opts)[0]?.name).toBe('Naïve Mage');
+    const attack = searchItems('attack', entries, rules, registry, undefined, opts)[0]!;
+    expect(attack.name).toBe('Attack [Action]');
+    expect(attack.label).toBe('Glossary');
   });
 
-  it('caps each group at MAX_PER_GROUP (6) results', () => {
+  it('matches nothing on an empty query', () => {
+    expect(searchItems('  ', entries, rules, registry, undefined, opts)).toEqual([]);
+  });
+});
+
+describe('the dropdown’s suggestions', () => {
+  it('caps the suggestions at MAX_SUGGESTIONS', () => {
     const many = Array.from({ length: 10 }, (_, i) => makeRecord({ id: `fire-${i}`, type: 'spell', name: `Fire Spell ${i}` }));
-    const groups = buildPaletteGroups('fire', many, [], registry, undefined, opts);
-    expect(groups[0]!.items).toHaveLength(MAX_PER_GROUP);
+    expect(buildSuggestions('fire', many, [], registry, opts)).toHaveLength(MAX_SUGGESTIONS);
   });
 
-  it('shows Recently viewed then Conditions on an empty query', () => {
-    const groups = buildPaletteGroups('', entries, rules, registry, undefined, {
-      ...opts,
-      recent: ['dnd-5e-2024/spell/fireball', 'dnd-5e-2024/creature/aboleth', 'dnd-5e-2024/spell/deleted'],
-    });
-    expect(groups.map((g) => g.label)).toEqual(['Recently viewed', 'Conditions']);
-    expect(groups[0]!.items.map((i) => i.name)).toEqual(['Fireball', 'Aboleth']);
-    expect(groups[1]!.items.map((i) => i.name)).toEqual(['Blinded', 'Fading', 'Grappled']);
+  it('suggests only from the filter set it is given, leaving rules out when given none', () => {
+    const feats = entries.filter((e) => e.type === 'feat');
+    expect(names(buildSuggestions('grap', feats, [], registry, opts))).toEqual(['Grappler']);
+  });
+});
+
+describe('the Recent Searches modal’s items', () => {
+  const recent = ['dnd-5e-2024/spell/fireball', 'dnd-5e-2024/creature/aboleth', 'dnd-5e-2024/spell/deleted'];
+
+  it('lists the recently viewed entries the library still has, newest first, and nothing else', () => {
+    expect(names(recentItems('', entries, registry, undefined, { ruleset: opts.ruleset, recent }))).toEqual(['Fireball', 'Aboleth']);
+    expect(recentItems('', entries, registry, undefined, { ruleset: opts.ruleset, recent: [] })).toEqual([]);
+  });
+
+  it('narrows them by its query', () => {
+    expect(names(recentItems('abo', entries, registry, undefined, { ruleset: opts.ruleset, recent }))).toEqual(['Aboleth']);
   });
 });
 
@@ -166,11 +174,11 @@ describe('recent storage', () => {
   });
 });
 
-describe('isPaletteShortcut', () => {
+describe('isSearchShortcut', () => {
   it('recognizes Ctrl+K / Meta+K anywhere and / outside editable fields', () => {
-    expect(isPaletteShortcut({ key: 'k', ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
-    expect(isPaletteShortcut({ key: 'K', ctrlKey: false, metaKey: true, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
-    expect(isPaletteShortcut({ key: '/', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
-    expect(isPaletteShortcut({ key: 'a', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(false);
+    expect(isSearchShortcut({ key: 'k', ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
+    expect(isSearchShortcut({ key: 'K', ctrlKey: false, metaKey: true, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
+    expect(isSearchShortcut({ key: '/', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(true);
+    expect(isSearchShortcut({ key: 'a', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: null } as unknown as KeyboardEvent)).toBe(false);
   });
 });

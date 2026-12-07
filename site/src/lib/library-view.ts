@@ -12,6 +12,8 @@ export const VIEW_EVENT = 'ttrpg-library:view';
 export interface LibraryView {
   /** Every entry, once library.json has loaded. */
   records?: LibraryRecord[];
+  /** The entries passing the list's filters (its search aside): the search field's suggestions come from these. */
+  filtered?: LibraryRecord[];
 }
 
 let current: LibraryView | undefined;
