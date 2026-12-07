@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemStats, SpellStats } from '../../rulesets/dnd-5e-2024/types.ts';
 import { chargesLine, spellLine, subtitleLine } from '../../site/src/lib/item.ts';
-import { castingTimeLine, componentsLine, durationLine, levelLine, rangeLine } from '../../site/src/lib/spell.ts';
+import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '../../site/src/lib/spell.ts';
 import { baseLookup, loadRules } from '../../site/src/lib/rules.ts';
 import { frostLance, wandOfFrostLances } from '../helpers.ts';
 
@@ -51,6 +51,11 @@ describe('spell card lines (docs/rulesets.md#spells)', async () => {
     expect(durationLine({ ...base, duration: { kind: 'until-dispelled', concentration: false } })).toBe('Until dispelled');
     expect(durationLine({ ...base, duration: { kind: 'until-dispelled-or-triggered', concentration: false } })).toBe('Until dispelled or triggered');
     expect(durationLine({ ...base, duration: { kind: 'timed', amount: 8, unit: 'hour', upTo: true, concentration: false } })).toBe('Up to 8 hours');
+  });
+
+  it('reads callout titles from the phrase book', () => {
+    expect(higherLevelsLabel()).toBe('Using a Higher-Level Spell Slot');
+    expect(cantripUpgradeLabel()).toBe('Cantrip Upgrade');
   });
 });
 

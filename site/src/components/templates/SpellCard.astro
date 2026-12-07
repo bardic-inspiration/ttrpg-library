@@ -5,8 +5,9 @@
 // Optional fields display only when present (docs/content-model.md#situational-fields).
 import type { SpellStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { present } from '../../lib/display';
-import { castingTimeLine, componentsLine, durationLine, levelLine, rangeLine } from '../../lib/spell';
+import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '../../lib/spell';
 import type { TemplateProps } from '../../lib/template';
+import Callout from '../shared/Callout.astro';
 import PropertyList from './parts/PropertyList.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
@@ -32,8 +33,8 @@ const lines = [
   <PropertyList lines={lines} refs={refs} />
   <div class="spell-card__text">
     <RulesText text={s.effect} refs={refs} />
-    {present(s.higherLevels) && <RulesText label="Using a Higher-Level Spell Slot" text={s.higherLevels} refs={refs} />}
-    {present(s.cantripUpgrade) && <RulesText label="Cantrip Upgrade" text={s.cantripUpgrade} refs={refs} />}
+    {present(s.higherLevels) && <Callout title={higherLevelsLabel()}><RulesText text={s.higherLevels} refs={refs} /></Callout>}
+    {present(s.cantripUpgrade) && <Callout title={cantripUpgradeLabel()}><RulesText text={s.cantripUpgrade} refs={refs} /></Callout>}
   </div>
   {present(s.statBlocks) && s.statBlocks.map((block, i) => <EmbeddedStatBlock block={block} derived={blocks[i]!} level={level + 1} refs={refs} mode={mode} />)}
 </StatBlock>

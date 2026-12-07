@@ -107,7 +107,7 @@ export function heroSubtitle(subtitleHtml: string | undefined, typeLabel: string
  */
 export function initMarginMore(root: ParentNode): void {
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-margin-more]')) {
-    const section = button.closest('.entry-margin__section');
+    const section = button.closest('[role="tabpanel"], .entry-margin__section');
     const overflow = section ? [...section.querySelectorAll<HTMLElement>('[data-overflow]')] : [];
     if (overflow.length === 0) continue;
     for (const item of overflow) item.hidden = true;

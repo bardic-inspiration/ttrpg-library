@@ -45,11 +45,13 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     expect(textOf(html)).toContain('Reactions Shriek. The hound shrieks.');
   });
 
-  it('renders Frost Lance as a spell card', async () => {
+  it('renders Frost Lance as a spell card with Higher-Level Callout', async () => {
     const { entry, derived } = lib.byId('frost-lance');
     const html = await render(entry, derived);
     const text = textOf(html);
     expect(html).toContain('data-type="spell"');
+    expect(html).toContain('<div class="callout"><p class="callout__title">Using a Higher-Level Spell Slot</p>');
+    expect(html).not.toMatch(/<h[1-6]\b[^>]*>Using a Higher-Level Spell Slot/);
     for (const line of [
       'Level 1 Evocation (Sorcerer, Wizard)',
       'Casting Time Action',
@@ -57,10 +59,26 @@ describe('type templates render the example entries (docs/site.md#templates)', (
       'Components V, S, M (a sliver of ice)',
       'Duration Instantaneous',
       'the target takes 3d8 Cold damage',
-      'Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.',
+      'Using a Higher-Level Spell Slot The damage increases by 1d8 for each spell slot level above 1.',
     ]) {
       expect(text).toContain(line);
     }
+  });
+
+  it('renders Cantrip Upgrade inside a Callout without headings', async () => {
+    const { entry, derived } = lib.byId('frost-lance');
+    const stats = {
+      ...(entry.stats as Record<string, unknown>),
+      level: 0,
+      higherLevels: undefined,
+      cantripUpgrade: 'The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).',
+    };
+    const html = await render({ ...entry, stats }, derived);
+    expect(html).toContain('<div class="callout"><p class="callout__title">Cantrip Upgrade</p>');
+    expect(html).not.toMatch(/<h[1-6]\b[^>]*>Cantrip Upgrade/);
+    expect(textOf(html)).toContain(
+      'Cantrip Upgrade The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).',
+    );
   });
 
   it('renders a reaction trigger as markdown (docs/rulesets.md#spells)', async () => {
@@ -69,6 +87,28 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     const html = await render({ ...entry, stats }, derived);
     expect(html).toContain('which you take when targeted by the <em>Magic Missile</em> spell');
     expect(textOf(html)).toContain('Casting Time Reaction, which you take when targeted by the Magic Missile spell');
+  });
+
+  it('renders AbilityTable with proficient save class on screen and table in print/capture', async () => {
+    const AbilityTable = (await import('../../site/src/components/templates/parts/AbilityTable.astro')).default;
+    const rows = [
+      { ability: 'STR', score: 16, mod: '+3', save: '+3' },
+      { ability: 'DEX', score: 14, mod: '+2', save: '+5' },
+      { ability: 'CON', score: 12, mod: '+1', save: '+4', proficient: false },
+      { ability: 'INT', score: 10, mod: '+0', save: '+0', proficient: true },
+    ];
+    const container = await AstroContainer.create();
+    const screen = await container.renderToString(AbilityTable, { props: { rows, mode: 'screen' } });
+    expect(screen).toContain('class="ability-strip"');
+    const boxes = [...screen.matchAll(/<div class="ability-strip__box"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]!);
+    expect(boxes[0]).not.toContain('ability-strip__save--proficient');
+    expect(boxes[1]).toContain('ability-strip__save--proficient');
+    expect(boxes[2]).not.toContain('ability-strip__save--proficient');
+    expect(boxes[3]).toContain('ability-strip__save--proficient');
+
+    const print = await container.renderToString(AbilityTable, { props: { rows, mode: 'print' } });
+    expect(print).toContain('class="ability-table"');
+    expect(print).not.toContain('ability-strip');
   });
 
   it('renders the Wand of Frost Lances as a magic item card, with the spell by name and markdown as markup', async () => {

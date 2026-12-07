@@ -53,7 +53,7 @@ const source = provenance(entry);
 const counted = entrySource(reg, entry);
 const band = counted ? sourceBand(entry.ruleset, counted) : undefined;
 const pageSource = { ...(counted && { sourceKey: counted.key }), official: isOfficial(entry) };
-const sections = marginLinkSections(links.forward, links.back, pageSource, labelFor('', '').forward);
+const sections = marginLinkSections(links.forward, links.back, pageSource, labelFor('', '').forward, reg[entry.ruleset]);
 
 const baseData = headerFacetData();
 const baseConfig = galleryConfig(reg, baseData);
