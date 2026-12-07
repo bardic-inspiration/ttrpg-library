@@ -185,12 +185,14 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   @layer components {
     .landing {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-section);
       padding-block: var(--space-m) var(--space-2xl);
     }
 
     .landing__hero {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2xs);
       justify-items: start;
     }
