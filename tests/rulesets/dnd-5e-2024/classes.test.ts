@@ -253,29 +253,68 @@ describe('derivation', () => {
     ]);
     expect(spellList.map((l) => l.level)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const level1 = spellList[1]!.spells;
-    expect(level1.find((s) => s.ref === 'spell/detect-magic')).toMatchObject({ concentration: true, ritual: true, material: false });
-    expect(level1.find((s) => s.ref === 'spell/chromatic-orb')).toMatchObject({ concentration: false, ritual: false, material: true });
+    expect(level1.find((s) => s.ref === 'spell/detect-magic')).toMatchObject({
+      concentration: true,
+      ritual: true,
+      material: false,
+      castingTime: { amount: 1, unit: 'action' },
+      range: { kind: 'self' },
+    });
+    expect(level1.find((s) => s.ref === 'spell/chromatic-orb')).toMatchObject({
+      concentration: false,
+      ritual: false,
+      material: true,
+      castingTime: { amount: 1, unit: 'action' },
+      range: { kind: 'distance', feet: 90 },
+    });
     const custom = deriveClassLinked('wayfinder', { ...(await sorcerer()), spells: [{ ref: 'spell/cure-wounds' }] }, linkedLibrary(entries));
     expect(custom.spellList.flatMap((l) => l.spells.map((s) => s.ref))).toEqual(['spell/cure-wounds']);
   });
 
   it('lists only official spells and subclasses for an official class, and homebrew too for a homebrew one (docs/rulesets.md#classes)', async () => {
-    const entries = (await withSpells()).map((e) => ({ type: e.type, id: e.id, name: e.name, stats: e.stats, author: e.author }));
+    const entries = (await withSpells()).map((e) => ({ type: e.type, id: e.id, name: e.name, stats: e.stats, author: e.author, source: e.source }));
     const rattle = entries.find((e) => e.type === 'spell' && e.id === 'rattle')!;
     expect(rattle.author).not.toBe('publisher');
     expect((rattle.stats as SpellStats).classes).toContainEqual({ ref: 'class/sorcerer' });
     const draconic = entries.find((e) => e.type === 'subclass' && e.id === 'draconic-sorcery')!;
-    const homebrewSubclass = { ...draconic, id: 'ember-soul', name: 'Ember Soul', author: 'bardic-inspiration' };
-    const all = [...entries, homebrewSubclass];
+    const homebrewSubclass = { ...draconic, id: 'ember-soul', name: 'Ember Soul', author: 'bardic-inspiration', source: 'Homebrew Compendium' };
+    const earlierHomebrew = { ...draconic, id: 'aether-soul', name: 'Aether Soul', author: 'bardic-inspiration', source: 'Homebrew Compendium' };
+    const all = [...entries, homebrewSubclass, earlierHomebrew];
     const srd = deriveClassLinked('sorcerer', await sorcerer(), linkedLibrary(all));
     expect(srd.spellList.flatMap((l) => l.spells.map((s) => s.ref))).not.toContain('spell/rattle');
     expect(srd.subclasses).toEqual(['subclass/draconic-sorcery']);
+    // subclassCards includes all subclasses referencing the class, ordered official first then alphabetical.
+    expect(srd.subclassCards?.map((c) => ({ id: c.id, official: c.official, source: c.source }))).toEqual([
+      { id: 'draconic-sorcery', official: true, source: 'SRD 5.2' },
+      { id: 'aether-soul', official: false, source: 'Homebrew Compendium' },
+      { id: 'ember-soul', official: false, source: 'Homebrew Compendium' },
+    ]);
+    expect(srd.subclassCards?.[0]).toMatchObject({
+      ref: 'subclass/draconic-sorcery',
+      id: 'draconic-sorcery',
+      name: 'Draconic Sorcery',
+      tagline: 'Breathe the Magic of Dragons',
+      official: true,
+      source: 'SRD 5.2',
+    });
+    expect(srd.subclassCards?.[0]?.featuresByLevel).toEqual([
+      {
+        level: 3,
+        features: [
+          { ref: 'class-feature/draconic-sorcery-draconic-resilience', name: 'Draconic Resilience' },
+          { ref: 'class-feature/draconic-sorcery-draconic-spells', name: 'Draconic Spells' },
+        ],
+      },
+      { level: 6, features: [{ ref: 'class-feature/draconic-sorcery-elemental-affinity', name: 'Elemental Affinity' }] },
+      { level: 14, features: [{ ref: 'class-feature/draconic-sorcery-dragon-wings', name: 'Dragon Wings' }] },
+      { level: 18, features: [{ ref: 'class-feature/draconic-sorcery-dragon-companion', name: 'Dragon Companion' }] },
+    ]);
     // The same class as homebrew: its list takes every spell and subclass that names it.
     const self = all.find((e) => e.type === 'class' && e.id === 'sorcerer')!;
     const custom = all.map((e) => (e === self ? { ...e, author: 'bardic-inspiration' } : e));
     const homebrew = deriveClassLinked('sorcerer', await sorcerer(), linkedLibrary(custom));
     expect(homebrew.spellList.flatMap((l) => l.spells.map((s) => s.ref))).toContain('spell/rattle');
-    expect(homebrew.subclasses).toEqual(['subclass/draconic-sorcery', 'subclass/ember-soul']);
+    expect(homebrew.subclasses).toEqual(['subclass/aether-soul', 'subclass/draconic-sorcery', 'subclass/ember-soul']);
   });
 
   it('derives hitPoints and per-level progression across full, half, pact, and non-casters', async () => {
@@ -437,20 +476,20 @@ describe('the pages', async () => {
     expect(level1).toContain('| {ref:spell/detect-magic} | Divination | C, R |');
   });
 
-  it('prints the class page in the SRD’s order, with each feature and option at its anchor', () => {
+  it('renders the class page on screen in the redesigned order with Subclasses, Starting equipment, tabbed Spell List, Multiclassing, collapsed All features, and Option lists', () => {
     const order = [
-      '<h3 class="statblock-heading">Core Sorcerer Traits</h3>',
-      '<h3 class="statblock-heading">Becoming a Sorcerer as a Level 1 or Multiclass Character</h3>',
-      '<li>Gain all the traits in the Core Sorcerer Traits table.</li>',
       '<caption>Sorcerer Features</caption>',
-      '<h3 class="statblock-heading">Sorcerer Class Features</h3>',
+      'id="section-subclasses"',
+      '<h4 class="subclass-card__name">Draconic Sorcery</h4>',
+      'id="section-starting-equipment"',
+      'id="section-spell-list"',
+      'role="tablist"',
+      'id="section-multiclassing"',
+      'id="section-all-features"',
       'id="class-feature-sorcerer-spellcasting"',
       '<h4 class="statblock-heading statblock-heading--nested">Level 4: Ability Score Improvement</h4>',
       '<h3 class="statblock-heading">Metamagic Options</h3>',
       'id="class-option-sorcerer-careful-spell"',
-      '<h3 class="statblock-heading">Sorcerer Spell List</h3>',
-      '<caption>Cantrips (Level 0 Sorcerer Spells)</caption>',
-      '<h3 class="statblock-heading">Sorcerer Subclasses</h3>',
     ].map((needle) => withoutContents(html).indexOf(needle));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -462,29 +501,30 @@ describe('the pages', async () => {
   it('shows the class page on screen as collapsed sections, with its features by level and its options in its summary', () => {
     const toc = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
     expect(toc).toMatch(
-      /href="#section-core-sorcerer-traits">Core Sorcerer Traits<[\s\S]*href="#section-becoming-a-sorcerer-as-a-level-1-or-multiclass-character">Becoming a Sorcerer as a Level 1 or Multiclass Character<[\s\S]*href="#section-sorcerer-class-features">Sorcerer Class Features<\/a><ul><li class="toc__run"><span class="toc__label">Level 1<\/span>: <a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a>, <a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a><\/li>[\s\S]*<li class="toc__run"><a href="#section-metamagic-options">Metamagic Options<\/a>: <a href="#class-option-sorcerer-careful-spell">Careful Spell<[\s\S]*href="#section-sorcerer-subclasses">/,
+      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*href="#section-all-features">All Sorcerer features<\/a><ul><li class="toc__run"><span class="toc__label">Level 1<\/span>: <a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a>, <a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a><\/li>[\s\S]*<li class="toc__run"><a href="#section-metamagic-options">Metamagic Options<\/a>: <a href="#class-option-sorcerer-careful-spell">Careful Spell</,
     );
     // One line per level, not one per feature.
     expect(toc.match(/<span class="toc__label">Level 1<\/span>/g)).toHaveLength(1);
     expect(toc).not.toContain('Level 1: ');
-    expect(html).toContain('<details class="accordion class-section" id="section-core-sorcerer-traits"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h3 class="statblock-heading">Core Sorcerer Traits</h3></summary>');
+    // Outer "All Sorcerer features" accordion wraps nested class-feature accordions.
+    expect(html).toContain('<details class="accordion class-section class-all-features" id="section-all-features"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h3 class="statblock-heading">All Sorcerer features</h3></summary>');
     expect(html).toContain('<details class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4></summary>');
-    // A section holding features keeps its heading and intro open over them.
-    expect(html).toContain('<section class="class-section" id="section-sorcerer-class-features"><h3 class="statblock-heading">Sorcerer Class Features</h3>');
     // Every toc link lands on an id on the page.
     for (const [, id] of toc.matchAll(/href="#([^"]+)"/g)) expect(html).toContain(`id="${id}"`);
   });
 
-  it('prints the class page with every section open and no table of contents', async () => {
+  it('prints the class page with every section open, no table of contents, and no tablist', async () => {
     const printed = (await (await createContainer()).renderToString(EntryTemplate, { props: { ...sorcerer, names, paths, components: sorcerer.components, mode: 'print' } })).replace(/ data-astro-cid-\w+/g, '');
     expect(printed).not.toContain('<details');
     expect(printed).not.toContain('class="toc"');
+    expect(printed).not.toContain('role="tablist"');
+    expect(printed).toContain('<h3 class="statblock-heading">Core Sorcerer Traits</h3>');
     expect(printed).toContain('<section class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4>');
   });
 
   it('links a feature in the Features table to its anchor, and the class to its subclasses', () => {
     expect(html).toContain('href="/dnd-5e-2024/class/sorcerer/#class-feature-sorcerer-metamagic"');
-    expect(html).toContain('href="/dnd-5e-2024/subclass/draconic-sorcery/">Draconic Sorcery</a>');
+    expect(html).toContain('href="/dnd-5e-2024/subclass/draconic-sorcery/">Read Draconic Sorcery');
   });
 
   it('prints the subclass page with its heading, tagline, and features, and links it to its class', async () => {
@@ -510,5 +550,68 @@ describe('the pages', async () => {
 
   it('names a feature from the other end as "Class › Feature"', () => {
     expect(refTargets(all, [data]).get('class-feature/sorcerer-metamagic')?.name).toBe('Sorcerer › Metamagic');
+  });
+});
+
+describe('real classes screen templates', async () => {
+  const rulesDir = join(ROOT, 'rulesets/dnd-5e-2024/rules');
+  const ruleFiles: Record<string, unknown> = {};
+  for (const file of (await readdir(rulesDir, { recursive: true })).filter((f) => f.endsWith('.json'))) {
+    ruleFiles[file] = await readJson(join(rulesDir, file));
+  }
+  const data = rulesData(definition, ruleFiles);
+  const realEntries = (await Promise.all(['class', 'class-feature', 'class-option', 'subclass', 'spell', 'feat'].map((t) => dir(join(CONTENT, t))))).flat();
+  const realAll = loadLibrary(realEntries, [data]);
+  const realNames = entryNames(realAll, [data]);
+  const realPaths = refPaths([data], realAll);
+  const renderReal = async (id: string) => {
+    const loaded = realAll.find(({ entry }) => entry.type === 'class' && entry.id === id)!;
+    const html = await (await createContainer()).renderToString(EntryTemplate, {
+      props: { ...loaded, names: realNames, paths: realPaths, components: loaded.components },
+    });
+    return html.replace(/ data-astro-cid-\w+/g, '');
+  };
+
+  it('renders Fighter with 3 starting equipment options (including gold-only Option C) and omits spell list', async () => {
+    const fighterHtml = await renderReal('fighter');
+    const equip = fighterHtml.slice(fighterHtml.indexOf('id="section-starting-equipment"'), fighterHtml.indexOf('id="section-multiclassing"'));
+    expect(equip).toContain('Option A');
+    expect(equip).toContain('Option B');
+    expect(equip).toContain('Option C');
+    expect(equip.match(/class="class-equipment__or"/g)).toHaveLength(2);
+    expect(equip).toContain('equip-option--gp-only');
+    expect(equip).toContain('155 GP');
+    expect(equip).toContain('20 Arrows');
+    expect(fighterHtml).not.toContain('id="section-spell-list"');
+  });
+
+  it('renders Bard string equipment with {ref:} tokens via renderInlineMarkdown and Wizard plain string Spellbook', async () => {
+    const bardHtml = await renderReal('bard');
+    const equip = bardHtml.slice(bardHtml.indexOf('id="section-starting-equipment"'), bardHtml.indexOf('id="section-spell-list"'));
+    expect(equip).toContain('<span class="equip-pill equip-pill--text"><a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-musical-instrument">Musical Instrument</a> of your choice</span>');
+
+    const wizardHtml = await renderReal('wizard');
+    const wizardEquip = wizardHtml.slice(wizardHtml.indexOf('id="section-starting-equipment"'), wizardHtml.indexOf('id="section-spell-list"'));
+    expect(wizardEquip).toContain('<span class="equip-pill equip-pill--text">Spellbook</span>');
+  });
+
+  it('renders Paladin half-caster spell tabs 1..5 with no Cantrip tab and header link to filtered spells', async () => {
+    const paladinHtml = await renderReal('paladin');
+    const spellSection = paladinHtml.slice(paladinHtml.indexOf('id="section-spell-list"'), paladinHtml.indexOf('id="section-multiclassing"'));
+    expect(spellSection).toContain('href="/dnd-5e-2024/spell/?f.stats.classes=class/paladin"');
+    const tabLabels = [...spellSection.matchAll(/<button[^>]*role="tab"[^>]*>([\s\S]*?)<\/button>/g)].map((m) =>
+      m[1]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+    );
+    expect(tabLabels.map((l) => l.split(' ').slice(0, 2).join(' '))).toEqual(['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5']);
+    expect(spellSection).not.toContain('Cantrip');
+  });
+
+  it('renders Warlock Eldritch Invocation Options below All Warlock features preserving #class-option-<id> anchors', async () => {
+    const warlockHtml = await renderReal('warlock');
+    const allIdx = warlockHtml.indexOf('id="section-all-features"');
+    const optionsIdx = warlockHtml.indexOf('id="section-eldritch-invocation-options"');
+    expect(allIdx).toBeGreaterThan(-1);
+    expect(optionsIdx).toBeGreaterThan(allIdx);
+    expect(warlockHtml).toContain('id="class-option-warlock-armor-of-shadows"');
   });
 });

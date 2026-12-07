@@ -340,21 +340,34 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toContain('<nav class="toc"');
     expect(html).toMatch(/<section class="class-card class-progression[^"]*" id="section-progression"/);
     expect(html).toContain('data-progression-fallback');
-    expect(html).toMatch(/<details class="accordion class-section"[^>]*id="section-core-wizard-traits"/);
-    expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>Core Wizard Traits<\/h2>/);
+    expect(html).toMatch(/<section class="class-section class-subclasses[^"]*" id="section-subclasses"/);
+    expect(html.indexOf('data-subclass-id="evoker"')).toBeLessThan(html.indexOf('data-subclass-id="chronicler"'));
+    expect(html).toMatch(/<section class="class-section class-equipment[^"]*" id="section-starting-equipment"/);
+    expect(html).toMatch(/<section class="class-section class-spells[^"]*" id="section-spell-list"/);
+    expect(html).toMatch(/<section class="class-section class-multiclass[^"]*" id="section-multiclassing"/);
+    expect(html).toMatch(/<details class="accordion class-section class-all-features"[^>]*id="section-all-features"/);
+    expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>All Wizard features<\/h2>/);
     expect(html).toMatch(/<h3 class="statblock-heading statblock-heading--nested"[^>]*>Level 1: Spellcasting<\/h3>/);
+
+    // No duplicate section-* ids anywhere in the page body.
+    const sectionIds = [...html.matchAll(/\bid="(section-[^"]+)"/g)].map((m) => m[1]!);
+    expect(new Set(sectionIds).size).toBe(sectionIds.length);
 
     const aside = html.slice(marginAt);
     const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
     const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
     expect(tocLinks).toEqual([
-      ['section-core-wizard-traits', 'Core Wizard Traits'],
-      ['section-becoming-a-wizard-as-a-level-1-or-multiclass-character', 'Becoming a Wizard as a Level 1 or Multiclass Character'],
       ['section-progression', 'Progression'],
-      ['section-wizard-class-features', 'Wizard Class Features'],
-      ['section-wizard-spell-list', 'Wizard Spell List'],
-      ['section-wizard-subclasses', 'Wizard Subclasses'],
+      ['section-subclasses', 'Subclasses'],
+      ['section-starting-equipment', 'Starting equipment'],
+      ['section-spell-list', 'Wizard Spell List'],
+      ['section-multiclassing', 'Multiclassing'],
+      ['section-all-features', 'All Wizard features'],
     ]);
+
+    // EntryMargin keeps Rules referenced chips on class pages.
+    expect(aside).toContain('id="margin-rules-referenced"');
+    expect(aside).toContain('class="term-chip"');
 
     // Spells lists SRD spells first, then homebrew spells tagged in brown, marks rows past 8 as overflow, and includes Show all.
     const spells = aside.slice(aside.indexOf('id="margin-spells"'), aside.indexOf('</section>', aside.indexOf('id="margin-spells"')));

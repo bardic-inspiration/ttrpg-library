@@ -1225,12 +1225,17 @@ the margin follows the sheet, its sections flowing in columns.
   (`PLACES_COMPONENTS` in `site/src/lib/template.ts`), as the species page
   prints its traits as titled paragraphs and the class and subclass pages
   print their features and options in their own sections.
-  - **Classes:** `Progression` (`ClassProgression.tsx`) mounts a level 1–20
-    `Slider` island on screen detail pages (omitted in `PreviewEntry`
-    fragments) over a polite live readout of that level's numbers, gained
-    features, and deduplicated earlier feature links; on mount it hides the
-    1–20 Features table fallback (`[data-progression-fallback]`) and restores it
-    for printing and without JavaScript.
+  - **Classes:** On screen, `ClassPage` orders sections as `Progression`
+    (`ClassProgression.tsx`, a level 1–20 `Slider` island omitted in
+    `PreviewEntry` fragments, hiding `[data-progression-fallback]` on mount and
+    restoring it for print and no-JS), `Subclasses` (cards with a timeline
+    overlay toggle dispatching `class-subclass-change` to `ClassProgression`),
+    `Starting equipment` (arbitrary option cards with inline ref/text pills and
+    gold), `<Class> Spell List` (`Tabs` per present level over spell tables,
+    omitted for non-casters), `Multiclassing`, a collapsed `All <Class> features`
+    `Accordion` holding nested feature accordions, and option lists below.
+    Print and capture keep every section and feature open in SRD order without
+    `<details>` or tablists.
   - **Creatures:** from a `42rem` sheet (`@container entry-sheet`), the stat
     block flows in two columns with a thin rule between them, with no property
     group, ability strip, trait, or action split across columns.

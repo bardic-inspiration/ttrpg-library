@@ -3,7 +3,7 @@
 // their class-feature components.
 
 import { isOfficial, type Issue, type LinkedEntry, type LinkedLibrary, type LinkTarget } from '../module.ts';
-import type { ClassFeatureStats, ClassLevel, ClassSpell, ClassStats, DerivedClass, FeatureLevel, LinkedClass, SpellStats, SubclassStats, Tables } from './types.ts';
+import type { ClassFeatureStats, ClassLevel, ClassSpell, ClassStats, ClassSubclassFeature, ClassSubclassSummary, DerivedClass, FeatureLevel, LinkedClass, SpellStats, SubclassStats, Tables } from './types.ts';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -101,7 +101,15 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((e): ClassSpell => {
         const s = e.stats as SpellStats;
-        return { ref: `spell/${e.id}`, school: s.school, concentration: s.duration.concentration, ritual: s.ritual, material: s.components.m?.costGp !== undefined };
+        return {
+          ref: `spell/${e.id}`,
+          school: s.school,
+          concentration: s.duration.concentration,
+          ritual: s.ritual,
+          material: s.components.m?.costGp !== undefined,
+          castingTime: s.castingTime,
+          range: s.range,
+        };
       }),
   }));
 
@@ -109,7 +117,42 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
     .filter((e) => e.type === 'subclass' && listed(e) && (e.stats as SubclassStats).class.ref === `class/${id}`)
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((e) => `subclass/${e.id}`);
-  return { featureRows, spellList, subclasses };
+
+  const subclassCards: ClassSubclassSummary[] = entries
+    .filter((e) => e.type === 'subclass' && (e.stats as SubclassStats).class.ref === `class/${id}`)
+    .sort((a, b) => {
+      const diff = Number(isOfficial(b)) - Number(isOfficial(a));
+      return diff !== 0 ? diff : a.name.localeCompare(b.name);
+    })
+    .map((sub) => {
+      const subStats = sub.stats as SubclassStats;
+      const byLevel = new Map<number, ClassSubclassFeature[]>();
+      for (const { ref } of subStats.features) {
+        const feat = resolve(ref);
+        if (!feat) continue;
+        const featStats = feat.stats as ClassFeatureStats;
+        for (const fl of featStats.levels) {
+          const level = levelOf(fl);
+          const note = typeof fl === 'number' ? undefined : fl.note;
+          const item: ClassSubclassFeature = { ref, name: feat.name, ...(note !== undefined && { note }) };
+          byLevel.set(level, [...(byLevel.get(level) ?? []), item]);
+        }
+      }
+      const featuresByLevel = [...byLevel.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([level, features]) => ({ level, features }));
+      return {
+        ref: `subclass/${sub.id}`,
+        id: sub.id,
+        name: sub.name,
+        tagline: subStats.tagline,
+        official: isOfficial(sub),
+        ...(sub.source !== undefined && { source: sub.source }),
+        featuresByLevel,
+      };
+    });
+
+  return { featureRows, spellList, subclasses, subclassCards };
 }
 
 /** A class's subclass levels ascend, and only a homebrew class lists `spells`. */

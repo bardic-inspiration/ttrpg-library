@@ -12,7 +12,7 @@ import { anchorId } from '../../lib/rules.ts';
 import definition from '../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '../../rulesets/dnd-5e-2024/types.ts';
 import ClassProgression from '../../site/src/components/templates/parts/ClassProgression.tsx';
-import { classProgressionData, type ClassProgressionData } from '../../site/src/lib/class.ts';
+import { classProgressionData, initSubclassCards, type ClassProgressionData } from '../../site/src/lib/class.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
 import { rulesData } from '../../site/src/lib/rules.ts';
 
@@ -50,7 +50,7 @@ function progressionProps(id: string): ClassProgressionData {
     d,
     featuresByRef,
     { names, ruleset: loaded.entry.ruleset, paths },
-    (d.subclasses?.length ?? 0) > 0 ? `#section-${loaded.entry.id}-subclasses` : undefined,
+    (d.subclasses?.length ?? 0) > 0 ? '#section-subclasses' : undefined,
   );
 }
 
@@ -204,5 +204,86 @@ describe('ClassProgression island', () => {
     expect(barbPanel.textContent).not.toContain('Prepared spells');
     expect(barbPanel.textContent).not.toContain('Spell slots');
     expect(barbPanel.textContent).not.toContain('Pact slots');
+  });
+
+  it('overlays selected subclass features on ClassProgression at level 3 and later subclass levels when a Subclasses card is toggled, and restores when toggled off', () => {
+    const props = progressionProps('wizard');
+    const { mountEl: root } = mount(props, 3);
+
+    const picker = document.createElement('section');
+    picker.id = 'section-subclasses';
+    picker.setAttribute('data-subclass-picker', '');
+    picker.innerHTML = (props.subclasses ?? [])
+      .map(
+        (sub) => `
+      <article class="subclass-card" data-subclass-id="${sub.id}" data-selected="false">
+        <button type="button" aria-pressed="false" data-subclass-toggle="${sub.id}" data-class-id="wizard" data-label-on="On timeline" data-label-off="Show on timeline">Show on timeline</button>
+      </article>
+    `,
+      )
+      .join('');
+    document.body.appendChild(picker);
+
+    try {
+      initSubclassCards(picker);
+
+      const evokerCard = picker.querySelector<HTMLElement>('[data-subclass-id="evoker"]')!;
+      const evokerBtn = picker.querySelector<HTMLButtonElement>('[data-subclass-toggle="evoker"]')!;
+      const chroniclerCard = picker.querySelector<HTMLElement>('[data-subclass-id="chronicler"]')!;
+      const chroniclerBtn = picker.querySelector<HTMLButtonElement>('[data-subclass-toggle="chronicler"]')!;
+      const panel = root.querySelector('[aria-live="polite"]')!;
+
+      // Before selecting: level 3 shows Wizard Subclass only.
+      expect(panel.textContent).toContain('Wizard Subclass');
+      expect(panel.textContent).not.toContain('Evocation Savant');
+
+      // Click Evoker toggle: card highlights, level 3 shows Wizard Subclass alongside Evoker features.
+      act(() => {
+        evokerBtn.click();
+      });
+      expect(evokerBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(evokerBtn.textContent).toBe('On timeline');
+      expect(evokerCard.dataset.selected).toBe('true');
+      expect(panel.textContent).toContain('Wizard Subclass');
+      expect(panel.textContent).toContain('Evoker');
+      expect(panel.textContent).toContain('Evocation Savant');
+      expect(panel.textContent).toContain('Potent Cantrip');
+      expect(panel.innerHTML).toContain('href="/dnd-5e-2024/subclass/evoker/#class-feature-evoker-evocation-savant"');
+
+      // Level 6: Evoker's Sculpt Spells replaces generic "Subclass feature", and Earlier includes level-3 Evoker features.
+      setSlider(root, 6);
+      expect(panel.textContent).toContain('Sculpt Spells');
+      expect(panel.textContent).not.toContain('Subclass feature');
+      const earlierAt6 = [...panel.querySelectorAll('.class-progression__earlier a')].map((a) => a.textContent);
+      expect(earlierAt6).toContain('Wizard Subclass');
+      expect(earlierAt6).toContain('Evocation Savant');
+      expect(earlierAt6).toContain('Potent Cantrip');
+
+      // Switch to Chronicler: Evoker deselects, panel updates to Chronicler level 6 feature.
+      act(() => {
+        chroniclerBtn.click();
+      });
+      expect(evokerBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(evokerBtn.textContent).toBe('Show on timeline');
+      expect(evokerCard.dataset.selected).toBe('false');
+      expect(chroniclerBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(chroniclerCard.dataset.selected).toBe('true');
+      expect(panel.textContent).toContain('Chronicler');
+      expect(panel.textContent).not.toContain('Sculpt Spells');
+
+      // Toggle Chronicler off: generic "Subclass feature" returns at level 6 and subclass features clear from Earlier.
+      act(() => {
+        chroniclerBtn.click();
+      });
+      expect(chroniclerBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(chroniclerBtn.textContent).toBe('Show on timeline');
+      expect(chroniclerCard.dataset.selected).toBe('false');
+      expect(panel.textContent).toContain('Subclass feature');
+      expect(panel.textContent).not.toContain('Chronicler');
+      const earlierAfterOff = [...panel.querySelectorAll('.class-progression__earlier a')].map((a) => a.textContent);
+      expect(earlierAfterOff).not.toContain('Evocation Savant');
+    } finally {
+      picker.remove();
+    }
   });
 });
