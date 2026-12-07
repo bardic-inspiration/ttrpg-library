@@ -50,7 +50,7 @@ const features = components.map(({ entry: feature }, index, all) => {
             </div>
             {!isLast && <div class="subclass-timeline__line" aria-hidden="true" />}
           </div>
-          <section class="subclass-timeline__card" data-type={feature.type}>
+          <section class="subclass-timeline__card">
             <Heading level={level + 1} id={id} class="subclass-feature__title">{feature.name}</Heading>
             <RulesText text={stats.text} refs={refs} />
           </section>
@@ -59,8 +59,8 @@ const features = components.map(({ entry: feature }, index, all) => {
     </div>
   ) : (
     <div class="subclass-features">
-      {features.map(({ feature, stats, id, heading }) => (
-        <section class="subclass-feature" id={id} data-type={feature.type}>
+      {features.map(({ stats, id, heading }) => (
+        <section class="subclass-feature" id={id}>
           <Heading level={level + 1} class="statblock-heading">{heading}</Heading>
           <RulesText text={stats.text} refs={refs} />
         </section>

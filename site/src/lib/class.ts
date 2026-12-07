@@ -5,7 +5,7 @@
 // spell a `{ref:…}` token, so they render with the site's table style.
 
 import { anchorId } from '../../../lib/rules.ts';
-import { levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
+import { levelFeatures, levelOf } from '../../../rulesets/dnd-5e-2024/classes.ts';
 import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
 import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
 import type { TocItem } from './accordion.ts';
@@ -532,8 +532,9 @@ export function subclassTrackData(
 ): SubclassTrackData {
   const byLevel = new Map<number, { id: string; name: string }[]>();
   for (const f of features) {
-    const lvl = featureLevel(f.stats);
-    byLevel.set(lvl, [...(byLevel.get(lvl) ?? []), { id: f.id, name: f.name }]);
+    for (const level of f.stats.levels.map(levelOf)) {
+      byLevel.set(level, [...(byLevel.get(level) ?? []), { id: f.id, name: f.name }]);
+    }
   }
   const subclassSet = new Set(parent.subclassLevels);
   const classSet = new Set(parent.classFeatureLevels);
