@@ -121,6 +121,7 @@
   }
 
   .toolbar__filters {
+    position: relative;
     display: flex;
     flex-wrap: var(--toolbar-filters-wrap);
     align-items: center;
@@ -161,6 +162,7 @@
   }
 
   .filter-button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
@@ -448,7 +450,7 @@
   .list-table tbody tr {
     border-block-end: var(--list-row-rule);
 
-    &:hover {
+    &:not(.list-table__group-row):hover {
       background: var(--list-row-hover);
     }
 
@@ -470,10 +472,14 @@
         box-shadow: var(--list-selected-bar);
       }
     }
+  }
 
-    &:last-child {
-      border-block-end: 0;
-    }
+  .list-table tbody tr.list-table__group-row {
+    border-block-end: 0;
+  }
+
+  .list-table tbody:last-child tr:last-child {
+    border-block-end: 0;
   }
 
   .list-table td,
@@ -481,6 +487,36 @@
     padding: var(--space-2xs) var(--space-xs);
     vertical-align: middle;
     text-align: start;
+  }
+
+  .list-table tbody th.list-table__group {
+    padding: var(--space-s) var(--space-xs) var(--space-2xs);
+    font-weight: normal;
+  }
+
+  .list-table__group-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .list-table__group-title {
+    font-family: var(--font-heading);
+    font-size: var(--list-group-size);
+    color: var(--list-group-color);
+  }
+
+  .list-table__group-rule {
+    flex: 1;
+    block-size: var(--border-width);
+    background: var(--list-group-rule);
+  }
+
+  .list-table__group-count {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .list-table__name {
@@ -563,6 +599,94 @@
     border: var(--flag-border);
     border-radius: var(--radius-tag);
     font-size: var(--flag-size);
+    font-weight: var(--font-weight-strong);
+
+    &[data-flag='c'] {
+      color: var(--flag-concentration-color);
+      border-color: var(--flag-concentration-color);
+    }
+
+    &[data-flag='r'] {
+      color: var(--flag-ritual-color);
+      border-color: var(--flag-ritual-color);
+    }
+  }
+
+  .school-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--school-glyph-size);
+    block-size: var(--school-glyph-size);
+    border-radius: 50%;
+    background: var(--school-color);
+    color: var(--color-on-accent);
+    font-family: var(--font-heading);
+    font-size: var(--school-glyph-font-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .school-glyph--chip {
+    inline-size: var(--school-glyph-chip-size);
+    block-size: var(--school-glyph-chip-size);
+    font-size: var(--school-glyph-chip-font-size);
+  }
+
+  .chip:has(.school-glyph) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding-inline-start: var(--space-3xs);
+  }
+
+  .chip[aria-pressed='true'] .school-glyph--chip {
+    outline: var(--border-width) solid var(--color-on-accent);
+  }
+
+  .list-table__cast {
+    display: inline-block;
+    padding: var(--cast-pill-padding);
+    border-radius: var(--chip-radius);
+    background: var(--cast-bg);
+    color: var(--cast-text);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+
+    &[data-cast='bonus-action'] {
+      background: var(--cast-bonus-bg);
+      color: var(--cast-bonus-text);
+    }
+
+    &[data-cast='reaction'] {
+      background: var(--cast-reaction-bg);
+      color: var(--cast-reaction-text);
+    }
+
+    &[data-cast='minute'],
+    &[data-cast='hour'] {
+      background: var(--cast-long-bg);
+      color: var(--cast-long-text);
+    }
+  }
+
+  .list-table__abbrs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+
+  .list-table__abbr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--class-pill-size);
+    block-size: var(--class-pill-size);
+    border-radius: 50%;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--class-pill-font-size);
     font-weight: var(--font-weight-strong);
   }
 

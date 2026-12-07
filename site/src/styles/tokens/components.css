@@ -479,6 +479,29 @@
     --toolbar-block-size: 0px;
     --list-dot-size: 0.6em;
     --flag-border: var(--border-width) solid var(--color-rule-strong);
+    --flag-concentration-color: var(--accent-spell);
+    --flag-ritual-color: var(--olive-700);
+    --list-group-size: var(--font-size-group-title);
+    --list-group-rule: var(--color-rule-strong);
+    --list-group-color: var(--accent);
+    --school-glyph-size: var(--size-school-glyph);
+    --school-glyph-chip-size: var(--size-school-glyph-chip);
+    --school-glyph-font-size: var(--font-size-school-glyph);
+    --school-glyph-chip-font-size: var(--font-size-school-glyph-chip);
+    --cast-pill-padding: var(--size-cast-pill-block) var(--size-cast-pill-inline);
+    --cast-bg: var(--color-sheet-inset);
+    --cast-text: var(--color-text-secondary);
+    --cast-bonus-bg: var(--amber-50);
+    --cast-bonus-text: var(--amber-700);
+    --cast-reaction-bg: var(--plum-50);
+    --cast-reaction-text: var(--plum-700);
+    --cast-long-bg: var(--color-callout-bg);
+    --cast-long-text: var(--accent-spell);
+    --class-pill-size: var(--size-class-pill);
+    --class-pill-font-size: var(--font-size-hb-tag);
+    --class-pill-bg: var(--color-official-bg);
+    --class-pill-text: var(--accent-class);
+    --class-chip-padding: var(--size-cast-pill-block) var(--space-xs);
     --filter-button-height: var(--size-filter-button);
     --filter-button-radius: var(--radius-control);
     --filter-chip-border: var(--border-width) solid var(--color-rule-strong);
@@ -525,6 +548,15 @@
     --class-subclass-highlight: var(--color-save-dot);
     --class-table-level-width: var(--size-class-table-level);
     --class-table-pb-width: var(--size-class-table-pb);
+
+    /* Spell preview: 72px school seal and 2x2 trait tiles. */
+    --spell-seal-size: var(--size-spell-seal);
+    --spell-seal-shadow: var(--shadow-spell-seal);
+    --spell-seal-label-size: var(--font-size-spell-seal-label);
+    --spell-seal-value-size: var(--font-size-spell-seal-value);
+    --spell-trait-bg: var(--color-sheet-raised);
+    --spell-trait-padding: var(--space-2xs) var(--space-xs);
+    --spell-trait-radius: var(--radius-card);
 
     /* Badges. */
     --badge-font: var(--font-ui);
@@ -582,6 +614,7 @@
     /* The selected row's accent bar, at its start. */
     --list-selected-bar: inset var(--list-bar-width) 0 0 var(--accent);
     --filter-active-bg: color-mix(in srgb, var(--accent) 9%, transparent);
+    --list-group-color: var(--accent);
     --callout-title-color: var(--accent);
     --tabs-active-border: var(--accent);
     --slider-accent: var(--accent);

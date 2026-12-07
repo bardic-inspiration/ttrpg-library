@@ -71,3 +71,13 @@ export const higherLevelsLabel = (): string => sayText('spell.higherLevels');
 
 /** Callout title for a cantrip's level scaling. */
 export const cantripUpgradeLabel = (): string => sayText('spell.cantripUpgrade');
+
+/** "Level 3 Evocation · Concentration · Ritual", or "Evocation Cantrip". */
+export function previewMetaLine(s: SpellStats): string {
+  const school = name('school', s.school);
+  const base = s.level === 0 ? sayText('spell.cantrip', { school }) : sayText('spell.leveled', { level: String(s.level), school });
+  const parts = [base];
+  if (s.duration.concentration) parts.push(sayText('spell.concentrationTag'));
+  if (s.ritual) parts.push(sayText('spell.ritualTag'));
+  return parts.join(' · ');
+}

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import registryJson from '../../../config/types.json' with { type: 'json' };
 import { galleryConfig, typeKey, type FilterDef, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { activeChips, cell, clearAll, countLine, headerSort, narrowed, presetText, rangeText } from '../../../site/src/lib/gallery/list.ts';
+import { activeChips, cell, clearAll, countLine, groupRecords, headerSort, narrowed, presetText, rangeText } from '../../../site/src/lib/gallery/list.ts';
 import { parseQuery, typeConfig } from '../../../site/src/lib/gallery/state.ts';
 import { addAllToCart, type CartStore } from '../../../site/src/lib/cart.ts';
 import { ADD_LIMIT, addAllLabel, addedMessage } from '../../../site/src/lib/collection.ts';
@@ -43,6 +43,34 @@ describe('cells', () => {
     });
   });
 
+  it('read spell school glyphs, cast-time pills, and class abbreviations with custom fallback', () => {
+    const config = galleryConfig(own, {
+      names: { 'class/bard': 'Bard', 'class/wizard': 'Wizard', 'class/artificer': 'Artificer' },
+      groups: {},
+      publishers: {},
+      chips: {},
+    });
+    const spell = config.types.get('dnd-5e-2024/spell')!;
+    const school = spell.columns.find((c) => c.path === 'stats.school')!;
+    const cast = spell.columns.find((c) => c.path === 'stats.castingTime.unit')!;
+    const classes = spell.columns.find((c) => c.path === 'stats.classes')!;
+    const entry = record({
+      id: 's',
+      type: 'spell',
+      facets: { 'stats.school': 'enchantment', 'stats.castingTime.unit': 'bonus-action', 'stats.classes': ['class/bard', 'class/wizard', 'class/artificer'] },
+    });
+    expect(cell(school, entry)).toEqual({ kind: 'school', school: 'enchantment', letter: 'E', text: 'Enchantment' });
+    expect(cell(cast, entry)).toEqual({ kind: 'cast', unit: 'bonus-action', text: 'Bonus Action' });
+    expect(cell(classes, entry)).toEqual({
+      kind: 'abbrs',
+      items: [
+        { abbr: 'Bd', name: 'Bard' },
+        { abbr: 'Wz', name: 'Wizard' },
+        { abbr: 'Ar', name: 'Artificer' },
+      ],
+    });
+  });
+
   it('read a true boolean column as Yes, and a false one as missing', () => {
     const item = galleryConfig(own).types.get('dnd-5e-2024/item')!;
     const attunement = item.columns.find((c) => c.path === 'stats.attunement.required')!;
@@ -54,6 +82,36 @@ describe('cells', () => {
     expect(headerSort({ path: 'name', dir: 'asc' }, 'stats.cr')).toEqual({ path: 'stats.cr', dir: 'asc' });
     expect(headerSort({ path: 'stats.cr', dir: 'asc' }, 'stats.cr')).toEqual({ path: 'stats.cr', dir: 'desc' });
     expect(headerSort({ path: 'stats.cr', dir: 'desc' }, 'stats.cr')).toEqual({ path: 'stats.cr', dir: 'asc' });
+  });
+});
+
+describe('groupRecords', () => {
+  const spellInfo = galleryConfig(own).types.get('dnd-5e-2024/spell')!;
+  const levelDef = spellInfo.groupBy!;
+  const noun = { label: spellInfo.label, plural: spellInfo.plural };
+  const s = (id: string, level: number) => record({ id, type: 'spell', facets: { 'stats.level': level } });
+
+  it('groups records while preserving input order for both asc and desc sorts', () => {
+    const asc = [s('a', 0), s('b', 0), s('c', 1), s('d', 3), s('e', 9)];
+    expect(groupRecords(asc, levelDef, noun).map((g) => ({ label: g.label, count: g.count, ids: g.records.map((r) => r.id) }))).toEqual([
+      { label: 'Cantrips', count: '2 spells', ids: ['a', 'b'] },
+      { label: 'Level 1', count: '1 spell', ids: ['c'] },
+      { label: 'Level 3', count: '1 spell', ids: ['d'] },
+      { label: 'Level 9', count: '1 spell', ids: ['e'] },
+    ]);
+
+    const desc = [s('e', 9), s('d', 3), s('c', 1), s('a', 0), s('b', 0)];
+    expect(groupRecords(desc, levelDef, noun).map((g) => ({ label: g.label, count: g.count, ids: g.records.map((r) => r.id) }))).toEqual([
+      { label: 'Level 9', count: '1 spell', ids: ['e'] },
+      { label: 'Level 3', count: '1 spell', ids: ['d'] },
+      { label: 'Level 1', count: '1 spell', ids: ['c'] },
+      { label: 'Cantrips', count: '2 spells', ids: ['a', 'b'] },
+    ]);
+  });
+
+  it('uses singular/plural entry counts when no type noun is given', () => {
+    expect(groupRecords([s('a', 0)], levelDef).map((g) => g.count)).toEqual(['1 entry']);
+    expect(groupRecords([s('a', 1), s('b', 1)], levelDef).map((g) => g.count)).toEqual(['2 entries']);
   });
 });
 

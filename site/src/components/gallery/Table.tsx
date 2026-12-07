@@ -2,8 +2,8 @@
 // the type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
 // columns hide as the table's container narrows. Without `onSort` and `onCart`, it's the static table
 // the page shows without JavaScript: no sort buttons and no bookmarks.
-import { NAME, SOURCE, type ColumnDef, type LibraryRecord, type SortKey } from '../../lib/gallery/config.ts';
-import { cell, headerSort, isHomebrew, sortable, type Cell } from '../../lib/gallery/list.ts';
+import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '../../lib/gallery/config.ts';
+import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '../../lib/gallery/list.ts';
 import { cartKey } from '../../lib/cart.ts';
 import Bookmark from '../cart/Bookmark.tsx';
 import { SortButton } from '../shared/Controls.tsx';
@@ -17,6 +17,10 @@ export interface TableProps {
   sources: Map<string, string>;
   sort: SortKey;
   onSort?: (sort: SortKey) => void;
+  /** Optional facet to group rows by when sorted by that facet. */
+  groupBy?: FilterDef;
+  /** Singular/plural item noun for group counts (e.g. `Spell` / `Spells`). */
+  groupNoun?: { label: string; plural: string };
   /** The Collection's keys; with `onCart`, each row has its bookmark. */
   inCart?: ReadonlySet<string>;
   onCart?: (record: LibraryRecord, on: boolean) => void;
@@ -60,7 +64,7 @@ function CellView({ value }: { value: Cell }) {
     return (
       <span class="list-table__flags">
         {value.flags.map((flag) => (
-          <span key={flag.letter} class="list-table__flag" title={flag.label}>
+          <span key={flag.letter} class="list-table__flag" data-flag={flag.letter.toLowerCase()} title={flag.label}>
             <span aria-hidden="true">{flag.letter}</span>
             <span class="visually-hidden">{flag.label}</span>
           </span>
@@ -72,6 +76,30 @@ function CellView({ value }: { value: Cell }) {
       <span class="list-table__rarity" data-rarity={value.rarity}>
         <span class="list-table__dot" aria-hidden="true" />
         {value.text}
+      </span>
+    );
+  if (value.kind === 'school')
+    return (
+      <span class="school-glyph" data-school={value.school} title={value.text}>
+        <span aria-hidden="true">{value.letter}</span>
+        <span class="visually-hidden">{value.text}</span>
+      </span>
+    );
+  if (value.kind === 'cast')
+    return (
+      <span class="list-table__cast" data-cast={value.unit}>
+        {value.text}
+      </span>
+    );
+  if (value.kind === 'abbrs')
+    return (
+      <span class="list-table__abbrs">
+        {value.items.map((item) => (
+          <span key={item.name} class="list-table__abbr" title={item.name}>
+            <span aria-hidden="true">{item.abbr}</span>
+            <span class="visually-hidden">{item.name}</span>
+          </span>
+        ))}
       </span>
     );
   return <>{value.text}</>;
@@ -93,8 +121,53 @@ function Header({ label, path, sort, onSort, extra }: { label: string; path?: st
   );
 }
 
-export default function Table({ records, columns, subtitles, sources, sort, onSort, inCart, onCart, rows }: TableProps) {
+export default function Table({ records, columns, subtitles, sources, sort, onSort, groupBy, groupNoun, inCart, onCart, rows }: TableProps) {
   const bookmarks = onCart !== undefined;
+  const firstUrl = records[0]?.url;
+  const colSpan = (bookmarks ? 1 : 0) + 2 + columns.length;
+  const groups = groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined;
+
+  const renderRow = (record: LibraryRecord) => {
+    const source = sources.get(record.url) ?? '';
+    const subtitle = subtitles[record.url];
+    return (
+      <tr key={record.url} data-type={record.type} {...rowProps(rows, record, record.url === firstUrl, 'aria-selected')}>
+        {bookmarks && (
+          <td class="list-table__bookmark">
+            <Bookmark name={record.name} inCart={inCart?.has(cartKey(record)) ?? false} onChange={(on) => onCart(record, on)} />
+          </td>
+        )}
+        <th scope="row" class="list-table__name">
+          <a href={record.url} onClick={rows && (() => rows.onFollow(record))}>
+            {record.name}
+          </a>
+          {subtitle && <span class="list-table__subtitle">{subtitle}</span>}
+        </th>
+        {columns.map((column, i) => {
+          const value = cell(column, record);
+          const numeric = value.kind === 'text' && value.numeric;
+          return (
+            <td
+              key={column.path}
+              class={`list-table__cell${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
+            >
+              <CellView value={value} />
+            </td>
+          );
+        })}
+        <td class="list-table__cell list-table__source list-table__col--p1" title={source}>
+          {isHomebrew(record) && (
+            <span class="hb-tag" title="Homebrew">
+              <span aria-hidden="true">HB</span>
+              <span class="visually-hidden">Homebrew</span>
+            </span>
+          )}
+          <span class="list-table__source-name">{source}</span>
+        </td>
+      </tr>
+    );
+  };
+
   return (
     <table class="list-table">
       <thead>
@@ -118,48 +191,24 @@ export default function Table({ records, columns, subtitles, sources, sort, onSo
           <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra=" list-table__source list-table__col--p1" />
         </tr>
       </thead>
-      <tbody>
-        {records.map((record, index) => {
-          const source = sources.get(record.url) ?? '';
-          const subtitle = subtitles[record.url];
-          return (
-            <tr key={record.url} data-type={record.type} {...rowProps(rows, record, index === 0, 'aria-selected')}>
-              {bookmarks && (
-                <td class="list-table__bookmark">
-                  <Bookmark name={record.name} inCart={inCart?.has(cartKey(record)) ?? false} onChange={(on) => onCart(record, on)} />
-                </td>
-              )}
-              <th scope="row" class="list-table__name">
-                <a href={record.url} onClick={rows && (() => rows.onFollow(record))}>
-                  {record.name}
-                </a>
-                {subtitle && <span class="list-table__subtitle">{subtitle}</span>}
+      {groups ? (
+        groups.map((group) => (
+          <tbody key={group.key}>
+            <tr class="list-table__group-row">
+              <th scope="rowgroup" colSpan={colSpan} class="list-table__group">
+                <span class="list-table__group-inner">
+                  <span class="list-table__group-title">{group.label}</span>
+                  <span class="list-table__group-rule" aria-hidden="true" />
+                  <span class="list-table__group-count">{group.count}</span>
+                </span>
               </th>
-              {columns.map((column, i) => {
-                const value = cell(column, record);
-                const numeric = value.kind === 'text' && value.numeric;
-                return (
-                  <td
-                    key={column.path}
-                    class={`list-table__cell${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
-                  >
-                    <CellView value={value} />
-                  </td>
-                );
-              })}
-              <td class="list-table__cell list-table__source list-table__col--p1" title={source}>
-                {isHomebrew(record) && (
-                  <span class="hb-tag" title="Homebrew">
-                    <span aria-hidden="true">HB</span>
-                    <span class="visually-hidden">Homebrew</span>
-                  </span>
-                )}
-                <span class="list-table__source-name">{source}</span>
-              </td>
             </tr>
-          );
-        })}
-      </tbody>
+            {group.records.map(renderRow)}
+          </tbody>
+        ))
+      ) : (
+        <tbody>{records.map(renderRow)}</tbody>
+      )}
     </table>
   );
 }

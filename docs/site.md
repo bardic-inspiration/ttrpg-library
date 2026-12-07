@@ -40,6 +40,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `guideline` | The type's guideline file ([generation.md](generation.md#guidelines)) |
 | `facets` | The `stats.*` and `derived.*` paths lifted into `library.json` and offered as filters and sorts; a facet with `"cardOnly": true` is lifted for display alone (a column, a key line), offered as neither |
 | `defaultSort` | `<path>:<asc|desc>`: the sort the type's page opens on, and the style guide's gallery returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
+| `groupBy` | Optional facet path: groups the table's rows by this facet when sorted by it |
 | `filters` | The filters the type's toolbar shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), a `control`, and for a range, optional `presets` (below). A facet left out is still lifted, sorted by, and shown in columns |
 | `columns` | The table's columns after the name, in order ([Gallery](#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2 }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide first as the table narrows, then priority 1; a column without one never hides. A label left out is the facet's |
 | `view` | `"table"` or `"cards"`: the layout the type's list opens in ([Gallery](#gallery) "The page"). Default `"table"` |
@@ -819,11 +820,18 @@ type's registry `columns`, then **Source**.
 - **Cells** read facet values as the type's filters do (formats,
   vocabularies, ref names; `cell` in `list.ts`). A number is tabular and
   right-aligned, its header too; a rarity reads as a colored dot
-  (`data-rarity`) and its label; a true boolean reads "Yes"; a missing or
+  (`data-rarity`) and its label; a spell school reads as a circular glyph
+  (`data-school`) with its full name; a casting-time unit reads as a pill
+  (`data-cast`); a column with an `abbr` vocabulary reads as circular
+  abbreviation pills with full names; a true boolean reads "Yes"; a missing or
   false value is a dash. The first column after Name is bold, in ink.
-- **Flags** read as small lettered squares with a strong-rule border, one per
+- **Flags** read as small lettered squares (`data-flag`), one per
   toggle filter that's true ("C", "R"), each titled with its filter's label
   and read by it.
+- **Grouped rows.** When a type configures `groupBy` and the table is sorted by
+  that facet, rows group into `<tbody>` sections under a group-header row with
+  the group heading and singular/plural entry count; any other sort renders flat
+  rows.
 - **Source** is the source's name, ellipsized, with its full name as a title:
   the entry's `source`, an official entry without one under its ruleset's
   official source, homebrew without one as "Uncollected homebrew". A homebrew
@@ -906,7 +914,10 @@ radius, and the float shadow. The pane's knobs are tokens in
   ([Print](export.md#print)); a primitive with a card has one too
   (`fragmentEntries` in `site/src/lib/rules.ts`). Classes (`class-page`) render
   `components/gallery/ClassPreview.astro` instead (7 trait tiles, a 20-level
-  features table, and linked subclass cards). The pane fetches only the
+  features table, and linked subclass cards), and spells (`spell-card`) render
+  `components/gallery/SpellPreview.astro` (school seal, 4 trait tiles, effect
+  prose, Higher-Level / Cantrip Upgrade `Callout`, linked class chips, and any
+  embedded stat block). The pane fetches only the
   fragment it shows, once per page load, and the type's page carries the
   templates' styles. While it loads the pane reads "Loading the preview…"; if
   it fails, "The preview couldn’t be loaded. Open the page instead."

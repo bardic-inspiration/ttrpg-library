@@ -81,7 +81,7 @@ const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegis
   ) : (
     <div class="type-list__sheet type-list__sheet--static">
       <section class="type-list__results" aria-label="Results">
-        <Table records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} />
+        <Table records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} groupBy={info.groupBy} groupNoun={{ label: info.label, plural: info.plural }} />
       </section>
     </div>
   )}

@@ -56,6 +56,7 @@ export interface TypeConfig {
   plural: string;
   template: string;
   facets: Facet[];
+  groupBy?: string;
   similar?: SimilarConfig;
   card?: CardConfig;
   [key: string]: unknown;
