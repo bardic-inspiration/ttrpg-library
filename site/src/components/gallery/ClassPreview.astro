@@ -3,10 +3,9 @@
 // 7 trait tiles in a 2-col grid, a plain 3-column Features by level table (rows 1–20), and linked
 // subclass cards. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
 import { anchorId } from '../../../../lib/rules';
-import { isOfficial } from '../../../../rulesets/module.ts';
 import { signed } from '../../../../rulesets/dnd-5e-2024/derive.ts';
-import type { ClassStats, DerivedClass, LinkedClass, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { entryPath, rawEntries, type LoadedEntry } from '../../lib/library';
+import type { ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import { entryPath, type LoadedEntry } from '../../lib/library';
 import { url } from '../../lib/url';
 import { joinWith, list, name, sayText, toPlain } from '../../lib/wording';
 import StatusTag from '../shared/StatusTag.astro';
@@ -55,21 +54,15 @@ const featureRows = (d.featureRows ?? []).map((row, index) => {
   };
 });
 
-const allSubclasses = new Map(
-  rawEntries()
-    .filter((e) => e.ruleset === entry.ruleset && e.type === 'subclass')
-    .map((e) => [`subclass/${e.id}`, e]),
-);
-const subclasses = (d.subclasses ?? []).map((key) => {
-  const sub = allSubclasses.get(key);
-  const stats = sub?.stats as SubclassStats | undefined;
-  return {
-    href: url(`${entry.ruleset}/${key}/`),
-    name: sub?.name ?? names.get(key) ?? key,
-    tagline: stats?.tagline,
-    official: sub ? isOfficial(sub) : isOfficial(entry),
-  };
-});
+const listedSubclasses = new Set(d.subclasses ?? []);
+const subclasses = (d.subclassCards ?? [])
+  .filter((sub) => listedSubclasses.has(sub.ref))
+  .map((sub) => ({
+    href: url(`${entry.ruleset}/${sub.ref}/`),
+    name: sub.name,
+    tagline: sub.tagline,
+    official: sub.official,
+  }));
 ---
 <div class="class-preview">
   <dl class="class-preview__traits">
