@@ -497,6 +497,30 @@ describe('derivation', () => {
       'dnd-5e-2024',
     );
     expect(fighterTrack.labels.map((l) => [l.start, l.end])).toEqual([[3, 7], [7, 10], [10, 15], [15, 18], [18, 21]]);
+
+    const multiTrack = subclassTrackData(
+      {
+        ref: 'class/fighter',
+        name: 'Fighter',
+        primaryAbility: { abilities: ['str', 'dex'], join: 'or' },
+        savingThrows: ['str', 'con'],
+        hitDie: 'd10',
+        subclassLevels: [3, 7, 10, 15, 18],
+        classFeatureLevels: [1, 2, 4, 5, 6, 8, 9, 11, 12, 13, 14, 16, 17, 19, 20],
+      },
+      [
+        { id: 'class-feature-multi', name: 'Combat Superiority', stats: { levels: [3, { level: 10, note: 'd10' }], text: 'x' } },
+        { id: 'class-feature-7', name: 'Know Your Enemy', stats: { levels: [7], text: 'x' } },
+      ],
+      'dnd-5e-2024',
+    );
+    expect(multiTrack.cells[2]).toMatchObject({ level: 3, kind: 'subclass', href: '#class-feature-multi' });
+    expect(multiTrack.cells[9]).toMatchObject({ level: 10, kind: 'subclass', href: '#class-feature-multi' });
+    expect(multiTrack.labels.map((l) => [l.level, l.text])).toEqual([
+      [3, 'Combat Superiority'],
+      [7, 'Know Your Enemy'],
+      [10, 'Combat Superiority'],
+    ]);
   });
 });
 
@@ -625,6 +649,7 @@ describe('the pages', async () => {
     expect(page).not.toContain('<details');
     expect(page).not.toContain('class="toc"');
     expect(page).toContain('subclass-timeline');
+    expect(page).not.toContain('data-type="class-feature"');
     expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="subclass-feature__title">Dragon Wings</h3>');
     expect(page).toContain('<caption>Draconic Spells</caption>');
     // Two level-3 features: first is solid, second gets subclass-timeline__medal--repeat.
@@ -641,6 +666,7 @@ describe('the pages', async () => {
     expect(printed).not.toContain('subclass-parent-band');
     expect(printed).not.toContain('subclass-siblings');
     expect(printed).not.toContain('subclass-track');
+    expect(printed).not.toContain('data-type="class-feature"');
     expect(printed).toContain('id="class-feature-draconic-sorcery-dragon-wings"');
     expect(printed).toContain('<h3 class="statblock-heading">Level 14: Dragon Wings</h3>');
     expect(printed).toContain('<caption>Draconic Spells</caption>');

@@ -68,6 +68,7 @@
 
   .conditions-list__row {
     display: grid;
+    min-inline-size: 0;
     gap: var(--space-3xs);
     border-block-end: var(--list-row-rule);
     transition: background-color var(--duration-quick);
@@ -86,11 +87,12 @@
     }
   }
 
-  .conditions-list__pick {
+  .button.conditions-list__pick {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
     inline-size: 100%;
+    min-inline-size: 0;
     block-size: auto;
     padding: var(--space-xs) var(--space-s);
     border: 0;
@@ -144,7 +146,7 @@
     margin-block-start: var(--space-3xs);
   }
 
-  .conditions-list__chip {
+  .button.conditions-list__chip {
     block-size: auto;
     padding: var(--space-3xs) var(--space-2xs);
     border: var(--term-chip-border);

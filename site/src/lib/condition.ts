@@ -104,7 +104,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
 
   for (const link of links) {
     if (link.path.startsWith('stats.immunities.conditions')) {
-      immuneCreatures.add(link.key);
+      if (link.key.startsWith('creature/')) immuneCreatures.add(link.key);
       continue;
     }
     if (link.key.startsWith('condition/') || link.key.startsWith('glossary/')) continue;

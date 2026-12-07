@@ -142,13 +142,14 @@ describe('conditionCausedBy', () => {
     expect(resKeys).not.toContain('condition/mired');
   });
 
-  it('deduplicates repeated refs from the same entry and sorts official entries before homebrew', () => {
+  it('deduplicates repeated refs from the same entry, filters immuneCreatures to creature entries, and sorts official before homebrew', () => {
     const customCtx = {
       data,
       targets: new Map([
         ['creature/alpha-beast', { type: 'creature', name: 'Alpha Beast', path: 'dnd-5e-2024/creature/alpha-beast/', official: false, sourceName: 'Homebrew' }],
         ['creature/zebra-fiend', { type: 'creature', name: 'Zebra Fiend', path: 'dnd-5e-2024/creature/zebra-fiend/', official: true, keyLine: 'CR 3 · Fiend' }],
         ['class-feature/monk-strike', { type: 'class-feature', name: 'Monk › Stunning Strike', path: 'dnd-5e-2024/class/monk/#class-feature-monk-strike', official: true }],
+        ['character/immune-hero', { type: 'character', name: 'Immune Hero', path: 'dnd-5e-2024/character/immune-hero/', official: false }],
       ]),
       links: new Map([
         [
@@ -157,6 +158,7 @@ describe('conditionCausedBy', () => {
             refs: [],
             refBy: [
               { path: 'stats.immunities.conditions[0]', key: 'creature/immune-golem' },
+              { path: 'stats.immunities.conditions[0]', key: 'character/immune-hero' },
               { path: 'stats.actions[0].onHit', key: 'creature/alpha-beast' },
               { path: 'stats.actions[1].onHit', key: 'creature/alpha-beast' },
               { path: 'stats.actions[0].onFailure', key: 'creature/zebra-fiend' },
