@@ -1,0 +1,58 @@
+/*
+ * The landing page's wide search (docs/site.md#landing-page): its form without JavaScript, then the
+ * search field (header/search.css), resting on "Look up anything:" and a fading entry name.
+ */
+@layer components {
+  .landing__search {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-xs);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--landing-search-width);
+    block-size: var(--landing-search-height);
+    margin-block: var(--space-s) var(--space-m);
+    padding-inline: var(--space-s);
+    border: var(--control-border);
+    border-radius: var(--control-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--sheet-shadow);
+    font-family: var(--control-font);
+    font-size: var(--text-body);
+    color: var(--color-text-muted);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & label {
+      display: flex;
+      color: var(--color-text-muted);
+    }
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      padding-inline: 0;
+      border: 0;
+      background: transparent;
+      font-size: var(--text-body);
+    }
+  }
+
+  .landing__search.site-search {
+    --site-search-padding: var(--space-s);
+    --site-search-gap: var(--space-xs);
+  }
+
+  .landing__suggestion {
+    color: var(--color-text);
+    opacity: 0;
+    transition: opacity var(--duration-slow) ease;
+
+    &[data-visible='true'] {
+      opacity: 1;
+    }
+  }
+}

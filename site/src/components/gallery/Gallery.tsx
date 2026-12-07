@@ -9,7 +9,7 @@ import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '../../lib/gallery/config.ts';
 import { isActive, isDefaultScope, parseQuery, toQuery, typeConfig, typeValue, withoutType, type FilterValue, type GalleryState } from '../../lib/gallery/state.ts';
 import { libraryMenu } from '../../lib/gallery/menu.ts';
-import { computeView } from '../../lib/gallery/view.ts';
+import { applyFilters, computeView, matchedFilters } from '../../lib/gallery/view.ts';
 import { activeChips, clearAll, countLine, narrowed, sourceNames } from '../../lib/gallery/list.ts';
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '../../lib/gallery/preview.ts';
@@ -161,10 +161,12 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     saveSet(listSet(shown, `${window.location.pathname}${window.location.search}`, info.plural));
   }, [shown, info]);
 
-  // The header's Collection and Export read the records the list loaded.
+  // The header's Collection and Export read the records the list loaded, and its search suggests
+  // from the entries passing the list's filters (docs/site.md#search).
+  const filtered = useMemo(() => (records ? applyFilters(records, matchedFilters(config, state.filters)) : undefined), [records, config, state.filters]);
   useEffect(() => {
-    publishView(all ? { records: all } : {});
-  }, [all]);
+    publishView(all ? { records: all, filtered } : {});
+  }, [all, filtered]);
 
   if (failed) return <p class="gallery__status">The library couldn’t be loaded. Try reloading the page.</p>;
   if (!records || !info) return <p class="gallery__status">Loading the library…</p>;

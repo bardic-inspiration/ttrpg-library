@@ -1,5 +1,5 @@
-// The search palette (docs/site.md#search-palette): rules-index loading, recently viewed entries,
-// ranking and grouping entries and rules together, match highlighting, and global shortcut checks.
+// Search (docs/site.md#search): rules-index loading, recently viewed entries, ranking entries and
+// rules together for the search field's dropdown, match highlighting, and global shortcut checks.
 // Pure functions (plus wrapped storage and fetchFresh caching), so the island stays a thin view.
 
 import { cartKey } from './cart.ts';
@@ -24,8 +24,8 @@ export interface RulesIndexItem {
   html: string;
 }
 
-/** Maximum results shown per group in the palette. */
-export const MAX_PER_GROUP = 6;
+/** Maximum suggestions in the search field's dropdown. */
+export const MAX_SUGGESTIONS = 6;
 
 /** Maximum recently viewed detail pages kept in local storage. */
 export const MAX_RECENT = 8;
@@ -33,8 +33,11 @@ export const MAX_RECENT = 8;
 /** Local storage key for recently viewed detail pages. */
 export const RECENT_STORAGE_KEY = 'ttrpg-library:recent';
 
-/** Custom window event dispatched to open the search palette from outside HeaderActions (e.g. landing page). */
-export const OPEN_PALETTE_EVENT = 'ttrpg-library:open-palette';
+/** Window event a search field dispatches to open the Recent Searches modal, which HeaderActions hosts. */
+export const OPEN_RECENT_EVENT = 'ttrpg-library:open-recent';
+
+/** Marks the page's search field, which the search shortcuts focus. */
+export const SEARCH_FIELD_ATTR = 'data-site-search';
 
 export interface PaletteItem {
   /** Unique id for ARIA `aria-activedescendant`. */
@@ -44,8 +47,8 @@ export interface PaletteItem {
   name: string;
   /** Key line (for entries) or rules page title (for rules), shown at the right. */
   meta: string;
-  /** Group label: type `plural` or `"Rules"`. */
-  group: string;
+  /** The type's label (for entries) or rules page title (for rules), which the dropdown shows. */
+  label: string;
   /** Entry type key (for accent color), or `'rule'` for rules. */
   type: string;
   /** Destination URL (under site base). */
@@ -54,12 +57,6 @@ export interface PaletteItem {
   record?: LibraryRecord;
   /** Present when `kind === 'rule'`. */
   rule?: RulesIndexItem;
-}
-
-export interface PaletteGroup {
-  label: string;
-  type: string;
-  items: PaletteItem[];
 }
 
 export interface TextHighlight {
@@ -196,13 +193,12 @@ function makeEntryItem(
   const info = config.types.get(typeKey(record.ruleset, record.type));
   const typeCfg = registry[record.ruleset]?.types[record.type];
   const meta = info ? keyLine(phraseBook(record.ruleset), info, record.facets) : (typeCfg?.label ?? record.type);
-  const group = typeCfg?.plural ?? record.type;
   return {
     optionId: `palette-opt-${prefix}-${record.ruleset}-${record.type}-${record.id}`,
     kind: 'entry',
     name: record.name,
     meta,
-    group,
+    label: typeCfg?.label ?? record.type,
     type: record.type,
     url: record.url,
     record,
@@ -215,56 +211,34 @@ function makeRuleItem(rule: RulesIndexItem, base: string, ruleset: string): Pale
     kind: 'rule',
     name: rule.title,
     meta: rule.pageTitle,
-    group: 'Rules',
+    label: rule.pageTitle,
     type: 'rule',
     url: `${base}${ruleset}/rules/${rule.page}/#${rule.id}`,
     rule,
   };
 }
 
+/** Records in the page's ruleset, whose search never mixes rulesets. */
+const inRuleset = (entries: LibraryRecord[], ruleset: string) => entries.filter((e) => e.ruleset === ruleset);
+
 /**
- * Ranks and groups entries and rules for the search palette.
- * Empty query returns Recently viewed (last 8 detail pages still in `entries`), then Conditions.
- * Non-empty query searches all entries and rules (deduplicating carded primitives), ranks by
- * exact > startsWith > word-prefix > contains (conditions & rules a step ahead of entries at the
- * same rank, then shorter names first), and groups by type plural or "Rules" (up to 6 per group,
- * groups ordered by their best result).
+ * Ranks entries and rules matching a query, best first: exact > startsWith > word-prefix > contains
+ * (conditions and rules a step ahead of entries at the same rank, then shorter names first).
+ * Searches the page's ruleset alone and drops a rule whose URL an entry already carries (a carded
+ * primitive). An empty query matches nothing.
  */
-export function buildPaletteGroups(
+export function searchItems(
   query: string,
   entries: LibraryRecord[],
   rules: RulesIndexItem[],
   registry: Registry,
   facetData: FacetData = NO_FACET_DATA,
-  options: { base: string; ruleset: string; recent?: string[] },
-): PaletteGroup[] {
-  const config = galleryConfig(registry, facetData);
-  const scoped = entries.filter((e) => e.ruleset === options.ruleset);
+  options: { base: string; ruleset: string },
+): PaletteItem[] {
   const q = fold(query.trim());
-
-  if (!q) {
-    const groups: PaletteGroup[] = [];
-    const byKey = new Map(scoped.map((r) => [cartKey(r), r]));
-    const recentItems = (options.recent ?? [])
-      .map((k) => byKey.get(k))
-      .filter((r): r is LibraryRecord => r !== undefined)
-      .slice(0, MAX_RECENT)
-      .map((r) => makeEntryItem(r, config, registry, 'recent'));
-    if (recentItems.length > 0) {
-      groups.push({ label: 'Recently viewed', type: 'recent', items: recentItems });
-    }
-    const conditions = scoped
-      .filter((r) => r.type === 'condition')
-      .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
-      .map((r) => makeEntryItem(r, config, registry, 'cond'));
-    if (conditions.length > 0) {
-      const label = registry[options.ruleset]?.types.condition?.plural ?? 'Conditions';
-      groups.push({ label, type: 'condition', items: conditions });
-    }
-    return groups;
-  }
-
-  // Deduplicate carded primitives: if a library.json record already points at a rule's URL, keep the entry.
+  if (!q) return [];
+  const config = galleryConfig(registry, facetData);
+  const scoped = inRuleset(entries, options.ruleset);
   const entryUrls = new Set(scoped.map((r) => r.url));
 
   interface Scored {
@@ -312,17 +286,42 @@ export function buildPaletteGroups(
       a.sortName.localeCompare(b.sortName, 'en', { sensitivity: 'base' }) ||
       (a.item.url < b.item.url ? -1 : a.item.url > b.item.url ? 1 : 0),
   );
+  return scored.map((s) => s.item);
+}
 
-  const byGroup = new Map<string, PaletteGroup>();
-  for (const { item } of scored) {
-    let group = byGroup.get(item.group);
-    if (!group) {
-      group = { label: item.group, type: item.type, items: [] };
-      byGroup.set(item.group, group);
-    }
-    if (group.items.length < MAX_PER_GROUP) group.items.push(item);
-  }
-  return [...byGroup.values()];
+/**
+ * The search field's dropdown suggestions: the best `MAX_SUGGESTIONS` matches for the query among
+ * `entries` (the current filter set) and `rules` (empty where the filter set leaves rules out).
+ */
+export function buildSuggestions(
+  query: string,
+  entries: LibraryRecord[],
+  rules: RulesIndexItem[],
+  registry: Registry,
+  options: { base: string; ruleset: string },
+): PaletteItem[] {
+  return searchItems(query, entries, rules, registry, NO_FACET_DATA, options).slice(0, MAX_SUGGESTIONS);
+}
+
+/**
+ * The Recent Searches modal's items: the last eight detail pages still in `entries`, newest first,
+ * narrowed by the modal's query when it has one.
+ */
+export function recentItems(
+  query: string,
+  entries: LibraryRecord[],
+  registry: Registry,
+  facetData: FacetData = NO_FACET_DATA,
+  options: { ruleset: string; recent: string[] },
+): PaletteItem[] {
+  const config = galleryConfig(registry, facetData);
+  const byKey = new Map(inRuleset(entries, options.ruleset).map((r) => [cartKey(r), r]));
+  const q = fold(query.trim());
+  return options.recent
+    .map((k) => byKey.get(k))
+    .filter((r): r is LibraryRecord => r !== undefined && (!q || matchRank(r.name, q) !== -1))
+    .slice(0, MAX_RECENT)
+    .map((r) => makeEntryItem(r, config, registry, 'recent'));
 }
 
 /** Whether a keydown event is targeting an editable field where `/` should type normally. */
@@ -333,10 +332,10 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Whether a keydown event toggles the search palette:
+ * Whether a keydown event toggles focus on the search field:
  * `Ctrl+K` / `⌘+K` anywhere, or `/` outside an editable field.
  */
-export function isPaletteShortcut(event: KeyboardEvent): boolean {
+export function isSearchShortcut(event: KeyboardEvent): boolean {
   if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
     return true;
   }

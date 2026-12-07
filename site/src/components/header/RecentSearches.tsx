@@ -1,24 +1,17 @@
-// The search palette (docs/site.md#search-palette): modal dialog searching every entry in
-// library.json and every section in data/<ruleset>/rules.json, with a live preview beside the
-// results from 56rem and full-screen below 35rem.
+// The Recent Searches modal (docs/site.md#recent-searches): a dialog listing the recently viewed
+// entries alone, which its field narrows, with a live preview beside them from 56rem and
+// full-screen below 35rem. The search field's dropdown opens it.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import type { FacetData, LibraryRecord, Registry } from '../../lib/gallery/config.ts';
 import { previewUrl } from '../../lib/gallery/preview.ts';
 import { splitNameHeader } from '../../lib/detail.ts';
-import {
-  buildPaletteGroups,
-  highlightMatch,
-  loadRulesIndex,
-  readRecent,
-  type PaletteItem,
-  type RulesIndexItem,
-} from '../../lib/palette.ts';
+import { highlightMatch, readRecent, recentItems, type PaletteItem } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import Modal, { ComboboxInput } from '../shared/Modal.tsx';
 
-export interface SearchPaletteProps {
+export interface RecentSearchesProps {
   open: boolean;
   onClose: () => void;
   returnFocus?: () => HTMLElement | null | undefined;
@@ -31,7 +24,7 @@ export interface SearchPaletteProps {
 
 const fragmentCache = new Map<string, { html: string; subtitle?: string }>();
 
-export default function SearchPalette({
+export default function RecentSearches({
   open,
   onClose,
   returnFocus,
@@ -40,10 +33,9 @@ export default function SearchPalette({
   registry,
   facetData,
   loadRecords,
-}: SearchPaletteProps) {
+}: RecentSearchesProps) {
   const [query, setQuery] = useState('');
   const [records, setRecords] = useState<LibraryRecord[]>([]);
-  const [rules, setRules] = useState<RulesIndexItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -65,11 +57,10 @@ export default function SearchPalette({
     queueMicrotask(() => inputRef.current?.focus());
     if (loaded) return;
     let alive = true;
-    Promise.all([loadRecords(), loadRulesIndex(base, ruleset)])
-      .then(([recs, rls]) => {
+    loadRecords()
+      .then((recs) => {
         if (!alive) return;
         setRecords(recs);
-        setRules(rls);
         setLoaded(true);
       })
       .catch(() => {
@@ -78,14 +69,9 @@ export default function SearchPalette({
     return () => {
       alive = false;
     };
-  }, [open, base, ruleset, loaded]);
+  }, [open, loaded]);
 
-  const groups = useMemo(
-    () => buildPaletteGroups(query, records, rules, registry, facetData, { base, ruleset, recent }),
-    [query, records, rules, registry, facetData, base, ruleset, recent],
-  );
-
-  const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const flat = useMemo(() => recentItems(query, records, registry, facetData, { ruleset, recent }), [query, records, registry, facetData, ruleset, recent]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -159,20 +145,18 @@ export default function SearchPalette({
     );
   };
 
-  let flatCursor = 0;
-
   return (
-    <Modal id="search-palette" label="Search library" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
+    <Modal id="recent-searches" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
       <div class="palette__sheet">
         <div class="palette__field">
           <SearchIcon class="palette__icon" />
           <ComboboxInput
             inputRef={inputRef}
             class="palette__input"
-            label="Search creatures, spells, items, rules"
+            label="Filter recent searches"
             controls="palette-results"
             activeDescendant={selected?.optionId}
-            placeholder="Search creatures, spells, items, rules…"
+            placeholder="Filter recent searches…"
             value={query}
             onInput={setQuery}
             onKeyDown={onInputKeyDown}
@@ -182,61 +166,46 @@ export default function SearchPalette({
 
         <div class="palette__body">
           <div class="palette__results">
-            {/* Messages stay outside the listbox, which holds only groups of options. */}
+            {/* Messages stay outside the listbox, which holds only options. */}
             {!loaded && (
               <p class="palette__empty" role="status">
                 Loading…
               </p>
             )}
-            {loaded && flat.length === 0 && query.trim() !== '' && (
+            {loaded && flat.length === 0 && (
               <p class="palette__empty" role="status">
-                Nothing matches “{query.trim()}”. Try a shorter word.
+                {query.trim() === '' ? 'No recent searches yet. Entries you open show up here.' : `Nothing recent matches “${query.trim()}”.`}
               </p>
             )}
-            <div ref={listRef} id="palette-results" role="listbox" aria-label="Search results">
+            <div ref={listRef} id="palette-results" role="listbox" aria-label="Recent Searches">
               {loaded &&
-                groups.map((group) => (
-                  <div class="palette__group" role="group" aria-label={group.label} key={group.label}>
-                    <p class="palette__group-label" aria-hidden="true">
-                      {group.label}
-                    </p>
-                    {group.items.map((item) => {
-                      const idx = flatCursor++;
-                      const isSelected = idx === activeIndex;
-                      return (
-                        <a
-                          key={item.optionId}
-                          id={item.optionId}
-                          role="option"
-                          aria-selected={isSelected}
-                          href={item.url}
-                          class={`palette__option${isSelected ? ' palette__option--selected' : ''}`}
-                          data-type={item.kind === 'entry' ? item.type : undefined}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={(event) => {
-                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                            event.preventDefault();
-                            navigate(item);
-                          }}
-                        >
-                          <span class="palette__option-name">{renderName(item.name)}</span>
-                          <span class="palette__option-meta">{item.meta}</span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                ))}
+                flat.map((item, idx) => {
+                  const isSelected = idx === activeIndex;
+                  return (
+                    <a
+                      key={item.optionId}
+                      id={item.optionId}
+                      role="option"
+                      aria-selected={isSelected}
+                      href={item.url}
+                      class={`palette__option${isSelected ? ' palette__option--selected' : ''}`}
+                      data-type={item.type}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        navigate(item);
+                      }}
+                    >
+                      <span class="palette__option-name">{renderName(item.name)}</span>
+                      <span class="palette__option-meta">{item.meta}</span>
+                    </a>
+                  );
+                })}
             </div>
           </div>
 
           <div class="palette__preview" role="region" aria-label="Preview">
-            {selected?.kind === 'rule' && selected.rule && (
-              <div class="palette__preview-inner palette__preview-inner--rule">
-                <p class="eyebrow palette__preview-eyebrow">{selected.rule.pageTitle}</p>
-                <h2 class="palette__preview-title">{selected.rule.title}</h2>
-                <div class="palette__preview-content" dangerouslySetInnerHTML={{ __html: selected.rule.html }} />
-              </div>
-            )}
             {selected?.kind === 'entry' && selected.record && (
               <div class="palette__preview-inner" data-type={selected.record.type}>
                 <p class="eyebrow palette__preview-eyebrow">{selected.meta}</p>

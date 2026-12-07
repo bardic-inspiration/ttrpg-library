@@ -1,11 +1,10 @@
 // The page header's controls (docs/site.md#page-header): search, then, right-justified, the
 // Collection button, whose drawer holds export. Without JavaScript, search is a form that opens a
-// type's page with the query (`?q=`). Once hydrated, it becomes a field-styled button that opens
-// the search palette (docs/site.md#search-palette), which `/` or Ctrl/⌘ K also toggles on every
-// page; the header also hosts rule and entry hover/click previews (docs/site.md#rule-and-entry-previews).
-// A landing page has its own search button, so the top bar leaves search out there; a type's page
-// keeps it, since the palette searches everything.
-import { useEffect, useRef, useState } from 'preact/hooks';
+// type's page with the query (`?q=`). Once hydrated, it becomes the search field (docs/site.md#search),
+// which `/` or Ctrl/⌘ K focuses on every page. The header hosts the Recent Searches modal, which a
+// search field opens, and rule and entry hover/click previews (docs/site.md#rule-and-entry-previews).
+// A landing page has its own search field, so the top bar leaves search out there.
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { cartKey } from '../../lib/cart.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
@@ -15,15 +14,15 @@ import { phraseBook } from '../../lib/phrases.ts';
 import { typeKey } from '../../lib/type-key.ts';
 import { cartTarget, setTarget, type TargetEntry } from '../../lib/gallery/selection.ts';
 import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '../../lib/library-view.ts';
-import { isPaletteShortcut, OPEN_PALETTE_EVENT } from '../../lib/palette.ts';
+import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import CollectionDrawer, { type CollectionEntry } from '../cart/CollectionDrawer.tsx';
 import { useCart } from '../cart/useCart.ts';
 import SetActions from '../export/SetActions.tsx';
-import Button from '../shared/Button.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import HoverPreview from './HoverPreview.tsx';
-import SearchPalette from './SearchPalette.tsx';
+import RecentSearches from './RecentSearches.tsx';
+import SearchBox from './SearchBox.tsx';
 import './header.css';
 
 export interface HeaderActionsProps {
@@ -64,7 +63,7 @@ export default function HeaderActions({
 }: HeaderActionsProps) {
   const [ready, setReady] = useState(initial);
   const [view, setView] = useState<LibraryView | undefined>(() => (library ? currentView() : undefined));
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const cart = useCart();
 
@@ -78,28 +77,33 @@ export default function HeaderActions({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // The shortcuts focus the page's search field, or leave it when it has focus.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isPaletteShortcut(event)) return;
+      if (!isSearchShortcut(event)) return;
+      const field = document.querySelector<HTMLInputElement>(`[${SEARCH_FIELD_ATTR}]`);
+      if (!field) return;
       event.preventDefault();
-      setPaletteOpen((was) => {
-        if (!was) lastTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        return !was;
-      });
+      if (document.activeElement === field) field.blur();
+      else field.focus();
     };
-    const onOpenEvent = (event: Event) => {
+    const onOpenRecent = (event: Event) => {
       const detail = (event as CustomEvent<{ trigger?: HTMLElement | null }>).detail;
       lastTrigger.current = detail?.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-      setPaletteOpen(true);
+      setRecentOpen(true);
     };
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener(OPEN_PALETTE_EVENT, onOpenEvent);
+    window.addEventListener(OPEN_RECENT_EVENT, onOpenRecent);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener(OPEN_PALETTE_EVENT, onOpenEvent);
+      window.removeEventListener(OPEN_RECENT_EVENT, onOpenRecent);
     };
   }, []);
 
   const records = async (): Promise<LibraryRecord[]> => (library && view?.records ? view.records : loadLibrary(base));
+  // On a type's page, search suggests from the entries passing the list's filters; elsewhere, from
+  // every entry and rule of the ruleset.
+  const filtered = library ? view?.filtered : undefined;
+  const loadScope = useCallback(async () => filtered ?? loadLibrary(base), [filtered, base]);
   const describe = async (keys: string[]): Promise<CollectionEntry[]> => {
     const byKey = new Map((await records()).map((r) => [cartKey(r), r]));
     const config = galleryConfig(registry, facetData);
@@ -116,20 +120,17 @@ export default function HeaderActions({
     <div class="header-actions">
       {search !== undefined &&
         (ready ? (
-          <Button
-            variant="secondary"
-            class="header-search header-search--button"
-            onClick={(event) => {
-              lastTrigger.current = event.currentTarget;
-              setPaletteOpen(true);
-            }}
-          >
-            <SearchIcon />
-            <span class="header-search__label">Search creatures, spells, items, rules…</span>
-            <span class="header-search__kbd">
-              <Kbd>/</Kbd>
-            </span>
-          </Button>
+          <SearchBox
+            id="header-search"
+            class="header-search"
+            base={base}
+            ruleset={ruleset}
+            registry={registry}
+            loadEntries={loadScope}
+            withRules={filtered === undefined}
+            placeholder="Search creatures, spells, items, rules…"
+            hint={<Kbd>/</Kbd>}
+          />
         ) : (
           <form class="header-search" role="search" action={search} method="get">
             <label for="site-q">
@@ -151,9 +152,9 @@ export default function HeaderActions({
       )}
       {ready && (
         <>
-          <SearchPalette
-            open={paletteOpen}
-            onClose={() => setPaletteOpen(false)}
+          <RecentSearches
+            open={recentOpen}
+            onClose={() => setRecentOpen(false)}
             returnFocus={() => lastTrigger.current}
             base={base}
             ruleset={ruleset}

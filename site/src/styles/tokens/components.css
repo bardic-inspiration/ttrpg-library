@@ -563,7 +563,7 @@
     --badge-border: var(--border-width) solid var(--accent);
     --badge-text: var(--accent);
 
-    /* Top bar search trigger and Search palette (docs/site.md#search-palette). */
+    /* Top bar search field and the Recent Searches modal (docs/site.md#search, docs/site.md#recent-searches). */
     --header-search-height: var(--size-header-search-height);
     --header-search-kbd-display: none;
     --palette-width: 100%;
@@ -667,8 +667,8 @@
 }
 
 /*
- * Search palette phone breakpoint: from 35rem up, the palette floats 8vh from the top with rounded
- * corners, and the top bar's search button shows its `/` keyboard hint.
+ * Recent Searches phone breakpoint: from 35rem up, the modal floats 8vh from the top with rounded
+ * corners, and the top bar's search field shows its `/` keyboard hint.
  */
 @layer tokens {
   @media (width >= 35rem) {

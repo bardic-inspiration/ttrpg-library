@@ -1,0 +1,145 @@
+/*
+ * The search field and its dropdown of suggestions (docs/site.md#search). Its frame comes from the
+ * class it's given: `.header-search` in the top bar, `.landing__search` on a landing page.
+ */
+@layer components {
+  .site-search {
+    --site-search-padding: var(--space-xs);
+    --site-search-gap: var(--space-2xs);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--site-search-gap);
+    padding-inline: var(--site-search-padding);
+    box-sizing: border-box;
+    border: var(--control-border);
+    border-radius: var(--control-radius);
+    background: var(--sheet-bg);
+    color: var(--color-text-muted);
+    font-family: var(--control-font);
+
+    &:hover,
+    &:focus-within {
+      border-color: var(--color-rule-strong);
+    }
+
+    &:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .site-search__icon {
+    flex-shrink: 0;
+  }
+
+  .site-search .site-search__input {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* The resting text, over the empty field in place of its placeholder. */
+  .site-search__idle {
+    position: absolute;
+    inset-inline: calc(var(--site-search-padding) + var(--icon-size) + var(--site-search-gap)) var(--site-search-padding);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .site-search__hint {
+    display: var(--header-search-kbd-display);
+    flex-shrink: 0;
+  }
+
+  .site-search__menu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline: 0;
+    z-index: var(--hover-preview-z);
+    padding-block: var(--space-3xs);
+    border: var(--popover-border);
+    border-radius: var(--control-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--preview-shadow);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .site-search__status {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  .site-search__option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    --site-search-label-color: var(--accent-rule);
+
+    &[data-type] {
+      --site-search-label-color: var(--accent);
+    }
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .site-search__option.site-search__option--active {
+    background: var(--palette-selected-bg);
+    color: var(--palette-selected-text);
+    --site-search-label-color: var(--palette-selected-text);
+  }
+
+  /* Recent Searches closes the list, under a rule. */
+  .site-search__recent {
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--entry-row-key-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .site-search__option + .site-search__recent {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .site-search__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-search__label {
+    flex-shrink: 0;
+    font-size: var(--entry-row-key-size);
+    color: var(--site-search-label-color);
+  }
+
+  .site-search__match {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gilt);
+    text-decoration-thickness: var(--border-width-strong);
+  }
+}

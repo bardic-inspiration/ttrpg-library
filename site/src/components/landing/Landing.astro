@@ -11,12 +11,12 @@ import { defaultType, typePath } from '../../lib/gallery/library-url';
 import { url } from '../../lib/url';
 import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
-import Button from '../shared/Button.astro';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
 import StatusTag from '../shared/StatusTag.astro';
 import TermChip from '../shared/TermChip.astro';
 import TypeBar from '../shell/TypeBar.astro';
+import LandingSearch from './LandingSearch';
 
 interface Props {
   registry: Registry;
@@ -38,10 +38,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
       <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
     </form>
-    <Button variant="secondary" class="landing__search landing__search--button" data-landing-palette data-suggestions={JSON.stringify(landing.suggestions)} hidden>
-      <SearchIcon />
-      <span class="landing__search-label">Look up anything:<span class="landing__suggestion" data-landing-suggestion aria-hidden="true"> {landing.suggestions[0]}</span></span>
-    </Button>
+    <LandingSearch client:load base={url()} ruleset={ruleset} suggestions={landing.suggestions} />
   </header>
 
   {landing.quickReference.length > 0 && (
@@ -129,58 +126,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   )}
 </div>
 
-<script>
-  import { OPEN_PALETTE_EVENT } from '../../lib/palette';
-
-  const HOLD_MS = 3000;
-
-  // Shows the official names one at a time in random order, none twice before the rest, fading
-  // each in and out. The span is decorative (aria-hidden); the button's name stays "Look up anything:".
-  function cycleSuggestions(trigger: HTMLElement) {
-    const slot = trigger.querySelector<HTMLElement>('[data-landing-suggestion]');
-    const names: string[] = JSON.parse(trigger.dataset.suggestions ?? '[]');
-    if (!slot || names.length < 2) return;
-    let queue: string[] = [];
-    const next = (): string => {
-      if (queue.length === 0) {
-        queue = [...names];
-        for (let i = queue.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [queue[i], queue[j]] = [queue[j]!, queue[i]!];
-        }
-        if (queue[queue.length - 1] === slot.dataset.shown) queue.unshift(queue.pop()!);
-      }
-      return queue.pop()!;
-    };
-    const show = (name: string) => {
-      slot.textContent = ` ${name}`;
-      slot.dataset.shown = name;
-    };
-    show(next());
-    slot.dataset.visible = 'true';
-    const fade = () => parseFloat(getComputedStyle(slot).transitionDuration) * 1000 || 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      slot.dataset.visible = 'false';
-      setTimeout(() => {
-        show(next());
-        slot.dataset.visible = 'true';
-      }, fade());
-    }, HOLD_MS);
-  }
-
-  const form = document.querySelector<HTMLFormElement>('[data-landing-form]');
-  const trigger = document.querySelector<HTMLButtonElement>('[data-landing-palette]');
-  if (form && trigger) {
-    form.hidden = true;
-    trigger.hidden = false;
-    cycleSuggestions(trigger);
-    trigger.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT, { detail: { trigger } }));
-    });
-  }
-</script>
-
 <style>
   @layer components {
     .landing {
@@ -208,71 +153,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       font-size: var(--landing-lede-size);
       letter-spacing: var(--lede-tracking);
       color: var(--color-text-muted);
-    }
-
-    .landing__search {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: var(--space-xs);
-      box-sizing: border-box;
-      inline-size: 100%;
-      max-inline-size: var(--landing-search-width);
-      block-size: var(--landing-search-height);
-      margin-block: var(--space-s) var(--space-m);
-      padding-inline: var(--space-s);
-      border: var(--control-border);
-      border-radius: var(--control-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-      font-family: var(--control-font);
-      color: var(--color-text-muted);
-
-      &[hidden] {
-        display: none;
-      }
-
-      & label {
-        display: flex;
-        color: var(--color-text-muted);
-      }
-
-      & input {
-        flex: 1;
-        min-inline-size: 0;
-        padding-inline: 0;
-        border: 0;
-        background: transparent;
-        font-size: var(--text-body);
-      }
-    }
-
-    .landing__search--button {
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-body);
-      text-align: start;
-
-      &:hover {
-        border-color: var(--color-rule-strong);
-        background: var(--sheet-bg);
-        color: var(--color-text);
-      }
-    }
-
-    .landing__search-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .landing__suggestion {
-      color: var(--color-text);
-      opacity: 0;
-      transition: opacity var(--duration-slow) ease;
-
-      &[data-visible='true'] {
-        opacity: 1;
-      }
     }
 
     .landing__section {

@@ -1,31 +1,39 @@
-// Accessibility checks for lookup at the table (docs/site.md#search-palette,
-// docs/site.md#rule-and-entry-previews, docs/site.md#rules-pages): the search palette open, a rule
-// preview dialog open, and a rules page with Find in use.
+// Accessibility checks for lookup at the table (docs/site.md#search, docs/site.md#recent-searches,
+// docs/site.md#rule-and-entry-previews, docs/site.md#rules-pages): the search field's dropdown open,
+// the Recent Searches modal open, a rule preview dialog open, and a rules page with Find in use.
 import type { Page } from 'playwright';
 
-/** Opens the search palette via `/` and types a query so results and preview render. */
-export async function openPalette(page: Page): Promise<string[]> {
-  await page.waitForSelector('.header-search--button, [data-landing-palette]');
+/** Focuses the search field via `/` and types a query so its dropdown suggests. */
+export async function openSearch(page: Page): Promise<string[]> {
+  const field = '[data-site-search]';
+  await page.waitForSelector(field);
   await page.keyboard.press('/');
-  const open = await page
-    .waitForSelector('#search-palette[open]', { timeout: 3000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!open) return ['Pressing / did not open #search-palette'];
-  await page.fill('#search-palette .palette__input', 'grap');
+  const focused = await page.evaluate((selector) => document.activeElement?.matches(selector) ?? false, field);
+  if (!focused) return ['Pressing / did not focus the search field'];
+  await page.keyboard.type('grap');
   const hasOption = await page
-    .waitForSelector('#search-palette [role="option"]', { timeout: 5000 })
+    .waitForSelector('.site-search__option[data-type], .site-search__option:not(.site-search__recent)', { timeout: 5000 })
     .then(() => true)
     .catch(() => false);
-  if (!hasOption) return ['Search palette showed no results for "grap"'];
+  if (!hasOption) return ['The search field suggested nothing for "grap"'];
   return [];
 }
 
-/** Closes the open search palette with Escape and verifies it closed. */
-export async function closePaletteProblems(page: Page): Promise<string[]> {
+/** Opens the Recent Searches modal from the dropdown's last row. */
+export async function openRecent(page: Page): Promise<string[]> {
+  await page.click('.site-search__recent');
+  const open = await page
+    .waitForSelector('#recent-searches[open]', { timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  return open ? [] : ['Recent Searches did not open #recent-searches'];
+}
+
+/** Closes the open Recent Searches modal with Escape and verifies it closed. */
+export async function closeRecentProblems(page: Page): Promise<string[]> {
   await page.keyboard.press('Escape');
-  const stillOpen = await page.locator('#search-palette[open]').count();
-  return stillOpen ? ['Escape did not close #search-palette'] : [];
+  const stillOpen = await page.locator('#recent-searches[open]').count();
+  return stillOpen ? ['Escape did not close #recent-searches'] : [];
 }
 
 /** Opens a rule preview dialog by clicking the first rule chip or ref link on the page. */

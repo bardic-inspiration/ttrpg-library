@@ -60,11 +60,15 @@ describe('the header search', () => {
     expect(html).not.toContain('collection');
   });
 
-  it('becomes a palette trigger button with a / hint once hydrated', async () => {
+  it('becomes a search field with a / hint once hydrated, opening no modal when clicked', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } }));
     await act(() => render(h(HeaderActions, { base: BASE, search: SEARCH }), root));
-    const trigger = root.querySelector<HTMLButtonElement>('.header-search--button');
-    expect(trigger).not.toBeNull();
-    expect(trigger!.querySelector('kbd')?.textContent).toBe('/');
+    const field = root.querySelector<HTMLInputElement>('.header-search [role="combobox"]');
+    expect(field).not.toBeNull();
+    expect(root.querySelector('.header-search kbd')?.textContent).toBe('/');
+    await act(() => field!.focus());
+    expect(root.querySelector('dialog[open]')).toBeNull();
+    expect(field!.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('leaves search out when the page gives it no target (the landing page)', () => {
@@ -92,6 +96,56 @@ describe('the Library search', () => {
   it('shows the query from the Library’s URL', async () => {
     await act(() => library('?q=frost'));
     expect(search().value).toBe('frost');
+  });
+});
+
+describe('the search field’s dropdown (docs/site.md#search)', () => {
+  const SEARCH = `${BASE}dnd-5e-2024/creature/`;
+  const library = (query: string) =>
+    render(
+      h(
+        'div',
+        null,
+        h(HeaderActions, { base: BASE, search: SEARCH, library: true }),
+        h(Gallery, { indexUrl: '', base: BASE, records, initialQuery: whole(query) }),
+      ),
+      root,
+    );
+  const field = () => root.querySelector<HTMLInputElement>('.header-search [role="combobox"]')!;
+  const options = () => [...root.querySelectorAll<HTMLElement>('.header-search [role="option"]')];
+  const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } }));
+  });
+
+  it('suggests entries matching its text within the list’s filters, ending with Recent Searches', async () => {
+    await act(() => library('?f.type=class'));
+    await act(() => field().focus());
+    await type(field(), 'wiz');
+    await settle();
+    const names = options().map((o) => o.querySelector('.site-search__name')?.textContent ?? o.textContent);
+    expect(names.at(-1)).toBe('Recent Searches');
+    const suggested = names.slice(0, -1);
+    expect(suggested).toContain('Wizard');
+    const classes = new Set(records.filter((r) => r.type === 'class').map((r) => r.name));
+    expect(suggested.every((n) => classes.has(n!))).toBe(true);
+  });
+
+  it('offers only Recent Searches before any text', async () => {
+    await act(() => library('?f.type=class'));
+    await act(() => field().focus());
+    await settle();
+    expect(options().map((o) => o.textContent)).toEqual(['Recent Searches']);
+  });
+
+  it('opens the Recent Searches modal from its last row', async () => {
+    await act(() => library('?f.type=class'));
+    await act(() => field().focus());
+    await settle();
+    await act(() => options().at(-1)!.click());
+    const dialog = root.querySelector<HTMLDialogElement>('dialog#recent-searches');
+    expect(dialog?.open).toBe(true);
+    expect(dialog?.getAttribute('aria-label')).toBe('Recent Searches');
   });
 });
 
