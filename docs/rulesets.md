@@ -556,6 +556,10 @@ A class derives (`classes.ts`), per level 1–20:
 
 - the proficiency bonus, from the Character Advancement table in
   `tables.json`;
+- `hitPoints` (`die`, `atLevel1`, and `fixedPerLevel`) and `levels`, twenty
+  per-level rows holding proficiency bonus, custom `columns`, cantrips,
+  prepared spells, spell slots or Pact Magic slots, and whether it is a
+  `subclass` level;
 - its spell slots from `spellcasting.progression`: a full caster reads the
   Multiclass Spellcaster table at its level, a half caster at half its level
   rounded up (the Paladin's and Ranger's slots), and a pact caster the Pact

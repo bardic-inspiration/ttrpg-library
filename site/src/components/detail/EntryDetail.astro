@@ -22,6 +22,7 @@ import { sourceBand } from '../../lib/source-band';
 import { typeKey } from '../../lib/type-key';
 import registry from '@library/config/types.json';
 import EntryTemplate from '../templates/EntryTemplate.astro';
+import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
 import EntryFrame from './EntryFrame.astro';
 
 interface Props {
@@ -72,6 +73,7 @@ const info = missingRef
   : baseInfo;
 const key = info ? keyLine(phraseBook(entry.ruleset), info, facets) : typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
+const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
 ---
 <EntryFrame
   loaded={loaded}
@@ -85,7 +87,15 @@ const eyebrow = entryEyebrow(typeLabel, key);
   sections={sections}
   similar={similar}
   pageSource={pageSource}
+  wideHero={isClass}
 >
+  {Astro.slots.has('hero-top') && <slot name="hero-top" slot="hero-top" />}
+  {Astro.slots.has('hero-aside') && <slot name="hero-aside" slot="hero-aside" />}
+  {Astro.slots.has('hero-footer') ? (
+    <slot name="hero-footer" slot="hero-footer" />
+  ) : isClass ? (
+    <ClassGlanceStrip slot="hero-footer" entry={entry} derived={derived} names={names} paths={paths} />
+  ) : null}
   <slot name="actions" slot="actions" />
   <EntryTemplate
     slot="body"

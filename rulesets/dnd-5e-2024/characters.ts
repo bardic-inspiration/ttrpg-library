@@ -2,7 +2,7 @@
 // and what it derives from the entries its refs name, which the build resolves before deriving.
 
 import type { LinkedEntry, LinkedLibrary } from '../module.ts';
-import { levelOf } from './classes.ts';
+import { dieSize, fixedHp, levelOf } from './classes.ts';
 import { abilityMod, attackBonus, saveDc, withModifier } from './derive.ts';
 import { categoryOf } from './equipment.ts';
 import type {
@@ -51,10 +51,6 @@ function need<T>(library: LinkedLibrary, key: string): LinkedEntry & { stats: T 
   if (!found) throw new Error(`character: ${key} doesn't resolve`);
   return found as LinkedEntry & { stats: T };
 }
-
-/** The fixed Hit Points per level after the first: half the die, plus 1 (SRD 5.2 "Character Creation"). */
-const fixedHp = (die: number): number => die / 2 + 1;
-const dieSize = (die: ClassStats['hitDie']): number => Number(die.slice(1));
 
 /** Equipment an equipped entry is: itself, or an item's one base item or its named `base`. */
 export function equipmentOf(library: LinkedLibrary, equipped: { ref: string; base?: { ref: string } }): { key: string; stats: EquipmentStats } | undefined {

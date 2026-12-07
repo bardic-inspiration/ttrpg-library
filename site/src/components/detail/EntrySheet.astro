@@ -8,8 +8,7 @@ import type { Provenance } from '../../lib/detail';
 import { heroSubtitle, splitNameHeader } from '../../lib/detail';
 import { present } from '../../lib/display';
 import { renderMarkdown } from '../../lib/markdown';
-import { url } from '../../lib/url';
-import ArtFrame from '../templates/parts/ArtFrame.astro';
+import EntryHero from './EntryHero.astro';
 
 interface Props {
   loaded: LoadedEntry;
@@ -22,31 +21,25 @@ interface Props {
   bodyHtml?: string;
   /** Pre-extracted hero subtitle HTML paired with `bodyHtml`. */
   subtitleHtml?: string;
+  /** Omit the hero when EntryFrame renders a wide hero above the sheet and margin. */
+  hideHero?: boolean;
 }
 
-const { loaded, typeLabel, eyebrow, provenance, names, paths, bodyHtml, subtitleHtml } = Astro.props;
+const { loaded, typeLabel, eyebrow, provenance, names, paths, bodyHtml, subtitleHtml, hideHero = false } = Astro.props;
 const { entry } = loaded;
 const split = bodyHtml === undefined ? splitNameHeader(await Astro.slots.render('body')) : undefined;
 const body = bodyHtml ?? split!.body;
 const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabel, entry.summary) : subtitleHtml;
-// A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
-const nameParts = entry.name.split('/');
 ---
 <article class="entry-sheet" data-type={entry.type}>
-  <header class="entry-hero">
-    {entry.image && (
-      <div class="entry-detail__art">
-        <ArtFrame name={entry.name} src={url(entry.image)} />
-      </div>
-    )}
-    <div class="entry-detail__intro">
-      <p class="eyebrow entry-detail__eyebrow">{eyebrow}</p>
-      <h1 class="entry-detail__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
-      {subtitle && <p class="entry-detail__subtitle" set:html={subtitle} />}
-      {present(entry.summary) && <p class="entry-detail__summary">{entry.summary}</p>}
-      <slot name="actions" />
-    </div>
-  </header>
+  {!hideHero && (
+    <EntryHero entry={entry} eyebrow={eyebrow} subtitle={subtitle}>
+      {Astro.slots.has('hero-top') && <slot name="hero-top" slot="top" />}
+      {Astro.slots.has('hero-aside') && <slot name="hero-aside" slot="aside" />}
+      <slot name="actions" slot="actions" />
+      {Astro.slots.has('hero-footer') && <slot name="hero-footer" slot="footer" />}
+    </EntryHero>
+  )}
 
   <div class="entry-body">
     <Fragment set:html={body} />
@@ -87,54 +80,6 @@ const nameParts = entry.name.split('/');
       min-inline-size: 0;
       container-type: inline-size;
       container-name: entry-sheet;
-    }
-
-    .entry-hero {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
-      gap: var(--space-m);
-      align-items: start;
-      padding-block-end: var(--space-m);
-      margin-block-end: var(--space-m);
-      border-block-end: var(--border-width) solid var(--color-rule-strong);
-      position: relative;
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block-end: calc(-1 * var(--border-width-strong));
-        inline-size: var(--detail-hero-bar-width);
-        block-size: var(--detail-hero-bar-height);
-        background: var(--accent);
-      }
-    }
-
-    .entry-detail__intro {
-      display: grid;
-      gap: var(--space-2xs);
-      min-inline-size: 0;
-    }
-
-    .entry-detail__eyebrow {
-      --eyebrow-color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .entry-detail__name {
-      font-size: var(--title-detail);
-    }
-
-    .entry-detail__subtitle {
-      font-style: italic;
-      font-size: var(--detail-subtitle-size);
-      color: var(--color-text-secondary);
-    }
-
-    .entry-detail__summary {
-      font-size: var(--entry-summary-size);
-      color: var(--color-text-secondary);
-      max-inline-size: var(--detail-summary-width);
     }
 
     /* One column as wide as the sheet: an `auto` track would grow to a wide table's width. */

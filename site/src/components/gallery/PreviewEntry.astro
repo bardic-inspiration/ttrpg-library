@@ -13,14 +13,16 @@ interface Props {
   names: Map<string, string>;
   /** Paths of primitives' and groups' anchors, for links to rules data. */
   paths?: Map<string, string>;
+  /** Preview fragments render static fallback markup without interactive islands. */
+  embedded?: boolean;
 }
 
-const { loaded, names, paths } = Astro.props;
+const { loaded, names, paths, embedded = true } = Astro.props;
 const { entry, derived } = loaded;
 ---
 <div class="preview-entry" data-id={entry.id} data-type={entry.type}>
   <WithoutNameHeader>
-    <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} />
+    <EntryTemplate entry={entry} derived={derived} names={names} paths={paths} components={loaded.components} refBy={loaded.refBy} shown={loaded.shown} mode="screen" level={2} embedded={embedded} />
   </WithoutNameHeader>
 </div>
 

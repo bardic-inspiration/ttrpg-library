@@ -209,6 +209,7 @@
     --size-ability-pad-top: 0.35rem;
     --size-ability-pad-inline: 0.2rem;
     --size-ability-pad-bottom: 0.4rem;
+    --size-class-glance-col: 10.625rem;
     /* Search palette, rule/entry hover preview, and rules pages. */
     --size-header-search-width: 40rem;
     --size-header-search-height: 2.5rem;

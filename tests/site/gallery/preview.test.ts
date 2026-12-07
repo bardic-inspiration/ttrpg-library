@@ -39,9 +39,9 @@ describe('preview fragments', () => {
   });
 
   it('render the template on screen, without its name header, the sections under the pane’s h2', async () => {
-    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { createContainer } = await import('../container.ts');
     const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(PreviewEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
     expect(html).toMatch(/^\s*<div class="preview-entry[^"]*" data-id="cinder-hound" data-type="creature"/);
     expect(html).toContain('data-mode="screen"');
@@ -49,6 +49,17 @@ describe('preview fragments', () => {
     expect(html).not.toMatch(/<h2[^>]*>Cinder Hound<\/h2>/);
     expect(html).toMatch(/<h3[^>]*>/);
     expect(html).not.toContain('<html');
+  });
+
+  it('keep class preview fragments lean without mounting the ClassProgression island', async () => {
+    const { createContainer } = await import('../container.ts');
+    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
+    const container = await createContainer();
+    const html = await container.renderToString(PreviewEntry, { props: { loaded: lib.byId('wizard'), names: lib.names } });
+    expect(html).toContain('data-progression-fallback');
+    expect(html).toContain('<caption>Wizard Features</caption>');
+    expect(html).not.toContain('<astro-island');
+    expect(html).not.toContain('class-progression__mount');
   });
 
   it('drop only the first stat-block header, so an embedded card keeps its own', () => {

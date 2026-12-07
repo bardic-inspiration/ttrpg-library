@@ -3,26 +3,72 @@
 // their class-feature components.
 
 import { isOfficial, type Issue, type LinkedEntry, type LinkedLibrary, type LinkTarget } from '../module.ts';
-import type { ClassFeatureStats, ClassSpell, ClassStats, DerivedClass, FeatureLevel, LinkedClass, SpellStats, SubclassStats, Tables } from './types.ts';
+import type { ClassFeatureStats, ClassLevel, ClassSpell, ClassStats, DerivedClass, FeatureLevel, LinkedClass, SpellStats, SubclassStats, Tables } from './types.ts';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 /** A feature level's number, with or without a note. */
 export const levelOf = (level: FeatureLevel): number => (typeof level === 'number' ? level : level.level);
 
+/** The die size of a hit die string (`"d8"` -> `8`). */
+export const dieSize = (die: ClassStats['hitDie']): number => Number(die.slice(1));
+
+/** The fixed Hit Points per level after the first: half the die, plus 1 (SRD 5.2 "Character Creation"). */
+export const fixedHp = (die: number): number => die / 2 + 1;
+
 /**
- * The proficiency bonus at each level, from the Character Advancement table, and the slots from
- * `progression`: a full caster reads the Multiclass Spellcaster table at its level, a half caster
- * at half its level rounded up, and a pact caster the Pact Magic table.
+ * The proficiency bonus, hit points, and per-level progression (levels 1–20) from `stats` and
+ * `tables`: a full caster reads the Multiclass Spellcaster table at its level, a half caster at
+ * half its level rounded up, and a pact caster the Pact Magic table.
  */
 export function deriveClass(stats: ClassStats, tables: Tables): DerivedClass {
   const progression = stats.spellcasting?.progression;
+  const spellSlots =
+    progression === 'full'
+      ? LEVELS.map((level) => [...tables.multiclassSpellSlots[level - 1]!])
+      : progression === 'half'
+        ? LEVELS.map((level) => [...tables.multiclassSpellSlots[Math.ceil(level / 2) - 1]!])
+        : undefined;
+  const pactSlots = progression === 'pact' ? tables.pactMagic.map((row) => ({ ...row })) : undefined;
+  const die = dieSize(stats.hitDie);
+  const levels: ClassLevel[] = LEVELS.map((level, i) => ({
+    level,
+    proficiencyBonus: tables.proficiencyBonusByLevel[i]!,
+    columns: (stats.columns ?? []).map((c) => ({ name: c.name, value: c.values[i]! })),
+    ...(stats.spellcasting?.cantrips !== undefined && { cantrips: stats.spellcasting.cantrips[i]! }),
+    ...(stats.spellcasting !== undefined && { prepared: stats.spellcasting.prepared[i]! }),
+    ...(spellSlots !== undefined && { spellSlots: [...spellSlots[i]!] }),
+    ...(pactSlots !== undefined && { pactSlots: { ...pactSlots[i]! } }),
+    subclass: stats.subclassLevels.includes(level),
+  }));
   return {
     proficiencyBonus: [...tables.proficiencyBonusByLevel],
-    ...(progression === 'full' && { spellSlots: LEVELS.map((level) => [...tables.multiclassSpellSlots[level - 1]!]) }),
-    ...(progression === 'half' && { spellSlots: LEVELS.map((level) => [...tables.multiclassSpellSlots[Math.ceil(level / 2) - 1]!]) }),
-    ...(progression === 'pact' && { pactSlots: tables.pactMagic.map((row) => ({ ...row })) }),
+    ...(spellSlots !== undefined && { spellSlots }),
+    ...(pactSlots !== undefined && { pactSlots }),
+    hitPoints: { die, atLevel1: die, fixedPerLevel: fixedHp(die) },
+    levels,
   };
+}
+
+/** Per-level features gained at `level` and deduplicated features from earlier levels (`1 .. level - 1`). */
+export interface LevelFeatures {
+  level: number;
+  features: { ref: string; note?: string }[];
+  earlier: { ref: string }[];
+  subclass: boolean;
+}
+
+/**
+ * Features gained at each level 1–20 and the deduplicated earlier features (`levels < n`), in
+ * first-seen order across repeated features.
+ */
+export function levelFeatures(featureRows: LinkedClass['featureRows']): LevelFeatures[] {
+  const seen = new Set<string>();
+  return featureRows.map((row, i) => {
+    const earlier = [...seen].map((ref) => ({ ref }));
+    for (const f of row.features) seen.add(f.ref);
+    return { level: i + 1, features: row.features, earlier, subclass: row.subclass };
+  });
 }
 
 /**
