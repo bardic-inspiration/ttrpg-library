@@ -43,6 +43,7 @@ export function deriveClass(stats: ClassStats, tables: Tables): DerivedClass {
   }));
   return {
     proficiencyBonus: [...tables.proficiencyBonusByLevel],
+    casterType: progression ?? 'none',
     ...(spellSlots !== undefined && { spellSlots }),
     ...(pactSlots !== undefined && { pactSlots }),
     hitPoints: { die, atLevel1: die, fixedPerLevel: fixedHp(die) },
@@ -117,7 +118,6 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
     .filter((e) => e.type === 'subclass' && listed(e) && (e.stats as SubclassStats).class.ref === `class/${id}`)
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((e) => `subclass/${e.id}`);
-
   const subclassCards: ClassSubclassSummary[] = entries
     .filter((e) => e.type === 'subclass' && (e.stats as SubclassStats).class.ref === `class/${id}`)
     .sort((a, b) => {
@@ -152,7 +152,7 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
       };
     });
 
-  return { featureRows, spellList, subclasses, subclassCards };
+  return { featureRows, spellList, subclasses, subclassCards, subclassCount: subclasses.length };
 }
 
 /**

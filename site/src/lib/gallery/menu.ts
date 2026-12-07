@@ -27,7 +27,7 @@ export interface TypeOption {
 
 /** One of the active type's filters, in its control. */
 export type FilterNode =
-  | { kind: 'chips' | 'checkboxes' | 'combobox'; def: FilterDef; values: ValueNode[] }
+  | { kind: 'chips' | 'checkboxes' | 'combobox' | 'segmented'; def: FilterDef; values: ValueNode[] }
   /** One chip that filters to `true`. */
   | { kind: 'toggle'; def: FilterDef; value: ValueNode }
   | { kind: 'range'; def: FilterDef; bounds: { min: number; max: number } | undefined };

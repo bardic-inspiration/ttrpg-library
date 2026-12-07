@@ -13,7 +13,7 @@ import { parseNumber } from '../../lib/gallery/values.ts';
 import { formatValue } from '../../lib/format.ts';
 import ChevronDownIcon from '../../icons/ChevronDown.tsx';
 import SearchIcon from '../../icons/Search.tsx';
-import { Checkbox, Chip, PressButton } from '../shared/Controls.tsx';
+import { Checkbox, Chip, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 
 /** The Type dropdown, off a type's page (the style guide's gallery): one type at a time, each option with its count ("Spells (4)"). */
@@ -85,7 +85,7 @@ interface FilterProps {
   onRange: FiltersProps['onRange'];
 }
 
-/** One filter's button: a toggle pressed in place, or a button that opens its control. */
+/** One filter's button: a toggle pressed in place, an inline segmented control, or a button that opens its control. */
 function FilterButton({ node, filters, onEnum, onRange }: FilterProps) {
   const path = node.def.path;
   const selected = selectedOf(filters, path);
@@ -94,6 +94,25 @@ function FilterButton({ node, filters, onEnum, onRange }: FilterProps) {
       <PressButton class="filter-button filter-button--toggle" pressed={node.value.selected} onChange={() => onEnum(path, flip(selected, node.value.key))}>
         {node.value.label} <Count n={node.value.count} />
       </PressButton>
+    );
+  }
+  if (node.kind === 'segmented') {
+    const current = selected.length === 0 ? '' : selected.length === 1 ? selected[0]! : '__multi__';
+    return (
+      <div class="filter-segmented">
+        <span class="filter-segmented__label" aria-hidden="true">
+          {node.def.label}
+        </span>
+        <SegmentedControl
+          label={node.def.label}
+          value={current}
+          onChange={(value) => onEnum(path, value === '' ? [] : [value])}
+          options={[
+            { value: '', children: 'Any' },
+            ...node.values.map((v) => ({ value: v.key, children: v.label })),
+          ]}
+        />
+      </div>
     );
   }
   const value = filters.get(path);
@@ -125,7 +144,7 @@ export function FilterControl({ node, filters, onEnum, onRange }: FilterProps) {
       </ul>
     );
   }
-  if (node.kind === 'toggle') return null;
+  if (node.kind === 'toggle' || node.kind === 'segmented') return null;
   return <FindValues id={id} label={node.def.label} values={node.values} find={node.kind === 'combobox' || countValues(node.values) > FIND_AFTER} onToggle={toggle} />;
 }
 

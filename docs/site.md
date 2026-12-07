@@ -46,6 +46,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `similar` | `{ "match"?: [paths], "prefer"?: [paths], "near"?: path }`: how a detail page ranks similar entries of the type ([Detail page](#detail-page)); each path names one of the type's `facets` (`near` a `range` facet). A type without it falls back to entries from the same source, by name |
+| `card` | Optional card layout: `abilityStrip` (`primary` and `saves` facet paths for a 6-cell ability strip) and `footer` (facet paths shown in the card's metadata footer) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
 
 A facet's `kind` is `range` (numbers) or `enum` (strings, string arrays,
@@ -85,6 +86,7 @@ A filter's `control` is one of:
 | `range` | A long numeric scale | In its popover, Min and Max inputs, then its `presets` as chips |
 | `toggle` | A boolean | A pressed button in the toolbar itself, named for the filter, that filters to `true` |
 | `combobox` | A long enum | In its popover, checkboxes as for `checkboxes`, always with the Find field |
+| `segmented` | A short exclusive enum | An inline segmented control in the toolbar with "Any" and each value |
 
 A range filter's optional `presets` is a list of `[min, max]` pairs, `null`
 for an open end; each is a chip in its popover that sets the range, pressed
@@ -842,7 +844,10 @@ on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
 map's diagram; its name in the display face, linking to its page; its subtitle
 when it says more than the type's label and isn't its summary; its summary,
-up to three lines; and a footer over a thin rule with its source, as the
+up to three lines; when configured in `card`, a 6-cell ability strip
+(`STR DEX CON INT WIS CHA`, with primary abilities filled in the accent, saving
+throws dotted, a legend beside the count line, and a screen-reader summary) and
+a metadata footer line; and a footer over a thin rule with its source, as the
 Source column names it, and for homebrew a "Homebrew" tag and "· by
 <author>". A map's diagram is a thumbnail from its record's `diagram` in an
 inset box: the shapes colored as on its page, without the labels, which are
@@ -899,7 +904,9 @@ radius, and the float shadow. The pane's knobs are tokens in
   `preview/<ruleset>/<type>/<id>/` (`pages/preview/`,
   `components/gallery/PreviewEntry.astro`), as it emits print fragments
   ([Print](export.md#print)); a primitive with a card has one too
-  (`fragmentEntries` in `site/src/lib/rules.ts`). The pane fetches only the
+  (`fragmentEntries` in `site/src/lib/rules.ts`). Classes (`class-page`) render
+  `components/gallery/ClassPreview.astro` instead (7 trait tiles, a 20-level
+  features table, and linked subclass cards). The pane fetches only the
   fragment it shows, once per page load, and the type's page carries the
   templates' styles. While it loads the pane reads "Loading the preview…"; if
   it fails, "The preview couldn’t be loaded. Open the page instead."
@@ -952,8 +959,9 @@ the entries it added: "Added 12 entries to your collection".
 (`site/src/lib/gallery/menu.ts`, rendered by `components/gallery/Filters.tsx`)
 are buttons in the toolbar: the Type dropdown, off a type's page, then
 **Source**, then the active type's filters in registry order. A toggle filter
-is a pressed button in the toolbar itself (Concentration, Ritual); every other
-is a button that opens a popover under it holding its control, the shared
+is a pressed button in the toolbar itself (Concentration, Ritual), and a
+segmented filter is an inline `SegmentedControl` in the toolbar with "Any" plus
+each value; every other is a button that opens a popover under it holding its control, the shared
 `Popover` ([Shared components](styling.md#shared-components)). A button shows
 its label, then the count of values chosen in a pill, or a range filter's range
 ("5–10", "17…" or "…4" for an open end), then a chevron, and takes the type's

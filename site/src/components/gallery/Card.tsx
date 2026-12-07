@@ -6,11 +6,32 @@
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
 // (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
-import type { LibraryRecord } from '../../lib/gallery/config.ts';
+import type { CardConfig, LibraryRecord } from '../../lib/gallery/config.ts';
 import { isHomebrew } from '../../lib/gallery/list.ts';
+import { sentence, type PhraseBook } from '../../../../lib/wording/book.ts';
+import { counted, list } from '../../../../lib/wording/grammar.ts';
+import { toPlain } from '../../../../lib/wording/phrase.ts';
 import CardLink, { linkedCard } from '../shared/CardLink.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
 import { rowProps, type RowHandlers } from './Table.tsx';
+
+const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
+
+const abilityList = (raw: unknown): string[] =>
+  Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string').map((v) => v.toLowerCase()) : [];
+
+function formatFooterItem(path: string, value: unknown, book: PhraseBook | undefined): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (path === 'derived.casterType' && typeof value === 'string') {
+    const key = `class.casterFooter.${value}`;
+    if (book?.sentences[key] !== undefined) return toPlain(sentence(book, key));
+    return book?.vocabulary.casterType?.[value] ?? value;
+  }
+  if (path === 'derived.subclassCount' && typeof value === 'number') {
+    return counted(value, 'subclass', book?.plurals);
+  }
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+}
 
 export interface CardProps {
   record: LibraryRecord;
@@ -29,11 +50,33 @@ export interface CardProps {
   rows?: RowHandlers;
   /** Whether it's the list's first card, which takes Tab focus until another has had it. */
   first?: boolean;
+  /** Optional card layout configuration (`config/types.json`). */
+  card?: CardConfig;
+  /** The ruleset's phrase book, for formatted card metadata and ability labels. */
+  book?: PhraseBook;
 }
 
-export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false }: CardProps) {
+export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book }: CardProps) {
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
+  const strip = card?.abilityStrip;
+  const primaryAbilities = strip ? abilityList(record.facets[strip.primary]) : [];
+  const saveAbilities = strip ? abilityList(record.facets[strip.saves]) : [];
+  const primarySet = new Set(primaryAbilities);
+  const saveSet = new Set(saveAbilities);
+  const abilityLabel = (a: string) => book?.vocabulary.ability?.[a] ?? a.toUpperCase();
+  const stripSummary = strip
+    ? [
+        primaryAbilities.length > 0 && `Primary ability: ${toPlain(list(primaryAbilities.map(abilityLabel), 'and'))}`,
+        saveAbilities.length > 0 && `Saving throws: ${toPlain(list(saveAbilities.map(abilityLabel), 'and'))}`,
+      ]
+        .filter(Boolean)
+        .join('. ')
+    : '';
+  const footerItems = (card?.footer ?? [])
+    .map((path) => formatFooterItem(path, record.facets[path], book))
+    .filter((item): item is string => item !== undefined);
+
   return (
     <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
       <div class="card__top">
@@ -50,6 +93,33 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
       </h2>
       {subtitle && <p class="card__subtitle">{subtitle}</p>}
       {record.summary && <p class="card__summary">{record.summary}</p>}
+      {strip && (
+        <div class="card__abilities">
+          <div class="card__ability-strip" aria-hidden="true">
+            {ABILITIES.map((ability) => (
+              <span
+                key={ability}
+                class="card__ability"
+                data-primary={primarySet.has(ability) || undefined}
+                data-save={saveSet.has(ability) || undefined}
+              >
+                {ability.toUpperCase()}
+                {saveSet.has(ability) && <span class="card__ability-dot" />}
+              </span>
+            ))}
+          </div>
+          {stripSummary && <span class="visually-hidden">{stripSummary}</span>}
+        </div>
+      )}
+      {footerItems.length > 0 && (
+        <p class="card__meta">
+          {footerItems.map((item, index) => (
+            <span key={index} class="card__meta-item">
+              {item}
+            </span>
+          ))}
+        </p>
+      )}
       <p class="card__foot">
         {homebrew && <span class="card__homebrew">Homebrew</span>}
         <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>

@@ -51,11 +51,14 @@ describe('preview fragments', () => {
     expect(html).not.toContain('<html');
   });
 
-  it('keep class preview fragments lean without mounting the ClassProgression island', async () => {
+  it('keeps embedded ClassPage lean without mounting the ClassProgression island', async () => {
     const { createContainer } = await import('../container.ts');
-    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
+    const { default: ClassPage } = await import('../../../site/src/components/templates/ClassPage.astro');
+    const wizard = lib.byId('wizard');
     const container = await createContainer();
-    const html = await container.renderToString(PreviewEntry, { props: { loaded: lib.byId('wizard'), names: lib.names } });
+    const html = await container.renderToString(ClassPage, {
+      props: { ...wizard, names: lib.names, embedded: true },
+    });
     expect(html).toContain('data-progression-fallback');
     expect(html).toContain('<caption>Wizard Features</caption>');
     expect(html).not.toContain('<astro-island');
@@ -65,6 +68,47 @@ describe('preview fragments', () => {
   it('drop only the first stat-block header, so an embedded card keeps its own', () => {
     const html = '<section><header class="statblock-header" data-x><h2>A</h2><p>sub</p></header><p>body</p><header class="statblock-header"><h3>B</h3></header></section>';
     expect(withoutNameHeader(html)).toBe('<section><p>body</p><header class="statblock-header"><h3>B</h3></header></section>');
+  });
+
+  it('renders a dedicated class preview with 7 trait tiles, 20-row features table, and subclass links', async () => {
+    const { createContainer } = await import('../container.ts');
+    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
+    const { entryNames, loadEntries, refPaths } = await import('../../../site/src/lib/library.ts');
+    const { url } = await import('../../../site/src/lib/url.ts');
+    const rules = loadRules();
+    const all = loadEntries(rules);
+    const names = entryNames(all, rules);
+    const paths = refPaths(rules, all);
+    const container = await createContainer();
+
+    const wizard = all.find(({ entry }) => entry.type === 'class' && entry.id === 'wizard')!;
+    const wizardHtml = (await container.renderToString(PreviewEntry, { props: { loaded: wizard, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(wizardHtml).not.toContain('<astro-island');
+    expect(wizardHtml).not.toContain('class-progression__mount');
+    expect(wizardHtml).not.toContain('statblock-header');
+    expect(wizardHtml).not.toContain('source-band');
+    expect(wizardHtml.match(/<div class="class-preview__trait/g)).toHaveLength(7);
+    expect(wizardHtml).toContain('Primary ability');
+    expect(wizardHtml).toContain('INT');
+    expect(wizardHtml).toContain('INT · WIS');
+    expect(wizardHtml).toContain('6 + CON');
+    expect(wizardHtml).toContain('Full caster');
+    expect(wizardHtml).toContain('Skills · choose 2');
+    expect(wizardHtml).toContain('Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
+    const rows = wizardHtml.match(/<tr(?:\s[^>]*)?>/g) ?? [];
+    // 1 header row + 20 level rows
+    expect(rows).toHaveLength(21);
+    expect(wizardHtml).toContain('data-subclass="true"');
+    expect(wizardHtml).toContain(`href="${url('dnd-5e-2024/class/wizard/#class-feature-wizard-spellcasting')}"`);
+    expect(wizardHtml).toContain(`href="${url('dnd-5e-2024/subclass/evoker/')}"`);
+    expect(wizardHtml).toContain('Create Explosive Elemental Effects');
+    expect(wizardHtml).toContain('status-tag--official');
+
+    const bard = all.find(({ entry }) => entry.type === 'class' && entry.id === 'bard')!;
+    const bardHtml = (await container.renderToString(PreviewEntry, { props: { loaded: bard, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    expect(bardHtml.match(/<div class="class-preview__trait/g)).toHaveLength(7);
+    expect(bardHtml).toContain('Skills · choose 3');
+    expect(bardHtml).toContain('Any skills');
   });
 });
 

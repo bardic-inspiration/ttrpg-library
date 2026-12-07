@@ -257,6 +257,18 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
         <p role="status" class="type-list__count">
           {countLine(info.label, plural, shown.length, ofType, own)}
         </p>
+        {view === 'cards' && info.card?.abilityStrip && (
+          <div class="ability-legend" aria-hidden="true">
+            <span class="ability-legend__item">
+              <span class="ability-legend__swatch" />
+              Primary ability
+            </span>
+            <span class="ability-legend__item">
+              <span class="ability-legend__dot" />
+              Saving throw
+            </span>
+          </div>
+        )}
         <Segmented<ListView>
           label="Layout"
           value={view}
@@ -374,6 +386,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                     onCart={(on) => onCart(record, on)}
                     rows={rows}
                     first={index === 0}
+                    card={info.card}
+                    book={book}
                   />
                 </li>
               ))}

@@ -116,6 +116,21 @@ describe('the active type’s filters (spec cases)', () => {
     const shown = computeView(library, home, parseQuery('?f.type=dnd-5e-2024/spell,dnd-5e-2024/creature', home)).results;
     expect(new Set(shown.map((r) => r.type))).toEqual(new Set(['spell']));
   });
+
+  it('offers class Primary ability chips and Magic segmented filter over derived.casterType', () => {
+    const { filters } = menuAt('?f.type=class');
+    expect(filters.map((n) => [n.def.label, n.kind])).toEqual([
+      ['Primary ability', 'chips'],
+      ['Magic', 'segmented'],
+    ]);
+    const magic = filter(filters, 'Magic');
+    expect(labels(magic)).toEqual(['Full', 'Half', 'Pact', 'None']);
+    expect(results('?f.type=class&f.derived.casterType=pact')).toEqual(['warlock']);
+    expect(results('?f.type=class&f.derived.casterType=none')).toEqual(expect.arrayContaining(['barbarian', 'fighter', 'monk', 'rogue']));
+    const wizard = library.find((r) => r.type === 'class' && r.id === 'wizard')!;
+    expect(wizard.facets['derived.casterType']).toBe('full');
+    expect(wizard.facets['derived.subclassCount']).toBe(1);
+  });
 });
 
 describe('each control', () => {

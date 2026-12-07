@@ -42,12 +42,22 @@ export interface SimilarConfig {
   near?: string;
 }
 
+/** Optional card layout configuration for a type's gallery cards. */
+export interface CardConfig {
+  abilityStrip?: {
+    primary: string;
+    saves: string;
+  };
+  footer?: string[];
+}
+
 export interface TypeConfig {
   label: string;
   plural: string;
   template: string;
   facets: Facet[];
   similar?: SimilarConfig;
+  card?: CardConfig;
   [key: string]: unknown;
 }
 

@@ -1,0 +1,324 @@
+---
+// Class preview fragment for the Library's preview pane (docs/site.md#gallery "The preview pane"):
+// 7 trait tiles in a 2-col grid, a plain 3-column Features by level table (rows 1–20), and linked
+// subclass cards. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
+import { anchorId } from '../../../../lib/rules';
+import { signed } from '../../../../rulesets/dnd-5e-2024/derive.ts';
+import type { ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import { entryPath, type LoadedEntry } from '../../lib/library';
+import { url } from '../../lib/url';
+import { joinWith, list, name, sayText, toPlain } from '../../lib/wording';
+import StatusTag from '../shared/StatusTag.astro';
+
+interface Props {
+  loaded: LoadedEntry;
+  /** `<type>/<id>` → entry name. */
+  names: Map<string, string>;
+  /** Paths of primitives', groups', and components' anchors. */
+  paths?: Map<string, string>;
+}
+
+const { loaded, names, paths } = Astro.props;
+const { entry, derived } = loaded;
+const s = entry.stats as ClassStats;
+const d = derived as unknown as DerivedClass & LinkedClass;
+
+const primaryLabels = s.primaryAbility.abilities.map((a) => a.toUpperCase());
+const primaryText = s.primaryAbility.join === 'or' ? toPlain(list(primaryLabels, 'or')) : toPlain(joinWith(primaryLabels, ' + '));
+const savesText = s.savingThrows.map((a) => a.toUpperCase()).join(' · ');
+const hpAtLevel1 = sayText('class.hpAtLevel1', { die: s.hitDie.slice(1) });
+const spellcastingText = sayText(`class.casterLabel.${d.casterType}`);
+const skillsLabel = sayText('class.skillsChoose', { count: String(s.skills.choose) });
+const skillsValue = s.skills.from ? toPlain(joinWith(s.skills.from.map((skill) => name('skill', skill)), ', ')) : sayText('class.anySkills');
+
+const classUrl = url(entryPath(entry));
+const featureHref = (ref: string) => {
+  const target = paths?.get(ref);
+  return target ? url(target) : `${classUrl}#${anchorId(ref)}`;
+};
+
+const noFeature = sayText('class.noFeature');
+const subclassFeatureText = sayText('class.subclassFeature');
+const featureRows = (d.featureRows ?? []).map((row, index) => {
+  const level = index + 1;
+  return {
+    level,
+    pb: signed(d.proficiencyBonus?.[index] ?? 2 + Math.floor(index / 4)),
+    isSubclass: row.subclass || s.subclassLevels.includes(level),
+    features: row.features.map((f) => ({
+      href: featureHref(f.ref),
+      name: names.get(f.ref) ?? f.ref,
+      note: f.note,
+    })),
+    subclassNote: row.subclass ? subclassFeatureText : undefined,
+  };
+});
+
+const listedSubclasses = new Set(d.subclasses ?? []);
+const subclasses = (d.subclassCards ?? [])
+  .filter((sub) => listedSubclasses.has(sub.ref))
+  .map((sub) => ({
+    href: url(`${entry.ruleset}/${sub.ref}/`),
+    name: sub.name,
+    tagline: sub.tagline,
+    official: sub.official,
+  }));
+---
+<div class="class-preview">
+  <dl class="class-preview__traits">
+    <div class="class-preview__trait">
+      <dt>Primary ability</dt>
+      <dd class="class-preview__trait-value class-preview__trait-value--accent">{primaryText}</dd>
+    </div>
+    <div class="class-preview__trait">
+      <dt>Saving throws</dt>
+      <dd class="class-preview__trait-value">{savesText}</dd>
+    </div>
+    <div class="class-preview__trait">
+      <dt>HP at level 1</dt>
+      <dd class="class-preview__trait-value">{hpAtLevel1}</dd>
+    </div>
+    <div class="class-preview__trait">
+      <dt>Spellcasting</dt>
+      <dd>{spellcastingText}</dd>
+    </div>
+    <div class="class-preview__trait">
+      <dt>Armor</dt>
+      <dd>{s.armor}</dd>
+    </div>
+    <div class="class-preview__trait">
+      <dt>Weapons</dt>
+      <dd>{s.weapons}</dd>
+    </div>
+    <div class="class-preview__trait class-preview__trait--wide">
+      <dt>{skillsLabel}</dt>
+      <dd>{skillsValue}</dd>
+    </div>
+  </dl>
+
+  <section class="class-preview__section">
+    <h3 class="class-preview__heading">Features by level</h3>
+    <table class="class-preview__table">
+      <thead>
+        <tr>
+          <th scope="col" class="class-preview__col-level">Level</th>
+          <th scope="col" class="class-preview__col-pb">PB</th>
+          <th scope="col">Features</th>
+        </tr>
+      </thead>
+      <tbody>
+        {featureRows.map((row) => (
+          <tr data-subclass={row.isSubclass ? 'true' : undefined}>
+            <th scope="row" class="class-preview__level">{row.level}</th>
+            <td class="class-preview__pb">{row.pb}</td>
+            <td class="class-preview__features">
+              {row.features.length === 0 && !row.subclassNote ? (
+                noFeature
+              ) : (
+                <>
+                  {row.features.map((f, idx) => (
+                    <>{idx > 0 && ', '}<a class="ref-link" href={f.href}>{f.name}</a>{f.note && ` (${f.note})`}</>
+                  ))}
+                  {row.subclassNote && (
+                    <>{row.features.length > 0 && ', '}<span class="class-preview__subclass-note">{row.subclassNote}</span></>
+                  )}
+                </>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  {subclasses.length > 0 && (
+    <section class="class-preview__section">
+      <h3 class="class-preview__heading">Subclasses</h3>
+      <ul class="class-preview__subclasses">
+        {subclasses.map((sub) => (
+          <li>
+            <a class="class-preview__subclass" href={sub.href}>
+              <svg class="class-preview__diamond" width="14" height="14" viewBox="0 0 10 10" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="7" height="7" transform="rotate(45 5 5)" fill="currentColor" />
+              </svg>
+              <span class="class-preview__subclass-body">
+                <span class="class-preview__subclass-name">{sub.name}</span>
+                {sub.tagline && <span class="class-preview__subclass-tagline">{sub.tagline}</span>}
+              </span>
+              <StatusTag official={sub.official} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .class-preview {
+      display: grid;
+      gap: var(--space-m);
+    }
+
+    .class-preview__traits {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2xs);
+      margin: 0;
+    }
+
+    .class-preview__trait {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3xs);
+      padding: var(--class-trait-padding);
+      border-radius: var(--class-trait-radius);
+      background: var(--class-trait-bg);
+
+      & dt {
+        font-family: var(--font-ui);
+        font-size: var(--list-head-size);
+        font-weight: var(--font-weight-strong);
+        letter-spacing: var(--label-tracking);
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+      }
+
+      & dd {
+        margin: 0;
+        font-family: var(--font-ui);
+        font-size: var(--text-small);
+        line-height: var(--leading-snug);
+        color: var(--color-text);
+      }
+
+      & .class-preview__trait-value {
+        font-size: var(--class-trait-value-size);
+        font-weight: var(--font-weight-strong);
+      }
+
+      & .class-preview__trait-value--accent {
+        color: var(--accent);
+      }
+    }
+
+    .class-preview__trait--wide {
+      grid-column: 1 / -1;
+    }
+
+    .class-preview__heading {
+      margin: 0 0 var(--space-2xs);
+      padding-block-end: var(--space-3xs);
+      border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+      font-family: var(--font-heading);
+      font-size: var(--statblock-screen-heading-size);
+      font-weight: var(--font-weight-strong);
+      color: var(--accent);
+    }
+
+    .class-preview__table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-small);
+      line-height: var(--leading-snug);
+
+      & thead th {
+        padding: var(--space-3xs) var(--space-2xs) var(--space-3xs) 0;
+        font-family: var(--font-ui);
+        font-size: var(--list-head-size);
+        font-weight: var(--font-weight-strong);
+        letter-spacing: var(--label-tracking);
+        text-align: start;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+      }
+
+      & tbody tr {
+        border-block-start: var(--list-row-rule);
+      }
+
+      & tbody th,
+      & tbody td {
+        padding: var(--space-3xs) var(--space-2xs) var(--space-3xs) 0;
+        vertical-align: top;
+        text-align: start;
+      }
+
+      & tr[data-subclass='true'] .class-preview__features {
+        color: var(--class-subclass-highlight);
+        font-weight: var(--font-weight-label);
+      }
+    }
+
+    .class-preview__col-level {
+      inline-size: var(--class-table-level-width);
+    }
+
+    .class-preview__col-pb {
+      inline-size: var(--class-table-pb-width);
+    }
+
+    .class-preview__level {
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .class-preview__pb {
+      font-family: var(--font-ui);
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .class-preview__subclasses {
+      display: grid;
+      gap: var(--space-2xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .class-preview__subclass {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--class-trait-padding);
+      border: var(--sheet-border);
+      border-radius: var(--class-trait-radius);
+      background: var(--sheet-bg);
+      color: var(--color-text);
+      text-decoration: none;
+
+      &:hover {
+        border-color: var(--accent);
+      }
+
+      &:hover .class-preview__subclass-name {
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+      }
+    }
+
+    .class-preview__diamond {
+      flex: none;
+      color: var(--class-subclass-highlight);
+    }
+
+    .class-preview__subclass-body {
+      flex: 1;
+      min-inline-size: 0;
+      display: grid;
+    }
+
+    .class-preview__subclass-name {
+      font-weight: var(--font-weight-label);
+    }
+
+    .class-preview__subclass-tagline {
+      font-size: var(--text-small);
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+  }
+</style>

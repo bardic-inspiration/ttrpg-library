@@ -555,7 +555,7 @@ id adds the level.
 A class derives (`classes.ts`), per level 1–20:
 
 - the proficiency bonus, from the Character Advancement table in
-  `tables.json`;
+  `tables.json`, and `casterType` (`full`, `half`, `pact`, or `none`);
 - `hitPoints` (`die`, `atLevel1`, and `fixedPerLevel`) and `levels`, twenty
   per-level rows holding proficiency bonus, custom `columns`, cantrips,
   prepared spells, spell slots or Pact Magic slots, and whether it is a
@@ -570,12 +570,13 @@ A class derives (`classes.ts`), per level 1–20:
   holds its id plus its own `spells`, by level and then name, each with its
   school, Special marks (C for Concentration, R for a ritual, M for a material
   component with a cost), `castingTime`, and `range`; its official subclasses
-  in `subclasses` (by name); and `subclassCards`, every subclass referencing it
-  (official first, then alphabetical) with its per-level feature summaries. An
-  SRD class's `spellList` and `subclasses` take only SRD entries; a custom
-  spell or subclass that names it is listed in the page's Homebrew links
-  ([Detail page](site.md#detail-page)) and custom subclasses also appear in
-  `subclassCards`. A custom class takes every spell and subclass that names it.
+  in `subclasses` (by name), with `subclassCount`; and `subclassCards`, every
+  subclass referencing it (official first, then alphabetical) with its per-level
+  feature summaries. An SRD class's `spellList` and `subclasses` take only SRD
+  entries; a custom spell or subclass that names it is listed in the page's
+  Homebrew links ([Detail page](site.md#detail-page)) and custom subclasses also
+  appear in `subclassCards`. A custom class takes every spell and subclass that
+  names it.
 
 Its page (`class-page`) renders on screen in redesigned section order
 (Progression, Subclasses, Starting equipment, Spell List, Multiclassing,
