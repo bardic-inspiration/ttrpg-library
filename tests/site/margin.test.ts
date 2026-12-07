@@ -126,3 +126,50 @@ describe('initMarginMore (docs/site.md#detail-page)', () => {
     expect(document.activeElement).toBe(rows[1]!.querySelector('a'));
   });
 });
+
+describe('buildMarginIndex component targets (docs/site.md#detail-page)', () => {
+  it('records each component target with its parent type so margin rows take the parent accent', async () => {
+    const { buildMarginIndex } = await import('../../site/src/lib/margin.ts');
+    const { loadLibrary } = await import('../../site/src/lib/library.ts');
+    const registryJson = (await import('../../config/types.json', { with: { type: 'json' } })).default;
+    const { fixtureLibrary } = await import('./library-fixtures.ts');
+    const lib = await fixtureLibrary();
+    const subclassFeature = {
+      ruleset: 'dnd-5e-2024',
+      author: 'publisher',
+      type: 'class-feature',
+      id: 'evoker-sculpt',
+      name: 'Sculpt Spells',
+      stats: { levels: [3], text: 'Protect allies.' },
+      meta: { createdAt: '2026-11-01', source: { kind: 'official' } },
+    };
+    const subclass = {
+      ruleset: 'dnd-5e-2024',
+      author: 'publisher',
+      type: 'subclass',
+      id: 'evoker',
+      name: 'Evoker',
+      summary: 'Master of evocation.',
+      stats: { class: { ref: 'class/sorcerer' }, tagline: 'Evoke', text: 'Master evocation.', features: [{ ref: 'class-feature/evoker-sculpt' }] },
+      meta: { createdAt: '2026-11-01', source: { kind: 'official' } },
+    };
+    const rawEntries = [
+      ...lib.all.map((l) => l.entry),
+      ...lib.all.flatMap((l) => (l.components ?? []).map((c) => c.entry)),
+      subclass,
+      subclassFeature,
+    ];
+    const all = loadLibrary(rawEntries as never[]);
+    const index = buildMarginIndex(all, [], registryJson as never);
+    expect(index.targets.get('class-feature/sorcerer-spellcasting')).toMatchObject({
+      type: 'class',
+      name: 'Sorcerer › Spellcasting',
+      path: 'dnd-5e-2024/class/sorcerer/#class-feature-sorcerer-spellcasting',
+    });
+    expect(index.targets.get('class-feature/evoker-sculpt')).toMatchObject({
+      type: 'subclass',
+      name: 'Evoker › Sculpt Spells',
+      path: 'dnd-5e-2024/subclass/evoker/#class-feature-evoker-sculpt',
+    });
+  });
+});

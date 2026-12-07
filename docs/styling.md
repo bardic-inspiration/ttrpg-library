@@ -315,8 +315,8 @@ caller styles it.
   name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
   or author>" in the status color, all one link to the source's page
   ([Source pages](site.md#source-pages)). It sizes to its content, never wider
-  than its column, and wraps inside it. A detail page opens its hero with it
-  ([Detail page](site.md#detail-page)).
+  than its column, and wraps inside it. A detail page opens with it above the
+  sheet and margin ([Detail page](site.md#detail-page)).
 - **Section head** (`SectionHead.astro`). A small-caps `h2` at
   `--section-head-title-size`, a muted description beside it ("329"), an
   optional action link at the far end ("Browse in the Library →", with a
@@ -361,9 +361,9 @@ caller styles it.
   the landing page's source cards, and cross-source rows in a detail page's
   margin show it.
 - **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
-  at `--term-chip-size` on the sheet, with a strong-rule border; hovered, its
-  border and text take the rules accent. Quick reference and detail page
-  margins use it ([Landing page](site.md#landing-page),
+  at `--term-chip-size` on the sheet, slate-tinted in the rules accent with
+  `--slate-200` border, deepening on hover with a faint slate tint. Quick
+  reference and detail page margins use it ([Landing page](site.md#landing-page),
   [Detail page](site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
   `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,

@@ -1,7 +1,8 @@
 ---
-// Coordinates a detail page's sheet and margin (docs/site.md#detail-page): renders the body slot
-// once, removes its repeated stat-block header, extracts and anchors top-level `<h2>` headings for
-// the margin's "On this page" list, and lays out the sheet beside the sticky margin.
+// Coordinates a detail page's source band, sheet, and margin (docs/site.md#detail-page): renders
+// the body slot once, removes its repeated stat-block header, extracts and anchors top-level `<h2>`
+// headings for the margin's "On this page" list, and lays out the source band above the sheet
+// beside the sticky margin.
 import type { LoadedEntry } from '../../lib/library';
 import type { Provenance } from '../../lib/detail';
 import { bodyHeadings, heroSubtitle, splitNameHeader } from '../../lib/detail';
@@ -10,6 +11,7 @@ import type { RefTarget } from '../../lib/refs';
 import type { SourceBandData } from '../../lib/source-band';
 import { present } from '../../lib/display';
 import { renderMarkdown } from '../../lib/markdown';
+import SourceBand from '../shared/SourceBand.astro';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -38,11 +40,11 @@ const loreHtml = present(entry.description)
 const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
 ---
 <div class="entry-detail" data-type={entry.type}>
+  {band && <div class="entry-detail__source"><SourceBand band={band} /></div>}
   <EntrySheet
     loaded={loaded}
     typeLabel={typeLabel}
     eyebrow={eyebrow}
-    band={band}
     provenance={provenance}
     names={names}
     paths={paths}
@@ -60,8 +62,15 @@ const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${
     .entry-detail {
       display: grid;
       grid-template-columns: var(--detail-columns);
-      gap: var(--space-l);
+      gap: var(--space-s) var(--space-l);
       align-items: start;
+    }
+
+    .entry-detail__source {
+      grid-column: 1 / -1;
+      justify-self: start;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
   }
 </style>

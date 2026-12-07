@@ -1172,35 +1172,34 @@ reader sees says "Collection", while code and storage keep `cart`.
 
 From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
 `components/detail/EntryFrame.astro`, `components/detail/EntrySheet.astro`,
-`components/detail/EntryMargin.astro`) lays out in two columns: the **sheet**
-(the entry, on `--sheet-bg` with `--sheet-border`, `--sheet-radius`, and
-`--sheet-shadow`, padded `--detail-sheet-padding-top` above and
-`--detail-sheet-padding-inline` at the sides) beside a `17.5rem` **margin**
-that sticks under the top bar and scrolls on its own. Below `74rem`, the margin
-follows the sheet, its sections flowing in columns.
+`components/detail/EntryMargin.astro`) lays out **the source band**
+([Shared components](styling.md#shared-components) "Source band") across the
+top, naming the source the entry counts under in the contents sidebar, with its
+status and who it's by, and linking to the source's page
+([Source and author](content-model.md#source-and-author),
+[Source pages](#source-pages); an author of `"publisher"` reads as the
+ruleset's publisher, "Official SRD 5.2 by Wizards of the Coast"), above two
+columns: the **sheet** (the entry, on `--sheet-bg` with `--sheet-border`,
+`--sheet-radius`, and `--sheet-shadow`, padded `--detail-sheet-padding-top`
+above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
+**margin** that sticks under the top bar and scrolls on its own. Below `74rem`,
+the margin follows the sheet, its sections flowing in columns.
 
 - **The hero**, at the top of the sheet, ends in a strong rule with a `4.5rem`
   by `3px` bar in the type's accent at its start:
   1. Art, only when the entry has it.
-  2. **The source band**
-     ([Shared components](styling.md#shared-components) "Source band"), naming
-     the source the entry counts under in the contents sidebar, with its status
-     and who it's by, and linking to the source's page
-     ([Source and author](content-model.md#source-and-author),
-     [Source pages](#source-pages)). An author of `"publisher"` reads as the
-     ruleset's publisher ("Official SRD 5.2 by Wizards of the Coast").
-  3. **An eyebrow** in the type's accent: the type's label and its key line
+  2. **An eyebrow** in the type's accent: the type's label and its key line
      ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
      the type's label when the key line is the type's label alone
      (`entryEyebrow` in `site/src/lib/detail.ts`).
-  4. **The name**, the page's only `h1`, in the display face at the detail size
+  3. **The name**, the page's only `h1`, in the display face at the detail size
      (`--title-detail`).
-  5. **The subtitle** (the stat block's header subtitle, keeping any inline
+  4. **The subtitle** (the stat block's header subtitle, keeping any inline
      links), in italics at `1.15rem` in the secondary ink, omitted when it
      reads only the type's label or repeats the summary (`heroSubtitle` in
      `site/src/lib/detail.ts`).
-  6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
-  7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
+  5. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
+  6. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
      renders once hydrated): the Collection button
      ([The Collection](#the-collection)) and **Copy link**, a Ghost button with
      a link icon, which copies the page's URL and confirms in the toast
