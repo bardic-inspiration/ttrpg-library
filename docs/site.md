@@ -42,7 +42,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `defaultSort` | `<path>:<asc|desc>`: the sort the type's page opens on, and the style guide's gallery returns to when the reader changes to the type ([Gallery](#gallery) "Changing type") |
 | `groupBy` | Optional facet path: groups the table's rows by this facet when sorted by it |
 | `filters` | The filters the type's toolbar shows, in order ([Gallery](#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), a `control`, and for a range, optional `presets` (below). A facet left out is still lifted, sorted by, and shown in columns |
-| `columns` | The table's columns after the name, in order ([Gallery](#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2 }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide first as the table narrows, then priority 1; a column without one never hides. A label left out is the facet's |
+| `columns` | The table's columns after the name, in order ([Gallery](#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2, "abbr"?: … }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide first as the table narrows, then priority 1; a column without one never hides. A label left out is the facet's, and optional `abbr` names a phrase book vocabulary of abbreviations (`classAbbr` for Spell's Classes column) |
 | `view` | `"table"` or `"cards"`: the layout the type's list opens in ([Gallery](#gallery) "The page"). Default `"table"` |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
@@ -538,10 +538,38 @@ plain section under its own heading, a level below the page's or its group's
 inside it, a level down. A group's heading, note, text, and links sit over its
 members' sections and the groups nested in it. A cross-listed primitive is a
 heading among the sections, not an anchored section. Titled top-level prose
-sections are anchored at `section-<slug>` ([Accordion pages](#accordion-pages)).
-The contents list each titled prose section, each primitive (not a cross-listed
+Sections are anchored as described above. The contents list each titled prose section, each primitive (not a cross-listed
 one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
+
+A rules page with `"layout": "list"` (Conditions) renders instead as a
+single-column selectable list (`ConditionsList.tsx`, data in
+`site/src/lib/condition.ts`) paired with the shared `PreviewShell`
+([Shared components](styling.md#shared-components)):
+
+- **The hero** sits above the list sheet, with no left-column contents list.
+- **The list sheet** holds a search field ("Find a condition…", matching
+  condition names and effect names ignoring case and accents) and rows showing
+  each condition's name, effect count and effect-name summary, and `Includes`
+  chips (`conditionIncludes`) for other conditions explicitly granted in its
+  effects (excluding immunity clauses).
+- **The preview** (`PreviewShell`) sits beside the list from `69rem`
+  (`PANE_QUERY`) with the first condition selected on load, or opens as a
+  bottom modal `Drawer` below `69rem`. It shows the condition's name, `Includes`
+  chips (selecting and scrolling to the included condition), **Copy link**
+  (`#condition-<id>`), opening sentence and effects, and **Caused by**
+  (`conditionCausedBy`): non-rule back-references (excluding
+  `stats.immunities.conditions` and rule-to-rule links) grouped by display
+  category into `<Details>` buckets with proportional count bars and
+  official-first `EntryRow` links, plus a link to immune creatures filtered by
+  `f.stats.immunities.conditions=condition/<id>` when any exist.
+- **Hash and keyboard:** selecting a condition updates `#condition-<id>` via
+  `replaceState`; arriving with or changing to `#condition-<id>` selects and
+  scrolls to that row (clearing any non-matching search query) and opens the
+  preview. Rows support `↑`/`↓`/`Home`/`End`, `Enter`/`Space`, and `Escape`.
+- **Without JavaScript**, `ConditionsList` renders nothing until mounted and
+  `<noscript>` renders the standard anchored reference sections; any Extensions
+  section renders below on its own sheet.
 
 ### Accordion pages
 
@@ -877,7 +905,8 @@ is.
   take it like any other entry, and its print and capture fragments are its
   type's template ([Print](export.md#print), [PNG](export.md#png)).
 
-**The preview pane** (`components/gallery/PreviewPane.tsx`, logic in
+**The preview pane** (`components/gallery/PreviewPane.tsx`, backed by the shared
+`PreviewShell` in `components/shared/PreviewShell.tsx`, logic in
 `site/src/lib/gallery/preview.ts`). Clicking a row or card outside its links,
 or Enter on a focused row, opens its entry in the pane:
 
@@ -905,7 +934,7 @@ names it, "· by <author>" for homebrew, and "Esc closes". Beside the results
 it's `22rem` to `34rem` wide, on the sheet with a thin-rule border, a `10px`
 radius, and the float shadow. The pane's knobs are tokens in
 `tokens/components.css`, and its `69rem` breakpoint is `PANE_QUERY` in
-`preview.ts`.
+`components/shared/PreviewShell.tsx` (re-exported by `preview.ts`).
 
 - **Preview fragments.** The build emits each entry's template in `screen`
   mode as bare markup, without its name header, at
@@ -971,10 +1000,12 @@ the entries it added: "Added 12 entries to your collection".
 are buttons in the toolbar: the Type dropdown, off a type's page, then
 **Source**, then the active type's filters in registry order. A toggle filter
 is a pressed button in the toolbar itself (Concentration, Ritual), and a
-segmented filter is an inline `SegmentedControl` in the toolbar with "Any" plus
-each value; every other is a button that opens a popover under it holding its control, the shared
-`Popover` ([Shared components](styling.md#shared-components)). A button shows
-its label, then the count of values chosen in a pill, or a range filter's range
+segmented filter shows its label beside an inline `SegmentedControl` in the
+toolbar with "Any" plus each value; every other is a button that opens a
+popover under it holding its control, the shared `Popover`
+([Shared components](styling.md#shared-components)), with spell school chips
+adding their circular school glyph (`data-school`) before each school name. A
+button shows its label, then the count of values chosen in a pill, or a range filter's range
 ("5–10", "17…" or "…4" for an open end), then a chevron, and takes the type's
 accent while active (`data-active`). Source is active only while Sources
 differ from the default. Opening a popover moves focus to its Find field, else
@@ -1263,8 +1294,8 @@ the margin follows the sheet, its sections flowing in columns.
     `PreviewEntry` fragments, hiding `[data-progression-fallback]` on mount and
     restoring it for print and no-JS), `Subclasses` (cards with a timeline
     overlay toggle dispatching `class-subclass-change` to `ClassProgression`),
-    `Starting equipment` (arbitrary option cards with inline ref/text pills and
-    gold), `<Class> Spell List` (`Tabs` per present level over spell tables,
+    `Starting equipment` (option cards with inline ref/text pills and gold,
+    separated by *or*), `<Class> Spell List` (`Tabs` per present level over spell tables,
     omitted for non-casters), `Multiclassing`, a collapsed `All <Class> features`
     `Accordion` holding nested feature accordions, and option lists below.
     Print and capture keep every section and feature open in SRD order without
@@ -1323,11 +1354,15 @@ the margin follows the sheet, its sections flowing in columns.
      - Links to entries render as entry rows with their key lines
        ([Shared components](styling.md#shared-components) "Entry row"), under
        **Mentions** for the generic forward label, with the list's count after
-       the label ("Casts · 5"). Duplicate section labels across forward and
+       the label ("Casts · 5"). Component targets (`class-feature`,
+       `class-option`, `species-trait`) carry their parent's `type` accent and
+       key line, labeled `"<Parent> › <Component>"` (`buildMarginIndex` in
+       `site/src/lib/margin.ts`). Duplicate section labels across forward and
        back-links (such as "Classes") merge into one list, and back-links
        across "Cast by" and "Referenced by" spanning two or more display
        categories consolidate into one **Referenced by** section with
-       category tabs (`Tabs`); a single-category back-link stays an untabbed
+       category tabs (`Tabs`), omitting the section-level count because each tab
+       carries its own count; a single-category back-link stays an untabbed
        list. Each list or tab holds the page's own source's entries first, then
        entries from other sources, which read in their source's color (green
        for official, brown for homebrew) with a second line holding an

@@ -3,13 +3,13 @@
 // pages snapshotPages picks, at each of SNAPSHOT_WIDTHS, into the git-ignored
 // snapshots/<label>/ folder. Not a CI gate. Run `npm run build` first.
 
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { launchChromium } from '../browser/index.ts';
 import type { IndexRecord } from '../a11y/index.ts';
 import { serveSite } from '../serve/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
-import { SNAPSHOT_WIDTHS, defaultLabel, isValidLabel, snapshotFile, snapshotPages } from './index.ts';
+import { SNAPSHOT_WIDTHS, defaultLabel, isValidLabel, snapshotFile, snapshotPages, type SnapshotRulesPage } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
 
@@ -23,7 +23,17 @@ const index = await readFile(join(DIST, 'library.json'), 'utf8').catch(() => {
   console.error('site/dist/library.json not found; run `npm run build` first.');
   process.exit(1);
 });
-const pages = snapshotPages(JSON.parse(index) as IndexRecord[]);
+const rulesPages: SnapshotRulesPage[] = [];
+const RULESETS = join(PROJECT_ROOT, 'rulesets');
+for (const dir of (await readdir(RULESETS, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory())) {
+  const listed = await readFile(join(RULESETS, dir.name, 'rules/pages.json'), 'utf8').catch(() => undefined);
+  if (listed === undefined) continue;
+  const definition = JSON.parse(await readFile(join(RULESETS, dir.name, 'ruleset.json'), 'utf8')) as { id: string };
+  for (const page of JSON.parse(listed) as { id: string; layout?: 'sections' | 'list' }[]) {
+    rulesPages.push({ ruleset: definition.id, id: page.id, ...(page.layout !== undefined && { layout: page.layout }) });
+  }
+}
+const pages = snapshotPages(JSON.parse(index) as IndexRecord[], rulesPages);
 const out = join(PROJECT_ROOT, 'snapshots', label);
 await mkdir(out, { recursive: true });
 
