@@ -1,0 +1,20 @@
+---
+// Slider for Astro pages (docs/styling.md#shared-components): identical markup to Slider.tsx.
+import './shared.css';
+
+interface Props {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  ticks?: (string | number)[];
+  valueText?: string;
+  disabled?: boolean;
+  class?: string;
+}
+
+const { id, label, min, max, step, value, ticks, valueText, disabled, class: extra } = Astro.props;
+---
+<div class:list={['slider', extra]}><label class="slider__label" for={id}>{label}</label><div class="slider__control"><input id={id} class="slider__input" type="range" min={min} max={max} step={step} value={value} aria-valuetext={valueText} disabled={disabled || undefined} />{ticks && ticks.length > 0 && <div class="slider__ticks" aria-hidden="true">{ticks.map((tick) => <span>{tick}</span>)}</div>}</div></div>

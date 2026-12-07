@@ -42,7 +42,10 @@ import StatusTag from '../components/shared/StatusTag.astro';
 import TermChip from '../components/shared/TermChip.astro';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
-import { Checkbox, Chip, Toggle } from '../components/shared/Controls';
+import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls';
+import SliderAstro from '../components/shared/Slider.astro';
+import TabsAstro from '../components/shared/Tabs.astro';
+import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/gallery/Card';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters';
 import { keyLine } from '../lib/key-line';
@@ -295,6 +298,54 @@ const modes = ['screen', 'capture'] as const;
       <div class="cluster">
         <Toggle checked={false} onChange={noop}>Off</Toggle>
         <Toggle checked onChange={noop}>On</Toggle>
+      </div>
+
+      <h3>Segmented control</h3>
+      <p class="measure">Mutually exclusive options in one bordered group, the chosen one paper on ink.</p>
+      <div class="cluster">
+        <SegmentedControl
+          label="Magic"
+          value="all"
+          onChange={noop}
+          options={[
+            { value: 'all', children: 'Any' },
+            { value: 'full', children: 'Full' },
+            { value: 'half', children: 'Half' },
+            { value: 'none', children: 'None' },
+          ]}
+        />
+      </div>
+
+      <h3>Slider</h3>
+      <p class="measure">A native range input with its label and optional tick marks, taking the enclosing type's accent.</p>
+      <div data-type="class">
+        <SliderAstro id="sg-slider" label="Class level" min={1} max={20} value={5} ticks={[1, 5, 10, 15, 20]} />
+      </div>
+
+      <h3>Tabs</h3>
+      <p class="measure">A horizontal tablist with optional counts and an accent underline; prints all panels under their labels.</p>
+      <div data-type="spell">
+        <TabsAstro
+          id="sg-tabs"
+          label="Referenced by"
+          items={[
+            { id: 'creatures', label: 'Creatures', count: 5 },
+            { id: 'items', label: 'Items', count: 3 },
+            { id: 'options', label: 'Character', count: 2 },
+          ]}
+        >
+          <p slot="panel-creatures">Adult Red Dragon, Ancient Red Dragon, Mage.</p>
+          <p slot="panel-items">Helm of Brilliance, Necklace of Fireballs.</p>
+          <p slot="panel-options">Circle of the Land, Fiend Patron.</p>
+        </TabsAstro>
+      </div>
+
+      <h3>Callout</h3>
+      <p class="measure">A tinted inset box with an uppercase title in the entry's accent and no heading tags.</p>
+      <div data-type="spell">
+        <CalloutAstro title="Using a higher-level spell slot">
+          <p>The damage increases by 1d6 for each spell slot level above 3.</p>
+        </CalloutAstro>
       </div>
 
       <h3>Section head</h3>

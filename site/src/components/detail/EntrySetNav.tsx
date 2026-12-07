@@ -10,6 +10,7 @@ import { breadcrumbTrail } from '../../lib/breadcrumb.ts';
 import {
   detailBreadcrumb,
   hasOpenOverlay,
+  inRangeInput,
   inScrollableTable,
   pagerKeyDirection,
   resetDetailFilters,
@@ -155,7 +156,7 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
 
     let start: { x: number; y: number; time: number } | undefined;
     const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1 || hasOpenOverlay(document) || inScrollableTable(event.target)) {
+      if (event.touches.length !== 1 || hasOpenOverlay(document) || inScrollableTable(event.target) || inRangeInput(event.target)) {
         start = undefined;
         return;
       }

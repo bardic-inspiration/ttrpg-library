@@ -227,6 +227,48 @@
     --toggle-on-bg: var(--color-accent);
     --toggle-off-bg: var(--color-control-border);
     --toggle-thumb-bg: var(--color-surface);
+    /* Callout: tinted inset box, its title in the entry's accent. */
+    --callout-bg: var(--color-callout-bg);
+    --callout-radius: var(--radius-card);
+    --callout-padding: var(--space-xs) var(--space-s);
+    --callout-leading: var(--leading-callout);
+    --callout-title-font: var(--font-ui);
+    --callout-title-size: var(--font-size-callout-title);
+    --callout-title-tracking: var(--label-tracking);
+    --callout-title-color: var(--accent);
+    /* Tabs: horizontal tab strip with an accent-underlined active tab. */
+    --tabs-gap: var(--space-3xs);
+    --tabs-border: var(--border-width) solid var(--color-rule);
+    --tabs-tab-padding: var(--space-2xs) var(--space-xs);
+    --tabs-tab-font: var(--font-ui);
+    --tabs-tab-size: var(--font-size-tab);
+    --tabs-tab-color: var(--color-text-secondary);
+    --tabs-active-color: var(--color-text);
+    --tabs-active-border: var(--accent);
+    --tabs-active-border-width: var(--border-width-strong);
+    --tabs-count-color: var(--color-text-muted);
+    --tabs-sublabel-size: var(--font-size-slider-tick);
+    /* Segmented control: mutually exclusive choices in one bordered group. */
+    --segmented-border: var(--border-width) solid var(--color-rule-strong);
+    --segmented-radius: var(--control-radius);
+    --segmented-bg: var(--sheet-bg);
+    --segmented-divider: var(--border-width) solid var(--color-rule);
+    --segmented-min-height: var(--size-segmented-height);
+    --segmented-option-padding: var(--space-3xs) var(--space-xs);
+    --segmented-option-font: var(--font-ui);
+    --segmented-option-size: var(--font-size-cell);
+    --segmented-option-color: var(--color-text-secondary);
+    --segmented-active-bg: var(--color-text);
+    --segmented-active-color: var(--sheet-bg);
+    /* Slider: native range input with label and optional ticks. */
+    --slider-min-width: var(--size-slider-min-width);
+    --slider-gap: var(--space-2xs);
+    --slider-label-font: var(--font-ui);
+    --slider-label-size: var(--font-size-tab);
+    --slider-label-color: var(--color-text-secondary);
+    --slider-tick-size: var(--font-size-slider-tick);
+    --slider-tick-color: var(--color-text-muted);
+    --slider-accent: var(--accent);
 
     /* Eyebrows (docs/styling.md#visual-direction): the muted ink unless a caller sets its accent. */
     --eyebrow-color: var(--color-text-muted);
@@ -427,6 +469,9 @@
     /* The selected row's accent bar, at its start. */
     --list-selected-bar: inset var(--list-bar-width) 0 0 var(--accent);
     --filter-active-bg: color-mix(in srgb, var(--accent) 9%, transparent);
+    --callout-title-color: var(--accent);
+    --tabs-active-border: var(--accent);
+    --slider-accent: var(--accent);
   }
 }
 

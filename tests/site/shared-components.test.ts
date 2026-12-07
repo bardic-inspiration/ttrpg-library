@@ -26,6 +26,14 @@ import KbdAstro from '../../site/src/components/shared/Kbd.astro';
 import Toast from '../../site/src/components/shared/Toast.astro';
 import { PressButton, RemoveChip, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
 import Popover from '../../site/src/components/shared/Popover.tsx';
+import Callout from '../../site/src/components/shared/Callout.tsx';
+import CalloutAstro from '../../site/src/components/shared/Callout.astro';
+import SegmentedControl from '../../site/src/components/shared/SegmentedControl.tsx';
+import SegmentedControlAstro from '../../site/src/components/shared/SegmentedControl.astro';
+import Slider from '../../site/src/components/shared/Slider.tsx';
+import SliderAstro from '../../site/src/components/shared/Slider.astro';
+import Tabs from '../../site/src/components/shared/Tabs.tsx';
+import TabsAstro from '../../site/src/components/shared/Tabs.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -275,5 +283,80 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   it('renders a closed popover as its button, naming the dialog it opens', () => {
     const html = renderToString(h(Popover, { id: 'f', label: 'Size', class: 'w', buttonClass: 'b', active: true, trigger: 'Size', focus: [], children: 'Body' }));
     expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
+  });
+
+  it('renders the same segmented control from Preact and from Astro', async () => {
+    const container = await AstroContainer.create();
+    const preact = renderToString(
+      h(SegmentedControl, {
+        label: 'Magic',
+        value: 'full',
+        options: [
+          { value: 'any', children: 'Any' },
+          { value: 'full', children: 'Full' },
+        ],
+      }),
+    );
+    const astro = await container.renderToString(SegmentedControlAstro, {
+      props: {
+        label: 'Magic',
+        value: 'full',
+        options: [
+          { value: 'any', label: 'Any' },
+          { value: 'full', label: 'Full' },
+        ],
+      },
+    });
+    expect(astro).toBe(preact);
+  });
+
+  it('renders the same callout from Preact and from Astro, with and without a title', async () => {
+    const container = await AstroContainer.create();
+    const titled = renderToString(h(Callout, { title: 'At higher levels', children: h('p', null, 'More damage.') }));
+    expect(await container.renderToString(CalloutAstro, { props: { title: 'At higher levels' }, slots: { default: '<p>More damage.</p>' } })).toBe(titled);
+
+    const untitled = renderToString(h(Callout, { children: 'Plain note.' }));
+    expect(await container.renderToString(CalloutAstro, { slots: { default: 'Plain note.' } })).toBe(untitled);
+  });
+
+  it('renders the same slider from Preact and from Astro', async () => {
+    const container = await AstroContainer.create();
+    const props = { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] };
+    const preact = renderToString(h(Slider, props)).replace(/<input([^>]*)\/>/g, '<input$1>');
+    expect(await container.renderToString(SliderAstro, { props })).toBe(preact);
+  });
+
+  it('renders Tabs in Preact and Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {
+    const preact = renderToString(
+      h(Tabs, {
+        id: 'ref',
+        label: 'Referenced by',
+        items: [
+          { id: 'creatures', label: 'Creatures', count: 5 },
+          { id: 'items', label: 'Items', count: 3 },
+        ],
+        panels: { creatures: 'Dragons', items: 'Wands' },
+      }),
+    );
+    expect(preact).toContain('role="tablist" aria-label="Referenced by"');
+    expect(preact).toContain('aria-selected="true" aria-controls="ref-panel-creatures" tabindex="0"');
+    expect(preact).toContain('aria-selected="false" aria-controls="ref-panel-items" tabindex="-1"');
+
+    const container = await AstroContainer.create();
+    const astro = await container.renderToString(TabsAstro, {
+      props: {
+        id: 'spell-tabs',
+        label: 'Spell levels',
+        items: [
+          { id: 'c', label: 'Cantrip', count: 4 },
+          { id: '1', label: '1', sublabel: 'Level', count: 8 },
+        ],
+      },
+      slots: { 'panel-c': '<p>Acid Splash</p>', 'panel-1': '<p>Magic Missile</p>' },
+    });
+    expect(astro).toContain('role="tablist" aria-label="Spell levels" hidden');
+    expect(astro).toContain('<p class="tabs__fallback-label">Cantrip</p><p>Acid Splash</p>');
+    expect(astro).toContain('<p class="tabs__fallback-label">Level · 1</p><p>Magic Missile</p>');
+    expect(astro).not.toMatch(/role="tabpanel"[^>]*hidden/);
   });
 });

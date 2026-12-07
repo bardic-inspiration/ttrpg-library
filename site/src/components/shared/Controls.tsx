@@ -83,21 +83,25 @@ export interface SegmentedProps<T extends string> {
   label: string;
   options: { value: T; children: ComponentChildren }[];
   value: T;
-  onChange: (value: T) => void;
+  onChange?: (value: T) => void;
+  class?: string;
 }
 
 /** A segmented control: one choice of a few, as pressed buttons in one bordered group. */
-export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, options, value, onChange, class: extra }: SegmentedProps<T>) {
   return (
-    <div class="segmented" role="group" aria-label={label}>
+    <div class={['segmented', extra].filter(Boolean).join(' ')} role="group" aria-label={label}>
       {options.map((option) => (
-        <button key={option.value} type="button" class="segmented__option" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+        <button key={option.value} type="button" class="segmented__option" aria-pressed={option.value === value} onClick={() => onChange?.(option.value)}>
           {option.children}
         </button>
       ))}
     </div>
   );
 }
+
+export type SegmentedControlProps<T extends string> = SegmentedProps<T>;
+export const SegmentedControl = Segmented;
 
 /** A removable chip: a value in force, named "Remove …" for a screen reader, that a click removes. */
 export function RemoveChip({ label, onRemove }: { label: string; onRemove: () => void }) {
