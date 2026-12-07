@@ -55,6 +55,7 @@
 
     /* Tints: the grounds the official and homebrew colors sit on. */
     --forest-50: #eef4ef;
+    --pine-50: #dfe9e2;
     --rust-50: #f8eee1;
     --sea-50: #eef3f8;
     --amber-50: #fbefd9;
@@ -135,6 +136,12 @@
     --font-size-callout-title: 0.75rem;
     --font-size-tab: 0.875rem;
     --font-size-slider-tick: 0.75rem;
+    /* Subclass hero, track, and level-medal timeline. */
+    --font-size-subclass-sibling: 1.15rem;
+    --font-size-subclass-sibling-tagline: 0.94rem;
+    --font-size-subclass-track-label: 0.78rem;
+    --font-size-subclass-medal-top: 0.625rem;
+    --font-size-subclass-medal: 1.5rem;
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
@@ -199,6 +206,7 @@
     --size-detail-margin-min: 15rem;
     --size-detail-summary-width: 44rem;
     --size-hero-bar: 4.5rem;
+    --size-hero-aside: 18rem;
     --size-sheet-pad-top: clamp(1.25rem, 3.5vw, 2.75rem);
     --size-sheet-pad-inline: clamp(1.1rem, 4vw, 3.25rem);
     --size-sheet-pad-bottom: 2.5rem;
@@ -210,6 +218,10 @@
     --size-ability-pad-inline: 0.2rem;
     --size-ability-pad-bottom: 0.4rem;
     --size-class-glance-col: 10.625rem;
+    --size-subclass-track-cell: 1.75rem;
+    --size-subclass-track-height: 2.125rem;
+    --size-subclass-medal: clamp(2.85rem, 8vw, 3.75rem);
+    --size-subclass-medal-col: clamp(3.25rem, 9vw, 4.5rem);
     /* Search palette, rule/entry hover preview, and rules pages. */
     --size-header-search-width: 40rem;
     --size-header-search-height: 2.5rem;

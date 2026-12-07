@@ -3,7 +3,7 @@
 // their class-feature components.
 
 import { isOfficial, type Issue, type LinkedEntry, type LinkedLibrary, type LinkTarget } from '../module.ts';
-import type { ClassFeatureStats, ClassLevel, ClassSpell, ClassStats, ClassSubclassFeature, ClassSubclassSummary, DerivedClass, FeatureLevel, LinkedClass, SpellStats, SubclassStats, Tables } from './types.ts';
+import type { ClassFeatureStats, ClassLevel, ClassSpell, ClassStats, ClassSubclassFeature, ClassSubclassSummary, DerivedClass, FeatureLevel, LinkedClass, LinkedSubclass, LinkedSubclassParent, LinkedSubclassSibling, SpellStats, SubclassStats, Tables } from './types.ts';
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -153,6 +153,51 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
     });
 
   return { featureRows, spellList, subclasses, subclassCards };
+}
+
+/**
+ * What a subclass derives from the library (docs/rulesets.md#subclasses): its parent class's
+ * traits and level distribution (when resolved), and its sibling subclasses of the same parent
+ * class (excluding self), official first then alphabetical.
+ */
+export function deriveSubclassLinked(id: string, stats: SubclassStats, library: LinkedLibrary): LinkedSubclass {
+  const { entries, resolve } = library;
+  const parentEntry = resolve(stats.class.ref);
+  let parent: LinkedSubclassParent | undefined;
+  if (parentEntry?.type === 'class') {
+    const parentStats = parentEntry.stats as ClassStats;
+    const classFeatureLevels = [
+      ...new Set(
+        parentStats.features.flatMap(({ ref }) => {
+          const feature = resolve(ref)?.stats as ClassFeatureStats | undefined;
+          return feature ? feature.levels.map(levelOf) : [];
+        }),
+      ),
+    ]
+      .filter((level) => !parentStats.subclassLevels.includes(level))
+      .sort((a, b) => a - b);
+    parent = {
+      ref: stats.class.ref,
+      name: parentEntry.name,
+      primaryAbility: parentStats.primaryAbility,
+      savingThrows: [...parentStats.savingThrows],
+      hitDie: parentStats.hitDie,
+      subclassLevels: [...parentStats.subclassLevels],
+      classFeatureLevels,
+    };
+  }
+  const siblings: LinkedSubclassSibling[] = entries
+    .filter((e) => e.type === 'subclass' && e.id !== id && (e.stats as SubclassStats).class.ref === stats.class.ref)
+    .sort((a, b) => Number(isOfficial(b)) - Number(isOfficial(a)) || a.name.localeCompare(b.name))
+    .map((e) => ({
+      ref: `subclass/${e.id}`,
+      id: e.id,
+      name: e.name,
+      tagline: (e.stats as SubclassStats).tagline,
+      official: isOfficial(e),
+      ...(e.source !== undefined && { source: e.source }),
+    }));
+  return { ...(parent !== undefined && { parent }), siblings };
 }
 
 /** A class's subclass levels ascend, and only a homebrew class lists `spells`. */

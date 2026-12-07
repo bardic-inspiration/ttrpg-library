@@ -18,8 +18,10 @@ interface Props {
 const { entry, eyebrow, subtitle, wide = false } = Astro.props;
 // A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
 const nameParts = entry.name.split('/');
+const asideHtml = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
+const hasAside = asideHtml !== '';
 ---
-<header class:list={['entry-hero', wide && 'entry-hero--wide']}>
+<header class:list={['entry-hero', wide && 'entry-hero--wide', hasAside && 'entry-hero--with-aside']}>
   <slot name="top" />
   <div class="entry-hero__main">
     {entry.image && (
@@ -33,8 +35,9 @@ const nameParts = entry.name.split('/');
       {subtitle && <p class="entry-detail__subtitle" set:html={subtitle} />}
       {present(entry.summary) && <p class="entry-detail__summary">{entry.summary}</p>}
       <slot name="actions" />
+      <slot name="intro" />
     </div>
-    <slot name="aside" />
+    {hasAside && <Fragment set:html={asideHtml} />}
   </div>
   <slot name="footer" />
 </header>
@@ -78,6 +81,10 @@ const nameParts = entry.name.split('/');
       grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
       gap: var(--space-m);
       align-items: start;
+    }
+
+    .entry-hero--with-aside > .entry-hero__main {
+      grid-template-columns: var(--detail-hero-aside-columns);
     }
 
     .entry-detail__intro {

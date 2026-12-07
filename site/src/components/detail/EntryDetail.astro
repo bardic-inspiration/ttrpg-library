@@ -6,13 +6,16 @@
 // as entry rows with the page's source first), and Similar <plural>. The page passes its hero
 // actions island in the `actions` slot.
 import { at, refKeys } from '../../../../scripts/build-index/facet-path';
+import { anchorId } from '../../../../lib/rules';
 import { isOfficial } from '../../../../rulesets/module';
+import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import type { LoadedEntry } from '../../lib/library';
 import { rulesetModule } from '../../lib/library';
 import { outsideZones } from '../../lib/map';
 import { marginLinkSections } from '../../lib/margin';
 import { groupPageRefs, groupRefs, type RefTarget } from '../../lib/refs';
 import { entryEyebrow, provenance } from '../../lib/detail';
+import { present } from '../../lib/display';
 import { entrySource } from '../../lib/contents-load';
 import { galleryConfig, type Registry } from '../../lib/gallery/config';
 import { headerFacetData } from '../../lib/gallery/facet-data';
@@ -23,6 +26,10 @@ import { typeKey } from '../../lib/type-key';
 import registry from '@library/config/types.json';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
+import RulesText from '../templates/parts/RulesText.astro';
+import SubclassLevelTrack from '../templates/parts/SubclassLevelTrack.astro';
+import SubclassParentBand from '../templates/parts/SubclassParentBand.astro';
+import SubclassSiblings from '../templates/parts/SubclassSiblings.astro';
 import EntryFrame from './EntryFrame.astro';
 
 interface Props {
@@ -74,6 +81,19 @@ const info = missingRef
 const key = info ? keyLine(phraseBook(entry.ruleset), info, facets) : typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
 const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
+const isSubclass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'subclass';
+const subclassStats = isSubclass ? (entry.stats as SubclassStats) : undefined;
+const subclassDerived = isSubclass ? (derived as unknown as Partial<LinkedSubclass>) : undefined;
+const subclassParent = subclassDerived?.parent;
+const subclassSiblings = subclassDerived?.siblings ?? [];
+const subclassClassName = subclassParent?.name ?? (subclassStats ? (names.get(subclassStats.class.ref) ?? subclassStats.class.ref) : '');
+const subclassFeatures = isSubclass
+  ? (loaded.components ?? []).map(({ entry: f }) => ({
+      id: anchorId(`${f.type}/${f.id}`),
+      name: f.name,
+      stats: f.stats as ClassFeatureStats,
+    }))
+  : [];
 ---
 <EntryFrame
   loaded={loaded}
@@ -87,14 +107,29 @@ const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
   sections={sections}
   similar={similar}
   pageSource={pageSource}
-  wideHero={isClass}
+  wideHero={isClass || isSubclass}
 >
-  {Astro.slots.has('hero-top') && <slot name="hero-top" slot="hero-top" />}
-  {Astro.slots.has('hero-aside') && <slot name="hero-aside" slot="hero-aside" />}
+  {Astro.slots.has('hero-top') ? (
+    <slot name="hero-top" slot="hero-top" />
+  ) : isSubclass && subclassParent ? (
+    <SubclassParentBand slot="hero-top" parent={subclassParent} ruleset={entry.ruleset} />
+  ) : null}
+  {Astro.slots.has('hero-intro') ? (
+    <slot name="hero-intro" slot="hero-intro" />
+  ) : isSubclass && subclassStats && present(subclassStats.text) ? (
+    <RulesText slot="hero-intro" class="subclass-hero-intro" text={subclassStats.text} refs={{ names, ruleset: entry.ruleset, paths }} />
+  ) : null}
+  {Astro.slots.has('hero-aside') ? (
+    <slot name="hero-aside" slot="hero-aside" />
+  ) : isSubclass && subclassSiblings.length > 0 ? (
+    <SubclassSiblings slot="hero-aside" className={subclassClassName} ruleset={entry.ruleset} siblings={subclassSiblings} />
+  ) : null}
   {Astro.slots.has('hero-footer') ? (
     <slot name="hero-footer" slot="hero-footer" />
   ) : isClass ? (
     <ClassGlanceStrip slot="hero-footer" entry={entry} derived={derived} names={names} paths={paths} />
+  ) : isSubclass && subclassParent ? (
+    <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}
   <slot name="actions" slot="actions" />
   <EntryTemplate
@@ -108,6 +143,17 @@ const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
     shown={loaded.shown}
     mode="screen"
     level={1}
+    omitIntro={isSubclass}
   />
   <slot />
 </EntryFrame>
+
+<style>
+  @layer components {
+    :global(.subclass-hero-intro) {
+      max-inline-size: var(--measure);
+      margin-block-start: var(--space-2xs);
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

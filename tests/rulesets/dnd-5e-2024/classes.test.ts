@@ -6,13 +6,13 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { classLines, featuresTable, spellListTables } from '../../../site/src/lib/class.ts';
+import { classLines, featuresTable, spellListTables, subclassTrackData } from '../../../site/src/lib/class.ts';
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '../../../site/src/lib/library.ts';
 import { groupPageRefs } from '../../../site/src/lib/refs.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
-import { deriveClass, deriveClassLinked, levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
+import { deriveClass, deriveClassLinked, deriveSubclassLinked, levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
 import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { ClassStats, DerivedClass, LinkedClass, SpellStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { ClassStats, DerivedClass, LinkedClass, SpellStats, SubclassStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { linkedLibrary } from '../../../rulesets/module.ts';
 import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
@@ -407,6 +407,87 @@ describe('derivation', () => {
       { ref: 'class-feature/f-asi' },
     ]);
   });
+  it('derives a subclass’s parent metadata and siblings (excluding self, official first then alphabetical)', async () => {
+    const entries = (await withSpells()).map((e) => ({ type: e.type, id: e.id, name: e.name, stats: e.stats, author: e.author, source: e.source }));
+    const draconic = entries.find((e) => e.type === 'subclass' && e.id === 'draconic-sorcery')!;
+    const hbB = { ...draconic, id: 'zephyr-soul', name: 'Zephyr Soul', author: 'bardic-inspiration', source: 'Wind Folio', stats: { ...(draconic.stats as SubclassStats), tagline: 'Ride the Gale' } };
+    const hbA = { ...draconic, id: 'ash-soul', name: 'Ash Soul', author: 'bardic-inspiration', source: undefined, stats: { ...(draconic.stats as SubclassStats), tagline: 'Rise from Cinders' } };
+    const offA = { ...draconic, id: 'aberrant-sorcery', name: 'Aberrant Sorcery', author: 'publisher', source: 'SRD 5.2', stats: { ...(draconic.stats as SubclassStats), tagline: 'Touch the Far Realm' } };
+    const otherClass = { ...draconic, id: 'evoker', name: 'Evoker', stats: { ...(draconic.stats as SubclassStats), class: { ref: 'class/wizard' }, tagline: 'Explode' } };
+    const linked = deriveSubclassLinked('draconic-sorcery', draconic.stats as SubclassStats, linkedLibrary([...entries, hbB, hbA, offA, otherClass]));
+    expect(linked.parent).toEqual({
+      ref: 'class/sorcerer',
+      name: 'Sorcerer',
+      primaryAbility: { abilities: ['cha'] },
+      savingThrows: ['con', 'cha'],
+      hitDie: 'd6',
+      subclassLevels: [3, 6, 14, 18],
+      classFeatureLevels: [1, 2, 4, 5, 7, 8, 10, 12, 16, 17, 19, 20],
+    });
+    expect(linked.siblings).toEqual([
+      { ref: 'subclass/aberrant-sorcery', id: 'aberrant-sorcery', name: 'Aberrant Sorcery', tagline: 'Touch the Far Realm', official: true, source: 'SRD 5.2' },
+      { ref: 'subclass/ash-soul', id: 'ash-soul', name: 'Ash Soul', tagline: 'Rise from Cinders', official: false },
+      { ref: 'subclass/zephyr-soul', id: 'zephyr-soul', name: 'Zephyr Soul', tagline: 'Ride the Gale', official: false, source: 'Wind Folio' },
+    ]);
+
+    const missingParent = deriveSubclassLinked('draconic-sorcery', { ...(draconic.stats as SubclassStats), class: { ref: 'class/missing' } }, linkedLibrary([draconic]));
+    expect(missingParent.parent).toBeUndefined();
+    expect(missingParent.siblings).toEqual([]);
+  });
+
+  it('computes non-overlapping 20-cell track spans bounded to column 21 across Paladin 20 and Fighter/Sorcerer 18', () => {
+    const paladinTrack = subclassTrackData(
+      {
+        ref: 'class/paladin',
+        name: 'Paladin',
+        primaryAbility: { abilities: ['str', 'cha'], join: 'and' },
+        savingThrows: ['wis', 'cha'],
+        hitDie: 'd10',
+        subclassLevels: [3, 7, 15, 20],
+        classFeatureLevels: [1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 18, 19],
+      },
+      [
+        { id: 'class-feature-a', name: 'Oath Spells', stats: { levels: [3], text: 'x' } },
+        { id: 'class-feature-b', name: 'Sacred Weapon', stats: { levels: [3], text: 'x' } },
+        { id: 'class-feature-c', name: 'Aura of Devotion', stats: { levels: [7], text: 'x' } },
+        { id: 'class-feature-d', name: 'Smite of Protection', stats: { levels: [15], text: 'x' } },
+        { id: 'class-feature-e', name: 'Holy Nimbus', stats: { levels: [20], text: 'x' } },
+      ],
+      'dnd-5e-2024',
+    );
+    expect(paladinTrack.cells).toHaveLength(20);
+    expect(paladinTrack.cells[19]).toMatchObject({ level: 20, kind: 'subclass', href: '#class-feature-e' });
+    expect(paladinTrack.labels.map((l) => [l.start, l.end])).toEqual([[3, 7], [7, 15], [15, 18], [18, 21]]);
+    expect(paladinTrack.labels[3]?.alignEnd).toBe(true);
+    for (let i = 0; i < paladinTrack.labels.length; i++) {
+      const cur = paladinTrack.labels[i]!;
+      expect(cur.start).toBeGreaterThanOrEqual(1);
+      expect(cur.end).toBeLessThanOrEqual(21);
+      expect(cur.start).toBeLessThan(cur.end);
+      if (i > 0) expect(paladinTrack.labels[i - 1]!.end).toBeLessThanOrEqual(cur.start);
+    }
+
+    const fighterTrack = subclassTrackData(
+      {
+        ref: 'class/fighter',
+        name: 'Fighter',
+        primaryAbility: { abilities: ['str', 'dex'], join: 'or' },
+        savingThrows: ['str', 'con'],
+        hitDie: 'd10',
+        subclassLevels: [3, 7, 10, 15, 18],
+        classFeatureLevels: [1, 2, 4, 5, 6, 8, 9, 11, 12, 13, 14, 16, 17, 19, 20],
+      },
+      [
+        { id: 'class-feature-1', name: 'Improved Critical', stats: { levels: [3], text: 'x' } },
+        { id: 'class-feature-2', name: 'Additional Fighting Style', stats: { levels: [7], text: 'x' } },
+        { id: 'class-feature-3', name: 'Heroic Warrior', stats: { levels: [10], text: 'x' } },
+        { id: 'class-feature-4', name: 'Superior Critical', stats: { levels: [15], text: 'x' } },
+        { id: 'class-feature-5', name: 'Survivor', stats: { levels: [18], text: 'x' } },
+      ],
+      'dnd-5e-2024',
+    );
+    expect(fighterTrack.labels.map((l) => [l.start, l.end])).toEqual([[3, 7], [7, 10], [10, 15], [15, 18], [18, 21]]);
+  });
 });
 
 describe('the pages', async () => {
@@ -417,9 +498,9 @@ describe('the pages', async () => {
   const all = loadLibrary(await withSpells(), [data]);
   const names = entryNames(all, [data]);
   const paths = refPaths([data], all);
-  const render = async (id: string) => {
+  const render = async (id: string, mode?: 'screen' | 'print' | 'capture') => {
     const loaded = all.find(({ entry }) => entry.id === id)!;
-    const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, components: loaded.components } });
+    const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, components: loaded.components, ...(mode && { mode }) } });
     return { loaded, html: html.replace(/ data-astro-cid-\w+/g, '') };
   };
   const { loaded: sorcerer, html } = await render('sorcerer');
@@ -527,25 +608,32 @@ describe('the pages', async () => {
     expect(html).toContain('href="/dnd-5e-2024/subclass/draconic-sorcery/">Read Draconic Sorcery');
   });
 
-  it('prints the subclass page with its heading, tagline, and features, and links it to its class', async () => {
+  it('renders the subclass page on screen as open level-medal timeline cards, with solid and repeat medals, and links it to its class', async () => {
     const { loaded, html: page } = await render('draconic-sorcery');
     expect(page).toContain('Sorcerer Subclass: Draconic Sorcery</h2>');
     expect(page).toContain('Breathe the Magic of Dragons');
-    expect(page).toContain('id="class-feature-draconic-sorcery-dragon-wings"');
-    expect(page).toContain('<h3 class="statblock-heading">Level 14: Dragon Wings</h3>');
+    expect(page).not.toContain('<details');
+    expect(page).not.toContain('class="toc"');
+    expect(page).toContain('subclass-timeline');
+    expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="subclass-feature__title">Dragon Wings</h3>');
     expect(page).toContain('<caption>Draconic Spells</caption>');
+    // Two level-3 features: first is solid, second gets subclass-timeline__medal--repeat.
+    expect(page.match(/subclass-timeline__medal--repeat/g)).toHaveLength(1);
     const { forward } = groupPageRefs(loaded, loaded.components!, refTargets(all, [data]), ruleset.refLabels);
     expect(forward[0]).toEqual({ label: 'Subclass of', targets: [{ type: 'class', name: 'Sorcerer', path: 'dnd-5e-2024/class/sorcerer/', official: true }] });
     const back = groupPageRefs(sorcerer, sorcerer.components!, refTargets(all, [data]), ruleset.refLabels).back;
     expect(back.find((g) => g.label === 'Subclasses')?.targets.map((t) => t.name)).toEqual(['Draconic Sorcery']);
   });
 
-  it("lists a subclass's features by level in its summary, two at one level on one line", async () => {
-    const { html: page } = await render('draconic-sorcery');
-    const toc = page.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
-    expect(toc).toContain('<li class="toc__run"><span class="toc__label">Level 3</span>: <a href="#class-feature-draconic-sorcery-draconic-resilience">Draconic Resilience</a>, <a href="#class-feature-draconic-sorcery-draconic-spells">Draconic Spells</a></li>');
-    expect(toc).toContain('<li class="toc__run"><span class="toc__label">Level 14</span>: <a href="#class-feature-draconic-sorcery-dragon-wings">Dragon Wings</a></li>');
-    expect(toc.match(/toc__run/g)).toHaveLength(4);
+  it('prints the subclass page in compact form with Level N: Name headings, anchors, and spell tables', async () => {
+    const { html: printed } = await render('draconic-sorcery', 'print');
+    expect(printed).not.toContain('subclass-timeline');
+    expect(printed).not.toContain('subclass-parent-band');
+    expect(printed).not.toContain('subclass-siblings');
+    expect(printed).not.toContain('subclass-track');
+    expect(printed).toContain('id="class-feature-draconic-sorcery-dragon-wings"');
+    expect(printed).toContain('<h3 class="statblock-heading">Level 14: Dragon Wings</h3>');
+    expect(printed).toContain('<caption>Draconic Spells</caption>');
   });
 
   it('names a feature from the other end as "Class › Feature"', () => {

@@ -542,8 +542,8 @@ one), each group with its subgroups nested under it, and Extensions
 
 ### Accordion pages
 
-Page types (classes, subclasses, species, and any page type whose components
-render after its template) are long pages laid out as accordion sections
+Page types (classes, species, and any page type whose components render after
+its template) are long pages laid out as accordion sections
 (`site/src/components/templates/parts/`). They and rules pages open with a
 structured summary of their sections:
 
@@ -559,7 +559,7 @@ structured summary of their sections:
   own sections nest nothing reads as one line, its label then a run of links
   to them: a class's option list ("Metamagic Options: Careful Spell, Distant
   Spell, …") or a rules page's group over its subgroups. A deeper one lists
-  its lines under its label. A class's and a subclass's features are listed by
+  its lines under its label. A class's features are listed by
   level, one "Level 1" line per level holding a link to each feature by name
   ("Level 1: Rage, Unarmored Defense, Weapon Mastery"; `featuresByLevel` in
   `site/src/lib/class.ts`); the level is a label, linked nowhere. An item
@@ -573,16 +573,16 @@ structured summary of their sections:
   section still opens from its heading.
 - **Printing the page** from the browser opens every section first and closes
   the ones that were closed afterwards.
-- **What stays open.** A class's Features table, a subclass's intro, a
+- **What stays open.** A class's Features table, a
   species' lines and opening sentence, and a heading that holds sections (a
   class's Class Features, an option list) with its intro.
 - **Page types.** A class page's sections are its Core Traits, "Becoming a
   <Class> as a Level 1 or Multiclass Character", each feature, each option,
   its spell list, and its subclasses; Class Features and each option list are
   open headings over theirs, and group their features by level or list their
-  options in the summary. A subclass page's sections are its features, by
-  level in the summary, and a species page's its traits. Components that
-  render after a template are one section each.
+  options in the summary. A species page's sections are its traits. Components
+  that render after a template are one section each. Subclass pages use open
+  level-medal timeline feature cards on screen ([Detail page](#detail-page)).
 - **Class page width.** On screen a class page is as wide as its Features
   table needs, so the table's links don't wrap: never narrower than the
   detail page's column, and past the column's measure up to the main column
@@ -1186,22 +1186,26 @@ above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 the margin follows the sheet, its sections flowing in columns.
 
 - **The hero**, at the top of the sheet (or spanning full width above the sheet
-  and margin on a class page or when `hero-top`, `hero-aside`, or `hero-footer`
-  slots are given), ends in a strong rule with a `4.5rem`
+  and margin on a class or subclass page or when `hero-top`, `hero-aside`, or
+  `hero-footer` slots are given), ends in a strong rule with a `4.5rem`
   by `3px` bar in the type's accent at its start when inline:
-  1. Art, only when the entry has it.
-  2. **An eyebrow** in the type's accent: the type's label and its key line
+  1. **Parent-class band** (`SubclassParentBand.astro`, in `hero-top` on a
+     subclass page when its parent class resolves): full-bleed `--accent-class`
+     link to the parent class with text-only primary abilities, saving throws,
+     and hit die.
+  2. Art, only when the entry has it.
+  3. **An eyebrow** in the type's accent: the type's label and its key line
      ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
      the type's label when the key line is the type's label alone
      (`entryEyebrow` in `site/src/lib/detail.ts`).
-  3. **The name**, the page's only `h1`, in the display face at the detail size
+  4. **The name**, the page's only `h1`, in the display face at the detail size
      (`--title-detail`).
-  4. **The subtitle** (the stat block's header subtitle, keeping any inline
+  5. **The subtitle** (the stat block's header subtitle, keeping any inline
      links), in italics at `1.15rem` in the secondary ink, omitted when it
      reads only the type's label or repeats the summary (`heroSubtitle` in
      `site/src/lib/detail.ts`).
-  5. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
-  6. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
+  6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
+  7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
      renders once hydrated): the Collection button
      ([The Collection](#the-collection)) and **Copy link**, a Ghost button with
      a link icon, which copies the page's URL and confirms in the toast
@@ -1210,10 +1214,20 @@ the margin follows the sheet, its sections flowing in columns.
      (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](export.md#controls)).
-  7. **At-a-glance strip** (`ClassGlanceStrip.astro`, in `hero-footer` on a
-     class page): five columns across the hero's foot holding primary ability,
-     saving throws, text-only hit die, training (armor, weapons, and optional
-     tools with inline links), and skills.
+  8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
+     `RulesText` inside the hero and omitted from `.entry-body`.
+  9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
+     when other subclasses share its parent class): linked cards with
+     `StatusTag` and italic tagline.
+  10. **At-a-glance strip** (`ClassGlanceStrip.astro`, in `hero-footer` on a
+      class page): five columns across the hero's foot holding primary ability,
+      saving throws, text-only hit die, training (armor, weapons, and optional
+      tools with inline links), and skills.
+  11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
+      a subclass page when its parent class resolves): 20 cells (`1..20`,
+      scrollable on narrow viewports) jumping to `#class-feature-<first>` at
+      subclass levels and to the parent class at class-feature levels, with
+      non-overlapping under-track feature labels bounded to column 21.
 - **The body** is the type's template in `screen` mode at `level={1}` with its
   first stat-block header removed (`splitNameHeader` in
   `site/src/lib/detail.ts`), so the name isn't repeated on screen and the
@@ -1236,6 +1250,11 @@ the margin follows the sheet, its sections flowing in columns.
     `Accordion` holding nested feature accordions, and option lists below.
     Print and capture keep every section and feature open in SRD order without
     `<details>` or tablists.
+  - **Subclasses:** on screen, open feature cards with a circular level-medal
+    timeline (solid `--accent` for the first feature at a level, outlined for
+    subsequent features at the same level) and `#class-feature-<id>` on each
+    feature heading; in print and PNG capture, compact `Level N: Name`
+    sections preserving anchors and spell tables.
   - **Creatures:** from a `42rem` sheet (`@container entry-sheet`), the stat
     block flows in two columns with a thin rule between them, with no property
     group, ability strip, trait, or action split across columns.

@@ -81,6 +81,13 @@ describe('the frame’s colors (docs/styling.md#palette)', () => {
     expect(contrast('--color-text', '--color-callout-bg')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('--accent-spell', '--color-callout-bg')).toBeGreaterThanOrEqual(4.5);
   });
+
+  it('sets white on the class and subclass accents, keeps them distinct, and keeps the class accent at 4.5:1 on its track tint', () => {
+    expect(resolveToken(tokens, '--accent-subclass')).not.toBe(resolveToken(tokens, '--accent-class'));
+    expect(contrast('--color-on-accent', '--accent-class')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--color-on-accent', '--accent-subclass')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('--accent-class', '--pine-50')).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 const schools = ['abjuration', 'conjuration', 'divination', 'enchantment', 'evocation', 'illusion', 'necromancy', 'transmutation'] as const;

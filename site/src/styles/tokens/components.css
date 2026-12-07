@@ -141,6 +141,8 @@
     --creature-column-rule: none;
     --detail-wide-hero-padding: var(--space-m) var(--detail-sheet-padding-inline);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
+    --detail-hero-aside-width: var(--size-hero-aside);
+    --detail-hero-aside-columns: minmax(0, 1fr);
     --lore-dropcap-size: var(--font-size-dropcap);
     --lore-dropcap-leading: var(--leading-dropcap);
     --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
@@ -195,6 +197,46 @@
     --class-multiclass-bg: var(--color-sheet-raised);
     --class-multiclass-radius: var(--radius-card);
     --class-multiclass-padding: var(--space-s) var(--space-m);
+
+    /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site.md#detail-page). */
+    --subclass-band-bg: var(--accent-class);
+    --subclass-band-text: var(--color-on-accent);
+    --subclass-band-padding: var(--space-xs) var(--detail-sheet-padding-inline);
+    --subclass-band-label-size: var(--font-size-eyebrow);
+    --subclass-band-traits-size: var(--font-size-control);
+    --subclass-sibling-bg: var(--sheet-bg);
+    --subclass-sibling-border: var(--border-width) solid var(--color-rule);
+    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
+    --subclass-sibling-radius: var(--radius-card);
+    --subclass-sibling-padding: var(--space-xs) var(--space-s);
+    --subclass-sibling-title-size: var(--font-size-subclass-sibling);
+    --subclass-sibling-tagline-size: var(--font-size-subclass-sibling-tagline);
+    --subclass-track-bg: var(--color-sheet-raised);
+    --subclass-track-padding: var(--space-s) var(--detail-sheet-padding-inline) var(--space-m);
+    --subclass-track-cell-min: var(--size-subclass-track-cell);
+    --subclass-track-cell-height: var(--size-subclass-track-height);
+    --subclass-track-cell-radius: var(--radius-statblock-box);
+    --subclass-track-cell-size: var(--font-size-table-head);
+    --subclass-track-subclass-bg: var(--accent);
+    --subclass-track-subclass-text: var(--color-on-accent);
+    --subclass-track-class-bg: var(--pine-50);
+    --subclass-track-class-text: var(--accent-class);
+    --subclass-track-neutral-bg: var(--sheet-bg);
+    --subclass-track-neutral-text: var(--color-text-muted);
+    --subclass-track-label-size: var(--font-size-subclass-track-label);
+    --subclass-medal-col: var(--size-subclass-medal-col);
+    --subclass-medal-size: var(--size-subclass-medal);
+    --subclass-medal-bg: var(--accent);
+    --subclass-medal-text: var(--color-on-accent);
+    --subclass-medal-repeat-bg: var(--sheet-bg);
+    --subclass-medal-repeat-text: var(--accent);
+    --subclass-medal-top-size: var(--font-size-subclass-medal-top);
+    --subclass-medal-num-size: var(--font-size-subclass-medal);
+    --subclass-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    --subclass-card-bg: var(--sheet-bg);
+    --subclass-card-border: var(--border-width) solid var(--color-rule);
+    --subclass-card-radius: var(--radius-popover);
+    --subclass-card-padding: var(--space-s) var(--space-m);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -528,6 +570,11 @@
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --class-glance-badge-bg: var(--accent);
+    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
+    --subclass-track-subclass-bg: var(--accent);
+    --subclass-medal-bg: var(--accent);
+    --subclass-medal-repeat-text: var(--accent);
+    --subclass-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
   }
 }
 
@@ -646,6 +693,17 @@
       --rules-toc-radius: 0;
       --rules-toc-bg: transparent;
       --rules-toc-padding: 0;
+    }
+  }
+}
+
+/*
+ * Detail hero aside breakpoint: from 48rem up, the sibling column sits beside the hero intro.
+ */
+@layer tokens {
+  @media (width >= 48rem) {
+    :root {
+      --detail-hero-aside-columns: minmax(0, 1fr) var(--detail-hero-aside-width);
     }
   }
 }

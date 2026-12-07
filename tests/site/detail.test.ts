@@ -395,6 +395,106 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(fighterGlance).toContain('Primary ability STR DEX Strength or Dexterity');
   });
 
+  it('renders subclass/evoker with parent band, sibling Chronicler, 20-cell track, hero intro once, and solid/repeat medals without prototype extras', async () => {
+    const html = await renderReal('subclass/evoker');
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>Evoker<\/h1>/);
+
+    const heroAt = html.indexOf('entry-detail__hero');
+    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const marginAt = html.indexOf('<aside class="entry-margin"');
+    expect(heroAt).toBeGreaterThan(-1);
+    expect(heroAt).toBeLessThan(sheetAt);
+    expect(sheetAt).toBeLessThan(marginAt);
+
+    const hero = html.slice(heroAt, sheetAt);
+    const band = hero.slice(hero.indexOf('subclass-parent-band'), hero.indexOf('</a>', hero.indexOf('subclass-parent-band')) + 4);
+    expect(band).toContain('href="/dnd-5e-2024/class/wizard/"');
+    expect(band).not.toContain('<svg');
+    expect(textOf(band)).toContain('Wizard subclass');
+    expect(textOf(band)).toContain('Primary INT · Saves INT, WIS · d6');
+    expect(textOf(band)).toContain('Back to Wizard');
+
+    // Sibling Chronicler in hero-aside with StatusTag and italic tagline.
+    const siblings = hero.slice(hero.indexOf('subclass-siblings'));
+    expect(textOf(siblings)).toContain('Other Wizard subclasses');
+    expect(siblings).toContain('href="/dnd-5e-2024/subclass/chronicler/"');
+    expect(siblings).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(textOf(siblings)).toContain('Record, Recall, and Rewrite');
+
+    // Intro renders in the hero and is not duplicated inside .entry-body.
+    const introNeedle = 'Your studies focus on magic that creates powerful elemental effects';
+    expect(textOf(hero)).toContain(introNeedle);
+    expect(textOf(html.slice(sheetAt, marginAt))).not.toContain(introNeedle);
+
+    // 20-cell track: subclass cells jump to first feature at level; class cells link to parent class; neutral cells are spans.
+    const track = hero.slice(hero.indexOf('subclass-track'));
+    expect(track.match(/class="subclass-track__cell\b/g)).toHaveLength(20);
+    expect(track).toContain('href="#class-feature-evoker-evocation-savant"');
+    expect(track).toContain('href="#class-feature-evoker-sculpt-spells"');
+    expect(track).toContain('href="#class-feature-evoker-empowered-evocation"');
+    expect(track).toContain('href="#class-feature-evoker-overchannel"');
+    expect(track).toContain('href="/dnd-5e-2024/class/wizard/"');
+
+    // Open level-medal timeline cards in .entry-body: level 3 has 1 solid + 1 repeat medal, and no collapsed accordion.
+    const body = html.slice(sheetAt, marginAt);
+    expect(body).not.toContain('<details');
+    expect(body.match(/subclass-timeline__medal--repeat/g)).toHaveLength(1);
+    expect(body).toMatch(/<h2 id="class-feature-evoker-evocation-savant"[^>]*>Evocation Savant<\/h2>/);
+    expect(body).toMatch(/<h2 id="class-feature-evoker-overchannel"[^>]*>Overchannel<\/h2>/);
+    expect(body).not.toContain('section-evocation-savant');
+
+    // Margin On this page reuses #class-feature-<id> anchors without duplicate section-* ids.
+    const aside = html.slice(marginAt);
+    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
+      ['class-feature-evoker-evocation-savant', 'Evocation Savant'],
+      ['class-feature-evoker-potent-cantrip', 'Potent Cantrip'],
+      ['class-feature-evoker-sculpt-spells', 'Sculpt Spells'],
+      ['class-feature-evoker-empowered-evocation', 'Empowered Evocation'],
+      ['class-feature-evoker-overchannel', 'Overchannel'],
+    ]);
+
+    // Out-of-scope prototype widgets stay absent.
+    expect(html).not.toContain('Uses since Long Rest');
+    expect(html).not.toContain('Wizard evocation spells');
+    expect(html).not.toContain('Backlash');
+  });
+
+  it('handles Paladin level-20 track bounds, Cleric Life Domain 3 features at level 3, Fighter level-18 track, and no-sibling omission', async () => {
+    const devotion = await renderReal('subclass/oath-of-devotion');
+    const devotionTrack = devotion.slice(devotion.indexOf('subclass-track'), devotion.indexOf('<article class="entry-sheet"'));
+    expect(devotionTrack).toContain('href="#class-feature-oath-of-devotion-holy-nimbus"');
+    const spans = [...devotionTrack.matchAll(/grid-column:\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+    expect(spans).toEqual([[3, 7], [7, 15], [15, 18], [18, 21]]);
+    expect(spans.every(([s, e]) => s >= 1 && e <= 21 && s < e)).toBe(true);
+
+    const life = await renderReal('subclass/life-domain');
+    const lifeBody = life.slice(life.indexOf('<article class="entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
+    // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
+    expect(lifeBody.match(/subclass-timeline__medal--repeat/g)).toHaveLength(2);
+    expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
+
+    const champion = await renderReal('subclass/champion');
+    expect(champion).toContain('href="#class-feature-champion-survivor"');
+    expect(champion).toContain('id="class-feature-champion-improved-critical"');
+
+    // When a subclass has no siblings, hero-aside is omitted.
+    const evoker = byKey('subclass/evoker');
+    const container = await createContainer();
+    const lone = await container.renderToString(EntryDetail, {
+      props: {
+        loaded: { ...evoker, derived: { ...evoker.derived, siblings: [] } },
+        names,
+        paths,
+        targets: margin.targets,
+        similar: margin.similarFor(evoker),
+      },
+    });
+    expect(lone).not.toContain('subclass-siblings');
+    expect(lone).not.toContain('entry-hero--with-aside');
+  });
+
   it('keeps non-class detail pages inline unless wide-hero slots are provided', async () => {
     const standard = await renderReal('spell/fireball');
     expect(standard).not.toContain('entry-detail__hero');

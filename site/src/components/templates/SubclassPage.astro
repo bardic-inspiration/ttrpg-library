@@ -1,43 +1,168 @@
 ---
 // The dnd-5e-2024 subclass page (registry template `subclass-page`, docs/rulesets.md#subclasses,
-// docs/site.md#templates): "<Class> Subclass: <Name>", its tagline, its intro, then each feature as
-// "Level 3: Frenzy", anchored at `#class-feature-<id>`, in level order. On screen it is an
-// accordion page (docs/site.md#accordion-pages): a structured summary, with the features by
-// level, then each feature collapsed.
+// docs/site.md#templates): on screen, open feature cards with a circular level-medal timeline
+// (solid for the first feature at a level, outlined for repeat features at that level) and
+// `#class-feature-<id>` on each feature heading; in print/capture, compact `Level N: Name`
+// sections preserving anchors and spell tables.
 import { anchorId } from '../../../../lib/rules';
+import { levelOf } from '../../../../rulesets/dnd-5e-2024/classes.ts';
 import type { ClassFeatureStats, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { featureHeading, featuresByLevel, subclassHeading } from '../../lib/class';
+import { featureHeading, subclassHeading, subclassWords } from '../../lib/class';
 import type { TemplateProps } from '../../lib/template';
-import { type TocItem } from '../../lib/accordion';
-import Accordion from './parts/Accordion.astro';
+import Heading from './parts/Heading.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
 
 type Props = TemplateProps;
 
-const { entry, names, paths, mode = 'screen', level = 2, components = [] } = Astro.props;
+const { entry, names, paths, mode = 'screen', level = 2, components = [], omitIntro = false } = Astro.props;
 const refs = { names, ruleset: entry.ruleset, paths };
 const s = entry.stats as SubclassStats;
 const className = names.get(s.class.ref) ?? s.class.ref;
-const features = components.map(({ entry: feature }) => ({
-  feature,
-  id: anchorId(`${feature.type}/${feature.id}`),
-  heading: featureHeading(feature.name, feature.stats as ClassFeatureStats),
-}));
-const contents: TocItem[] = featuresByLevel(features.map(({ feature, id }) => ({ id, name: feature.name, stats: feature.stats as ClassFeatureStats })));
+const words = subclassWords(className);
+const features = components.map(({ entry: feature }, index, all) => {
+  const stats = feature.stats as ClassFeatureStats;
+  const featureLevel = levelOf(stats.levels[0]!);
+  const isRepeatLevel = index > 0 && levelOf((all[index - 1]!.entry.stats as ClassFeatureStats).levels[0]!) === featureLevel;
+  return {
+    feature,
+    stats,
+    featureLevel,
+    isRepeatLevel,
+    isLast: index === all.length - 1,
+    id: anchorId(`${feature.type}/${feature.id}`),
+    heading: featureHeading(feature.name, stats),
+  };
+});
 ---
 <StatBlock name={`${entry.name} subclass`} type="subclass" mode={mode}>
   <StatBlockHeader name={subclassHeading(className, entry.name)} subtitle={s.tagline} level={level} />
-  <RulesText text={s.text} refs={refs} />
-  {mode === 'screen' && <TableOfContents items={contents} />}
-  <div class="subclass-features">
-    {features.map(({ feature, id, heading }) => (
-      <Accordion class="subclass-feature" id={id} type={feature.type} level={level + 1} mode={mode} headingClass="statblock-heading">
-        <Fragment slot="title">{heading}</Fragment>
-        <RulesText text={(feature.stats as ClassFeatureStats).text} refs={refs} />
-      </Accordion>
-    ))}
-  </div>
+  {!(mode === 'screen' && omitIntro) && <RulesText text={s.text} refs={refs} />}
+  {mode === 'screen' ? (
+    <div class="subclass-timeline">
+      {features.map(({ feature, stats, featureLevel, isRepeatLevel, isLast, id }) => (
+        <div class="subclass-timeline__item">
+          <div class="subclass-timeline__rail">
+            <div class:list={['subclass-timeline__medal', isRepeatLevel && 'subclass-timeline__medal--repeat']}>
+              <span class="subclass-timeline__medal-top">{words.medalTop}</span>
+              <span class="subclass-timeline__medal-num">{featureLevel}</span>
+            </div>
+            {!isLast && <div class="subclass-timeline__line" aria-hidden="true" />}
+          </div>
+          <section class="subclass-timeline__card" data-type={feature.type}>
+            <Heading level={level + 1} id={id} class="subclass-feature__title">{feature.name}</Heading>
+            <RulesText text={stats.text} refs={refs} />
+          </section>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="subclass-features">
+      {features.map(({ feature, stats, id, heading }) => (
+        <section class="subclass-feature" id={id} data-type={feature.type}>
+          <Heading level={level + 1} class="statblock-heading">{heading}</Heading>
+          <RulesText text={stats.text} refs={refs} />
+        </section>
+      ))}
+    </div>
+  )}
 </StatBlock>
+
+<style>
+  @layer components {
+    .subclass-timeline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .subclass-timeline__item {
+      display: grid;
+      grid-template-columns: var(--subclass-medal-col) minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+
+    .subclass-timeline__rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .subclass-timeline__medal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--subclass-medal-size);
+      block-size: var(--subclass-medal-size);
+      border-radius: var(--chip-radius);
+      border: var(--border-width-strong) solid var(--accent);
+      background: var(--subclass-medal-bg);
+      color: var(--subclass-medal-text);
+    }
+
+    .subclass-timeline__medal--repeat {
+      background: var(--subclass-medal-repeat-bg);
+      color: var(--subclass-medal-repeat-text);
+    }
+
+    .subclass-timeline__medal-top {
+      font-family: var(--font-ui);
+      font-size: var(--subclass-medal-top-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      line-height: var(--leading-tight);
+      text-transform: uppercase;
+    }
+
+    .subclass-timeline__medal-num {
+      font-family: var(--font-display);
+      font-size: var(--subclass-medal-num-size);
+      font-weight: var(--font-weight-strong);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--leading-tight);
+    }
+
+    .subclass-timeline__line {
+      flex: 1;
+      inline-size: var(--border-width-strong);
+      margin-block: var(--space-3xs);
+      background: var(--subclass-rail-color);
+    }
+
+    .subclass-timeline__card {
+      display: grid;
+      gap: var(--flow-text);
+      min-inline-size: 0;
+      margin-block-end: var(--space-s);
+      padding: var(--subclass-card-padding);
+      border: var(--subclass-card-border);
+      border-radius: var(--subclass-card-radius);
+      background: var(--subclass-card-bg);
+    }
+
+    .subclass-timeline__item:last-child .subclass-timeline__card {
+      margin-block-end: 0;
+    }
+
+    .subclass-timeline__card :global(.subclass-feature__title) {
+      font-family: var(--statblock-heading-font);
+      font-size: var(--statblock-screen-heading-size);
+      font-weight: var(--font-weight-label);
+      color: var(--accent);
+    }
+
+    .subclass-features {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--flow-block);
+    }
+
+    .subclass-feature {
+      display: grid;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+  }
+</style>
