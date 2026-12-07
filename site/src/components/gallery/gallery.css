@@ -121,6 +121,7 @@
   }
 
   .toolbar__filters {
+    position: relative;
     display: flex;
     flex-wrap: var(--toolbar-filters-wrap);
     align-items: center;
@@ -161,6 +162,7 @@
   }
 
   .filter-button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
