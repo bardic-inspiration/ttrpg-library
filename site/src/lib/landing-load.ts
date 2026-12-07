@@ -7,7 +7,7 @@ import type { Registry } from './gallery/config.ts';
 import type { ChapterGroup, SourceItem } from './contents.ts';
 import { sourceKey, sourceName } from './contents.ts';
 import { counted, loadContents, type RulesLink } from './contents-load.ts';
-import { chaptersLine, quickReference, recentlyAdded, sourceParts, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
+import { chaptersLine, quickReference, recentlyAdded, sourceParts, suggestionNames, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
 import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
 import { galleryConfig } from './gallery/config.ts';
 import { libraryFacetData } from './gallery/facet-data.ts';
@@ -33,6 +33,8 @@ export interface Landing {
   rules: RulesLink[];
   sources: (SourceItem & { parts: SourcePart[] })[];
   recent: LandingRecord[];
+  /** Official names the search button cycles through. */
+  suggestions: string[];
 }
 
 let records: LandingRecord[] | undefined;
@@ -85,6 +87,7 @@ export function loadLanding(registry: Registry, ruleset: string): Landing {
     rules: contents.rules,
     sources: contents.sources.map((source) => ({ ...source, parts: sourceParts(registry, ruleset, groups, source) })),
     recent: recentlyAdded(ruleset, records),
+    suggestions: suggestionNames(ruleset, records),
   };
 }
 

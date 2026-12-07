@@ -38,9 +38,9 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
       <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
     </form>
-    <Button variant="secondary" class="landing__search landing__search--button" data-landing-palette hidden>
+    <Button variant="secondary" class="landing__search landing__search--button" data-landing-palette data-suggestions={JSON.stringify(landing.suggestions)} hidden>
       <SearchIcon />
-      <span class="landing__search-label">Look up anything: “grappled”, “fireball”, “aboleth”…</span>
+      <span class="landing__search-label">Look up anything:<span class="landing__suggestion" data-landing-suggestion aria-hidden="true"> {landing.suggestions[0]}</span></span>
     </Button>
   </header>
 
@@ -132,11 +132,49 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 <script>
   import { OPEN_PALETTE_EVENT } from '../../lib/palette';
 
+  const HOLD_MS = 3000;
+
+  // Shows the official names one at a time in random order, none twice before the rest, fading
+  // each in and out. The span is decorative (aria-hidden); the button's name stays "Look up anything:".
+  function cycleSuggestions(trigger: HTMLElement) {
+    const slot = trigger.querySelector<HTMLElement>('[data-landing-suggestion]');
+    const names: string[] = JSON.parse(trigger.dataset.suggestions ?? '[]');
+    if (!slot || names.length < 2) return;
+    let queue: string[] = [];
+    const next = (): string => {
+      if (queue.length === 0) {
+        queue = [...names];
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j]!, queue[i]!];
+        }
+        if (queue[queue.length - 1] === slot.dataset.shown) queue.unshift(queue.pop()!);
+      }
+      return queue.pop()!;
+    };
+    const show = (name: string) => {
+      slot.textContent = ` ${name}`;
+      slot.dataset.shown = name;
+    };
+    show(next());
+    slot.dataset.visible = 'true';
+    const fade = () => parseFloat(getComputedStyle(slot).transitionDuration) * 1000 || 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      slot.dataset.visible = 'false';
+      setTimeout(() => {
+        show(next());
+        slot.dataset.visible = 'true';
+      }, fade());
+    }, HOLD_MS);
+  }
+
   const form = document.querySelector<HTMLFormElement>('[data-landing-form]');
   const trigger = document.querySelector<HTMLButtonElement>('[data-landing-palette]');
   if (form && trigger) {
     form.hidden = true;
     trigger.hidden = false;
+    cycleSuggestions(trigger);
     trigger.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT, { detail: { trigger } }));
     });
@@ -223,6 +261,16 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .landing__suggestion {
+      color: var(--color-text);
+      opacity: 0;
+      transition: opacity var(--duration-slow) ease;
+
+      &[data-visible='true'] {
+        opacity: 1;
+      }
     }
 
     .landing__section {

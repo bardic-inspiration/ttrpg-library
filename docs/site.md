@@ -337,7 +337,7 @@ bottom:
    muted ink.
 2. **Search**, a wide field-styled button (`--landing-search-height` high and up
    to `--landing-search-width` wide, with a search icon and the sheet shadow)
-   reading "Look up anything: “grappled”, “fireball”, “aboleth”…" that opens the
+   reading "Look up anything:" followed by an official entry's name, one at a time in random order, fading in and out, that opens the
    [search palette](#search-palette). Without JavaScript, it stays a search form
    (`role="search"`, labelled "Search") that opens the `defaultType` page with
    the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search

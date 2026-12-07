@@ -8,7 +8,7 @@ import registryJson from '../../config/types.json' with { type: 'json' };
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
 import { ruleNames } from '../../lib/rules.ts';
 import { loadRules } from '../../site/src/lib/rules.ts';
-import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, tileNames, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
+import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
 import { landingRecords, loadLanding } from '../../site/src/lib/landing-load.ts';
 import type { SourceItem } from '../../site/src/lib/contents.ts';
 
@@ -70,6 +70,13 @@ describe('the landing page’s data', () => {
     expect(tileNames('r', 'creature', records)).toEqual(['A', 'C', 'e']);
     expect(tileNames('r', 'creature', records.slice(0, 2))).toEqual(['b', 'F']);
     expect(tileNames('r', 'spell', records)).toEqual([]);
+  });
+
+  it('suggests only official names, once each, and thins a long list evenly', () => {
+    const homebrew = { ...rec('spell', 'Zap'), author: 'someone' };
+    expect(suggestionNames('r', [rec('spell', 'b'), rec('creature', 'b'), rec('spell', 'A'), homebrew])).toEqual(['A', 'b']);
+    const many = Array.from({ length: SUGGESTIONS * 2 }, (_, i) => rec('spell', `n${String(i).padStart(3, '0')}`));
+    expect(suggestionNames('r', many)).toHaveLength(SUGGESTIONS);
   });
 
   it('words a source’s types in chapter order, singular for one', () => {
