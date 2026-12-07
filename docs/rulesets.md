@@ -166,8 +166,9 @@ like a primitive's.
 ### Rules pages
 
 `rules/pages.json` (`schemas/rules-pages.schema.json`) lists the ruleset's
-rules pages in order. Each has an `id`, its URL segment, a `title`, and
-`blocks` in order:
+rules pages in order. Each has an `id`, its URL segment, a `title`, an optional
+`layout` (`"sections"` default, or `"list"` for a selectable list with preview),
+and `blocks` in order:
 
 | Block | Shows |
 |---|---|

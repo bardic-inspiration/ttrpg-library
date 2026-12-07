@@ -11,27 +11,54 @@ const record = (ruleset: string, type: string, id: string) => ({
 });
 
 describe('snapshotPages (docs/styling.md#refinement-workflow)', () => {
-  it('captures home (the first entry’s ruleset’s Library), the style guide, and the first detail page of each type', () => {
+  it('captures home (the first entry’s ruleset’s Library), the style guide, key type list pages, Conditions, and the first detail page of each type', () => {
     const pages = snapshotPages([
       record('dnd-5e-2024', 'creature', 'cinder-hound'),
       record('dnd-5e-2024', 'creature', 'ash-wolf'),
+      record('dnd-5e-2024', 'class', 'wizard'),
       record('dnd-5e-2024', 'spell', 'frost-lance'),
     ]);
     expect(pages).toEqual([
       { file: 'home', path: 'dnd-5e-2024/' },
       { file: 'styleguide', path: 'styleguide/' },
+      { file: 'dnd-5e-2024-class-list', path: 'dnd-5e-2024/class/' },
+      { file: 'dnd-5e-2024-spell-list', path: 'dnd-5e-2024/spell/' },
+      { file: 'dnd-5e-2024-conditions', path: 'dnd-5e-2024/rules/conditions/' },
       { file: 'dnd-5e-2024-creature', path: 'dnd-5e-2024/creature/cinder-hound/' },
+      { file: 'dnd-5e-2024-class', path: 'dnd-5e-2024/class/wizard/' },
       { file: 'dnd-5e-2024-spell', path: 'dnd-5e-2024/spell/frost-lance/' },
+    ]);
+  });
+
+  it('includes list-layout rules pages from loaded rulesPages only for rulesets present in records', () => {
+    const pages = snapshotPages(
+      [record('custom', 'spell', 'zap')],
+      [
+        { ruleset: 'custom', id: 'glossary', layout: 'sections' },
+        { ruleset: 'custom', id: 'conditions', layout: 'list' },
+        { ruleset: 'other', id: 'conditions', layout: 'list' },
+      ],
+    );
+    expect(pages).toEqual([
+      { file: 'home', path: 'custom/' },
+      { file: 'styleguide', path: 'styleguide/' },
+      { file: 'custom-spell-list', path: 'custom/spell/' },
+      { file: 'custom-conditions', path: 'custom/rules/conditions/' },
+      { file: 'custom-spell', path: 'custom/spell/zap/' },
     ]);
   });
 
   it('keeps the same type in two rulesets apart', () => {
     const files = snapshotPages([record('a', 'spell', 'x'), record('b', 'spell', 'y')]).map((p) => p.file);
-    expect(files).toEqual(['home', 'styleguide', 'a-spell', 'b-spell']);
+    expect(files).toEqual(['home', 'styleguide', 'a-spell-list', 'b-spell-list', 'a-spell', 'b-spell']);
   });
 
   it('captures only home and the style guide for an empty library', () => {
     expect(snapshotPages([]).map((p) => p.file)).toEqual(['home', 'styleguide']);
+    expect(snapshotPages([], [{ ruleset: 'dnd-5e-2024', id: 'conditions', layout: 'list' }]).map((p) => p.file)).toEqual([
+      'home',
+      'styleguide',
+    ]);
   });
 });
 

@@ -37,9 +37,9 @@ on one page, and tests catch accessibility regressions.
 | File | Holds | Edit it to change |
 |---|---|---|
 | `tokens/primitives.css` | Raw values: palette, font families, type scale, spacing, radii, shadows, durations | The palette or the scales |
-| `tokens/semantic.css` | Meanings mapped to primitives: `--color-bg`, `--color-text`, `--color-accent`, `--font-heading`, `--space-card`, … | What a role looks like |
-| `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, … | One component's look without touching its code |
-| `tokens/content.css` | Data-driven accents: one variable per registered entry type and item rarity | Type and rarity colors |
+| `tokens/semantic.css` | Meanings mapped to primitives: `--color-bg`, `--color-text`, `--color-accent`, `--color-callout-bg`, `--font-heading`, `--space-card`, … | What a role looks like |
+| `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, `--callout-*`, `--tabs-*`, `--segmented-*`, `--slider-*`, `--class-*`, `--subclass-*`, … | One component's look without touching its code |
+| `tokens/content.css` | Data-driven accents: one variable per registered entry type (`--accent-subclass`, …), item rarity, and spell school (`--school-*`) | Type, rarity, and school colors |
 | `tokens/print.css` | Print sizing and margins for the wide and narrow print layouts, and the page-width breakpoint between them ([Print layout](export.md#print-layout)) | Print density, margins, or the breakpoint |
 
 - **Components use only semantic, component, and content tokens**, never
@@ -51,7 +51,8 @@ on one page, and tests catch accessibility regressions.
   `tests/stylelint.test.ts` proves each rule fires.
 - **Accents come from data attributes**, not per-type CSS. Cards and stat
   blocks carry `data-type` (and `data-rarity` for items), and one rule maps each
-  to `--accent`. Every registered type has its accent in `content.css`, and its
+  to `--accent`. Spell school seals, dots, and chips carry `data-school`, mapped
+  to `--school-color`. Every registered type has its accent in `content.css`, and its
   mapping rule; `tests/site/accents.test.ts` fails when one is missing. The
   contents sidebar's swatches read it too. Tokens built on `--accent` are re-declared on
   `[data-type]` and `[data-rarity]`, so each element takes its own accent.
@@ -60,10 +61,11 @@ on one page, and tests catch accessibility regressions.
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site.md#the-frame)),
-  and the type list's (`40rem`) is another that switches the toolbar's and
+  the type list's (`40rem`) switches the toolbar's and
   detail hero actions' knobs (`--toolbar-name-width`, `--toolbar-filters-wrap`,
   `--toolbar-filters-overflow`, `--active-hint-display`, and
-  `--detail-action-flex`), and the detail page's (`74rem`) switches the sheet
+  `--detail-action-flex`), the wide hero aside breakpoint (`48rem`) sets
+  `--detail-hero-aside-columns`, and the detail page's (`74rem`) switches the sheet
   and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
@@ -76,7 +78,7 @@ on one page, and tests catch accessibility regressions.
 ### Palette
 
 - The site has one palette: warm paper and ink. Its colors are one set of
-  semantic tokens (and type and rarity colors) on `:root`, with no theme
+  semantic tokens (and type, rarity, and spell school colors) on `:root`, with no theme
   attribute, no `prefers-color-scheme` block, and no theme switch. Screen,
   print, and PNG capture all render with it. `tests/site/palette.test.ts`
   fails if a theme attribute or color-scheme query returns to the site's
@@ -89,8 +91,9 @@ on one page, and tests catch accessibility regressions.
   ground, a step darker than the page surface; the **sheet**
   (`--color-sheet`, `#fdfbf6`), the lighter paper lists, detail pages, and
   rules pages sit on, with a **raised sheet** (`--color-sheet-raised`) for
-  bars and feet on it and an **inset sheet** (`--color-sheet-inset`) for empty
-  badges and tracks; and the **official** and **homebrew** colors, a green
+  bars and feet on it, an **inset sheet** (`--color-sheet-inset`) for empty
+  badges and tracks, and a **callout ground** (`--color-callout-bg`, a light
+  sea tint) for callout boxes; and the **official** and **homebrew** colors, a green
   and a brown, each with its tinted ground (`--color-official-bg`,
   `--color-homebrew-bg`), for status tags, source badges, and cross-source
   tags, a mid tint (`--color-official-rule`, `--color-homebrew-rule`) for a
@@ -118,8 +121,9 @@ on one page, and tests catch accessibility regressions.
   `--radius-card` (`6px`), controls
   `--radius-control` (`7px`), popovers and joined list sheets
   `--radius-popover` (`10px`), and status tags `--radius-tag` (`3px`).
-- **Type accents:** every registered type has its own accent, each a darker
-  hue that reaches 4.5:1 on the sheet and the desk.
+- **Type and school accents:** every registered type (including `--accent-subclass`
+  for subclasses) has its own accent reaching 4.5:1 on the sheet and the desk,
+  and the eight spell schools (`--school-*`) reach 4.5:1 against white.
 
 ### Visual direction
 
@@ -283,9 +287,11 @@ caller styles it.
   - A **pressed button** (`PressButton`, `aria-pressed`, `data-active` while
     pressed) is a setting shown as a button in its caller's look: a toggle
     filter in a type list's toolbar.
-  - A **segmented control** (`Segmented`) is one choice of a few, as
+  - A **segmented control** (`Segmented` in `Controls.tsx`, re-exported with
+    `SegmentedControl.tsx` and `SegmentedControl.astro`) is one choice of a few, as
     `aria-pressed` buttons in one bordered group named by its `label`: the
-    pressed one paper on ink. A type list's Table | Cards switch.
+    pressed one paper on ink (`--segmented-*`). A type list's Table | Cards switch
+    and segmented filters use it.
   - A **removable chip** (`RemoveChip`) is a value in force, its label then a
     ×, named "Remove <label>", that a click removes: a pill on the sheet with a
     strong-rule border, the accent red when hovered. The active filters bar's
@@ -294,6 +300,30 @@ caller styles it.
     with an arrow after it while its column is the sort (↑ ascending, ↓
     descending, hidden from assistive technology, since the header carries
     `aria-sort`).
+- **Slider** (`Slider.tsx`, and `Slider.astro` for Astro pages, with the same
+  markup). A native range input (`<input type="range">`) with its label,
+  optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
+  and taking the enclosing `--accent`. `ClassProgression` uses it.
+- **Tabs** (`Tabs.tsx`, and `Tabs.astro` for Astro pages with progressive
+  enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
+  tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
+  `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
+  and `sublabel`, and an accent underline (`--tabs-*`). `Tabs.astro` renders
+  its tablist hidden and every panel visible under `.tabs__fallback-label`
+  without JavaScript and in print, revealing the tablist when `initTabs` runs.
+  Class spell lists and detail margin `Referenced by` sections use it.
+- **Callout** (`Callout.tsx`, and `Callout.astro` for Astro pages, with the
+  same markup). A tinted inset note box (`--callout-bg`) with `--callout-*`
+  padding and radius and an optional uppercase title in `--accent`
+  (`<p class="callout__title">`, using no heading tags so detail-page outlines
+  stay clean). Spell cards and previews use it.
+- **Preview shell** (`PreviewShell.tsx`). The responsive preview container
+  shared by the Gallery preview pane (`PreviewPane.tsx`) and the Conditions
+  rules list (`ConditionsList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
+  sticky pane beside the list with a sticky head, scrolling body, and optional
+  foot, closing on Escape; below `69rem`, it renders the shared `Drawer` risen
+  from the bottom as a modal sheet. It restores focus via `returnFocus` and
+  resets body scroll when `scrollKey` changes.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a non-modal dialog
   (`role="dialog"`, named by its `label`, which heads it as a small uppercase
@@ -350,9 +380,8 @@ caller styles it.
   `placement="bottom"`, it rises from the bottom instead, the full width, to
   `--modal-sheet-top` (`10vh`) from the top, its top corners at
   `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
-  export ([The Collection](site.md#the-collection)), and a type list's
-  preview pane below `69rem` uses the bottom placement
-  ([Gallery](site.md#gallery) "The preview pane").
+  export ([The Collection](site.md#the-collection)), and `PreviewShell` uses
+  the bottom placement below `69rem`.
 - **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
   Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
   color on its tint, with `--status-tag-radius`; with `solid`, in white on
@@ -405,7 +434,10 @@ Target: WCAG 2.2 AA.
   desk, the sheet, and the raised sheet, the sheet on the confirm green, and
   the gilt on the homebrew spine. The sheet reaches 4.5:1 on the ink and the
   deep ink (a primary button and the toast), white on the accent (a count
-  badge), and the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts` checks these. Axe checks rendered contrast when `npm run a11y` runs
+  badge), white on every `--school-*` token, the ink and spell accent on
+  `--color-callout-bg`, `--accent-class` on `--pine-50`, pill/tag pairs, and
+  the muted ink on the inset sheet (a zero count). `tests/site/accents.test.ts`
+  checks these. Axe checks rendered contrast when `npm run a11y` runs
   before a release.
 - **Color is never the only signal.** Rarity, type, and concentration and
   ritual badges always carry a text label.
@@ -470,7 +502,8 @@ Target: WCAG 2.2 AA.
   own build, [Library root](site.md#library-root)) renders from the test
   fixtures: every token as a swatch or sample; the type scale and typefaces;
   the heading levels, the link underlines, and the rhythm; the shared
-  components in their states;
+  components in their states (`SegmentedControl`, `Slider`, `Tabs`, `Callout`,
+  and the rest);
   every template in each mode, with print previews in the wide and narrow print layouts; gallery
   cards with and without art; filter controls in their states; and the Collection
   drawer in its populated (with export controls) and empty states. Edit a
@@ -480,7 +513,8 @@ Target: WCAG 2.2 AA.
   long item, a cantrip and a 9th-level spell, and a very long name. Layouts
   are judged against the hard cases.
 - **Snapshots on demand.** `npm run snapshots [label]` captures the style guide,
-  the home page (the first entry's ruleset's landing page), and one detail page per
+  the home page (the first entry's ruleset's landing page), key type list pages
+  (`class` and `spell`), list-layout rules pages (`conditions`), and one detail page per
   type from the built site, full-page at 390, 820, and 1440px wide (an 800px viewport height), into the git-ignored
   `snapshots/<label>/` folder as `<page>-<width>.png`. These are the widths
   UI screenshots show ([UI screenshots](workflow.md#ui-screenshots)). A label is one
@@ -510,13 +544,13 @@ Target: WCAG 2.2 AA.
 |---|---|
 | A role's color | `tokens/semantic.css` |
 | The palette everywhere | `tokens/primitives.css` |
-| A type or rarity color | `tokens/content.css` |
+| A type, rarity, or spell school color | `tokens/content.css` |
 | Fonts or the type scale | `tokens/primitives.css` (families and scale) and `semantic.css` (roles) |
 | A heading level's size or the rhythm | `tokens/semantic.css` (`--text-h*`, `--flow-*`) |
 | A component heading's size | `tokens/components.css` (`--card-title-size`, `--statblock-*-size`, …) |
 | Card size, grid density, gaps | `tokens/components.css` |
 | Print density, margins, or the page-width breakpoint | `tokens/print.css` |
 | Stat-block structure or order | The template's parts in `site/src/components/templates/` |
-| A disclosure, button, card link, control, section head, entry row, or status tag, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`, `--section-head-*`, `--entry-row*`, `--status-tag-*`) |
+| A disclosure, button, card link, control, slider, tabs, callout, section head, entry row, or status tag, everywhere it appears | Its component in `site/src/components/shared/`, or its knobs in `tokens/components.css` (`--disclosure-*`, `--button-*`, `--chip-*`, `--toggle-*`, `--segmented-*`, `--slider-*`, `--tabs-*`, `--callout-*`, `--section-head-*`, `--entry-row*`, `--status-tag-*`) |
 | A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site.md#key-lines)) |
 | A quick experiment | `overrides.css`, then move the result into tokens or the component |
