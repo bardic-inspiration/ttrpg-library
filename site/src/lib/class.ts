@@ -4,13 +4,17 @@
 // list, worded through the phrase book. Tables are markdown pipe tables, with each feature and
 // spell a `{ref:…}` token, so they render with the site's table style.
 
+import { anchorId } from '../../../lib/rules.ts';
 import { levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
 import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
 import type { TocItem } from './accordion.ts';
+import { present } from './display.ts';
 import { renderInlineMarkdown, type TextRefs } from './markdown.ts';
-import { startingEquipment } from './starting-equipment.ts';
+import { castingTimeBase, formatRange } from './spell.ts';
+import { startingEquipment, startingItem } from './starting-equipment.ts';
 import type { PropertyLine } from './template.ts';
+import { url } from './url.ts';
 import { escapeMarkdown, joinWith, link, list, markdown, name, say, sayMarkdown, sayText, toMarkdown, toPlain, withArticle, withNote, type Phrase } from './wording.ts';
 
 export { levelFeatures };
@@ -44,8 +48,31 @@ export const classWords = (className: string) => ({
   featuresIntro: sayText('class.featuresIntro', { aClass: withArticle(className), class: className }),
   spellList: sayText('class.spellList', { class: className }),
   spellListIntro: sayText('class.spellListIntro', { class: className }),
+  spellListAll: sayText('class.spellListAll', { class: className }),
   subclasses: sayText('class.subclasses', { class: className }),
+  subclassesHeading: sayText('class.subclassesHeading'),
+  subclassShowOnTimeline: sayText('class.subclassShowOnTimeline'),
+  subclassShownOnTimeline: sayText('class.subclassShownOnTimeline'),
+  startingEquipment: sayText('class.startingEquipment'),
+  equipmentOr: sayText('class.equipmentOr'),
+  spellColumns: {
+    spell: sayText('class.spellColSpell'),
+    school: sayText('class.spellColSchool'),
+    castingTime: sayText('class.spellColCastingTime'),
+    range: sayText('class.spellColRange'),
+    tags: sayText('class.spellColTags'),
+  },
+  multiclassSection: sayText('class.multiclassSection'),
+  allFeatures: sayText('class.allFeatures', { class: className }),
 });
+
+/** "Features at 3 · 6 · 10 · 14" for the Subclasses section header. */
+export const subclassLevelsNote = (levels: number[]): string =>
+  sayText('class.subclassLevelsNote', { levels: levels.join(' · ') });
+
+/** "Read Evoker" for a subclass card's link. */
+export const subclassReadLabel = (subclassName: string): string =>
+  sayText('class.subclassRead', { name: subclassName });
 
 /** The level a feature is described at: its first. */
 const featureLevel = (s: ClassFeatureStats): number => {
@@ -221,16 +248,33 @@ export interface ClassProgressionLabels {
   earlier: string;
 }
 
+export interface ProgressionSubclassFeature {
+  id: string;
+  name: string;
+  href: string;
+}
+
+export interface ProgressionSubclass {
+  id: string;
+  name: string;
+  official: boolean;
+  featuresByLevel: { level: number; features: ProgressionSubclassFeature[] }[];
+}
+
 export interface ClassProgressionData {
   id: string;
+  classId: string;
   levels: ProgressionLevel[];
   labels: ClassProgressionLabels;
+  subclasses?: ProgressionSubclass[];
   subclassesHref?: string;
 }
 
 const ORDINALS = ['1st', '2nd', '3rd'];
 const ordinal = (n: number): string => ORDINALS[n - 1] ?? `${n}th`;
 const firstParagraph = (text: string): string => text.split(/\n\s*\n/, 1)[0] ?? text;
+const hrefFor = (refs: TextRefs, path: string): string =>
+  refs.base !== undefined ? `${refs.base}${path.replace(/^\//, '')}` : url(path);
 
 /** Pre-rendered per-level progression data for the ClassProgression island. */
 export function classProgressionData(
@@ -282,8 +326,22 @@ export function classProgressionData(
       }),
     };
   });
+  const subclasses: ProgressionSubclass[] = (derived.subclassCards ?? []).map((sub) => ({
+    id: sub.id,
+    name: sub.name,
+    official: sub.official,
+    featuresByLevel: sub.featuresByLevel.map((group) => ({
+      level: group.level,
+      features: group.features.map((f) => ({
+        id: anchorId(f.ref),
+        name: toPlain(withNote(f.name, f.note)),
+        href: hrefFor(refs, `${refs.ruleset}/${sub.ref}/#${anchorId(f.ref)}`),
+      })),
+    })),
+  }));
   return {
     id: `class-progression-${classId}`,
+    classId,
     levels,
     labels: {
       sliderLabel: sayText('class.progressionSlider', { class: className }),
@@ -297,6 +355,124 @@ export function classProgressionData(
       empty: sayText('class.progressionEmpty'),
       earlier: sayText('class.progressionEarlier'),
     },
+    ...(subclasses.length > 0 && { subclasses }),
     ...(subclassesHref !== undefined && { subclassesHref }),
   };
+}
+
+export interface EquipmentPill {
+  kind: 'ref' | 'text';
+  html: string;
+}
+
+export interface EquipmentOptionData {
+  letter: string;
+  label: string;
+  pills: EquipmentPill[];
+  gp?: string;
+  gpOnly: boolean;
+}
+
+/** Structured starting equipment options (Option A, B, C…) for the screen card grid. */
+export function equipmentOptionsData(options: StartingOption[], names: Map<string, string>, refs: TextRefs): EquipmentOptionData[] {
+  return options.map((option, i) => {
+    const letter = String.fromCharCode(65 + i);
+    const items = option.items ?? [];
+    const pills: EquipmentPill[] = items.map((item) =>
+      typeof item === 'string'
+        ? { kind: 'text', html: renderInlineMarkdown(item, refs) }
+        : { kind: 'ref', html: renderInlineMarkdown(toMarkdown(startingItem(item, names)), refs) },
+    );
+    const gp = option.gp === undefined ? undefined : sayText('coins.gp', { amount: String(option.gp) });
+    return {
+      letter,
+      label: sayText('class.equipmentOption', { letter }),
+      pills,
+      ...(gp !== undefined && { gp }),
+      gpOnly: items.length === 0 && gp !== undefined,
+    };
+  });
+}
+
+export interface SpellListRow {
+  name: string;
+  href: string;
+  schoolKey: string;
+  school: string;
+  castingTime: string;
+  range: string;
+  tags: { letter: string; label: string }[];
+}
+
+export interface SpellListTab {
+  id: string;
+  label: string;
+  sublabel: string;
+  count: number;
+  tableLabel: string;
+  spells: SpellListRow[];
+}
+
+/** Per-level spell tabs and rows for the progressive-enhanced screen spell list. */
+export function spellListTabsData(derived: LinkedClass, refs: TextRefs): SpellListTab[] {
+  return derived.spellList.map(({ level, spells }) => ({
+    id: String(level),
+    label: level === 0 ? sayText('class.spellTabCantripLabel') : String(level),
+    sublabel: level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('class.spellTabLevelSublabel'),
+    count: spells.length,
+    tableLabel: level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }),
+    spells: spells.map((spell) => ({
+      name: refs.names.get(spell.ref) ?? spell.ref,
+      href: hrefFor(refs, `${refs.ruleset}/${spell.ref}/`),
+      schoolKey: spell.school,
+      school: name('school', spell.school),
+      castingTime: spell.castingTime
+        ? present(spell.castingTime.note)
+          ? `${castingTimeBase(spell.castingTime)} ${spell.castingTime.note}`
+          : castingTimeBase(spell.castingTime)
+        : dash(),
+      range: spell.range ? formatRange(spell.range) : dash(),
+      tags: [
+        ...(spell.concentration ? [{ letter: 'C', label: sayText('class.spellTagConcentration') }] : []),
+        ...(spell.ritual ? [{ letter: 'R', label: sayText('class.spellTagRitual') }] : []),
+        ...(spell.material ? [{ letter: 'M', label: sayText('class.spellTagMaterial') }] : []),
+      ],
+    })),
+  }));
+}
+
+/**
+ * Wires `[data-subclass-picker]` card toggle buttons to update `aria-pressed` and `[data-selected]`,
+ * and dispatches `class-subclass-change` on `window` for `ClassProgression`.
+ */
+export function initSubclassCards(root: ParentNode = document): void {
+  const sections: HTMLElement[] = [];
+  if (root instanceof HTMLElement && root.matches('[data-subclass-picker]')) sections.push(root);
+  for (const el of root.querySelectorAll<HTMLElement>('[data-subclass-picker]')) sections.push(el);
+
+  for (const section of sections) {
+    if (section.hasAttribute('data-subclass-ready')) continue;
+    section.setAttribute('data-subclass-ready', '');
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-subclass-toggle]')];
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const targetId = button.dataset.subclassToggle ?? null;
+        const classId = button.dataset.classId;
+        const nextPressed = button.getAttribute('aria-pressed') !== 'true';
+        for (const other of buttons) {
+          const active = other === button && nextPressed;
+          other.setAttribute('aria-pressed', String(active));
+          const label = active ? other.dataset.labelOn : other.dataset.labelOff;
+          if (label) other.textContent = label;
+          const card = other.closest<HTMLElement>('[data-subclass-id]');
+          if (card) card.dataset.selected = String(active);
+        }
+        window.dispatchEvent(
+          new CustomEvent('class-subclass-change', {
+            detail: { classId, subclassId: nextPressed ? targetId : null },
+          }),
+        );
+      });
+    }
+  }
 }

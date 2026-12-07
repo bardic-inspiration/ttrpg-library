@@ -40,6 +40,8 @@ export interface LinkedEntry {
   stats: unknown;
   /** Who wrote it; `"publisher"` marks official content (docs/content-model.md#source-and-author). */
   author?: string;
+  /** The work it belongs to within its ruleset, if any (docs/content-model.md#source-and-author). */
+  source?: string;
 }
 
 /**

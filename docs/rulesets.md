@@ -568,14 +568,19 @@ A class derives (`classes.ts`), per level 1–20:
   feature's name at each of its levels with its note, and "Subclass feature"
   at the later `subclassLevels`; its spell list, every spell whose `classes`
   holds its id plus its own `spells`, by level and then name, each with its
-  school and Special marks (C for Concentration, R for a ritual, M for a
-  material component with a cost); and its subclasses, by name. An SRD
-  class's spell list and subclasses take only SRD entries; a custom spell or
-  subclass that names it is listed in the page's Homebrew links
-  ([Detail page](site.md#detail-page)). A custom class takes every spell and
-  subclass that names it.
+  school, Special marks (C for Concentration, R for a ritual, M for a material
+  component with a cost), `castingTime`, and `range`; its official subclasses
+  in `subclasses` (by name); and `subclassCards`, every subclass referencing it
+  (official first, then alphabetical) with its per-level feature summaries. An
+  SRD class's `spellList` and `subclasses` take only SRD entries; a custom
+  spell or subclass that names it is listed in the page's Homebrew links
+  ([Detail page](site.md#detail-page)) and custom subclasses also appear in
+  `subclassCards`. A custom class takes every spell and subclass that names it.
 
-Its page (`class-page`) prints, in the SRD's order:
+Its page (`class-page`) renders on screen in redesigned section order
+(Progression, Subclasses, Starting equipment, Spell List, Multiclassing,
+collapsed All features, and option lists; [Detail page](site.md#detail-page)),
+and prints in the SRD's order:
 
 - **Core <Class> Traits:** Primary Ability ("Strength or Dexterity"), Hit
   Point Die ("D6 per Sorcerer level"), Saving Throw Proficiencies, Skill

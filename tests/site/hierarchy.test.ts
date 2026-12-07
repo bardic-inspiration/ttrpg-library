@@ -44,7 +44,11 @@ describe('stat block section headings (docs/styling.md#hierarchy-and-standards)'
     expect(name).toMatchObject({ level: 2, text: 'Wizard', classes: ['statblock-header__name'] });
     const sections = rest.filter((h) => h.level === 3);
     const nested = rest.filter((h) => h.level === 4);
-    expect(sections.map((h) => h.text)).toEqual(expect.arrayContaining(['Core Wizard Traits', 'Progression', 'Wizard Class Features']));
+    expect(sections.map((h) => h.text)).toEqual(
+      mode === 'screen'
+        ? ['Progression', 'Starting equipment', 'Multiclassing', 'All Wizard features']
+        : ['Core Wizard Traits', 'Becoming a Wizard as a Level 1 or Multiclass Character', 'Progression', 'Wizard Class Features'],
+    );
     expect(nested.map((h) => h.text)).toContain('Level 1: Spellcasting');
     for (const h of sections) expect(h.classes).toEqual(['statblock-heading']);
     for (const h of nested) expect(h.classes).toEqual(['statblock-heading', 'statblock-heading--nested']);

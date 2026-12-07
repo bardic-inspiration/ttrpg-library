@@ -165,6 +165,36 @@
     --class-progression-stat-size: var(--font-size-control);
     --class-progression-earlier-size: var(--font-size-detail);
     --class-progression-earlier-label-size: var(--font-size-tag);
+    --class-progression-subclass-bg: var(--amber-50);
+    --class-progression-subclass-text: var(--amber-700);
+    --class-progression-subclass-size: var(--font-size-tag);
+    --class-subclass-min-width: var(--size-card-min);
+    --class-subclass-bg: var(--color-surface);
+    --class-subclass-selected-border: var(--amber-700);
+    --class-subclass-selected-bg: color-mix(in srgb, var(--amber-50) 45%, var(--sheet-bg));
+    --class-subclass-level-bg: var(--amber-50);
+    --class-subclass-level-text: var(--amber-700);
+    --class-subclass-level-size: var(--size-5);
+    --class-subclass-level-font-size: var(--font-size-tag);
+    --class-subclass-tagline-size: var(--font-size-control);
+    --class-subclass-meta-size: var(--font-size-detail);
+    --class-equip-option-min-width: var(--size-card-min);
+    --class-equip-gp-min-width: var(--size-slider-min-width);
+    --class-equip-gp-bg: var(--amber-50);
+    --class-equip-gp-text: var(--amber-700);
+    --class-equip-gp-total-size: var(--font-size-4);
+    --class-equip-pill-size: var(--font-size-detail);
+    --class-equip-label-size: var(--font-size-tag);
+    --class-equip-or-size: var(--font-size-1);
+    --class-spells-dot-size: var(--list-dot-size);
+    --class-spells-scroll-max: var(--size-hover-preview-height);
+    --class-spells-flag-size: var(--flag-size);
+    --class-spells-flag-min-width: var(--list-flag-size);
+    --class-spells-cell-size: var(--table-screen-size);
+    --class-spells-head-size: var(--table-screen-head-size);
+    --class-multiclass-bg: var(--color-sheet-raised);
+    --class-multiclass-radius: var(--radius-card);
+    --class-multiclass-padding: var(--space-s) var(--space-m);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);

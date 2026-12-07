@@ -16,28 +16,37 @@ export function levelLine(s: SpellStats): string {
   return toMarkdown(concat(head, ' (', joinWith(s.classes.map((c) => link(c.ref)), ', '), ')'));
 }
 
+/** Short casting time without trigger or Ritual suffix ("Action", "Bonus Action", "10 minutes"). */
+export function castingTimeBase(castingTime: SpellStats['castingTime']): string {
+  const { amount, unit } = castingTime;
+  const word = name('castingUnit', unit);
+  const isAction = ['action', 'bonus-action', 'reaction'].includes(unit);
+  return isAction ? (amount === 1 ? word : `${amount} ${pluralOf(word)}`) : countOf(amount, word);
+}
+
 /**
  * "Action", "Reaction, which you take when …", "10 minutes", with " or Ritual" when `ritual` is
  * true. Markdown, since `trigger` is a `Text` field.
  */
 export function castingTimeLine(s: SpellStats): string {
-  const { amount, unit, trigger, note } = s.castingTime;
-  const word = name('castingUnit', unit);
-  const isAction = ['action', 'bonus-action', 'reaction'].includes(unit);
-  let line: Phrase = text(isAction ? (amount === 1 ? word : `${amount} ${pluralOf(word)}`) : countOf(amount, word));
+  const { trigger, note } = s.castingTime;
+  let line: Phrase = text(castingTimeBase(s.castingTime));
   // A casting time the fields can't express, as printed (docs/content-model.md#srd-and-custom-entries, docs/rulesets.md#spells).
   if (present(note)) line = concat(line, ' ', note);
   if (present(trigger)) line = say('spell.trigger', { time: line, trigger: markdown(trigger) });
   return toMarkdown(s.ritual ? say('spell.ritual', { time: line }) : line);
 }
 
-/** "60 feet", "1 mile", "Self (15-foot Cone)". */
-export function rangeLine(s: SpellStats): string {
-  const { kind, feet, miles, area } = s.range;
+/** Formats a spell's range ("60 feet", "1 mile", "Self (15-foot Cone)"). */
+export function formatRange(range: SpellStats['range']): string {
+  const { kind, feet, miles, area } = range;
   const distance = whenPresent(miles, (n) => countOf(n, 'mile')) ?? `${feet} feet`;
   const base = kind === 'distance' ? distance : name('rangeKind', kind);
   return whenPresent(area, (a) => sayText('spell.area', { range: base, size: String(a.size), shape: name('areaShape', a.shape) })) ?? base;
 }
+
+/** "60 feet", "1 mile", "Self (15-foot Cone)". */
+export const rangeLine = (s: SpellStats): string => formatRange(s.range);
 
 /** "V, S, M (a sliver of ice)". The material reads as printed; `costGp` and `consumed` are data only (docs/rulesets.md#spells). */
 export function componentsLine(s: SpellStats): string {

@@ -491,6 +491,26 @@ export interface ClassSpell {
   ritual: boolean;
   /** A material component with a cost. */
   material: boolean;
+  castingTime?: SpellStats['castingTime'];
+  range?: SpellStats['range'];
+}
+
+/** One feature reference inside a class's subclass summary card. */
+export interface ClassSubclassFeature {
+  ref: string;
+  name: string;
+  note?: string;
+}
+
+/** Summary of a subclass referencing a class, for subclass cards and timeline overlay. */
+export interface ClassSubclassSummary {
+  ref: string;
+  id: string;
+  name: string;
+  tagline: string;
+  official: boolean;
+  source?: string;
+  featuresByLevel: { level: number; features: ClassSubclassFeature[] }[];
 }
 
 /** A class's derived values from the library (docs/rulesets.md#classes). */
@@ -501,6 +521,8 @@ export interface LinkedClass {
   spellList: { level: number; spells: ClassSpell[] }[];
   /** Its subclasses' keys, by name. */
   subclasses: string[];
+  /** Summary cards for all subclasses referencing this class, official first then alphabetical. */
+  subclassCards?: ClassSubclassSummary[];
 }
 
 /** A class feature's level in the Features table, with the note its row prints. */
