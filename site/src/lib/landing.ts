@@ -79,6 +79,21 @@ export function tileNames(ruleset: string, type: string, records: LandingRecord[
   return Array.from({ length: TILE_NAMES }, (_, i) => names[Math.floor((i * names.length) / TILE_NAMES)]!);
 }
 
+/** How many official names the landing search suggests, so its page carries a lean list. */
+export const SUGGESTIONS = 48;
+
+/**
+ * The names the landing search cycles through: official entries and carded primitives of the
+ * ruleset, spread evenly through them in name order when there are more than `SUGGESTIONS`.
+ */
+export function suggestionNames(ruleset: string, records: LandingRecord[]): string[] {
+  const names = [...new Set(records.filter((r) => r.ruleset === ruleset && r.author === 'publisher').map((r) => r.name))].sort((a, b) =>
+    a.localeCompare(b, 'en', { sensitivity: 'base' }),
+  );
+  if (names.length <= SUGGESTIONS) return names;
+  return Array.from({ length: SUGGESTIONS }, (_, i) => names[Math.floor((i * names.length) / SUGGESTIONS)]!);
+}
+
 /** One part of a source's type bar: a type with entries in it, and how many. */
 export interface SourcePart {
   type: string;
