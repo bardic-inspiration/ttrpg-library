@@ -864,102 +864,12 @@
   }
 
   /*
-   * The preview pane (docs/site.md#gallery "The preview pane"). Beside the results it sticks under
-   * the top bar and scrolls on its own, its head sticking at its top and its foot on the raised
-   * sheet; below the pane breakpoint the shared Drawer, risen from the bottom, holds the same parts.
+   * Gallery-specific additions to the shared preview shell (PreviewShell.tsx / shared.css):
+   * the subtitle, Open page link button, stat-block main area, and loading/error status.
    */
-  .preview-pane--pane {
-    position: sticky;
-    inset-block-start: calc(var(--top-bar-block-size) + var(--space-2xs));
-    max-block-size: calc(100dvb - var(--top-bar-block-size) - var(--space-s));
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 0;
-    background: var(--sheet-bg);
-    border: var(--preview-border);
-    border-radius: var(--preview-radius);
-    box-shadow: var(--preview-shadow);
-    overflow: hidden;
-  }
-
-  .preview-pane__sheet {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-block-size: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-
-  .preview-pane__head {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    padding: var(--space-s) var(--space-s) var(--space-xs);
-    background: var(--sheet-bg);
-    border-block-end: var(--preview-border);
-  }
-
-  .preview-pane__body {
-    padding: var(--space-s);
-  }
-
-  .preview-pane__foot {
-    padding: var(--space-2xs) var(--space-s);
-    background: var(--preview-foot-bg);
-    border-block-start: var(--preview-border);
-  }
-
-  /* The head's parts: the key line and Close, the name, the subtitle, the source band, and the buttons. */
-  .preview-pane__intro {
-    flex: 1;
-    display: grid;
-    gap: var(--space-3xs);
-    min-inline-size: 0;
-
-    & > .source-band {
-      justify-self: start;
-    }
-  }
-
-  .preview-pane__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2xs);
-  }
-
-  .preview-pane__key {
-    min-inline-size: 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .preview-pane__name {
-    font-family: var(--font-display);
-    font-size: var(--preview-name-size);
-    line-height: var(--leading-heading);
-    overflow-wrap: anywhere;
-  }
-
   .preview-pane__subtitle {
     font-style: italic;
     color: var(--color-text-secondary);
-  }
-
-  .preview-pane__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    padding-block-start: var(--space-3xs);
-
-    & .button {
-      font-size: var(--text-small);
-    }
   }
 
   /* A link set as a secondary button, as the base styles set a button. */
@@ -992,16 +902,6 @@
   }
 
   .preview-pane__status {
-    color: var(--color-text-muted);
-  }
-
-  .preview-pane__foot-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3xs) var(--space-s);
-    font-family: var(--font-ui);
-    font-size: var(--preview-foot-size);
     color: var(--color-text-muted);
   }
 

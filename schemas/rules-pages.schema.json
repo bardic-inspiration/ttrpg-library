@@ -26,6 +26,13 @@
         "type": "string",
         "minLength": 1
       },
+      "layout": {
+        "description": "How the page renders its blocks: anchored sections (the default) or a selectable list with preview.",
+        "enum": [
+          "sections",
+          "list"
+        ]
+      },
       "blocks": {
         "description": "What the page shows, in order.",
         "type": "array",

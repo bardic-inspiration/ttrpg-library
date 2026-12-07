@@ -38,6 +38,7 @@ export type PageBlock = (Omit<ProseSection, 'title'> & { title?: string; kind: '
 export interface RulesPage {
   id: string;
   title: string;
+  layout?: 'sections' | 'list';
   blocks: PageBlock[];
 }
 
