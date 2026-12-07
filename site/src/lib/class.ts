@@ -5,9 +5,9 @@
 // spell a `{ref:…}` token, so they render with the site's table style.
 
 import { anchorId } from '../../../lib/rules.ts';
-import { levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
+import { levelFeatures, levelOf } from '../../../rulesets/dnd-5e-2024/classes.ts';
 import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
 import type { TocItem } from './accordion.ts';
 import { present } from './display.ts';
 import { renderInlineMarkdown, type TextRefs } from './markdown.ts';
@@ -274,7 +274,7 @@ const ORDINALS = ['1st', '2nd', '3rd'];
 const ordinal = (n: number): string => ORDINALS[n - 1] ?? `${n}th`;
 const firstParagraph = (text: string): string => text.split(/\n\s*\n/, 1)[0] ?? text;
 const hrefFor = (refs: TextRefs, path: string): string =>
-  refs.base !== undefined ? `${refs.base}${path.replace(/^\//, '')}` : url(path);
+  refs.base !== undefined ? `${refs.base}${path.startsWith('/') ? path.slice(1) : path}` : url(path);
 
 /** Pre-rendered per-level progression data for the ClassProgression island. */
 export function classProgressionData(
@@ -475,4 +475,121 @@ export function initSubclassCards(root: ParentNode = document): void {
       });
     }
   }
+}
+
+/** Labels and text traits for a subclass's parent-class header band. */
+export function subclassParentBandData(parent: LinkedSubclassParent): { label: string; traits: string; backLabel: string } {
+  const primary = parent.primaryAbility.abilities
+    .map((a) => a.toUpperCase())
+    .join(parent.primaryAbility.join === 'or' ? ' / ' : ', ');
+  const saves = parent.savingThrows.map((a) => a.toUpperCase()).join(', ');
+  return {
+    label: sayText('subclass.parentBandLabel', { class: parent.name }),
+    traits: sayText('subclass.parentTraits', { primary, saves, hitDie: parent.hitDie }),
+    backLabel: sayText('subclass.backToParent', { class: parent.name }),
+  };
+}
+
+/** Fixed headings and labels for a subclass page's hero and timeline. */
+export const subclassWords = (className: string) => ({
+  otherSubclasses: sayText('subclass.otherSubclasses', { class: className }),
+  trackTitle: sayText('subclass.trackTitle'),
+  medalTop: sayText('subclass.medalTop'),
+});
+
+export interface SubclassTrackCell {
+  level: number;
+  kind: 'subclass' | 'class' | 'neutral';
+  href?: string;
+  label?: string;
+}
+
+export interface SubclassTrackLabel {
+  level: number;
+  text: string;
+  /** 1-based CSS grid column start (inclusive, >= 1). */
+  start: number;
+  /** 1-based CSS grid column end (exclusive, <= 21). */
+  end: number;
+  /** True when shifted left to sit flush right under a late level (e.g. level 20). */
+  alignEnd?: boolean;
+}
+
+export interface SubclassTrackData {
+  title: string;
+  cells: SubclassTrackCell[];
+  labels: SubclassTrackLabel[];
+}
+
+/**
+ * 20-cell level track and non-overlapping under-track labels bounded to column 21
+ * for a subclass's hero footer.
+ */
+export function subclassTrackData(
+  parent: LinkedSubclassParent,
+  features: { id: string; name: string; stats: ClassFeatureStats }[],
+  ruleset: string,
+): SubclassTrackData {
+  const byLevel = new Map<number, { id: string; name: string }[]>();
+  for (const f of features) {
+    for (const level of f.stats.levels.map(levelOf)) {
+      byLevel.set(level, [...(byLevel.get(level) ?? []), { id: f.id, name: f.name }]);
+    }
+  }
+  const subclassSet = new Set(parent.subclassLevels);
+  const classSet = new Set(parent.classFeatureLevels);
+  const parentHref = url(`${ruleset}/${parent.ref}/`);
+
+  const cells: SubclassTrackCell[] = Array.from({ length: 20 }, (_, i) => {
+    const level = i + 1;
+    if (subclassSet.has(level)) {
+      const atLevel = byLevel.get(level) ?? [];
+      const first = atLevel[0];
+      return {
+        level,
+        kind: 'subclass',
+        ...(first && { href: `#${first.id}` }),
+        label: sayText('subclass.trackSubclassLevel', {
+          level: String(level),
+          features: atLevel.map((f) => f.name).join(', '),
+        }),
+      };
+    }
+    if (classSet.has(level)) {
+      return {
+        level,
+        kind: 'class',
+        href: parentHref,
+        label: sayText('subclass.trackClassLevel', { level: String(level), class: parent.name }),
+      };
+    }
+    return { level, kind: 'neutral' };
+  });
+
+  const sortedLevels = [...new Set(parent.subclassLevels)].sort((a, b) => a - b).filter((lvl) => byLevel.has(lvl));
+  const labels: SubclassTrackLabel[] = sortedLevels.map((lvl, i) => ({
+    level: lvl,
+    text: byLevel.get(lvl)!.map((f) => f.name).join(' · '),
+    start: lvl,
+    end: i + 1 < sortedLevels.length ? sortedLevels[i + 1]! : 21,
+  }));
+
+  // Keep late-level labels (e.g. Paladin level 20) readable by borrowing unused trailing columns
+  // from the preceding interval without overlapping it or exceeding column 21.
+  if (labels.length >= 2) {
+    const last = labels[labels.length - 1]!;
+    const prev = labels[labels.length - 2]!;
+    const span = last.end - last.start;
+    if (span < 3) {
+      const minPrevEnd = Math.min(prev.end, prev.start + 3);
+      const borrow = Math.min(3 - span, prev.end - minPrevEnd);
+      if (borrow > 0) {
+        prev.end -= borrow;
+        last.start -= borrow;
+        last.alignEnd = true;
+      }
+    }
+  }
+
+  return { title: sayText('subclass.trackTitle'), cells, labels };
 }

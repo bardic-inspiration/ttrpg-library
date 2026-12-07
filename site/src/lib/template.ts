@@ -32,6 +32,8 @@ export interface TemplateProps {
   module?: Pick<RulesetModule, 'renderTokens'>;
   /** Embedded in another entry's page as a card: the page's own summary and anchors are the outer page's. */
   embedded?: boolean;
+  /** Omit the template's intro text when the detail hero already renders it. */
+  omitIntro?: boolean;
   /** A page type's components, shown after its template (docs/content-model.md#components). */
   components?: { entry: { type: string; id: string; name: string; stats: unknown } }[];
   /** Refs into the entry, for a template that lists them itself: a map's, by zone (`map-page`). */

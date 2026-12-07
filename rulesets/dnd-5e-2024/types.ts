@@ -552,6 +552,33 @@ export interface SubclassStats {
   features: Ref[];
 }
 
+/** Parent class metadata carried onto a subclass by deriveSubclassLinked (docs/rulesets.md#subclasses). */
+export interface LinkedSubclassParent {
+  ref: string;
+  name: string;
+  primaryAbility: ClassStats['primaryAbility'];
+  savingThrows: ClassStats['savingThrows'];
+  hitDie: ClassStats['hitDie'];
+  subclassLevels: number[];
+  classFeatureLevels: number[];
+}
+
+/** A sibling subclass of the same parent class, excluding self. */
+export interface LinkedSubclassSibling {
+  ref: string;
+  id: string;
+  name: string;
+  tagline: string;
+  official: boolean;
+  source?: string;
+}
+
+/** A subclass's derived values from the library (docs/rulesets.md#subclasses). */
+export interface LinkedSubclass {
+  parent?: LinkedSubclassParent;
+  siblings: LinkedSubclassSibling[];
+}
+
 /** Increases by ability, as a background or feat places them. */
 export type Increases = Partial<Record<Ability, number>>;
 

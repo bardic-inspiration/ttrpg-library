@@ -41,6 +41,7 @@ const loreHtml = present(entry.description)
   : '';
 const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
 const heroTopHtml = Astro.slots.has('hero-top') ? (await Astro.slots.render('hero-top')).trim() : '';
+const heroIntroHtml = Astro.slots.has('hero-intro') ? (await Astro.slots.render('hero-intro')).trim() : '';
 const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
 const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.render('hero-footer')).trim() : '';
 const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
@@ -51,6 +52,7 @@ const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || he
     <section class="entry-detail__hero" aria-label={entry.name}>
       <EntryHero wide entry={entry} eyebrow={eyebrow} subtitle={subtitle}>
         {heroTopHtml && <Fragment slot="top" set:html={heroTopHtml} />}
+        {heroIntroHtml && <Fragment slot="intro" set:html={heroIntroHtml} />}
         {heroAsideHtml && <Fragment slot="aside" set:html={heroAsideHtml} />}
         <slot name="actions" slot="actions" />
         {heroFooterHtml && <Fragment slot="footer" set:html={heroFooterHtml} />}

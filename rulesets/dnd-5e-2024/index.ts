@@ -3,7 +3,7 @@
 import type { RulesetModule } from '../module.ts';
 import type { PhraseBook } from '../../lib/wording/book.ts';
 import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell } from './checks.ts';
-import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked } from './classes.ts';
+import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked, deriveSubclassLinked } from './classes.ts';
 import { deriveCharacter, deriveCharacterLinked } from './characters.ts';
 import { checkMap, checkMapLinks } from './maps.ts';
 import { checkEncounter, deriveEncounterLinked } from './encounters.ts';
@@ -64,6 +64,7 @@ export const ruleset: RulesetModule = {
   },
   deriveLinked(type, key, stats, library) {
     if (type === 'class') return { ...deriveClassLinked(key.slice('class/'.length), stats as ClassStats, library) };
+    if (type === 'subclass') return { ...deriveSubclassLinked(key.slice('subclass/'.length), stats as SubclassStats, library) };
     if (type === 'character') return { ...deriveCharacterLinked(stats as CharacterStats, library, tables) };
     if (type === 'encounter') return { ...deriveEncounterLinked(stats as EncounterStats, library, tables) };
     if (type === 'module') return { ...deriveModuleLinked(stats as ModuleStats, library) };

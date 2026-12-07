@@ -623,12 +623,17 @@ A subclass is a page type that names its class (`class`, a `ClassRef`); the
 class lists nothing back, so a custom subclass leaves an SRD class unchanged.
 Its features are `class-feature` components, listed in level order in
 `features`, and each level is one of its class's `subclassLevels`.
-`schemas/subclass.schema.json` describes each field. A subclass derives
-nothing. Its page (`subclass-page`) prints the heading "<Class> Subclass:
-<Name>" ("Sorcerer Subclass: Draconic Sorcery"), its `tagline` under it, its
-intro `text`, then each feature headed "Level 3: Draconic Resilience",
-anchored at `#class-feature-<id>`. An always-prepared spell list is a titled
-table in a feature's text, with spell tokens.
+`schemas/subclass.schema.json` describes each field. From the library
+(`deriveSubclassLinked` in `classes.ts`), a subclass derives `parent` (its
+parent class's name, primary ability, saving throws, hit die, `subclassLevels`,
+and `classFeatureLevels`) and `siblings` (other subclasses of the same parent
+class, official first then alphabetical). Its page (`subclass-page`) renders
+open level-medal timeline feature cards on screen (with `#class-feature-<id>`
+anchors on each heading), and in print and PNG capture prints "<Class> Subclass:
+<Name>" ("Sorcerer Subclass: Draconic Sorcery"), its `tagline`, its intro
+`text`, and each feature headed "Level 3: Draconic Resilience" at
+`#class-feature-<id>`. An always-prepared spell list is a titled table in a
+feature's text, with spell tokens.
 
 Subclasses come only by request; they have no gap buckets.
 
