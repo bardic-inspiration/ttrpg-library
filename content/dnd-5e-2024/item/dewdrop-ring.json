@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "dewdrop-ring",
+  "name": "Dewdrop Ring",
+  "summary": "A ring set with a bead of morning dew that shields the mind and lets you shrink in a pinch.",
+  "description": "The dew never dries or falls from the silver band, and it seems to hold a tiny, slightly different sky. Wearers report that they keep thinking they've forgotten something pleasant.",
+  "stats": {
+    "category": "ring",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/thimble-size"
+        }
+      }
+    ],
+    "effect": "You have {ref:glossary/advantage} on saving throws against the {ref:condition/charmed} condition. In addition, you can cast *{ref:spell/thimble-size}* from the ring, regaining the ability to do so when you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

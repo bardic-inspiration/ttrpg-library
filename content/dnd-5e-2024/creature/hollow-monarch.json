@@ -1,0 +1,201 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "hollow-monarch",
+  "name": "Hollow Monarch",
+  "summary": "The crowned lord of a dead court, wrapped in a mantle of dusk and followed by a silence that smothers the light.",
+  "description": "Long ago the hollow monarch ruled a living kingdom, and when it fell, the monarch refused to leave the throne. Every night the court meets in the dark, and every night the monarch counts the names of those who didn't come.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "undead",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 19,
+      "note": "hollow crown and mantle"
+    },
+    "hitDice": 28,
+    "speed": {
+      "walk": 40,
+      "fly": 40,
+      "hover": true
+    },
+    "abilities": {
+      "str": 20,
+      "dex": 14,
+      "con": 20,
+      "int": 18,
+      "wis": 18,
+      "cha": 20
+    },
+    "saveProficiencies": [
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "intimidation": "proficient",
+      "perception": "expertise"
+    },
+    "resistances": [
+      "Bludgeoning, Piercing, and Slashing from nonmagical attacks"
+    ],
+    "immunities": {
+      "damage": [
+        "necrotic",
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120,
+      "truesight": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Sylvan"
+      ]
+    },
+    "cr": 17,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the monarch fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day"
+      },
+      {
+        "name": "Magic Resistance",
+        "kind": "other",
+        "text": "The monarch has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Aura of Dusk",
+        "kind": "other",
+        "text": "{ref:glossary/bright-light} within 30 feet of the monarch becomes {ref:glossary/dim-light}, and magical light of level 5 or lower in that area is suppressed. Each creature other than an Undead that starts its turn in the area makes a {dc:cha} Wisdom saving throw, gaining 1 stage of the {ref:condition/fading} condition on a failure."
+      },
+      {
+        "name": "Sunlight Weakness",
+        "kind": "other",
+        "text": "While in sunlight, the monarch has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The monarch makes three Gloom Scepter attacks."
+      },
+      {
+        "name": "Gloom Scepter",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "5d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Dusk Crown",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 60-foot Emanation originating from the monarch"
+        },
+        "damage": [
+          {
+            "dice": "10d8",
+            "type": "necrotic"
+          }
+        ],
+        "onFailure": ", and the target gains 2 stages of the {ref:condition/fading} condition.",
+        "onSuccess": "Half damage."
+      }
+    ],
+    "legendaryActions": {
+      "uses": 3,
+      "intro": "Immediately after another creature's turn, the monarch can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Dusk Strike",
+          "kind": "other",
+          "text": "The monarch moves up to half its {ref:glossary/speed} and makes one Gloom Scepter attack."
+        },
+        {
+          "name": "Gloaming Bolt",
+          "kind": "other",
+          "text": "The monarch casts *{ref:spell/gloaming-bolt}*."
+        },
+        {
+          "name": "Fade the Living",
+          "kind": "other",
+          "text": "Each creature of the monarch's choice within 30 feet of it must succeed on a {dc:cha} Wisdom saving throw or gain 1 stage of the {ref:condition/fading} condition."
+        }
+      ]
+    },
+    "spellcasting": {
+      "ability": "cha",
+      "includeAttack": true,
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/gloaming-bolt"
+        },
+        {
+          "ref": "spell/darkness"
+        }
+      ],
+      "perDay": {
+        "3": [
+          {
+            "ref": "spell/gloomfall"
+          },
+          {
+            "ref": "spell/eclipsing-pall"
+          }
+        ],
+        "1": [
+          {
+            "ref": "spell/fade-to-shadow"
+          },
+          {
+            "ref": "spell/finger-of-death"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

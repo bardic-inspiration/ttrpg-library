@@ -1,0 +1,52 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "staff-of-the-long-night",
+  "name": "Staff of the Long Night",
+  "summary": "A staff of black wood tipped with a shard of eclipse that smothers light and thins everything beneath it.",
+  "description": "Its head is a nugget of something that looks like glass and absorbs lamplight. It is said to have been cut from the first night, and not quite returned.",
+  "stats": {
+    "category": "staff",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true,
+      "requirement": "by a sorcerer, warlock, or wizard"
+    },
+    "charges": {
+      "max": 20,
+      "recharge": "1d6 + 4 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/gloomfall"
+        },
+        "chargeCost": 3,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/creeping-fade"
+        },
+        "chargeCost": 4,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/eclipsing-pall"
+        },
+        "chargeCost": 5,
+        "saveDc": 17
+      }
+    ],
+    "effect": "While holding this staff, you can take a {ref:glossary/magic} action to expend 1 or more of its charges to cast one of the spells from it. You can also use the staff as a spellcasting focus for your sorcerer, warlock, and wizard spells."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

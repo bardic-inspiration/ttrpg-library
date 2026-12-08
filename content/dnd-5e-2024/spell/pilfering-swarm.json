@@ -1,0 +1,65 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "pilfering-swarm",
+  "name": "Pilfering Swarm",
+  "summary": "Looses a swarm of glittering pixies that batter creatures and snatch what they are holding.",
+  "description": "They giggle as they work, and they never keep what they steal; they leave it somewhere inconvenient.",
+  "stats": {
+    "level": 4,
+    "school": "conjuration",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 90,
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a shiny trinket"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "A swarm of tiny, glittering pixies fills a 20-foot-radius {ref:glossary/sphere} centered on a point within range for the duration. When a creature enters the area for the first time on a turn or starts its turn there, it makes a Dexterity saving throw. On a failed save, it takes 3d8 Force damage, and the pixies pull one object it is holding (your choice) from its grasp and drop it in an unoccupied space of your choice within 20 feet of the creature. On a successful save, it takes half as much damage and keeps its objects.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 4."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "elder-stagwarden",
+  "name": "Elder Stagwarden",
+  "summary": "A towering stag with a crown of antlers hung with lanterns, the ancient guardian of a fey glade.",
+  "description": "The stagwarden has walked the same circuit of the wood since before the first road, and every creature in it knows its tread. It is patient with the lost and merciless with the greedy, and its antlers bloom in spring and shed in winter without any help from the seasons.",
+  "stats": {
+    "size": [
+      "huge"
+    ],
+    "creatureType": "fey",
+    "alignment": "neutral",
+    "ac": {
+      "value": 18,
+      "note": "natural armor"
+    },
+    "hitDice": 22,
+    "speed": {
+      "walk": 60
+    },
+    "abilities": {
+      "str": 20,
+      "dex": 14,
+      "con": 20,
+      "int": 12,
+      "wis": 20,
+      "cha": 18
+    },
+    "saveProficiencies": [
+      "con",
+      "wis",
+      "cha"
+    ],
+    "skills": {
+      "nature": "expertise",
+      "perception": "expertise"
+    },
+    "resistances": [
+      "Bludgeoning, Piercing, and Slashing from nonmagical attacks"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120,
+      "truesight": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Elvish",
+        "Sylvan"
+      ]
+    },
+    "cr": 14,
+    "traits": [
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the stagwarden fails a saving throw, it can choose to succeed instead.",
+        "uses": "3/day"
+      },
+      {
+        "name": "Magic Resistance",
+        "kind": "other",
+        "text": "The stagwarden has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The stagwarden makes two Antler Gore attacks and one Hooves attack."
+      },
+      {
+        "name": "Antler Gore",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d12",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "3d8",
+            "type": "force"
+          }
+        ]
+      },
+      {
+        "name": "Hooves",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "3d10",
+            "ability": "str",
+            "type": "bludgeoning"
+          }
+        ]
+      }
+    ],
+    "legendaryActions": {
+      "uses": 3,
+      "intro": "Immediately after another creature's turn, the stagwarden can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+      "items": [
+        {
+          "name": "Hoofbeat",
+          "kind": "other",
+          "text": "The stagwarden moves up to half its {ref:glossary/speed} without provoking {ref:glossary/opportunity-attacks}."
+        },
+        {
+          "name": "Antler Strike",
+          "kind": "other",
+          "text": "The stagwarden makes one Antler Gore attack."
+        },
+        {
+          "name": "Glade's Call",
+          "kind": "other",
+          "text": "The stagwarden casts *{ref:spell/entangle}* (spell save {dc:wis}) without spell components."
+        }
+      ]
+    },
+    "spellcasting": {
+      "ability": "wis",
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/druidcraft"
+        },
+        {
+          "ref": "spell/entangle"
+        }
+      ],
+      "perDay": {
+        "3": [
+          {
+            "ref": "spell/moonbeam"
+          },
+          {
+            "ref": "spell/pass-without-trace"
+          }
+        ],
+        "1": [
+          {
+            "ref": "spell/antlered-stampede"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

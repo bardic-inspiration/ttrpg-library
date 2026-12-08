@@ -1,0 +1,107 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "cuckoo-impostor",
+  "name": "Cuckoo Impostor",
+  "summary": "A fey trickster that takes the shape of a child, a neighbor, or a sweetheart and cradles its victims into a stupor.",
+  "description": "Cuckoo impostors slip into villages at the turn of the season, learn a name or two, and wear the face of the missing. Their victims come home thinner, quieter, and a little too pleased to be there.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "fey",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 10,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 10,
+      "dex": 16,
+      "con": 14,
+      "int": 12,
+      "wis": 12,
+      "cha": 16
+    },
+    "skills": {
+      "deception": "proficient",
+      "insight": "proficient",
+      "stealth": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Sylvan"
+      ]
+    },
+    "cr": 3,
+    "traits": [
+      {
+        "name": "Shapechanger",
+        "kind": "other",
+        "text": "The impostor can take a Magic action to shape-shift into a Small or Medium Humanoid it has seen, or back into its true form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies."
+      },
+      {
+        "name": "Borrowed Name",
+        "kind": "other",
+        "text": "The impostor has {ref:glossary/advantage} on Charisma (Deception) checks made to pass as a creature whose form it has taken."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The impostor makes two Shiv attacks."
+      },
+      {
+        "name": "Shiv",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d4",
+            "type": "psychic"
+          }
+        ]
+      },
+      {
+        "name": "Cradle Song",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature other than a Fey within 30 feet of the impostor that can hear it"
+        },
+        "damage": [
+          {
+            "dice": "3d6",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target gains 1 stage of the {ref:condition/fey-touched} condition.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

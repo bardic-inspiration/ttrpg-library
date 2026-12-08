@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "fey-trickster-fey-step",
+  "name": "Fey Step",
+  "stats": {
+    "levels": [
+      6
+    ],
+    "text": "As a {ref:glossary/bonus-action}, you can expend one use of your Bardic Inspiration to teleport up to 30 feet to an unoccupied space you can see. When you do so, one creature of your choice within 5 feet of the space you left or the space you arrive in must succeed on a Wisdom saving throw against your spell save DC or gain 1 stage of the {ref:condition/fey-touched} condition."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

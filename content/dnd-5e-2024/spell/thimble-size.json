@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "thimble-size",
+  "name": "Thimble Size",
+  "summary": "Shrinks you and everything you carry to the size of a thumb.",
+  "description": "A pinch of sparkle, a sneeze that isn't yours, and the world suddenly has very large furniture.",
+  "stats": {
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self"
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a thimble"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "hour",
+      "concentration": true
+    },
+    "effect": "You shrink to the size of a thumb, along with everything you are wearing and carrying. For the duration, you are Tiny, you can squeeze through a space as narrow as 1 inch without it counting as squeezing, and you have {ref:glossary/advantage} on Dexterity (Stealth) checks. Your weapon attacks and unarmed strikes deal 1 damage on a hit, but your spells are unaffected. You can end the spell early at no cost, returning to your normal size in the nearest unoccupied space."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

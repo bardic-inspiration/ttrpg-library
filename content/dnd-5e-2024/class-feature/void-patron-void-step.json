@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "void-patron-void-step",
+  "name": "Void Step",
+  "stats": {
+    "levels": [
+      6
+    ],
+    "text": "When a creature you can see within 30 feet hits you with an attack roll, you can take a {ref:glossary/reaction} to step through the void. You teleport up to 30 feet to an unoccupied space you can see and gain 1 stage of the {ref:condition/fading} condition. The attack still hits you, but you have {ref:glossary/resistance} to the damage it deals. Once you use this feature, you can't use it again until you finish a {ref:glossary/short-rest} or {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

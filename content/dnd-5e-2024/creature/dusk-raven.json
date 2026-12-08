@@ -1,0 +1,104 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "dusk-raven",
+  "name": "Dusk Raven",
+  "summary": "A black raven with a gray eye that mimics voices and screams to scatter the living.",
+  "description": "Dusk ravens perch on gallows and gravestones, trading whispers about the people they used to be. They remember every name they have heard, and use them to call the living off the road at night.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 8,
+    "speed": {
+      "walk": 10,
+      "fly": 50
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 16,
+      "con": 12,
+      "int": 4,
+      "wis": 14,
+      "cha": 8
+    },
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 0.5,
+    "traits": [
+      {
+        "name": "Dusk Shroud",
+        "kind": "other",
+        "text": "While in {ref:glossary/dim-light} or {ref:glossary/darkness}, the raven has {ref:glossary/advantage} on Dexterity (Stealth) checks."
+      },
+      {
+        "name": "Mimicry",
+        "kind": "other",
+        "text": "The raven can mimic simple sounds it has heard, such as a whisper or a name. A creature that hears the sounds can tell they are imitations with a successful {dc=12} Wisdom (Insight) check."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Beak",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "piercing"
+          }
+        ]
+      },
+      {
+        "name": "Shrieking Call",
+        "kind": "save",
+        "ability": "wis",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature within 30 feet of the raven that can hear it"
+        },
+        "onFailure": "The target has the {ref:condition/frightened} condition until the end of its next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gloamhound",
+  "name": "Gloamhound",
+  "summary": "A lean, black-furred hound that hunts in the dark and steps from shadow to shadow.",
+  "description": "Gloamhounds are bred, or perhaps born, in the places the sun doesn't reach, and they are loyal only to the dark. They flicker between shadows at the edge of a lantern's light, and hunters swear that the only way to see one coming is not to look.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "monstrosity",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 11,
+    "speed": {
+      "walk": 50
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 14,
+      "con": 14,
+      "int": 4,
+      "wis": 14,
+      "cha": 8
+    },
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "kind": "other",
+        "text": "The hound has {ref:glossary/advantage} on Wisdom (Perception) checks that rely on hearing or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "kind": "other",
+        "text": "The hound has {ref:glossary/advantage} on an attack roll against a creature if at least one of the hound's allies is within 5 feet of the creature and the ally doesn't have the {ref:condition/incapacitated} condition."
+      },
+      {
+        "name": "Weakened by Light",
+        "kind": "other",
+        "text": "While in {ref:glossary/bright-light}, the hound has {ref:glossary/disadvantage} on attack rolls."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The hound makes one Bite attack and one Claw attack."
+      },
+      {
+        "name": "Bite",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "str",
+            "type": "slashing"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Gloam Step",
+        "kind": "other",
+        "text": "The hound teleports up to 30 feet to an unoccupied space it can see that is in {ref:glossary/dim-light} or {ref:glossary/darkness}.",
+        "recharge": "5-6"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "shadow-pin",
+  "name": "Shadow Pin",
+  "summary": "Drives a spike of darkness through a creature's shadow, rooting it in place.",
+  "description": "Cast from the right angle, the spike goes through the shadow and into the floor beneath it, and the shadow doesn't come loose.",
+  "stats": {
+    "level": 1,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Choose a creature you can see within range. A spike of darkness pins its shadow to the ground, and the target makes a Strength saving throw. On a failed save, it takes 2d6 Necrotic damage and its {ref:glossary/speed} is 0 until the end of its next turn. On a successful save, it takes half as much damage and its Speed is reduced by 10 feet until the end of its next turn.",
+    "higherLevels": "The damage increases by 1d6 for each spell slot level above 1."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "thistle-dagger",
+  "name": "Thistle Dagger",
+  "summary": "A dagger with a blade like a thistle spine that leaves its victims itchy and sick.",
+  "description": "The hilt is wrapped in dried stalks, and the blade is dull green and slightly furred. Hedge-witches swear it can't be used to cut anything but a promise.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/dagger"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature with it, the target takes an extra 1d4 Poison damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

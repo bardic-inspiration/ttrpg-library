@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "turn-of-the-season",
+  "name": "Turn of the Season",
+  "summary": "Fills an area with the weather of one season, healing or harming everything caught in it.",
+  "description": "Petals, a heat shimmer, a cold fall of leaves, or a thread of frost. The fey change seasons the way mortals change hats.",
+  "stats": {
+    "level": 3,
+    "school": "evocation",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/sorcerer"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 120,
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a pressed flower"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Choose a season. A 20-foot-radius {ref:glossary/sphere} centered on a point within range fills with that season's weather for the duration, with the effect below. A creature that enters the area for the first time on a turn or starts its turn there is subject to it.\n\n***Spring.*** Blossoms drift through the air. At the start of each of your turns, each creature of your choice in the area regains 1d6 {ref:glossary/hit-points}.\n\n***Summer.*** The air shimmers with heat. The creature makes a Constitution saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one.\n\n***Autumn.*** Dry leaves cut like blades. The creature makes a Constitution saving throw, taking 2d6 Necrotic damage on a failed save or half as much damage on a successful one. On a failed save, it also can't regain Hit Points until the start of its next turn.\n\n***Winter.*** Frost bites at everything. The area is {ref:glossary/difficult-terrain}. The creature makes a Constitution saving throw, taking 2d8 Cold damage on a failed save or half as much damage on a successful one.",
+    "higherLevels": "The healing or damage increases by one die of its type for each spell slot level above 3."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

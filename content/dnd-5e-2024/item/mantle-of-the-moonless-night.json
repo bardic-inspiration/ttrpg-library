@@ -1,0 +1,63 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "mantle-of-the-moonless-night",
+  "name": "Mantle of the Moonless Night",
+  "summary": "A deep black cloak that steps you through shadow and eats the light from the room.",
+  "description": "It has no color at all, and the folds drink the lamplight like a throat. Its wearer's footsteps stop echoing, and the shadows on every wall lean slightly toward them.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 20,
+      "recharge": "1d8 + 2 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/eclipsing-pall"
+        },
+        "chargeCost": 5,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/fade-to-shadow"
+        },
+        "chargeCost": 6
+      },
+      {
+        "spell": {
+          "ref": "spell/finger-of-death"
+        },
+        "chargeCost": 7,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/weird"
+        },
+        "chargeCost": 9,
+        "saveDc": 18
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to {ref:glossary/armor-class} while wearing this cloak, and you are immune to the {ref:condition/fading} condition, except from spells you cast. When a creature hits you with an attack roll while you are in {ref:glossary/dim-light} or {ref:glossary/darkness}, you can take a {ref:glossary/reaction} to teleport up to 30 feet to an unoccupied space you can see that is also in Dim Light or Darkness. Once you use this property, you can't use it again until you finish a {ref:glossary/short-rest}. While wearing the cloak, you can take a {ref:glossary/magic} action to expend 5 or more of its charges to cast one of the spells from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

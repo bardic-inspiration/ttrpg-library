@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "mirthful-pollen",
+  "name": "Mirthful Pollen",
+  "summary": "Sprays glittering pollen that stings with laughter and spoils the aim of those it touches.",
+  "description": "The pollen smells of honeysuckle and rain, and anyone who breathes it can't quite remember what was serious a moment ago.",
+  "stats": {
+    "level": 0,
+    "school": "enchantment",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self",
+      "area": {
+        "shape": "cone",
+        "size": 10
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Glittering pollen bursts from your hand. Each creature in a 10-foot {ref:glossary/cone} makes a Wisdom saving throw. On a failed save, a creature takes 1d4 Psychic damage and is overcome by giggles: it has {ref:glossary/disadvantage} on the next attack roll it makes before the end of its next turn.",
+    "cantripUpgrade": "The damage increases by 1d4 when you reach levels 5 (2d4), 11 (3d4), and 17 (4d4)."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

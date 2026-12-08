@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "faerie-gold",
+  "name": "Faerie Gold",
+  "summary": "Makes a handful of small mundane objects pass as gold coins for a day.",
+  "description": "Fey bargains are sealed with coin that looks real until the sun comes up. The leaf, acorn, or pebble remembers what it was, and it always tells.",
+  "stats": {
+    "level": 1,
+    "school": "illusion",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "minute"
+    },
+    "ritual": true,
+    "range": {
+      "kind": "touch"
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a fallen leaf"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 24,
+      "unit": "hour",
+      "concentration": false
+    },
+    "effect": "You touch up to ten nonmagical Tiny objects, such as leaves, acorns, or pebbles, and make each look, feel, and weigh like a gold coin for the duration. A creature that handles one of the coins can make an Intelligence (Investigation) check against your spell save DC, seeing the object for what it is on a success. An object reverts to its true form if it takes any damage, and all of them revert when the spell ends."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

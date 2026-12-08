@@ -1,0 +1,100 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "bramblemaw-matron",
+  "name": "Bramblemaw Matron",
+  "summary": "A brambled matriarch of the fey wood whose arms are briars and whose smile is full of thorns.",
+  "description": "The matron does not leave her thicket, and the thicket seems to move toward trespassers by itself. She is courteous to anyone who asks properly, and terribly hungry for anyone who doesn't.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "fey",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 15,
+      "note": "natural armor"
+    },
+    "hitDice": 16,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 12,
+      "con": 16,
+      "int": 12,
+      "wis": 14,
+      "cha": 16
+    },
+    "skills": {
+      "deception": "proficient",
+      "nature": "proficient",
+      "perception": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Sylvan"
+      ]
+    },
+    "cr": 6,
+    "traits": [
+      {
+        "name": "Briar Walk",
+        "kind": "other",
+        "text": "The matron ignores {ref:glossary/difficult-terrain} caused by nonmagical plants."
+      },
+      {
+        "name": "Thorned Presence",
+        "kind": "other",
+        "text": "A creature that starts its turn within 5 feet of the matron takes {dmg:1d6:piercing}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The matron makes two Briar Claw attacks and one Maw attack."
+      },
+      {
+        "name": "Briar Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "slashing"
+          }
+        ]
+      },
+      {
+        "name": "Maw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "3d6",
+            "ability": "str",
+            "type": "piercing"
+          }
+        ],
+        "onHit": "The target has the {ref:condition/grappled} condition (escape {dc:str}). Until this grapple ends, the matron can't make Maw attacks against another target."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

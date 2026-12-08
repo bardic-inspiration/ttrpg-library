@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "eventide-scimitar",
+  "name": "Eventide Scimitar",
+  "summary": "A thin dark scimitar that drains a bit of its victims' substance on a perfect strike.",
+  "description": "The blade seems to be cut from the end of a long day, with an edge that is nothing more than a very thin dusk. The hilt is warm, and it grows warmer when the owner is lonely.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/scimitar"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 2
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature with it, the target takes an extra 1d6 Necrotic damage. When you score a {ref:glossary/critical-hit} with it, the target also gains 1 stage of the {ref:condition/fading} condition."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "eclipse-plate",
+  "name": "Eclipse Plate",
+  "summary": "Heavy black plate that turns you into a living shadow when you most need to be one.",
+  "description": "Each plate overlaps like the shell of a beetle that has learned how to be night, and the helm has no eye slits, only a narrow darkness. Whoever wears it finds the sun is not especially warm.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "any": [
+        {
+          "ref": "equipment/heavy-armor"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 6,
+      "recharge": "1d3 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/fade-to-shadow"
+        },
+        "chargeCost": 3
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to {ref:glossary/armor-class} while wearing this magic armor, and you have {ref:glossary/resistance} to Necrotic damage. You are immune to the {ref:condition/fading} condition, except from spells you cast. While wearing the armor, you can take a {ref:glossary/magic} action to expend 3 of its charges to cast *{ref:spell/fade-to-shadow}* from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "staff-of-the-turning-seasons",
+  "name": "Staff of the Turning Seasons",
+  "summary": "A staff of living wood that changes with the weather it casts, from blossom to bare branch.",
+  "description": "Its leaves unfold in spring and fall in autumn, and it remembers the order whether or not it is carried through. Druids who inherit it say the staff keeps a calendar they cannot read.",
+  "stats": {
+    "category": "staff",
+    "rarity": "rare",
+    "attunement": {
+      "required": true,
+      "requirement": "by a bard, druid, or sorcerer"
+    },
+    "charges": {
+      "max": 10,
+      "recharge": "1d4 + 1 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/turn-of-the-season"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/ice-knife"
+        },
+        "chargeCost": 1,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While holding this staff, you can take a {ref:glossary/magic} action to expend 1 or more of its charges to cast one of the spells from it. You can also use the staff as a spellcasting focus for your bard, druid, and sorcerer spells."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

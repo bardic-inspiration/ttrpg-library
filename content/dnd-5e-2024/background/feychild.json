@@ -1,0 +1,57 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "background",
+  "id": "feychild",
+  "name": "Feychild",
+  "summary": "A background of a youth among the fey: Nature, Performance, and the Magic Initiate (Druid) feat.",
+  "description": "You grew up half in the mortal world and half in a fey court, dancing at midsummer revels and learning to read a bargain before you could read a book. The fey taught you that every gift has a price and every promise a loophole.",
+  "stats": {
+    "abilities": [
+      "dex",
+      "wis",
+      "cha"
+    ],
+    "feat": {
+      "ref": "feat/magic-initiate",
+      "note": "Druid"
+    },
+    "skills": [
+      "nature",
+      "performance"
+    ],
+    "tool": {
+      "ref": "equipment/musical-instrument",
+      "choose": true
+    },
+    "equipment": [
+      {
+        "items": [
+          {
+            "ref": "equipment/musical-instrument",
+            "note": "same as above"
+          },
+          {
+            "ref": "equipment/costume"
+          },
+          "{ref:equipment/clothes-travelers Traveler's Clothes}",
+          {
+            "ref": "equipment/pouch",
+            "count": 2
+          }
+        ],
+        "gp": 11
+      },
+      {
+        "gp": 50
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

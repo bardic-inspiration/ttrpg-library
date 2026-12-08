@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "eclipsing-pall",
+  "name": "Eclipsing Pall",
+  "summary": "Fills an area with a lightless pall that smothers light and thins everything that lingers inside.",
+  "description": "Candles gutter at its edge, and the people who step into it say afterward that they could hear nothing at all, not even themselves.",
+  "stats": {
+    "level": 5,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 120,
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a scrap of black crepe"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "A lightless pall fills a 20-foot-radius {ref:glossary/sphere} centered on a point within range for the duration. The area is {ref:glossary/heavily-obscured}, nonmagical light can't illuminate it, and any area of light created by a spell of level 3 or lower that overlaps it is suppressed. You and creatures of your choice can see normally within the pall. When another creature enters the area for the first time on a turn or starts its turn there, it makes a Constitution saving throw. On a failed save, it takes 4d8 Necrotic damage and gains 1 stage of the {ref:condition/fading} condition. On a successful save, it takes half as much damage and doesn't gain the stage.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 5."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "gloomfall",
+  "name": "Gloomfall",
+  "summary": "Drops a pall of darkness on an area, snuffing flames and thinning everyone caught in it.",
+  "description": "It falls like a heavy curtain, and the sound of it is the sound of a candle going out in an empty room.",
+  "stats": {
+    "level": 3,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 120,
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a snuffed candle wick"
+      }
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Darkness crashes down on a 20-foot-radius {ref:glossary/sphere} centered on a point within range. Nonmagical flames in the area are extinguished. Each creature in the area makes a Constitution saving throw. On a failed save, a creature takes 6d6 Necrotic damage and gains 1 stage of the {ref:condition/fading} condition. On a successful save, it takes half as much damage and doesn't gain the stage.",
+    "higherLevels": "The damage increases by 1d6 for each spell slot level above 3."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

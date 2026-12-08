@@ -1,0 +1,64 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "scepter-of-the-four-seasons",
+  "name": "Scepter of the Four Seasons",
+  "summary": "A scepter of living wood that rules the weather and commands the fey themselves.",
+  "description": "Its head is a blossom in spring, a leaf in summer, a seed pod in autumn, and a frozen twig in winter, and it is never in season for long. Anyone holding it is addressed first by the fey, and last by the mortals who loved them before.",
+  "stats": {
+    "category": "rod",
+    "rarity": "legendary",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 30,
+      "recharge": "1d10 + 5 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/turn-of-the-season"
+        },
+        "chargeCost": 3,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/antlered-stampede"
+        },
+        "chargeCost": 5,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/merry-muddle"
+        },
+        "chargeCost": 6,
+        "saveDc": 18
+      },
+      {
+        "spell": {
+          "ref": "spell/mirage-arcane"
+        },
+        "chargeCost": 7,
+        "saveDc": 18
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "save-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to saving throws while holding this scepter. Fey creatures have {ref:glossary/disadvantage} on attack rolls against you. While holding the scepter, you can take a {ref:glossary/magic} action to expend 3 or more of its charges to cast one of the spells from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

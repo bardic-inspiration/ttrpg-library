@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "void-patron-voidtouched",
+  "name": "Voidtouched",
+  "stats": {
+    "levels": [
+      10
+    ],
+    "text": "You have {ref:glossary/resistance} to Necrotic and Cold damage. You also ignore the Charisma penalty of the Dimmed Presence effect and the Sensitivity to Light effect of the {ref:condition/fading} condition."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

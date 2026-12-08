@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "gloamstring-shortbow",
+  "name": "Gloamstring Shortbow",
+  "summary": "A black yew shortbow whose arrows are hard to follow back to the archer.",
+  "description": "The string is spun from something that looks like thread but sounds like a held breath when plucked. Poachers favor it, and gamekeepers have learned to dread the quiet.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/shortbow"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature that can't see you with it, the target takes an extra 1d4 Necrotic damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

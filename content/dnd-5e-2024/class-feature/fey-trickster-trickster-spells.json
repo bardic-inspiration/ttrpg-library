@@ -1,0 +1,61 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "fey-trickster-trickster-spells",
+  "name": "Trickster Spells",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "The fey magic of your tricks ensures you always have certain spells ready; when you reach a Bard level specified in the Trickster Spells table, you thereafter always have the listed spells prepared.\n\n**Trickster Spells**\n\n| Bard Level | Spells |\n|---|---|\n| 3 | *{ref:spell/mirthful-pollen}*, *{ref:spell/faerie-gold}*, *{ref:spell/capricious-pranks}* |\n| 5 | *{ref:spell/thimble-size}*, *{ref:spell/turn-of-the-season}* |\n| 7 | *{ref:spell/pilfering-swarm}* |\n| 9 | *{ref:spell/seeming}* |\n| 11 | *{ref:spell/merry-muddle}* |",
+    "grants": [
+      {
+        "kind": "spells",
+        "byLevel": {
+          "3": [
+            {
+              "ref": "spell/mirthful-pollen"
+            },
+            {
+              "ref": "spell/faerie-gold"
+            },
+            {
+              "ref": "spell/capricious-pranks"
+            }
+          ],
+          "5": [
+            {
+              "ref": "spell/thimble-size"
+            },
+            {
+              "ref": "spell/turn-of-the-season"
+            }
+          ],
+          "7": [
+            {
+              "ref": "spell/pilfering-swarm"
+            }
+          ],
+          "9": [
+            {
+              "ref": "spell/seeming"
+            }
+          ],
+          "11": [
+            {
+              "ref": "spell/merry-muddle"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

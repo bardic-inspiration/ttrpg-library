@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "ashen-hare",
+  "name": "Ashen Hare",
+  "summary": "A gray hare with eyes like cold embers that dies in a puff of ash and leaves a bad omen behind.",
+  "description": "Ashen hares run the edges of graveyards and the roads that lead to the Shadowfell, and an old hunter says that you see one only before a death. They are quick and wary, and when they die, they take a little of the light with them.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 5,
+    "speed": {
+      "walk": 40
+    },
+    "abilities": {
+      "str": 6,
+      "dex": 14,
+      "con": 13,
+      "int": 3,
+      "wis": 14,
+      "cha": 6
+    },
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 0.25,
+    "traits": [
+      {
+        "name": "Omen of Dusk",
+        "kind": "other",
+        "text": "When the hare is reduced to 0 {ref:glossary/hit-points}, it collapses into a puff of ash, and each creature within 5 feet of it must succeed on a {dc:wis} Wisdom saving throw or gain 1 stage of the {ref:condition/fading} condition."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d6",
+            "ability": "dex",
+            "type": "piercing"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Pale Dash",
+        "kind": "other",
+        "text": "The hare takes the {ref:glossary/dash} or {ref:glossary/disengage} action."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

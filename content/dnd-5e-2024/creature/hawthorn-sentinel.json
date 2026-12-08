@@ -1,0 +1,106 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "hawthorn-sentinel",
+  "name": "Hawthorn Sentinel",
+  "summary": "A hunched tree with a face of knotted bark that guards fey crossings and does not move until you step too close.",
+  "description": "Hawthorn sentinels stand at the borders of the fey wilds, so still that birds nest in their branches. Wanderers who pass respectfully are ignored, and those who carry axes are remembered.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "plant",
+    "alignment": "neutral",
+    "ac": {
+      "value": 14,
+      "note": "natural armor"
+    },
+    "hitDice": 9,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 8,
+      "con": 16,
+      "int": 7,
+      "wis": 12,
+      "cha": 8
+    },
+    "vulnerabilities": [
+      "fire"
+    ],
+    "resistances": [
+      "bludgeoning",
+      "piercing"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Sylvan"
+      ]
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "False Appearance",
+        "kind": "other",
+        "text": "While the sentinel remains motionless, it is indistinguishable from a normal hawthorn tree."
+      },
+      {
+        "name": "Thorned Hide",
+        "kind": "other",
+        "text": "A creature that touches the sentinel or hits it with a melee attack while within 5 feet of it takes {dmg:1d6:piercing}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The sentinel makes two Branch Slam attacks."
+      },
+      {
+        "name": "Branch Slam",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "bludgeoning"
+          }
+        ]
+      },
+      {
+        "name": "Blossom Burst",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 15-foot Cone"
+        },
+        "damage": [
+          {
+            "dice": "3d6",
+            "type": "poison"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/charmed} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

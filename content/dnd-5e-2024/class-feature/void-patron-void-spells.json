@@ -1,0 +1,65 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "void-patron-void-spells",
+  "name": "Void Spells",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "The void ensures you always have certain spells ready; when you reach a Warlock level specified in the Void Spells table, you thereafter always have the listed spells prepared.\n\n**Void Spells**\n\n| Warlock Level | Spells |\n|---|---|\n| 3 | *{ref:spell/shadow-pin}*, *{ref:spell/whispering-shades}*, *{ref:spell/silhouette-mantle}*, *{ref:spell/darkness}* |\n| 5 | *{ref:spell/fear}*, *{ref:spell/gloomfall}* |\n| 7 | *{ref:spell/banishment}*, *{ref:spell/creeping-fade}* |\n| 9 | *{ref:spell/contact-other-plane}*, *{ref:spell/eclipsing-pall}* |",
+    "grants": [
+      {
+        "kind": "spells",
+        "byLevel": {
+          "3": [
+            {
+              "ref": "spell/shadow-pin"
+            },
+            {
+              "ref": "spell/whispering-shades"
+            },
+            {
+              "ref": "spell/silhouette-mantle"
+            },
+            {
+              "ref": "spell/darkness"
+            }
+          ],
+          "5": [
+            {
+              "ref": "spell/fear"
+            },
+            {
+              "ref": "spell/gloomfall"
+            }
+          ],
+          "7": [
+            {
+              "ref": "spell/banishment"
+            },
+            {
+              "ref": "spell/creeping-fade"
+            }
+          ],
+          "9": [
+            {
+              "ref": "spell/contact-other-plane"
+            },
+            {
+              "ref": "spell/eclipsing-pall"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

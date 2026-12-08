@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "subclass",
+  "id": "fey-trickster",
+  "name": "Fey Trickster",
+  "summary": "A Bard subclass: wield glamour, whim, and sleight of hand to turn every fight on its head.",
+  "description": "Fey tricksters learn their craft at the edges of fairy rings, from teachers who never gave their names. They are known for songs that start as lullabies and end as ransom notes.",
+  "stats": {
+    "class": {
+      "ref": "class/bard"
+    },
+    "tagline": "Wield Glamour and Whim to Turn the Tables",
+    "text": "You have learned your art from the fey, who prize a good trick above a good deed. You weave whims into your spells, step through the gaps between moments, and leave your enemies wondering whose pocket the day went into.",
+    "features": [
+      {
+        "ref": "class-feature/fey-trickster-trickster-spells"
+      },
+      {
+        "ref": "class-feature/fey-trickster-whimsical-touch"
+      },
+      {
+        "ref": "class-feature/fey-trickster-fey-step"
+      },
+      {
+        "ref": "class-feature/fey-trickster-tricksters-swap"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "lanternbearer-revenant",
+  "name": "Lanternbearer Revenant",
+  "summary": "A hollow-eyed corpse in a rusted chain, who carries a pale lantern and snuffs the light of every other flame.",
+  "description": "Revenants bound to the lanterns of the dead walk the roads of the Shadowfell, leading wanderers to graves they can't leave. They are polite to travelers and indifferent to answers, and they never speak a word they do not mean to keep.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 14,
+      "note": "rusted chains"
+    },
+    "hitDice": 12,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 10,
+      "con": 14,
+      "int": 10,
+      "wis": 14,
+      "cha": 10
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/lantern-hooded"
+      }
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 3,
+    "traits": [
+      {
+        "name": "Guttering Light",
+        "kind": "other",
+        "text": "The revenant's lantern sheds {ref:glossary/dim-light} in a 20-foot radius. Nonmagical light sources within 20 feet of the revenant shed no light."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The revenant makes two Lantern Hook attacks."
+      },
+      {
+        "name": "Lantern Hook",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Snuff the Light",
+        "kind": "save",
+        "ability": "wis",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature other than an Undead in a 30-foot Emanation originating from the revenant"
+        },
+        "onFailure": "The target gains 1 stage of the {ref:condition/fading} condition.",
+        "onFailureOrSuccess": "The area is filled with magical {ref:glossary/darkness} until the end of the revenant's next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "silhouette-mantle",
+  "name": "Silhouette Mantle",
+  "summary": "Wraps you in a mantle of shadow that makes you hard to see in dim places, at the cost of thinning you.",
+  "description": "The mantle is cut from the dim edge of a lamp's reach, and it is not entirely willing to be worn.",
+  "stats": {
+    "level": 2,
+    "school": "illusion",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self"
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a strip of black silk"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "hour",
+      "concentration": true
+    },
+    "effect": "You wrap yourself in a mantle of shadow and gain 1 stage of the {ref:condition/fading} condition. For the duration, while you are in {ref:glossary/dim-light} or {ref:glossary/darkness}, you have {ref:glossary/advantage} on Dexterity (Stealth) checks and can take the {ref:glossary/hide} action as a {ref:glossary/bonus-action}. The spell ends if you are in {ref:glossary/bright-light} at the end of your turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

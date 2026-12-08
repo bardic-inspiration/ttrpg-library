@@ -1,0 +1,104 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "stagheart-cavalier",
+  "name": "Stagheart Cavalier",
+  "summary": "A fey knight on an antlered steed that charges with a hawthorn lance and keeps its word to the letter.",
+  "description": "Stagheart cavaliers ride the borders of their courts, challenging trespassers to joust for passage and sending the losers home with a story and a bruise. They are scrupulously fair, and woe to anyone who cheats them of a duel.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "fey",
+    "alignment": "lawful neutral",
+    "ac": {
+      "value": 16,
+      "note": "glamour plate"
+    },
+    "hitDice": 13,
+    "speed": {
+      "walk": 50
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 12,
+      "con": 16,
+      "int": 10,
+      "wis": 14,
+      "cha": 14
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "skills": {
+      "intimidation": "proficient",
+      "perception": "proficient"
+    },
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Sylvan"
+      ]
+    },
+    "cr": 5,
+    "traits": [
+      {
+        "name": "Charge",
+        "kind": "other",
+        "text": "If the cavalier moves at least 20 feet straight toward a target and then hits it with a Hawthorn Lance attack on the same turn, the target takes an extra {dmg:2d6:piercing} and must succeed on a {dc:str} Strength saving throw or have the {ref:condition/prone} condition."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The cavalier makes two Hawthorn Lance attacks and one Hooves attack."
+      },
+      {
+        "name": "Hawthorn Lance",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "1d12",
+            "ability": "str",
+            "type": "piercing"
+          }
+        ]
+      },
+      {
+        "name": "Hooves",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "str",
+            "type": "bludgeoning"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

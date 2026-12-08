@@ -1,0 +1,61 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "background",
+  "id": "shadow-soul",
+  "name": "Shadow Soul",
+  "summary": "A background of a childhood spent in the dark: Insight, Stealth, and the Magic Initiate (Wizard) feat.",
+  "description": "You were born under a lightless sky, or touched by a place that was, and your shadow has moved a half step ahead of you ever since. You learned that the dark keeps secrets better than people do, and that it asks about as much in return.",
+  "stats": {
+    "abilities": [
+      "dex",
+      "con",
+      "wis"
+    ],
+    "feat": {
+      "ref": "feat/magic-initiate",
+      "note": "Wizard"
+    },
+    "skills": [
+      "insight",
+      "stealth"
+    ],
+    "tool": {
+      "ref": "equipment/disguise-kit"
+    },
+    "equipment": [
+      {
+        "items": [
+          {
+            "ref": "equipment/disguise-kit"
+          },
+          {
+            "ref": "equipment/dagger",
+            "count": 2
+          },
+          {
+            "ref": "equipment/lantern-hooded"
+          },
+          {
+            "ref": "equipment/tinderbox"
+          },
+          "{ref:equipment/clothes-travelers Traveler's Clothes}",
+          {
+            "ref": "equipment/pouch"
+          }
+        ],
+        "gp": 12
+      },
+      {
+        "gp": 50
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 {
   "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "condition",
   "id": "fading",
@@ -30,6 +31,7 @@
     "createdAt": "2026-11-23",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-08"
   }
 }

@@ -1,0 +1,124 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gloom-seamstress",
+  "name": "Gloom Seamstress",
+  "summary": "A gaunt fey in a mourning gown who sews shadows to the ground with silver needles and snips what's left.",
+  "description": "The seamstress stitches the shadows of the living to the ground, and the living cannot move one step without tearing. Her workroom is hung with finished pieces, each of them a person who stopped quite being one.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "fey",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 15,
+      "note": "mourning silks"
+    },
+    "hitDice": 16,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 10,
+      "dex": 18,
+      "con": 16,
+      "int": 14,
+      "wis": 14,
+      "cha": 16
+    },
+    "skills": {
+      "perception": "proficient",
+      "sleight-of-hand": "proficient",
+      "stealth": "proficient"
+    },
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Sylvan"
+      ]
+    },
+    "cr": 6,
+    "traits": [
+      {
+        "name": "Magic Resistance",
+        "kind": "other",
+        "text": "The seamstress has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The seamstress makes two Needle Shears attacks."
+      },
+      {
+        "name": "Needle Shears",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d6",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Stitch Shadow",
+        "kind": "save",
+        "ability": "dex",
+        "recharge": "5-6",
+        "save": {
+          "ability": "str",
+          "targets": "one creature within 60 feet of the seamstress that she can see"
+        },
+        "onFailure": "The target's shadow is stitched to the ground. The target has {ref:glossary/speed} 0 and gains 2 stages of the {ref:condition/fading} condition. It repeats the save at the end of each of its turns, ending the Speed 0 on itself on a success."
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Flick Needle",
+        "kind": "ranged-attack",
+        "ability": "dex",
+        "range": {
+          "normal": 20,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "1d4",
+            "ability": "dex",
+            "type": "piercing"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
