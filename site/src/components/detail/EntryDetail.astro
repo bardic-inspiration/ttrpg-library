@@ -127,7 +127,7 @@ const subclassFeatures = isSubclass
   {Astro.slots.has('hero-footer') ? (
     <slot name="hero-footer" slot="hero-footer" />
   ) : isClass ? (
-    <ClassGlanceStrip slot="hero-footer" entry={entry} derived={derived} names={names} paths={paths} />
+    <ClassGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
   ) : isSubclass && subclassParent ? (
     <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}

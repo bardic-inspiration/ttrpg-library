@@ -1,20 +1,19 @@
 ---
 // 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page): primary ability,
 // saving throws, hit die (its die drawn), training (with inline ref links), and skills.
-import type { ClassStats, DerivedClass } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+import type { ClassStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import Die from '../../../icons/Die.tsx';
 import { classGlanceData } from '../../../lib/class';
 import type { Entry } from '../../../lib/library';
 
 interface Props {
   entry: Entry;
-  derived: Record<string, unknown>;
   names: Map<string, string>;
   paths?: Map<string, string>;
 }
 
-const { entry, derived, names, paths } = Astro.props;
-const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as DerivedClass, {
+const { entry, names, paths } = Astro.props;
+const glance = classGlanceData(entry.stats as ClassStats, {
   names,
   ruleset: entry.ruleset,
   paths,
@@ -42,11 +41,6 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
     <p class="class-glance__label">{glance.hitDie.label}</p>
     <div class="class-glance__hit-die">
       <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
-      <p class="class-glance__muted">
-        {glance.hitDie.atLevel1}
-        <br />
-        {glance.hitDie.perLevel}
-      </p>
     </div>
   </div>
   <div class="class-glance__cell">
@@ -131,10 +125,7 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
       line-height: var(--leading-snug);
     }
 
-    /*
-     * The die starts where the badges do and centers on their line, overhanging above and below;
-     * the lines beside it start at the badges' top.
-     */
+    /* The die starts where the badges do and centers on their line, overhanging above and below. */
     .class-glance__hit-die {
       --die-size: var(--class-glance-die-size);
       display: flex;
@@ -145,10 +136,6 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
 
     .class-glance__hit-die > :global(.die) {
       margin-block-start: calc((var(--class-glance-badge-block) - var(--die-size)) / 2);
-    }
-
-    .class-glance__muted {
-      color: var(--color-text-secondary);
     }
 
     .class-glance__training-row :global(strong) {

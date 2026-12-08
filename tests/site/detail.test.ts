@@ -334,7 +334,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(glance)).toContain('Saving throws INT WIS');
     expect(glance).toMatch(/<span class="die" data-die="d6" title="D6"><svg[^>]*aria-hidden="true"/);
     expect(glance).toContain('<span class="visually-hidden">D6</span>');
-    expect(textOf(glance)).toContain('D6 6 + CON at level 1 1d6 (or 4) + CON per level');
+    expect(textOf(glance)).not.toContain('CON');
     expect(textOf(glance)).toContain('Training Armor: None Weapons: Simple weapons');
     expect(textOf(glance)).toContain('Skills · choose 2 Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
 
