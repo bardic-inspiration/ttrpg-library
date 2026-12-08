@@ -2,15 +2,14 @@
 // The dnd-5e-2024 species page (registry template `species-page`, docs/rulesets.md#species,
 // docs/site.md#templates): name, its Creature Type, Size, and Speed lines, the sentence that opens
 // its traits, then each trait, a component, as a bold-italic titled paragraph anchored at
-// `#species-trait-<id>`, in the species' order. On screen it is an accordion page
-// (docs/site.md#accordion-pages): a table of contents, then each trait collapsed, its name the
-// heading.
+// `#species-trait-<id>`, in the species' order. On screen: a table of contents, then each trait
+// open as a card on a compact `FeatureTimeline`, its medal empty.
 import { anchorId } from '../../../../lib/rules';
 import type { SpeciesStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { speciesIntro, speciesLines } from '../../lib/species';
 import type { TemplateProps } from '../../lib/template';
 import { type TocItem } from '../../lib/accordion';
-import Accordion from './parts/Accordion.astro';
+import FeatureTimeline from './parts/FeatureTimeline.astro';
 import PropertyList from './parts/PropertyList.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
@@ -22,7 +21,7 @@ type Props = TemplateProps;
 const { entry, names, paths, mode = 'screen', level = 2, components = [] } = Astro.props;
 const refs = { names, ruleset: entry.ruleset, paths };
 const s = entry.stats as SpeciesStats;
-const traits = components.map(({ entry: trait }) => ({ trait, id: anchorId(`${trait.type}/${trait.id}`), text: (trait.stats as { text: string }).text }));
+const traits = components.map(({ entry: trait }) => ({ trait, id: anchorId(`${trait.type}/${trait.id}`), name: trait.name, text: (trait.stats as { text: string }).text }));
 const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.name }));
 ---
 <StatBlock name={`${entry.name} species`} type="species" mode={mode}>
@@ -33,14 +32,7 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
     {mode === 'screen' ? (
       <>
         <TableOfContents items={contents} />
-        <div>
-          {traits.map(({ trait, id, text }) => (
-            <Accordion class="species-trait" id={id} type={trait.type} level={level + 1} headingClass="statblock-heading">
-              <Fragment slot="title">{trait.name}</Fragment>
-              <RulesText text={text} refs={refs} />
-            </Accordion>
-          ))}
-        </div>
+        <FeatureTimeline features={traits} level={level + 1} refs={refs} compact />
       </>
     ) : (
       traits.map(({ trait, id, text }) => (
