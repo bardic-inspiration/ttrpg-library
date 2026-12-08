@@ -79,7 +79,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
 
   it('heads the sidebar with the site name and the ruleset, both linking to its landing page, then Library home', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
-    expect(nav).toMatch(/<a class="contents__brand"[^>]*href="\/dnd-5e-2024\/"[^>]*>\s*<span class="contents__name"[^>]*>TTRPG Library<\/span>\s*<span class="contents__ruleset"[^>]*>D&amp;D 5e · 2024 rules<\/span>/);
+    expect(nav).toMatch(/<a class="contents__brand"[^>]*href="\/dnd-5e-2024\/"[^>]*>\s*<img class="contents__logo"[^>]*alt="Library 5e"/);
     expect(nav).toMatch(/<a class="contents__link"[^>]*href="\/dnd-5e-2024\/"[^>]*>Library home<\/a>/);
   });
 

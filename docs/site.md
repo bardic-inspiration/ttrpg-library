@@ -17,9 +17,8 @@ never decides whether a field displays; the schema does
 ([content-model.md](content-model.md#situational-fields)).
 
 Per ruleset: a `label`, its display name in its landing page's title and in
-the redirects from its old pages; an optional `edition`, shown after the label
-under the site name in the contents sidebar and on the landing page
-(`dnd-5e-2024`'s is "2024 rules"); an optional `defaultType`, the type whose
+the redirects from its old pages; an optional `edition`, the ruleset's
+edition (`dnd-5e-2024`'s is "2024 rules"); an optional `defaultType`, the type whose
 page search opens and an old Library link with no type goes to
 (`dnd-5e-2024`'s is `creature`), else the ruleset's first type; an optional
 `chapters`, the contents sidebar's and the landing page's groups of types, in
@@ -227,7 +226,7 @@ Every page but the print and capture fragments sits in the frame
 ([The frame](#the-frame)): the contents sidebar, which names every chapter,
 rules page, and source, beside a main column with a sticky top bar and the
 page. Every page below a ruleset's landing page opens with a breadcrumb
-([Breadcrumbs](#breadcrumbs)). The site name, at the head of the sidebar, opens the ruleset's landing page;
+([Breadcrumbs](#breadcrumbs)). The logo, at the head of the sidebar, opens the ruleset's landing page;
 off a ruleset's pages, the sidebar shows the home ruleset, the registry's first
 (`homeRuleset` in `site/src/lib/gallery/library-url.ts`): `dnd-5e-2024`, the
 library's only one. There is no site footer: the sidebar's foot holds its two
@@ -290,9 +289,8 @@ and transform, the menu button's display, the top bar's grid) are tokens in
 records `library.json` lists: every entry of a registered type and every
 carded primitive. It holds, in order:
 
-1. **The site name**, "TTRPG Library", with the ruleset's `label` and
-   `edition` under it ("D&D 5e · 2024 rules"), linking to the ruleset's
-   landing page.
+1. **The logo** (`site/src/assets/logo.webp`), `--logo-contents-height` high,
+   linking to the ruleset's landing page.
 2. **Library home**, linking to the ruleset's landing page.
 3. **The chapters**: the ruleset's types with entries, under the registry's
    `chapters` groups, each heading in letter-spaced capitals, each type by its
@@ -331,10 +329,7 @@ Each section after the hero opens with a section head
 ([Shared components](styling.md#shared-components) "Section head"). Top to
 bottom:
 
-1. **"TTRPG Library"** as the `h1`, in the display face at the landing size,
-   and under it the ruleset's `label` and `edition`, as the sidebar heads ("D&D
-   5e · 2024 rules"), in Alegreya Sans at `--landing-lede-size`, tracked, in the
-   muted ink.
+1. **The logo** as the `h1`, `--logo-landing-height` high.
 2. **Search**, a wide [search field](#search) (`--landing-search-height` high
    and up to `--landing-search-width` wide, with a search icon and the sheet
    shadow; `components/landing/LandingSearch.tsx`) that, empty and out of focus,
