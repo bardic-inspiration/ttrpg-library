@@ -31,7 +31,7 @@ import {
   type EntrySet,
   type SessionStore,
 } from './gallery/preview.ts';
-import { initialState, isActive, parseQuery, toQuery, typeConfig, withoutType, type GalleryState } from './gallery/state.ts';
+import { initialState, isActive, isDefaultScope, parseQuery, toQuery, typeConfig, withoutType, type GalleryState } from './gallery/state.ts';
 import { displayValue, enumValues, valueAt } from './gallery/values.ts';
 import { computeView } from './gallery/view.ts';
 import { typeKey } from './type-key.ts';
@@ -113,10 +113,10 @@ function scopeLabel(config: GalleryConfig, path: string, key: string, records: L
   return valueLabel(def, key, records);
 }
 
-/** Active filter labels for a list set line: Sources (including Official), search query, then type filters. */
+/** Active filter labels for a list set line: Sources when they differ from the default, search query, then type filters. */
 export function filterLabels(config: GalleryConfig, filters: FilterDef[], state: GalleryState, records: LibraryRecord[]): string[] {
   const labels: string[] = [];
-  for (const path of [RULESET, SOURCE, AUTHOR]) {
+  for (const path of isDefaultScope(state.filters) ? [] : [RULESET, SOURCE, AUTHOR]) {
     const value = state.filters.get(path);
     if (value?.kind !== 'enum') continue;
     for (const key of value.values) labels.push(scopeLabel(config, path, key, records));
@@ -246,10 +246,9 @@ export function resolveDetailSet(
 }
 
 /**
- * Resets the type's saved filters to defaults; if the entry is still outside (e.g. homebrew under
- * the official-only default), adds the entry's source (or author if uncollected) to Sources so the
- * set holds it. Saves the new query and set, and returns the resolved set and toast message. Returns
- * undefined, saving nothing, if the entry still isn't in the set (it's missing from the library).
+ * Resets the type's saved filters to the defaults, which hold every entry. Saves the new query and
+ * set, and returns the resolved set and toast message. Returns undefined, saving nothing, if the
+ * entry still isn't in the set (it's missing from the library).
  */
 export function resetDetailFilters(
   entry: DetailEntry,
@@ -269,21 +268,7 @@ export function resetDetailFilters(
   const ofType = rulesetRecords.filter((r) => r.type === entry.type);
   const byKey = new Map(records.map((r) => [cartKey(r), r]));
 
-  let shown = computeView(rulesetRecords, config, state).results;
-  if (!shown.some((r) => cartKey(r) === entryKey)) {
-    const filters = new Map(state.filters);
-    if (entry.source !== null) {
-      filters.set(SOURCE, { kind: 'enum', values: [entry.source.toLowerCase()] });
-    } else {
-      const current = filters.get(AUTHOR);
-      const values = current?.kind === 'enum' ? [...current.values] : [];
-      const author = entry.author.toLowerCase();
-      if (!values.includes(author)) values.push(author);
-      filters.set(AUTHOR, { kind: 'enum', values });
-    }
-    state.filters = filters;
-    shown = computeView(rulesetRecords, config, state).results;
-  }
+  const shown = computeView(rulesetRecords, config, state).results;
   // An entry missing from the fetched library can't join any set: leave the page outside it.
   if (!shown.some((r) => cartKey(r) === entryKey)) return undefined;
 

@@ -64,3 +64,7 @@ export function entrySubtitle(entry: Pick<Entry, 'ruleset' | 'name' | 'summary' 
       return entry.summary;
   }
 }
+
+/** A card's subtitle: the entry's, unless it says only the type's label or repeats the summary. */
+export const cardSubtitle = (subtitle: string | undefined, typeLabel: string, summary: string): string | undefined =>
+  subtitle === undefined || subtitle === '' || subtitle === typeLabel || subtitle === summary ? undefined : subtitle;

@@ -145,8 +145,9 @@ describe('the gallery', () => {
     expect(facet('starships-and-galaxies/celestial-body', 'stats.orbits').labels).toMatchObject({ 'celestial-body/pale-sun': 'Pale Sun' });
   });
 
-  it('opens on official content only, and shows homebrew once a ruleset is chosen', async () => {
-    expect(await view('?f.type=ward')).toEqual(['bedrock', 'kiln', 'tailwind']);
+  it('opens on every entry, homebrew included, and on official content alone with Official only', async () => {
+    expect(await view('?f.type=ward')).toEqual(['bedrock', 'hot-spring', 'kiln', 'tailwind']);
+    expect(await view('?f.author=publisher&f.type=ward')).toEqual(['bedrock', 'kiln', 'tailwind']);
     expect(await view('?f.ruleset=elementals&f.type=ward')).toEqual(['bedrock', 'hot-spring', 'kiln', 'tailwind']);
   });
 

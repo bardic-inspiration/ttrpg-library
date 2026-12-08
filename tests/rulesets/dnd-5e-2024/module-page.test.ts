@@ -6,11 +6,13 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
 import { partHeading, refView } from '../../../site/src/lib/kit.ts';
-import { levelsText, partIds } from '../../../site/src/lib/module.ts';
+import { levelsText, partIds, partMedals } from '../../../site/src/lib/module.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import { galleryConfig, sortChoices } from '../../../site/src/lib/gallery/config.ts';
 import { displayValue } from '../../../site/src/lib/gallery/values.ts';
@@ -51,8 +53,18 @@ const paths = refPaths([rules], all);
 
 const strip = (html: string) => html.replace(/ data-astro-cid-\w+/g, '');
 const find = (type: string, id: string) => all.find(({ entry }) => entry.type === type && entry.id === id)!;
-const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen') =>
-  strip(await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams } }));
+const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', extra: Record<string, unknown> = {}) => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+    },
+  });
+  return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams, ...extra } }));
+};
 /** The page's own parts' sections, each kind with its anchor; the cards it embeds have none. */
 const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
 /** The text of the section at an anchor. */
@@ -115,9 +127,30 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
     expect(html.slice(html.indexOf('data-type="encounter"'))).toContain('card__diagram');
   });
 
-  it('shows its map part as a thumbnail beside the map linked', () => {
-    expect(section(html, 'section-map')).toContain('kit-thumbnail--map');
+  it("shows its map part's thumbnail as the map's Library card on screen, with no line, and as a thumbnail in print", async () => {
+    const map = section(html, 'section-map');
+    expect(map).not.toContain('kit-thumbnail--map');
+    expect(map).not.toContain('class="kit-map"');
+    expect(map).toContain('<article class="card linked-card" data-type="map"');
+    expect(map).toContain('<div class="card__thumbnail"><svg');
+    expect(map).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/map\/sunken-cistern\/">Sunken Cistern<\/a><\/h4>/);
     expect(text).toContain('Sunken Cistern');
+    const printed = await render(delve, 'print');
+    expect(printed).toContain('kit-thumbnail--map');
+    expect(printed).not.toContain('class="card ');
+  });
+
+  it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
+    expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
+    expect(html.match(/class="feature-timeline__item"/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length);
+    const medals = [...html.matchAll(/<div class="feature-timeline__medal( feature-timeline__medal--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    expect(medals).toEqual(['empty', 'Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
+    expect(html).toContain('<span class="feature-timeline__medal-top" aria-hidden="true">Enc</span>');
+  });
+
+  it("leaves its lines to a detail page's hero when asked", async () => {
+    expect(await render(delve, 'screen', { omitIntro: true })).not.toContain('<dt>Length</dt>');
+    expect(await render(delve, 'print', { omitIntro: true })).toContain('<dt>Length</dt>');
   });
 });
 
@@ -148,12 +181,25 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(nav).toContain('<a href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
   });
 
-  it("lists a hook's refs with their notes, then its cards", () => {
+  it("lists a hook's refs with their notes, then its cards as the Library's, with no line of their own", () => {
     const hook = section(html, 'section-hook');
     expect(textOf(hook)).toContain("Guard Captain (the party's contact)");
     expect(hook).toContain('<a class="ref-link" href="/dnd-5e-2024/creature/guard-captain/">Guard Captain</a>');
-    expect([...hook.matchAll(/data-type="character" data-mode="screen" aria-label="([^"]+)"/g)].map((m) => m[1])).toHaveLength(2);
+    expect(hook).not.toContain('data-type="character" data-mode="screen"');
+    const cards = [...hook.matchAll(/<article class="card linked-card" data-type="character"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+    expect(cards.map((card) => textOf(card.match(/<h4 class="card__name"[\s\S]*?<\/h4>/)![0]).trim())).toEqual(['Brannoc Ashguard', 'Sister Maelis']);
+    expect(hook.match(/class="ref-link"/g)).toHaveLength(1);
+    // The page's own copy runs the cards as an island, so each bookmark keeps the Collection.
+    expect(hook).toContain('<astro-island');
+    expect(cards[0]).toContain('aria-label="Add Brannoc Ashguard to collection"');
     expect(section(html, 'section-hook-2')).not.toContain('kit-list');
+  });
+
+  it("shows a preview's cards with no bookmarks, as a static copy", async () => {
+    const preview = await render(mill, 'screen', { embedded: true });
+    expect(preview).toContain('<article class="card linked-card" data-type="character"');
+    expect(preview).not.toContain('<astro-island');
+    expect(preview).not.toContain(' bookmark"');
   });
 
   it('heads its DM guide for a module, and its table by its caption', () => {
@@ -178,6 +224,8 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(printed).not.toContain(' id="section-');
     expect(printed).toContain('data-type="module" data-mode="print"');
     expect(printed).toContain('data-type="character" data-mode="print"');
+    expect(printed).not.toContain('class="card ');
+    expect(printed).not.toContain('feature-timeline');
     expect(printed).toContain('data-type="encounter" data-mode="print"');
   });
 });
@@ -213,5 +261,24 @@ describe('the module helpers', () => {
     expect(partHeading({ part: 'hook', text: 'x' })).toBe('Hook');
     expect(partHeading({ part: 'arrangement', arrangement: { ref: 'encounter/x' } })).toBeUndefined();
     expect(partIds(['Hook', undefined, 'Hook', 'Map'])).toEqual(['section-hook', undefined, 'section-hook-2', 'section-map']);
+  });
+
+  it("number a module's encounters and maps for their medals, each in story order", () => {
+    const medals = partMedals([
+      { part: 'map', map: { ref: 'map/a' } },
+      { part: 'arrangement', arrangement: { ref: 'encounter/a' } },
+      { part: 'arrangement', arrangement: { ref: 'module/b' } },
+      { part: 'hook', text: 'x' },
+      { part: 'arrangement', arrangement: { ref: 'encounter/b' } },
+      { part: 'map', map: { ref: 'map/b' } },
+    ]);
+    expect(medals).toEqual([
+      { top: 'Map', num: 1, label: 'Map 1' },
+      { top: 'Enc', num: 1, label: 'Encounter 1' },
+      undefined,
+      undefined,
+      { top: 'Enc', num: 2, label: 'Encounter 2' },
+      { top: 'Map', num: 2, label: 'Map 2' },
+    ]);
   });
 });

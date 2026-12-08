@@ -228,7 +228,7 @@
     --size-ability-pad-top: 0.35rem;
     --size-ability-pad-inline: 0.2rem;
     --size-ability-pad-bottom: 0.4rem;
-    --size-class-glance-col: 10.625rem;
+    --size-glance-col: 10.625rem;
     --size-subclass-track-cell: 1.75rem;
     --size-subclass-track-height: 2.125rem;
     --size-feature-medal: clamp(2.85rem, 8vw, 3.75rem);

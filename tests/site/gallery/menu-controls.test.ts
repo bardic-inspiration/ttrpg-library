@@ -47,11 +47,11 @@ const chipLabels = () => [...root.querySelectorAll('.filter-chip')].map((c) => c
 const open = (label: string) => act(() => button(label, root.querySelector('.toolbar__filters')!).click());
 
 describe('the filter buttons', () => {
-  it('lists Source, then the type’s filters; a fresh list shows official entries only', () => {
+  it('lists Source, then the type’s filters; a fresh list shows every entry, homebrew included', () => {
     mount();
     const labels = [...root.querySelectorAll('.toolbar__filters .filter-button')].map((b) => b.firstChild?.textContent);
     expect(labels).toEqual(['Source', 'CR', 'Creature type', 'Size', 'Condition immunities']);
-    expect(names()).not.toContain('Scree Pika');
+    expect(names()).toContain('Scree Pika');
   });
 
   it('opens a non-modal dialog named for the filter, moves focus into it, and Escape closes it and returns focus', () => {
@@ -121,10 +121,15 @@ describe('the filter buttons', () => {
     expect(names()).toEqual(['Lich']);
   });
 
-  it('shows Scree Pika with Homebrew checked in Source, with the HB tag', () => {
+  it('shows Scree Pika with Homebrew checked in Source, with the HB tag, and hides it unchecked', () => {
     mount();
     open('Source');
-    act(() => root.querySelector<HTMLInputElement>('#filter-sources-homebrew')!.click());
+    const homebrew = () => root.querySelector<HTMLInputElement>('#filter-sources-homebrew')!;
+    expect(homebrew().checked).toBe(true);
+    act(() => homebrew().click());
+    expect(names()).not.toContain('Scree Pika');
+    expect(names()).toContain('Lich');
+    act(() => homebrew().click());
     expect(names()).toContain('Scree Pika');
     const pika = [...root.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('Scree Pika'))!;
     expect(pika.querySelector('.hb-tag')).not.toBeNull();
@@ -158,15 +163,15 @@ describe('the active filters bar', () => {
     expect(names()).toEqual(['Scree Pika']);
     act(() => button('Source:', root.querySelector('.active-filters')!).click());
     expect(chipLabels()).toEqual([]);
-    expect(names()).not.toContain('Scree Pika');
+    expect(names()).toContain('Scree Pika');
     expect(names()).toContain('Lich');
   });
 
-  it('Clear all returns to a fresh list: no search or filters, official only, the hint showing', () => {
+  it('Clear all returns to a fresh list: no search or filters, every entry, the hint showing', () => {
     mount('?q=o&f.ruleset=dnd-5e-2024&f.stats.creatureType=giant');
     act(() => button('Clear all').click());
     expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('');
-    expect(names()).toEqual(['Goblin', 'Ogre', 'Troll', 'Chimera', 'Lich']);
+    expect(names()).toEqual(['Scree Pika', 'Goblin', 'Ogre', 'Troll', 'Chimera', 'Lich']);
     expect(root.querySelector('.active-filters')!.hasAttribute('data-hint')).toBe(true);
   });
 
@@ -192,17 +197,17 @@ describe('sorting by a header', () => {
     mount();
     const head = () => [...root.querySelectorAll<HTMLElement>('th[scope="col"]')].find((th) => th.textContent?.startsWith('Name'))!;
     act(() => head().querySelector('button')!.click());
-    expect(names()).toEqual(['Chimera', 'Goblin', 'Lich', 'Ogre', 'Troll']);
+    expect(names()).toEqual(['Chimera', 'Goblin', 'Lich', 'Ogre', 'Scree Pika', 'Troll']);
     expect(head().getAttribute('aria-sort')).toBe('ascending');
     act(() => head().querySelector('button')!.click());
-    expect(names()).toEqual(['Troll', 'Ogre', 'Lich', 'Goblin', 'Chimera']);
+    expect(names()).toEqual(['Troll', 'Scree Pika', 'Ogre', 'Lich', 'Goblin', 'Chimera']);
     expect(head().getAttribute('aria-sort')).toBe('descending');
   });
 
   it('reverses with the Sort direction button', () => {
     mount();
     act(() => root.querySelector<HTMLButtonElement>('.toolbar__direction')!.click());
-    expect(names()).toEqual(['Lich', 'Chimera', 'Troll', 'Ogre', 'Goblin']);
+    expect(names()).toEqual(['Lich', 'Chimera', 'Troll', 'Ogre', 'Goblin', 'Scree Pika']);
   });
 });
 

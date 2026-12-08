@@ -1,0 +1,20 @@
+---
+// The Library's cards a kit part shows after it (docs/site.md#kit-parts), on a module's page on
+// screen: each entry as its type's cards view shows it, its name one heading level below the part's.
+// With bookmarks, they run as an island, so each bookmark keeps the Collection.
+import { entryKey } from '../../../../scripts/validate/refs';
+import { entryCard } from '../../lib/entry-card';
+import type { KitContext } from '../../lib/kit';
+import type { LoadedEntry } from '../../lib/library';
+import LibraryCards from './LibraryCards.tsx';
+
+interface Props {
+  entries: LoadedEntry[];
+  kit: KitContext;
+}
+
+const { entries, kit } = Astro.props;
+const cards = entries.map((loaded) => entryCard(loaded, kit.refs.names, loaded.entry.type === 'map' ? kit.diagram(entryKey(loaded.entry)) : undefined));
+const level = Math.min(kit.level + 1, 6);
+---
+{kit.libraryCards?.bookmarks ? <LibraryCards client:visible cards={cards} level={level} bookmarks /> : <LibraryCards cards={cards} level={level} />}

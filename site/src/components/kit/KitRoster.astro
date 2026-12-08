@@ -1,7 +1,7 @@
 ---
 // A `roster` part (docs/site.md#kit-parts): each creature line, its count and its name, then the
-// cards it shows.
-import { refView, type KitContext } from '../../lib/kit';
+// cards it shows. A creature whose Library card says all its line would has no line.
+import { listedRef, refView, type KitContext } from '../../lib/kit';
 import type { RosterLine } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import KitCards from './KitCards.astro';
 import KitRef from './KitRef.astro';
@@ -12,8 +12,11 @@ interface Props {
 }
 
 const { creatures, kit } = Astro.props;
+const listed = creatures.filter((creature) => listedRef(creature, kit));
 ---
-<ul class="kit-list">
-  {creatures.map((creature) => <li><KitRef view={refView(creature)} kit={kit} /></li>)}
-</ul>
+{listed.length > 0 && (
+  <ul class="kit-list">
+    {listed.map((creature) => <li><KitRef view={refView(creature)} kit={kit} /></li>)}
+  </ul>
+)}
 <KitCards part={{ part: 'roster', creatures }} kit={kit} />

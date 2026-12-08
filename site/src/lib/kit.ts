@@ -109,14 +109,26 @@ export function partRefs(part: Part): KitRef[] {
 
 /**
  * The refs a part shows as cards, after it, each target once in the order the part first lists
- * it: a spawn table that shows a creature's card in two rows shows it once.
+ * it: a spawn table that shows a creature's card in two rows shows it once. Where the part shows
+ * the Library's cards (`libraryCard`), its thumbnails are cards too.
  */
-export function partCards(part: Part): KitRefView[] {
+export function partCards(part: Part, kit?: Pick<KitContext, 'libraryCards' | 'shown'>): KitRefView[] {
   const seen = new Set<string>();
   return partRefs(part)
     .map(refView)
-    .filter((view) => view.show === 'card' && !seen.has(view.entry) && seen.add(view.entry));
+    .filter((view) => (kit?.libraryCards ? libraryCard(view, kit) : view.show === 'card') && !seen.has(view.entry) && seen.add(view.entry));
 }
+
+/**
+ * Whether a ref shows as the Library's card after its part, as on a module's page on screen: one
+ * shown as a card or a thumbnail whose target the page loaded.
+ */
+export const libraryCard = (view: KitRefView, kit: Pick<KitContext, 'libraryCards' | 'shown'>): boolean =>
+  kit.libraryCards !== undefined && view.show !== 'link' && kit.shown.has(view.entry);
+
+/** Whether a ref keeps its line in a list: always, unless its card says all the line would, having no count or note. */
+export const listedRef = (ref: KitRef, kit: Pick<KitContext, 'libraryCards' | 'shown'>): boolean =>
+  !libraryCard(refView(ref), kit) || ref.count !== undefined || ref.note !== undefined;
 
 /** What every kit part component takes: how to render text and refs, and the entries the page embeds. */
 export interface KitContext {
@@ -132,4 +144,9 @@ export interface KitContext {
   diagrams?: Map<string, string>;
   /** The arrangement's type, for the headings that name it ("Running the Module"). Default `encounter`. */
   arrangement?: string;
+  /**
+   * Refs shown as cards or thumbnails show as the Library's cards (`libraryCard`), with their
+   * bookmarks when the page runs islands: a module's page on screen.
+   */
+  libraryCards?: { bookmarks: boolean };
 }

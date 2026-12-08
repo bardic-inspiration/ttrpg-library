@@ -72,9 +72,9 @@ describe('the library’s type lists (spec cases)', () => {
     expect(card).toContain('<div class="card__thumbnail"><svg');
   });
 
-  it('creature/scree-pika is hidden on a fresh list, and shows with Homebrew checked, with the HB tag', () => {
-    expect(list('creature')).not.toContain('>Scree Pika</a>');
-    const shown = list('creature', '?f.author=publisher,homebrew');
+  it('creature/scree-pika shows on a fresh list, with the HB tag, and is hidden on Official alone', () => {
+    expect(list('creature', '?f.author=publisher')).not.toContain('>Scree Pika</a>');
+    const shown = list('creature');
     const row = shown.split('<tr').find((part) => part.includes('>Scree Pika</a>'))!;
     expect(row).toContain('class="hb-tag"');
   });

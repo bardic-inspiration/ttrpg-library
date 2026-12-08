@@ -2,7 +2,7 @@
 // defaults, all read from the registry (docs/site.md#type-registry).
 
 import type { CardConfig, Facet, LibraryRecord, Registry } from '../../../../scripts/build-index/index.ts';
-import { PUBLISHER } from '../../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER } from '../../../../rulesets/module.ts';
 import type { PhraseBook } from '../../../../lib/wording/book.ts';
 import { capitalize } from '../../../../lib/wording/grammar.ts';
 import { phraseBook } from '../phrases.ts';
@@ -179,8 +179,8 @@ export const SCOPE_PATHS: readonly string[] = [RULESET, SOURCE, AUTHOR];
 
 export const isScopePath = (path: string): boolean => SCOPE_PATHS.includes(path);
 
-/** The ruleset set a fresh Library starts with: the publisher's entries, the official content. */
-export const defaultScope = (): Map<string, { kind: 'enum'; values: string[] }> => new Map([[AUTHOR, { kind: 'enum', values: [PUBLISHER] }]]);
+/** The ruleset set a fresh Library starts with: Official and Homebrew, so it holds every entry. */
+export const defaultScope = (): Map<string, { kind: 'enum'; values: string[] }> => new Map([[AUTHOR, { kind: 'enum', values: [PUBLISHER, HOMEBREW] }]]);
 
 /** The Library sorts by name until the reader picks a sort (docs/site.md#gallery "Sort"). */
 export const LIBRARY_SORT: SortKey = { path: NAME, dir: 'asc' };

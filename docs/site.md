@@ -1029,7 +1029,8 @@ filters groups by ruleset, since a Library holds one. Sources, with the ruleset 
 page and old links set, are the **ruleset set**, which is additive: it chooses
 which entries are in the results at all. The type and its filters narrow
 those entries. Every filter checkbox behaves the same way: it reads checked
-when its filter holds its value, and a click adds or removes that value.
+when its filter holds its value, and a click adds or removes that value;
+Homebrew also reads checked while a value under it is.
 
 - **Type**, off a type's page, is a native `<select>` labeled "Type", for the type filter
   (`f.type`), listing the ruleset's types that have entries, and the active
@@ -1047,20 +1048,24 @@ when its filter holds its value, and a click adds or removes that value.
     with the **Source** and **Author** filters (`f.source`, `f.author`) over
     those entries indented under it, always open. Each lists its values as
     checkboxes, with no official source, no `"publisher"`, and no
-    `"homebrew"`. Homebrew shows when either has a value.
+    `"homebrew"`. Homebrew shows when either has a value. A value under it
+    narrows the homebrew entries as any filter narrows, and brings Homebrew
+    in with it, so Homebrew reads checked while one is; unchecking Homebrew
+    clears them too.
 - **The ruleset set.**
-  - **Additive.** An entry is in the results when it matches any checked
-    box in Sources, or the ruleset filter (`SCOPE_PATHS` in
-    `site/src/lib/gallery/config.ts`, `applyFilters` in `view.ts`): checking
-    Bardic's Compendium of Test Fixtures beside Official adds the
-    collection's entries to the official ones. With nothing in the set
-    checked, no entry is.
+  - **Additive.** An entry is in the results when the ruleset filter holds
+    its ruleset, Official is checked and it's official, or Homebrew is in and
+    it's homebrew, matching the values under Homebrew (`SCOPE_PATHS` in
+    `site/src/lib/gallery/config.ts`, `scopeMatcher` in `view.ts`): with
+    Official checked and Bardic's Compendium of Test Fixtures under
+    Homebrew, the results are the official entries and the collection's.
+    With nothing in the set checked, no entry is.
   - **The ruleset filter** (`f.ruleset`) holds the page's ruleset when a link
     asks for the whole ruleset, homebrew included, as old links and the
     redirects from type galleries do ([Redirects](#redirects)). It has no box,
     so Official reads unchecked while it alone shows the official entries.
-  - **Default.** A fresh Library has Official checked, so it shows only
-    official content. Clear all, and the no-results Clear filters, clear the
+  - **Default.** A fresh Library has Official and Homebrew checked, so it
+    shows every entry. Clear all, and the no-results Clear filters, clear the
     search and the type's filters and return the set to this default, keeping
     the type and the sort.
   - **Counts.** Official, Homebrew, a source, or an author counts what checking it adds:
@@ -1282,10 +1287,15 @@ the margin follows the sheet, its sections flowing in columns.
   9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
      when other subclasses share its parent class): linked cards with
      `StatusTag` and italic tagline.
-  10. **At-a-glance strip** (`ClassGlanceStrip.astro`, in `hero-footer` on a
-      class page): five columns across the hero's foot holding primary ability,
-      saving throws, the hit die drawn as its die, training (armor, weapons, and optional
-      tools with inline links), and skills.
+  10. **At-a-glance strip** (`GlanceStrip.astro` with a `GlanceCell` per
+      column, in `hero-footer`), cells across the hero's foot, each a small
+      caps label over its content. On a class page (`ClassGlanceStrip.astro`),
+      five columns: primary ability, saving throws, the hit die drawn as its
+      die, training (armor, weapons, and optional tools with inline links), and
+      skills. On a module page (`ModuleGlanceStrip.astro`), the module's
+      [lines](#kit-parts), Length, Levels, Encounters, and Maps, each value set
+      large in the display face; the template then leaves its lines out of the
+      body (`omitIntro`).
   11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
       a subclass page when its parent class resolves): 20 cells (`1..20`,
       scrollable on narrow viewports) jumping to `#class-feature-<first>` at
@@ -1426,10 +1436,8 @@ the margin follows the sheet, its sections flowing in columns.
   - **Outside the set:** when the entry isn't in the type's current filters,
     the page has no pager, and the set line reads "Not in your current filters
     (<the filters>)" in italic with a small secondary **Reset filters** button.
-    Reset clears the type's saved filters to the defaults; if the entry is
-    still outside (a homebrew entry under the official-only default), Sources
-    also take the entry's source (or author if uncollected) so the set holds
-    it. The page then shows its pager in the new set, the toast says
+    Reset clears the type's saved filters to the defaults, which hold every
+    entry. The page then shows its pager in the new set, the toast says
     "<Plural> filters reset", and focus moves to the set line's link. An
     entry missing from `library.json` can't join a set, so Reset leaves it
     outside and saves nothing.
@@ -1562,7 +1570,8 @@ An arrangement's page renders its kit parts
 `site/src/components/kit/`, so every arrangement reads alike. The
 `encounter-page` template is the encounter's name and summary, then its
 parts (`KitParts`). The `module-page` template is the module's name and
-summary, its lines, its structured summary, then its parts (below). Each
+summary, its lines, its structured summary, then its parts (below), on
+screen down a timeline. Each
 part is a section under its heading, one level below the entry's name:
 Description, Running the Encounter or Running the Module (`dm-guide`),
 Creatures (a roster or spawn table), Sequence, Loot, Map, and Hook; a `prose`
@@ -1581,6 +1590,17 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   the part first lists it. The detail page, print, and PNG capture load the
   entries an arrangement shows with it (`shown` on a loaded entry, from
   `shownKeys` in `site/src/lib/library.ts`).
+- **The Library's cards.** On a module's page on screen, a ref shown as a
+  card or a thumbnail shows instead as the Library's card
+  ([Gallery](#gallery) "Cards", `KitLibraryCards.astro` and
+  `entryCard` in `site/src/lib/entry-card.ts`) after the part, in a card
+  grid, its name one heading level below the part's. In a list (a roster, a
+  hook, a map part), such a ref has no line unless the line says more than
+  the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
+  table's lines stay. The page's own copy runs the cards as an island
+  (`LibraryCards.tsx`), so each bookmark keeps the Collection; a preview
+  fragment's have no bookmarks. An `arrangement` part's card is still its
+  target's template.
 - **Text parts** (`prose`, `description`, `dm-guide`) render as rules text;
   a description, read aloud, is set off as boxed text.
 - **Roster:** its lines, then its cards.
@@ -1620,13 +1640,22 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
     (`#section-hook-2`). Under a contained module, the arrangements it
     contains are listed in story order, through its own, each linked to its
     page.
+  - **The timeline:** on screen, each part is a card on a compact
+    `Timeline` (`Timeline.astro`, `TimelineItem.astro`, the rail
+    `FeatureTimeline` uses), its heading set as a feature card's title. A
+    contained encounter's medal numbers it among the module's encounters,
+    "Enc" over its number, and a map part's among its maps, "Map" over its
+    number, each read as "Encounter 3" or "Map 1" (`partMedals`, the phrase
+    book's `module.medal` sentences); any other part's medal is empty and
+    outlined.
   - **Embedded** as a card in another module, it shows no summary and
     carries no anchors, which are the outer page's.
 - **Print and capture** follow the page: a card prints as the target's card,
   in the same mode, and a link reads as its name, in the text's color with no
   underline. The entry's description, which the detail page shows as lore,
   follows the parts. A module prints no summary, as an accordion page
-  doesn't, and no anchors.
+  doesn't, no anchors, and no timeline, and a card or thumbnail prints as its
+  `show` says rather than as the Library's card.
 
 ### Key lines
 
