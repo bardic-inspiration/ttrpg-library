@@ -14,10 +14,19 @@
     --sheet-border: var(--border-width) solid var(--color-rule);
     --sheet-radius: var(--radius-sheet);
     --sheet-shadow: var(--shadow-sheet);
-    /* The top bar: the sheet at 94% over the page, blurred behind, a thin rule under it. */
+    /* The top bar: the sheet at 94% over the page, blurred behind; the bookshelf's shelf is the rule under it. */
     --header-bg: color-mix(in srgb, var(--color-sheet) 94%, transparent);
     --header-blur: var(--blur-bar);
-    --header-border-color: var(--color-rule);
+    --header-border-color: transparent;
+    /*
+     * The bookshelf drawn along the top bar: the art as a mask, tiled across at the height of one
+     * row of controls (one shelf per row), in a muted ink. Its shelf is the bar's bottom rule. Each control in the bar sits on
+     * an opaque ground with a halo of the sheet around it, so the books stop short of it.
+     */
+    --header-shelf-image: url('../../assets/bookshelf.svg');
+    --header-shelf-color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+    --header-control-bg: var(--color-sheet);
+    --header-control-halo: 0 0 0 var(--space-2xs) var(--color-sheet);
     --site-title-size: var(--text-h4);
     --shell-columns: minmax(0, 1fr);
     --menu-button-display: inline-flex;
@@ -51,6 +60,8 @@
     --header-areas: 'menu cart';
     --header-search-area: 2 / 1 / 3 / -1;
     --header-search-max-width: none;
+    /* Rows of controls in a bar with search, each of which gets its own shelf of books. */
+    --header-search-rows: 2;
     /* The top bar's least height: one row of controls, which a type list's sticky toolbar sits under. */
     --top-bar-block-size: var(--size-top-bar);
     /* Anchor scroll offset below the sticky top bar: two rows below 56rem, one row from 56rem up. */
@@ -157,7 +168,7 @@
     --class-glance-save-color: var(--amber-700);
     --class-glance-badge-radius: var(--radius-statblock-box);
     --class-glance-badge-padding: var(--space-3xs) var(--space-2xs);
-    --class-glance-die-size: var(--font-size-summary-text);
+    --class-glance-die-size: var(--size-die-large);
     --class-glance-text-size: var(--font-size-control);
     --class-glance-skills-size: var(--font-size-detail);
     --class-progression-panel-bg: var(--color-sheet-raised);
@@ -484,6 +495,11 @@
     --list-group-size: var(--font-size-group-title);
     --list-group-rule: var(--color-rule-strong);
     --list-group-color: var(--accent);
+    /* A die (icons/Die.tsx): the type's accent with the sheet on it, at a size its place sets. */
+    --die-size: var(--size-die);
+    --die-color: var(--accent);
+    --die-number-color: var(--color-on-accent);
+    --die-font: var(--font-body);
     --school-glyph-size: var(--size-school-glyph);
     --school-glyph-chip-size: var(--size-school-glyph-chip);
     --school-glyph-font-size: var(--font-size-school-glyph);
@@ -620,6 +636,7 @@
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --class-glance-badge-bg: var(--accent);
+    --die-color: var(--accent);
     --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
     --subclass-track-subclass-bg: var(--accent);
     --subclass-medal-bg: var(--accent);
@@ -730,6 +747,7 @@
       --header-areas: 'search cart';
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
+      --header-search-rows: 1;
       --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
       --collection-word-position: static;
       --collection-word-size: auto;

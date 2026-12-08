@@ -169,7 +169,7 @@ export const subclassHeading = (className: string, subclassName: string): string
 export interface ClassGlanceData {
   primaryAbility: { label: string; badges: string[]; text: string };
   savingThrows: { label: string; badges: string[] };
-  hitDie: { label: string; die: string; atLevel1: string; perLevel: string };
+  hitDie: { label: string; die: string; dieName: string; atLevel1: string; perLevel: string };
   training: { label: string; rows: { key: string; html: string }[] };
   skills: { label: string; text: string };
 }
@@ -190,6 +190,7 @@ export function classGlanceData(s: ClassStats, derived: DerivedClass, refs: Text
     hitDie: {
       label: sayText('class.glanceHitDie'),
       die: s.hitDie,
+      dieName: name('hitDie', s.hitDie),
       atLevel1: sayText('class.glanceHitPointsAtLevel1', { hp: String(derived.hitPoints.atLevel1) }),
       perLevel: sayText('class.glanceHitPointsPerLevel', { die: String(derived.hitPoints.die), fixed: String(derived.hitPoints.fixedPerLevel) }),
     },

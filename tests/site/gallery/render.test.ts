@@ -149,6 +149,14 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     expect(render({ initialQuery: '?f.type=spell' })).toContain('<th scope="col" class="list-table__head list-table__col--p1">C · R</th>');
   });
 
+  it('draws a class’s hit die as its die, named for assistive technology', () => {
+    const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
+    const info = config.types.get('dnd-5e-2024/class')!;
+    const html = renderToString(h(Table, { records: records.filter((r) => r.type === 'class'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
+    expect(html).toMatch(/<span class="die list-table__die" data-die="d\d+" title="D\d+"><svg class="die__art"[^>]*aria-hidden="true"/);
+    expect(html).toMatch(/<span class="visually-hidden">D\d+<\/span>/);
+  });
+
   it('reads the spell’s school glyph, cast pill, and class abbreviation pills with accessible names, and a missing value as a dash', () => {
     const lance = row(render({ initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">E</span><span class="visually-hidden">Evocation</span></span>');

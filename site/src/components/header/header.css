@@ -9,6 +9,20 @@
   }
 
   /*
+   * The bar's controls mask the bookshelf behind them (layout.css): each on an opaque ground,
+   * with a halo of the sheet around it.
+   */
+  .site-header__inner > .site-header__menu,
+  .header-search,
+  .collection-button > .button {
+    box-shadow: var(--header-control-halo);
+  }
+
+  .site-header__inner > .site-header__menu:not(:hover) {
+    background: var(--header-control-bg);
+  }
+
+  /*
    * The menu button that opens the contents drawer (docs/site.md#the-frame): hidden until the
    * drawer script runs, and from the breakpoint up by its knob. Nested under the bar to outrank the
    * shared button's display, whatever order the bundled stylesheets land in.

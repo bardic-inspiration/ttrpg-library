@@ -113,7 +113,7 @@
     "class.glancePrimaryAbility": "Primary ability",
     "class.glanceSavingThrows": "Saving throws",
     "class.glanceHitDie": "Hit die",
-    "class.glanceHitPointsAtLevel1": "· {hp} + CON at level 1",
+    "class.glanceHitPointsAtLevel1": "{hp} + CON at level 1",
     "class.glanceHitPointsPerLevel": "1d{die} (or {fixed}) + CON per level",
     "class.glanceTraining": "Training",
     "class.glanceTrainingArmor": "Armor:",

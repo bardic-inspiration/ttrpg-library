@@ -6,6 +6,7 @@ import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type 
 import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '../../lib/gallery/list.ts';
 import { cartKey } from '../../lib/cart.ts';
 import Bookmark from '../cart/Bookmark.tsx';
+import Die from '../../icons/Die.tsx';
 import { SortButton } from '../shared/Controls.tsx';
 
 export interface TableProps {
@@ -85,6 +86,7 @@ function CellView({ value }: { value: Cell }) {
         <span class="visually-hidden">{value.text}</span>
       </span>
     );
+  if (value.kind === 'die') return <Die die={value.die} label={value.text} class="list-table__die" />;
   if (value.kind === 'cast')
     return (
       <span class="list-table__cast" data-cast={value.unit}>

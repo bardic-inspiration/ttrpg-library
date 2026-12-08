@@ -1,7 +1,8 @@
 ---
 // 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page): primary ability,
-// saving throws, hit die (text only), training (with inline ref links), and skills.
+// saving throws, hit die (its die drawn), training (with inline ref links), and skills.
 import type { ClassStats, DerivedClass } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+import Die from '../../../icons/Die.tsx';
 import { classGlanceData } from '../../../lib/class';
 import type { Entry } from '../../../lib/library';
 
@@ -39,12 +40,14 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
   </div>
   <div class="class-glance__cell">
     <p class="class-glance__label">{glance.hitDie.label}</p>
-    <p class="class-glance__hit-die">
-      <strong class="class-glance__die">{glance.hitDie.die}</strong>{' '}
-      <span class="class-glance__muted">{glance.hitDie.atLevel1}</span>
-      <br />
-      <span class="class-glance__muted">{glance.hitDie.perLevel}</span>
-    </p>
+    <div class="class-glance__hit-die">
+      <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
+      <p class="class-glance__muted">
+        {glance.hitDie.atLevel1}
+        <br />
+        {glance.hitDie.perLevel}
+      </p>
+    </div>
   </div>
   <div class="class-glance__cell">
     <p class="class-glance__label">{glance.training.label}</p>
@@ -128,9 +131,11 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
       line-height: var(--leading-snug);
     }
 
-    .class-glance__die {
-      font-size: var(--class-glance-die-size);
-      font-weight: var(--font-weight-strong);
+    .class-glance__hit-die {
+      --die-size: var(--class-glance-die-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
     }
 
     .class-glance__muted {
