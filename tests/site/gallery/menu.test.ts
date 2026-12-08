@@ -43,7 +43,7 @@ describe('the Type dropdown', () => {
   it('counts each type under the search and Sources alone, so a name search shows which types hold matches', () => {
     const { types } = menuAt('?q=fire&f.type=creature&f.stats.cr=30..');
     const count = (label: string) => types.find((t) => t.label === label)?.count;
-    const fire = (type: string) => library.filter((r) => r.type === type && r.author === 'publisher' && /fire/i.test(r.name)).length;
+    const fire = (type: string) => library.filter((r) => r.type === type && /fire/i.test(r.name)).length;
     expect(count('Spells')).toBe(fire('spell'));
     expect(count('Spells')).toBeGreaterThan(0);
     expect(count('Creatures')).toBe(fire('creature'));
@@ -189,15 +189,16 @@ describe('Sources (docs/site.md#gallery "Filters")', () => {
   const ids = (query: string) => results(query, records(), galleryConfig(reg, data)).sort();
   const sources = (query: string) => menuAt(query, records(), galleryConfig(reg, data)).sources;
 
-  it('starts on the official content alone, with Official checked', () => {
-    expect(ids('')).toEqual(['goblin']);
-    expect(ids('?f.type=spell')).toEqual(['fireball']);
+  it('starts on every entry, with Official and Homebrew checked', () => {
+    expect(ids('')).toEqual(['cinder-hound', 'goblin', 'moss-imp']);
+    expect(ids('?f.type=spell')).toEqual(['fireball', 'frost-lance']);
     expect(sources('').official).toMatchObject({ key: 'publisher', selected: true, count: 1 });
+    expect(sources('').homebrew?.value).toMatchObject({ key: 'homebrew', selected: true, count: 2 });
   });
 
   it('puts the homebrew sources and authors under Homebrew, without the official ones', () => {
     const { homebrew } = sources('');
-    expect(homebrew?.value).toMatchObject({ key: 'homebrew', selected: false, count: 2 });
+    expect(homebrew?.value).toMatchObject({ key: 'homebrew', count: 2 });
     expect(homebrew?.filters.map((n) => [n.def.label, n.kind])).toEqual([
       ['Source', 'checkboxes'],
       ['Author', 'checkboxes'],
@@ -211,6 +212,14 @@ describe('Sources (docs/site.md#gallery "Filters")', () => {
     expect(ids('?f.author=homebrew&f.type=spell')).toEqual(['frost-lance']);
     expect(ids('?f.author=publisher&f.source=ember%20codex&f.type=spell')).toEqual(['fireball', 'frost-lance']);
     expect(ids('?f.ruleset=')).toEqual([]);
+  });
+
+  it('narrows the homebrew entries by a Source or Author value under Homebrew, which reads checked with one', () => {
+    expect(ids('?f.author=publisher,homebrew&f.source=moss%20notes')).toEqual(['goblin', 'moss-imp']);
+    expect(ids('?f.author=homebrew,bardic-inspiration')).toEqual(['cinder-hound']);
+    expect(ids('?f.author=publisher')).toEqual(['goblin']);
+    expect(sources('?f.author=publisher').homebrew?.value.selected).toBe(false);
+    expect(sources('?f.author=bardic-inspiration').homebrew?.value.selected).toBe(true);
   });
 
   it('has no Homebrew when every entry is official', () => {

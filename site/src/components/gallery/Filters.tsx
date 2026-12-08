@@ -201,6 +201,11 @@ function Values({ id, values, onToggle }: { id: string; values: ValueNode[]; onT
 function Sources({ menu, filters, onEnum, onRange }: Omit<FiltersProps, 'sourcesActive'>) {
   const { official, homebrew } = menu.sources;
   const authors = selectedOf(filters, 'author');
+  // Unchecking Homebrew drops the Source and Author values under it too, which would bring it back in.
+  const leaveHomebrew = () => {
+    onEnum('author', authors.filter((v) => v === official.key));
+    onEnum('source', []);
+  };
   return (
     <ul class="menu__values">
       <li class="menu__value" data-empty={(official.count === 0 && !official.selected) || undefined}>
@@ -210,7 +215,7 @@ function Sources({ menu, filters, onEnum, onRange }: Omit<FiltersProps, 'sources
       </li>
       {homebrew && (
         <li class="menu__value" data-empty={(homebrew.value.count === 0 && !homebrew.value.selected) || undefined}>
-          <Checkbox id="filter-sources-homebrew" checked={homebrew.value.selected} onChange={() => onEnum('author', flip(authors, homebrew.value.key))}>
+          <Checkbox id="filter-sources-homebrew" checked={homebrew.value.selected} onChange={() => (homebrew.value.selected ? leaveHomebrew() : onEnum('author', [...authors, homebrew.value.key]))}>
             {HOMEBREW_LABEL} <Count n={homebrew.value.count} />
           </Checkbox>
           <div class="menu__nested">

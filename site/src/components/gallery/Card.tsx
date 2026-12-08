@@ -14,6 +14,7 @@ import { toPlain } from '../../../../lib/wording/phrase.ts';
 import CardLink, { linkedCard } from '../shared/CardLink.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
 import { rowProps, type RowHandlers } from './Table.tsx';
+import './card.css';
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 
@@ -45,6 +46,7 @@ export interface CardProps {
   imageSrc?: string;
   /** Whether the entry is in the Collection. */
   inCart: boolean;
+  /** Toggles the entry in the Collection; without it, the card has no bookmark. */
   onCart?: (inCart: boolean) => void;
   /** What a reader does with the list's cards; without it, the whole card opens its entry. */
   rows?: RowHandlers;
@@ -54,9 +56,12 @@ export interface CardProps {
   card?: CardConfig;
   /** The ruleset's phrase book, for formatted card metadata and ability labels. */
   book?: PhraseBook;
+  /** Its name's heading level: 2 in a list, deeper under a page's sections. */
+  level?: number;
 }
 
-export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book }: CardProps) {
+export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book, level = 2 }: CardProps) {
+  const Name = `h${level}` as 'h2';
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
   const strip = card?.abilityStrip;
@@ -81,16 +86,16 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
     <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
       <div class="card__top">
         <p class="card__key">{keyLine}</p>
-        <Bookmark name={record.name} inCart={inCart} onChange={onCart} />
+        {onCart && <Bookmark name={record.name} inCart={inCart} onChange={onCart} />}
       </div>
       {imageSrc && <img class="card__art" src={imageSrc} alt={record.name} loading="lazy" />}
       {/* The build checked and rewrote the diagram (lib/diagram.ts), so it holds only shapes and text. */}
       {!imageSrc && record.diagram && <div class="card__thumbnail" dangerouslySetInnerHTML={{ __html: record.diagram }} />}
-      <h2 class="card__name" id={`${id}-name`}>
+      <Name class="card__name" id={`${id}-name`}>
         <CardLink href={record.url} onClick={rows && (() => rows.onFollow(record))}>
           {record.name}
         </CardLink>
-      </h2>
+      </Name>
       {subtitle && <p class="card__subtitle">{subtitle}</p>}
       {record.summary && <p class="card__summary">{record.summary}</p>}
       {strip && (
@@ -127,7 +132,3 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
     </article>
   );
 }
-
-/** A card's subtitle: the entry's, unless it says only the type's label or repeats the summary. */
-export const cardSubtitle = (subtitle: string | undefined, typeLabel: string, summary: string): string | undefined =>
-  subtitle === undefined || subtitle === '' || subtitle === typeLabel || subtitle === summary ? undefined : subtitle;

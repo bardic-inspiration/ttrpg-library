@@ -27,7 +27,8 @@ import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
-import Card, { cardSubtitle } from './Card.tsx';
+import Card from './Card.tsx';
+import { cardSubtitle } from '../../lib/subtitle.ts';
 import { FilterButtons, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
 import Table, { type RowHandlers } from './Table.tsx';
@@ -377,7 +378,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               rows={rows}
             />
           ) : (
-            <ul class="gallery__grid">
+            <ul class="gallery__grid card-grid">
               {shown.map((record, index) => (
                 <li key={record.url}>
                   <Card

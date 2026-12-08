@@ -71,3 +71,25 @@ export function moduleSummary(
     return [{ id, label, ...(children.length > 0 && { children }) }];
   });
 }
+
+/** A part's medal on a module's timeline: its short word, its number, and what it reads as. */
+export interface PartMedal {
+  top: string;
+  num: number;
+  label: string;
+}
+
+/**
+ * Each part's medal on a module's timeline (docs/site.md#kit-parts): a contained encounter's
+ * number among the module's encounters, and a map part's among its maps, each counted in story
+ * order; any other part has none.
+ */
+export function partMedals(parts: Part[]): (PartMedal | undefined)[] {
+  const counts = { encounter: 0, map: 0 };
+  return parts.map((part) => {
+    const kind = part.part === 'map' ? 'map' : part.part === 'arrangement' && part.arrangement.ref.startsWith('encounter/') ? 'encounter' : undefined;
+    if (kind === undefined) return undefined;
+    const num = ++counts[kind];
+    return { top: sayText(`module.medal.${kind}`), num, label: sayText(`module.medalLabel.${kind}`, { n: String(num) }) };
+  });
+}

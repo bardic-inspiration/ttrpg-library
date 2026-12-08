@@ -143,7 +143,7 @@ describe('resolveDetailSet', () => {
     expect(resolved.prev).toBeUndefined();
     expect(resolved.next).toEqual({ name: 'Ancient Gold Dragon', url: RECORDS[2]!.url });
     expect(resolved.href).toBe(href);
-    expect(resolved.setLine).toBe('1 of 2 creatures · Official, Dragon');
+    expect(resolved.setLine).toBe('1 of 2 creatures · Dragon');
     // Moving between detail pages keeps the set in storage.
     expect(readSet(s)?.keys).toEqual(dragons.map((r) => `dnd-5e-2024/creature/${r.id}`));
   });
@@ -185,7 +185,7 @@ describe('resolveDetailSet', () => {
     expect(resolved.total).toBe(2);
     expect(resolved.prev?.name).toBe('Adult Black Dragon');
     expect(resolved.next).toBeUndefined();
-    expect(resolved.setLine).toBe('2 of 2 creatures · Official, Dragon');
+    expect(resolved.setLine).toBe('2 of 2 creatures · Dragon');
   });
 
   it('falls back to the type’s defaults when neither set nor query is saved', () => {
@@ -193,14 +193,15 @@ describe('resolveDetailSet', () => {
     const resolved = resolveDetailSet(detailOf(RECORDS[0]!), RECORDS, registry, facetData, BASE, s);
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
-    // Creature defaultSort is stats.cr:asc: Goblin (0.25), Aboleth (10), Adult Black Dragon (14), Ancient Gold Dragon (24).
-    expect(resolved.total).toBe(4);
-    expect(resolved.index).toBe(1);
-    expect(resolved.setLine).toBe('2 of 4 creatures · Official');
+    // Every creature, homebrew included, in creature defaultSort (stats.cr:asc): Aboleth (10) is seventh of nine.
+    expect(resolved.total).toBe(9);
+    expect(resolved.index).toBe(6);
+    expect(resolved.setLine).toBe('7 of 9 creatures');
   });
 
   it('marks a homebrew entry as outside the set when the type is on Official only', () => {
     const s = memoryStore();
+    saveQuery('dnd-5e-2024', 'creature', '?f.author=publisher', s);
     const resolved = resolveDetailSet(detailOf(RECORDS[7]!), RECORDS, registry, facetData, BASE, s);
     expect(resolved.kind).toBe('out');
     if (resolved.kind !== 'out') return;
@@ -209,28 +210,17 @@ describe('resolveDetailSet', () => {
 });
 
 describe('resetDetailFilters', () => {
-  it('adds a homebrew entry’s source alongside Official so the reset set holds it', () => {
+  it('resets a homebrew entry outside Official alone to the defaults, which hold every entry', () => {
     const s = memoryStore();
-    saveQuery('dnd-5e-2024', 'creature', '?f.stats.cr=10..20', s);
+    saveQuery('dnd-5e-2024', 'creature', '?f.author=publisher', s);
     const { resolved, toast } = resetDetailFilters(detailOf(RECORDS[7]!), RECORDS, registry, facetData, BASE, s)!;
     expect(toast).toBe('Creatures filters reset');
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
-    // Official (4) + Bardic's Compendium of Test Fixtures (4) = 8 creatures
-    expect(resolved.total).toBe(8);
-    expect(resolved.setLine).toContain('Official');
-    expect(resolved.setLine).toContain("Bardic's Compendium of Test Fixtures");
-    expect(readQuery('dnd-5e-2024', 'creature', s)).toContain('f.author=publisher');
-    expect(readQuery('dnd-5e-2024', 'creature', s)).toContain('f.source=');
+    expect(resolved.total).toBe(9);
+    expect(resolved.setLine).toBe('1 of 9 creatures');
+    expect(readQuery('dnd-5e-2024', 'creature', s)).toBe('');
     expect(readSet(s)?.keys).toContain('dnd-5e-2024/creature/scree-pika');
-  });
-
-  it('adds an uncollected homebrew entry’s author alongside Official', () => {
-    const s = memoryStore();
-    const { resolved } = resetDetailFilters(detailOf(RECORDS[8]!), RECORDS, registry, facetData, BASE, s)!;
-    expect(resolved.kind).toBe('in');
-    if (resolved.kind !== 'in') return;
-    expect(readQuery('dnd-5e-2024', 'creature', s)).toContain('bardic-inspiration');
     expect(readSet(s)?.keys).toContain('dnd-5e-2024/creature/stray-imp');
   });
 
@@ -241,9 +231,9 @@ describe('resetDetailFilters', () => {
     expect(toast).toBe('Creatures filters reset');
     expect(resolved.kind).toBe('in');
     if (resolved.kind !== 'in') return;
-    expect(resolved.total).toBe(4);
-    // Goblin (CR 0.25) is first under creature defaultSort (stats.cr:asc).
-    expect(resolved.setLine).toBe('1 of 4 creatures · Official');
+    expect(resolved.total).toBe(9);
+    // Goblin (CR 0.25) is second under creature defaultSort (stats.cr:asc), after Scree Pika (CR 1/8).
+    expect(resolved.setLine).toBe('2 of 9 creatures');
     expect(readQuery('dnd-5e-2024', 'creature', s)).toBe('');
   });
 });
@@ -412,6 +402,7 @@ describe('EntrySetNav interaction', () => {
 
   it('shows Reset filters when outside the set, then updates pager, toast, and focus on click', async () => {
     const entry = detailOf(RECORDS[7]!); // Scree Pika (homebrew)
+    saveQuery('dnd-5e-2024', 'creature', '?f.author=publisher');
     await act(() =>
       render(h(EntrySetNav, { base: BASE, entry, records: RECORDS, facetData }), root),
     );
@@ -423,7 +414,7 @@ describe('EntrySetNav interaction', () => {
     await act(() => resetBtn.click());
     expect(root.querySelector('.entry-pager')).not.toBeNull();
     const link = root.querySelector<HTMLAnchorElement>('.entry-set-line__link')!;
-    expect(link.textContent).toContain('of 8 creatures');
+    expect(link.textContent).toContain('of 9 creatures');
     expect(toast.textContent).toBe('Creatures filters reset');
     expect(toast.classList.contains(TOAST_SHOWN)).toBe(true);
     expect(document.activeElement).toBe(link);

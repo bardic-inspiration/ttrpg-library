@@ -1,0 +1,33 @@
+---
+// A vertical timeline (docs/site.md#detail-page): its items (`TimelineItem`) down a rail of
+// circular medals, each beside its card. Compact, it takes the smaller medal and card sizes. A
+// class's, subclass's, and species's features (`FeatureTimeline`) and a module's parts use it.
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className } = Astro.props;
+---
+<div class:list={['feature-timeline', compact && 'feature-timeline--compact', className]}>
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .feature-timeline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feature-timeline--compact {
+      --feature-medal-col: var(--feature-medal-col-compact);
+      --feature-medal-size: var(--feature-medal-size-compact);
+      --feature-medal-top-size: var(--feature-medal-top-size-compact);
+      --feature-medal-num-size: var(--feature-medal-num-size-compact);
+      --feature-card-padding: var(--feature-card-padding-compact);
+      --feature-title-size: var(--feature-title-size-compact);
+      --feature-timeline-gap: var(--feature-timeline-gap-compact);
+    }
+  }
+</style>

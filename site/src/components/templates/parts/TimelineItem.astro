@@ -1,0 +1,118 @@
+---
+// One item of a `Timeline`: its medal on the rail, solid or outlined, with a small word over a
+// number or empty, a line down to the next item's, and its card holding the item.
+interface Props {
+  /**
+   * The medal's small word and its number ("Level", 3), and what it reads as when the word is
+   * short for more ("Encounter 3" for "Enc" 3); without it, the medal is empty.
+   */
+  medal?: { top: string; num: string | number; label?: string };
+  /** An outlined medal, as for a repeat level or an item with no number. */
+  outlined?: boolean;
+  /** The last item, with no line below its medal. */
+  last?: boolean;
+  /** The card's element: a section, or a div for an item that is a section itself. */
+  as?: 'section' | 'div';
+}
+
+const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
+---
+<div class="feature-timeline__item">
+  <div class="feature-timeline__rail">
+    <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat']}>
+      {medal && medal.label === undefined && (
+        <>
+          <span class="feature-timeline__medal-top">{medal.top}</span>
+          <span class="feature-timeline__medal-num">{medal.num}</span>
+        </>
+      )}
+      {medal?.label !== undefined && (
+        <>
+          <span class="feature-timeline__medal-top" aria-hidden="true">{medal.top}</span>
+          <span class="feature-timeline__medal-num" aria-hidden="true">{medal.num}</span>
+          <span class="visually-hidden">{medal.label}</span>
+        </>
+      )}
+    </div>
+    {!last && <div class="feature-timeline__line" aria-hidden="true" />}
+  </div>
+  {as === 'div' ? (
+    <div class="feature-timeline__card"><slot /></div>
+  ) : (
+    <section class="feature-timeline__card"><slot /></section>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .feature-timeline__item {
+      display: grid;
+      grid-template-columns: var(--feature-medal-col) minmax(0, 1fr);
+      gap: var(--feature-timeline-gap);
+    }
+
+    .feature-timeline__rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .feature-timeline__medal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--feature-medal-size);
+      block-size: var(--feature-medal-size);
+      border-radius: var(--chip-radius);
+      border: var(--border-width-strong) solid var(--accent);
+      background: var(--feature-medal-bg);
+      color: var(--feature-medal-text);
+    }
+
+    .feature-timeline__medal--repeat {
+      background: var(--feature-medal-repeat-bg);
+      color: var(--feature-medal-repeat-text);
+    }
+
+    .feature-timeline__medal-top {
+      font-family: var(--font-ui);
+      font-size: var(--feature-medal-top-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      line-height: var(--leading-tight);
+      text-transform: uppercase;
+    }
+
+    .feature-timeline__medal-num {
+      font-family: var(--font-display);
+      font-size: var(--feature-medal-num-size);
+      font-weight: var(--font-weight-strong);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--leading-tight);
+    }
+
+    .feature-timeline__line {
+      flex: 1;
+      inline-size: var(--border-width-strong);
+      margin-block: var(--space-3xs);
+      background: var(--feature-rail-color);
+    }
+
+    .feature-timeline__card {
+      display: grid;
+      gap: var(--flow-text);
+      min-inline-size: 0;
+      margin-block-end: var(--feature-timeline-gap);
+      padding: var(--feature-card-padding);
+      border: var(--feature-card-border);
+      border-radius: var(--feature-card-radius);
+      background: var(--feature-card-bg);
+    }
+
+    .feature-timeline__item:last-child .feature-timeline__card {
+      margin-block-end: 0;
+    }
+  }
+</style>

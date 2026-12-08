@@ -124,12 +124,13 @@ describe('one type at a time (docs/site.md#gallery "URL state")', () => {
 });
 
 describe('the ruleset set in the URL (#380)', () => {
-  it('starts on the publisher’s entries, written as no parameter', () => {
+  it('starts on Official and Homebrew, every entry, written as no parameter', () => {
     const state = parseQuery('', library);
-    expect(state.filters.get('author')).toEqual({ kind: 'enum', values: ['publisher'] });
+    expect(state.filters.get('author')).toEqual({ kind: 'enum', values: ['publisher', 'homebrew'] });
     expect(toQuery(state, library)).toBe('?f.type=dnd-5e-2024/creature');
     expect(toQuery(parseQuery('?f.type=spell', library), library)).toBe('?f.type=dnd-5e-2024/spell');
-    expect(toQuery(parseQuery('?f.author=publisher&f.type=spell', library), library)).toBe('?f.type=dnd-5e-2024/spell');
+    expect(toQuery(parseQuery('?f.author=homebrew,publisher&f.type=spell', library), library)).toBe('?f.type=dnd-5e-2024/spell');
+    expect(toQuery(parseQuery('?f.author=publisher&f.type=spell', library), library)).toBe('?f.author=publisher&f.type=dnd-5e-2024/spell');
   });
 
   it('takes the whole set from a query that names any of it, and writes a set other than the default', () => {

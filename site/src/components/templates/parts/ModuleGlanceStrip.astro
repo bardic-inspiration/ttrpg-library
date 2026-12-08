@@ -1,0 +1,20 @@
+---
+// A module's at-a-glance strip under its detail hero (docs/site.md#detail-page), a `GlanceStrip`:
+// its lines, length, levels, and the encounters and maps it contains, each value set large.
+import type { DerivedModule, ModuleStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+import type { Entry } from '../../../lib/library';
+import { moduleLines } from '../../../lib/module';
+import GlanceCell from './GlanceCell.astro';
+import GlanceStrip from './GlanceStrip.astro';
+
+interface Props {
+  entry: Entry;
+  derived: Record<string, unknown>;
+}
+
+const { entry, derived } = Astro.props;
+const lines = moduleLines(entry.stats as ModuleStats, derived as Partial<DerivedModule>);
+---
+<GlanceStrip type={entry.type} class="module-glance">
+  {lines.map((line) => <GlanceCell label={line.label} value={line.value} />)}
+</GlanceStrip>

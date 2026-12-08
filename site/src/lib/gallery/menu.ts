@@ -128,7 +128,8 @@ function sourcesMenu(config: GalleryConfig, state: GalleryState, records: Librar
     key: HOMEBREW,
     label: HOMEBREW_LABEL,
     count: others(AUTHOR).filter((r) => !isOfficial(r)).length,
-    selected: authors.includes(HOMEBREW),
+    // A Source or Author value under it brings Homebrew in (`scopeMatcher` in view.ts), so it reads checked.
+    selected: authors.includes(HOMEBREW) || authors.some((v) => v !== PUBLISHER) || selectedValues(state.filters.get(SOURCE)).length > 0,
     children: [],
   };
   return { official, homebrew: { value, filters } };

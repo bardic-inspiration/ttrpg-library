@@ -15,7 +15,8 @@ on one page, and tests catch accessibility regressions.
   two versions of evergreen browsers.
 - Component styles live in each Astro component's scoped `<style>` block. A
   Preact island can't carry one, so its styles sit in one stylesheet beside its
-  components, imported by the island (`components/gallery/gallery.css`) and
+  components, imported by the island (`components/gallery/gallery.css`, and
+  `components/gallery/card.css` for the Library's card wherever it shows) and
   linted like any other.
 - Global styles are a small, fixed set of files in `site/src/styles/`, loaded in
   this layer order:

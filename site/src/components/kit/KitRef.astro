@@ -1,8 +1,9 @@
 ---
 // One ref object in a kit part (docs/site.md#kit-parts): its line, the count and the name linked,
-// after the target's small form when it shows as a thumbnail. A card shows after the part (KitCards).
+// after the target's small form when it shows as a thumbnail. A card shows after the part (KitCards),
+// and so does a thumbnail where the part shows the Library's cards.
 import { renderInlineMarkdown } from '../../lib/markdown';
-import type { KitContext, KitRefView } from '../../lib/kit';
+import { libraryCard, type KitContext, type KitRefView } from '../../lib/kit';
 import KitThumbnail from './KitThumbnail.astro';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { view, kit } = Astro.props;
-const target = view.show === 'thumbnail' ? kit.shown.get(view.entry) : undefined;
+const target = view.show === 'thumbnail' && !libraryCard(view, kit) ? kit.shown.get(view.entry) : undefined;
 ---
 <span class="kit-ref">
   {target && <KitThumbnail loaded={target} zone={view.zone} kit={kit} />}

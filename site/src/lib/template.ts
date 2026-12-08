@@ -32,7 +32,7 @@ export interface TemplateProps {
   module?: Pick<RulesetModule, 'renderTokens'>;
   /** Embedded in another entry's page as a card: the page's own summary and anchors are the outer page's. */
   embedded?: boolean;
-  /** Omit the template's intro text when the detail hero already renders it. */
+  /** Omit what the detail hero already renders: a subclass's intro text, a module's lines. */
   omitIntro?: boolean;
   /** A page type's components, shown after its template (docs/content-model.md#components). */
   components?: { entry: { type: string; id: string; name: string; stats: unknown } }[];

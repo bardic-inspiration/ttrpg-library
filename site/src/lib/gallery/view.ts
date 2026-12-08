@@ -1,8 +1,8 @@
 // Filtering, search, sort, and value counts (docs/site.md#gallery). Pure functions
 // over library.json records, so the island stays a thin view.
 
-import { HOMEBREW, isOfficial } from '../../../../rulesets/module.ts';
-import { AUTHOR, NAME, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
+import { AUTHOR, NAME, RULESET, SOURCE, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, spanAt, valueAt } from './values.ts';
 
@@ -56,18 +56,38 @@ export function matchedFilters(config: GalleryConfig, filters: Map<string, Filte
 }
 
 /**
- * Records passing the filters (docs/site.md#gallery "Filters"): in the ruleset set's scope, matching
- * any of its filters, then every other active filter (AND across filters, OR within one). Skipping
+ * Records passing the filters (docs/site.md#gallery "Filters"): in the ruleset set's scope
+ * (`scopeMatcher`), then every other active filter (AND across filters, OR within one). Skipping
  * one path skips that filter; skipping one of the ruleset set's skips the whole set, so a ruleset,
  * source, or author counts what checking it adds.
  */
 export function applyFilters(records: LibraryRecord[], filters: Map<string, MatchedValue>, except?: string): LibraryRecord[] {
   const active = [...filters].filter(([path, value]) => path !== except && isActive(value));
-  const scope = active.filter(([path]) => isScopePath(path));
   const narrowing = active.filter(([path]) => !isScopePath(path));
-  const inScope = (record: LibraryRecord) =>
-    (except !== undefined && isScopePath(except)) || scope.some(([path, value]) => matches(record, path, value));
+  const inScope = except !== undefined && isScopePath(except) ? () => true : scopeMatcher(new Map(active.filter(([path]) => isScopePath(path))));
   return records.filter((record) => inScope(record) && narrowing.every(([path, value]) => matches(record, path, value)));
+}
+
+/**
+ * Whether a record is in the ruleset set's scope (docs/site.md#gallery "Filters"): the ruleset
+ * filter holds its ruleset, Official holds it when it's official, and Homebrew when it isn't. The
+ * Source and Author values under Homebrew narrow the homebrew entries as any filter narrows, and a
+ * value there brings Homebrew in with it, as a link to a homebrew source's entries does.
+ */
+function scopeMatcher(scope: Map<string, MatchedValue>): (record: LibraryRecord) => boolean {
+  const ruleset = scope.get(RULESET);
+  const authors = scope.get(AUTHOR);
+  const chosen = authors?.kind === 'enum' ? authors.values : [];
+  const nested: [string, MatchedValue][] = [
+    ...(scope.has(SOURCE) ? [[SOURCE, scope.get(SOURCE)!] as [string, MatchedValue]] : []),
+    ...(authors?.kind === 'enum' && chosen.some((v) => v !== PUBLISHER && v !== HOMEBREW)
+      ? [[AUTHOR, { kind: 'enum', values: chosen.filter((v) => v !== PUBLISHER && v !== HOMEBREW) }] as [string, MatchedValue]]
+      : []),
+  ];
+  const homebrew = chosen.includes(HOMEBREW) || nested.length > 0;
+  return (record) =>
+    (ruleset !== undefined && matches(record, RULESET, ruleset)) ||
+    (isOfficial(record) ? chosen.includes(PUBLISHER) : homebrew && nested.every(([path, value]) => matches(record, path, value)));
 }
 
 /** Text folded for matching: lowercase, with accents stripped, so "é" matches "e". */

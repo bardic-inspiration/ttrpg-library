@@ -313,6 +313,21 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
   });
 
+  it('renders module/library-anomalies with a wide hero whose glance strip holds its lines, which its sheet leaves out', async () => {
+    const html = await renderReal('module/library-anomalies');
+    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const hero = html.slice(html.indexOf('entry-detail__hero'), sheetAt);
+    const glance = hero.slice(hero.indexOf('module-glance'));
+    expect([...glance.matchAll(/<div class="glance__cell"[\s\S]*?<\/p>[\s\S]*?<\/p>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
+      'Length Multi-session',
+      'Levels 5–7',
+      'Encounters 12',
+      'Maps 2',
+    ]);
+    expect(html.slice(sheetAt)).not.toContain('<dt>Length</dt>');
+    expect(html.slice(sheetAt)).toContain('module-timeline');
+  });
+
   it('renders class/wizard with wide hero, 5-column glance strip, Progression section, On this page, and Spells with source-first order and Show all', async () => {
     const html = await renderReal('class/wizard');
     expect(html.match(/<h1\b/g)).toHaveLength(1);

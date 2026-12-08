@@ -5,7 +5,6 @@
 // and provenance. The margin holds On this page, each label's links (rules as term chips, entries
 // as entry rows with the page's source first), and Similar <plural>. The page passes its hero
 // actions island in the `actions` slot.
-import { at, refKeys } from '../../../../scripts/build-index/facet-path';
 import { anchorId } from '../../../../lib/rules';
 import { isOfficial } from '../../../../rulesets/module';
 import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
@@ -15,17 +14,15 @@ import { outsideZones } from '../../lib/map';
 import { marginLinkSections } from '../../lib/margin';
 import { groupPageRefs, groupRefs, type RefTarget } from '../../lib/refs';
 import { entryEyebrow, provenance } from '../../lib/detail';
+import { entryKeyLine } from '../../lib/entry-card';
+import type { Registry } from '../../lib/gallery/config';
 import { present } from '../../lib/display';
 import { entrySource } from '../../lib/contents-load';
-import { galleryConfig, type Registry } from '../../lib/gallery/config';
-import { headerFacetData } from '../../lib/gallery/facet-data';
-import { keyLine } from '../../lib/key-line';
-import { phraseBook } from '../../lib/phrases';
 import { sourceBand } from '../../lib/source-band';
-import { typeKey } from '../../lib/type-key';
 import registry from '@library/config/types.json';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
+import ModuleGlanceStrip from '../templates/parts/ModuleGlanceStrip.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import SubclassLevelTrack from '../templates/parts/SubclassLevelTrack.astro';
 import SubclassParentBand from '../templates/parts/SubclassParentBand.astro';
@@ -63,25 +60,11 @@ const band = counted ? sourceBand(entry.ruleset, counted) : undefined;
 const pageSource = { ...(counted && { sourceKey: counted.key }), official: isOfficial(entry) };
 const sections = marginLinkSections(links.forward, links.back, pageSource, labelFor('', '').forward, reg[entry.ruleset]);
 
-const baseData = headerFacetData();
-const baseConfig = galleryConfig(reg, baseData);
-const baseInfo = baseConfig.types.get(typeKey(entry.ruleset, entry.type));
-const facetSource = { stats: entry.stats, derived };
-const facets = baseInfo ? Object.fromEntries(baseInfo.fields.map((def) => [def.path, def.ref ? refKeys(at(facetSource, def.path)) : at(facetSource, def.path)])) : {};
-// Merge any names from fixture tests not present in the repo's own library facet data.
-const missingRef = baseInfo?.fields.some((def) => {
-  if (!def.ref) return false;
-  const val = facets[def.path];
-  const keys = Array.isArray(val) ? val : val !== undefined ? [val] : [];
-  return keys.some((k) => typeof k === 'string' && !(k in baseData.names) && names.has(k));
-});
-const info = missingRef
-  ? galleryConfig(reg, { ...baseData, names: { ...baseData.names, ...Object.fromEntries(names) } }).types.get(typeKey(entry.ruleset, entry.type))
-  : baseInfo;
-const key = info ? keyLine(phraseBook(entry.ruleset), info, facets) : typeLabel;
+const key = entryKeyLine(entry, derived, names)?.keyLine ?? typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
 const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
 const isSubclass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'subclass';
+const isModule = entry.ruleset === 'dnd-5e-2024' && entry.type === 'module';
 const subclassStats = isSubclass ? (entry.stats as SubclassStats) : undefined;
 const subclassDerived = isSubclass ? (derived as unknown as Partial<LinkedSubclass>) : undefined;
 const subclassParent = subclassDerived?.parent;
@@ -107,7 +90,7 @@ const subclassFeatures = isSubclass
   sections={sections}
   similar={similar}
   pageSource={pageSource}
-  wideHero={isClass || isSubclass}
+  wideHero={isClass || isSubclass || isModule}
 >
   {Astro.slots.has('hero-top') ? (
     <slot name="hero-top" slot="hero-top" />
@@ -128,6 +111,8 @@ const subclassFeatures = isSubclass
     <slot name="hero-footer" slot="hero-footer" />
   ) : isClass ? (
     <ClassGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
+  ) : isModule ? (
+    <ModuleGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
   ) : isSubclass && subclassParent ? (
     <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}
@@ -143,7 +128,7 @@ const subclassFeatures = isSubclass
     shown={loaded.shown}
     mode="screen"
     level={1}
-    omitIntro={isSubclass}
+    omitIntro={isSubclass || isModule}
   />
   <slot />
 </EntryFrame>

@@ -139,8 +139,8 @@ describe('ranges and presets', () => {
 describe('the active filters bar', () => {
   const rows = [record({ id: 'z', facets: { 'stats.creatureType': 'undead' } })];
   it('names the search, each value, a range, and Sources beyond the default', () => {
-    const state = parseQuery('?q=drag&f.stats.cr=5..10&f.stats.creatureType=undead&f.author=publisher,homebrew', creatures);
-    expect(activeChips(creatures, info.filters, state, rows).map((c) => c.label)).toEqual(['“drag”', 'Source: Official', 'Source: Homebrew', 'CR 5–10', 'Undead']);
+    const state = parseQuery('?q=drag&f.stats.cr=5..10&f.stats.creatureType=undead&f.author=homebrew', creatures);
+    expect(activeChips(creatures, info.filters, state, rows).map((c) => c.label)).toEqual(['“drag”', 'Source: Homebrew', 'CR 5–10', 'Undead']);
     expect(narrowed(state)).toBe(true);
     expect(narrowed(parseQuery('', creatures))).toBe(false);
     expect(activeChips(creatures, info.filters, parseQuery('', creatures), rows)).toEqual([]);
