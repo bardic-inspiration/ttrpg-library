@@ -39,6 +39,11 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(wand).toMatch(/<a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"[^>]*><span class="entry-row__name">Frost Lance<\/span>/);
   });
 
+  it('links each spell in an item card’s Spells list', async () => {
+    const wand = await render('wand-of-frost-lances');
+    expect(wand).toMatch(/<li[^>]*><a class="ref-link" href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/">Frost Lance<\/a> \(1 charge; \+5 to hit\)<\/li>/);
+  });
+
   it('keeps one list per label with the page’s source first and different sources colored and tagged (no separate Homebrew section)', async () => {
     const html = await render('sorcerer');
     expect(html).not.toContain('homebrew-heading');

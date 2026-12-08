@@ -5,6 +5,7 @@
 
 import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
 import { present, whenPresent } from './display.ts';
+import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
 import { concat, countOf, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 import type { BaseItem, ItemSpell, ItemStats } from '../../../rulesets/dnd-5e-2024/types.ts';
@@ -64,12 +65,16 @@ export const chargesLine = (s: ItemStats): string | undefined =>
 /** "1 charge", "3 charges", or a variable cost's range, "1–3 charges". */
 const chargeCost = (least: number, most: number | undefined): string => (most === undefined ? countOf(least, 'charge') : `${least}–${most} ${pluralOf('charge')}`);
 
-/** One spell the item casts: its name, then "1 charge; save DC 13; +5 to hit" for what's present. */
-export function spellLine(spell: ItemSpell, names: Map<string, string>): { name: string; notes?: string } {
+/**
+ * One spell the item casts: its name, that name as inline markdown (a ref a link to the spell, with
+ * its note after; plain text escaped), then "1 charge; save DC 13; +5 to hit" for what's present.
+ */
+export function spellLine(spell: ItemSpell, names: Map<string, string>): { name: string; markdown: string; notes?: string } {
   const notes = [
     whenPresent(spell.chargeCost, (n) => chargeCost(n, spell.maxChargeCost)),
     whenPresent(spell.saveDc, (dc) => sayText('item.saveDc', { dc: String(dc) })),
     whenPresent(spell.attackBonus, (bonus) => sayText('item.toHit', { bonus: signed(bonus) })),
   ].filter(present);
-  return { name: refOrTextName(spell.spell, names), ...(notes.length ? { notes: toPlain(joinWith(notes, '; ')) } : {}) };
+  const markdown = typeof spell.spell === 'string' ? escapeMarkdown(spell.spell) : toMarkdown(withNote(link(spell.spell.ref), spell.spell.note));
+  return { name: refOrTextName(spell.spell, names), markdown, ...(notes.length ? { notes: toPlain(joinWith(notes, '; ')) } : {}) };
 }
