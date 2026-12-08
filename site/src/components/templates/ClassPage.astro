@@ -2,8 +2,9 @@
 // The dnd-5e-2024 class page (registry template `class-page`, docs/rulesets.md#classes,
 // docs/site.md#templates). On screen: Progression, Subclasses (with timeline overlay toggle),
 // Starting equipment (arbitrary options), <Class> Spell List (progressive-enhanced Tabs),
-// Multiclassing, collapsed "All <Class> features" accordion, and Option lists below. In print and
-// capture modes: every section and feature open in compact print flow without <details> or tablist.
+// Multiclassing, a collapsed "All <Class> features" section holding a compact `FeatureTimeline`, and
+// Option lists below. In print and capture modes: every section and feature open in compact print
+// flow without <details> or tablist.
 import { anchorId } from '../../../../lib/rules';
 import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import {
@@ -13,6 +14,7 @@ import {
   classWords,
   equipmentOptionsData,
   featureHeading,
+  featureLevel,
   featuresByLevel,
   featuresTable,
   optionLines,
@@ -30,6 +32,7 @@ import Button from '../shared/Button.astro';
 import StatusTag from '../shared/StatusTag.astro';
 import Tabs from '../shared/Tabs.astro';
 import Accordion from './parts/Accordion.astro';
+import FeatureTimeline from './parts/FeatureTimeline.astro';
 import ClassProgression from './parts/ClassProgression.tsx';
 import Heading from './parts/Heading.astro';
 import PropertyList from './parts/PropertyList.astro';
@@ -65,6 +68,10 @@ const featuresByRef = new Map(
     { id: component(f), name: f.name, text: (f.stats as ClassFeatureStats).text },
   ]),
 );
+const timelineFeatures = features.map((f) => {
+  const stats = f.stats as ClassFeatureStats;
+  return { id: component(f), name: f.name, level: featureLevel(stats), text: stats.text };
+});
 const progression =
   mode === 'screen' && !embedded && d.featureRows
     ? classProgressionData(entry.id, entry.name, d, featuresByRef, refs, subclassCards.length > 0 ? `#${subclassesId}` : undefined)
@@ -240,14 +247,7 @@ const contents: TocItem[] = [
       <Accordion class="class-section class-all-features" id={allFeaturesId} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.allFeatures}</Fragment>
         <p>{words.featuresIntro}</p>
-        <div class="class-section__list">
-          {features.map((feature) => (
-            <Accordion class="class-feature" id={component(feature)} type={feature.type} level={level + 2} mode={mode} headingClass="statblock-heading statblock-heading--nested">
-              <Fragment slot="title">{featureHeading(feature.name, feature.stats as ClassFeatureStats)}</Fragment>
-              <RulesText text={(feature.stats as ClassFeatureStats).text} refs={refs} />
-            </Accordion>
-          ))}
-        </div>
+        <FeatureTimeline features={timelineFeatures} level={level + 2} refs={refs} compact />
       </Accordion>
       {optionLists.map((list) => (
         <section class="class-section" id={sectionId(list.name)}>

@@ -1309,11 +1309,12 @@ the margin follows the sheet, its sections flowing in columns.
     `Starting equipment` (option cards with inline ref/text pills and gold,
     separated by *or*), `<Class> Spell List` (`Tabs` per present level over spell tables,
     omitted for non-casters), `Multiclassing`, a collapsed `All <Class> features`
-    `Accordion` holding nested feature accordions, and option lists below.
+    `Accordion` holding a compact `FeatureTimeline` (the subclass page's
+    level-medal cards at a smaller size), and option lists below.
     Print and capture keep every section and feature open in SRD order without
     `<details>` or tablists.
-  - **Subclasses:** on screen, open feature cards with a circular level-medal
-    timeline (solid `--accent` for the first feature at a level, outlined for
+  - **Subclasses:** on screen, open feature cards on a `FeatureTimeline`, a
+    circular level-medal timeline (solid `--accent` for the first feature at a level, outlined for
     subsequent features at the same level) and `#class-feature-<id>` on each
     feature heading; in print and PNG capture, compact `Level N: Name`
     sections preserving anchors and spell tables.

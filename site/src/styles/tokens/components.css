@@ -239,19 +239,28 @@
     --subclass-track-neutral-bg: var(--sheet-bg);
     --subclass-track-neutral-text: var(--color-text-muted);
     --subclass-track-label-size: var(--font-size-subclass-track-label);
-    --subclass-medal-col: var(--size-subclass-medal-col);
-    --subclass-medal-size: var(--size-subclass-medal);
-    --subclass-medal-bg: var(--accent);
-    --subclass-medal-text: var(--color-on-accent);
-    --subclass-medal-repeat-bg: var(--sheet-bg);
-    --subclass-medal-repeat-text: var(--accent);
-    --subclass-medal-top-size: var(--font-size-subclass-medal-top);
-    --subclass-medal-num-size: var(--font-size-subclass-medal);
-    --subclass-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
-    --subclass-card-bg: var(--sheet-bg);
-    --subclass-card-border: var(--border-width) solid var(--color-rule);
-    --subclass-card-radius: var(--radius-popover);
-    --subclass-card-padding: var(--space-s) var(--space-m);
+    --feature-medal-col: var(--size-feature-medal-col);
+    --feature-medal-size: var(--size-feature-medal);
+    --feature-medal-bg: var(--accent);
+    --feature-medal-text: var(--color-on-accent);
+    --feature-medal-repeat-bg: var(--sheet-bg);
+    --feature-medal-repeat-text: var(--accent);
+    --feature-medal-top-size: var(--font-size-feature-medal-top);
+    --feature-medal-num-size: var(--font-size-feature-medal);
+    --feature-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    --feature-card-bg: var(--sheet-bg);
+    --feature-card-border: var(--border-width) solid var(--color-rule);
+    --feature-card-radius: var(--radius-popover);
+    --feature-card-padding: var(--space-s) var(--space-m);
+    --feature-title-size: var(--statblock-screen-heading-size);
+    --feature-timeline-gap: var(--space-s);
+    --feature-medal-col-compact: var(--size-feature-medal-col-compact);
+    --feature-medal-size-compact: var(--size-feature-medal-compact);
+    --feature-medal-top-size-compact: var(--font-size-feature-medal-top-compact);
+    --feature-medal-num-size-compact: var(--font-size-feature-medal-compact);
+    --feature-card-padding-compact: var(--space-xs) var(--space-s);
+    --feature-title-size-compact: var(--statblock-screen-subheading-size);
+    --feature-timeline-gap-compact: var(--space-xs);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
@@ -643,9 +652,9 @@
     --die-color: var(--accent);
     --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
     --subclass-track-subclass-bg: var(--accent);
-    --subclass-medal-bg: var(--accent);
-    --subclass-medal-repeat-text: var(--accent);
-    --subclass-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    --feature-medal-bg: var(--accent);
+    --feature-medal-repeat-text: var(--accent);
+    --feature-rail-color: color-mix(in srgb, var(--accent) 28%, transparent);
   }
 }
 

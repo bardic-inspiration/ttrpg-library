@@ -602,7 +602,7 @@ describe('the pages', async () => {
       'id="section-multiclassing"',
       'id="section-all-features"',
       'id="class-feature-sorcerer-spellcasting"',
-      '<h4 class="statblock-heading statblock-heading--nested">Level 4: Ability Score Improvement</h4>',
+      '<h4 id="class-feature-sorcerer-ability-score-improvement" class="feature-timeline__title">Ability Score Improvement</h4>',
       '<h3 class="statblock-heading">Metamagic Options</h3>',
       'id="class-option-sorcerer-careful-spell"',
     ].map((needle) => withoutContents(html).indexOf(needle));
@@ -621,9 +621,14 @@ describe('the pages', async () => {
     // One line per level, not one per feature.
     expect(toc.match(/<span class="toc__label">Level 1<\/span>/g)).toHaveLength(1);
     expect(toc).not.toContain('Level 1: ');
-    // Outer "All Sorcerer features" accordion wraps nested class-feature accordions.
+    // The collapsed "All Sorcerer features" accordion holds open feature cards on a compact level-medal timeline.
     expect(html).toContain('<details class="accordion class-section class-all-features" id="section-all-features"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h3 class="statblock-heading">All Sorcerer features</h3></summary>');
-    expect(html).toContain('<details class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4></summary>');
+    const allFeatures = html.slice(html.indexOf('id="section-all-features"'), html.indexOf('id="section-metamagic-options"'));
+    expect(allFeatures).toContain('feature-timeline feature-timeline--compact');
+    expect(allFeatures).not.toContain('class="accordion class-feature"');
+    expect(allFeatures).toContain('<h4 id="class-feature-sorcerer-spellcasting" class="feature-timeline__title">Spellcasting</h4>');
+    // Spellcasting and Innate Sorcery share level 1: the second medal is a repeat.
+    expect(allFeatures).toMatch(/feature-timeline__medal--repeat[\s\S]*?class-feature-sorcerer-innate-sorcery/);
     // Every toc link lands on an id on the page.
     for (const [, id] of toc.matchAll(/href="#([^"]+)"/g)) expect(html).toContain(`id="${id}"`);
   });
@@ -648,12 +653,12 @@ describe('the pages', async () => {
     expect(page).toContain('Breathe the Magic of Dragons');
     expect(page).not.toContain('<details');
     expect(page).not.toContain('class="toc"');
-    expect(page).toContain('subclass-timeline');
+    expect(page).toContain('feature-timeline');
     expect(page).not.toContain('data-type="class-feature"');
-    expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="subclass-feature__title">Dragon Wings</h3>');
+    expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="feature-timeline__title">Dragon Wings</h3>');
     expect(page).toContain('<caption>Draconic Spells</caption>');
-    // Two level-3 features: first is solid, second gets subclass-timeline__medal--repeat.
-    expect(page.match(/subclass-timeline__medal--repeat/g)).toHaveLength(1);
+    // Two level-3 features: first is solid, second gets feature-timeline__medal--repeat.
+    expect(page.match(/feature-timeline__medal--repeat/g)).toHaveLength(1);
     const { forward } = groupPageRefs(loaded, loaded.components!, refTargets(all, [data]), ruleset.refLabels);
     expect(forward[0]).toEqual({ label: 'Subclass of', targets: [{ type: 'class', name: 'Sorcerer', path: 'dnd-5e-2024/class/sorcerer/', official: true }] });
     const back = groupPageRefs(sorcerer, sorcerer.components!, refTargets(all, [data]), ruleset.refLabels).back;
@@ -662,7 +667,7 @@ describe('the pages', async () => {
 
   it('prints the subclass page in compact form with Level N: Name headings, anchors, and spell tables', async () => {
     const { html: printed } = await render('draconic-sorcery', 'print');
-    expect(printed).not.toContain('subclass-timeline');
+    expect(printed).not.toContain('feature-timeline');
     expect(printed).not.toContain('subclass-parent-band');
     expect(printed).not.toContain('subclass-siblings');
     expect(printed).not.toContain('subclass-track');
