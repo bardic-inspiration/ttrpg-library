@@ -19,6 +19,37 @@ export const isRun = (item: TocItem): boolean =>
   (item.children?.length ?? 0) > 0 && item.children!.every((child) => !child.children?.length);
 
 /**
+ * A page's structured summary, sorted into blocks by the shape of its items: consecutive items
+ * with nothing nested are one bulleted list of links; a group whose lines nest links of their own
+ * (a class's features by level) is a numbered list; a group of plain links (an option list) is a
+ * run of chips.
+ */
+export type TocBlock =
+  | { kind: 'links'; items: TocItem[] }
+  | { kind: 'levels'; heading: TocItem; rows: TocItem[] }
+  | { kind: 'chips'; heading: TocItem; items: TocItem[] };
+
+export function tocBlocks(items: TocItem[]): TocBlock[] {
+  const blocks: TocBlock[] = [];
+  for (const item of items) {
+    const children = item.children ?? [];
+    if (children.length === 0) {
+      const last = blocks.at(-1);
+      if (last?.kind === 'links') last.items.push(item);
+      else blocks.push({ kind: 'links', items: [item] });
+    } else if (children.some((child) => (child.children?.length ?? 0) > 0)) {
+      blocks.push({ kind: 'levels', heading: item, rows: children });
+    } else {
+      blocks.push({ kind: 'chips', heading: item, items: children });
+    }
+  }
+  return blocks;
+}
+
+/** The mark in a numbered line's gutter: the number in its label ("Level 12" gives "12"), else the label. */
+export const tocMark = (label: string): string => /\d+/.exec(label)?.[0] ?? label;
+
+/**
  * The anchor of a titled section that isn't a primitive, group, or component: `section-<slug>`.
  * The prefix keeps it apart from the `<type>-<id>` anchors.
  */

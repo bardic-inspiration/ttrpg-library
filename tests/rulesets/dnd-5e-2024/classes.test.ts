@@ -616,11 +616,11 @@ describe('the pages', async () => {
   it('shows the class page on screen as collapsed sections, with its features by level and its options in its summary', () => {
     const toc = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
     expect(toc).toMatch(
-      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*href="#section-all-features">All Sorcerer features<\/a><ul><li class="toc__run"><span class="toc__label">Level 1<\/span>: <a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a>, <a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a><\/li>[\s\S]*<li class="toc__run"><a href="#section-metamagic-options">Metamagic Options<\/a>: <a href="#class-option-sorcerer-careful-spell">Careful Spell</,
+      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*<p class="toc__group"><a href="#section-all-features">All Sorcerer features<\/a><\/p><ul class="toc__levels"><li class="toc__level"><span class="toc__mark" aria-hidden="true">1<\/span>[\s\S]*<a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a><\/li><li><a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a>[\s\S]*<p class="toc__group"><a href="#section-metamagic-options">Metamagic Options<\/a><\/p><ul class="toc__chips"><li><a class="toc__chip" href="#class-option-sorcerer-careful-spell">Careful Spell</,
     );
-    // One line per level, not one per feature.
-    expect(toc.match(/<span class="toc__label">Level 1<\/span>/g)).toHaveLength(1);
-    expect(toc).not.toContain('Level 1: ');
+    // One numbered line per level, not one per feature; the number is the level's mark.
+    expect(toc.match(/<span class="toc__mark" aria-hidden="true">1<\/span>/g)).toHaveLength(1);
+    expect(toc).toContain('Level 1: ');
     // The collapsed "All Sorcerer features" accordion holds open feature cards on a compact level-medal timeline.
     expect(html).toContain('<details class="accordion class-section class-all-features" id="section-all-features"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h3 class="statblock-heading">All Sorcerer features</h3></summary>');
     const allFeatures = html.slice(html.indexOf('id="section-all-features"'), html.indexOf('id="section-metamagic-options"'));
