@@ -141,8 +141,10 @@
     --font-size-subclass-sibling: 1.15rem;
     --font-size-subclass-sibling-tagline: 0.94rem;
     --font-size-subclass-track-label: 0.78rem;
-    --font-size-subclass-medal-top: 0.625rem;
-    --font-size-subclass-medal: 1.5rem;
+    --font-size-feature-medal-top: 0.625rem;
+    --font-size-feature-medal: 1.5rem;
+    --font-size-feature-medal-top-compact: 0.5rem;
+    --font-size-feature-medal-compact: 1.05rem;
     /* Spell library glyphs, seal, and table group titles. */
     --font-size-school-glyph: 0.95rem;
     --font-size-school-glyph-chip: 0.75rem;
@@ -229,8 +231,10 @@
     --size-class-glance-col: 10.625rem;
     --size-subclass-track-cell: 1.75rem;
     --size-subclass-track-height: 2.125rem;
-    --size-subclass-medal: clamp(2.85rem, 8vw, 3.75rem);
-    --size-subclass-medal-col: clamp(3.25rem, 9vw, 4.5rem);
+    --size-feature-medal: clamp(2.85rem, 8vw, 3.75rem);
+    --size-feature-medal-col: clamp(3.25rem, 9vw, 4.5rem);
+    --size-feature-medal-compact: 2.5rem;
+    --size-feature-medal-col-compact: 2.75rem;
     --size-class-ability-pad-bottom: 0.55rem;
     --size-class-save-dot: 0.35rem;
     --size-class-table-level: 2.75rem;

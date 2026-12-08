@@ -16,7 +16,7 @@ const declared = new Set(semantic.map((d) => d.name));
 
 /** The class attribute of each heading in rendered markup, as `h<level> <classes>`. */
 const headings = (html: string) =>
-  [...html.replace(/ data-astro-cid-\w+/g, '').matchAll(/<h([1-6])(?: class="([^"]*)")?>([\s\S]*?)<\/h\1>/g)].map(([, level, cls = '', text = '']) => ({
+  [...html.replace(/ data-astro-cid-\w+/g, '').matchAll(/<h([1-6])(?: id="[^"]*")?(?: class="([^"]*)")?>([\s\S]*?)<\/h\1>/g)].map(([, level, cls = '', text = '']) => ({
     level: Number(level),
     classes: cls.split(' ').filter(Boolean),
     text: text.replace(/<[^>]+>/g, '').trim(),
@@ -36,7 +36,7 @@ describe('text hierarchy (docs/styling.md#hierarchy-and-standards)', () => {
 describe('stat block section headings (docs/styling.md#hierarchy-and-standards)', async () => {
   const lib = await fixtureLibrary();
 
-  it.each(['screen', 'print'])("gives a class page's sections the section size and its features the nested size in %s mode", async (mode) => {
+  it.each(['screen', 'print'])("gives a class page's sections the section heading and its features a nested heading in %s mode", async (mode) => {
     const wizard = lib.byId('wizard');
     const html = await (await createContainer()).renderToString(EntryTemplate, { props: { ...wizard, names: lib.names, components: wizard.components, mode } });
     const all = headings(withoutContents(html));
@@ -49,9 +49,10 @@ describe('stat block section headings (docs/styling.md#hierarchy-and-standards)'
         ? ['Progression', 'Starting equipment', 'Multiclassing', 'All Wizard features']
         : ['Core Wizard Traits', 'Becoming a Wizard as a Level 1 or Multiclass Character', 'Progression', 'Wizard Class Features'],
     );
-    expect(nested.map((h) => h.text)).toContain('Level 1: Spellcasting');
+    // On screen the features are cards on the compact feature timeline, titled by name alone.
+    expect(nested.map((h) => h.text)).toContain(mode === 'screen' ? 'Spellcasting' : 'Level 1: Spellcasting');
     for (const h of sections) expect(h.classes).toEqual(['statblock-heading']);
-    for (const h of nested) expect(h.classes).toEqual(['statblock-heading', 'statblock-heading--nested']);
+    for (const h of nested) expect(h.classes).toEqual(mode === 'screen' ? ['feature-timeline__title'] : ['statblock-heading', 'statblock-heading--nested']);
   });
 
   it("sizes an embedded stat block's name as a section heading, and its sections a step smaller", async () => {

@@ -75,7 +75,7 @@ export const subclassReadLabel = (subclassName: string): string =>
   sayText('class.subclassRead', { name: subclassName });
 
 /** The level a feature is described at: its first. */
-const featureLevel = (s: ClassFeatureStats): number => {
+export const featureLevel = (s: ClassFeatureStats): number => {
   const first = s.levels[0]!;
   return typeof first === 'number' ? first : first.level;
 };
@@ -493,7 +493,6 @@ export function subclassParentBandData(parent: LinkedSubclassParent): { label: s
 export const subclassWords = (className: string) => ({
   otherSubclasses: sayText('subclass.otherSubclasses', { class: className }),
   trackTitle: sayText('subclass.trackTitle'),
-  medalTop: sayText('subclass.medalTop'),
 });
 
 export interface SubclassTrackCell {

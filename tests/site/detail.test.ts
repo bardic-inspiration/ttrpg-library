@@ -348,7 +348,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toMatch(/<section class="class-section class-multiclass[^"]*" id="section-multiclassing"/);
     expect(html).toMatch(/<details class="accordion class-section class-all-features"[^>]*id="section-all-features"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>All Wizard features<\/h2>/);
-    expect(html).toMatch(/<h3 class="statblock-heading statblock-heading--nested"[^>]*>Level 1: Spellcasting<\/h3>/);
+    expect(html).toMatch(/<h3 id="class-feature-wizard-spellcasting" class="feature-timeline__title"[^>]*>Spellcasting<\/h3>/);
 
     // No duplicate section-* ids anywhere in the page body.
     const sectionIds = [...html.matchAll(/\bid="(section-[^"]+)"/g)].map((m) => m[1]!);
@@ -440,7 +440,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     // Open level-medal timeline cards in .entry-body: level 3 has 1 solid + 1 repeat medal, and no collapsed accordion.
     const body = html.slice(sheetAt, marginAt);
     expect(body).not.toContain('<details');
-    expect(body.match(/subclass-timeline__medal--repeat/g)).toHaveLength(1);
+    expect(body.match(/feature-timeline__medal--repeat/g)).toHaveLength(1);
     expect(body).toMatch(/<h2 id="class-feature-evoker-evocation-savant"[^>]*>Evocation Savant<\/h2>/);
     expect(body).toMatch(/<h2 id="class-feature-evoker-overchannel"[^>]*>Overchannel<\/h2>/);
     expect(body).not.toContain('section-evocation-savant');
@@ -473,7 +473,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const life = await renderReal('subclass/life-domain');
     const lifeBody = life.slice(life.indexOf('<article class="entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
-    expect(lifeBody.match(/subclass-timeline__medal--repeat/g)).toHaveLength(2);
+    expect(lifeBody.match(/feature-timeline__medal--repeat/g)).toHaveLength(2);
     expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
 
     const champion = await renderReal('subclass/champion');
