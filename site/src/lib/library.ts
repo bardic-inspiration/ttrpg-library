@@ -143,16 +143,17 @@ export function loadLibrary(
 
 /**
  * The keys of the entries an arrangement's parts embed (docs/content-model.md#arrangements): each
- * ref object in `stats.parts` whose `show` is `card` or `thumbnail`, once each.
+ * ref object in `stats.parts` whose `show` is `card` or `thumbnail`, and each `arrangement` part's
+ * entry, which a module's page on screen shows as its card (docs/site.md#kit-parts), once each.
  */
 export function shownKeys(stats: unknown): string[] {
   const found = new Set<string>();
-  const walk = (value: unknown): void => {
-    if (Array.isArray(value)) return value.forEach(walk);
+  const walk = (value: unknown, contained = false): void => {
+    if (Array.isArray(value)) return value.forEach((item) => walk(item));
     if (typeof value !== 'object' || value === null) return;
     const object = value as Record<string, unknown>;
-    if (typeof object.ref === 'string' && (object.show === 'card' || object.show === 'thumbnail')) found.add(object.ref);
-    Object.values(object).forEach(walk);
+    if (typeof object.ref === 'string' && (contained || object.show === 'card' || object.show === 'thumbnail')) found.add(object.ref);
+    Object.entries(object).forEach(([key, item]) => walk(item, object.part === 'arrangement' && key === 'arrangement'));
   };
   walk((stats as { parts?: unknown } | null)?.parts);
   return [...found];

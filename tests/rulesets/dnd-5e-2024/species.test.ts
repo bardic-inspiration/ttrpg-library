@@ -126,11 +126,11 @@ describe('the page', async () => {
     expect(printed).not.toContain('class="toc"');
   });
 
-  it('shows each trait on screen as an open card on a compact timeline with an empty outlined medal, at its anchor, after a table of contents', () => {
+  it('shows each trait on screen as an open card on a compact timeline with a small dot for a medal, at its anchor, after a table of contents', () => {
     expect(html).not.toContain('<details');
     expect(html).toContain('feature-timeline feature-timeline--compact');
     expect(html).toContain('<h3 id="species-trait-dragonborn-darkvision" class="feature-timeline__title">Darkvision</h3>');
-    expect(html.match(/<div class="feature-timeline__medal feature-timeline__medal--repeat"><\/div>/g)).toHaveLength(5);
+    expect(html.match(/<div class="feature-timeline__medal feature-timeline__medal--repeat feature-timeline__medal--dot"><\/div>/g)).toHaveLength(5);
     expect(html).not.toContain('feature-timeline__medal-num');
     expect(html).toMatch(/<nav class="toc" aria-label="Contents">[\s\S]*<a href="#species-trait-dragonborn-draconic-ancestry">Draconic Ancestry<\/a>[\s\S]*<a href="#species-trait-dragonborn-draconic-flight">Draconic Flight<\/a>[\s\S]*<\/nav>/);
     expect(html.indexOf('class="toc"')).toBeLessThan(html.indexOf('feature-timeline'));

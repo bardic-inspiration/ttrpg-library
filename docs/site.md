@@ -608,7 +608,7 @@ structured summary of their sections:
   its spell list, and its subclasses; Class Features and each option list are
   open headings over theirs, and group their features by level or list their
   options in the summary. A species page's sections are its traits, open
-  cards on a compact `FeatureTimeline` whose medals are empty and outlined. Components
+  cards on a compact `FeatureTimeline` whose medals are small dots. Components
   that render after a template are one section each. Subclass pages use open
   level-medal timeline feature cards on screen ([Detail page](#detail-page)).
 - **Class page width.** On screen a class page is as wide as its Features
@@ -1442,10 +1442,11 @@ the margin follows the sheet, its sections flowing in columns.
     entry missing from `library.json` can't join a set, so Reset leaves it
     outside and saves nothing.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
-    far horizontally as vertically, within 0.7s, not starting in a table that
-    scrolls sideways) goes to the next entry leftward and the previous
-    rightward. ← and → do the same, unless focus is in a field or in a table
-    that scrolls sideways, or an overlay is open.
+    far horizontally as vertically, within 0.7s, not starting in a table or a
+    carousel's row that scrolls sideways) goes to the next entry leftward and
+    the previous rightward. ← and → do the same, unless focus is in a field
+    or in a table or carousel's row that scrolls sideways, or an overlay is
+    open.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 ### Difficulty calculator
@@ -1588,19 +1589,26 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   a target with neither; and `card` embeds the target's type template after
   the part, one heading level below its heading, once per target in the order
   the part first lists it. The detail page, print, and PNG capture load the
-  entries an arrangement shows with it (`shown` on a loaded entry, from
-  `shownKeys` in `site/src/lib/library.ts`).
+  entries an arrangement shows with it, and the entry of each `arrangement`
+  part (`shown` on a loaded entry, from `shownKeys` in
+  `site/src/lib/library.ts`).
 - **The Library's cards.** On a module's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
   ([Gallery](#gallery) "Cards", `KitLibraryCards.astro` and
-  `entryCard` in `site/src/lib/entry-card.ts`) after the part, in a card
-  grid, its name one heading level below the part's. In a list (a roster, a
+  `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
+  heading level below the part's: one card in a card grid, two or more in a
+  carousel's row ([Shared components](styling.md#shared-components)
+  "Carousel") named by their type's plural, as a hook's preset characters
+  are. In a list (a roster, a
   hook, a map part), such a ref has no line unless the line says more than
   the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
   (`LibraryCards.tsx`), so each bookmark keeps the Collection; a preview
-  fragment's have no bookmarks. An `arrangement` part's card is still its
-  target's template.
+  fragment's have no bookmarks. A contained arrangement shown as a link or a
+  thumbnail is its target's Library card in place of its heading, the name at
+  the part's heading level, and on a module's timeline it stands in place of
+  the item's card, as wide; one shown as a card is still its target's
+  template.
 - **Text parts** (`prose`, `description`, `dm-guide`) render as rules text;
   a description, read aloud, is set off as boxed text.
 - **Roster:** its lines, then its cards.
@@ -1640,7 +1648,10 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
     (`#section-hook-2`). Under a contained module, the arrangements it
     contains are listed in story order, through its own, each linked to its
     page.
-  - **The timeline:** on screen, each part is a card on a compact
+  - **Front matter and the timeline:** on screen, the parts before its
+    first map or contained arrangement (its background, description, hooks,
+    and DM guide) are its front matter, each a section as above
+    (`timelineStart`). From there, each part is a card on a compact
     `Timeline` (`Timeline.astro`, `TimelineItem.astro`, the rail
     `FeatureTimeline` uses), its heading set as a feature card's title. A
     contained encounter's medal numbers it among the module's encounters,

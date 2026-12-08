@@ -122,7 +122,8 @@ describe('the bandit attack, a spawn table with a roll', async () => {
 
   it("tabulates its rows low to high, each with its range on the roll and its creatures' counts", () => {
     const table = section(html, 'spawn-table').split('</table>')[0]!;
-    expect([...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1])).toEqual(['1d6', 'Difficulty', 'Creatures']);
+    expect(table).toContain('<th scope="col"><span class="die" data-die="d6" title="D6">');
+    expect([...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1])).toEqual(['Difficulty', 'Creatures']);
     const rows = [...table.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]+)<\/td>/g)].map((m) => `${m[1]} ${m[2]}`);
     expect(rows).toEqual(['1–2 Low', '3–5 Moderate', '6 High']);
     expect(table).toContain('1d4+1 × <a class="ref-link" href="/dnd-5e-2024/creature/bandit/">Bandit</a>');

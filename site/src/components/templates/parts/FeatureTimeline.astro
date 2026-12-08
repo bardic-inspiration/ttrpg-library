@@ -17,9 +17,11 @@ interface Props {
   level: number;
   refs: TextRefs;
   compact?: boolean;
+  /** `dot` shows an item with no level as a small dot rather than an empty medal. */
+  size?: 'medal' | 'dot';
 }
 
-const { features, level, refs, compact = false } = Astro.props;
+const { features, level, refs, compact = false, size = 'medal' } = Astro.props;
 const medalTop = sayText('classFeature.medalTop');
 ---
 <Timeline compact={compact}>
@@ -27,7 +29,7 @@ const medalTop = sayText('classFeature.medalTop');
     <TimelineItem
       medal={feature.level === undefined ? undefined : { top: medalTop, num: feature.level }}
       outlined={feature.level === undefined || (index > 0 && features[index - 1]!.level === feature.level)}
-      last={index === features.length - 1}
+      size={size}
     >
       <Heading level={level} id={feature.id} class="feature-timeline__title">{feature.name}</Heading>
       <RulesText text={feature.text} refs={refs} />
@@ -40,6 +42,7 @@ const medalTop = sayText('classFeature.medalTop');
     :global(.feature-timeline__card .feature-timeline__title) {
       font-family: var(--statblock-heading-font);
       font-size: var(--feature-title-size);
+      line-height: var(--feature-title-leading);
       font-weight: var(--font-weight-label);
       color: var(--accent);
     }

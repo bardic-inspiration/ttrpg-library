@@ -2,17 +2,19 @@
 // A module's page (registry template `module-page`, docs/site.md#templates, docs/site.md#kit-parts):
 // its name and summary, its length, levels, and the encounters and maps it contains (which a detail
 // page's hero shows instead), then on screen the structured summary of its parts, then its kit parts
-// in order, each ref as its `show` says. On screen the parts are cards down a compact timeline whose medals
-// number its encounters and maps, and a ref shown as a card or thumbnail is the Library's card. In
+// in order, each ref as its `show` says. On screen its front matter (the parts before its first map or
+// contained arrangement) comes first, then the rest of its parts are cards down a compact timeline whose medals
+// number its encounters and maps; a contained encounter, and a ref shown as a card or thumbnail, is
+// the Library's card. In
 // print and capture there's no summary or timeline, links read as names, and the description, which
 // the detail page shows itself as lore, follows the parts. A module embedded as a card has no summary
 // or anchors of its own.
 import type { DerivedModule, ModuleStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { present } from '../../lib/display';
-import type { KitContext } from '../../lib/kit';
+import { arrangementCard, type KitContext } from '../../lib/kit';
 import { diagramSource } from '../../lib/map';
 import { renderMarkdown } from '../../lib/markdown';
-import { moduleLines, moduleSummary, partIds, partLabel, partMedals } from '../../lib/module';
+import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../../lib/module';
 import type { TemplateProps } from '../../lib/template';
 import { entryKey } from '../../../../scripts/validate/refs';
 import KitPart from '../kit/KitPart.astro';
@@ -49,20 +51,27 @@ const anchored = mode === 'screen' && !embedded;
 const labels = s.parts.map((part) => partLabel(part, names));
 const ids = anchored ? partIds(labels) : [];
 const summary = anchored ? moduleSummary(s.parts, d.contents ?? [], ids, labels, entry.ruleset, names) : [];
-const medals = partMedals(s.parts);
+const start = timelineStart(s.parts);
+const timeline = s.parts.slice(start);
+const medals = partMedals(timeline);
 ---
 <StatBlock name={entry.name} type="module" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
   {!(mode === 'screen' && omitIntro) && <PropertyList lines={moduleLines(s, d)} />}
   <TableOfContents items={summary} />
   {mode === 'screen' ? (
-    <Timeline compact class="module-timeline">
-      {s.parts.map((part, index) => (
-        <TimelineItem as="div" medal={medals[index]} outlined={medals[index] === undefined} last={index === s.parts.length - 1}>
-          <KitPart part={part} kit={kit} id={ids[index]} />
-        </TimelineItem>
-      ))}
-    </Timeline>
+    <>
+      {s.parts.slice(0, start).map((part, index) => <KitPart part={part} kit={kit} id={ids[index]} />)}
+      {timeline.length > 0 && (
+        <Timeline compact class="module-timeline">
+          {timeline.map((part, i) => (
+            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, kit)}>
+              <KitPart part={part} kit={kit} id={ids[start + i]} />
+            </TimelineItem>
+          ))}
+        </Timeline>
+      )}
+    </>
   ) : (
     <KitParts parts={s.parts} kit={kit} ids={ids} />
   )}
@@ -86,6 +95,11 @@ const medals = partMedals(s.parts);
       font-size: var(--feature-title-size);
       padding-block-end: 0;
       border-block-end: 0;
+    }
+
+    /* A contained arrangement's Library card stands on the timeline in place of the item's card, as wide. */
+    :global(.module-timeline .feature-timeline__card--bare .kit-library-cards) {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* On paper and in a PNG, a link reads as its name (docs/site.md#kit-parts). */
