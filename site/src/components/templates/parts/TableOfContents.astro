@@ -1,104 +1,258 @@
 ---
-// A page's structured summary (docs/site.md#accordion-pages): a `nav` labeled "Contents" that
-// lists the page's sections grouped as the page groups them. A line whose sections nest nothing
-// reads as its label, then a run of links to them ("Level 1: Rage, Unarmored Defense"); a deeper
-// one lists its lines under its label. A label without an id groups lines and links nowhere; one
-// with an `href` links to that page.
+// A page's structured summary (docs/site.md#accordion-pages): a compact `nav` labeled "Contents"
+// at the top of the page. `tocBlocks` sorts its items by shape: plain sections are a bulleted
+// list, a group of lines with links of their own (a class's features by level) is a numbered list,
+// and a group of plain links (an option list) is a run of chips. A group's heading links to its
+// section when it has an id; a label without an id groups lines and links nowhere; one with an
+// `href` links to that page. Its columns follow its own width, so it fits any container.
 // Shown on screen only.
-import { isRun, type TocItem } from '../../../lib/accordion';
+import { tocBlocks, tocMark, type TocItem } from '../../../lib/accordion';
+import { countOf } from '../../../lib/wording';
 
 interface Props {
   items: TocItem[];
-  /** Nested lists render with the same component. */
-  nested?: boolean;
 }
 
-const { items, nested = false } = Astro.props;
+const { items } = Astro.props;
 /** Where a line links: its own page, or its section here, or nowhere. */
 const href = (item: TocItem): string | undefined => item.href ?? (item.id ? `#${item.id}` : undefined);
+const blocks = tocBlocks(items);
 ---
-{nested ? (
-  <ul>
-    {items.map((item) => {
-      const label = href(item) ? <a href={href(item)}>{item.label}</a> : <span class="toc__label">{item.label}</span>;
-      if (isRun(item)) {
-        return (
-          <li class="toc__run">
-            {label}: {item.children!.map((child, i) => (
-              <>{i > 0 && ', '}{href(child) ? <a href={href(child)}>{child.label}</a> : child.label}</>
-            ))}
-          </li>
-        );
-      }
-      return (
-        <li>
-          {label}
-          {item.children && item.children.length > 0 && <Astro.self items={item.children} nested />}
-        </li>
-      );
-    })}
-  </ul>
-) : (
-  items.length > 0 && (
+{items.length > 0 && (
+  <div class="toc-frame">
     <nav class="toc" aria-label="Contents">
-      <p class="toc__title" aria-hidden="true">Contents</p>
-      <Astro.self items={items} nested />
+      <p class="toc__head" aria-hidden="true">
+        <span class="toc__title">Contents</span>
+        <span class="toc__count">{countOf(items.length, 'section')}</span>
+      </p>
+      {blocks.map((block) => (
+        <div class="toc__block">
+          {block.kind === 'links' && (
+            <ul class="toc__links">
+              {block.items.map((item) => <li>{href(item) ? <a href={href(item)}>{item.label}</a> : item.label}</li>)}
+            </ul>
+          )}
+          {block.kind !== 'links' && (
+            <p class="toc__group">
+              {href(block.heading) ? <a href={href(block.heading)}>{block.heading.label}</a> : block.heading.label}
+            </p>
+          )}
+          {block.kind === 'levels' && (
+            <ul class="toc__levels">
+              {block.rows.map((row) => (
+                <li class="toc__level">
+                  {row.children?.length ? (
+                    <>
+                      <span class="toc__mark" aria-hidden="true">{tocMark(row.label)}</span>
+                      <span class="visually-hidden">{row.label}: </span>
+                      <ul class="toc__line">
+                        {row.children.map((child) => <li>{href(child) ? <a href={href(child)}>{child.label}</a> : child.label}</li>)}
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <span class="toc__mark" aria-hidden="true"></span>
+                      <ul class="toc__line"><li>{href(row) ? <a href={href(row)}>{row.label}</a> : row.label}</li></ul>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {block.kind === 'chips' && (
+            <ul class="toc__chips">
+              {block.items.map((item) => <li>{href(item) ? <a class="toc__chip" href={href(item)}>{item.label}</a> : <span class="toc__chip">{item.label}</span>}</li>)}
+            </ul>
+          )}
+        </div>
+      ))}
     </nav>
-  )
+  </div>
 )}
 
 <style>
   @layer components {
+    .toc-frame {
+      container-type: inline-size;
+    }
+
     .toc {
-      display: grid;
-      gap: var(--space-3xs);
+      --toc-pad: var(--toc-pad-narrow);
+      --toc-chip-height: var(--toc-chip-height-narrow);
+      font-family: var(--font-ui);
     }
 
     :global(.statblock[data-mode='screen']) .toc {
       background: var(--color-sheet-raised);
       border: var(--border-width) solid var(--color-rule);
       border-radius: var(--statblock-box-radius);
-      padding: var(--space-xs) var(--space-s);
-      font-family: var(--font-ui);
-    }
-
-    .toc__title {
-      font-weight: var(--font-weight-strong);
-    }
-
-    :global(.statblock[data-mode='screen']) .toc__title {
-      font-size: var(--text-eyebrow);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--color-text-muted);
-    }
-
-    .toc > ul {
-      columns: var(--toc-column-width);
-      column-gap: var(--space-m);
+      padding: var(--toc-box-padding);
     }
 
     .toc ul {
-      padding-inline-start: 0;
+      margin: 0;
+      padding: 0;
       list-style: none;
     }
 
-    .toc ul ul {
-      padding-inline-start: var(--space-s);
+    .toc a {
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: var(--toc-underline-offset);
+      text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
     }
 
-    .toc li:not(:has(ul)) {
+    .toc a:hover {
+      text-decoration-color: currentColor;
+      text-decoration-thickness: var(--border-width-strong);
+    }
+
+    .toc__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-s);
+      margin: 0 0 var(--space-3xs);
+      color: var(--color-text-muted);
+    }
+
+    .toc__title {
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .toc__count {
+      font-size: var(--text-small);
+    }
+
+    .toc__block {
+      margin-block-start: var(--space-2xs);
+      padding-block-start: var(--space-2xs);
+      border-block-start: var(--border-width) solid var(--color-rule);
+    }
+
+    .toc ul.toc__links {
+      columns: var(--toc-column-width);
+      column-gap: var(--space-m);
+      padding-inline-start: var(--toc-bullet-indent);
+      list-style: disc outside;
+      line-height: var(--toc-line-height);
+    }
+
+    .toc__links li {
+      break-inside: avoid;
+      padding-block: calc(var(--toc-pad) - var(--toc-link-trim));
+    }
+
+    .toc__links li::marker {
+      color: var(--color-text-muted);
+    }
+
+    .toc__group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin: 0 0 var(--space-3xs) 0;
+      font-family: var(--font-heading);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--toc-group-tracking);
+    }
+
+    .toc__group::after {
+      content: '';
+      flex: 1;
+      height: var(--border-width);
+      background: var(--color-rule);
+    }
+
+    .toc__group a {
+      color: var(--color-text);
+    }
+
+    .toc__level {
+      display: grid;
+      grid-template-columns: var(--toc-mark-size) 1fr;
+      gap: var(--space-xs);
       break-inside: avoid;
     }
 
-    /* A run's later lines hang under its label. */
-    .toc__run {
-      padding-inline-start: var(--space-s);
-      text-indent: calc(-1 * var(--space-s));
+    .toc__mark {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--toc-mark-size);
+      block-size: var(--toc-mark-size);
+      margin-block-start: calc(var(--toc-pad) - var(--toc-mark-overhang));
+      border: var(--border-width) solid var(--color-rule-strong);
+      border-radius: 50%;
+      background: var(--color-sheet);
+      color: var(--color-text-secondary);
+      font-size: var(--text-small);
+      font-weight: var(--font-weight-strong);
     }
 
-    .toc__label {
-      font-weight: var(--font-weight-strong);
+    .toc__mark:empty {
+      visibility: hidden;
+    }
+
+    .toc ul.toc__line {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-2xs);
+    }
+
+    .toc__line li + li::before {
+      content: '·';
+      margin-inline-end: var(--space-2xs);
+      color: var(--color-text-muted);
+    }
+
+    .toc__line li {
+      padding-block: var(--toc-pad);
+      line-height: var(--toc-line-height);
+    }
+
+    .toc ul.toc__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-2xs);
+      padding-block-start: var(--space-3xs);
+    }
+
+    .toc__chip {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-block-size: var(--toc-chip-height);
+      padding-inline: var(--space-xs);
+      border: var(--border-width) solid var(--color-rule-strong);
+      border-radius: var(--radius-chip);
+      background: var(--color-sheet);
+    }
+
+    .toc a.toc__chip {
+      text-decoration: none;
+    }
+
+    .toc a.toc__chip:hover {
+      background: var(--color-bg);
+      border-color: var(--color-accent);
+    }
+
+    @container (min-width: 36rem) {
+      .toc {
+        --toc-pad: var(--toc-pad-wide);
+        --toc-chip-height: var(--toc-chip-height-wide);
+      }
+
+      .toc ul.toc__levels {
+        columns: 2;
+        column-gap: var(--space-l);
+      }
     }
   }
 </style>

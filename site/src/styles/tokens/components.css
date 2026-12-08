@@ -89,8 +89,20 @@
     --filter-count-text: var(--color-text-muted);
     --menu-indent: var(--space-s);
 
-    /* Accordion pages: the table of contents' column width. */
-    --toc-column-width: var(--size-card-min);
+    /* Accordion pages: the table of contents. Rows are looser on a narrow container, for touch. */
+    --toc-column-width: 14rem;
+    --toc-box-padding: var(--space-xs) var(--space-s);
+    --toc-bullet-indent: 1.1rem;
+    --toc-line-height: 1.25;
+    --toc-group-tracking: 0.02em;
+    --toc-underline-offset: 3px;
+    --toc-mark-size: 1.75rem;
+    --toc-mark-overhang: 0.13rem;
+    --toc-link-trim: 0.1rem;
+    --toc-pad-narrow: 0.4rem;
+    --toc-pad-wide: 0.15rem;
+    --toc-chip-height-narrow: 2.25rem;
+    --toc-chip-height-wide: 1.8rem;
 
     /* A character profile's skill list: its column width. */
     --skill-column-width: var(--size-card-min);

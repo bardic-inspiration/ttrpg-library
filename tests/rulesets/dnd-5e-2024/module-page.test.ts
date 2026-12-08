@@ -186,11 +186,11 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
   it("lists the nested module's arrangements under it in the summary, each linked to its page", () => {
     const nav = html.slice(html.indexOf('<nav class="toc"'), html.indexOf('</nav>'));
     expect(textOf(nav).trim()).toBe(
-      "Contents Description Hook Hook Map Town Rumors Bandit Ambush The Sunken Cistern Delve: Sluice Gate Watch, Flooded Hall Crossing, The Keeper's Cells, The Warren King's Court, The Overflow Running the Module",
+      "Contents 8 sections Description Hook Hook Map Town Rumors Bandit Ambush The Sunken Cistern Delve Sluice Gate Watch Flooded Hall Crossing The Keeper's Cells The Warren King's Court The Overflow Running the Module",
     );
     expect(nav).toContain('<a href="#section-hook-2">Hook</a>');
     expect(nav).toContain(`<a href="#section-the-sunken-cistern-delve">${delve}</a>`);
-    expect(nav).toContain('<a href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
+    expect(nav).toContain('<a class="toc__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
   });
 
   it("lists a hook's refs with their notes, then its cards as the Library's, with no line of their own", () => {

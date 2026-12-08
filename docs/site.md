@@ -580,19 +580,24 @@ structured summary of their sections:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
   any other titled section (`sectionId` in `site/src/lib/accordion.ts`), such
   as "Core Barbarian Traits" at `#section-core-barbarian-traits`.
-- **The structured summary** (`TableOfContents`) is a `nav` labeled
-  "Contents" after the page's opening: the page's sections in page order,
-  grouped as the page groups them, in as many columns as fit. A section whose
-  own sections nest nothing reads as one line, its label then a run of links
-  to them: a class's option list ("Metamagic Options: Careful Spell, Distant
-  Spell, …") or a rules page's group over its subgroups. A deeper one lists
-  its lines under its label. A class's features are listed by
-  level, one "Level 1" line per level holding a link to each feature by name
-  ("Level 1: Rage, Unarmored Defense, Weapon Mastery"; `featuresByLevel` in
-  `site/src/lib/class.ts`); the level is a label, linked nowhere. An item
-  with no id (`TocItem` in `site/src/lib/accordion.ts`) is such a label, and
-  one with an `href` links to another page, as a module's contained
-  arrangements do ([Kit parts](#kit-parts)).
+- **The structured summary** (`TableOfContents`) is a compact `nav` labeled
+  "Contents" after the page's opening, with its count of sections. Its
+  columns follow its own width, not the viewport's. `tocBlocks`
+  (`site/src/lib/accordion.ts`) sorts the page's items by shape:
+  - **Plain sections** in a row are one bulleted list of links, a long label
+    wrapping under its own text.
+  - **A group whose lines hold links of their own** is a numbered list under
+    the group's heading: a class's features by level, one numbered line per
+    level (`featuresByLevel` in `site/src/lib/class.ts`) holding a link to
+    each feature by name. The level's number is a mark, linked nowhere, and
+    reads to a screen reader as "Level 1:".
+  - **A group of plain links** is a run of chips under its heading: a class's
+    option list, or a module's contained arrangements.
+
+  A group's heading links to its section when it has an id. An item with no
+  id (`TocItem` in `site/src/lib/accordion.ts`) is a label that links
+  nowhere, and one with an `href` links to another page, as a module's
+  contained arrangements do ([Kit parts](#kit-parts)).
 - **A link to a section**, or to anything inside one, opens it and every
   section around it, then scrolls to it: on load, on a new hash, and on a
   click on a link to the hash already showing. This includes every link to a
