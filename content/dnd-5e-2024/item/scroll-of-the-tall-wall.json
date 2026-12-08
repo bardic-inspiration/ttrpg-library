@@ -20,10 +20,11 @@
         }
       }
     ],
-    "effect": "This scroll bears the *Wall of Fire* spell. Using an action to read it casts the spell once at 7th level, using DC 17 for its saving throw, and the scroll is consumed."
+    "effect": "This scroll bears the *{ref:spell/wall-of-fire}* spell. Using an action to read it casts the spell once at 7th level, using DC 17 for its saving throw, and the scroll is consumed."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

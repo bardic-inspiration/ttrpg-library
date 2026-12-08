@@ -20,10 +20,11 @@
         }
       }
     ],
-    "effect": "As a Magic action, you can turn the hourglass over to cast *Time Stop* from it. Once you use this property, you can't use it again until the next dawn."
+    "effect": "As a Magic action, you can turn the hourglass over to cast *{ref:spell/time-stop}* from it. Once you use this property, you can't use it again until the next dawn."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

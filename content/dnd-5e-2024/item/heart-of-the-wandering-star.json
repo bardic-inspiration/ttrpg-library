@@ -31,10 +31,11 @@
         "chargeCost": 1
       }
     ],
-    "effect": "The gem has 3 charges. As a Magic action, you can expend 1 charge to cast *Wish* from it, though only to duplicate another spell of 8th level or lower. Alternatively, you can expend 1 charge to cast *Plane Shift* from it. The gem regains 1d3 expended charges daily at dawn. If you expend the last charge, roll 1d20; on a 1, the gem fades and is lost."
+    "effect": "The gem has 3 charges. As a Magic action, you can expend 1 charge to cast *{ref:spell/wish}* from it, though only to duplicate another spell of 8th level or lower. Alternatively, you can expend 1 charge to cast *{ref:spell/plane-shift}* from it. The gem regains 1d3 expended charges daily at dawn. If you expend the last charge, roll 1d20; on a 1, the gem fades and is lost."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

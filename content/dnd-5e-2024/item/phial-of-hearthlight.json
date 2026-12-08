@@ -31,10 +31,11 @@
         }
       }
     ],
-    "effect": "The phial has 7 charges. As a Magic action, you can expend 1 or more charges to cast *Cure Wounds* from it, expending 1 charge per spell level. While you hold it, you can also cast *Light* at will. The phial regains 1d6 + 1 expended charges daily at dawn. If you expend the last charge, roll 1d20; on a 1, the phial's light goes out forever."
+    "effect": "The phial has 7 charges. As a Magic action, you can expend 1 or more charges to cast *{ref:spell/cure-wounds}* from it, expending 1 charge per spell level. While you hold it, you can also cast *{ref:spell/light}* at will. The phial regains 1d6 + 1 expended charges daily at dawn. If you expend the last charge, roll 1d20; on a 1, the phial's light goes out forever."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [
