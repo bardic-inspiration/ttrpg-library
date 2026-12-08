@@ -1,12 +1,15 @@
 ---
 // An `arrangement` part (docs/site.md#kit-parts): a contained encounter or module, headed by its
 // name. Shown as a link, the heading is its name linked, after its art as a thumbnail when it has
-// some; shown as a card, it embeds the target's type template at the part's heading level.
+// some; shown as a card, it embeds the target's type template at the part's heading level. Where
+// the page shows the Library's cards, a link or thumbnail is the target's Library card instead, its
+// name at the part's heading level.
 import { renderInlineMarkdown } from '../../lib/markdown';
-import { refView, type KitContext } from '../../lib/kit';
+import { arrangementCard, refView, type KitContext } from '../../lib/kit';
 import type { Show } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import Heading from '../templates/parts/Heading.astro';
+import KitLibraryCards from './KitLibraryCards.astro';
 import KitThumbnail from './KitThumbnail.astro';
 
 interface Props {
@@ -18,7 +21,9 @@ const { arrangement, kit } = Astro.props;
 const view = refView(arrangement);
 const target = kit.shown.get(view.entry);
 ---
-{view.show === 'card' && target ? (
+{arrangementCard({ part: 'arrangement', arrangement }, kit) && target ? (
+  <KitLibraryCards entries={[target]} kit={kit} level={kit.level} />
+) : view.show === 'card' && target ? (
   <div class="kit-card">
     <EntryTemplate
       entry={target.entry}

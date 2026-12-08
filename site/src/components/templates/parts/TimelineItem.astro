@@ -1,6 +1,7 @@
 ---
 // One item of a `Timeline`: its medal on the rail, solid or outlined, with a small word over a
-// number or empty, a line down to the next item's, and its card holding the item.
+// number or empty, a line down to the next item's, and its card holding the item, unframed when the
+// item is a card itself.
 interface Props {
   /**
    * The medal's small word and its number ("Level", 3), and what it reads as when the word is
@@ -13,9 +14,12 @@ interface Props {
   last?: boolean;
   /** The card's element: a section, or a div for an item that is a section itself. */
   as?: 'section' | 'div';
+  /** An item that is a card itself, held with no frame of the timeline's around it. */
+  bare?: boolean;
 }
 
-const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
+const { medal, outlined = false, last = false, as = 'section', bare = false } = Astro.props;
+const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
 ---
 <div class="feature-timeline__item">
   <div class="feature-timeline__rail">
@@ -37,9 +41,9 @@ const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
     {!last && <div class="feature-timeline__line" aria-hidden="true" />}
   </div>
   {as === 'div' ? (
-    <div class="feature-timeline__card"><slot /></div>
+    <div class:list={card}><slot /></div>
   ) : (
-    <section class="feature-timeline__card"><slot /></section>
+    <section class:list={card}><slot /></section>
   )}
 </div>
 
@@ -111,6 +115,12 @@ const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
       border: var(--feature-card-border);
       border-radius: var(--feature-card-radius);
       background: var(--feature-card-bg);
+    }
+
+    .feature-timeline__card--bare {
+      padding: 0;
+      border: 0;
+      background: none;
     }
 
     .feature-timeline__item:last-child .feature-timeline__card {

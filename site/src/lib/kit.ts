@@ -126,6 +126,13 @@ export function partCards(part: Part, kit?: Pick<KitContext, 'libraryCards' | 's
 export const libraryCard = (view: KitRefView, kit: Pick<KitContext, 'libraryCards' | 'shown'>): boolean =>
   kit.libraryCards !== undefined && view.show !== 'link' && kit.shown.has(view.entry);
 
+/**
+ * Whether an `arrangement` part is its target's Library card, as on a module's page on screen: one
+ * shown as a link or a thumbnail whose target the page loaded. Shown as a card, it's the target's template.
+ */
+export const arrangementCard = (part: Part, kit: Pick<KitContext, 'libraryCards' | 'shown'>): boolean =>
+  part.part === 'arrangement' && kit.libraryCards !== undefined && (part.arrangement.show ?? 'link') !== 'card' && kit.shown.has(part.arrangement.ref);
+
 /** Whether a ref keeps its line in a list: always, unless its card says all the line would, having no count or note. */
 export const listedRef = (ref: KitRef, kit: Pick<KitContext, 'libraryCards' | 'shown'>): boolean =>
   !libraryCard(refView(ref), kit) || ref.count !== undefined || ref.note !== undefined;

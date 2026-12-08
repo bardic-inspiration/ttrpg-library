@@ -93,3 +93,13 @@ export function partMedals(parts: Part[]): (PartMedal | undefined)[] {
     return { top: sayText(`module.medal.${kind}`), num, label: sayText(`module.medalLabel.${kind}`, { n: String(num) }) };
   });
 }
+
+/**
+ * Where a module's timeline starts among its parts (docs/site.md#kit-parts): at its first map or
+ * contained arrangement, where its sequence of events begins. The parts before it (its background,
+ * description, hooks, and DM guide) are its front matter.
+ */
+export function timelineStart(parts: Part[]): number {
+  const first = parts.findIndex((part) => part.part === 'map' || part.part === 'arrangement');
+  return first >= 0 ? first : parts.length;
+}

@@ -10,7 +10,7 @@ import { isDetailPage } from '../../site/src/lib/breadcrumb.ts';
 import {
   detailBreadcrumb,
   hasOpenOverlay,
-  inScrollableTable,
+  inSideScroller,
   isEditableTarget,
   pagerKeyDirection,
   resetDetailFilters,
@@ -317,11 +317,23 @@ describe('swipe and keyboard navigation', () => {
     Object.defineProperty(table, 'clientWidth', { value: 600, configurable: true });
     Object.defineProperty(box, 'scrollWidth', { value: 600, configurable: true });
     Object.defineProperty(box, 'clientWidth', { value: 300, configurable: true });
-    expect(inScrollableTable(cell)).toBe(true);
+    expect(inSideScroller(cell)).toBe(true);
 
     Object.defineProperty(box, 'scrollWidth', { value: 300, configurable: true });
-    expect(inScrollableTable(cell)).toBe(false);
-    expect(inScrollableTable(document.createElement('p'))).toBe(false);
+    expect(inSideScroller(cell)).toBe(false);
+    expect(inSideScroller(document.createElement('p'))).toBe(false);
+  });
+
+  it("ignores swipes starting in a carousel's row that scrolls sideways", () => {
+    const track = document.createElement('ul');
+    track.className = 'carousel__track';
+    const item = document.createElement('li');
+    track.appendChild(item);
+    Object.defineProperty(track, 'scrollWidth', { value: 900, configurable: true });
+    Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
+    expect(inSideScroller(item)).toBe(true);
+    Object.defineProperty(track, 'scrollWidth', { value: 300, configurable: true });
+    expect(inSideScroller(item)).toBe(false);
   });
 
   it('reads ArrowLeft and ArrowRight unless focus is in a field or an overlay is open', () => {

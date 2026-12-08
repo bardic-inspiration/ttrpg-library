@@ -309,15 +309,17 @@ export function swipeDirection(dx: number, dy: number, dt: number): 'prev' | 'ne
   return dx < 0 ? 'next' : 'prev';
 }
 
-const TABLE_BOX = '.md-table, table';
+/** The boxes that may scroll sideways under a swipe or arrow key: tables, and a carousel's row. */
+const SIDE_SCROLL_BOX = '.md-table, table, .carousel__track';
 
 /**
- * Whether a touch or key event is inside a table container that scrolls sideways. Checks every
- * table box up from the target, since the scrolling `.md-table` wrapper sits outside its `<table>`.
+ * Whether a touch or key event is inside a box that scrolls sideways: a table, or a carousel's row.
+ * Checks every such box up from the target, since the scrolling `.md-table` wrapper sits outside
+ * its `<table>`.
  */
-export function inScrollableTable(target: EventTarget | null): boolean {
+export function inSideScroller(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  for (let box = target.closest(TABLE_BOX); box; box = box.parentElement?.closest(TABLE_BOX) ?? null) {
+  for (let box = target.closest(SIDE_SCROLL_BOX); box; box = box.parentElement?.closest(SIDE_SCROLL_BOX) ?? null) {
     if (box.scrollWidth > box.clientWidth) return true;
   }
   return false;
@@ -340,7 +342,7 @@ export function hasOpenOverlay(root: Document = document): boolean {
   return root.querySelector('dialog[open]:not(.drawer--sample), .contents[data-open], [role="dialog"]:not([hidden])') !== null;
 }
 
-/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight): not from a field, a table that scrolls sideways, or under an overlay. */
+/** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight): not from a field, a box that scrolls sideways, or under an overlay. */
 export function pagerKeyDirection(
   event: { key: string; defaultPrevented?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean; target: EventTarget | null },
   root: Document = document,
@@ -348,7 +350,7 @@ export function pagerKeyDirection(
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return undefined;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return undefined;
   if (isEditableTarget(event.target) || isEditableTarget(root.activeElement)) return undefined;
-  if (inScrollableTable(event.target) || inScrollableTable(root.activeElement)) return undefined;
+  if (inSideScroller(event.target) || inSideScroller(root.activeElement)) return undefined;
   if (hasOpenOverlay(root)) return undefined;
   return event.key === 'ArrowLeft' ? 'prev' : 'next';
 }
