@@ -100,8 +100,10 @@ const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
       background: var(--feature-rail-color);
     }
 
+    /* One column as wide as the card: an `auto` track would grow to a wide table's width. */
     .feature-timeline__card {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-text);
       min-inline-size: 0;
       margin-block-end: var(--feature-timeline-gap);
