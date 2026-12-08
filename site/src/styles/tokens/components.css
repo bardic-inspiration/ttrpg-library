@@ -168,6 +168,8 @@
     --class-glance-badge-radius: var(--radius-statblock-box);
     --class-glance-badge-padding: var(--space-3xs) var(--space-2xs);
     --class-glance-die-size: var(--size-die-large);
+    /* An ability badge's height, which the hit die centers on so it lines up with the badges. */
+    --class-glance-badge-block: calc(var(--class-glance-text-size) * var(--leading-tight) + 2 * var(--space-3xs));
     --class-glance-text-size: var(--font-size-control);
     --class-glance-skills-size: var(--font-size-detail);
     --class-progression-panel-bg: var(--color-sheet-raised);

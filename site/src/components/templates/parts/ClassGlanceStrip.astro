@@ -131,11 +131,20 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
       line-height: var(--leading-snug);
     }
 
+    /*
+     * The die starts where the badges do and centers on their line, overhanging above and below;
+     * the lines beside it start at the badges' top.
+     */
     .class-glance__hit-die {
       --die-size: var(--class-glance-die-size);
       display: flex;
-      align-items: center;
+      align-items: start;
       gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .class-glance__hit-die > :global(.die) {
+      margin-block-start: calc((var(--class-glance-badge-block) - var(--die-size)) / 2);
     }
 
     .class-glance__muted {
