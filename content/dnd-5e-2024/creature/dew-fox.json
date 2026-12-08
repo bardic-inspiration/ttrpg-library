@@ -3,10 +3,10 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "dewlight-fox",
-  "name": "Dewlight Fox",
+  "id": "dew-fox",
+  "name": "Dew Fox",
   "summary": "A small fox with a coat that glitters like dew at dawn and a habit of leaving illusory copies of itself behind.",
-  "description": "Dewlight foxes hunt at the edge of morning, when the light is soft enough to hide a fox that is not quite where it appears to be. Hunters call a missed shot a dew-fox miss and mean it kindly, and the foxes are said to leave one chicken out of every hundred for luck.",
+  "description": "Dew foxes hunt at the edge of morning, when the light is soft enough to hide a fox that is not quite where it appears to be. Hunters call a missed shot a dew-fox miss and mean it kindly, and the foxes are said to leave one chicken out of every hundred for luck.",
   "stats": {
     "size": [
       "small"
@@ -59,7 +59,7 @@
     ],
     "reactions": [
       {
-        "name": "Dewlight Double",
+        "name": "Dew Double",
         "kind": "other",
         "text": "When a creature the fox can see hits it with an attack roll, the fox can cause the attack to hit an illusory double instead. The attack misses, the double vanishes, and the fox moves up to 10 feet without provoking {ref:glossary/opportunity-attacks}.",
         "uses": "1/day"

@@ -3,8 +3,8 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "gutterlight-mote",
-  "name": "Gutterlight Mote",
+  "id": "guttermote",
+  "name": "Guttermote",
   "summary": "A guttering spark of cold light that drifts through the dark and snuffs the lamps it passes.",
   "description": "Motes are said to be the last flicker of lamps that burned in places no one remembers. They drift in the dark between worlds, and travelers who light a candle in the Shadowfell find the candle gone out before the match is cold.",
   "stats": {
@@ -12,6 +12,7 @@
       "tiny"
     ],
     "creatureType": "undead",
+    "shortName": "mote",
     "alignment": "neutral evil",
     "ac": {
       "value": 13

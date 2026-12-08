@@ -3,8 +3,8 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "lanternbearer-revenant",
-  "name": "Lanternbearer Revenant",
+  "id": "lantern-revenant",
+  "name": "Lantern Revenant",
   "summary": "A hollow-eyed corpse in a rusted chain, who carries a pale lantern and snuffs the light of every other flame.",
   "description": "Revenants bound to the lanterns of the dead walk the roads of the Shadowfell, leading wanderers to graves they can't leave. They are polite to travelers and indifferent to answers, and they never speak a word they do not mean to keep.",
   "stats": {

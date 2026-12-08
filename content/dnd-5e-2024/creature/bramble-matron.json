@@ -3,8 +3,8 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "bramblemaw-matron",
-  "name": "Bramblemaw Matron",
+  "id": "bramble-matron",
+  "name": "Bramble Matron",
   "summary": "A brambled matriarch of the fey wood whose arms are briars and whose smile is full of thorns.",
   "description": "The matron does not leave her thicket, and the thicket seems to move toward trespassers by itself. She is courteous to anyone who asks properly, and terribly hungry for anyone who doesn't.",
   "stats": {

@@ -3,10 +3,10 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "thistledown-prankster",
-  "name": "Thistledown Prankster",
+  "id": "thistle-gremlin",
+  "name": "Thistle Gremlin",
   "summary": "A fist-sized fey who pelts travelers with thistle barbs and steals the small things they won't miss for a mile.",
-  "description": "Prankster nests are tucked into hedgerows and fairy rings, lined with buttons, bootlaces, and the occasional wedding band. Villagers leave out sweet cream and tin whistles to keep them amused, and the sweeter the offering, the longer the pranks go on.",
+  "description": "Thistle gremlin nests are tucked into hedgerows and fairy rings, lined with buttons, bootlaces, and the occasional wedding band. Villagers leave out sweet cream and tin whistles to keep them amused, and the sweeter the offering, the longer the pranks go on.",
   "stats": {
     "size": [
       "tiny"
@@ -46,7 +46,7 @@
       {
         "name": "Pocket Picker",
         "kind": "other",
-        "text": "When the prankster hits a creature with Thistle Barb, it can steal one Tiny nonmagical object the target is carrying but neither wearing nor holding."
+        "text": "When the gremlin hits a creature with Thistle Barb, it can steal one Tiny nonmagical object the target is carrying but neither wearing nor holding."
       }
     ],
     "actions": [

@@ -3,15 +3,16 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "veilrender-horror",
-  "name": "Veilrender Horror",
+  "id": "horror-of-the-veil",
+  "name": "Horror of the Veil",
   "summary": "A sprawling horror of claws and torn darkness that rips open the veil between worlds as it moves.",
-  "description": "No one knows where veilrenders come from, only that the air tears where they pass. Each footstep opens a hole into somewhere cold and quiet, and what is left behind in the hole is not always the same as what went in.",
+  "description": "No one knows where these horrors come from, only that the air tears where they pass. Each footstep opens a hole into somewhere cold and quiet, and what is left behind in the hole is not always the same as what went in.",
   "stats": {
     "size": [
       "large"
     ],
     "creatureType": "aberration",
+    "shortName": "horror",
     "alignment": "chaotic evil",
     "ac": {
       "value": 17,

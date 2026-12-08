@@ -3,8 +3,8 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "glimmermoth-swarm",
-  "name": "Glimmermoth Swarm",
+  "id": "swarm-of-glimmermoths",
+  "name": "Swarm of Glimmermoths",
   "summary": "A cloud of glowing moths whose wing-dust blinds and dazes anything caught in it.",
   "description": "Glimmermoths rise from fey meadows in clouds at dusk, drawn to lanterns and the faces of the lost. Their scales shimmer in colors that have no names, and travelers who watch too long wake with powder on their eyelashes and no memory of the evening.",
   "stats": {

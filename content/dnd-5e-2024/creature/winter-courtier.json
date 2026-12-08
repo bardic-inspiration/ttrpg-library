@@ -3,10 +3,10 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "creature",
-  "id": "frostbloom-courtier",
-  "name": "Frostbloom Courtier",
+  "id": "winter-courtier",
+  "name": "Winter Courtier",
   "summary": "A pale fey noble in a gown of living ice and flowers who duels with a rapier of rime.",
-  "description": "Frostbloom courtiers attend the winter fey with elegant cruelty, trailing frost across the floors of every hall they walk. They collect compliments as others collect coin, and they remember every insult for centuries.",
+  "description": "Winter courtiers attend the sovereigns of the cold season with elegant cruelty, trailing frost across the floors of every hall they walk. They collect compliments as others collect coin, and they remember every insult for centuries.",
   "stats": {
     "size": [
       "medium"

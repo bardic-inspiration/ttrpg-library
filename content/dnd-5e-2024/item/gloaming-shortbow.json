@@ -3,8 +3,8 @@
   "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "item",
-  "id": "gloamstring-shortbow",
-  "name": "Gloamstring Shortbow",
+  "id": "gloaming-shortbow",
+  "name": "Gloaming Shortbow",
   "summary": "A black yew shortbow whose arrows are hard to follow back to the archer.",
   "description": "The string is spun from something that looks like thread but sounds like a held breath when plucked. Poachers favor it, and gamekeepers have learned to dread the quiet.",
   "stats": {
