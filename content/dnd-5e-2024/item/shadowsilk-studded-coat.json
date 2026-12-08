@@ -27,10 +27,11 @@
         }
       }
     ],
-    "effect": "You have a +3 bonus to AC while wearing this armor. As a Bonus Action, you can step from a dim or dark space you can see to another such space within 60 feet, as if by the *Misty Step* spell. Once you use this property, you can't use it again until you finish a Short or Long Rest."
+    "effect": "You have a +3 bonus to AC while wearing this armor. As a Bonus Action, you can step from a dim or dark space you can see to another such space within 60 feet, as if by the *{ref:spell/misty-step}* spell. Once you use this property, you can't use it again until you finish a Short or Long Rest."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

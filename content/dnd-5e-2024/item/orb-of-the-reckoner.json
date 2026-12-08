@@ -25,10 +25,11 @@
         "chargeCost": 1
       }
     ],
-    "effect": "The orb has 3 charges. As a Magic action, you can expend 1 charge to cast *Augury* from it. The orb regains 1d3 expended charges daily at dawn."
+    "effect": "The orb has 3 charges. As a Magic action, you can expend 1 charge to cast *{ref:spell/augury}* from it. The orb regains 1d3 expended charges daily at dawn."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

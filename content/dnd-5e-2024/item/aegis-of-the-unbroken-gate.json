@@ -27,10 +27,11 @@
         }
       }
     ],
-    "effect": "You have a +3 bonus to AC while wielding this shield (in addition to the shield's normal bonus). You have Advantage on saving throws against spells. As a Reaction when you are the target of a spell of 5th level or lower, you can cast *Counterspell* at 3rd level from it. Once you use this property, you can't use it again until the next dawn."
+    "effect": "You have a +3 bonus to AC while wielding this shield (in addition to the shield's normal bonus). You have Advantage on saving throws against spells. As a Reaction when you are the target of a spell of 5th level or lower, you can cast *{ref:spell/counterspell}* at 3rd level from it. Once you use this property, you can't use it again until the next dawn."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

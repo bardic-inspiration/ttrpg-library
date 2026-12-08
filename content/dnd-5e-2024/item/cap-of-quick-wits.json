@@ -20,10 +20,11 @@
         }
       }
     ],
-    "effect": "While you wear this cap, you can cast *Guidance* from it at will, without needing to provide Components. Once per Long Rest, you can reroll one Intelligence check you just made, and you must use the new roll."
+    "effect": "While you wear this cap, you can cast *{ref:spell/guidance}* from it at will, without needing to provide Components. Once per Long Rest, you can reroll one Intelligence check you just made, and you must use the new roll."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [

@@ -27,10 +27,11 @@
         }
       }
     ],
-    "effect": "You have a +2 bonus to AC while wearing this armor. As a Magic action, you can cast *Fog Cloud* from it, centered on yourself. Once you use this property, you can't use it again until the next dawn."
+    "effect": "You have a +2 bonus to AC while wearing this armor. As a Magic action, you can cast *{ref:spell/fog-cloud}* from it, centered on yourself. Once you use this property, you can't use it again until the next dawn."
   },
   "meta": {
     "createdAt": "2026-11-21",
+    "updatedAt": "2026-12-08",
     "source": {
       "kind": "routine",
       "issues": [
