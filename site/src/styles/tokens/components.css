@@ -264,6 +264,9 @@
     --feature-card-padding-compact: var(--space-xs) var(--space-s);
     --feature-title-size-compact: var(--statblock-screen-subheading-size);
     --feature-timeline-gap-compact: var(--space-xs);
+    --feature-dot-size: var(--size-feature-dot);
+    --feature-dot-col: var(--size-feature-dot-col);
+    --feature-dot-offset: 1.1rem;
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);

@@ -235,6 +235,8 @@
     --size-feature-medal-col: clamp(3.25rem, 9vw, 4.5rem);
     --size-feature-medal-compact: 2.5rem;
     --size-feature-medal-col-compact: 2.75rem;
+    --size-feature-dot: 0.5rem;
+    --size-feature-dot-col: 1rem;
     --size-class-ability-pad-bottom: 0.55rem;
     --size-class-save-dot: 0.35rem;
     --size-class-table-level: 2.75rem;

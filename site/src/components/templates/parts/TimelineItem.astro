@@ -7,6 +7,11 @@ interface Props {
    * short for more ("Encounter 3" for "Enc" 3); without it, the medal is empty.
    */
   medal?: { top: string; num: string | number; label?: string };
+  /**
+   * The medal's size: `dot` shrinks an empty medal to a bullet-sized dot on a narrow rail. It
+   * applies only to an item with no `medal`; a numbered medal is always full size.
+   */
+  size?: 'medal' | 'dot';
   /** An outlined medal, as for a repeat level or an item with no number. */
   outlined?: boolean;
   /** The last item, with no line below its medal. */
@@ -15,11 +20,12 @@ interface Props {
   as?: 'section' | 'div';
 }
 
-const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
+const { medal, size = 'medal', outlined = false, last = false, as = 'section' } = Astro.props;
+const dot = size === 'dot' && !medal;
 ---
-<div class="feature-timeline__item">
+<div class:list={['feature-timeline__item', dot && 'feature-timeline__item--dot']}>
   <div class="feature-timeline__rail">
-    <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat']}>
+    <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat', dot && 'feature-timeline__medal--dot']}>
       {medal && medal.label === undefined && (
         <>
           <span class="feature-timeline__medal-top">{medal.top}</span>
@@ -74,6 +80,19 @@ const { medal, outlined = false, last = false, as = 'section' } = Astro.props;
     .feature-timeline__medal--repeat {
       background: var(--feature-medal-repeat-bg);
       color: var(--feature-medal-repeat-text);
+    }
+
+    /* A bullet-sized dot on a narrow rail, filled, level with the card title's first line. */
+    .feature-timeline__item--dot {
+      --feature-medal-col: var(--feature-dot-col);
+    }
+
+    .feature-timeline__medal--dot {
+      inline-size: var(--feature-dot-size);
+      block-size: var(--feature-dot-size);
+      margin-block-start: var(--feature-dot-offset);
+      border-radius: var(--radius-pill);
+      background: var(--feature-medal-bg);
     }
 
     .feature-timeline__medal-top {

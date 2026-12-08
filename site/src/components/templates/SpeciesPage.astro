@@ -3,7 +3,7 @@
 // docs/site.md#templates): name, its Creature Type, Size, and Speed lines, the sentence that opens
 // its traits, then each trait, a component, as a bold-italic titled paragraph anchored at
 // `#species-trait-<id>`, in the species' order. On screen: a table of contents, then each trait
-// open as a card on a compact `FeatureTimeline`, its medal empty.
+// open as a card on a compact `FeatureTimeline`, its medal a small dot.
 import { anchorId } from '../../../../lib/rules';
 import type { SpeciesStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { speciesIntro, speciesLines } from '../../lib/species';
@@ -32,7 +32,7 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
     {mode === 'screen' ? (
       <>
         <TableOfContents items={contents} />
-        <FeatureTimeline features={traits} level={level + 1} refs={refs} compact />
+        <FeatureTimeline features={traits} level={level + 1} refs={refs} compact size="dot" />
       </>
     ) : (
       traits.map(({ trait, id, text }) => (
