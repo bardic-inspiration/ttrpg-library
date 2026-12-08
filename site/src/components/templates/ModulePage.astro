@@ -65,7 +65,7 @@ const medals = partMedals(timeline);
       {timeline.length > 0 && (
         <Timeline compact class="module-timeline">
           {timeline.map((part, i) => (
-            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} last={i === timeline.length - 1} bare={arrangementCard(part, kit)}>
+            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, kit)}>
               <KitPart part={part} kit={kit} id={ids[start + i]} />
             </TimelineItem>
           ))}

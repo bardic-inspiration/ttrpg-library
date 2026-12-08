@@ -152,7 +152,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
     expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
-    expect(html.match(/class="feature-timeline__item"/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1);
+    expect(html.match(/class="feature-timeline__item[" ]/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1);
     const medals = [...html.matchAll(/<div class="feature-timeline__medal( feature-timeline__medal--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
     expect(medals).toEqual(['Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
     expect(html).toContain('<span class="feature-timeline__medal-top" aria-hidden="true">Enc</span>');
