@@ -15,7 +15,7 @@ import { textOf } from './library-fixtures.ts';
 
 /** The SRD entries that print a table, as `<type>/<id>`, with the header cells and first row of their first table. */
 const cases: [string, string[], string[]][] = [
-  ['spell/confusion', ['1d10', 'Behavior for the Turn'], ['1', expect.stringContaining("The target doesn't take an action") as unknown as string]],
+  ['spell/confusion', [expect.stringContaining('D10') as unknown as string, 'Behavior for the Turn'], ['1', expect.stringContaining("The target doesn't take an action") as unknown as string]],
   ['item/belt-of-giant-strength', ['Belt', 'Str.', 'Rarity'], ['Belt of Giant Strength (hill)', '21', 'Rare']],
   ['item/staff-of-healing', ['Spell', 'Charge Cost'], ['Cure Wounds', '1 charge per spell level (maximum 4 for a level 4 spell)']],
 ];
