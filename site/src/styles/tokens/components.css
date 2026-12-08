@@ -75,6 +75,8 @@
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
     --grid-gap: var(--space-m);
+    --carousel-item-width: var(--size-card-min);
+    --carousel-gap: var(--space-m);
     --card-bg: var(--color-surface);
     --card-border-color: var(--color-border);
     --card-radius: var(--radius-card);

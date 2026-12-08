@@ -1,8 +1,8 @@
 ---
 // One item of a `Timeline`: its marker on the rail, centered on the first line of the card's
-// title, and its card holding the item. The rail's line is continuous from the first marker to the
-// last; each marker, a medal (solid or outlined, a small word over a number, or empty) or a dot,
-// masks the line with clear space around it.
+// title, and its card holding the item, unframed when the item is a card itself. The rail's line is
+// continuous from the first marker to the last; each marker, a medal (solid or outlined, a small
+// word over a number, or empty) or a dot, masks the line with clear space around it.
 interface Props {
   /**
    * The medal's small word and its number ("Level", 3), and what it reads as when the word is
@@ -18,12 +18,15 @@ interface Props {
   outlined?: boolean;
   /** The card's element: a section, or a div for an item that is a section itself. */
   as?: 'section' | 'div';
+  /** An item that is a card itself, held with no frame of the timeline's around it. */
+  bare?: boolean;
 }
 
-const { medal, size = 'medal', outlined = false, as = 'section' } = Astro.props;
+const { medal, size = 'medal', outlined = false, as = 'section', bare = false } = Astro.props;
 const dot = size === 'dot' && !medal;
+const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
 ---
-<div class="feature-timeline__item">
+<div class:list={['feature-timeline__item', bare && 'feature-timeline__item--bare']}>
   <div class="feature-timeline__rail">
     <div class="feature-timeline__marker">
     <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat', dot && 'feature-timeline__medal--dot']}>
@@ -44,9 +47,9 @@ const dot = size === 'dot' && !medal;
     </div>
   </div>
   {as === 'div' ? (
-    <div class="feature-timeline__card"><slot /></div>
+    <div class:list={card}><slot /></div>
   ) : (
-    <section class="feature-timeline__card"><slot /></section>
+    <section class:list={card}><slot /></section>
   )}
 </div>
 
@@ -63,6 +66,11 @@ const dot = size === 'dot' && !medal;
       --feature-marker-center: calc(
         var(--border-width) + var(--feature-card-pad-block) + var(--feature-title-size) * var(--feature-title-leading) / 2
       );
+    }
+
+    /* A bare card has no frame or padding, so its title starts at the item's top. */
+    .feature-timeline__item--bare {
+      --feature-marker-center: calc(var(--feature-title-size) * var(--feature-title-leading) / 2);
     }
 
     /* The rail is as tall as the item, so each item's line meets the next's. */
@@ -165,6 +173,12 @@ const dot = size === 'dot' && !medal;
       border: var(--feature-card-border);
       border-radius: var(--feature-card-radius);
       background: var(--feature-card-bg);
+    }
+
+    .feature-timeline__card--bare {
+      padding: 0;
+      border: 0;
+      background: none;
     }
 
     .feature-timeline__item:last-child .feature-timeline__card {
