@@ -5,6 +5,7 @@
 // Optional fields display only when present (docs/content-model.md#situational-fields).
 import type { ItemStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { present, whenPresent } from '../../lib/display';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import { chargesLine, spellLine, subtitleMarkdown } from '../../lib/item';
 import { baseLookup, loadRules } from '../../lib/rules';
 import type { PropertyLine, TemplateProps } from '../../lib/template';
@@ -40,7 +41,7 @@ const subtitle = { markdown: subtitleMarkdown(s, baseLookup(loadRules())), refs 
     <section class="item-card__spells">
       <Heading level={level + 1} class="statblock-heading item-card__heading">Spells</Heading>
       <ul>
-        {spells.map((spell) => <li>{spell.name}{present(spell.notes) && ` (${spell.notes})`}</li>)}
+        {spells.map((spell) => <li><Fragment set:html={renderInlineMarkdown(spell.markdown, refs)} />{present(spell.notes) && ` (${spell.notes})`}</li>)}
       </ul>
     </section>
   )}
