@@ -23,7 +23,7 @@ interface Props {
 const { medal, size = 'medal', outlined = false, as = 'section' } = Astro.props;
 const dot = size === 'dot' && !medal;
 ---
-<div class:list={['feature-timeline__item', dot && 'feature-timeline__item--dot']}>
+<div class="feature-timeline__item">
   <div class="feature-timeline__rail">
     <div class="feature-timeline__marker">
     <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat', dot && 'feature-timeline__medal--dot']}>
@@ -125,7 +125,8 @@ const dot = size === 'dot' && !medal;
     }
 
     /* A bullet-sized dot on a narrow rail, filled. */
-    .feature-timeline__item--dot {
+    /* The rail is as wide as the timeline's widest marker: narrow only when every marker is a dot. */
+    :global(.feature-timeline:not(:has(.feature-timeline__medal:not(.feature-timeline__medal--dot)))) {
       --feature-medal-col: var(--feature-dot-col);
     }
 
