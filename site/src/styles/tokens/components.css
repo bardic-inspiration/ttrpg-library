@@ -254,19 +254,24 @@
     --feature-card-bg: var(--sheet-bg);
     --feature-card-border: var(--border-width) solid var(--color-rule);
     --feature-card-radius: var(--radius-popover);
-    --feature-card-padding: var(--space-s) var(--space-m);
+    --feature-card-pad-block: var(--space-s);
+    --feature-card-pad-inline: var(--space-m);
     --feature-title-size: var(--statblock-screen-heading-size);
     --feature-timeline-gap: var(--space-s);
     --feature-medal-col-compact: var(--size-feature-medal-col-compact);
     --feature-medal-size-compact: var(--size-feature-medal-compact);
     --feature-medal-top-size-compact: var(--font-size-feature-medal-top-compact);
     --feature-medal-num-size-compact: var(--font-size-feature-medal-compact);
-    --feature-card-padding-compact: var(--space-xs) var(--space-s);
+    --feature-card-pad-block-compact: var(--space-xs);
+    --feature-card-pad-inline-compact: var(--space-s);
     --feature-title-size-compact: var(--statblock-screen-subheading-size);
     --feature-timeline-gap-compact: var(--space-xs);
     --feature-dot-size: var(--size-feature-dot);
     --feature-dot-col: var(--size-feature-dot-col);
-    --feature-dot-offset: 1.1rem;
+    /* The clear space around a marker where it masks the rail's line, and the title's line height the marker centers on. */
+    --feature-marker-gap: var(--space-2xs);
+    --feature-title-leading: var(--leading-heading);
+    --feature-mask-bg: var(--sheet-bg);
 
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);

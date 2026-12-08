@@ -58,7 +58,7 @@ const medals = partMedals(s.parts);
   {mode === 'screen' ? (
     <Timeline compact class="module-timeline">
       {s.parts.map((part, index) => (
-        <TimelineItem as="div" medal={medals[index]} outlined={medals[index] === undefined} last={index === s.parts.length - 1}>
+        <TimelineItem as="div" medal={medals[index]} outlined={medals[index] === undefined}>
           <KitPart part={part} kit={kit} id={ids[index]} />
         </TimelineItem>
       ))}

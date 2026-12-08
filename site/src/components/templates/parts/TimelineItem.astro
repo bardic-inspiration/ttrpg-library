@@ -1,6 +1,8 @@
 ---
-// One item of a `Timeline`: its medal on the rail, solid or outlined, with a small word over a
-// number or empty, a line down to the next item's, and its card holding the item.
+// One item of a `Timeline`: its marker on the rail, centered on the first line of the card's
+// title, and its card holding the item. The rail's line is continuous from the first marker to the
+// last; each marker, a medal (solid or outlined, a small word over a number, or empty) or a dot,
+// masks the line with clear space around it.
 interface Props {
   /**
    * The medal's small word and its number ("Level", 3), and what it reads as when the word is
@@ -14,17 +16,16 @@ interface Props {
   size?: 'medal' | 'dot';
   /** An outlined medal, as for a repeat level or an item with no number. */
   outlined?: boolean;
-  /** The last item, with no line below its medal. */
-  last?: boolean;
   /** The card's element: a section, or a div for an item that is a section itself. */
   as?: 'section' | 'div';
 }
 
-const { medal, size = 'medal', outlined = false, last = false, as = 'section' } = Astro.props;
+const { medal, size = 'medal', outlined = false, as = 'section' } = Astro.props;
 const dot = size === 'dot' && !medal;
 ---
 <div class:list={['feature-timeline__item', dot && 'feature-timeline__item--dot']}>
   <div class="feature-timeline__rail">
+    <div class="feature-timeline__marker">
     <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat', dot && 'feature-timeline__medal--dot']}>
       {medal && medal.label === undefined && (
         <>
@@ -40,7 +41,7 @@ const dot = size === 'dot' && !medal;
         </>
       )}
     </div>
-    {!last && <div class="feature-timeline__line" aria-hidden="true" />}
+    </div>
   </div>
   {as === 'div' ? (
     <div class="feature-timeline__card"><slot /></div>
@@ -57,10 +58,51 @@ const dot = size === 'dot' && !medal;
       gap: var(--feature-timeline-gap);
     }
 
+    .feature-timeline__item {
+      /* Where the title's first line is centered, down from the card's top. */
+      --feature-marker-center: calc(
+        var(--border-width) + var(--feature-card-pad-block) + var(--feature-title-size) * var(--feature-title-leading) / 2
+      );
+    }
+
+    /* The rail is as tall as the item, so each item's line meets the next's. */
     .feature-timeline__rail {
+      position: relative;
+    }
+
+    .feature-timeline__rail::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 50%;
+      inline-size: var(--border-width-strong);
+      translate: -50% 0;
+      background: var(--feature-rail-color);
+    }
+
+    .feature-timeline__item:first-child .feature-timeline__rail::before {
+      inset-block-start: var(--feature-marker-center);
+    }
+
+    .feature-timeline__item:last-child .feature-timeline__rail::before {
+      inset-block-end: auto;
+      block-size: var(--feature-marker-center);
+    }
+
+    .feature-timeline__item:only-child .feature-timeline__rail::before {
+      display: none;
+    }
+
+    /* Any marker (medal, dot, icon) goes in here: the padding masks the line behind it. */
+    .feature-timeline__marker {
+      position: absolute;
+      inset-block-start: var(--feature-marker-center);
+      inset-inline-start: 50%;
+      translate: -50% -50%;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: var(--feature-marker-gap);
+      border-radius: var(--radius-pill);
+      background: var(--feature-mask-bg);
     }
 
     .feature-timeline__medal {
@@ -82,7 +124,7 @@ const dot = size === 'dot' && !medal;
       color: var(--feature-medal-repeat-text);
     }
 
-    /* A bullet-sized dot on a narrow rail, filled, level with the card title's first line. */
+    /* A bullet-sized dot on a narrow rail, filled. */
     .feature-timeline__item--dot {
       --feature-medal-col: var(--feature-dot-col);
     }
@@ -90,7 +132,6 @@ const dot = size === 'dot' && !medal;
     .feature-timeline__medal--dot {
       inline-size: var(--feature-dot-size);
       block-size: var(--feature-dot-size);
-      margin-block-start: var(--feature-dot-offset);
       border-radius: var(--radius-pill);
       background: var(--feature-medal-bg);
     }
@@ -112,13 +153,6 @@ const dot = size === 'dot' && !medal;
       line-height: var(--leading-tight);
     }
 
-    .feature-timeline__line {
-      flex: 1;
-      inline-size: var(--border-width-strong);
-      margin-block: var(--space-3xs);
-      background: var(--feature-rail-color);
-    }
-
     /* One column as wide as the card: an `auto` track would grow to a wide table's width. */
     .feature-timeline__card {
       display: grid;
@@ -126,7 +160,7 @@ const dot = size === 'dot' && !medal;
       gap: var(--flow-text);
       min-inline-size: 0;
       margin-block-end: var(--feature-timeline-gap);
-      padding: var(--feature-card-padding);
+      padding: var(--feature-card-pad-block) var(--feature-card-pad-inline);
       border: var(--feature-card-border);
       border-radius: var(--feature-card-radius);
       background: var(--feature-card-bg);
