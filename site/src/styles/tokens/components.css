@@ -19,6 +19,9 @@
     --header-blur: var(--blur-bar);
     --header-border-color: var(--color-rule);
     --site-title-size: var(--text-h4);
+    /* The logo, about twice the height of the title text it replaces. */
+    --logo-landing-height: calc(var(--title-landing) * 2);
+    --logo-contents-height: calc(var(--text-h4) * 2);
     --shell-columns: minmax(0, 1fr);
     --menu-button-display: inline-flex;
     /* The contents sidebar: in flow after the page without JavaScript, a drawer with it. */
