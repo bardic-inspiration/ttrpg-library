@@ -1,0 +1,88 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "dew-fox",
+  "name": "Dew Fox",
+  "summary": "A small fox with a coat that glitters like dew at dawn and a habit of leaving illusory copies of itself behind.",
+  "description": "Dew foxes hunt at the edge of morning, when the light is soft enough to hide a fox that is not quite where it appears to be. Hunters call a missed shot a dew-fox miss and mean it kindly, and the foxes are said to leave one chicken out of every hundred for luck.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "fey",
+    "alignment": "neutral",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 6,
+    "speed": {
+      "walk": 40
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 16,
+      "con": 12,
+      "int": 6,
+      "wis": 14,
+      "cha": 12
+    },
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Sylvan"
+      ]
+    },
+    "cr": 0.5,
+    "actions": [
+      {
+        "name": "Bite",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "piercing"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Dew Double",
+        "kind": "other",
+        "text": "When a creature the fox can see hits it with an attack roll, the fox can cause the attack to hit an illusory double instead. The attack misses, the double vanishes, and the fox moves up to 10 feet without provoking {ref:glossary/opportunity-attacks}.",
+        "uses": "1/day"
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "noSaveDc": true,
+      "noComponents": "spell",
+      "atWill": [
+        {
+          "ref": "spell/dancing-lights"
+        },
+        {
+          "ref": "spell/minor-illusion"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

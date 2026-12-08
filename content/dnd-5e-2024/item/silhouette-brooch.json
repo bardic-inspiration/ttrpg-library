@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silhouette-brooch",
+  "name": "Silhouette Brooch",
+  "summary": "A black cameo brooch that carries a sliver of someone else's shadow.",
+  "description": "The cameo shows a profile in darker black on black, and no two people agree on which way it faces. Pinned to a cloak, it drinks the edges of the wearer.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/silhouette-mantle"
+        }
+      }
+    ],
+    "effect": "While wearing this brooch, you can cast *{ref:spell/silhouette-mantle}* from it, regaining the ability to do so at dusk."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

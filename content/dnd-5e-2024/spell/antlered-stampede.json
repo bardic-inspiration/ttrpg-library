@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "antlered-stampede",
+  "name": "Antlered Stampede",
+  "summary": "Sends a spectral herd of stags through a line of creatures, battering and trampling them.",
+  "description": "The ground drums before anything is seen, and then the antlers come out of nowhere, silver in the moonlight.",
+  "stats": {
+    "level": 5,
+    "school": "conjuration",
+    "classes": [
+      {
+        "ref": "class/druid"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/sorcerer"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self",
+      "area": {
+        "shape": "line",
+        "size": 60
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a shed antler tine"
+      }
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "A spectral herd of antlered stags thunders out from you in a 60-foot {ref:glossary/line} that is 10 feet wide. Each creature in the Line makes a Dexterity saving throw, taking 6d8 Force damage on a failed save or half as much damage on a successful one. A creature that fails the save is also pushed 10 feet away from you and has the {ref:condition/prone} condition if it is Large or smaller.",
+    "higherLevels": "The damage increases by 1d8 for each spell slot level above 5."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

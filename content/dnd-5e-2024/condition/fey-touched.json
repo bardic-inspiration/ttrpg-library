@@ -1,6 +1,6 @@
 {
   "ruleset": "dnd-5e-2024",
-  "source": "Bardic's Compendium of Test Fixtures",
+  "source": "Of Faeries and Shadows",
   "author": "bardic-inspiration",
   "type": "condition",
   "id": "fey-touched",
@@ -34,6 +34,7 @@
       "issues": [
         359
       ]
-    }
+    },
+    "updatedAt": "2026-12-08"
   }
 }

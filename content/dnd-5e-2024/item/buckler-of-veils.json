@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "buckler-of-veils",
+  "name": "Buckler of Veils",
+  "summary": "A round shield woven from layered shadow that fades arrows aside.",
+  "description": "It's lighter than it looks and colder than it should be, and sentries who carry one find their own shadow standing a half step in front of them. It never needs polishing, which seems to bother some owners.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/shield"
+        }
+      ]
+    },
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 1
+      }
+    ],
+    "effect": "You have a +1 bonus to {ref:glossary/armor-class} while wielding this magic shield. This bonus is in addition to the shield's normal bonus to AC. In addition, when a creature you can see makes a ranged attack roll against you, you can take a {ref:glossary/reaction} to impose {ref:glossary/disadvantage} on it as the shield's shadow rises in front of you. Once you use this property, you can't use it again until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

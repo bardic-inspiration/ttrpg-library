@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "creeping-fade",
+  "name": "Creeping Fade",
+  "summary": "Curses a creature so that it thins toward nothing, a little more with every turn.",
+  "description": "The first sign is a missing reflection. The second is a friend who looks at you and cannot quite find your face.",
+  "stats": {
+    "level": 4,
+    "school": "necromancy",
+    "classes": [
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a faded ribbon"
+      }
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Choose a creature you can see within range. The target makes a Constitution saving throw. On a failed save, it gains 1 stage of the {ref:condition/fading} condition and gains 1 more stage at the end of each of its turns for the duration. At the end of each of its turns, it repeats the saving throw, ending the spell on itself on a success. Any stages gained remain when the spell ends.",
+    "higherLevels": "When you cast this spell using a spell slot of level 5 or higher, you can target one additional creature for each slot level above 4."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

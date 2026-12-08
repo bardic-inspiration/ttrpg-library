@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "acorn-purse",
+  "name": "Acorn Purse",
+  "summary": "A small purse of oak-leaf cloth that can turn pocket litter into passable coin.",
+  "description": "Stitched with grass thread by someone who had no use for money and a great deal of use for the faces of those who took it. Honest merchants refuse to touch it, and dishonest ones refuse to admit why.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "charges": {
+      "max": 1,
+      "recharge": "1 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/faerie-gold"
+        },
+        "chargeCost": 1,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While holding this purse, you can expend its charge to cast *{ref:spell/faerie-gold}* from it, using up to ten Tiny objects you drop from the purse as the targets. The spell requires no Material component when cast this way."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

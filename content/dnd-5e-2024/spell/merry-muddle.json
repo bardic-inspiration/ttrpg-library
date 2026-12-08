@@ -1,0 +1,60 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "merry-muddle",
+  "name": "Merry Muddle",
+  "summary": "Scatters enemies and allies alike across a battlefield in a burst of glitter and laughter.",
+  "description": "Everyone swears afterward that they were standing somewhere else, and that someone is giggling just out of sight.",
+  "stats": {
+    "level": 6,
+    "school": "conjuration",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 120,
+      "area": {
+        "shape": "sphere",
+        "size": 30
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true,
+      "m": {
+        "text": "a pinch of glitter"
+      }
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "Each creature of your choice in a 30-foot-radius {ref:glossary/sphere} centered on a point within range makes a Charisma saving throw. A willing creature can choose to fail. On a failed save, a creature vanishes in a puff of glitter and reappears in an unoccupied space of your choice within the Sphere that you can see. It then has {ref:glossary/disadvantage} on attack rolls until the end of its next turn.",
+    "higherLevels": "When you cast this spell using a spell slot of level 7 or higher, the radius of the {ref:glossary/sphere} increases by 10 feet for each slot level above 6."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

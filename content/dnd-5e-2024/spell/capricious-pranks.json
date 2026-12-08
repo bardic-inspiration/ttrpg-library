@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "capricious-pranks",
+  "name": "Capricious Pranks",
+  "summary": "Fills one creature with fey whims that trip, tickle, and tangle it from turn to turn.",
+  "description": "Spoken in a sing-song voice with a smile that never reaches the eyes. The victim's shoelaces, hat, and dignity are the first to go.",
+  "stats": {
+    "level": 2,
+    "school": "enchantment",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 60
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "Choose a creature you can see within range. The target makes a Wisdom saving throw. On a failed save, a fey whim seizes it for the duration. At the start of each of its turns, the target rolls 1d6, and the result in the Prank table applies until the start of its next turn. At the end of each of its turns, the target repeats the saving throw, ending the spell on itself on a success.\n\n**Prank**\n\n| 1d6 | Prank |\n|---|---|\n| 1 | ***Tied Laces.*** The target's {ref:glossary/speed} is halved, and it has {ref:glossary/disadvantage} on Dexterity saving throws. |\n| 2 | ***Giggles.*** The target has Disadvantage on attack rolls. |\n| 3 | ***Dizzy Spin.*** The target can't take a {ref:glossary/bonus-action} or a {ref:glossary/reaction}. |\n| 4 | ***Yawns.*** The target can take either an action or a Bonus Action on its turn, not both. |\n| 5 | ***Itchy Thistles.*** The target has Disadvantage on Constitution saving throws and takes 1d6 Piercing damage. |\n| 6 | ***Whim.*** The target gains 1 stage of the {ref:condition/fey-touched} condition. |",
+    "higherLevels": "When you cast this spell using a spell slot of level 4 or higher, you can target one additional creature for each slot level above 2. Each target rolls on the Prank table separately."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "fade-to-shadow",
+  "name": "Fade to Shadow",
+  "summary": "Turns you into a living shadow that drifts through creatures and walls.",
+  "description": "The caster steps out of their own outline and then forgets, for a minute, which of them is the shadow.",
+  "stats": {
+    "level": 6,
+    "school": "transmutation",
+    "classes": [
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "self"
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": true
+    },
+    "effect": "You become a living shadow for the duration. You have the {ref:condition/fading} condition at stage 6, even if you had a lower stage or none, and its effects apply to you. You also gain the following benefits:\n\n***Hollow Body.*** You have {ref:glossary/resistance} to Bludgeoning, Piercing, and Slashing damage.\n\n***Drifting.*** You have a {ref:glossary/fly-speed} of 30 feet and can hover. You can move through other creatures and objects as if they were {ref:glossary/difficult-terrain}. You take 1d10 Force damage if you end your turn inside an object.\n\nWhen the spell ends, you return to the stage you had before plus 1."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

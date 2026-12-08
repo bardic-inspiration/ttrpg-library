@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "wand-of-capricious-pranks",
+  "name": "Wand of Capricious Pranks",
+  "summary": "A twisting hazel wand that sprays pollen and loosens shoelaces.",
+  "description": "Its tip is tied with a ribbon that changes color when no one is looking. The first owner is said to have been a prankster who was cursed to never find his own hat.",
+  "stats": {
+    "category": "wand",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true,
+      "requirement": "by a spellcaster"
+    },
+    "charges": {
+      "max": 7,
+      "recharge": "1d6 + 1 daily at dawn",
+      "depletion": "If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into a spray of wildflower petals and is destroyed."
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/mirthful-pollen"
+        },
+        "chargeCost": 1,
+        "saveDc": 13
+      },
+      {
+        "spell": {
+          "ref": "spell/capricious-pranks"
+        },
+        "chargeCost": 2,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While holding this wand, you can take a {ref:glossary/magic} action to expend 1 or more of its charges to cast one of the spells from it. *{ref:spell/mirthful-pollen}* cast from the wand always deals 1d4 Psychic damage, regardless of your level."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

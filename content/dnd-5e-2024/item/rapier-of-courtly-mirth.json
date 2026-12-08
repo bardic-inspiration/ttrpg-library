@@ -1,0 +1,49 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "rapier-of-courtly-mirth",
+  "name": "Rapier of Courtly Mirth",
+  "summary": "A gold rapier that cuts with laughter, leaving its victims dazed and giggling.",
+  "description": "The blade has the pleasant ring of a good glass struck once. Duelists who face it say the hardest thing is to stay angry.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/rapier"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/hideous-laughter"
+        },
+        "saveDc": 17
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 3
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 3
+      }
+    ],
+    "effect": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon. When you hit a creature with it, the target takes an extra 2d6 Psychic damage. When you roll a 20 on the attack roll, the target also gains 1 stage of the {ref:condition/fey-touched} condition. You can also cast *{ref:spell/hideous-laughter}* from the rapier, regaining the ability to do so when you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

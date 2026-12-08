@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "mail-of-woven-dusk",
+  "name": "Mail of Woven Dusk",
+  "summary": "Light armor spun from dusk that turns a blow aside at the cost of a little of you.",
+  "description": "The mesh is knit of something that looks like smoke and feels like cold silk, and it fits so closely that the wearer's shadow looks a size too big. Priests of the dawn refuse to bless it, and priests of the dusk refuse to look at it.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "any": [
+        {
+          "ref": "equipment/light-armor"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to {ref:glossary/armor-class} while wearing this magic armor, and you have {ref:glossary/resistance} to Necrotic damage. When you take damage while in {ref:glossary/dim-light} or {ref:glossary/darkness}, you can take a {ref:glossary/reaction} to gain 1 stage of the {ref:condition/fading} condition and reduce the damage by 2d10. You can't use this property if you are at stage 6."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

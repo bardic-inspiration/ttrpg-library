@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "lantern-of-motes",
+  "name": "Lantern of Motes",
+  "summary": "A hooded lantern full of drifting motes that can paint creatures in glittering light.",
+  "description": "The glass is smoky with moth scales, and the flame inside burns the green of new leaves. A moth that lands on it is a good omen, and a lantern that stays lit in a wind that should have put it out is a better one.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/faerie-fire"
+        },
+        "chargeCost": 1,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While lit, this hooded lantern sheds {ref:glossary/bright-light} in a 20-foot radius and {ref:glossary/dim-light} for an additional 20 feet, and glittering motes drift through the light. While holding the lantern, you can take a {ref:glossary/magic} action to expend 1 of its charges to cast *{ref:spell/faerie-fire}* from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

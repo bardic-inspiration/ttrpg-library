@@ -1,0 +1,130 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "murmur-shade",
+  "name": "Murmur Shade",
+  "summary": "A hooded phantom whose whispered doubts drain courage and silence spellcasters.",
+  "description": "Murmur shades gather wherever words have been left unsaid, and they speak in the voices of those the living failed. They cannot be argued with, because they know the arguments already.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 8,
+    "speed": {
+      "walk": 0,
+      "fly": 40,
+      "hover": true
+    },
+    "abilities": {
+      "str": 6,
+      "dex": 14,
+      "con": 10,
+      "int": 10,
+      "wis": 12,
+      "cha": 14
+    },
+    "resistances": [
+      "acid",
+      "cold",
+      "fire",
+      "lightning",
+      "thunder"
+    ],
+    "immunities": {
+      "damage": [
+        "necrotic",
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 1,
+    "traits": [
+      {
+        "name": "Incorporeal Movement",
+        "kind": "other",
+        "text": "The shade can move through other creatures and objects as if they were {ref:glossary/difficult-terrain}. It takes {dmg:1d10:force} if it ends its turn inside an object."
+      },
+      {
+        "name": "Sunlight Weakness",
+        "kind": "other",
+        "text": "While in sunlight, the shade has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Whispering Touch",
+        "kind": "melee-attack",
+        "ability": "cha",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d6",
+            "ability": "cha",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Dusk Murmur",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature within 30 feet of the shade that can hear it"
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target can't cast spells with a Verbal component until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

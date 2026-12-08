@@ -1,0 +1,112 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "silhouette-stalker",
+  "name": "Silhouette Stalker",
+  "summary": "A tall shadow cut loose from its owner that stalks the living in the gloom and strikes from behind.",
+  "description": "Silhouette stalkers are the shadows of people who died in the dark and refuse to forget it. They follow a living victim from lamp to lamp, closing the distance a step at a time, and are always seen last by the one they follow.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 14,
+    "speed": {
+      "walk": 40
+    },
+    "abilities": {
+      "str": 8,
+      "dex": 18,
+      "con": 14,
+      "int": 10,
+      "wis": 12,
+      "cha": 12
+    },
+    "skills": {
+      "stealth": "expertise"
+    },
+    "resistances": [
+      "cold",
+      "necrotic",
+      "Bludgeoning, Piercing, and Slashing from nonmagical attacks"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Shadow Stealth",
+        "kind": "other",
+        "text": "While in {ref:glossary/dim-light} or {ref:glossary/darkness}, the stalker can take the {ref:glossary/hide} action as a {ref:glossary/bonus-action}."
+      },
+      {
+        "name": "Ambusher",
+        "kind": "other",
+        "text": "In the first round of combat, the stalker has {ref:glossary/advantage} on attack rolls against any creature that hasn't taken a turn yet."
+      },
+      {
+        "name": "Sunlight Weakness",
+        "kind": "other",
+        "text": "While in sunlight, the stalker has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The stalker makes two Shadow Blade attacks."
+      },
+      {
+        "name": "Shadow Blade",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d6",
+            "type": "necrotic"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

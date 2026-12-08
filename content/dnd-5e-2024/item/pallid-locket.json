@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "pallid-locket",
+  "name": "Pallid Locket",
+  "summary": "A pale silver locket that guards against fading and lets a long sleep restore a little extra of you.",
+  "description": "Inside is a pressed white flower that was never any particular kind. The locket is cold to the touch but gets warmer the more of its wearer is still there.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this locket, you have {ref:glossary/advantage} on saving throws that would give you a stage of the {ref:condition/fading} condition. In addition, when you finish a {ref:glossary/long-rest}, you lose 1 additional stage of the condition."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

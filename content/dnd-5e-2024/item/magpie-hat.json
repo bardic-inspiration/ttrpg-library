@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "magpie-hat",
+  "name": "Magpie Hat",
+  "summary": "A wide hat of black and white feathers that looses a swarm of pixies to pillage a battlefield.",
+  "description": "The brim is hung with small bright things that were not there when it was bought, and the owner is never quite sure whose they were. The hat is fond of stealing and indifferent to apology.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 8,
+      "recharge": "1d4 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/pilfering-swarm"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While wearing this hat, you have {ref:glossary/advantage} on Dexterity (Sleight of Hand) checks, and you can take a {ref:glossary/magic} action to expend 3 of its charges to cast *{ref:spell/pilfering-swarm}* from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

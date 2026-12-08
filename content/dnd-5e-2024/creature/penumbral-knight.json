@@ -1,0 +1,117 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "penumbral-knight",
+  "name": "Penumbral Knight",
+  "summary": "An undead knight in plate of dark smoke whose aura thins the living where they stand.",
+  "description": "Penumbral knights guard the thresholds of the Shadowfell, bound by oaths whose terms have long been forgotten. They fight in total silence and sleep standing, and their armor is warm to the touch, as though it still remembered a body.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 18,
+      "note": "plate"
+    },
+    "hitDice": 21,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 12,
+      "con": 16,
+      "int": 12,
+      "wis": 14,
+      "cha": 16
+    },
+    "saveProficiencies": [
+      "wis",
+      "cha"
+    ],
+    "resistances": [
+      "necrotic"
+    ],
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "gear": [
+      {
+        "ref": "equipment/plate-armor"
+      },
+      {
+        "ref": "equipment/longsword"
+      }
+    ],
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 8,
+    "traits": [
+      {
+        "name": "Aura of Fading",
+        "kind": "other",
+        "text": "Each creature other than an Undead that starts its turn within 10 feet of the knight makes a {dc:cha} Wisdom saving throw. On a failed save, it gains 1 stage of the {ref:condition/fading} condition. A creature that succeeds on the save is immune to this aura for 24 hours."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The knight makes three Gloamblade attacks."
+      },
+      {
+        "name": "Gloamblade",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "slashing"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Shadow Parry",
+        "kind": "other",
+        "text": "The knight adds 3 to its AC against one melee attack that would hit it. To do so, the knight must see the attacker and be wielding a melee weapon."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

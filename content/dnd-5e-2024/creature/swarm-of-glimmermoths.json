@@ -1,0 +1,125 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "swarm-of-glimmermoths",
+  "name": "Swarm of Glimmermoths",
+  "summary": "A cloud of glowing moths whose wing-dust blinds and dazes anything caught in it.",
+  "description": "Glimmermoths rise from fey meadows in clouds at dusk, drawn to lanterns and the faces of the lost. Their scales shimmer in colors that have no names, and travelers who watch too long wake with powder on their eyelashes and no memory of the evening.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "fey",
+    "swarm": "tiny",
+    "shortName": "swarm",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 8,
+    "speed": {
+      "walk": 0,
+      "fly": 30
+    },
+    "abilities": {
+      "str": 3,
+      "dex": 14,
+      "con": 11,
+      "int": 3,
+      "wis": 10,
+      "cha": 8
+    },
+    "resistances": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        },
+        {
+          "ref": "condition/frightened"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        },
+        {
+          "ref": "condition/stunned"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": []
+    },
+    "cr": 1,
+    "traits": [
+      {
+        "name": "Glimmering Motes",
+        "kind": "other",
+        "text": "The swarm sheds {ref:glossary/dim-light} in a 10-foot radius."
+      },
+      {
+        "name": "Swarm",
+        "kind": "other",
+        "text": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny moth. The swarm can't regain {ref:glossary/hit-points} or gain {ref:glossary/temporary-hit-points}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Dazzling Wings",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "psychic"
+          }
+        ]
+      },
+      {
+        "name": "Blinding Scales",
+        "kind": "save",
+        "ability": "dex",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in the swarm's space"
+        },
+        "damage": [
+          {
+            "dice": "2d6",
+            "type": "poison"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/blinded} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "armor-of-woven-bark",
+  "name": "Armor of Woven Bark",
+  "summary": "Medium armor woven from living bark and sinew that can snare enemies in roots.",
+  "description": "Wearers describe it as itching in spring and sulking in winter. A woodcutter who tried to cut a piece of it free found that his axe went dull on the first stroke.",
+  "stats": {
+    "category": "armor",
+    "baseItem": {
+      "any": [
+        {
+          "ref": "equipment/medium-armor"
+        }
+      ]
+    },
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/entangle"
+        },
+        "saveDc": 15
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ac-bonus",
+        "value": 2
+      }
+    ],
+    "effect": "You have a +2 bonus to {ref:glossary/armor-class} while wearing this magic armor. While wearing it, you can cast *{ref:spell/entangle}* from it, regaining the ability to do so when you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

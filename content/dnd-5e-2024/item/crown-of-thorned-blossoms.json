@@ -1,0 +1,51 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "crown-of-thorned-blossoms",
+  "name": "Crown of Thorned Blossoms",
+  "summary": "A woven crown of thorns and blossoms that makes a monarch of the wearer and sends stag-herds at their enemies.",
+  "description": "The blossoms are different every morning, and the thorns are always sharp. Its wearer never seems to mind bleeding, and no one who has worn it has ever been called plain.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 20,
+      "recharge": "1d6 + 4 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/antlered-stampede"
+        },
+        "chargeCost": 5,
+        "saveDc": 17
+      },
+      {
+        "spell": {
+          "ref": "spell/merry-muddle"
+        },
+        "chargeCost": 6,
+        "saveDc": 17
+      }
+    ],
+    "modifiers": [
+      {
+        "kind": "ability-set",
+        "ability": "cha",
+        "value": 20
+      }
+    ],
+    "effect": "Your Charisma score is 20 while you wear this crown, unless it is already higher. You also have {ref:glossary/advantage} on saving throws against the {ref:condition/charmed} condition. While wearing the crown, you can take a {ref:glossary/magic} action to expend 5 or more of its charges to cast one of the spells from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

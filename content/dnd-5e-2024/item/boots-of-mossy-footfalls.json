@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "boots-of-mossy-footfalls",
+  "name": "Boots of Mossy Footfalls",
+  "summary": "Soft boots lined with living moss that make a walker quiet and sure-footed in the wild.",
+  "description": "The moss is damp even in a drought and grows a little each spring, and cutting it back is bad luck. They fit whoever wears them, and they smell of the forest floor after rain.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While wearing these boots, you ignore {ref:glossary/difficult-terrain} caused by nonmagical plants and mud, and you leave no tracks on natural ground. You also have {ref:glossary/advantage} on Dexterity (Stealth) checks made in a forest, a meadow, or another place thick with plants."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "gloves-of-pinned-shadows",
+  "name": "Gloves of Pinned Shadows",
+  "summary": "Dark kidskin gloves with silver pins sewn into the fingertips that can pin a creature's shadow to the ground.",
+  "description": "The pins are long needles of black glass, and the thumb is stitched with a seamstress's mark worn almost to nothing. The wearer's hands feel faintly cold and slightly distant.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d3 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/shadow-pin"
+        },
+        "chargeCost": 1,
+        "saveDc": 13
+      }
+    ],
+    "effect": "While wearing these gloves, you can take a {ref:glossary/magic} action to expend 1 of their charges to cast *{ref:spell/shadow-pin}* from them."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

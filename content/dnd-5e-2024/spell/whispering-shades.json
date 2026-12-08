@@ -1,0 +1,58 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "whispering-shades",
+  "name": "Whispering Shades",
+  "summary": "Asks the shadows of an area who has passed through it.",
+  "description": "The shadows remember only what they saw while they stood a little taller, in lamplight or at dusk.",
+  "stats": {
+    "level": 1,
+    "school": "divination",
+    "classes": [
+      {
+        "ref": "class/bard"
+      },
+      {
+        "ref": "class/ranger"
+      },
+      {
+        "ref": "class/sorcerer"
+      },
+      {
+        "ref": "class/warlock"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": true,
+    "range": {
+      "kind": "self",
+      "area": {
+        "shape": "emanation",
+        "size": 30
+      }
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "instantaneous",
+      "concentration": false
+    },
+    "effect": "You ask the shadows within a 30-foot {ref:glossary/emanation} originating from you what has passed through it. You learn how many creatures passed through the area during the last hour, their sizes and creature types, and the direction each left in. The shadows remember only creatures that passed through while the area was in {ref:glossary/dim-light} or {ref:glossary/darkness}."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

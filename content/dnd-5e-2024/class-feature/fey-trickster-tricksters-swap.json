@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "fey-trickster-tricksters-swap",
+  "name": "Trickster's Swap",
+  "stats": {
+    "levels": [
+      14
+    ],
+    "text": "When a creature you can see makes an attack roll against you, you can take a {ref:glossary/reaction} to swap places with another creature you can see within 30 feet of you. An unwilling creature makes a Charisma saving throw against your spell save DC, and the swap happens only if it fails. After the swap, the attack roll is compared to the other creature's {ref:glossary/armor-class} and targets it instead.\n\nOnce you use this feature, you can't use it again until you finish a {ref:glossary/long-rest}. You can also restore your use of it by expending two uses of your Bardic Inspiration."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

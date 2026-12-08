@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "the-emptiness-unmaking-silence",
+  "name": "Unmaking Silence",
+  "stats": {
+    "levels": [
+      14
+    ],
+    "text": "As a {ref:glossary/magic} action, you unleash a 30-foot {ref:glossary/emanation} of the Emptiness originating from you. Each creature of your choice in the area makes a Wisdom saving throw against your spell save DC. On a failed save, a creature takes 8d8 Necrotic damage, gains 2 stages of the {ref:condition/fading} condition, and can't speak or cast spells with a Verbal component until the end of its next turn. On a successful save, it takes half as much damage and suffers none of the other effects.\n\nOnce you use this feature, you can't use it again until you finish a {ref:glossary/long-rest} unless you expend a Pact Magic spell slot to restore your use of it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "toadstool-hopper",
+  "name": "Toadstool Hopper",
+  "summary": "A squat, bounding fey toad with a spotted cap that puffs out a cloud of spores when it is cornered.",
+  "description": "Hoppers gather in the rings where mushrooms spring up overnight, and they are held to guard the places where the fey cross. Mushroom-gatherers know to knock softly on a cap before picking it, and to run if it knocks back.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "fey",
+    "alignment": "neutral",
+    "ac": {
+      "value": 12
+    },
+    "hitDice": 4,
+    "speed": {
+      "walk": 20
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 12,
+      "con": 14,
+      "int": 4,
+      "wis": 10,
+      "cha": 8
+    },
+    "senses": {
+      "darkvision": 30
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Sylvan"
+      ]
+    },
+    "cr": 0.25,
+    "traits": [
+      {
+        "name": "Standing Leap",
+        "kind": "other",
+        "text": "The hopper's long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "str",
+            "type": "piercing"
+          }
+        ]
+      },
+      {
+        "name": "Spore Puff",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature other than a Fey within 10 feet of the hopper"
+        },
+        "damage": [
+          {
+            "dice": "1d6",
+            "type": "poison"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/poisoned} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

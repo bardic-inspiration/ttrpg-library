@@ -1,0 +1,114 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "gossamer-weaver",
+  "name": "Gossamer Weaver",
+  "summary": "A silk-draped spider-fey that wraps its prey in dream-thread and drags it into the high branches.",
+  "description": "Weavers hang their webs between the oldest trees of the fey wood, strung with dew, bone, and the occasional lost ring. A weaver's silk is prized by tailors and feared by everyone else, and those caught in it sometimes wake up in a nest of their own stitched-up days.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "fey",
+    "alignment": "chaotic neutral",
+    "ac": {
+      "value": 14,
+      "note": "natural armor"
+    },
+    "hitDice": 12,
+    "speed": {
+      "walk": 30,
+      "climb": 30
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 16,
+      "con": 14,
+      "int": 10,
+      "wis": 14,
+      "cha": 12
+    },
+    "skills": {
+      "perception": "proficient",
+      "stealth": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Sylvan"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "kind": "other",
+        "text": "The weaver can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Web Walker",
+        "kind": "other",
+        "text": "The weaver ignores movement restrictions caused by webs."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The weaver makes one Bite attack and one Silken Lash attack."
+      },
+      {
+        "name": "Bite",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d6",
+            "type": "poison"
+          }
+        ]
+      },
+      {
+        "name": "Silken Lash",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 15,
+        "damage": [
+          {
+            "dice": "1d10",
+            "ability": "dex",
+            "type": "slashing"
+          }
+        ],
+        "onHit": "A Large or smaller target is pulled up to 10 feet straight toward the weaver."
+      },
+      {
+        "name": "Gossamer Net",
+        "kind": "save",
+        "ability": "dex",
+        "recharge": "5-6",
+        "save": {
+          "ability": "dex",
+          "targets": "each creature in a 10-foot Cube originating from a point within 30 feet of the weaver"
+        },
+        "onFailure": "The target has the {ref:condition/restrained} condition (escape {dc:dex})."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

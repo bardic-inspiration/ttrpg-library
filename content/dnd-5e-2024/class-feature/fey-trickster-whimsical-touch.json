@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "fey-trickster-whimsical-touch",
+  "name": "Whimsical Touch",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "When a creature fails a saving throw against a Bard spell you cast, you can expend one use of your Bardic Inspiration (no action required) to cause the creature to gain 1 stage of the {ref:condition/fey-touched} condition. You can do this only once per turn."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

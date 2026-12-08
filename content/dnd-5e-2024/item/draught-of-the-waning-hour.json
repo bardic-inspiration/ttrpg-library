@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "draught-of-the-waning-hour",
+  "name": "Draught of the Waning Hour",
+  "summary": "A smoky gray draught that makes you hard to spot in dim places, and leaves you a little fainter for it.",
+  "description": "It tastes of cold ashes and old wax, and a drinker's shadow runs a few seconds behind them for the whole hour. Alchemists who sell it never offer a taste.",
+  "stats": {
+    "category": "potion",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "When you drink this potion, you gain 1 stage of the {ref:condition/fading} condition. For 1 hour, while you are in {ref:glossary/dim-light} or {ref:glossary/darkness}, you have {ref:glossary/advantage} on Dexterity (Stealth) checks, and creatures have {ref:glossary/disadvantage} on Wisdom (Perception) checks to notice you."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

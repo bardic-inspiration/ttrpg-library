@@ -1,0 +1,141 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "winter-courtier",
+  "name": "Winter Courtier",
+  "summary": "A pale fey noble in a gown of living ice and flowers who duels with a rapier of rime.",
+  "description": "Winter courtiers attend the sovereigns of the cold season with elegant cruelty, trailing frost across the floors of every hall they walk. They collect compliments as others collect coin, and they remember every insult for centuries.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "fey",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 16,
+      "note": "winter finery"
+    },
+    "hitDice": 22,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 18,
+      "con": 16,
+      "int": 16,
+      "wis": 14,
+      "cha": 20
+    },
+    "saveProficiencies": [
+      "dex",
+      "cha"
+    ],
+    "skills": {
+      "deception": "proficient",
+      "insight": "proficient",
+      "persuasion": "proficient"
+    },
+    "resistances": [
+      "cold"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/charmed"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Elvish",
+        "Sylvan"
+      ]
+    },
+    "cr": 8,
+    "traits": [
+      {
+        "name": "Magic Resistance",
+        "kind": "other",
+        "text": "The courtier has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The courtier makes three Rime Rapier attacks."
+      },
+      {
+        "name": "Rime Rapier",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "2d6",
+            "type": "cold"
+          }
+        ]
+      },
+      {
+        "name": "Winter's Kiss",
+        "kind": "save",
+        "ability": "cha",
+        "recharge": "5-6",
+        "save": {
+          "ability": "con",
+          "targets": "each creature in a 30-foot Cone"
+        },
+        "damage": [
+          {
+            "dice": "8d6",
+            "type": "cold"
+          }
+        ],
+        "onSuccess": "Half damage."
+      }
+    ],
+    "spellcasting": {
+      "ability": "cha",
+      "noComponents": "Material",
+      "atWill": [
+        {
+          "ref": "spell/ray-of-frost"
+        },
+        {
+          "ref": "spell/minor-illusion"
+        }
+      ],
+      "perDay": {
+        "2": [
+          {
+            "ref": "spell/misty-step"
+          }
+        ],
+        "1": [
+          {
+            "ref": "spell/wall-of-ice"
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

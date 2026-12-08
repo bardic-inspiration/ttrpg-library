@@ -1,0 +1,52 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "reed-pipe-of-mirthful-revels",
+  "name": "Reed Pipe of Mirthful Revels",
+  "summary": "A reed pipe that plays music no one can resist laughing and dancing to.",
+  "description": "The reeds were cut at midsummer from a pond no one can find a second time. It plays itself badly when no one is holding it, and the neighbors always blame the wind.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true,
+      "requirement": "by a bard"
+    },
+    "charges": {
+      "max": 8,
+      "recharge": "1d4 + 1 daily at dawn"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/hideous-laughter"
+        },
+        "chargeCost": 1,
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/capricious-pranks"
+        },
+        "chargeCost": 2,
+        "saveDc": 15
+      },
+      {
+        "spell": {
+          "ref": "spell/hypnotic-pattern"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While holding this pipe, you can take a {ref:glossary/magic} action to play it and expend 1 or more of its charges to cast one of the spells from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

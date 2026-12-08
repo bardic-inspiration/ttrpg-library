@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "hollow-mask",
+  "name": "Hollow Mask",
+  "summary": "A smooth, featureless mask that hides your thoughts and drops darkness on those who threaten you.",
+  "description": "No one has ever seen it carved, and no two wearers describe the face it presents the same way. It is said to be nothing but the shape left behind when a face was taken away.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "charges": {
+      "max": 8,
+      "recharge": "1d4 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/silhouette-mantle"
+        },
+        "chargeCost": 1
+      },
+      {
+        "spell": {
+          "ref": "spell/gloomfall"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While wearing this mask, no spell or effect can sense your emotions or read your surface thoughts, and you have {ref:glossary/advantage} on Charisma (Deception) checks to hide your intentions. You can take a {ref:glossary/magic} action to expend charges to cast *{ref:spell/silhouette-mantle}* or *{ref:spell/gloomfall}* from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

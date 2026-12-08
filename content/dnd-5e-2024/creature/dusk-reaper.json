@@ -1,0 +1,144 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "dusk-reaper",
+  "name": "Dusk Reaper",
+  "summary": "A cloaked, scythe-bearing wraith that harvests the dying and grows stronger on every death.",
+  "description": "Dusk reapers drift above battlefields at twilight, collecting the last breaths of the fallen in lanterns of dusty glass. They are not malicious, which is the worst thing anyone can say about them.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "alignment": "neutral evil",
+    "ac": {
+      "value": 17
+    },
+    "hitDice": 26,
+    "speed": {
+      "walk": 0,
+      "fly": 40,
+      "hover": true
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 18,
+      "con": 16,
+      "int": 12,
+      "wis": 16,
+      "cha": 14
+    },
+    "saveProficiencies": [
+      "dex",
+      "wis"
+    ],
+    "resistances": [
+      "Bludgeoning, Piercing, and Slashing from nonmagical attacks"
+    ],
+    "immunities": {
+      "damage": [
+        "necrotic",
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/exhaustion"
+        },
+        {
+          "ref": "condition/grappled"
+        },
+        {
+          "ref": "condition/paralyzed"
+        },
+        {
+          "ref": "condition/petrified"
+        },
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/prone"
+        },
+        {
+          "ref": "condition/restrained"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 10,
+    "traits": [
+      {
+        "name": "Incorporeal Movement",
+        "kind": "other",
+        "text": "The reaper can move through other creatures and objects as if they were {ref:glossary/difficult-terrain}. It takes {dmg:1d10:force} if it ends its turn inside an object."
+      },
+      {
+        "name": "Soul Toll",
+        "kind": "other",
+        "text": "When a creature dies within 30 feet of the reaper, the reaper regains 10 {ref:glossary/hit-points}."
+      },
+      {
+        "name": "Sunlight Weakness",
+        "kind": "other",
+        "text": "While in sunlight, the reaper has {ref:glossary/disadvantage} on attack rolls and ability checks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The reaper makes two Harvest Scythe attacks."
+      },
+      {
+        "name": "Harvest Scythe",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "3d10",
+            "ability": "dex",
+            "type": "slashing"
+          },
+          {
+            "dice": "3d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Dread Toll",
+        "kind": "save",
+        "ability": "wis",
+        "recharge": "5-6",
+        "save": {
+          "ability": "wis",
+          "targets": "each creature other than an Undead in a 30-foot Emanation originating from the reaper"
+        },
+        "damage": [
+          {
+            "dice": "6d6",
+            "type": "psychic"
+          }
+        ],
+        "onFailure": ", and the target has the {ref:condition/frightened} condition until the end of its next turn.",
+        "onSuccess": "Half damage."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

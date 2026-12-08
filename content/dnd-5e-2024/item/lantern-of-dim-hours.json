@@ -1,0 +1,37 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "lantern-of-dim-hours",
+  "name": "Lantern of Dim Hours",
+  "summary": "A lantern whose flame gives no warmth and thins out whoever lingers in its light.",
+  "description": "The flame inside is a pale blue that never reaches the shutters and never casts a full shadow. Gravediggers keep one lit to find the unquiet, and refuse to say what they do with the ones they find.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": false
+    },
+    "charges": {
+      "max": 8,
+      "recharge": "1d4 daily at dusk"
+    },
+    "spells": [
+      {
+        "spell": {
+          "ref": "spell/creeping-fade"
+        },
+        "chargeCost": 3,
+        "saveDc": 15
+      }
+    ],
+    "effect": "While lit, this hooded lantern sheds only {ref:glossary/dim-light} in a 30-foot radius. While holding it, you can take a {ref:glossary/magic} action to expend 3 of its charges to cast *{ref:spell/creeping-fade}* from it."
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
