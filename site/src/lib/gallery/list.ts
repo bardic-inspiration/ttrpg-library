@@ -38,6 +38,7 @@ export type Cell =
   | { kind: 'rarity'; rarity: string; text: string }
   | { kind: 'school'; school: string; letter: string; text: string }
   | { kind: 'cast'; unit: string; text: string }
+  | { kind: 'die'; die: string; text: string }
   | { kind: 'abbrs'; items: { abbr: string; name: string }[] }
   | { kind: 'text'; text: string; numeric: boolean };
 
@@ -56,6 +57,7 @@ export function cell(column: ColumnDef, record: LibraryRecord): Cell {
     const text = displayValue(def, value);
     return { kind: 'school', school: value, letter: text.slice(0, 1).toUpperCase(), text };
   }
+  if (def.vocabulary === 'hitDie' && typeof value === 'string') return { kind: 'die', die: value, text: displayValue(def, value) };
   if (def.path === 'stats.castingTime.unit' && typeof value === 'string') {
     return { kind: 'cast', unit: value, text: displayValue(def, value) };
   }

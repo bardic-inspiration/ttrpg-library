@@ -239,6 +239,25 @@
     flex-shrink: 0;
   }
 
+  /* A die (icons/Die.tsx): its shape in the die color, its number in the color on it. */
+  .die {
+    display: inline-flex;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  .die__art {
+    inline-size: var(--die-size);
+    block-size: var(--die-size);
+    fill: var(--die-color);
+  }
+
+  .die__number {
+    fill: var(--die-number-color);
+    font-family: var(--die-font);
+    font-weight: normal;
+  }
+
   /* A filled icon, such as a bookmark whose entry is collected. */
   .icon--filled {
     fill: currentColor;

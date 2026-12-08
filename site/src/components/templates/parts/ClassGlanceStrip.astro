@@ -1,19 +1,19 @@
 ---
 // 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page): primary ability,
-// saving throws, hit die (text only), training (with inline ref links), and skills.
-import type { ClassStats, DerivedClass } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+// saving throws, hit die (its die drawn), training (with inline ref links), and skills.
+import type { ClassStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
+import Die from '../../../icons/Die.tsx';
 import { classGlanceData } from '../../../lib/class';
 import type { Entry } from '../../../lib/library';
 
 interface Props {
   entry: Entry;
-  derived: Record<string, unknown>;
   names: Map<string, string>;
   paths?: Map<string, string>;
 }
 
-const { entry, derived, names, paths } = Astro.props;
-const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as DerivedClass, {
+const { entry, names, paths } = Astro.props;
+const glance = classGlanceData(entry.stats as ClassStats, {
   names,
   ruleset: entry.ruleset,
   paths,
@@ -39,12 +39,9 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
   </div>
   <div class="class-glance__cell">
     <p class="class-glance__label">{glance.hitDie.label}</p>
-    <p class="class-glance__hit-die">
-      <strong class="class-glance__die">{glance.hitDie.die}</strong>{' '}
-      <span class="class-glance__muted">{glance.hitDie.atLevel1}</span>
-      <br />
-      <span class="class-glance__muted">{glance.hitDie.perLevel}</span>
-    </p>
+    <div class="class-glance__hit-die">
+      <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
+    </div>
   </div>
   <div class="class-glance__cell">
     <p class="class-glance__label">{glance.training.label}</p>
@@ -128,13 +125,17 @@ const glance = classGlanceData(entry.stats as ClassStats, derived as unknown as 
       line-height: var(--leading-snug);
     }
 
-    .class-glance__die {
-      font-size: var(--class-glance-die-size);
-      font-weight: var(--font-weight-strong);
+    /* The die starts where the badges do and centers on their line, overhanging above and below. */
+    .class-glance__hit-die {
+      --die-size: var(--class-glance-die-size);
+      display: flex;
+      align-items: start;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
     }
 
-    .class-glance__muted {
-      color: var(--color-text-secondary);
+    .class-glance__hit-die > :global(.die) {
+      margin-block-start: calc((var(--class-glance-badge-block) - var(--die-size)) / 2);
     }
 
     .class-glance__training-row :global(strong) {

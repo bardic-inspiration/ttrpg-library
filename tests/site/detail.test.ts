@@ -321,7 +321,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).not.toContain('entry-detail__subtitle');
     expect(html).toContain('Class · d6 hit die');
 
-    // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip (text-only hit die).
+    // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip, its hit die drawn as the die.
     const heroAt = html.indexOf('entry-detail__hero');
     const sheetAt = html.indexOf('<article class="entry-sheet"');
     const marginAt = html.indexOf('<aside class="entry-margin"');
@@ -330,10 +330,11 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(sheetAt).toBeLessThan(marginAt);
     const hero = html.slice(heroAt, sheetAt);
     const glance = hero.slice(hero.indexOf('class-glance'));
-    expect(glance).not.toContain('<svg');
     expect(textOf(glance)).toContain('Primary ability INT Intelligence');
     expect(textOf(glance)).toContain('Saving throws INT WIS');
-    expect(textOf(glance)).toContain('Hit die d6 · 6 + CON at level 1 1d6 (or 4) + CON per level');
+    expect(glance).toMatch(/<span class="die" data-die="d6" title="D6"><svg[^>]*aria-hidden="true"/);
+    expect(glance).toContain('<span class="visually-hidden">D6</span>');
+    expect(textOf(glance)).not.toContain('CON');
     expect(textOf(glance)).toContain('Training Armor: None Weapons: Simple weapons');
     expect(textOf(glance)).toContain('Skills · choose 2 Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
 

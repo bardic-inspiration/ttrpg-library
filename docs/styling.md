@@ -156,6 +156,10 @@ on one page, and tests catch accessibility regressions.
   print.
 - **Icons:** a few Lucide icons (ISC) inlined as SVG components in
   `site/src/icons/`, colored with `currentColor`. Entry types have no icons.
+- **Dice:** a die value shown as the die's shape with its number on it
+  (`site/src/icons/Die.tsx`), in the type's accent, where a hit die is shown
+  (a class table's column and a class page's at-a-glance strip). The shapes
+  keep their sizes relative to each other: a bigger die draws bigger.
 
 ### Hierarchy and standards
 
@@ -409,8 +413,8 @@ caller styles it.
 - **Modal** (`Modal.tsx`). A centered modal `<dialog>` over the ink scrim
   (with `ComboboxInput` for ARIA combobox fields that keep `aria-expanded` in
   `components/shared/`). Escape and clicking the scrim close it and return
-  focus to the opener. The search palette uses it
-  ([Search palette](site.md#search-palette)).
+  focus to the opener. The Recent Searches modal uses it
+  ([Recent Searches](site.md#recent-searches)).
 - **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
   same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
@@ -486,7 +490,7 @@ Target: WCAG 2.2 AA.
   sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
   must close the preview and return focus to the row
   ([Gallery](site.md#gallery) "The preview pane"). It also checks the search
-  palette open, a rule preview dialog open, and a rules page with Find in use
+  field's dropdown open, the Recent Searches modal open, a rule preview dialog open, and a rules page with Find in use
   (`scripts/a11y/lookup.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
   fails and the path exists, as in cloud sessions. CI doesn't run it; the session

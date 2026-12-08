@@ -64,6 +64,12 @@ export interface ComboboxInputProps {
   value: string;
   onInput: (value: string) => void;
   onKeyDown?: (event: KeyboardEvent) => void;
+  /** Whether the listbox shows; a dialog's always does. */
+  expanded?: boolean;
+  onFocus?: () => void;
+  onBlur?: (event: FocusEvent) => void;
+  /** Other attributes for the input, such as a data marker. */
+  attrs?: Record<string, string>;
 }
 
 /** A combobox search input controlling a listbox, keeping ARIA combobox attributes in shared/. */
@@ -77,6 +83,10 @@ export function ComboboxInput({
   value,
   onInput,
   onKeyDown,
+  expanded = true,
+  onFocus,
+  onBlur,
+  attrs,
 }: ComboboxInputProps) {
   return (
     <input
@@ -88,12 +98,15 @@ export function ComboboxInput({
       aria-label={label}
       aria-autocomplete="list"
       aria-controls={controls}
-      aria-expanded="true"
+      aria-expanded={expanded ? 'true' : 'false'}
       aria-activedescendant={activeDescendant}
       placeholder={placeholder}
       value={value}
       onInput={(e) => onInput((e.currentTarget as HTMLInputElement).value)}
       onKeyDown={onKeyDown}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      {...attrs}
     />
   );
 }

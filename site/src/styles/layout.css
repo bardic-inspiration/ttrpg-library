@@ -101,6 +101,29 @@
     border-block-end: var(--border-width) solid var(--header-border-color);
     padding-block: var(--space-xs);
     padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
+
+    /*
+     * The bookshelf (tokens): a shelf per row of controls, each scaled to its row's height and
+     * repeated across, never stretched.
+     */
+    --header-shelf-rows: 1;
+
+    &:has(.header-search) {
+      --header-shelf-rows: var(--header-search-rows);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--header-shelf-color);
+      mask-image: var(--header-shelf-image);
+      mask-repeat: repeat;
+      mask-position: left bottom;
+      mask-size: auto calc(100% / var(--header-shelf-rows));
+    }
   }
 
   .site-main {

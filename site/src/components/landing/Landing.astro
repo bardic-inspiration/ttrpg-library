@@ -12,12 +12,12 @@ import { url } from '../../lib/url';
 import logo from '../../assets/logo.webp';
 import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
-import Button from '../shared/Button.astro';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
 import StatusTag from '../shared/StatusTag.astro';
 import TermChip from '../shared/TermChip.astro';
 import TypeBar from '../shell/TypeBar.astro';
+import LandingSearch from './LandingSearch';
 
 interface Props {
   registry: Registry;
@@ -38,10 +38,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
       <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
     </form>
-    <Button variant="secondary" class="landing__search landing__search--button" data-landing-palette hidden>
-      <SearchIcon />
-      <span class="landing__search-label">Look up anything: “grappled”, “fireball”, “aboleth”…</span>
-    </Button>
+    <LandingSearch client:load base={url()} ruleset={ruleset} suggestions={landing.suggestions} />
   </header>
 
   {landing.quickReference.length > 0 && (
@@ -129,20 +126,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   )}
 </div>
 
-<script>
-  import { OPEN_PALETTE_EVENT } from '../../lib/palette';
-
-  const form = document.querySelector<HTMLFormElement>('[data-landing-form]');
-  const trigger = document.querySelector<HTMLButtonElement>('[data-landing-palette]');
-  if (form && trigger) {
-    form.hidden = true;
-    trigger.hidden = false;
-    trigger.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT, { detail: { trigger } }));
-    });
-  }
-</script>
-
 <style>
   @layer components {
     .landing {
@@ -168,61 +151,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       block-size: var(--logo-landing-height);
       inline-size: auto;
       max-inline-size: 100%;
-    }
-
-    .landing__search {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: var(--space-xs);
-      box-sizing: border-box;
-      inline-size: 100%;
-      max-inline-size: var(--landing-search-width);
-      block-size: var(--landing-search-height);
-      margin-block: var(--space-s) var(--space-m);
-      padding-inline: var(--space-s);
-      border: var(--control-border);
-      border-radius: var(--control-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-      font-family: var(--control-font);
-      color: var(--color-text-muted);
-
-      &[hidden] {
-        display: none;
-      }
-
-      & label {
-        display: flex;
-        color: var(--color-text-muted);
-      }
-
-      & input {
-        flex: 1;
-        min-inline-size: 0;
-        padding-inline: 0;
-        border: 0;
-        background: transparent;
-        font-size: var(--text-body);
-      }
-    }
-
-    .landing__search--button {
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-body);
-      text-align: start;
-
-      &:hover {
-        border-color: var(--color-rule-strong);
-        background: var(--sheet-bg);
-        color: var(--color-text);
-      }
-    }
-
-    .landing__search-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .landing__section {

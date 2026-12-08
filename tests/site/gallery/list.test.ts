@@ -43,6 +43,12 @@ describe('cells', () => {
     });
   });
 
+  it('read a class’s hit die as its die and its name', () => {
+    const klass = galleryConfig(own).types.get('dnd-5e-2024/class')!;
+    const hitDie = klass.columns.find((c) => c.path === 'stats.hitDie')!;
+    expect(cell(hitDie, record({ id: 'c', type: 'class', facets: { 'stats.hitDie': 'd10' } }))).toEqual({ kind: 'die', die: 'd10', text: 'D10' });
+  });
+
   it('read spell school glyphs, cast-time pills, and class abbreviations with custom fallback', () => {
     const config = galleryConfig(own, {
       names: { 'class/bard': 'Bard', 'class/wizard': 'Wizard', 'class/artificer': 'Artificer' },

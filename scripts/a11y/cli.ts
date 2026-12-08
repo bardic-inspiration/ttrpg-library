@@ -15,7 +15,7 @@ import { DRAWER_VIEWPORT, drawerProblems } from './drawer.ts';
 import { COLLECTION_VIEWPORTS, closeCollectionProblems, openCollection } from './collection.ts';
 import { closePopoverProblems, openPopover } from './popover.ts';
 import { PREVIEW_VIEWPORTS, closePreviewProblems, openPreview } from './preview.ts';
-import { closePaletteProblems, closeRulePreviewProblems, openPalette, openRulePreview, useRulesFind } from './lookup.ts';
+import { closeRecentProblems, closeRulePreviewProblems, openRecent, openRulePreview, openSearch, useRulesFind } from './lookup.ts';
 import { a11yPages, type IndexRecord, type RulesPageRef, type SourcePageRef } from './index.ts';
 
 const DIST = join(PROJECT_ROOT, 'site/dist');
@@ -154,17 +154,21 @@ try {
     await phone.close();
   }
 
-  // The search palette open, on the first detail page or landing page.
+  // The search field's dropdown, then the Recent Searches modal, open on the first detail page or landing page.
   const palettePage = drawerPage ?? pages[0];
   if (palettePage) {
     const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const tab = await desk.newPage();
     await tab.goto(server.url + palettePage.path, { waitUntil: 'networkidle' });
-    const label = `search palette open: ${palettePage.label}`;
-    const problems = await openPalette(tab);
+    const label = `search open: ${palettePage.label}`;
+    const problems = await openSearch(tab);
     if (problems.length === 0) {
       await check(tab, label);
-      problems.push(...(await closePaletteProblems(tab)));
+      problems.push(...(await openRecent(tab)));
+      if (problems.length === 0) {
+        await check(tab, `Recent Searches open: ${palettePage.label}`);
+        problems.push(...(await closeRecentProblems(tab)));
+      }
     }
     if (problems.length) console.log(`✗ ${label}`);
     for (const problem of problems) {

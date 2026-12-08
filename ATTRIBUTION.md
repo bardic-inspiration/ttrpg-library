@@ -37,7 +37,7 @@ The `search` and `download` icons derive from [Feather](https://feathericons.com
 
 ## Art
 
-`site/src/assets/sample-art.svg`, the sample art on the style guide's "card with art" state, is original to this repository and shares its license. No entry has art yet.
+`site/src/assets/sample-art.svg`, the sample art on the style guide's "card with art" state, is original to this repository and shares its license. The bookshelf along the top bar (`site/src/assets/bookshelf.svg`) and the dice (`site/src/icons/Die.tsx`) are original art by the site's owner, made for it. No entry has art yet.
 
 ## Imported works
 
