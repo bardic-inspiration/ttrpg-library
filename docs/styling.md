@@ -156,6 +156,10 @@ on one page, and tests catch accessibility regressions.
   print.
 - **Icons:** a few Lucide icons (ISC) inlined as SVG components in
   `site/src/icons/`, colored with `currentColor`. Entry types have no icons.
+- **Dice:** a die value shown as the die's shape with its number on it
+  (`site/src/icons/Die.tsx`), in the type's accent, where a hit die is shown
+  (a class table's column and a class page's at-a-glance strip). The shapes
+  keep their sizes relative to each other: a bigger die draws bigger.
 
 ### Hierarchy and standards
 

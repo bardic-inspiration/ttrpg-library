@@ -197,6 +197,8 @@
     --size-slider-min-width: 12rem;
     --size-pager-max: 14rem;
     --size-badge: 1.4rem;
+    --size-die: 2rem;
+    --size-die-large: 3rem;
     --size-toast-offset: 1.4rem;
     /* A drawer's width, and a bookmark's square on rows and cards. */
     --size-drawer: 25rem;

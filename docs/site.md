@@ -1288,7 +1288,7 @@ the margin follows the sheet, its sections flowing in columns.
      `StatusTag` and italic tagline.
   10. **At-a-glance strip** (`ClassGlanceStrip.astro`, in `hero-footer` on a
       class page): five columns across the hero's foot holding primary ability,
-      saving throws, text-only hit die, training (armor, weapons, and optional
+      saving throws, the hit die drawn as its die, training (armor, weapons, and optional
       tools with inline links), and skills.
   11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
       a subclass page when its parent class resolves): 20 cells (`1..20`,
