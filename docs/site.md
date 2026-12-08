@@ -607,7 +607,8 @@ structured summary of their sections:
   <Class> as a Level 1 or Multiclass Character", each feature, each option,
   its spell list, and its subclasses; Class Features and each option list are
   open headings over theirs, and group their features by level or list their
-  options in the summary. A species page's sections are its traits. Components
+  options in the summary. A species page's sections are its traits, open
+  cards on a compact `FeatureTimeline` whose medals are empty and outlined. Components
   that render after a template are one section each. Subclass pages use open
   level-medal timeline feature cards on screen ([Detail page](#detail-page)).
 - **Class page width.** On screen a class page is as wide as its Features
