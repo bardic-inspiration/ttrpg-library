@@ -316,6 +316,7 @@
     --table-screen-size: var(--font-size-table-screen);
     --table-screen-head-size: var(--font-size-table-screen-head);
     --table-head-tracking: var(--tracking-subtle);
+    --table-die-size: var(--size-die-table);
     --table-stripe-bg: color-mix(in srgb, var(--color-sheet-raised) 55%, transparent);
 
     /* Controls: buttons, inputs, chips. */

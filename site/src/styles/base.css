@@ -258,6 +258,11 @@
     font-weight: normal;
   }
 
+  /* A die in a table's column header is sized for the header row. */
+  .md-table th .die {
+    --die-size: var(--table-die-size);
+  }
+
   /* A filled icon, such as a bookmark whose entry is collected. */
   .icon--filled {
     fill: currentColor;

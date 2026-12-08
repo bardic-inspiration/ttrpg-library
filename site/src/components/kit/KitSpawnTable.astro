@@ -5,6 +5,8 @@
 import { byDifficulty, difficultyName, rangeText, refView, type KitContext } from '../../lib/kit';
 import type { Difficulty, SpawnRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { sayText } from '../../lib/wording';
+import { renderToString } from 'preact-render-to-string';
+import { dieNode, dieOf } from '../../icons/die.ts';
 import KitCards from './KitCards.astro';
 import KitRef from './KitRef.astro';
 
@@ -22,7 +24,7 @@ const headers = [...(roll ? [roll] : []), difficulty, creatures];
 <div class="md-table" role="region" tabindex="0" aria-label={`Table: ${headers.join(', ')}`}>
   <table>
     <thead>
-      <tr>{headers.map((header) => <th scope="col">{header}</th>)}</tr>
+      <tr>{headers.map((header) => <th scope="col">{dieOf(header) ? <Fragment set:html={renderToString(dieNode({ die: dieOf(header)!, label: dieOf(header)!.toUpperCase() }))} /> : header}</th>)}</tr>
     </thead>
     <tbody>
       {byDifficulty(rows).map(({ difficulty, row }) => (

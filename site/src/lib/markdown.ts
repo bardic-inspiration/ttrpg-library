@@ -11,9 +11,11 @@
 // `{ref:map/<id>#<zone-id>}` as "Map › Zone", linked to the zone's anchor on
 // the map's page (docs/content-model.md#references): the only link text can carry.
 
+import { renderToString } from 'preact-render-to-string';
 import { Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
 import { tableTitleAt } from '../../../lib/table-title.ts';
 import { leadingRefToken, splitZone } from '../../../scripts/validate/refs.ts';
+import { dieNode, dieOf } from '../icons/die.ts';
 import { url } from './url.ts';
 
 const escapeHtml = (text: string): string =>
@@ -108,8 +110,10 @@ const marked = new Marked({
       const cell = (c: Tokens.TableCell, tag: 'th' | 'td') => {
         // A one-word cell, such as a die range "9–10", never breaks at its dash.
         const classes = [c.align && `md-table__cell--${c.align}`, !/\s/.test(c.text.trim()) && 'md-table__cell--nowrap'].filter(Boolean);
+        const die = tag === 'th' ? dieOf(plain(c.tokens)) : undefined;
+        const content = die ? renderToString(dieNode({ die, label: die.toUpperCase() })) : this.parser.parseInline(c.tokens);
         const attrs = (tag === 'th' ? ' scope="col"' : '') + (classes.length ? ` class="${classes.join(' ')}"` : '');
-        return `<${tag}${attrs}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+        return `<${tag}${attrs}>${content}</${tag}>`;
       };
       // A titled table is labeled by its title; an untitled one by its column headers.
       const label = title ? plain(title.tokens) : header.map((c) => plain(c.tokens)).join(', ');
