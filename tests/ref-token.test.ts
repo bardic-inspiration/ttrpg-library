@@ -140,3 +140,22 @@ describe('a ref with a note (docs/content-model.md#references)', () => {
     expect(errors.length).toBeGreaterThan(0);
   });
 });
+
+describe('table die headers', () => {
+  const table = (head: string) => renderMarkdown(`| ${head} | Find |\n|---|---|\n| 1 | A |`);
+
+  it('draws a die header as its die, named for assistive technology', () => {
+    const html = table('d8');
+    expect(html).toContain('data-die="d8"');
+    expect(html).toContain('>D8<');
+  });
+
+  it('reads "1d6" as a d6', () => {
+    expect(table('1d6')).toContain('data-die="d6"');
+  });
+
+  it('leaves other headers, and body cells, as text', () => {
+    expect(table('d100')).not.toContain('data-die');
+    expect(renderMarkdown('| Find | Kind |\n|---|---|\n| d8 | A |')).not.toContain('data-die');
+  });
+});

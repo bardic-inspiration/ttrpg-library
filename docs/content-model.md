@@ -131,6 +131,10 @@ The type of giant determines the score (see the table below).
 | Belt of Giant Strength (hill) | 21 | Rare |
 ```
 
+**Dice.** A header cell that is only a die (`d4`, `d6`, `d8`, `d10`, `d12`,
+`d20`, or `1d8` for one) renders as that die's icon, so a roll table's first
+column reads as the die the DM rolls. Body cells stay text.
+
 **Titles.** A paragraph that is only one bold run, directly above a table, is
 the table's title, rendered as its caption. The title is plain text only, with
 no italic, links, or tokens, since it also labels the table. Text that names
