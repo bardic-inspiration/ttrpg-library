@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
 import { partHeading, refView } from '../../../site/src/lib/kit.ts';
-import { levelsText, partIds, partMedals } from '../../../site/src/lib/module.ts';
+import { levelsText, partIds, partMedals, timelineStart } from '../../../site/src/lib/module.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import { galleryConfig, sortChoices } from '../../../site/src/lib/gallery/config.ts';
 import { displayValue } from '../../../site/src/lib/gallery/values.ts';
@@ -106,7 +106,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
     ]);
   });
 
-  it('renders its parts in order, a contained encounter shown as a link headed by its name linked', () => {
+  it("renders its parts in order, a contained encounter shown as a link as its Library card, its name at the part's level", () => {
     expect(ownSections(html)).toEqual([
       'prose #section-background',
       'map #section-map',
@@ -116,7 +116,17 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
       'arrangement #section-the-warren-king-s-court',
       'arrangement #section-the-overflow',
     ]);
-    expect(section(html, 'section-sluice-gate-watch')).toContain('<h3 class="statblock-heading"><span><a class="ref-link" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a></span></h3>');
+    const watch = section(html, 'section-sluice-gate-watch');
+    expect(watch).not.toContain('statblock-heading');
+    expect(watch).toContain('<article class="card linked-card" data-type="encounter"');
+    expect(watch).toMatch(/<h3 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/encounter\/sluice-gate-watch\/">Sluice Gate Watch<\/a><\/h3>/);
+    expect(watch).not.toContain('carousel');
+  });
+
+  it('sets its front matter before the timeline, which starts at its first map or contained arrangement', () => {
+    const timeline = html.indexOf('module-timeline');
+    expect(html.indexOf('id="section-background"')).toBeLessThan(timeline);
+    expect(html.indexOf('id="section-map"')).toBeGreaterThan(timeline);
   });
 
   it("embeds a contained encounter shown as a card, its name at the part's level, with its own parts", () => {
@@ -142,10 +152,12 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
     expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
-    expect(html.match(/class="feature-timeline__item"/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length);
+    expect(html.match(/class="feature-timeline__item"/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1);
     const medals = [...html.matchAll(/<div class="feature-timeline__medal( feature-timeline__medal--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
-    expect(medals).toEqual(['empty', 'Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
+    expect(medals).toEqual(['Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
     expect(html).toContain('<span class="feature-timeline__medal-top" aria-hidden="true">Enc</span>');
+    // A contained encounter's Library card stands in place of its item's card; the card it embeds as its template doesn't.
+    expect(html.match(/class="feature-timeline__card feature-timeline__card--bare"/g)).toHaveLength(4);
   });
 
   it("leaves its lines to a detail page's hero when asked", async () => {
@@ -167,8 +179,8 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     ]);
   });
 
-  it('loads the entries its parts show as cards or thumbnails', () => {
-    expect(shownKeys(mill.entry.stats)).toEqual(['character/brannoc-ashguard', 'character/sister-maelis', 'map/harrowfield', 'module/sunken-cistern-delve']);
+  it('loads the entries its parts show as cards or thumbnails, and its contained arrangements', () => {
+    expect(shownKeys(mill.entry.stats)).toEqual(['character/brannoc-ashguard', 'character/sister-maelis', 'map/harrowfield', 'encounter/bandit-ambush', 'module/sunken-cistern-delve']);
   });
 
   it("lists the nested module's arrangements under it in the summary, each linked to its page", () => {
@@ -195,6 +207,12 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(section(html, 'section-hook-2')).not.toContain('kit-list');
   });
 
+  it("runs a part's two or more cards in a carousel row named by their type's plural", () => {
+    const hook = section(html, 'section-hook');
+    expect(hook).toContain('<section class="carousel kit-library-cards" aria-roledescription="carousel" aria-label="Characters"><ul class="carousel__track">');
+    expect(hook).not.toContain('card-grid');
+  });
+
   it("shows a preview's cards with no bookmarks, as a static copy", async () => {
     const preview = await render(mill, 'screen', { embedded: true });
     expect(preview).toContain('<article class="card linked-card" data-type="character"');
@@ -213,8 +231,8 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(card).toContain(`<h3 class="statblock-header__name">${delve}</h3>`);
     expect(card).not.toContain('<nav');
     expect(card).not.toContain(' id="section-');
-    // Its own parts sit below its name, and its encounters' cards below those.
-    expect(card).toContain('<a class="ref-link" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a></span></h4>');
+    // Its own parts sit below its name, its encounters as their Library cards.
+    expect(card).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/encounter\/sluice-gate-watch\/">Sluice Gate Watch<\/a><\/h4>/);
     expect(html.match(/<nav class="toc"/g)).toHaveLength(1);
   });
 
@@ -261,6 +279,12 @@ describe('the module helpers', () => {
     expect(partHeading({ part: 'hook', text: 'x' })).toBe('Hook');
     expect(partHeading({ part: 'arrangement', arrangement: { ref: 'encounter/x' } })).toBeUndefined();
     expect(partIds(['Hook', undefined, 'Hook', 'Map'])).toEqual(['section-hook', undefined, 'section-hook-2', 'section-map']);
+  });
+
+  it("start a module's timeline at its first map or contained arrangement", () => {
+    expect(timelineStart([{ part: 'prose', text: 'x' }, { part: 'hook', text: 'x' }, { part: 'dm-guide', text: 'x' }, { part: 'map', map: { ref: 'map/a' } }, { part: 'dm-guide', text: 'x' }])).toBe(3);
+    expect(timelineStart([{ part: 'arrangement', arrangement: { ref: 'encounter/a' } }])).toBe(0);
+    expect(timelineStart([{ part: 'hook', text: 'x' }])).toBe(1);
   });
 
   it("number a module's encounters and maps for their medals, each in story order", () => {

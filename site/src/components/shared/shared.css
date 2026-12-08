@@ -957,4 +957,36 @@
     font-size: var(--preview-foot-size);
     color: var(--color-text-muted);
   }
+
+  /*
+   * Carousel: one row of items, scrolled sideways and snapping to each item's start. The track is
+   * positioned, so an item's offset is from the track's start.
+   */
+  .carousel {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .carousel__track {
+    position: relative;
+    display: flex;
+    gap: var(--carousel-gap);
+    margin: 0;
+    padding: 0 0 var(--space-xs);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    list-style: none;
+
+    & > li {
+      flex: 0 0 min(100%, var(--carousel-item-width));
+      scroll-snap-align: start;
+    }
+  }
+
+  .carousel__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
 }

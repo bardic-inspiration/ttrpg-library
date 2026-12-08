@@ -262,6 +262,15 @@ caller styles it.
   without `linked-card`, as a type list's, the card link is its name's link
   alone, and a click elsewhere on the card opens the preview pane
   ([Gallery](site.md#gallery) "The preview pane").
+- **Carousel** (`Carousel.tsx`). One row of items (its children, each an
+  `<li>`) that scrolls sideways, snapping to each item's start and swiped on
+  touch, at `--carousel-item-width` per item and `--carousel-gap` apart. It's
+  a region named by its `label`, described as a carousel. While the row
+  overflows, Previous and Next icon buttons under it step it one item and
+  wrap around at either end; without script, or while everything fits, it's
+  the row alone. A swipe or an arrow key in the row doesn't page the detail
+  page's set. A module's preset characters use it
+  ([Kit parts](site.md#kit-parts)).
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
   of variants, each with a fixed placement, all of one shape:
   `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at

@@ -47,6 +47,7 @@ import SliderAstro from '../components/shared/Slider.astro';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/gallery/Card';
+import LibraryCards from '../components/kit/LibraryCards';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters';
 import { keyLine } from '../lib/key-line';
 import { phraseBook } from '../lib/phrases';
@@ -460,6 +461,15 @@ const modes = ['screen', 'capture'] as const;
           </li>
         ))}
       </ul>
+
+      <h3>Carousel</h3>
+      <p class="measure">One row of items that scrolls sideways, snapping item by item and swiped on touch. While it overflows, Previous and Next step it and wrap around at either end.</p>
+      <LibraryCards
+        client:visible
+        cards={fixtures.records.map((record) => ({ record, keyLine: keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets), source: cardSources.get(record.url) ?? '' }))}
+        level={4}
+        row="Sample entries"
+      />
 
       <h3>Filter buttons and their popovers</h3>
       <div class="sg-filters">
