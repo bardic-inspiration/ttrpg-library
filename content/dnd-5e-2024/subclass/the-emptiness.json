@@ -1,0 +1,40 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Of Faeries and Shadows",
+  "author": "bardic-inspiration",
+  "type": "subclass",
+  "id": "the-emptiness",
+  "name": "The Emptiness",
+  "summary": "A Warlock subclass: strike a pact with the silence beyond the last light.",
+  "description": "Warlocks of the Emptiness speak seldom and are heard poorly, because it takes the edges of their voices as a toll. Their patron does not speak. It listens, and what it hears it keeps.",
+  "stats": {
+    "class": {
+      "ref": "class/warlock"
+    },
+    "tagline": "Strike a Pact with the Silence Beyond the Last Light",
+    "text": "Your patron is the Emptiness, a patient nothingness that waits beyond the last light and offers shadow, stillness, and the willingness to fade. Its gifts are quiet, and it asks for very little at first.",
+    "features": [
+      {
+        "ref": "class-feature/the-emptiness-emptiness-spells"
+      },
+      {
+        "ref": "class-feature/the-emptiness-hollow-gift"
+      },
+      {
+        "ref": "class-feature/the-emptiness-hollow-step"
+      },
+      {
+        "ref": "class-feature/the-emptiness-hollowed"
+      },
+      {
+        "ref": "class-feature/the-emptiness-unmaking-silence"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-08",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
