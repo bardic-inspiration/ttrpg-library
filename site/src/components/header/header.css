@@ -9,15 +9,9 @@
   }
 
   /*
-   * The bar's controls mask the bookshelf behind them (layout.css): each on an opaque ground,
-   * with a halo of the sheet around it.
+   * The bar's controls mask the bookshelf behind them (layout.css), each on an opaque ground. The
+   * search field and the Collection button have one already; the menu button gets one here.
    */
-  .site-header__inner > .site-header__menu,
-  .header-search,
-  .collection-button > .button {
-    box-shadow: var(--header-control-halo);
-  }
-
   .site-header__inner > .site-header__menu:not(:hover) {
     background: var(--header-control-bg);
   }
