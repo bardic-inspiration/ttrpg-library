@@ -1,4 +1,4 @@
-// Tag (docs/styling.md#shared-components "Tag"): a small uppercase mark that says what something is.
+// Tag (docs/site/components.md#component-reference "Tag"): a small uppercase mark that says what something is.
 // `status` is the Official or Homebrew word, in its status color on its tint, or with `solid`, white
 // on its status color, as a source band's. `badge` is a short value, filled in the type accent with
 // `solid` and outlined otherwise; `tone="type"` uses the nearest data-type accent. `short` is "HB"

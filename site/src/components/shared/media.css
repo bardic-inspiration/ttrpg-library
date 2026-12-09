@@ -1,5 +1,5 @@
 /*
- * The Media frame (docs/styling.md#shared-components "Media"): one radius, one padding, and one rule
+ * The Media frame (docs/site/components.md#component-reference "Media"): one radius, one padding, and one rule
  * that hides a diagram's labels in a thumbnail. Tokens only.
  */
 @layer components {

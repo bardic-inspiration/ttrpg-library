@@ -1,4 +1,4 @@
-// The floating surface (docs/styling.md#shared-components "Floating"): a non-modal panel placed
+// The floating surface (docs/site/components.md#component-reference "Floating"): a non-modal panel placed
 // under an anchor, inside the viewport, following the anchor as the page scrolls or resizes. A click
 // outside it closes it, and so does Escape; the caller says what closing means. `trigger="click"` is
 // a button's popover: it keeps to the room below the anchor, scrolling on its own, and takes focus

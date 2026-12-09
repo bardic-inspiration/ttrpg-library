@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Copy link (docs/styling.md#shared-components "CopyLinkButton"): a button in static markup and a
+// Copy link (docs/site/components.md#component-reference "CopyLinkButton"): a button in static markup and a
 // button in an island reach the one helper, so they copy the same URL and show the same toast.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';

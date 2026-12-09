@@ -119,7 +119,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
   });
 
-  it('shows the source band above the sheet (docs/site.md#detail-page, docs/styling.md#shared-components)', async () => {
+  it('shows the source band above the sheet (docs/site.md#detail-page, docs/site/components.md#component-reference)', async () => {
     const band = (html: string) => {
       const m = html.match(/<a class="(source-band[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/);
       return m && { class: m[1], href: m[2], text: textOf(m[3] ?? '').replace(/\s+/g, ' ').trim() };

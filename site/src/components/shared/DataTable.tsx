@@ -1,4 +1,4 @@
-// The site's one table (docs/styling.md#shared-components), in three layouts:
+// The site's one table (docs/site/components.md#component-reference), in three layouts:
 //  - `list`: a type's list (docs/site.md#gallery "The table"): a bookmark, Name with its subtitle, the
 //    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
 //    columns hide as the table's container narrows. Without `onSort` and `onCart`, it's the table the

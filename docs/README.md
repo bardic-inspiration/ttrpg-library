@@ -18,6 +18,7 @@ at the `v1.0.0` tag.
 | [`rulesets.md`](rulesets.md) | The ruleset module, derived values, tokens, and how each type in [`ruleset.json`](../rulesets/dnd-5e-2024/ruleset.json) prints | Working on `rulesets/`, a type's schema, or a stat block's wording |
 | [`generation.md`](generation.md) | Requests, labels, the run order, defaults, the `generate` and `revise` skills, guidelines, routine prompts, gap buckets, SRD import | Changing how routines or skills work |
 | [`site.md`](site.md) | The type registry, index build, pages, gallery, detail page, templates | Working on `site/`, `config/types.json`, or the index builder |
+| [`site/components.md`](site/components.md) | The standard UI components, their layouts, the ones kept separate, and when to reuse, extend, or create one | Building or changing any UI in `site/src/components/` |
 | [`styling.md`](styling.md) | The styling system, tokens, palette, visual direction, accessibility, refinement workflow | Changing how anything looks, or checking accessibility |
 | [`export.md`](export.md) | Exporters, JSON, PNG, print, `config/export.json` | Working on exports or adding a translator |
 | [`workflow.md`](workflow.md) | Lanes, CI, docs-only PRs, the link check, deploy, repo settings, review | Changing CI or lanes, or asking why a check failed |
@@ -49,7 +50,9 @@ until the project has human newcomers.
 
 ### Topic files
 
-- One subsystem per file, in this folder with no subfolders.
+- One subsystem per file, in this folder. A subsystem's reference that serves
+  a different reader from its topic file goes in a subfolder named for it
+  (`site/components.md`).
 - About 100–300 lines. Split a file when it serves two different readers, not
   when it gets long.
 - Every topic file has the same sections, in this order:

@@ -41,6 +41,10 @@ before every push. Routines never enable auto-merge or merge content PRs.
    requested. Otherwise leave the PR open for review. Fix red CI and conflicts
    on the same branch.
 
+Build UI from the standard components in `site/src/components/shared/`:
+reuse one, extend it with a named layout, or create a general one only when
+none does the job ([`docs/site/components.md`](docs/site/components.md#reuse-extend-or-create)).
+
 Prefer small, complete changes. A session that grows too large hands off:
 commit and push what passes, open a draft PR, and say what remains in its
 description.

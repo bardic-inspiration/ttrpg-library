@@ -1,4 +1,4 @@
-// Carousel (docs/styling.md#shared-components "Carousel"): one row of items that scrolls sideways,
+// Carousel (docs/site/components.md#component-reference "Carousel"): one row of items that scrolls sideways,
 // snapping item by item, swiped on touch. While the row overflows, Previous and Next step it one item
 // and wrap around at either end. Without script, or while everything fits, it is the row alone.
 // The caller's children are the row's `<li>` items.
