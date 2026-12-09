@@ -67,6 +67,11 @@ const title = primitiveTitle(primitive);
         --die-size: var(--table-die-size);
         margin-inline: var(--space-3xs);
       }
+
+      /* The dice of one roll sit together; each drawing has its own margin inside its box. */
+      & :global(.property-list .die + .die) {
+        margin-inline-start: calc(-1 * var(--space-2xs));
+      }
     }
   }
 </style>

@@ -133,7 +133,7 @@ const marked = new Marked({
  */
 /**
  * Rendered text with each die it names ("1d8", "2d6") drawn as the site's die art
- * (icons/die.ts): a count above 1 stays as text before the die. Only text between tags is read, so
+ * (icons/die.ts): each die of a roll is a drawing of its own. Only text between tags is read, so
  * an attribute is never rewritten.
  */
 export function withDice(html: string): string {
@@ -144,7 +144,7 @@ export function withDice(html: string): string {
         ? part
         : part.replace(/\b(\d*)(d(?:4|6|8|10|12|20))\b/gi, (match, count: string, die: string) => {
             const node = renderToString(dieNode({ die: die.toLowerCase(), label: die.toUpperCase() }));
-            return count && count !== '1' ? `${count}${node}` : node;
+            return node.repeat(Math.max(1, Number(count) || 1));
           }),
     )
     .join('');
