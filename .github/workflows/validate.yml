@@ -5,7 +5,7 @@ name: validate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev/ui-refinements]
     types: [opened, synchronize, reopened]
 
 permissions:
