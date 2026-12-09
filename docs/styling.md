@@ -432,13 +432,35 @@ caller styles it.
   ([Source pages](site.md#source-pages)). It sizes to its content, never wider
   than its column, and wraps inside it. A detail page opens with it above the
   sheet and margin ([Detail page](site.md#detail-page)).
-- **Section head** (`SectionHead.astro`). A small-caps `h2` at
+- **SectionHeading** (`SectionHeading.astro`), the one section title, at the
+  `level` the page gives it. `page`: a small-caps title at
   `--section-title-size`, a muted description beside it ("329"), an
-  optional action link at the far end ("Browse in the Library →", with a
-  hidden context naming its section), and a strong rule under them all. On a
-  narrow screen the action wraps under the title. With `accent`, the title
-  takes the nearest `data-type`'s accent. Source pages use it
+  optional action at the far end (a link such as "Browse in the Library →",
+  with a hidden context naming its section, or a CopyLinkButton in the
+  `action` slot), and a strong rule under them all; on a narrow screen the
+  action wraps under the title. With `accent`, the title takes the nearest
+  `data-type`'s accent. `margin`: a Label over a strong rule, for the detail
+  margin's sections and the "other subclasses" list. Landing and source pages,
+  rules pages, the lore and Difficulty sections use it
   ([Source pages](site.md#source-pages)).
+- **Contents** (`Contents.astro`), the one in-page table of contents, from
+  `items`. `box`: the page's structured summary, its title a Label, its
+  chips Chips and its levels LevelBadges
+  ([Accordion pages](site.md#accordion-pages)). `rail`: the list of links
+  down a rule that the detail margin's "On this page" and a rules page's side
+  list share, marking the current section with `aria-current`. The sidebar's
+  Contents menu is a different component.
+- **CopyLinkButton** (`CopyLinkButton.tsx`), the one copy-link control, for a
+  `target` (a section id on the page, or a full href; none is the page) and a
+  `title` that the toast names. `icon` is a ghost icon alone, `labeled` a
+  button reading "Copy link". One helper copies and confirms in the toast
+  (`copyLink` in `site/src/lib/copy-link.ts`); the buttons in a rules page's
+  static markup carry `data-copy-id` and share one delegated listener.
+- **LevelBadge** (`LevelBadge.astro`), the one level marker. `medal`: a small
+  word over a number on a timeline, solid or outlined, or empty as a dot.
+  `cell`: one level of the subclass track, a link when it has a target.
+  `inline`: the number beside a line of text, in a subclass card or the
+  Contents box.
 - **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
   same markup). One link per entry or rule: its name in
   the body face at weight 500, ellipsized; its key line

@@ -8,6 +8,7 @@ import type { Provenance } from '../../lib/detail';
 import { heroSubtitle, splitNameHeader } from '../../lib/detail';
 import { present } from '../../lib/display';
 import { renderMarkdown } from '../../lib/markdown';
+import SectionHeading from '../shared/SectionHeading.astro';
 import EntryHero from './EntryHero.astro';
 
 interface Props {
@@ -48,7 +49,7 @@ const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabe
         <slot />
         {present(entry.description) && (
           <section class="entry-detail__lore" aria-labelledby="lore-heading">
-            <h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2>
+            <SectionHeading id="lore-heading" title="Lore" />
             <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
           </section>
         )}

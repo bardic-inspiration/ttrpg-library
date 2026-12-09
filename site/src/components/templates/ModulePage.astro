@@ -23,7 +23,7 @@ import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
+import Contents from '../shared/Contents.astro';
 import Timeline from './parts/Timeline.astro';
 import TimelineItem from './parts/TimelineItem.astro';
 
@@ -58,7 +58,7 @@ const medals = partMedals(timeline);
 <StatBlock name={entry.name} type="module" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
   {!(mode === 'screen' && omitIntro) && <Facts lines={moduleLines(s, d)} />}
-  <TableOfContents items={summary} />
+  <Contents items={summary} />
   {mode === 'screen' ? (
     <>
       {s.parts.slice(0, start).map((part, index) => <KitPart part={part} kit={kit} id={ids[index]} />)}

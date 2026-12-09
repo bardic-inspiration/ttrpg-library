@@ -2,15 +2,17 @@
 // The detail page's margin (docs/site.md#detail-page): On this page (two or more top-level
 // headings), each label's links (rules as term chips, entries as entry rows with the page's own
 // source first and different sources colored and tagged, first eight then "Show all <n>"), and
-// Similar <plural>. Each section sits under a small uppercase label over a strong rule, omitted
+// Similar <plural>. Each section sits under a SectionHeading (a label over a strong rule), omitted
 // when empty.
 import type { PageHeading } from '../../lib/detail';
 import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '../../lib/margin';
 import type { RefTarget } from '../../lib/refs';
 import { url } from '../../lib/url';
 import Button from '../shared/Button.astro';
+import Contents from '../shared/Contents.astro';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
 import Tabs from '../shared/Tabs.astro';
 import { Chip } from '../shared/Controls.tsx';
 
@@ -31,27 +33,22 @@ const crossSource = (target: RefTarget) =>
 {hasContent && (
   <aside class="entry-margin" aria-label="About this entry">
     {showToc && (
-      <nav class="entry-margin__section entry-margin__toc" aria-labelledby="on-this-page-heading">
-        <h2 id="on-this-page-heading" class="entry-margin__label">On this page</h2>
-        <ul class="entry-margin__toc-list">
-          {headings.map((heading) => (
-            <li><a href={`#${heading.id}`}>{heading.label}</a></li>
-          ))}
-        </ul>
-      </nav>
+      <div class="entry-margin__section">
+        <SectionHeading variant="margin" id="on-this-page-heading" title="On this page" />
+        <Contents layout="rail" labelledby="on-this-page-heading" items={headings.map(({ id, label }) => ({ id, label }))} />
+      </div>
     )}
 
     {sections.map((section) => (
       <section class="entry-margin__section" aria-labelledby={section.id}>
-        <h2 id={section.id} class="entry-margin__label">
-          {section.label}
+        <SectionHeading variant="margin" id={section.id} title={section.label}>
           {!section.tabs && section.entries.length > 0 && (
-             <>
-                {' · '}
-                <Count variant="plain" value={(section.rules.length + section.entries.length).toLocaleString('en')} />
-              </>
+            <>
+              {' · '}
+              <Count variant="plain" value={(section.rules.length + section.entries.length).toLocaleString('en')} />
+            </>
           )}
-        </h2>
+        </SectionHeading>
         {section.rules.length > 0 && (
           <div class="entry-margin__chips">
             {section.rules.map((target) => <Chip as="link" tone="rule" href={url(target.path)} text={target.name} />)}
@@ -111,7 +108,7 @@ const crossSource = (target: RefTarget) =>
 
     {similar.length > 0 && (
       <section class="entry-margin__section" aria-labelledby="margin-similar">
-        <h2 id="margin-similar" class="entry-margin__label">Similar {typePlural.toLowerCase()}</h2>
+        <SectionHeading variant="margin" id="margin-similar" title={`Similar ${typePlural.toLowerCase()}`} />
         <ul class="entry-rows entry-margin__rows">
           {similar.map((target) => (
             <EntryRow
@@ -137,6 +134,7 @@ const crossSource = (target: RefTarget) =>
 <style>
   @layer components {
     .entry-margin {
+      --contents-rail-size: var(--text-small);
       display: grid;
       grid-template-columns: var(--detail-margin-columns);
       gap: var(--space-m) var(--space-l);
@@ -153,47 +151,6 @@ const crossSource = (target: RefTarget) =>
       align-content: start;
       gap: var(--space-2xs);
       min-inline-size: 0;
-    }
-
-    .entry-margin__label {
-      margin: 0;
-      padding-block-end: var(--space-3xs);
-      border-block-end: var(--border-width) solid var(--color-rule-strong);
-      font-family: var(--font-ui);
-      font-size: var(--label-size-sm);
-      font-weight: var(--label-weight);
-      letter-spacing: var(--label-tracking);
-      line-height: var(--leading-ui);
-      text-transform: uppercase;
-      color: var(--label-color);
-    }
-
-
-    .entry-margin__toc-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-
-      & a {
-        display: block;
-        padding: var(--space-3xs) 0 var(--space-3xs) var(--space-xs);
-        border-inline-start: var(--border-width-strong) solid var(--color-rule-strong);
-        font-family: var(--font-ui);
-        font-size: var(--text-small);
-        line-height: var(--leading-ui);
-        color: var(--color-text-secondary);
-        text-decoration: none;
-        transition:
-          border-color var(--duration-quick),
-          color var(--duration-quick);
-
-        &:hover,
-        &:focus-visible {
-          border-inline-start-color: var(--accent);
-          color: var(--accent);
-          text-decoration: none;
-        }
-      }
     }
 
     .entry-margin__chips {

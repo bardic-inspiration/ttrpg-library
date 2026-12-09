@@ -10,7 +10,8 @@ import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
 import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
 import EntryMargin from '../../site/src/components/detail/EntryMargin.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { copyLink, entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
+import { copyLink } from '../../site/src/lib/copy-link.ts';
+import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
 import { buildMarginIndex } from '../../site/src/lib/margin.ts';
@@ -165,7 +166,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(margin).not.toContain('<details');
     expect(margin).not.toContain('role="tablist"');
-    expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*· <span class="count count--plain"[^>]*>1<\/span>\s*<\/h2>/);
+    expect(margin).toMatch(/<h2 class="section-heading section-heading--margin[^"]*" id="margin-cast-by">Cast by · <span class="count count--plain"[^>]*>1<\/span><\/h2>/);
     expect(margin).toContain('class="entry-rows entry-margin__rows');
   });
 
@@ -269,11 +270,11 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(boxes[0]!)).toContain('STR 23 +6 Save +6');
 
     const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
-    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!).trim());
+    const headings = [...aside.matchAll(/<h2[^>]*class="section-heading section-heading--margin[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!).trim());
     expect(headings).toEqual(['On this page', 'Rules referenced', 'Casts · 5', 'Similar creatures']);
 
     // On this page links to Traits, Actions, and Legendary Actions, with matching ids in the body.
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['section-traits', 'Traits'],
       ['section-actions', 'Actions'],
@@ -358,7 +359,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(glance)).toContain('Training Armor: None Weapons: Simple weapons');
     expect(textOf(glance)).toContain('Skills · choose 2 Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
 
-    expect(html).toContain('<nav class="toc"');
+    expect(html).toContain('<nav class="page-contents page-contents--box"');
     expect(html).toMatch(/<section class="class-card class-progression[^"]*" id="section-progression"/);
     expect(html).toContain('data-progression-fallback');
     expect(html).toMatch(/<section class="class-section class-subclasses[^"]*" id="section-subclasses"/);
@@ -375,7 +376,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(new Set(sectionIds).size).toBe(sectionIds.length);
 
     const aside = html.slice(marginAt);
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
     expect(tocLinks).toEqual([
       ['section-progression', 'Progression'],
@@ -450,7 +451,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
     // 20-cell track: subclass cells jump to first feature at level; class cells link to parent class; neutral cells are spans.
     const track = hero.slice(hero.indexOf('subclass-track'));
-    expect(track.match(/class="subclass-track__cell\b/g)).toHaveLength(20);
+    expect(track.match(/class="level-badge level-badge--cell\b/g)).toHaveLength(20);
     expect(track).toContain('href="#class-feature-evoker-evocation-savant"');
     expect(track).toContain('href="#class-feature-evoker-sculpt-spells"');
     expect(track).toContain('href="#class-feature-evoker-empowered-evocation"');
@@ -460,14 +461,14 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     // Open level-medal timeline cards in .entry-body: level 3 has 1 solid + 1 repeat medal, and no collapsed accordion.
     const body = html.slice(sheetAt, marginAt);
     expect(body).not.toContain('<details');
-    expect(body.match(/feature-timeline__medal--repeat/g)).toHaveLength(1);
+    expect(body.match(/level-badge--repeat/g)).toHaveLength(1);
     expect(body).toMatch(/<h2 id="class-feature-evoker-evocation-savant"[^>]*>Evocation Savant<\/h2>/);
     expect(body).toMatch(/<h2 id="class-feature-evoker-overchannel"[^>]*>Overchannel<\/h2>/);
     expect(body).not.toContain('section-evocation-savant');
 
     // Margin On this page reuses #class-feature-<id> anchors without duplicate section-* ids.
     const aside = html.slice(marginAt);
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['class-feature-evoker-evocation-savant', 'Evocation Savant'],
       ['class-feature-evoker-potent-cantrip', 'Potent Cantrip'],
@@ -493,7 +494,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const life = await renderReal('subclass/life-domain');
     const lifeBody = life.slice(life.indexOf('<article class="entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
-    expect(lifeBody.match(/feature-timeline__medal--repeat/g)).toHaveLength(2);
+    expect(lifeBody.match(/level-badge--repeat/g)).toHaveLength(2);
     expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
 
     const champion = await renderReal('subclass/champion');
@@ -642,7 +643,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   it('renders spell/fireball with Classes · n and a tabbed Referenced by section (Creatures, Items, Character)', async () => {
     const html = await renderReal('spell/fireball');
     const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
-    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
+    const headings = [...aside.matchAll(/<h2[^>]*class="section-heading section-heading--margin[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
       textOf(m[1]!).trim(),
     );
     expect(headings).toContain('Classes · 2');
@@ -732,17 +733,17 @@ describe('detail helpers and actions (docs/site.md#detail-page)', () => {
   it('copies the URL and reports success or refusal in the toast', async () => {
     const toast = vi.fn();
     const writeText = vi.fn().mockResolvedValue(undefined);
-    expect(await copyLink('https://example.com/entry/', { writeText }, toast)).toBe(true);
+    expect(await copyLink('https://example.com/entry/', undefined, { writeText }, toast)).toBe(true);
     expect(writeText).toHaveBeenCalledWith('https://example.com/entry/');
     expect(toast).toHaveBeenCalledWith('Link copied');
 
     toast.mockClear();
     const refused = vi.fn().mockRejectedValue(new Error('denied'));
-    expect(await copyLink('https://example.com/entry/', { writeText: refused }, toast)).toBe(false);
+    expect(await copyLink('https://example.com/entry/', undefined, { writeText: refused }, toast)).toBe(false);
     expect(toast).toHaveBeenCalledWith("Copying isn't allowed here");
 
     toast.mockClear();
-    expect(await copyLink('https://example.com/entry/', undefined, toast)).toBe(false);
+    expect(await copyLink('https://example.com/entry/', undefined, undefined, toast)).toBe(false);
     expect(toast).toHaveBeenCalledWith("Copying isn't allowed here");
   });
 

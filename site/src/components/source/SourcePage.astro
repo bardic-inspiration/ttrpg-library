@@ -8,7 +8,7 @@ import type { SourcePage } from '../../lib/landing-load';
 import { SECTION_ENTRIES, sourceLine } from '../../lib/source-page';
 import { url } from '../../lib/url';
 import EntryRow from '../shared/EntryRow.astro';
-import SectionHead from '../shared/SectionHead.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
 import SourceSummary from '../shared/SourceSummary.astro';
 
 interface Props {
@@ -26,7 +26,7 @@ const number = (n: number) => n.toLocaleString('en');
 
   {sections.map((section) => (
     <section class="source-page__section" data-type={section.type} data-set-keys={JSON.stringify(section.keys)} aria-labelledby={`section-${section.type}`}>
-      <SectionHead
+      <SectionHeading
         id={`section-${section.type}`}
         title={section.plural}
         description={number(section.count)}

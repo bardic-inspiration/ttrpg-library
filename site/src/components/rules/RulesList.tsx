@@ -3,13 +3,12 @@
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import LinkIcon from '../../icons/Link.tsx';
 import SearchIcon from '../../icons/Search.tsx';
 import { fold } from '../../lib/gallery/view.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
-import { copySectionLink } from '../../lib/rules-page.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
+import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import { Chip } from '../shared/Controls.tsx';
 import { Details } from '../shared/Disclosure.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
@@ -409,14 +408,14 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
             >
               {chips(selected)}
               <div class="preview-pane__actions">
-                <Button
-                  variant="secondary"
+                <CopyLinkButton
+                  variant="labeled"
+                  buttonVariant="secondary"
                   class="rules-preview__copy"
-                  aria-label={sayText('list.copyLink', { name: selected.name })}
-                  onClick={() => void copySectionLink(`${prefix}${selected.id}`, selected.name)}
-                >
-                  <LinkIcon /> Copy link
-                </Button>
+                  label={sayText('list.copyLink', { name: selected.name })}
+                  target={`${prefix}${selected.id}`}
+                  title={selected.name}
+                />
               </div>
             </PanelHead>
           )

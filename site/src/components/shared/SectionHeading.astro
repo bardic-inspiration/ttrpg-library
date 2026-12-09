@@ -1,0 +1,32 @@
+---
+// SectionHeading (docs/styling.md#shared-components "SectionHeading"): the one section title.
+//   page    a small-caps title at the section-title size, a muted description beside it, an action
+//           at the far end (a link, or a CopyLinkButton in the `action` slot), and a strong rule
+//           under them. `accent` sets the title in the accent of the nearest data-type.
+//   margin  a Label over a strong rule, as the detail margin's sections have; the default slot
+//           follows the title inside the heading (a count).
+// `level` is the heading's level, so a section nests under the page's own headings.
+import './shared.css';
+import { sectionHeadingClasses, type SectionHeadingVariant } from '../../lib/section-heading';
+
+interface Props {
+  level?: number;
+  /** The heading's id, which the section's aria-labelledby names. */
+  id?: string;
+  title?: string;
+  description?: string;
+  /** A link at the far end: its label, and a hidden context that names its section for assistive technology. */
+  action?: { href: string; label: string; context?: string };
+  variant?: SectionHeadingVariant;
+  accent?: boolean;
+}
+
+const { level = 2, id, title, description, action, variant = 'page', accent = false } = Astro.props;
+const Tag = `h${Math.min(Math.max(level, 1), 6)}` as 'h2';
+const classes = sectionHeadingClasses(variant, accent);
+---
+{variant === 'margin' ? (
+  <Tag class={classes.title} id={id}>{title}<slot /></Tag>
+) : (
+  <div class={classes.wrapper}><Tag class={classes.title} id={id}>{title}<slot name="title" /></Tag>{description !== undefined && <span class="section-heading__description">{description}</span>}{action && <a class="section-heading__action" href={action.href}>{action.label}{action.context !== undefined && <span class="visually-hidden">: {action.context}</span>}<span aria-hidden="true"> →</span></a>}<slot name="action" /></div>
+)}

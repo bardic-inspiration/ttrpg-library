@@ -20,7 +20,7 @@ import EntryRow from '../../site/src/components/shared/EntryRow.astro';
 import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
 import Dialog from '../../site/src/components/shared/Dialog.tsx';
 import PanelHead from '../../site/src/components/shared/PanelHead.tsx';
-import SectionHead from '../../site/src/components/shared/SectionHead.astro';
+import SectionHeading from '../../site/src/components/shared/SectionHeading.astro';
 import Tag from '../../site/src/components/shared/Tag.tsx';
 import Kbd from '../../site/src/components/shared/Kbd.tsx';
 import KbdAstro from '../../site/src/components/shared/Kbd.astro';
@@ -66,6 +66,8 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a count', COUNT],
   ['a card grid', /\bcard-grid\b/],
   ['a table', /<table\b/],
+  ['a copy-link button', /\bdata-copy-(?:id|href)\b/],
+  ['a level badge', /\blevel-badge\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -77,6 +79,7 @@ const OWN_STYLE: [string, RegExp][] = [
   ['a status tag', /var\(--tag-radius\)|background:\s*var\(--color-(?:official|homebrew)-bg\)/],
   ['a card surface', /\{(?=[^{}]*\bborder-radius:\s*var\(--card-radius\))(?=[^{}]*:\s*var\(--sheet-)[^{}]*\}/],
   ['a card grid', /grid-template-columns:[^;{}]*var\(--card-min-width\)/],
+  ['a level badge', /\.level-badge\b/],
 ];
 
 /** A card: an element whose class list holds `card`. */
@@ -109,6 +112,7 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
     expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
     expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
+    expect(violations('x.tsx', '<button data-copy-id="a">Copy</button>')).toEqual(['builds a button', 'builds a copy-link button']);
     expect(violations('x.astro', '---\n---\n<table><tr><td>1</td></tr></table>')).toEqual(['builds a table']);
     expect(violations('x.tsx', '<div role="dialog">Hi</div>')).toEqual(['builds a floating panel']);
     expect(violations('x.tsx', '<h2 class="preview-pane__name">Hi</h2>')).toEqual(['builds a preview head']);
@@ -122,6 +126,8 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations('x.css', '.tile { border-radius: var(--card-radius); background: var(--sheet-bg); border: var(--sheet-border); }')).toEqual(['restyles a card surface']);
     expect(violations('x.css', '.row { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr)); }')).toEqual(['restyles a card grid']);
     expect(violations('x.tsx', '<ul class="card-grid"><li>x</li></ul>')).toEqual(['builds a card grid']);
+    expect(violations('x.astro', '---\n---\n<span class="level-badge">3</span>')).toEqual(['builds a level badge']);
+    expect(violations('x.css', '.level-badge--cell { color: red; }')).toEqual(['restyles a level badge']);
     expect(violations('x.css', '.card a::after, .card-link::after { inset: 0; }')).toEqual(['restyles the card link']);
   });
 });
@@ -219,15 +225,15 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
   });
 
-  it('renders a section head: its h2, its description, and its action naming its section for assistive technology', async () => {
+  it('renders a section heading: its heading, its description, and its action naming its section for assistive technology', async () => {
     const container = await createContainer();
-    const html = await container.renderToString(SectionHead, {
+    const html = await container.renderToString(SectionHeading, {
       props: { id: 's-creature', title: 'Creatures', description: '329', action: { href: '/c/', label: 'Browse in the Library', context: 'Creatures' }, accent: true },
     });
     expect(html).toBe(
-      '<div class="section-head section-head--accent"><h2 class="section-head__title" id="s-creature">Creatures</h2><span class="section-head__description">329</span><a class="section-head__action" href="/c/">Browse in the Library<span class="visually-hidden">: Creatures</span><span aria-hidden="true"> →</span></a></div>',
+      '<div class="section-heading section-heading--page section-heading--accent"><h2 class="section-heading__title" id="s-creature">Creatures</h2><span class="section-heading__description">329</span><a class="section-heading__action" href="/c/">Browse in the Library<span class="visually-hidden">: Creatures</span><span aria-hidden="true"> →</span></a></div>',
     );
-    expect(await container.renderToString(SectionHead, { props: { id: 'r', title: 'Recently added' } })).toBe('<div class="section-head"><h2 class="section-head__title" id="r">Recently added</h2></div>');
+    expect(await container.renderToString(SectionHeading, { props: { id: 'r', title: 'Recently added' } })).toBe('<div class="section-heading section-heading--page"><h2 class="section-heading__title" id="r">Recently added</h2></div>');
   });
 
   it('renders an entry row: its name, its key line, and its second line, in its type’s accent', async () => {
