@@ -1,4 +1,4 @@
-// The disclosure (docs/styling.md#shared-components "Disclosure"): one toggle, its chevron on the
+// The disclosure (docs/site/components.md#component-reference "Disclosure"): one toggle, its chevron on the
 // left, turning down when open. A button disclosure opens a panel the caller renders and names with
 // `controls`; a details disclosure holds its own panel. Disclosure.astro renders the same details
 // markup for Astro pages.

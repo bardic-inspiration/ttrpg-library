@@ -2,7 +2,7 @@
 // its bookmark, its art or a map's diagram, its name linking to its page, its subtitle when it says
 // more than the type's label, its summary up to three lines, and a footer with its source, and the
 // Homebrew tag and author for homebrew. The whole card opens its entry through the shared card link,
-// and the bookmark sits above that link (docs/styling.md#shared-components "Click targets"). Accents
+// and the bookmark sits above that link (docs/site/components.md#component-reference "Click targets"). Accents
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
 // (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
@@ -226,7 +226,7 @@ export type CardProps =
   | ({ layout: 'tile' } & TileCardProps)
   | ({ layout: 'source' } & SourceCardProps);
 
-/** The one linked card (docs/styling.md#shared-components "Card"): a named layout fixes the slots it arranges. */
+/** The one linked card (docs/site/components.md#component-reference "Card"): a named layout fixes the slots it arranges. */
 export default function Card(props: CardProps) {
   switch (props.layout) {
     case 'compact':

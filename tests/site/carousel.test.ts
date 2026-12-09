@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The shared carousel (docs/styling.md#shared-components "Carousel").
+// The shared carousel (docs/site/components.md#component-reference "Carousel").
 import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';

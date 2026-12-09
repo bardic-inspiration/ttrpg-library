@@ -1,4 +1,4 @@
-// Copy link (docs/styling.md#shared-components "CopyLinkButton"): the one helper behind every
+// Copy link (docs/site/components.md#component-reference "CopyLinkButton"): the one helper behind every
 // copy-link control. It copies a URL and confirms or reports refusal in the toast. A control's
 // `target` is the page's own section id or a full href; `copyHref` makes either one a URL.
 

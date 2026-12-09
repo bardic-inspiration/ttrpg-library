@@ -1,4 +1,4 @@
-// The panel head (docs/styling.md#shared-components "PanelHead"): the head of every preview and
+// The panel head (docs/site/components.md#component-reference "PanelHead"): the head of every preview and
 // panel overlay: an eyebrow in the accent, the title at the panel size, an optional subtitle, an
 // actions slot beside the Close button, and a slot below for what belongs under the title (a source
 // band, a row of buttons). The preview pane, the rules list's preview, the hover preview, the Recent

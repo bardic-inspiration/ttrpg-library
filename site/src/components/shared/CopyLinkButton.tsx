@@ -1,4 +1,4 @@
-// CopyLinkButton (docs/styling.md#shared-components "CopyLinkButton"): the one copy-link control.
+// CopyLinkButton (docs/site/components.md#component-reference "CopyLinkButton"): the one copy-link control.
 // `target` is a section id on this page or a full href (none copies this page's URL), `title`
 // names what is copied in the toast, and `variant` is an icon alone (a section's heading) or a
 // labeled button. An island copies on click; rendered statically from Astro, the button carries

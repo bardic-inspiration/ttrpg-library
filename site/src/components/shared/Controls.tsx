@@ -1,4 +1,4 @@
-// The checkbox, chip, and toggle controls (docs/styling.md#shared-components "Controls"). A checkbox
+// The checkbox, chip, and toggle controls (docs/site/components.md#component-reference "Controls"). A checkbox
 // is one of a list of independent choices; a chip is one value of a small range, shown as the value
 // alone; a toggle is one setting of the view, on or off by itself.
 import type { ComponentChildren } from 'preact';

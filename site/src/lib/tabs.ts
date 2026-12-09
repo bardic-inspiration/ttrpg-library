@@ -1,4 +1,4 @@
-// Tablist keyboard navigation and progressive enhancement (docs/styling.md#shared-components).
+// Tablist keyboard navigation and progressive enhancement (docs/site/components.md#component-reference).
 // Pure navigation math is used by the Astro progressive enhancer initTabs().
 
 export interface TabItem {

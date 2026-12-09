@@ -1,4 +1,4 @@
-// The preview body (docs/styling.md#shared-components "PanelHead"): what a preview shows under its
+// The preview body (docs/site/components.md#component-reference "PanelHead"): what a preview shows under its
 // head while its fragment loads, fails, or arrives. The preview pane, the Recent Searches preview,
 // and the hover preview share its status text and its fragment wrapper.
 import './shared.css';

@@ -1,4 +1,4 @@
-// The popover (docs/styling.md#shared-components "Popover"): a button that opens a Floating panel
+// The popover (docs/site/components.md#component-reference "Popover"): a button that opens a Floating panel
 // under it, named for what it holds. Escape returns focus to its button; a click outside closes it
 // and leaves focus where the reader put it.
 import type { ComponentChildren } from 'preact';

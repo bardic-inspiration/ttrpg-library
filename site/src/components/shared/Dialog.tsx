@@ -1,4 +1,4 @@
-// The dialog (docs/styling.md#shared-components "Dialog"): the one modal base, a native `<dialog>`
+// The dialog (docs/site/components.md#component-reference "Dialog"): the one modal base, a native `<dialog>`
 // over the ink scrim. `placement` picks its form: `center` holds the caller's own markup, as the
 // Recent Searches palette does; `right` is a drawer from the page's right edge, and `bottom` a sheet
 // risen from the bottom, each a fixed head with a rule under it, a body that scrolls, and an optional

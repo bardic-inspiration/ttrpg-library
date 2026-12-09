@@ -1,5 +1,5 @@
 /*
- * The Card's layouts (docs/styling.md#shared-components "Card"): library, compact, tile, and source,
+ * The Card's layouts (docs/site/components.md#component-reference "Card"): library, compact, tile, and source,
  * on one surface. Preact islands can't carry a scoped <style> block, so Card.tsx imports this file.
  * Tokens only; knobs live in tokens/components.css.
  */

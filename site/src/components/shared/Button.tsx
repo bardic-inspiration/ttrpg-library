@@ -1,4 +1,4 @@
-// Buttons (docs/styling.md#shared-components "Buttons"): the fixed set of variants. Primary is a place's one main action, first in its row;
+// Buttons (docs/site/components.md#component-reference "Buttons"): the fixed set of variants. Primary is a place's one main action, first in its row;
 // secondary is every other action; icon is an icon alone, named by `label`; ghost has no border or
 // ground until hovered, and with a `label` is an icon alone too; link reads as a link in running
 // text, a minor action set apart from the buttons beside it. Any variant can carry a count badge.

@@ -46,14 +46,13 @@ missing and the request doesn't imply it, ask (one question at a time).
 ### 1. Read the design it's judged against
 
 Read [`docs/styling.md`](../../../docs/styling.md) ("Visual direction",
-"Hierarchy and standards", "Shared components"),
+"Hierarchy and standards"), [`docs/site/components.md`](../../../docs/site/components.md)
+(the standard components and the ones kept separate on purpose),
 and the parts of [`docs/site.md`](../../../docs/site.md) that describe the
 pages under review. A finding that contradicts a documented decision says so
 and cites it, rather than reporting the decision as an accident.
 
-Check open PRs and the active queue
-([`AGENTS.md`](../../../AGENTS.md) "Dev Queue") for work already changing the
-pages. Leave what an open PR already redesigns out of scope, and name it
+Check open PRs for work already changing the pages. Leave what an open PR already redesigns out of scope, and name it
 in the issue's Scope.
 
 ### 2. Build and capture

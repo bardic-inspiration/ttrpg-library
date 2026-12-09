@@ -1,4 +1,4 @@
-// SectionHeading's class names (docs/styling.md#shared-components "SectionHeading"), in one place
+// SectionHeading's class names (docs/site/components.md#component-reference "SectionHeading"), in one place
 // so a heading built as an HTML string (the detail page's lore) matches the component's markup.
 
 export type SectionHeadingVariant = 'page' | 'margin';

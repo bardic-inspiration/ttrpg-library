@@ -1,4 +1,4 @@
-// The combobox search input (docs/styling.md#shared-components): ARIA combobox attributes for a
+// The combobox search input (docs/site/components.md#component-reference): ARIA combobox attributes for a
 // search field that controls a listbox, kept in shared/.
 import type { RefObject } from 'preact';
 

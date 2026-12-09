@@ -1,4 +1,4 @@
-// The source band (docs/styling.md#shared-components "Source band"): a tinted band, bordered in a
+// The source band (docs/site/components.md#component-reference "Source band"): a tinted band, bordered in a
 // mid tint, that says whose an entry is, the official green or the homebrew brown, with a solid
 // status tag, the source's name in bold ink, and "by <author>", linking to the source's page. It
 // sizes to its content and wraps inside its column. SourceBand.astro renders the same markup for

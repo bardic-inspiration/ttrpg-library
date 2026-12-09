@@ -1,5 +1,5 @@
 /*
- * The shared interaction components (docs/styling.md#shared-components): the disclosure, buttons,
+ * The shared interaction components (docs/site/components.md#component-reference): the disclosure, buttons,
  * the menu button, the card link, the checkbox, chip, and toggle controls, the source band, the
  * section head, entry rows, the status tag, the term chip, the toast, and the keyboard hint. Every page builds
  * these through the components beside this file, never on its own, so each pattern has one look
@@ -61,7 +61,7 @@
 
   /*
    * Buttons: primary for a place's one main action, secondary for every other, icon for an icon
-   * alone with an accessible name (docs/styling.md#shared-components "Buttons"). Every variant takes
+   * alone with an accessible name (docs/site/components.md#component-reference "Buttons"). Every variant takes
    * one shape: a fixed height, an icon before the label, and Alegreya Sans at weight 500.
    */
   .button {

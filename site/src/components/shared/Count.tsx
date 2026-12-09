@@ -1,4 +1,4 @@
-// Count (docs/styling.md#shared-components "Count"): a number beside a label or on a control. `pill` is
+// Count (docs/site/components.md#component-reference "Count"): a number beside a label or on a control. `pill` is
 // the number white on the accent red, as a button's count; `plain` is tabular and muted, at the Meta
 // size. Zero is marked with data-count="0" (muted in a pill). Rendered statically from Astro or from
 // Preact. `hint` is a visually hidden suffix that completes the number for a screen reader ("entries").

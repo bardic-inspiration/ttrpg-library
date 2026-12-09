@@ -1,4 +1,4 @@
-// What the source band says (docs/styling.md#shared-components "Source band"): whose an entry is,
+// What the source band says (docs/site/components.md#component-reference "Source band"): whose an entry is,
 // from the sidebar's source it counts under (docs/site.md#contents-sidebar), and where that source's
 // page is.
 
