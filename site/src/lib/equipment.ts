@@ -33,19 +33,25 @@ const varies = (s: EquipmentStats, key: 'cost' | 'weight'): string => ((s.varian
 export const damageText = (damage: NonNullable<EquipmentStats['weapon']>['damage']): string =>
   `${damage.dice ?? damage.flat} ${name('damageType', damage.type)}`;
 
+type Weapon = NonNullable<EquipmentStats['weapon']>;
+
+/** A property's detail in parentheses: "Range 80/320; Bolt", "Range 20/60", "1d8", or its note; none when it has none. */
+export function propertyDetail(weapon: Weapon, property: NonNullable<Weapon['properties']>[number]): string | undefined {
+  const id = property.ref.slice(property.ref.indexOf('/') + 1);
+  const range = weapon.range ? `Range ${weapon.range.normal}/${weapon.range.long}` : '';
+  return id === 'ammunition' ? `${range}; ${weapon.ammunition}` : id === 'thrown' ? range : id === 'versatile' ? weapon.versatile : property.note;
+}
+
 /**
  * A weapon's properties as the SRD prints them, each linked: "Ammunition (Range 80/320; Bolt), Loading,
  * Two-Handed", "Thrown (Range 20/60), Versatile (1d8)", "Two-Handed (unless mounted)"; "—" with none.
  */
-export function propertiesText(weapon: NonNullable<EquipmentStats['weapon']>): string {
+export function propertiesText(weapon: Weapon): string {
   const props = weapon.properties ?? [];
   if (props.length === 0) return '—';
-  const range = weapon.range ? `Range ${weapon.range.normal}/${weapon.range.long}` : '';
   return props
     .map((p) => {
-      const id = p.ref.slice(p.ref.indexOf('/') + 1);
-      const detail =
-        id === 'ammunition' ? `${range}; ${weapon.ammunition}` : id === 'thrown' ? range : id === 'versatile' ? weapon.versatile : p.note;
+      const detail = propertyDetail(weapon, p);
       return detail ? `{ref:${p.ref}} (${escapeMarkdown(detail)})` : `{ref:${p.ref}}`;
     })
     .join(', ');

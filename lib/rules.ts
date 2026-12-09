@@ -45,14 +45,17 @@ export type PageBlock =
   | { kind: 'primitives'; type: string; title?: string; text?: string; crossList?: string[]; view?: RulesView; rail?: 'alpha' }
   | { kind: 'group'; group: string; view?: RulesView };
 
-/** How a block's members read on a rules page: as sections, as one table per group, as one table across groups, or as a selectable list. */
+/**
+ * How a block's members read on a rules page: as sections, as one table per group, as one table
+ * across groups, or (a group on a list-layout page) as a selectable list with a preview.
+ */
 export type RulesView = 'sections' | 'table' | 'combined' | 'list';
 
 export interface RulesPage {
   id: string;
   title: string;
   layout?: 'sections' | 'list';
-  /** Each titled section, and each group, closes under its title (open at first). */
+  /** On a list-layout page, each titled section closes under its title (open at first). */
   collapsible?: boolean;
   blocks: PageBlock[];
 }

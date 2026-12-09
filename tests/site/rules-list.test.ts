@@ -426,3 +426,39 @@ describe('RulesList heading and a flat related group', () => {
     expect([...related.querySelectorAll('.entry-row__name')].map((n) => n.textContent)).toEqual(['Greataxe', 'Halberd']);
   });
 });
+
+describe('RulesList rows with markup and rarity-colored entries', () => {
+  const weapons: RulesListItem[] = [
+    {
+      id: 'greatsword',
+      name: 'Greatsword',
+      summary: 'Martial · Melee · Two-Handed · 2d6 Slashing',
+      summaryHtml: 'Martial · Melee · Two-Handed · <span class="die"></span><span class="die"></span> Slashing',
+      includes: [],
+      bodyHtml: ['<p>Damage.</p>'],
+      related: {
+        title: 'Magic Greatswords:',
+        totalLabel: '1 item',
+        emptyLabel: '',
+        buckets: [{ label: '', type: 'item', entries: [{ key: 'item/vorpal-sword', name: 'Vorpal Sword', path: 'dnd-5e-2024/item/vorpal-sword/', type: 'item', official: true, rarity: 'legendary' }] }],
+        flat: true,
+      },
+    },
+  ];
+
+  it('draws a row’s summary as markup', async () => {
+    await act(() => {
+      render(h(RulesList, { items: weapons, config: rulesListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+    expect(root.querySelectorAll('.rules-list__row .die')).toHaveLength(2);
+  });
+
+  it('marks a magic item’s row with its rarity and titles the group as configured', async () => {
+    await act(() => {
+      render(h(RulesList, { items: weapons, config: rulesListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+    const related = pane()!.querySelector('.rules-preview__caused-by')!;
+    expect(related.querySelector('.rules-preview__caused-title')?.textContent).toBe('Magic Greatswords:');
+    expect(related.querySelector('.entry-row')?.getAttribute('data-rarity')).toBe('legendary');
+  });
+});

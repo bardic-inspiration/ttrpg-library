@@ -79,7 +79,7 @@
         "sections": [
           {
             "title": "Identifying a Magic Item",
-            "text": "Some magic items are indistinguishable from their nonmagical counterparts, while others are conspicuously magical. Handling a magic item is enough to give you a sense that it is extraordinary, but learning a magic item's properties isn't automatic.\n\nThe *Identify* spell is the fastest way to reveal an item's properties. Alternatively, you can focus on one magic item during a {ref:glossary/short-rest} while being in physical contact with the item. At the end of the rest, you learn its properties and how to use them (but not any curse the item might bear).\n\nSometimes a magic item carries a clue to its properties. The command word to activate a ring might be etched inside the band, or a feathered design might hint that it's a Ring of Feather Falling.\n\nWearing or experimenting with an item can also offer hints about its properties. In the specific case of Potions, a little taste is enough to tell the taster what a potion does. Other items might require more experimentation. For example, if your character puts on a Ring of Swimming, the GM might say, \"Your movement feels strangely fluid.\" Perhaps you then dive into a river to see what happens. The GM would then say you swim unexpectedly well."
+            "text": "Some magic items are indistinguishable from their nonmagical counterparts, while others are conspicuously magical. Handling a magic item is enough to give you a sense that it is extraordinary, but learning a magic item's properties isn't automatic.\n\nThe *{ref:spell/identify}* spell is the fastest way to reveal an item's properties. Alternatively, you can focus on one magic item during a {ref:glossary/short-rest} while being in physical contact with the item. At the end of the rest, you learn its properties and how to use them (but not any curse the item might bear).\n\nSometimes a magic item carries a clue to its properties. The command word to activate a ring might be etched inside the band, or a feathered design might hint that it's a {ref:item/ring-of-feather-falling}.\n\nWearing or experimenting with an item can also offer hints about its properties. In the specific case of Potions, a little taste is enough to tell the taster what a potion does. Other items might require more experimentation. For example, if your character puts on a {ref:item/ring-of-swimming}, the GM might say, \"Your movement feels strangely fluid.\" Perhaps you then dive into a river to see what happens. The GM would then say you swim unexpectedly well."
           },
           {
             "title": "Attunement",
@@ -91,7 +91,7 @@
               },
               {
                 "title": "No More Than Three Items",
-                "text": "You can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; you must end your {ref:glossary/attunement} to an item first. Additionally, you can't attune to more than one copy of an item. For example, you can't attune to more than one Ring of Protection at a time."
+                "text": "You can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; you must end your {ref:glossary/attunement} to an item first. Additionally, you can't attune to more than one copy of an item. For example, you can't attune to more than one {ref:item/ring-of-protection} at a time."
               },
               {
                 "title": "Ending Attunement",
@@ -165,6 +165,7 @@
   {
     "id": "weapons",
     "title": "Weapons",
+    "layout": "list",
     "collapsible": true,
     "blocks": [
       {
@@ -182,29 +183,21 @@
         "text": "If you use an object—such as a table leg, frying pan, or bottle—as a makeshift weapon, see \"Improvised Weapons\" in \"Rules Glossary.\" Also see those rules if you wield a weapon in an unusual way, such as using a Ranged weapon to make a melee attack."
       },
       {
-        "kind": "prose",
+        "kind": "primitives",
+        "type": "weapon-property",
         "title": "Properties",
         "text": "Here are definitions of the properties in the Properties column of the Weapons table."
       },
       {
         "kind": "primitives",
-        "type": "weapon-property",
-        "view": "table"
-      },
-      {
-        "kind": "prose",
+        "type": "mastery-property",
         "title": "Mastery Properties",
         "text": "Each weapon has a mastery property, which is usable only by a character who has a feature, such as Weapon Mastery, that unlocks the property for the character. The properties are defined below."
       },
       {
-        "kind": "primitives",
-        "type": "mastery-property",
-        "view": "list"
-      },
-      {
         "kind": "group",
         "group": "equipment/weapons",
-        "view": "table"
+        "view": "list"
       }
     ]
   },

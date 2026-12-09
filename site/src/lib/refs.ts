@@ -26,6 +26,8 @@ export interface RefTarget {
   rule?: boolean;
   /** The entry's key line (docs/site.md#key-lines), when known. */
   keyLine?: string;
+  /** An item's rarity, for the color its links read in. */
+  rarity?: string;
   /** The sidebar source key and name the target counts under (docs/site.md#contents-sidebar). */
   sourceKey?: string;
   sourceName?: string;

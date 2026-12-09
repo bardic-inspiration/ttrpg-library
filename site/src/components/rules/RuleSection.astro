@@ -49,8 +49,6 @@ interface GroupProps extends Base {
   /** How the group's members read (the block's `view`): a table each, or one table across the leaf groups under it. */
   table?: boolean;
   combined?: boolean;
-  /** The group sits under a heading of its own (a collapsible section), so it has none and no anchor. */
-  headless?: boolean;
 }
 interface ProseProps extends Base {
   kind: 'prose';
@@ -59,7 +57,7 @@ interface ProseProps extends Base {
   section: Omit<ProseSection, 'title'> & { title?: string };
   /** The section is one of the page's own, so a titled one is anchored. */
   top?: boolean;
-  /** A collapsible section starts open, and holds what its slot gives after its text. */
+  /** A collapsible section starts open. */
   open?: boolean;
 }
 type Props = TextProps | GroupProps | ProseProps;
@@ -79,7 +77,7 @@ if (props.kind === 'text') {
   top = props.top ?? false;
   sectionClass = ['text-section', top && 'rules-section', className];
 } else if (props.kind === 'group') {
-  id = props.headless ? undefined : anchorId(ruleKey({ type: props.tree.type, id: props.id }));
+  id = anchorId(ruleKey({ type: props.tree.type, id: props.id }));
   type = props.tree.type;
   top = level === 2;
   copyTitle = groupHeading(props.tree.byId.get(props.id)!);
@@ -145,12 +143,10 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
   )}
   {props.kind === 'group' && group && tree && key && refs && (
     <>
-      {!props.headless && (
-        <SectionHeading level={level}>
-          <Fragment slot="title">{groupHeading(group)}{group.note && !props.combined && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
-          <CopyLinkButton slot="action" class="rule-copy" target={id} title={groupHeading(group)} />
-        </SectionHeading>
-      )}
+      <SectionHeading level={level}>
+        <Fragment slot="title">{groupHeading(group)}{group.note && !props.combined && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
+        <CopyLinkButton slot="action" class="rule-copy" target={id} title={groupHeading(group)} />
+      </SectionHeading>
       {group.text && <div class="rule-group__text" set:html={html(group.text)} />}
       <RefLinks ctx={props.ctx} key={key} />
       {props.combined ? (
@@ -172,7 +168,6 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
       <Fragment slot="title">{title}</Fragment>
       {props.section.text && <div set:html={html(props.section.text)} />}
       {nested.map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}
-      <slot />
     </Accordion>
   ) : (
     <>

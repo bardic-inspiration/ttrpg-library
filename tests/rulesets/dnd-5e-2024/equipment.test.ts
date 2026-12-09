@@ -18,6 +18,7 @@ import { baseItemPhrase, subtitleLine } from '../../../site/src/lib/item.ts';
 import { toPlain } from '../../../lib/wording/phrase.ts';
 import { loadLibrary, type Entry } from '../../../site/src/lib/library.ts';
 import { baseLookup, rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
+import { listBlockConfig, rulesListItems } from '../../../site/src/lib/rules-list.ts';
 import { FIXTURES, tempLibrary } from '../../helpers.ts';
 import { textOf } from '../../site/library-fixtures.ts';
 import { renderPreact } from '../../site/container.ts';
@@ -156,13 +157,11 @@ describe('the rules pages’ presentation', async () => {
     expect(html).toMatch(/<ul class="throughline">\s*<li><em><strong>Category\.<\/strong><\/em> Every weapon/);
   });
 
-  it('draw a weapon’s dice as icons in its table, each die of a roll its own, and name the groups under Simple Weapons Melee and Ranged', async () => {
+  it('list the weapons as a selectable list with a preview, with no table', async () => {
     const html = await render(RulesPage, { ctx, page: page('weapons') });
-    const greatsword = html.slice(html.indexOf('id="equipment-greatsword"'), html.indexOf('id="equipment-halberd"'));
-    expect(greatsword.match(/class="die"/g)).toHaveLength(2);
-    expect(greatsword).not.toContain('2d6');
-    const headings = [...html.matchAll(/<h[34] class="section-heading__title">([^<]*)</g)].map((m) => m[1]);
-    expect(headings).toEqual(['Simple Weapons', 'Melee', 'Ranged', 'Martial Weapons', 'Melee', 'Ranged']);
+    expect(html).toContain('rules-list-page');
+    expect(html).not.toContain('<table');
+    for (const id of ['greatsword', 'rapier', 'weapon-property-finesse']) expect(html).toContain(`id="${id.startsWith('weapon') ? id : `equipment-${id}`}"`);
   });
 
   it('put the armor’s donning and doffing in a table of its own, apart from the one armor table', async () => {
@@ -279,5 +278,62 @@ describe('custom equipment', () => {
     expect(textOf(html)).toContain('Tidewater Net Adventuring Gear');
     expect(html).toContain('href="/dnd-5e-2024/rules/conditions/#condition-restrained">Restrained</a>');
     expect(textOf(html)).toContain('Cost 3 GP');
+  });
+});
+
+describe('the weapons list', async () => {
+  const srd = ['luck-blade', 'vorpal-sword', 'dancing-sword', 'frost-brand', 'sword-of-sharpness', 'sword-of-wounding', 'flame-tongue', 'dagger-of-venom', 'weapon-1-2-or-3'];
+  const all = loadLibrary([...(await Promise.all([...srd, 'dawnforged-longsword'].map(item)))], [data]);
+  const ctx = rulesContext(data, all, [data]);
+  const block = { kind: 'group', group: 'equipment/weapons', view: 'list' } as const;
+  const items = rulesListItems(ctx, block);
+  const weapon = (id: string) => items.find((i) => i.id === id)!;
+
+  it('has a row for every weapon, in name order', () => {
+    expect(items).toHaveLength(38);
+    expect(items.map((i) => i.name)).toEqual([...items.map((i) => i.name)].sort((a, b) => a.localeCompare(b)));
+    expect(listBlockConfig(ctx, block)).toMatchObject({ type: 'equipment', noun: 'weapon', heading: { title: 'Weapons' } });
+  });
+
+  it('sums a weapon up as its category, melee or ranged, the SRD’s hand property, and its damage', () => {
+    expect(weapon('longsword').summary).toBe('1d8 Slashing · Martial · Melee · Versatile');
+    expect(weapon('greatsword').summary).toBe('2d6 Slashing · Martial · Melee · Two-Handed');
+    expect(weapon('mace').summary).toBe('1d6 Bludgeoning · Simple · Melee');
+    expect(weapon('shortbow').summary).toBe('1d6 Piercing · Simple · Ranged · Two-Handed');
+    expect(weapon('blowgun').summary).toBe('1 Piercing · Martial · Ranged');
+  });
+
+  it('draws each die of a roll as its own icon in the row', () => {
+    expect(weapon('greatsword').summaryHtml!.match(/class="die"/g)).toHaveLength(2);
+    expect(weapon('greatsword').summaryHtml).not.toContain('2d6');
+  });
+
+  it('gives the preview its facts, each property’s rules with its detail, and its mastery', () => {
+    const text = weapon('longbow').bodyHtml.map(textOf).join('\n');
+    expect(text).toContain('Cost. 50 GP');
+    expect(text).toContain('Ammunition (Range 150/600; Arrow).');
+    expect(text).toContain('Mastery: Slow.');
+    expect(weapon('club').bodyHtml.map(textOf).join('\n')).not.toContain('Versatile');
+  });
+
+  it('lists SRD magic items by their base item, the weapon’s own before any weapon of a kind, each by rarity', () => {
+    const entries = weapon('longsword').related!.buckets[0]!.entries;
+    expect(weapon('longsword').related!.title).toBe('Magic Longswords:');
+    expect(entries.map((e) => [e.name, e.rarity])).toEqual([
+      ['Luck Blade', 'legendary'],
+      ['Vorpal Sword', 'legendary'],
+      ['Dancing Sword', 'very-rare'],
+      ['Frost Brand', 'very-rare'],
+      ['Sword of Sharpness', 'very-rare'],
+    ]);
+    expect(entries.every((e) => e.official)).toBe(true);
+    const dagger = weapon('dagger').related!.buckets[0]!.entries.map((e) => e.name);
+    expect(dagger[0]).toBe('Dagger of Venom');
+    expect(dagger).toContain('Flame Tongue');
+    expect(dagger).toContain('Weapon, +1, +2, or +3');
+  });
+
+  it('names no weapon’s magic items from outside the SRD', () => {
+    expect(items.flatMap((i) => i.related?.buckets.flatMap((b) => b.entries) ?? []).map((e) => e.name)).not.toContain('Dawnforged Longsword');
   });
 });
