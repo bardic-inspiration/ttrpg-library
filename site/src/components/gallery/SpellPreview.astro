@@ -11,6 +11,7 @@ import { castingTimeLine, componentsLine, durationLine, previewMetaLine, rangeLi
 import { url } from '../../lib/url';
 import { sayText } from '../../lib/wording';
 import Callout from '../shared/Callout.astro';
+import { Chip } from '../shared/Controls.tsx';
 import EmbeddedStatBlock from '../templates/parts/EmbeddedStatBlock.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 
@@ -78,7 +79,7 @@ const classChips = s.classes.map((c) => ({
     <ul class="spell-preview__classes" aria-label="Classes">
       {classChips.map((c) => (
         <li>
-          <a class="spell-preview__class-chip" href={c.href}>{c.name}</a>
+          <Chip as="link" class="chip--class" href={c.href} text={c.name} />
         </li>
       ))}
     </ul>
@@ -183,22 +184,5 @@ const classChips = s.classes.map((c) => ({
       list-style: none;
     }
 
-    .spell-preview__class-chip {
-      display: inline-block;
-      padding: var(--class-chip-padding);
-      border-radius: var(--chip-radius);
-      background: var(--class-pill-bg);
-      color: var(--class-pill-text);
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      font-weight: var(--font-weight-label);
-      text-decoration: none;
-
-      &:hover {
-        background: var(--class-pill-bg);
-        color: var(--class-pill-text);
-        text-decoration: underline;
-      }
-    }
   }
 </style>

@@ -20,12 +20,11 @@ import EntryRow from '../../site/src/components/shared/EntryRow.astro';
 import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
 import Drawer from '../../site/src/components/shared/Drawer.tsx';
 import SectionHead from '../../site/src/components/shared/SectionHead.astro';
-import StatusTag from '../../site/src/components/shared/StatusTag.astro';
-import TermChip from '../../site/src/components/shared/TermChip.astro';
+import Tag from '../../site/src/components/shared/Tag.tsx';
 import Kbd from '../../site/src/components/shared/Kbd.tsx';
 import KbdAstro from '../../site/src/components/shared/Kbd.astro';
 import Toast from '../../site/src/components/shared/Toast.astro';
-import { PressButton, RemoveChip, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
+import { Chip, PressButton, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
 import Popover from '../../site/src/components/shared/Popover.tsx';
 import Count from '../../site/src/components/shared/Count.tsx';
 import Callout from '../../site/src/components/shared/Callout.tsx';
@@ -69,6 +68,8 @@ const OWN_STYLE: [string, RegExp][] = [
   ['the disclosure', /\.chevron\b|::-webkit-details-marker|\bsummary\b\s*[{:,.]|\.disclosure\b/],
   ['the card link', /\.card-link::after|\.linked-card\b/],
   ['a count', COUNT],
+  ['a pill', /\{[^{}]*border-radius:\s*var\(--chip-radius\)[^{}]*\bpadding\b[^{}]*\}/],
+  ['a status tag', /var\(--tag-radius\)|background:\s*var\(--color-(?:official|homebrew)-bg\)/],
 ];
 
 /** A card: an element whose class list holds `card`. */
@@ -94,7 +95,7 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, pill, status tag, or card link', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
@@ -103,6 +104,8 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
     expect(violations('x.tsx', '<span class="menu__count">3</span>')).toEqual(['builds a count']);
     expect(violations('x.css', '.contents__count { font-size: 1rem; }')).toEqual(['restyles a count']);
+    expect(violations('x.css', '.pill { border-radius: var(--chip-radius); padding: 0 1px; }')).toEqual(['restyles a pill']);
+    expect(violations('x.css', '.mark { background: var(--color-homebrew-bg); }')).toEqual(['restyles a status tag']);
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
@@ -189,22 +192,22 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   });
 
   it('renders the same source band from Preact and Astro, official in green and homebrew in brown, with a solid status tag, linking to its source page', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const official = { official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' };
     const preact = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
     expect(preact).toBe(
-      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="status-tag status-tag--official status-tag--solid">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
+      '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="tag tag--status tag--official tag--solid">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
     );
     expect(await container.renderToString(SourceBandAstro, { props: { band: official } })).toBe(preact);
     const homebrew = { official: false, name: 'Uncollected homebrew', author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' };
     const brown = renderToString(h(SourceBand, { band: homebrew, href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/' }));
     expect(brown).toContain('class="source-band source-band--homebrew"');
-    expect(brown).toContain('<span class="status-tag status-tag--homebrew status-tag--solid">Homebrew</span>');
+    expect(brown).toContain('<span class="tag tag--status tag--homebrew tag--solid">Homebrew</span>');
     expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
   });
 
   it('renders a section head: its h2, its description, and its action naming its section for assistive technology', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(SectionHead, {
       props: { id: 's-creature', title: 'Creatures', description: '329', action: { href: '/c/', label: 'Browse in the Library', context: 'Creatures' }, accent: true },
     });
@@ -225,13 +228,13 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   });
 
   it('renders the same entry row from Preact and from Astro, including cross-source tagging, overflow, and Preact actions', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const props = { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew', type: 'character' };
     expect(renderToString(h(EntryRowPreact, props))).toBe(await container.renderToString(EntryRow, { props }));
     const cross = { href: '/c/', name: 'Bramble Scale Mail', keyLine: 'Uncommon Armor', type: 'item', source: { official: false, name: 'Bardic Compendium' }, overflow: true };
     const crossHtml = renderToString(h(EntryRowPreact, cross));
     expect(crossHtml).toBe(
-      '<li class="entry-row entry-row--homebrew" data-type="item" data-overflow><a href="/c/"><span class="entry-row__name">Bramble Scale Mail</span><span class="entry-row__key">Uncommon Armor</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Bardic Compendium</span></span></a></li>',
+      '<li class="entry-row entry-row--homebrew" data-type="item" data-overflow><a href="/c/"><span class="entry-row__name">Bramble Scale Mail</span><span class="entry-row__key">Uncommon Armor</span><span class="entry-row__line entry-row__source"><span class="tag tag--status tag--homebrew">Homebrew</span><span>Bardic Compendium</span></span></a></li>',
     );
     expect(await container.renderToString(EntryRow, { props: cross })).toBe(crossHtml);
     expect(renderToString(h(EntryRowPreact, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
@@ -262,18 +265,28 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(css).not.toMatch(/^\s*\.card-link \{/m);
   });
 
-  it('renders a status tag, official in green and homebrew in brown', async () => {
-    const container = await AstroContainer.create();
-    expect(await container.renderToString(StatusTag, { props: { official: true } })).toBe('<span class="status-tag status-tag--official">Official</span>');
-    expect(await container.renderToString(StatusTag, { props: { official: false } })).toBe('<span class="status-tag status-tag--homebrew">Homebrew</span>');
-    expect(await container.renderToString(StatusTag, { props: { official: true, solid: true } })).toBe('<span class="status-tag status-tag--official status-tag--solid">Official</span>');
+  it('renders a tag: a status in its color, solid, short, or a badge', () => {
+    expect(renderToString(h(Tag, { official: true }))).toBe('<span class="tag tag--status tag--official">Official</span>');
+    expect(renderToString(h(Tag, { official: false }))).toBe('<span class="tag tag--status tag--homebrew">Homebrew</span>');
+    expect(renderToString(h(Tag, { official: true, solid: true }))).toBe('<span class="tag tag--status tag--official tag--solid">Official</span>');
+    expect(renderToString(h(Tag, { variant: 'short', official: false }))).toBe(
+      '<span class="tag tag--short tag--homebrew" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>',
+    );
+    expect(renderToString(h(Tag, { variant: 'short', official: true }))).toContain('<span aria-hidden="true">SRD</span><span class="visually-hidden">Official</span>');
+    expect(renderToString(h(Tag, { variant: 'badge', solid: true, children: 'Dex' }))).toBe('<span class="tag tag--badge tag--solid">Dex</span>');
+    expect(renderToString(h(Tag, { variant: 'badge', tone: 'type', 'data-type': 'spell', children: 'Spell' }))).toBe('<span class="tag tag--badge tag--type" data-type="spell">Spell</span>');
   });
 
-  it('renders a term chip: a link to a rule’s section', async () => {
-    const container = await AstroContainer.create();
-    expect(await container.renderToString(TermChip, { props: { href: '/dnd-5e-2024/rules/glossary/#glossary-dash', name: 'Dash' } })).toBe(
-      '<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash">Dash</a>',
+  it('renders a chip as a toggle, a link, a removable value, or a static mark', () => {
+    expect(renderToString(h(Chip, { pressed: true, onChange: () => {}, children: '2nd' }))).toBe('<button type="button" class="chip chip--neutral" aria-pressed="true">2nd</button>');
+    expect(renderToString(h(Chip, { as: 'link', tone: 'rule', href: '/dnd-5e-2024/rules/glossary/#glossary-dash', children: 'Dash' }))).toBe(
+      '<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-dash">Dash</a>',
     );
+    expect(renderToString(h(Chip, { as: 'removable', onRemove: () => {}, children: 'Undead' }))).toBe(
+      '<button type="button" class="chip chip--neutral" aria-label="Remove Undead">Undead<span aria-hidden="true"> ×</span></button>',
+    );
+    expect(renderToString(h(Chip, { as: 'static', children: 'Wizard' }))).toBe('<span class="chip chip--neutral">Wizard</span>');
+    expect(renderToString(h(Chip, { as: 'static', html: 'a <b>b</b>' }))).toBe('<span class="chip chip--neutral"><span>a <b>b</b></span></span>');
   });
 
   it('renders a pressed button, active while it is pressed', () => {
@@ -284,10 +297,6 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   it('renders a segmented control as a named group with its choice pressed', () => {
     const html = renderToString(h(Segmented, { label: 'Layout', value: 'b', onChange: () => {}, options: [{ value: 'a', children: 'A' }, { value: 'b', children: 'B' }] }));
     expect(html).toBe('<div class="segmented" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="false">A</button><button type="button" class="segmented__option" aria-pressed="true">B</button></div>');
-  });
-
-  it('renders a removable chip named for what it removes', () => {
-    expect(renderToString(h(RemoveChip, { label: 'Undead', onRemove: () => {} }))).toBe('<button type="button" class="filter-chip" aria-label="Remove Undead">Undead<span aria-hidden="true"> ×</span></button>');
   });
 
   it('renders a sort button with its direction’s arrow only while its column is the sort', () => {

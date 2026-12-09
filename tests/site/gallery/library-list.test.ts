@@ -76,7 +76,7 @@ describe('the library’s type lists (spec cases)', () => {
     expect(list('creature', '?f.author=publisher')).not.toContain('>Scree Pika</a>');
     const shown = list('creature');
     const row = shown.split('<tr').find((part) => part.includes('>Scree Pika</a>'))!;
-    expect(row).toContain('class="hb-tag"');
+    expect(row).toContain('class="tag tag--short tag--homebrew');
   });
 
   it('creature CR 5–10 shows the creatures from CR 5 to 10', () => {

@@ -15,8 +15,8 @@ import SearchIcon from '../../icons/Search';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
-import StatusTag from '../shared/StatusTag.astro';
-import TermChip from '../shared/TermChip.astro';
+import Tag from '../shared/Tag.tsx';
+import { Chip } from '../shared/Controls.tsx';
 import TypeBar from '../shell/TypeBar.astro';
 import LandingSearch from './LandingSearch';
 
@@ -51,7 +51,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
             <h3 class="label">{group.label}</h3>
             <ul class="landing__chips">
               {group.chips.map((chip) => (
-                <li><TermChip href={url(chip.path)} name={chip.name} /></li>
+                <li><Chip as="link" tone="rule" href={url(chip.path)} text={chip.name} /></li>
               ))}
             </ul>
           </div>
@@ -102,7 +102,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
             <a class="book" href={url(sourcePath(ruleset, source.slug))} data-status={source.official ? 'official' : 'homebrew'}>
               <span class="book__spine" aria-hidden="true">{source.official ? 'Official' : 'Homebrew'}</span>
               <div class="book__body">
-                <StatusTag official={source.official} />
+                <Tag official={source.official} />
                 <h3 class="book__name">{source.name}</h3>
                 <span class="book__by">by {source.author} · {count(source.count, 'entry', 'entries')}</span>
                 <TypeBar parts={source.parts} />

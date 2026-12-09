@@ -50,14 +50,14 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(textOf(margin)).toContain('Spells · 1');
     expect(margin).toMatch(/<li class="entry-row entry-row--homebrew" data-type="spell"><a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"><span class="entry-row__name">Frost Lance<\/span>/);
-    expect(margin).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span>');
+    expect(margin).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span><span>Uncollected homebrew</span>');
 
     // On a homebrew page, official targets read in green with Official tags, while same-source targets carry no tag.
     const spell = await render('frost-lance');
     const spellMargin = spell.slice(spell.indexOf('<aside class="entry-margin"'));
     expect(textOf(spellMargin)).toContain('Classes · 2');
     expect(spellMargin).toMatch(/<li class="entry-row entry-row--official" data-type="class"><a href="[^"]*\/dnd-5e-2024\/class\/sorcerer\/"><span class="entry-row__name">Sorcerer<\/span>/);
-    expect(spellMargin).toContain('<span class="status-tag status-tag--official">Official</span><span>SRD 5.2</span>');
+    expect(spellMargin).toContain('<span class="tag tag--status tag--official">Official</span><span>SRD 5.2</span>');
     expect(spellMargin).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/wand-of-frost-lances\/">/);
   });
 
@@ -282,7 +282,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     for (const id of ['section-traits', 'section-actions', 'section-legendary-actions']) expect(html).toContain(`id="${id}"`);
 
     // Rules referenced as term chips.
-    const chips = [...aside.matchAll(/<a class="term-chip"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+    const chips = [...aside.matchAll(/<a class="chip chip--rule"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
     expect(chips).toEqual(['Disadvantage', 'Concentration', 'Speed']);
 
     // Casts · 5 lists the five spells with key lines.
@@ -313,7 +313,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const similar = aside.slice(aside.indexOf('id="margin-similar"'));
     expect(textOf(similar)).toContain('Similar items');
     expect(similar).toContain('class="entry-row entry-row--homebrew"');
-    expect(similar).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(similar).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     // Mithral Armor is from the same source (SRD 5.2), so it stays untagged.
     expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
   });
@@ -388,7 +388,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
     // EntryMargin keeps Rules referenced chips on class pages.
     expect(aside).toContain('id="margin-rules-referenced"');
-    expect(aside).toContain('class="term-chip"');
+    expect(aside).toContain('class="chip chip--rule"');
 
     // Spells lists SRD spells first, then homebrew spells tagged in brown, marks rows past 8 as overflow, and includes Show all.
     const spells = aside.slice(aside.indexOf('id="margin-spells"'), aside.indexOf('</section>', aside.indexOf('id="margin-spells"')));
@@ -440,7 +440,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const siblings = hero.slice(hero.indexOf('subclass-siblings'));
     expect(textOf(siblings)).toContain('Other Wizard subclasses');
     expect(siblings).toContain('href="/dnd-5e-2024/subclass/chronicler/"');
-    expect(siblings).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(siblings).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     expect(textOf(siblings)).toContain('Record, Recall, and Rewrite');
 
     // Intro renders in the hero and is not duplicated inside .entry-body.
@@ -565,7 +565,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   it('gives component margin rows their parent type accent (subclass / class) and renders rules as TermChips', async () => {
     const fireball = await renderReal('spell/fireball');
     const fireballMargin = fireball.slice(fireball.indexOf('<aside class="entry-margin"'));
-    expect(fireballMargin).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(fireballMargin).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
     expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/circle-of-the-land\/#class-feature-circle-of-the-land-circle-of-the-land-spells"><span class="entry-row__name">Circle of the Land › Circle of the Land Spells<\/span>/);
     expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/fiend-patron\/#class-feature-fiend-patron-fiend-spells"><span class="entry-row__name">Fiend Patron › Fiend Spells<\/span>/);
     expect(fireballMargin).not.toContain('data-type="class-feature"');
@@ -633,9 +633,9 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
         ],
       },
     });
-    expect(html).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(html).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
     expect(html).toContain('<li class="entry-row" data-type="subclass"><a href="/dnd-5e-2024/subclass/circle-of-the-land/#class-feature-circle-spells"><span class="entry-row__name">Circle of the Land › Circle Spells</span></a></li>');
-    expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
+    expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="tag tag--status tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
     expect(html).toContain('<li class="entry-row" data-type="spell"><a href="/dnd-5e-2024/spell/lightning-bolt/"><span class="entry-row__name">Lightning Bolt</span><span class="entry-row__key">Level 3 · Evocation</span></a></li>');
   });
 

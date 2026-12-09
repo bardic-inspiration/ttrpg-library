@@ -115,7 +115,7 @@ describe('a rendered source page', async () => {
 
   it('opens with its status tag, its name as the h1, who it’s by with its counts, and its type bar', async () => {
     const main = await render('srd-5-2');
-    expect(main).toMatch(/<span class="status-tag status-tag--official"[^>]*>Official<\/span>\s*<h1 class="source-page__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-page__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
+    expect(main).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h1 class="source-page__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-page__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
     expect(main).toMatch(/<span class="type-bar" aria-hidden="true"/);
     expect([...main.matchAll(/<h1\b/g)]).toHaveLength(1);
   });
@@ -135,7 +135,7 @@ describe('a rendered source page', async () => {
 
   it('gives each type a section with its count, its entries, and Browse in the Library on this source, and no See all at twelve or fewer', async () => {
     const main = (await render('bardic-s-compendium-of-test-fixtures')).replace(/ data-astro-cid-\w+/g, '');
-    expect(main).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(main).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     const section = main.slice(main.indexOf('<section class="source-page__section" data-type="creature"'));
     const own = section.slice(0, section.indexOf('</section>'));
     expect(own).toMatch(/<h2 class="section-head__title" id="section-creature">Creatures<\/h2><span class="section-head__description">73<\/span>/);

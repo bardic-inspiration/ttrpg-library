@@ -12,7 +12,7 @@ import Button from '../shared/Button.astro';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
 import Tabs from '../shared/Tabs.astro';
-import TermChip from '../shared/TermChip.astro';
+import { Chip } from '../shared/Controls.tsx';
 
 interface Props {
   headings: PageHeading[];
@@ -54,7 +54,7 @@ const crossSource = (target: RefTarget) =>
         </h2>
         {section.rules.length > 0 && (
           <div class="entry-margin__chips">
-            {section.rules.map((target) => <TermChip href={url(target.path)} name={target.name} />)}
+            {section.rules.map((target) => <Chip as="link" tone="rule" href={url(target.path)} text={target.name} />)}
           </div>
         )}
         {section.tabs ? (

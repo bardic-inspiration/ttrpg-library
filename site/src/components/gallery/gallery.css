@@ -327,26 +327,6 @@
     list-style: none;
   }
 
-  .filter-chip {
-    padding: 0 var(--space-xs);
-    border: var(--filter-chip-border);
-    border-radius: var(--chip-radius);
-    background: var(--sheet-bg);
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--filter-chip-hover);
-      color: var(--filter-chip-hover);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
-  }
-
   .active-filters__add {
     margin-inline-start: auto;
   }
@@ -548,15 +528,8 @@
     white-space: nowrap;
   }
 
-  .hb-tag {
+  .list-table__hb {
     margin-inline-end: var(--space-3xs);
-    padding: 0 var(--space-3xs);
-    border-radius: var(--radius-tag);
-    background: var(--hb-tag-bg);
-    color: var(--hb-tag-text);
-    font-size: var(--label-size-xs);
-    font-weight: var(--font-weight-strong);
-    text-transform: uppercase;
   }
 
   .list-table__flags {
@@ -616,50 +589,10 @@
     outline: var(--border-width) solid var(--color-on-accent);
   }
 
-  .list-table__cast {
-    display: inline-block;
-    padding: var(--cast-pill-padding);
-    border-radius: var(--chip-radius);
-    background: var(--cast-bg);
-    color: var(--cast-text);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-label);
-    white-space: nowrap;
-
-    &[data-cast='bonus-action'] {
-      background: var(--cast-bonus-bg);
-      color: var(--cast-bonus-text);
-    }
-
-    &[data-cast='reaction'] {
-      background: var(--cast-reaction-bg);
-      color: var(--cast-reaction-text);
-    }
-
-    &[data-cast='minute'],
-    &[data-cast='hour'] {
-      background: var(--cast-long-bg);
-      color: var(--cast-long-text);
-    }
-  }
-
   .list-table__abbrs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
-  }
-
-  .list-table__abbr {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--class-pill-size);
-    block-size: var(--class-pill-size);
-    border-radius: 50%;
-    background: var(--class-pill-bg);
-    color: var(--class-pill-text);
-    font-size: var(--class-pill-font-size);
-    font-weight: var(--font-weight-strong);
   }
 
   .list-table__rarity {
@@ -844,13 +777,4 @@
   }
 
   /* Badges, as the style guide shows them. */
-  .badge {
-    font-family: var(--badge-font);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-label);
-    color: var(--badge-text);
-    border: var(--badge-border);
-    border-radius: var(--chip-radius);
-    padding: 0 var(--space-2xs);
-  }
 }

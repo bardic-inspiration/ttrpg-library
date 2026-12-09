@@ -342,8 +342,8 @@ bottom:
    it without leaving the page.": the registry's `quickReference` groups
    ([Type registry](#type-registry)), side by side as columns, as many as fit
    at `--quick-reference-min-width`, each under its label as a muted eyebrow,
-   its rules as term chips
-   ([Shared components](styling.md#shared-components) "Term chip") that open rule
+   its rules as rule chips
+   ([Shared components](styling.md#shared-components) "Chip") that open rule
    previews in place ([Rule and entry previews](#rule-and-entry-previews)) and
    link to their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
@@ -371,7 +371,7 @@ bottom:
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
    caps, hidden from assistive technology. The **body** holds its status tag
-   ([Shared components](styling.md#shared-components) "Status tag"), its name
+   ([Shared components](styling.md#shared-components) "Tag"), its name
    in the display face, "by <author> · <n> entries" in the muted ink, a bar of
    its entries by type in their accents (hidden from assistive technology), and
    the same counts in words, "329 creatures · 339 spells", in chapter order. A
@@ -399,7 +399,7 @@ source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
 1. **The status tag**, "Official" in green or "Homebrew" in brown
-   ([Shared components](styling.md#shared-components) "Status tag").
+   ([Shared components](styling.md#shared-components) "Tag").
 2. **The source's name** as the `h1`, in the display face at the page title
    size.
 3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
@@ -785,7 +785,7 @@ the scrim (`Modal.tsx`), with a field that narrows the list, a listbox, and from
 ### Rule and entry previews
 
 A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
-`TermChip` in Quick reference or a detail page's margin) opens an in-place
+a rule `Chip` in Quick reference or a detail page's margin) opens an in-place
 preview (`components/header/HoverPreview.tsx`, logic in
 `site/src/lib/preview-popover.ts`):
 
@@ -1310,7 +1310,7 @@ the margin follows the sheet, its sections flowing in columns.
      `RulesText` inside the hero and omitted from `.entry-body`.
   9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
      when other subclasses share its parent class): linked cards with
-     `StatusTag` and italic tagline.
+     `Tag` and italic tagline.
   10. **At-a-glance strip** (`GlanceStrip.astro` with a `GlanceCell` per
       column, in `hero-footer`), cells across the hero's foot, each a small
       caps label over its content. On a class page (`ClassGlanceStrip.astro`),
@@ -1397,7 +1397,7 @@ the margin follows the sheet, its sections flowing in columns.
      "References" or "Referenced by"
      ([The ruleset module](rulesets.md#the-ruleset-module)).
      - Links to rules (primitives and groups of the ruleset) render as term
-       chips ([Shared components](styling.md#shared-components) "Term chip");
+       chips ([Shared components](styling.md#shared-components) "Chip");
        under the generic forward label they sit under **Rules referenced**.
      - Links to entries render as entry rows with their key lines
        ([Shared components](styling.md#shared-components) "Entry row"), under

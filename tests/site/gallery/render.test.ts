@@ -132,7 +132,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
     expect(hound).toContain('<td class="list-table__cell list-table__first list-table__number">2</td>');
     expect(hound).toContain('<td class="list-table__cell">Monstrosity</td>');
-    expect(hound).toContain('<span class="hb-tag" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
+    expect(hound).toContain('<span class="tag tag--short tag--homebrew list-table__hb" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
   });
 
   it('marks priority columns, so they hide as the table narrows', () => {
@@ -162,9 +162,9 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('reads the spell’s school glyph, cast pill, and class abbreviation pills with accessible names, and a missing value as a dash', () => {
     const lance = row(render({ initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">E</span><span class="visually-hidden">Evocation</span></span>');
-    expect(lance).toContain('<span class="list-table__cast" data-cast="action">Action</span>');
-    expect(lance).toContain('<span class="list-table__abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
-    expect(lance).toContain('<span class="list-table__abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
+    expect(lance).toContain('<span class="chip chip--neutral" data-cast="action">Action</span>');
+    expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
+    expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
     expect(lance).toContain('<span class="list-table__missing">—</span>');
   });
 
@@ -222,10 +222,10 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
   it('show a homebrew card’s Homebrew tag and author', () => {
     const html = render({ initialQuery: '?f.type=spell' });
     // Spells open as a table; switch the fixture's type to cards by rendering classes' view.
-    expect(html).toContain('hb-tag');
+    expect(html).toContain('tag--short');
     const wizardry = records.map((r) => (r.type === 'class' ? { ...r, author: 'bardic-inspiration', source: null } : r));
     const cardHtml = card(render({ records: wizardry, initialQuery: '?f.type=class' }), records.find((r) => r.type === 'class')!.name);
-    expect(cardHtml).toMatch(/<p class="card__foot"><span class="card__homebrew">Homebrew<\/span><span class="card__source">Uncollected homebrew · by bardic-inspiration<\/span><\/p>/);
+    expect(cardHtml).toMatch(/<p class="card__foot"><span class="tag tag--status tag--homebrew card__tag">Homebrew<\/span><span class="card__source">Uncollected homebrew · by bardic-inspiration<\/span><\/p>/);
   });
 
   it('show art only when the entry has it, and a map’s diagram as its thumbnail', () => {
@@ -263,7 +263,7 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
       const blinded = card(fresh('?f.type=condition'), 'Blinded');
       expect(blinded).toContain('href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-blinded"');
       expect(blinded).not.toContain('card__summary');
-      expect(blinded).not.toContain('card__homebrew');
+      expect(blinded).not.toContain('card__tag');
       expect(blinded).toContain('aria-label="Add Blinded to collection"');
     });
 

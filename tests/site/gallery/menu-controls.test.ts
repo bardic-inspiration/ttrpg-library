@@ -43,7 +43,7 @@ const names = () => [...root.querySelectorAll('.list-table__name a')].map((n) =>
 const button = (text: string, scope: ParentNode = root) =>
   [...scope.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim().startsWith(text))!;
 const popover = () => root.querySelector<HTMLElement>('.popover');
-const chipLabels = () => [...root.querySelectorAll('.filter-chip')].map((c) => c.textContent?.replace(' ×', '').trim());
+const chipLabels = () => [...root.querySelectorAll('.chip')].map((c) => c.textContent?.replace(' ×', '').trim());
 const open = (label: string) => act(() => button(label, root.querySelector('.toolbar__filters')!).click());
 
 describe('the filter buttons', () => {
@@ -132,7 +132,7 @@ describe('the filter buttons', () => {
     act(() => homebrew().click());
     expect(names()).toContain('Scree Pika');
     const pika = [...root.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('Scree Pika'))!;
-    expect(pika.querySelector('.hb-tag')).not.toBeNull();
+    expect(pika.querySelector('.tag--short')).not.toBeNull();
   });
 
   it('a toggle is a pressed button in the toolbar that filters to true', () => {
