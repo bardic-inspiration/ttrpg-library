@@ -32,9 +32,8 @@ const RULESETS = join(PROJECT_ROOT, 'rulesets');
 for (const dir of (await readdir(RULESETS, { withFileTypes: true })).filter((d) => d.isDirectory())) {
   const listed = await readFile(join(RULESETS, dir.name, 'rules/pages.json'), 'utf8').catch(() => undefined);
   if (listed === undefined) continue;
-  const definition = JSON.parse(await readFile(join(RULESETS, dir.name, 'ruleset.json'), 'utf8')) as { id: string; rules?: { extensions: boolean }[] };
-  const extensions = (definition.rules ?? []).some((r) => r.extensions);
-  for (const page of JSON.parse(listed) as { id: string; title: string }[]) rulesPages.push({ ruleset: definition.id, id: page.id, title: page.title, extensions });
+  const definition = JSON.parse(await readFile(join(RULESETS, dir.name, 'ruleset.json'), 'utf8')) as { id: string };
+  for (const page of JSON.parse(listed) as { id: string; title: string }[]) rulesPages.push({ ruleset: definition.id, id: page.id, title: page.title });
 }
 // Each ruleset's source pages, as built.
 const sourcePages: SourcePageRef[] = [];

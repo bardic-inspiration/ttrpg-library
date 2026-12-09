@@ -84,20 +84,20 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(nav).toMatch(/<a class="contents__link"[^>]*href="\/dnd-5e-2024\/"[^>]*>Library home<\/a>/);
   });
 
-  it('lists the chapters by the registry’s groups, then More, each type by its plural with its count and swatch', async () => {
+  it('lists the chapters by the registry’s groups, then Variant Rules, each type by its plural with its count and swatch', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const headings = [...nav.matchAll(/<h2 class="contents__heading"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[1]);
-    expect(headings).toEqual(['Bestiary &amp; magic', 'Character options', 'Adventures', 'More', 'Rules', 'Sources']);
+    expect(headings).toEqual(['Bestiary &amp; magic', 'Character options', 'Adventures', 'Variant Rules', 'Rules', 'Sources']);
     expect(nav).toMatch(/<li data-type="creature"[^>]*><a class="contents__link"[^>]*href="\/dnd-5e-2024\/creature\/"[^>]*>\s*<span class="contents__swatch"[^>]*aria-hidden="true"[^>]*><\/span>\s*<span class="contents__label"[^>]*>Creatures<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> entries<\/span>/);
-    const more = nav.slice(nav.indexOf('>More<'), nav.indexOf('>Rules<'));
+    const more = nav.slice(nav.indexOf('>Variant Rules<'), nav.indexOf('>Rules<'));
     expect(more).toContain('>Conditions<');
   });
 
-  it('lists the rules pages with their section counts, then Extensions, replacing the Library menu’s Rules list', async () => {
+  it('lists the rules pages with their section counts, replacing the Library menu’s Rules list', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const rules = nav.slice(nav.indexOf('>Rules<'), nav.indexOf('>Sources<'));
     expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> sections<\/span>/);
-    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/extensions\/"[^>]*>\s*<span class="contents__label"[^>]*>Extensions<\/span>\s*<\/a>/);
+    expect(rules).not.toContain('Extensions');
   });
 
   it('lists the sources, official first, each with its status, author, and count', async () => {

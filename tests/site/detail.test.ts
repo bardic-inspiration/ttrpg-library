@@ -312,7 +312,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const html = await renderReal('item/adamantine-armor');
     const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
     const similar = aside.slice(aside.indexOf('id="margin-similar"'));
-    expect(textOf(similar)).toContain('Similar items');
+    expect(textOf(similar)).toContain('Similar magic items');
     expect(similar).toContain('class="entry-row entry-row--homebrew"');
     expect(similar).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     // Mithral Armor is from the same source (SRD 5.2), so it stays untagged.
@@ -653,7 +653,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const refSection = aside.slice(aside.indexOf('id="margin-referenced-by"'));
     expect(refSection).toContain('role="tablist" aria-label="Referenced by"');
     const tabLabels = [...refSection.matchAll(/<span class="tabs__label">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(tabLabels).toEqual(['Creatures', 'Items', 'Character']);
+    expect(tabLabels).toEqual(['Creatures', 'Magic Items', 'Character']);
     const characterPanel = refSection.slice(refSection.indexOf('id="margin-referenced-by-tabs-panel-character"'));
     expect(characterPanel).toContain('Circle of the Land › Circle of the Land Spells');
     expect(characterPanel).toContain('Fiend Patron › Fiend Spells');

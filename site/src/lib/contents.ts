@@ -1,5 +1,5 @@
 // The contents sidebar's data (docs/site.md#contents-sidebar): a ruleset's chapters, grouped by
-// its registry `chapters` with a last "More" group for types no group names, and its sources,
+// its registry `chapters` with a last "Variant Rules" group for types no group names, and its sources,
 // official first, then by count. Pure functions over the library's records, so the sidebar and its
 // tests read the same rules.
 
@@ -42,7 +42,7 @@ export interface SourceItem {
 }
 
 /** The label of the group that holds every type with entries that no `chapters` group names. */
-export const MORE = 'More';
+export const MORE = 'Variant Rules';
 
 /** The name of a homebrew author's entries that belong to no source. */
 export const UNCOLLECTED = 'Uncollected homebrew';
@@ -51,7 +51,7 @@ const PUBLISHER = 'publisher';
 
 /**
  * A ruleset's chapters: its types with entries, each under the first `chapters` group that names
- * it, in the group's order, then the types no group names under "More", in registry order. A
+ * it, in the group's order, then the types no group names under "Variant Rules", in registry order. A
  * group with no type that has entries is left out.
  */
 export function chapterGroups(registry: Registry, ruleset: string, records: ContentsRecord[]): ChapterGroup[] {

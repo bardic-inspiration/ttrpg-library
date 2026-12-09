@@ -1,5 +1,5 @@
 // The contents sidebar's data (docs/site.md#contents-sidebar): the registry's `chapters` groups,
-// the "More" group for types no group names, the sources and their order, and the current link.
+// the "Variant Rules" group for types no group names, the sources and their order, and the current link.
 import { describe, expect, it } from 'vitest';
 import registryJson from '../../config/types.json' with { type: 'json' };
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
@@ -33,13 +33,13 @@ describe('the registry’s chapters (docs/site.md#type-registry)', () => {
     const shown = groups.flatMap((group) => group.chapters.map((c) => c.type));
     expect(new Set(shown).size).toBe(shown.length);
     expect(shown.length).toBeGreaterThan(0);
-    // dnd-5e-2024's conditions are in no group, so they show under More.
+    // dnd-5e-2024's conditions are in no group, so they show under Variant Rules.
     if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)).toMatchObject({ label: MORE, chapters: [{ type: 'condition', plural: 'Conditions' }] });
   });
 });
 
 describe('chapterGroups', () => {
-  it('puts each type with entries under its group, in the group’s order, and the rest under More in registry order', () => {
+  it('puts each type with entries under its group, in the group’s order, and the rest under Variant Rules in registry order', () => {
     const groups = chapterGroups(fixture, 'test', [rec('spell'), rec('creature'), rec('creature'), rec('feat'), rec('condition', 'someone')]);
     expect(groups).toEqual([
       { label: 'Monsters', chapters: [{ type: 'creature', plural: 'Creatures', count: 2 }, { type: 'spell', plural: 'Spells', count: 1 }] },
@@ -47,7 +47,7 @@ describe('chapterGroups', () => {
     ]);
   });
 
-  it('counts every source, ignores other rulesets and unregistered types, and shows a ruleset with no chapters under More alone', () => {
+  it('counts every source, ignores other rulesets and unregistered types, and shows a ruleset with no chapters under Variant Rules alone', () => {
     const groups = chapterGroups({ test: { ...fixture.test!, chapters: undefined } } as Registry, 'test', [
       rec('creature', 'someone', 'A Book'),
       rec('creature'),

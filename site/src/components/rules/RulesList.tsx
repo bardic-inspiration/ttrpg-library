@@ -264,6 +264,12 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   return (
     <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
       <Sheet as="section" class="rules-list__sheet" label={`${config.nouns} list`}>
+        {config.heading && (
+          <header class="rules-list__heading">
+            <h2 class="rules-list__title">{config.heading.title}</h2>
+            {config.heading.html && <div class="rules-text" dangerouslySetInnerHTML={{ __html: config.heading.html }} />}
+          </header>
+        )}
         <div class="rules-list__toolbar" role="search">
           <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
@@ -442,6 +448,19 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                 </div>
                 {related.buckets.length === 0 ? (
                   <p class="rules-preview__empty">{related.emptyLabel}</p>
+                ) : related.flat ? (
+                  <ul class="entry-rows rules-preview__entries">
+                    {related.buckets.flatMap((bucket) => bucket.entries).map((entry) => (
+                      <EntryRow
+                        key={entry.key}
+                        href={`${base}${entry.path}`}
+                        name={entry.name}
+                        keyLine={entry.keyLine}
+                        type={entry.type}
+                        source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
+                      />
+                    ))}
+                  </ul>
                 ) : (
                   <div class="rules-preview__buckets">
                     {related.buckets.map((bucket) => (

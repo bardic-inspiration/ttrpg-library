@@ -180,6 +180,13 @@ function attachTableTitles(tokens: Token[]): Token[] {
   });
 }
 
+export interface MarkdownOptions {
+  /** Draw each bullet list as the site's throughline list (`.throughline`, docs/styling.md#shared-components), as a rules page does. */
+  throughline?: boolean;
+}
+
 /** HTML for a markdown-subset text field. `refs` turns `{ref:…}` tokens into links. */
-export const renderMarkdown = (text: string, refs?: TextRefs): string =>
-  withRefs(refs, () => marked.parser(attachTableTitles(marked.lexer(text))));
+export const renderMarkdown = (text: string, refs?: TextRefs, options: MarkdownOptions = {}): string => {
+  const html = withRefs(refs, () => marked.parser(attachTableTitles(marked.lexer(text))));
+  return options.throughline ? html.replaceAll('<ul>', '<ul class="throughline">') : html;
+};

@@ -216,7 +216,6 @@ load, and an unchanged file costs only a `304`. A test fails if site code calls
 | `/<ruleset>/<type>/<id>/` | Detail page |
 | `/rulesets/` | Redirects to the Rules section of the home ruleset's landing page ([Redirects](#redirects)) |
 | `/<ruleset>/rules/<page>/` | A rules page ([Rules pages](#rules-pages)) |
-| `/<ruleset>/rules/extensions/` | The ruleset's Extensions page |
 | `/<ruleset>/sources/<source>/` | A source's page ([Source pages](#source-pages)) |
 | `/print/` | Print view for one or many entries ([export.md](export.md#print)) |
 | `/about/` | Redirects to the README's Attribution section on GitHub ([Redirects](#redirects)) |
@@ -296,12 +295,11 @@ carded primitive. It holds, in order:
    `chapters` groups, each heading in letter-spaced capitals, each type by its
    `plural` with a swatch of its accent and its count of entries (every
    source), linking to `/<ruleset>/<type>/`. A type with entries that no group
-   names goes under a last "More" group in registry order, so a new type
+   names goes under a last "Variant Rules" group in registry order, so a new type
    always shows (`dnd-5e-2024`'s conditions do). A group with no type that has
    entries is left out.
 4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
-   with its count of sections (the top-level items of its table of contents),
-   then its Extensions page, with no count, when it has one
+   with its count of sections (the top-level items of its table of contents)
    ([Rules pages](#rules-pages)).
 5. **Sources**: each source with entries, official first, then by count, then
    by name, each by name with its count and, under it, "Official" or
@@ -362,8 +360,7 @@ bottom:
    reduced motion.
 5. **Rules**, anchored at `#rules`: the sidebar's rules pages as entry rows
    ([Shared components](styling.md#shared-components) "Entry row"), each with
-   its count of sections as its key line ("142 sections") in the rules accent,
-   then Extensions, with none.
+   its count of sections as its key line ("142 sections") in the rules accent.
 6. **Sources**, anchored at `#sources`, its head reading "Official rules and
    homebrew, published as packages by their authors.": the sidebar's sources,
    in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
@@ -440,7 +437,7 @@ items that assistive technology skips. It reads in Alegreya Sans at
 |---|---|
 | A type's page | Library / <Plural> |
 | A detail page | Library / <Plural> / <name>, or Library / <source> / <Plural> / <name> from a source |
-| A rules page, the Extensions page | Library / Rules / <page> |
+| A rules page | Library / Rules / <page> |
 | A source page | Library / Sources / <source> |
 
 Library links to the landing page, a type's `plural` to its page (or, on a
@@ -488,13 +485,9 @@ Each page in a ruleset's `rules/pages.json` builds at
 - **No export of its own**: a rules page is for reference on the web, and the
   Collection's export acts on the Collection alone ([Controls](export.md#controls)).
 
-A ruleset with a rules type that takes extensions also builds an Extensions
-page at `/<ruleset>/rules/extensions/`: a rules title block, then one searchable
-list per such type, matching names and summaries ignoring case and accents, as
-the rules list does.
 The contents sidebar and the landing page list a ruleset's rules pages in
-`pages.json` order, then its Extensions page when it has one
-([Contents sidebar](#contents-sidebar), [Landing page](#landing-page)).
+`pages.json` order ([Contents sidebar](#contents-sidebar),
+[Landing page](#landing-page)).
 
 A link to a primitive or group, from any entry or rules page, renders as its
 name linked to its anchor; refs carry the anchors' paths alongside the names
@@ -543,13 +536,26 @@ one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
 
 A block with `"view": "table"` (adventuring gear, mounts and vehicles, and the
-weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, a static DataTable; columns from
+weapon and tool groups) shows its members as one table (`RulesTable.astro`, a static DataTable; columns from
 `site/src/lib/rules-table.ts`) in place of a section each: a name column, then
 each statistic any member has (capacity, speed, crew, weight, cost) and its
 description or rule. Each row is anchored at its key, so a link to a member
 lands on its row (and Find hides rows by name), and a group's tables sit under its heading and its nested
-groups' headings. Pipe tables follow the site's one table style, scrolling in
-their own box when wider than the column.
+groups' headings; a group's heading is its `heading` when it has one. A dice
+notation in a cell ("1d8", "2d6") draws as die icons, one per die. With
+`"view": "combined"` (armor), one table holds every leaf group under a group,
+a delineator row on its own background naming each, anchored at the group's key.
+A union group has no section on the page or in its contents. Pipe tables
+follow the site's one table style, scrolling in their own box when wider than
+the column.
+
+A prose section's `display` sets how it reads: `collapsible` closes it under
+its title (the Glossary's conventions and abbreviations), and `timeline` and
+`steps` set its nested sections on a compact `Timeline` of dots or of numbered
+steps (Magic Items; Crafting Nonmagical Items). A rules page's markdown bullet
+lists are throughline lists ([Shared components](styling.md#shared-components)).
+Headings nested under a section's title read smaller than it. A primitives
+block's `title` and `text` head its list inside the list's sheet.
 
 A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
 renders its primitives block as a single-column selectable list
@@ -560,6 +566,7 @@ stand above the list. The list is configured, not coded per type
 Conditions builder in `site/src/lib/condition.ts`):
 
 - **The hero** sits above the list sheet, with no left-column contents list.
+  A block's `title` and `text` head the list sheet above its search field.
 - **The list sheet** holds a search field ("Find a condition…", matching names
   and summaries ignoring case and accents) and a row per primitive: its name
   (a term's tag in brackets), a one-line summary, and `Includes` chips for
@@ -573,7 +580,8 @@ Conditions builder in `site/src/lib/condition.ts`):
   **Caused by**, non-rule back-references (excluding immunity lists and
   rule-to-rule links) grouped by display category with proportional count bars
   and official-first entry links, plus a link to the creatures immune to it;
-  a type with none shows no group.
+  Weapon Masteries has **Used by**, the weapons with it as one plain list of
+  entry links, with no categories; a type with none shows no group.
 - **The A–Z rail** (a block's `"rail": "alpha"`, the Glossary) is a timeline
   along the list's left: a throughline with a medal for each letter that has a
   term, aligned with that letter's first row. The list has no scroll box of its

@@ -253,6 +253,18 @@
     --feature-title-leading: var(--leading-heading);
     --feature-mask-bg: var(--sheet-bg);
 
+    /* The throughline list: dots on a thin line, smaller and lighter than the timeline's. */
+    --throughline-col: 1.25rem;
+    --throughline-dot-size: 0.375rem;
+    --throughline-center: 0.8em;
+    --throughline-gap: var(--space-xs);
+    --throughline-line: color-mix(in srgb, var(--accent-rule) 22%, transparent);
+    --throughline-dot: color-mix(in srgb, var(--accent-rule) 60%, transparent);
+    --throughline-term: var(--accent-rule);
+
+    /* A rules page's subheadings, under its section titles. */
+    --rules-subheading-size: var(--statblock-screen-subheading-size);
+
     /* Stat blocks. */
     --statblock-bg: var(--color-surface);
     --statblock-heading-font: var(--font-heading);
@@ -297,6 +309,7 @@
     --table-die-size: var(--size-die-table);
     --rules-table-prose-min: 16rem;
     --table-stripe-bg: color-mix(in srgb, var(--color-sheet-raised) 55%, transparent);
+    --table-divider-bg: color-mix(in srgb, var(--accent) 10%, var(--color-sheet-raised));
 
     /* Controls: buttons, inputs, chips. */
     --control-font: var(--font-ui);

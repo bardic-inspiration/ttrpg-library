@@ -34,6 +34,8 @@ export interface RulesListRelated {
   buckets: RulesListBucket[];
   /** A link after the buckets, such as the creatures immune to a condition. */
   link?: { url: string; label: string };
+  /** The entries as one plain list, with no categories or bars: the buckets' entries in name order. */
+  flat?: boolean;
 }
 
 export interface RulesListItem {
@@ -64,12 +66,14 @@ export interface RulesListConfig {
   nouns: string;
   a: string;
   rail: boolean;
+  /** The heading over the list, with its sentence as rendered markup. */
+  heading?: { title: string; html: string };
 }
 
 /** A list's settings for a rules type, its nouns from the phrase book's `rulesType` vocabulary. */
-export function rulesListConfig(type: string, rail: boolean): RulesListConfig {
+export function rulesListConfig(type: string, rail: boolean, heading?: RulesListConfig['heading']): RulesListConfig {
   const noun = name('rulesType', type);
-  return { type, noun, nouns: pluralOf(noun), a: `${article(noun, phrases.articles)} ${noun}`, rail };
+  return { type, noun, nouns: pluralOf(noun), a: `${article(noun, phrases.articles)} ${noun}`, rail, ...(heading && { heading }) };
 }
 
 /** The first sentence of a markdown text as plain words, for a row's summary line. */
@@ -82,7 +86,7 @@ export function firstSentence(text: string, refs: TextRefs): string {
   return /^(.+?[.!?])(\s|$)/.exec(plain)?.[1] ?? plain;
 }
 
-/** A weapon mastery's items: its text, and the weapons that have it, by their category. */
+/** A weapon mastery's items: its text, and the weapons that have it, by name. */
 function masteryItems(ctx: RulesContext, primitives: Primitive[], refs: TextRefs): RulesListItem[] {
   const tree = ctx.data.groups.get('equipment');
   const weapons = ctx.data.primitives.filter((p) => p.type === 'equipment' && (p.stats as unknown as EquipmentStats).weapon);
@@ -107,7 +111,8 @@ function masteryItems(ctx: RulesContext, primitives: Primitive[], refs: TextRefs
         title: 'Used by',
         totalLabel: sayText('list.entryCount', { count: users.length.toLocaleString('en'), entries: nounFor(users.length, 'weapon') }),
         emptyLabel: sayText('mastery.noUsedBy'),
-        buckets: [...grouped].map(([label, entries]) => ({ label, type: 'equipment', entries: entries.sort((a, b) => a.name.localeCompare(b.name)) })),
+        buckets: [{ label: '', type: 'equipment', entries: users.length === 0 ? [] : [...grouped.values()].flat().sort((a, b) => a.name.localeCompare(b.name)) }].filter((bucket) => bucket.entries.length > 0),
+        flat: true,
       },
     };
   });

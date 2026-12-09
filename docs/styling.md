@@ -272,6 +272,10 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **Throughline list** (`.throughline`, in `shared.css`). A bullet list as small
+  dots on a thin line, each item's lead-in term (bold or bold italic) over its
+  text: smaller and lighter than the timeline. A rules page's markdown bullet
+  lists render as one (`renderMarkdown`'s `throughline` option).
 - **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
   auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
@@ -281,7 +285,8 @@ caller styles it.
   selectable rows, bookmarks, grouping; columns are the registry's
   `ColumnDef`); `static` is a read-only table of `columns` and `rows`, in the
   markdown tables' box and head, with optional `zebra`, `hover`, `compact`
-  density, and `scroll` row and box styles, used by rules, spell, spawn,
+  density, and `scroll` row and box styles, and a `divider` row (one cell across
+  the table, on its own background, naming the rows after it), used by rules, spell, spawn,
   level, and calculator tables; `ability-strip` is a creature's or
   character's six scores as a strip of boxes on screen, keeping the plain
   table for print. A cell renders by its `kind` through one map in
@@ -407,7 +412,7 @@ caller styles it.
   are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
   art. A detail page's hero is `wide` for classes, subclasses, and modules, and
   `site/src/lib/hero-slots.ts` says, by template name, which hero part
-  fills each slot. A rules page and the Extensions page use it for their
+  fills each slot. A rules page uses it for its
   title block.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
   boxed input with a search icon and a visually hidden `label`, named by `id`.
@@ -620,7 +625,7 @@ Target: WCAG 2.2 AA.
   first facet value, the first detail page of each type that has an
   entry, and the print view of those entries, checked once loaded (with
   `window.print` stubbed). Then it checks every rules page in each ruleset's
-  `rules/pages.json`, plus its Extensions page when it has one, and every
+  `rules/pages.json`, and every
   source page `site/dist` holds ([Source pages](site.md#source-pages)). On the
   first detail page at 390px it also checks the contents drawer
   (`scripts/a11y/drawer.ts`): Tab reaches no link of the closed drawer, opening

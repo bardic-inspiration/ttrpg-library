@@ -38,7 +38,8 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
 
     // Every group is indexed on its page.
     for (const tree of rulesData!.groups.values()) {
-      for (const group of tree.groups) {
+      // A union has no section of its own, so it isn't indexed.
+      for (const group of tree.groups.filter((g) => !g.union)) {
         const id = anchorId(ruleKey({ type: tree.type, id: group.id }));
         const found = items!.find((item) => item.id === id);
         expect(found, `missing group ${tree.type}/${group.id}`).toBeDefined();

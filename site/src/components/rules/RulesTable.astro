@@ -2,9 +2,9 @@
 // A block's members as one table on a rules page (docs/site.md#rules-pages): a row each, anchored
 // at its key so a link to it lands on the row, with its name first. Rows follow the site's one
 // table style; the box scrolls on its own when the table is wider than its column.
-import { anchorId, ruleKey, type Primitive } from '../../../../lib/rules';
-import { renderInlineMarkdown } from '../../lib/markdown';
-import { isProseColumn, rulesTable } from '../../lib/rules-table';
+import { anchorId, ruleKey } from '../../../../lib/rules';
+import { renderInlineMarkdown, withDice } from '../../lib/markdown';
+import { isProseColumn, rulesTable, type RulesTableMember } from '../../lib/rules-table';
 import { nameWithTag } from '../../lib/name-tag';
 import { primitiveTitle, tagLabel, type RulesContext } from '../../lib/rules';
 import { url } from '../../lib/url';
@@ -12,7 +12,7 @@ import DataTable from '../shared/DataTable';
 
 interface Props {
   ctx: RulesContext;
-  primitives: { primitive: Primitive; cross?: boolean }[];
+  primitives: RulesTableMember[];
 }
 
 const { ctx, primitives } = Astro.props;
@@ -27,12 +27,14 @@ const [nameHeader, ...columns] = headers;
     rowHeader
     hover
     label={headers.join(', ')}
-    attrs={{ 'data-type': rows.find((row) => !row.cross)?.primitive.type }}
+    attrs={{ 'data-type': rows.find((row): row is Exclude<typeof row, { divider: string }> => !('divider' in row) && !row.cross)?.primitive.type }}
     columns={[
       { key: nameHeader, label: nameHeader, class: 'rules-table__name' },
       ...columns.map((header) => ({ key: header, label: header, ...(isProseColumn(header) ? { class: 'rules-table__prose' } : { nowrap: true }) })),
     ]}
-    rows={rows.map(({ primitive, cross, cells, variant }) => {
+    rows={rows.map((row) => {
+      if ('divider' in row) return { key: row.key, id: row.key, divider: row.divider, cells: {} };
+      const { primitive, cross, cells, variant } = row;
       const path = cross ? ctx.paths.get(ruleKey(primitive)) : undefined;
       const label = nameWithTag(primitive.name, tagLabel(primitive.type));
       return {
@@ -42,7 +44,7 @@ const [nameHeader, ...columns] = headers;
         attrs: { 'data-rules-row': '', 'data-rules-title': primitiveTitle(primitive) },
         header: variant !== undefined ? variant : cross ? (path ? { kind: 'link', href: url(path), text: label, class: '' } : label) : primitiveTitle(primitive),
         cells: Object.fromEntries(
-          columns.map((header) => [header, cross ? '' : cells.has(header) ? { kind: 'html', html: renderInlineMarkdown(cells.get(header)!, refs) } : '—']),
+          columns.map((header) => [header, cross ? '' : cells.has(header) ? { kind: 'html', html: withDice(renderInlineMarkdown(cells.get(header)!, refs)) } : '—']),
         ),
       };
     })}
@@ -69,6 +71,15 @@ const [nameHeader, ...columns] = headers;
       font-weight: var(--font-weight-label);
       color: var(--accent);
       white-space: nowrap;
+    }
+
+    /* A die in a cell sits in the line's text, a little larger than its letters; a roll's dice sit together. */
+    .rules-table td .die {
+      --die-size: var(--table-die-size);
+    }
+
+    .rules-table td .die + .die {
+      margin-inline-start: calc(-1 * var(--space-2xs));
     }
 
     .rules-table .rules-table__prose {
