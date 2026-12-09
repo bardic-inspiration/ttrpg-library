@@ -24,7 +24,7 @@ interface Props {
 const { part, kit, id } = Astro.props;
 const heading = partHeading(part, kit.arrangement);
 ---
-<section class="kit-part" data-part={part.part} id={id}>
+<section class="kit-part flow" data-part={part.part} id={id}>
   {heading !== undefined && <Heading level={kit.level} class="statblock-heading">{heading}</Heading>}
   {part.part === 'prose' || part.part === 'dm-guide' ? (
     <KitText text={part.text} kit={kit} />
@@ -51,10 +51,6 @@ const heading = partHeading(part, kit.arrangement);
 
 <style>
   @layer components {
-    .kit-part > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
-
     .kit-part > :global(.statblock-heading) {
       break-after: avoid;
     }

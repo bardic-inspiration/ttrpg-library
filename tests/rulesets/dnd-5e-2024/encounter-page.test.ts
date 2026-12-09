@@ -58,9 +58,9 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
 };
 /** The text of one part's section. */
 const section = (html: string, part: string) => {
-  const start = html.indexOf(`<section class="kit-part" data-part="${part}">`);
+  const start = html.indexOf(`<section class="kit-part flow" data-part="${part}">`);
   expect(start).toBeGreaterThan(-1);
-  const next = html.indexOf('<section class="kit-part"', start + 1);
+  const next = html.indexOf('<section class="kit-part flow"', start + 1);
   return html.slice(start, next === -1 ? undefined : next);
 };
 
@@ -75,7 +75,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('renders its parts in order, each under its heading', () => {
-    expect([...html.matchAll(/<section class="kit-part" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
+    expect([...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
     expect(html).toContain('<h3 class="statblock-heading">Map</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Creatures</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Sequence</h3>');

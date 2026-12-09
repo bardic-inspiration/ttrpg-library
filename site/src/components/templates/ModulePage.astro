@@ -10,17 +10,15 @@
 // the detail page shows itself as lore, follows the parts. A module embedded as a card has no summary
 // or anchors of its own.
 import type { DerivedModule, ModuleStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { present } from '../../lib/display';
 import { arrangementCard, type KitContext } from '../../lib/kit';
 import { diagramSource } from '../../lib/map';
-import { renderMarkdown } from '../../lib/markdown';
 import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../../lib/module';
 import type { TemplateProps } from '../../lib/template';
 import { entryKey } from '../../../../scripts/validate/refs';
 import KitPart from '../kit/KitPart.astro';
 import KitParts from '../kit/KitParts.astro';
-import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';
+import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 import Contents from '../shared/Contents.astro';
@@ -75,21 +73,11 @@ const medals = partMedals(timeline);
   ) : (
     <KitParts parts={s.parts} kit={kit} ids={ids} />
   )}
-  {mode !== 'screen' && present(entry.description) && (
-    <section class="kit-part">
-      <Heading level={sub} class="statblock-heading">Lore</Heading>
-      <div class="module-lore" set:html={renderMarkdown(entry.description!, refs)} />
-    </section>
-  )}
+  <LoreBlock title="Lore" text={entry.description} mode={mode} level={sub} refs={refs} />
 </StatBlock>
 
 <style>
   @layer components {
-    .module-lore {
-      font-style: italic;
-      color: var(--color-text-muted);
-    }
-
     /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */
     :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .kit-part > .statblock-heading) {
       font-size: var(--feature-title-size);
@@ -100,12 +88,6 @@ const medals = partMedals(timeline);
     /* A contained arrangement's Library card stands on the timeline in place of the item's card, as wide. */
     :global(.module-timeline .feature-timeline__card--bare .kit-library-cards) {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* On paper and in a PNG, a link reads as its name (docs/site.md#kit-parts). */
-    :global(.statblock[data-type='module']:is([data-mode='print'], [data-mode='capture']) a) {
-      color: inherit;
-      text-decoration: none;
     }
   }
 </style>

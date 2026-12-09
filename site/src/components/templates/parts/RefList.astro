@@ -1,0 +1,33 @@
+---
+// A stat block section that lists entries by name, such as the spells a magic item casts
+// (docs/site.md#templates). Each item is inline markdown with optional notes.
+import { renderInlineMarkdown, type TextRefs } from '../../../lib/markdown';
+import Heading from './Heading.astro';
+
+interface Props {
+  title: string;
+  items: { markdown: string; notes?: string }[];
+  level: number;
+  refs?: TextRefs;
+}
+
+const { title, items, level, refs } = Astro.props;
+---
+<section class="ref-list">
+  <Heading level={level} class="statblock-heading ref-list__heading">{title}</Heading>
+  <ul>
+    {items.map((item) => <li><Fragment set:html={renderInlineMarkdown(item.markdown, refs)} />{item.notes && ` (${item.notes})`}</li>)}
+  </ul>
+</section>
+
+<style>
+  @layer components {
+    .ref-list :global(.ref-list__heading) {
+      margin-block-end: var(--flow-line);
+    }
+
+    .ref-list ul {
+      padding-inline-start: var(--space-m);
+    }
+  }
+</style>

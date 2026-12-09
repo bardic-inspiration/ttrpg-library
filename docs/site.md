@@ -1514,17 +1514,31 @@ through the ruleset's `difficulty.ts`.
 
 ### Templates
 
-- One component per type template, `background-card`, `character-profile`, `class-page`,
-  `condition-card`, `creature-stat-block`, `encounter-page`, `equipment-card`, `feat-card`,
-  `item-card`, `map-page`, `module-page`, `species-page`, `spell-card`, and `subclass-page`, plus a `generic` fallback that renders the fixed keys,
-  `stats` and then the ruleset's derived values as one definition list. A derived value is labeled as a stored one is, from its key, and
-  listed in the order the ruleset's module returns it. Each text in `stats`
-  renders the ruleset's text tokens through its module's `renderTokens`
-  ([Text tokens](rulesets.md#text-tokens)); a template's `module` prop
-  supplies the module where the library's own isn't the entry's, as in tests. `EntryTemplate` picks the component
-  from the registry's `template`, falling back to `generic`. The generic
-  lines render a ref as its target's name, linked to its page or rules
-  anchor; a rules page renders a primitive's `stats` with the same lines.
+- Seven page templates have a component of their own: `character-profile`, `class-page`,
+  `encounter-page`, `map-page`, `module-page`, `species-page`, and `subclass-page`. Every other
+  type's sheet is one `StatBlockTemplate`, driven by a config in `site/src/lib/templates.ts` keyed by
+  the registry's `template` name (`background-card`, `condition-card`, `creature-stat-block`,
+  `equipment-card`, `feat-card`, `item-card`, `spell-card`), plus a `generic` fallback that renders
+  the fixed keys, `stats` and then the ruleset's derived values as one definition list. A derived
+  value is labeled as a stored one is, from its key, and listed in the order the ruleset's module
+  returns it. Each text in `stats` renders the ruleset's text tokens through its module's
+  `renderTokens` ([Text tokens](rulesets.md#text-tokens)); a template's `module` prop supplies the
+  module where the library's own isn't the entry's, as in tests. `EntryTemplate` picks the component
+  from the registry's `template`, falling back to `generic`. The generic lines render a ref as its
+  target's name, linked to its page or rules anchor; a rules page renders a primitive's `stats` with
+  the same lines.
+- **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
+  ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived
+  values, and its refs; `props` may return a list to render the part once per item, `when` hides it,
+  and consecutive parts with the same `group` share one `.flow` wrapper. The parts are `facts`,
+  `paragraph`, `rules-text`, `ability-strip`, `actions`, `callout`, `embedded-stat-block`,
+  `condition-effects`, `equipment-body`, and `ref-list`, mapped to components in
+  `StatBlockParts.astro`. To add a simple type's template, add a config entry and name it in the
+  registry; to add a part, add it to that map. An embedded stat block (a spell's or a magic item's)
+  renders the creature's part names one level down through `embeddedParts`.
+- **`LoreBlock`** is the description a page type shows as italic, muted lore in print and capture
+  (characters, encounters, modules, maps); the detail page shows the description itself. `.flow`
+  is the utility that spaces a container's children.
 - The same component renders on the detail page, in the preview pane, in PNG
   capture, and in print, with a `mode` prop (`screen`, `capture`, `print`) that
   adjusts presentation, spacing, columns, and interactive elements.

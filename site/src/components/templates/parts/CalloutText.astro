@@ -1,0 +1,16 @@
+---
+// A titled callout holding rules text, such as a spell's "Using a Higher-Level Spell Slot"
+// (docs/site.md#templates).
+import type { TextRefs } from '../../../lib/markdown';
+import Callout from '../../shared/Callout.astro';
+import RulesText from './RulesText.astro';
+
+interface Props {
+  title: string;
+  text: string;
+  refs?: TextRefs;
+}
+
+const { title, text, refs } = Astro.props;
+---
+<Callout title={title}><RulesText text={text} refs={refs} /></Callout>

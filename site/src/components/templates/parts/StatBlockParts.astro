@@ -1,0 +1,48 @@
+---
+// Renders an ordered list of parts (docs/site.md#templates): each names a part and the props it takes.
+// Consecutive parts with the same `group` sit in one `.flow` wrapper. The map below is where a new
+// part is added.
+import type { PartName } from '../../../lib/templates';
+import AbilityTable from './AbilityTable.astro';
+import ActionList from './ActionList.astro';
+import CalloutText from './CalloutText.astro';
+import ConditionEffects from './ConditionEffects.astro';
+import EmbeddedStatBlock from './EmbeddedStatBlock.astro';
+import EquipmentBody from './EquipmentBody.astro';
+import Paragraph from './Paragraph.astro';
+import RefList from './RefList.astro';
+import RulesText from './RulesText.astro';
+import Facts from '../../shared/Facts.astro';
+
+interface Props {
+  parts: { part: PartName; props: object; group?: string }[];
+}
+
+const components = {
+  facts: Facts,
+  paragraph: Paragraph,
+  'rules-text': RulesText,
+  'ability-strip': AbilityTable,
+  actions: ActionList,
+  callout: CalloutText,
+  'embedded-stat-block': EmbeddedStatBlock,
+  'condition-effects': ConditionEffects,
+  'equipment-body': EquipmentBody,
+  'ref-list': RefList,
+} as Record<PartName, any>;
+
+// Runs of one group become one wrapper.
+const runs: { group?: string; parts: Props['parts'] }[] = [];
+for (const part of Astro.props.parts) {
+  const last = runs[runs.length - 1];
+  if (part.group !== undefined && last?.group === part.group) last.parts.push(part);
+  else runs.push({ group: part.group, parts: [part] });
+}
+---
+{runs.map((run) => {
+  const rendered = run.parts.map(({ part, props }) => {
+    const Part = components[part];
+    return <Part {...props} />;
+  });
+  return run.group === undefined ? rendered : <div class="flow">{rendered}</div>;
+})}

@@ -53,13 +53,13 @@ describe('Facts sources', () => {
   it('shows the spell preview traits the spell sheet shows, from spellLines', async () => {
     const container = await createContainer();
     const { default: SpellPreview } = await import('../../site/src/components/gallery/SpellPreview.astro');
-    const { default: SpellCard } = await import('../../site/src/components/templates/SpellCard.astro');
+    const { default: EntryTemplate } = await import('../../site/src/components/templates/EntryTemplate.astro');
     for (const id of ['fireball', 'light']) {
       const loaded = all.find(({ entry }) => entry.type === 'spell' && entry.id === id)!;
       const lines = spellLines(loaded.entry.stats as SpellStats);
       const preview = tiles(await container.renderToString(SpellPreview, { props: { loaded, names, paths } }));
       const sheet = plain(
-        await container.renderToString(SpellCard, {
+        await container.renderToString(EntryTemplate, {
           props: { entry: loaded.entry, derived: loaded.derived, names, paths, mode: 'screen' },
         }),
       );
