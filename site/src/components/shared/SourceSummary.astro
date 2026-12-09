@@ -1,0 +1,64 @@
+---
+// A source's summary (docs/site.md#landing-page, docs/site.md#source-pages): its status Tag, its name,
+// who it's by and its count of entries, its type bar, and the types it holds. It's the body of a
+// Sources card on the landing page, where the name links to the page through the card link, and the
+// title block of the source's own page, where the name is the page's `h1`.
+import type { SourcePart } from '../../lib/landing';
+import CardLink from './CardLink.tsx';
+import Tag from './Tag.tsx';
+import TypeBar from '../shell/TypeBar.astro';
+
+interface Props {
+  official: boolean;
+  name: string;
+  /** The line under the name: who it's by and its count. */
+  line: string;
+  parts: SourcePart[];
+  /** The name's heading level. */
+  level: number;
+  /** Where the name links, in a card. */
+  href?: string;
+}
+
+const { official, name, line, parts, level, href } = Astro.props;
+const Name = `h${level}` as 'h1';
+---
+<div class="source-summary">
+  <Tag official={official} />
+  <Name class="source-summary__name">{href ? <CardLink href={href}>{name}</CardLink> : name}</Name>
+  <p class="source-summary__line">{line}</p>
+  <div class="source-summary__bar"><TypeBar parts={parts} /></div>
+  <p class="source-summary__types">{parts.map((part) => part.words).join(' · ')}</p>
+</div>
+
+<style>
+  @layer components {
+    .source-summary {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+
+    .source-summary__name {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .source-summary__line,
+    .source-summary__types {
+      margin: 0;
+      font-family: var(--font-ui);
+      color: var(--color-text-muted);
+    }
+
+    .source-summary__types {
+      font-size: var(--source-card-detail-size);
+    }
+
+    .source-summary__bar {
+      inline-size: 100%;
+      max-inline-size: var(--source-type-bar-width);
+    }
+  }
+</style>

@@ -132,7 +132,8 @@ describe('PNG capture source (docs/export.md#png, docs/styling.md#styling-system
   async function render(loaded: ReturnType<typeof lib.byId>): Promise<string> {
     const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
     const { default: CaptureSource } = await import('../../site/src/components/detail/CaptureSource.astro');
-    const container = await AstroContainer.create();
+    const { createContainer } = await import('./container.ts');
+    const container = await createContainer();
     return container.renderToString(CaptureSource, { props: { loaded, names: lib.names } });
   }
 
@@ -147,9 +148,9 @@ describe('PNG capture source (docs/export.md#png, docs/styling.md#styling-system
 
   it('omits the art placeholder and includes art when present', async () => {
     const loaded = lib.byId('cinder-hound');
-    expect(await render(loaded)).not.toContain('art-frame');
+    expect(await render(loaded)).not.toContain('media--art');
     const withArt = await render({ ...loaded, entry: { ...loaded.entry, image: 'assets/images/dnd-5e-2024/creature/cinder-hound.webp' } });
-    expect(withArt).toMatch(/<img class="art-frame art-frame--image[^"]*" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
+    expect(withArt).toMatch(/<img class="media media--art" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
   it('marks a wide creature for the two-column capture', async () => {

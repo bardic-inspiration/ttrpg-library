@@ -230,14 +230,14 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
 
   it('show art only when the entry has it, and a map’s diagram as its thumbnail', () => {
     const withArt = records.map((r) => (r.type === 'class' ? { ...r, image: 'assets/images/x.webp' } : r));
-    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="card__art" src="\/ttrpg-library\/assets\/images\/x\.webp"/);
+    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="media media--art" src="\/ttrpg-library\/assets\/images\/x\.webp"/);
     const diagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" class="diagram card__diagram" aria-hidden="true" focusable="false"><rect class="zone" x="0" y="0" width="5" height="5" /></svg>';
     const cistern = record({ id: 'sunken-cistern', type: 'map', name: 'Sunken Cistern', diagram, facets: { 'stats.scale': 'dungeon' } });
     const html = render({ records: [...records, cistern], initialQuery: '?f.type=map', subtitles: { [cistern.url]: 'Dungeon map' } });
     expect(cards(html)).toBe(1);
-    expect(html).toContain(`<div class="card__thumbnail">${diagram}</div>`);
+    expect(html).toContain(`<span class="media media--thumbnail media--diagram">${diagram}</span>`);
     expect(html).toContain('<p class="card__subtitle">Dungeon map</p>');
-    expect(html).not.toContain('card__art');
+    expect(html).not.toContain('media--art');
   });
 
   it('leave out a subtitle that only names the type', () => {

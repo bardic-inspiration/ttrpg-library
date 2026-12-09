@@ -6,7 +6,7 @@
 import type { Entry } from '../../lib/library';
 import { present } from '../../lib/display';
 import { url } from '../../lib/url';
-import ArtFrame from '../templates/parts/ArtFrame.astro';
+import Media from '../shared/Media.tsx';
 
 interface Props {
   entry: Entry;
@@ -26,7 +26,7 @@ const hasAside = asideHtml !== '';
   <div class="entry-hero__main">
     {entry.image && (
       <div class="entry-detail__art">
-        <ArtFrame name={entry.name} src={url(entry.image)} />
+        <Media variant="art" name={entry.name} src={url(entry.image)} />
       </div>
     )}
     <div class="entry-detail__intro">

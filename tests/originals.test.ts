@@ -20,6 +20,7 @@ import { entryNames, refPaths } from '../site/src/lib/library.ts';
 import { rulesContext } from '../site/src/lib/rules.ts';
 import { brokenOriginals, buildOriginals, originalPhrases, originalSchemas, originalsJson, originalsRegistry, originalsSite, RULESETS, validateOriginals } from './originals/fixture.ts';
 import { textOf, withoutContents } from './site/library-fixtures.ts';
+import { renderPreact } from './site/container.ts';
 
 const BOTH = `f.ruleset=${RULESETS.join(',')}`;
 
@@ -237,7 +238,7 @@ describe('the site', () => {
         renderer: {
           name: '@astrojs/preact',
           check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-          renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+          renderToStaticMarkup: renderPreact as never,
         },
       });
       return c;

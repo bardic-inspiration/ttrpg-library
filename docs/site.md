@@ -352,7 +352,7 @@ bottom:
 4. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
    tiles' counts, and the sum of the rules pages' counts of sections. Then the
    sidebar's chapter groups, each label a muted eyebrow over a grid of tiles at
-   `--tile-min-width`. A tile, carrying the type's `data-type`, is a sheet with
+   `--tile-min-width`. A tile (the `tile` layout of the shared Card, carrying the type's `data-type`) is a sheet with
    a thin-rule border, the card radius, and the sheet shadow: its `plural` in
    the display face at `--tile-title-size` in the type's accent, its count at
    the right in the muted ink, and under them three of its entries' names,
@@ -366,11 +366,11 @@ bottom:
    then Extensions, with none.
 6. **Sources**, anchored at `#sources`, its head reading "Official rules and
    homebrew, published as packages by their authors.": the sidebar's sources,
-   in its order, as cards in a grid at `--source-card-min-width`. A card is a
-   sheet in two columns. The **spine**, `--spine-width` wide, the binding for
+   in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
+   shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
-   caps, hidden from assistive technology. The **body** holds its status tag
+   caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
    ([Shared components](styling.md#shared-components) "Tag"), its name
    in the display face, "by <author> · <n> entries" in the muted ink, a bar of
    its entries by type in their accents (hidden from assistive technology), and
@@ -406,7 +406,8 @@ every source has its own page. Top to bottom, after the breadcrumb:
    being a type it has entries of.
 4. **The type bar**, up to `--source-type-bar-width` wide, and its counts in
    words, as the landing page's source card draws them
-   (`components/shell/TypeBar.astro`).
+   (`components/shell/TypeBar.astro`). Items 1 to 4 are the shared
+   `SourceSummary`, the body of the landing page's source card.
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
    ([Shared components](styling.md#shared-components) "Section head") holds
@@ -912,7 +913,7 @@ type's registry `columns`, then **Source**.
 - **No results:** "No <plural> match", "Try removing a filter.", and a
   **Clear filters** button, which does what Clear all does.
 
-**Cards** (`components/gallery/Card.tsx`). A grid of up to four columns, one
+**Cards** (`components/shared/Card.tsx`, in a `CardCollection`). A grid of up to four columns, one
 on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
 map's diagram; its name in the display face, linking to its page; its subtitle
@@ -1539,7 +1540,7 @@ through the ruleset's `difficulty.ts`.
   in a raised box. Print and capture keep their framed stat-block look, ability
   table, and print table styles.
 - Each template is built from small parts with one job each (`StatBlockHeader`,
-  `AbilityTable`, `PropertyLine`, `ActionList`, `ArtFrame`, …), so refining one
+  `AbilityTable`, `PropertyLine`, `ActionList`, …), so refining one
   part never means editing a large file. Markup is semantic: the entry name is a
   heading, section labels are subheadings, property lines and ability scores are
   definition lists or tables, and action names are inline headings.
@@ -1618,7 +1619,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   `site/src/lib/library.ts`).
 - **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
-  ([Gallery](#gallery) "Cards", `KitLibraryCards.astro` and
+  ([Gallery](#gallery) "Cards", `kitCollection` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
   carousel's row ([Shared components](styling.md#shared-components)
@@ -1627,7 +1628,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   hook, a map part), such a ref has no line unless the line says more than
   the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
-  (`LibraryCards.tsx`), so each bookmark keeps the Collection; a preview
+  (`CardCollection.tsx`), so each bookmark keeps the Collection; a preview
   fragment's have no bookmarks. A contained arrangement shown as a link or a
   thumbnail is its target's Library card in place of its heading, the name at
   the part's heading level, and on a module's timeline it stands in place of

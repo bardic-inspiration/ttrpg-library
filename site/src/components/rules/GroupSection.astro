@@ -8,6 +8,7 @@ import type { RulesContext } from '../../lib/rules';
 import { url } from '../../lib/url';
 import LinkIcon from '../../icons/Link.astro';
 import Button from '../shared/Button.astro';
+import CardCollection from '../shared/CardCollection.tsx';
 import Heading from '../templates/parts/Heading.astro';
 import registry from '@library/config/types.json';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -60,9 +61,9 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
   {table ? (
     <RulesTable ctx={ctx} primitives={members.map((primitive) => ({ primitive }))} />
   ) : cards ? (
-    <div class="rule-group__cards">
-      {members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)}
-    </div>
+    <CardCollection>
+      {members.map((primitive) => <li><PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} /></li>)}
+    </CardCollection>
   ) : (
     members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)
   )}
@@ -80,13 +81,6 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-xs);
-    }
-
-    /* The Library's card grid: as many columns as fit the cards' minimum width. */
-    .rule-group__cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
-      gap: var(--grid-gap);
     }
 
     .rule-group__note {

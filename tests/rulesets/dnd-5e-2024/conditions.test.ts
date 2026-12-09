@@ -18,6 +18,7 @@ import type { CreatureStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { FIXTURES, tempLibrary } from '../../helpers.ts';
 import { textOf } from '../../site/library-fixtures.ts';
+import { renderPreact } from '../../site/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');
@@ -44,7 +45,7 @@ const render = async (component: any, props: Record<string, unknown>) => {
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as any, p as any)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return (await container.renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');

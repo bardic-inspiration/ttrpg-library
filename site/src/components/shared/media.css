@@ -1,0 +1,61 @@
+/*
+ * The Media frame (docs/styling.md#shared-components "Media"): one radius, one padding, and one rule
+ * that hides a diagram's labels in a thumbnail. Tokens only.
+ */
+@layer components {
+  .media {
+    display: block;
+    border-radius: var(--card-radius);
+  }
+
+  .media--art:is(img) {
+    inline-size: 100%;
+    aspect-ratio: var(--art-aspect);
+    object-fit: cover;
+  }
+
+  .media--thumbnail:is(img) {
+    inline-size: var(--media-thumbnail-size);
+    aspect-ratio: var(--art-aspect);
+    object-fit: cover;
+  }
+
+  /* A map's diagram in an inset box, colored as on its page (styles/diagram.css). */
+  .media--diagram {
+    display: grid;
+    padding: var(--space-3xs);
+    background: var(--map-wall-fill);
+
+    & .card__diagram {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    /* Too small to read; the map's page labels the zones. */
+    & .diagram .label {
+      display: none;
+    }
+  }
+
+  .media--diagram {
+    inline-size: 100%;
+  }
+
+  .media--diagram.media--thumbnail {
+    inline-size: var(--media-thumbnail-size);
+    aspect-ratio: var(--art-aspect);
+  }
+
+  /* On a card, the diagram sits in a taller inset box with the sheet's border. */
+  .card .media--diagram {
+    inline-size: 100%;
+    aspect-ratio: auto;
+    max-block-size: var(--list-card-diagram-height);
+    padding: var(--space-2xs);
+    border: var(--sheet-border);
+
+    & .card__diagram {
+      max-block-size: calc(var(--list-card-diagram-height) - var(--space-xs));
+    }
+  }
+}

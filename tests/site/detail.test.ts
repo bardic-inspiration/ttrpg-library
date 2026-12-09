@@ -71,7 +71,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).toContain('Creature · CR 2 · Monstrosity');
     expect(html).toContain('Medium Monstrosity, Unaligned');
     expect(text).toContain('A soot-black hunting hound');
-    expect(html).not.toContain('art-frame');
+    expect(html).not.toContain('media--art');
     expect(html).not.toContain('entry-detail__art');
     expect(text).not.toContain('Art placeholder');
     expect(text).toContain('HP 32 (5d8 + 10)');
@@ -91,7 +91,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
       },
     });
     expect(html).toContain('entry-detail__art');
-    expect(html).toMatch(/<img class="art-frame art-frame--image[^"]*" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
+    expect(html).toMatch(/<img class="media media--art" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
   it('places the source band above the sheet and orders the hero: eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {

@@ -6,15 +6,17 @@
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
 // (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
+import type { ComponentChildren } from 'preact';
 import type { CardConfig, LibraryRecord } from '../../lib/gallery/config.ts';
 import { isHomebrew } from '../../lib/gallery/list.ts';
 import { sentence, type PhraseBook } from '../../../../lib/wording/book.ts';
 import { counted, list } from '../../../../lib/wording/grammar.ts';
 import { toPlain } from '../../../../lib/wording/phrase.ts';
-import CardLink, { linkedCard } from '../shared/CardLink.tsx';
-import Tag from '../shared/Tag.tsx';
+import CardLink, { linkedCard } from './CardLink.tsx';
+import Media from './Media.tsx';
+import Tag from './Tag.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
-import { rowProps, type RowHandlers } from './Table.tsx';
+import { rowProps, type RowHandlers } from '../gallery/Table.tsx';
 import './card.css';
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
@@ -22,20 +24,27 @@ const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 const abilityList = (raw: unknown): string[] =>
   Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string').map((v) => v.toLowerCase()) : [];
 
-function formatFooterItem(path: string, value: unknown, book: PhraseBook | undefined): string | undefined {
-  if (value === undefined || value === null) return undefined;
-  if (path === 'derived.casterType' && typeof value === 'string') {
+type Formatter = (value: unknown, book: PhraseBook | undefined) => string | undefined;
+
+/** The footer formatters, keyed by the facet path a type's `card.footer` names; any other path reads as plain text. */
+const FOOTER_FORMATTERS: Record<string, Formatter> = {
+  'derived.casterType': (value, book) => {
+    if (typeof value !== 'string') return undefined;
     const key = `class.casterFooter.${value}`;
     if (book?.sentences[key] !== undefined) return toPlain(sentence(book, key));
     return book?.vocabulary.casterType?.[value] ?? value;
-  }
-  if (path === 'derived.subclassCount' && typeof value === 'number') {
-    return counted(value, 'subclass', book?.plurals);
-  }
+  },
+  'derived.subclassCount': (value, book) => (typeof value === 'number' ? counted(value, 'subclass', book?.plurals) : undefined),
+};
+
+function formatFooterItem(path: string, value: unknown, book: PhraseBook | undefined): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  const format = FOOTER_FORMATTERS[path];
+  if (format) return format(value, book);
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 }
 
-export interface CardProps {
+export interface LibraryCardProps {
   record: LibraryRecord;
   /** Its key line (docs/site.md#key-lines). */
   keyLine: string;
@@ -61,7 +70,7 @@ export interface CardProps {
   level?: number;
 }
 
-export default function Card({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book, level = 2 }: CardProps) {
+function LibraryCard({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
   const Name = `h${level}` as 'h2';
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
@@ -89,9 +98,7 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
         <p class="card__key">{keyLine}</p>
         {onCart && <Bookmark name={record.name} inCart={inCart} onChange={onCart} />}
       </div>
-      {imageSrc && <img class="card__art" src={imageSrc} alt={record.name} loading="lazy" />}
-      {/* The build checked and rewrote the diagram (lib/diagram.ts), so it holds only shapes and text. */}
-      {!imageSrc && record.diagram && <div class="card__thumbnail" dangerouslySetInnerHTML={{ __html: record.diagram }} />}
+      {imageSrc ? <Media variant="art" src={imageSrc} name={record.name} lazy /> : record.diagram ? <Media variant="thumbnail" diagram={record.diagram} name={record.name} /> : null}
       <Name class="card__name" id={`${id}-name`}>
         <CardLink href={record.url} onClick={rows && (() => rows.onFollow(record))}>
           {record.name}
@@ -132,4 +139,103 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
       </p>
     </article>
   );
+}
+
+export interface CompactCardProps {
+  /** The card's page. */
+  href: string;
+  name: string;
+  /** Its status tag, beside the name's line. */
+  tag?: ComponentChildren;
+  /** Its italic tagline. */
+  tagline?: string;
+  /** Its name's heading level; without it the name is plain text in the link. */
+  level?: number;
+  /** Extra rows under the tagline, as the class page's feature list and actions. */
+  children?: ComponentChildren;
+  /** Data and state attributes on the card's root. */
+  root?: Record<string, string | undefined>;
+}
+
+function CompactCard({ href, name, tag, tagline, level, children, root }: CompactCardProps) {
+  const Name = level ? (`h${level}` as 'h2') : 'span';
+  return (
+    <article class={`card card--compact ${linkedCard}`} {...root}>
+      <div class="card__heading">
+        <Name class="card__name">
+          <CardLink href={href}>{name}</CardLink>
+        </Name>
+        {tag}
+      </div>
+      {tagline && <p class="card__tagline">{tagline}</p>}
+      {children}
+    </article>
+  );
+}
+
+export interface TileCardProps {
+  href: string;
+  name: string;
+  /** Its Meta line. */
+  meta?: string;
+  /** Its Count. */
+  count?: ComponentChildren;
+  /** Its entry type, for the accent. */
+  type?: string;
+  level?: number;
+}
+
+function TileCard({ href, name, meta, count, type, level }: TileCardProps) {
+  const Name = level ? (`h${level}` as 'h2') : 'span';
+  return (
+    <article class={`card card--tile ${linkedCard}`} data-type={type}>
+      <div class="card__heading">
+        <Name class="card__name">
+          <CardLink href={href}>{name}</CardLink>
+        </Name>
+        {count}
+      </div>
+      {meta && <p class="card__meta-line">{meta}</p>}
+    </article>
+  );
+}
+
+export interface SourceCardProps {
+  /** The spine's label, the source's status word. */
+  spine: string;
+  /** The source's status, for the spine's color. */
+  status: 'official' | 'homebrew';
+  /** The source summary: its Tag, name, by-line, and TypeBar. The summary holds the card link. */
+  children: ComponentChildren;
+}
+
+function SourceCard({ spine, status, children }: SourceCardProps) {
+  return (
+    <article class={`card card--source ${linkedCard}`} data-status={status}>
+      <span class="card__spine" aria-hidden="true">
+        {spine}
+      </span>
+      <div class="card__body">{children}</div>
+    </article>
+  );
+}
+
+export type CardProps =
+  | ({ layout?: 'library' } & LibraryCardProps)
+  | ({ layout: 'compact' } & CompactCardProps)
+  | ({ layout: 'tile' } & TileCardProps)
+  | ({ layout: 'source' } & SourceCardProps);
+
+/** The one linked card (docs/styling.md#shared-components "Card"): a named layout fixes the slots it arranges. */
+export default function Card(props: CardProps) {
+  switch (props.layout) {
+    case 'compact':
+      return <CompactCard {...props} />;
+    case 'tile':
+      return <TileCard {...props} />;
+    case 'source':
+      return <SourceCard {...props} />;
+    default:
+      return <LibraryCard {...props} />;
+  }
 }

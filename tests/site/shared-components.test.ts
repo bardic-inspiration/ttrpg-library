@@ -64,6 +64,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a floating panel', /role=["']dialog["']/],
   ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|palette__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
   ['a count', COUNT],
+  ['a card grid', /\bcard-grid\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -73,6 +74,8 @@ const OWN_STYLE: [string, RegExp][] = [
   ['a count', COUNT],
   ['a pill', /\{[^{}]*border-radius:\s*var\(--chip-radius\)[^{}]*\bpadding\b[^{}]*\}/],
   ['a status tag', /var\(--tag-radius\)|background:\s*var\(--color-(?:official|homebrew)-bg\)/],
+  ['a card surface', /\{(?=[^{}]*\bborder-radius:\s*var\(--card-radius\))(?=[^{}]*:\s*var\(--sheet-)[^{}]*\}/],
+  ['a card grid', /grid-template-columns:[^;{}]*var\(--card-min-width\)/],
 ];
 
 /** A card: an element whose class list holds `card`. */
@@ -98,7 +101,7 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, pill, status tag, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, pill, status tag, card link, card surface, or card grid', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
@@ -114,6 +117,9 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
+    expect(violations('x.css', '.tile { border-radius: var(--card-radius); background: var(--sheet-bg); border: var(--sheet-border); }')).toEqual(['restyles a card surface']);
+    expect(violations('x.css', '.row { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr)); }')).toEqual(['restyles a card grid']);
+    expect(violations('x.tsx', '<ul class="card-grid"><li>x</li></ul>')).toEqual(['builds a card grid']);
     expect(violations('x.css', '.card a::after, .card-link::after { inset: 0; }')).toEqual(['restyles the card link']);
   });
 });

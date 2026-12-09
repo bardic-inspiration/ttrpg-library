@@ -69,7 +69,7 @@ describe('the library’s type lists (spec cases)', () => {
     const html = list('map', '?f.ruleset=dnd-5e-2024');
     expect(html).toContain('data-view="cards"');
     const card = html.split('<article').find((part) => part.includes('>Greencheck Tavern</a>'))!;
-    expect(card).toContain('<div class="card__thumbnail"><svg');
+    expect(card).toContain('<span class="media media--thumbnail media--diagram"><svg');
   });
 
   it('creature/scree-pika shows on a fresh list, with the HB tag, and is hidden on Official alone', () => {

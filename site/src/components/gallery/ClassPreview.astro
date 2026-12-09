@@ -8,6 +8,8 @@ import type { ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets
 import { entryPath, type LoadedEntry } from '../../lib/library';
 import { url } from '../../lib/url';
 import { joinWith, list, name, sayText, toPlain } from '../../lib/wording';
+import Card from '../shared/Card.tsx';
+import CardCollection from '../shared/CardCollection.tsx';
 import Tag from '../shared/Tag.tsx';
 
 interface Props {
@@ -134,22 +136,15 @@ const subclasses = (d.subclassCards ?? [])
   {subclasses.length > 0 && (
     <section class="class-preview__section">
       <h3 class="class-preview__heading">Subclasses</h3>
-      <ul class="class-preview__subclasses">
+      <CardCollection>
         {subclasses.map((sub) => (
           <li>
-            <a class="class-preview__subclass" href={sub.href}>
-              <svg class="class-preview__diamond" width="14" height="14" viewBox="0 0 10 10" aria-hidden="true">
-                <rect x="1.5" y="1.5" width="7" height="7" transform="rotate(45 5 5)" fill="currentColor" />
-              </svg>
-              <span class="class-preview__subclass-body">
-                <span class="class-preview__subclass-name">{sub.name}</span>
-                {sub.tagline && <span class="class-preview__subclass-tagline">{sub.tagline}</span>}
-              </span>
-              <Tag official={sub.official} />
-            </a>
+            <Card layout="compact" href={sub.href} name={sub.name} tagline={sub.tagline}>
+              <Fragment slot="tag"><Tag official={sub.official} /></Fragment>
+            </Card>
           </li>
         ))}
-      </ul>
+      </CardCollection>
     </section>
   )}
 </div>
@@ -269,56 +264,6 @@ const subclasses = (d.subclassCards ?? [])
       font-family: var(--font-ui);
       color: var(--color-text-muted);
       font-variant-numeric: tabular-nums;
-    }
-
-    .class-preview__subclasses {
-      display: grid;
-      gap: var(--space-2xs);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .class-preview__subclass {
-      display: flex;
-      align-items: center;
-      gap: var(--space-xs);
-      padding: var(--class-trait-padding);
-      border: var(--sheet-border);
-      border-radius: var(--class-trait-radius);
-      background: var(--sheet-bg);
-      color: var(--color-text);
-      text-decoration: none;
-
-      &:hover {
-        border-color: var(--accent);
-      }
-
-      &:hover .class-preview__subclass-name {
-        text-decoration: underline;
-        text-decoration-color: var(--accent);
-      }
-    }
-
-    .class-preview__diamond {
-      flex: none;
-      color: var(--class-subclass-highlight);
-    }
-
-    .class-preview__subclass-body {
-      flex: 1;
-      min-inline-size: 0;
-      display: grid;
-    }
-
-    .class-preview__subclass-name {
-      font-weight: var(--font-weight-label);
-    }
-
-    .class-preview__subclass-tagline {
-      font-size: var(--text-small);
-      font-style: italic;
-      color: var(--color-text-muted);
     }
   }
 </style>
