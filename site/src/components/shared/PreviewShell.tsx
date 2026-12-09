@@ -1,13 +1,13 @@
 // The shared preview shell (docs/site.md#gallery "The preview pane", docs/site.md#rules-pages):
 // from 69rem (`PANE_QUERY`), a sticky pane beside the list with a sticky head, scrolling body, and
-// optional foot; below it, the shared Drawer risen from the bottom as a modal sheet. Escape and
+// optional foot; below it, the shared Dialog risen from the bottom as a modal sheet. Escape and
 // closing restore focus via `returnFocus`.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import Drawer from './Drawer.tsx';
+import Dialog from './Dialog.tsx';
 import './shared.css';
 
-/** From this width up the preview is a pane beside the list; below it, a bottom modal drawer. */
+/** From this width up the preview is a pane beside the list; below it, a bottom modal dialog. */
 export const PANE_QUERY = '(width >= 69rem)';
 
 /** Whether `PANE_QUERY` matches (or the explicit test override when provided). */
@@ -33,7 +33,7 @@ export interface PreviewShellProps {
   /** The id of the heading that names the preview. */
   labelledBy: string;
   open: boolean;
-  /** Render as a bottom modal drawer rather than a sticky pane; defaults to `!usePaneQuery()`. */
+  /** Render as a bottom modal dialog rather than a sticky pane; defaults to `!usePaneQuery()`. */
   modal?: boolean;
   /** The media query for the pane, when the list sits in a narrower column than the page; defaults to `PANE_QUERY`. */
   paneQuery?: string;
@@ -83,7 +83,7 @@ export default function PreviewShell({
 
   if (modal) {
     return (
-      <Drawer
+      <Dialog
         id={id}
         labelledBy={labelledBy}
         open
@@ -96,7 +96,7 @@ export default function PreviewShell({
         <div ref={scroller} data-type={type}>
           {children}
         </div>
-      </Drawer>
+      </Dialog>
     );
   }
 

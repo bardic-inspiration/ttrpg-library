@@ -42,14 +42,14 @@ describe('previewTargetFor and exclusions', () => {
     expect(previewTargetFor(ref, '/ttrpg-library/')).toMatchObject({ kind: 'entry', key: 'dnd-5e-2024/spell/fireball' });
   });
 
-  it('suppresses previews inside sidebar, pager, breadcrumb, list rows/cards, drawer, and palette', () => {
+  it('suppresses previews inside sidebar, pager, breadcrumb, list rows/cards, dialog, and palette', () => {
     const containers = [
       '<nav id="contents"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></nav>',
       '<nav class="detail-pager"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></nav>',
       '<nav class="breadcrumb"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></nav>',
       '<table class="list-table"><tr><td><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></td></tr></table>',
       '<div class="list-cards"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></div>',
-      '<div class="drawer"><a class="chip chip--rule" href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-grappled">Grappled</a></div>',
+      '<div class="dialog"><a class="chip chip--rule" href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-grappled">Grappled</a></div>',
       '<div class="palette"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></div>',
     ];
     for (const html of containers) {

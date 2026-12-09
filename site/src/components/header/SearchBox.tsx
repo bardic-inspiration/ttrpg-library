@@ -13,7 +13,7 @@ import {
   type RulesIndexItem,
 } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
-import { ComboboxInput } from '../shared/Modal.tsx';
+import { ComboboxInput } from '../shared/ComboboxInput.tsx';
 import './search.css';
 
 export interface SearchBoxProps {
@@ -160,7 +160,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
         </span>
       )}
       {hint && !focused && <span class="site-search__hint">{hint}</span>}
-      <div class="site-search__menu" hidden={!open}>
+      <div class="floating site-search__menu" hidden={!open}>
         {open && !loaded && query.trim() !== '' && (
           <p class="site-search__status" role="status">
             Loading…

@@ -628,11 +628,6 @@
    * Gallery-specific additions to the shared preview shell (PreviewShell.tsx / shared.css):
    * the subtitle, Open page link button, stat-block main area, and loading/error status.
    */
-  .preview-pane__subtitle {
-    font-style: italic;
-    color: var(--color-text-secondary);
-  }
-
   /* A link set as a secondary button, as the base styles set a button. */
   .preview-pane__open {
     background: var(--control-bg);
@@ -659,10 +654,6 @@
 
   .preview-pane__summary {
     font-style: italic;
-    color: var(--color-text-muted);
-  }
-
-  .preview-pane__status {
     color: var(--color-text-muted);
   }
 

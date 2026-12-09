@@ -36,23 +36,6 @@
     white-space: nowrap;
   }
 
-  .collection__heading {
-    display: grid;
-    gap: var(--space-3xs);
-
-    & > * {
-      margin: 0;
-    }
-  }
-
-  .collection__title {
-    font-family: var(--font-display);
-    font-size: var(--panel-title-size);
-    font-variant: normal;
-    font-weight: var(--font-weight-display);
-    letter-spacing: var(--display-tracking);
-  }
-
   .collection__group + .collection__group {
     margin-block-start: var(--space-m);
   }

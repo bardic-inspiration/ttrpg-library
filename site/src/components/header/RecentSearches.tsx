@@ -9,7 +9,10 @@ import { splitNameHeader } from '../../lib/detail.ts';
 import { highlightMatch, readRecent, recentItems, type PaletteItem } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
-import Modal, { ComboboxInput } from '../shared/Modal.tsx';
+import { ComboboxInput } from '../shared/ComboboxInput.tsx';
+import Dialog from '../shared/Dialog.tsx';
+import PanelHead from '../shared/PanelHead.tsx';
+import PreviewBody from '../shared/PreviewBody.tsx';
 
 export interface RecentSearchesProps {
   open: boolean;
@@ -146,7 +149,7 @@ export default function RecentSearches({
   };
 
   return (
-    <Modal id="recent-searches" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
+    <Dialog id="recent-searches" placement="center" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
       <div class="palette__sheet">
         <div class="palette__field">
           <SearchIcon class="palette__icon" />
@@ -208,15 +211,15 @@ export default function RecentSearches({
           <div class="palette__preview" role="region" aria-label="Preview">
             {selected?.kind === 'entry' && selected.record && (
               <div class="palette__preview-inner" data-type={selected.record.type}>
-                <p class="label palette__preview-eyebrow">{selected.meta}</p>
-                <h2 class="palette__preview-title">{selected.record.name}</h2>
-                {previewState.subtitle && (
-                  <p class="palette__preview-subtitle" dangerouslySetInnerHTML={{ __html: previewState.subtitle }} />
-                )}
+                <PanelHead eyebrow={selected.meta} title={selected.record.name} subtitleHtml={previewState.subtitle} />
                 {selected.record.summary && <p class="palette__preview-desc">{selected.record.summary}</p>}
-                {previewState.loading && <p class="palette__preview-status">Loading the preview…</p>}
-                {previewState.failed && <p class="palette__preview-status">The preview couldn’t be loaded. Open the page instead.</p>}
-                {previewState.html && <div class="palette__preview-fragment" dangerouslySetInnerHTML={{ __html: previewState.html }} />}
+                <PreviewBody
+                  {...(previewState.loading
+                    ? { state: 'loading' as const }
+                    : previewState.failed
+                      ? { state: 'failed' as const }
+                      : { state: 'ready' as const, html: previewState.html ?? '' })}
+                />
               </div>
             )}
           </div>
@@ -234,6 +237,6 @@ export default function RecentSearches({
           </span>
         </footer>
       </div>
-    </Modal>
+    </Dialog>
   );
 }

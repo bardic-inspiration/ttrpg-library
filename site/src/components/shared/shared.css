@@ -691,23 +691,16 @@
   }
 
   /*
-   * A drawer: a modal dialog from the right edge, the full width on phones, over the ink scrim
-   * blurred behind. Its head and foot are fixed and its body scrolls; the sheet fills the dialog,
-   * so a click on the dialog itself is on the scrim.
+   * The dialog (Dialog.tsx): a modal over the ink scrim blurred behind. `right` is a drawer from the
+   * page's right edge, the full width on phones; `bottom` a sheet risen to near the top; `center`
+   * holds the caller's own markup. A sheet's head and foot are fixed and its body scrolls; the sheet
+   * fills the dialog, so a click on the dialog itself is on the scrim.
    */
-  .drawer {
-    inset-block: 0;
-    inset-inline: auto 0;
-    inline-size: min(var(--modal-drawer-width), 100%);
-    max-inline-size: 100%;
-    block-size: 100dvb;
-    max-block-size: 100dvb;
+  .dialog {
     margin: 0;
     padding: 0;
     border: 0;
-    background: var(--modal-drawer-bg);
     color: var(--color-text);
-    box-shadow: var(--modal-drawer-shadow);
 
     &::backdrop {
       background: var(--modal-drawer-scrim);
@@ -715,7 +708,38 @@
     }
   }
 
-  .drawer__sheet {
+  .dialog--right,
+  .dialog--bottom {
+    background: var(--modal-drawer-bg);
+    box-shadow: var(--modal-drawer-shadow);
+  }
+
+  .dialog--right {
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(var(--modal-drawer-width), 100%);
+    max-inline-size: 100%;
+    block-size: 100dvb;
+    max-block-size: 100dvb;
+  }
+
+  /* Risen from the bottom: the full width, to near the top, its top corners rounded. */
+  .dialog--bottom {
+    inset: var(--modal-sheet-top) 0 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: none;
+    border-radius: var(--modal-sheet-radius);
+  }
+
+  /* Centered: the browser's own centering, the caller's markup drawing the sheet. */
+  .dialog--center {
+    background: transparent;
+    overflow: visible;
+  }
+
+  .dialog__sheet {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     block-size: 100%;
@@ -723,7 +747,7 @@
     padding-inline-end: env(safe-area-inset-right);
   }
 
-  .drawer__head {
+  .dialog__head {
     display: flex;
     align-items: start;
     justify-content: space-between;
@@ -732,37 +756,44 @@
     border-block-end: var(--modal-drawer-rule);
   }
 
-  .drawer__body {
+  .dialog__body {
     overflow-y: auto;
     padding: var(--modal-drawer-padding);
   }
 
-  .drawer__foot {
+  .dialog__foot {
     padding: var(--modal-drawer-padding);
     border-block-start: var(--modal-drawer-rule);
     background: var(--modal-drawer-foot-bg);
   }
 
-  /* Risen from the bottom: the full width, to near the top, its top corners rounded. */
-  .drawer--bottom {
-    inset: var(--modal-sheet-top) 0 0;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: none;
-    border-radius: var(--modal-sheet-radius);
-  }
-
   /* The style guide's still copy: in place, not modal, as tall as its content. */
-  .drawer--sample {
+  .dialog--sample {
     position: static;
     block-size: auto;
     max-block-size: none;
   }
 
-  /* The popover (Popover.tsx): placed by its script under its button, scrolling on its own. */
-  .popover {
+  /*
+   * The floating surface (Floating.tsx): one look for the filter popovers, the hover preview, and
+   * the header search's dropdown. Placed by its script, or by its wrapper for the search menu.
+   */
+  .floating {
+    z-index: var(--z-floating);
+    background: var(--sheet-bg);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+  }
+
+  .floating--popover,
+  .floating--hover {
     position: fixed;
-    z-index: 5;
+  }
+
+  /* A button's popover: scrolls on its own, holding a label over its controls. */
+  .floating--popover {
     display: grid;
     align-content: start;
     gap: var(--space-2xs);
@@ -772,33 +803,24 @@
     max-block-size: min(var(--popover-height), 80vh);
     overflow-y: auto;
     padding: var(--space-xs);
-    background: var(--sheet-bg);
-    border: var(--popover-border);
-    border-radius: var(--popover-radius);
-    box-shadow: var(--shadow-float);
     font-family: var(--font-ui);
   }
 
-  .popover__label {
+  /* A preview in place: a head, a body that scrolls, and a foot. */
+  .floating--hover {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
+    max-block-size: var(--hover-preview-max-height);
+    overflow: hidden;
+  }
+
+  .floating__label {
     font-size: var(--label-size);
     font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--label-color);
-  }
-
-  /* A centered modal dialog (Modal.tsx): reset browser defaults and use the shared ink scrim. */
-  .modal {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-text);
-    overflow: visible;
-
-    &::backdrop {
-      background: var(--modal-drawer-scrim);
-      backdrop-filter: blur(var(--modal-drawer-blur));
-    }
   }
 
   /* Segmented control: mutually exclusive choices in one bordered group, active option paper on ink. */
@@ -1056,8 +1078,8 @@
     border-block-start: var(--preview-border);
   }
 
-  .preview-pane__intro {
-    flex: 1;
+  /* The panel head (PanelHead.tsx). */
+  .panel-head {
     display: grid;
     gap: var(--space-3xs);
     min-inline-size: 0;
@@ -1065,30 +1087,45 @@
     & > .source-band {
       justify-self: start;
     }
+
+    & > * {
+      margin: 0;
+    }
   }
 
-  .preview-pane__top {
+  .panel-head__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2xs);
   }
 
-  .preview-pane__key {
+  .panel-head__eyebrow {
     min-inline-size: 0;
-    font-family: var(--font-ui);
-    font-size: var(--label-size);
-    font-weight: var(--label-weight);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--accent);
+    margin: 0;
+    --label-color: var(--accent);
   }
 
-  .preview-pane__name {
+  .panel-head--rule .panel-head__eyebrow {
+    --label-color: var(--accent-rule);
+  }
+
+  .panel-head__title {
     font-family: var(--font-display);
     font-size: var(--panel-title-size);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
     line-height: var(--leading-heading);
     overflow-wrap: anywhere;
+  }
+
+  .panel-head__subtitle {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .preview-body__status {
+    color: var(--color-text-muted);
   }
 
   .preview-pane__actions {

@@ -25,6 +25,8 @@ import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
 import CollectionDrawer from '../components/cart/CollectionDrawer';
+import Dialog from '../components/shared/Dialog';
+import PanelHead from '../components/shared/PanelHead';
 import { cartTarget } from '../lib/gallery/selection';
 import Bookmark from '../components/cart/Bookmark';
 import BookmarkIcon from '../icons/Bookmark';
@@ -449,6 +451,26 @@ const modes = ['screen', 'capture'] as const;
         <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
+      <h3>Dialog, Floating, and PanelHead</h3>
+      <p class="measure">Dialog is the one modal base, in three placements: centered, from the right edge, and risen from the bottom. Floating is the one positioned surface; its popover form is under the filter buttons below. PanelHead is the head every preview and panel overlay shares.</p>
+      <div class="cluster sg-drawers">
+        <Dialog id="sg-dialog-center" placement="center" label="Center" open sample onClose={() => {}}>
+          <div class="sg-dialog-sheet"><PanelHead eyebrow="Center" title="Recent Searches" subtitle="Holds its own markup" /></div>
+        </Dialog>
+        <Dialog id="sg-dialog-right" placement="right" labelledBy="sg-dialog-right-title" open sample onClose={() => {}} head={<PanelHead eyebrow="Right" title="Collection" titleId="sg-dialog-right-title" onClose={() => {}} />} foot="Foot">
+          A drawer from the page's right edge.
+        </Dialog>
+        <Dialog id="sg-dialog-bottom" placement="bottom" labelledBy="sg-dialog-bottom-title" open sample onClose={() => {}} head={<PanelHead eyebrow="Bottom" title="Preview" titleId="sg-dialog-bottom-title" subtitle="A subtitle" onClose={() => {}} />}>
+          A sheet risen from the bottom.
+        </Dialog>
+      </div>
+      <div class="cluster">
+        <div class="floating floating--popover sg-popover">
+          <p class="floating__label">Floating</p>
+          <PanelHead eyebrow="Hover" title="A preview head" subtitle="Eyebrow, title, subtitle, and Close" onClose={() => {}} />
+        </div>
+      </div>
+
       <h3>Icons</h3>
       <ul class="cluster sg-row sg-icons">
         {icons.map(([name, IconComponent]) => <li><IconComponent /><small>{name}</small></li>)}
@@ -497,8 +519,8 @@ const modes = ['screen', 'capture'] as const;
             </div>
             <div class="sg-popovers">
               {menu.filters.filter((node) => node.kind !== 'toggle').map((node) => (
-                <div class="popover sg-popover">
-                  <p class="popover__label">{node.def.label}</p>
+                <div class="floating floating--popover sg-popover">
+                  <p class="floating__label">{node.def.label}</p>
                   <FilterControl node={node} filters={filters} onEnum={noop} onRange={noop} />
                 </div>
               ))}
@@ -725,8 +747,16 @@ const modes = ['screen', 'capture'] as const;
       gap: var(--grid-gap);
     }
 
-    .sg-popovers :global(.sg-popover) {
+    .sg-popovers :global(.sg-popover),
+    :global(.sg-popover) {
       position: static;
+    }
+
+    :global(.sg-dialog-sheet) {
+      padding: var(--space-s);
+      background: var(--sheet-bg);
+      border: var(--popover-border);
+      border-radius: var(--popover-radius);
     }
 
   }

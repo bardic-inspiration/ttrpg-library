@@ -7,13 +7,13 @@ export const RULE_HOVER_MS = 220;
 export const ENTRY_HOVER_MS = 380;
 /** Grace delay before closing after pointer leaves both link and preview, in ms. */
 export const LEAVE_CLOSE_MS = 260;
-/** Viewport margin for placed previews, in px. */
+/** Fallback viewport margin for placed previews, in px; the `--floating-viewport-margin` token wins. */
 export const PREVIEW_MARGIN = 12;
-/** Vertical gap between the link and its preview, in px. */
+/** Fallback gap between the link and its preview, in px; the `--floating-gap` token wins. */
 export const PREVIEW_GAP = 6;
 
 /** Containers whose links never open hover or click previews. */
-const EXCLUDED_SELECTOR = '#contents, .detail-pager, .breadcrumb, .list-table, .list-cards, .drawer, .palette';
+const EXCLUDED_SELECTOR = '#contents, .detail-pager, .breadcrumb, .list-table, .list-cards, .dialog, .palette';
 
 export type PreviewTarget =
   | { kind: 'rule'; page: string; id: string; href: string; anchor: HTMLAnchorElement }
@@ -72,18 +72,25 @@ export function previewTargetFor(target: EventTarget | null, base = '/'): Previe
   return undefined;
 }
 
-/** Computes fixed `{ top, left }` coordinates below `rect` (or flipped above if room is tight), clamped `PREVIEW_MARGIN` inside the viewport. */
+/** The room kept from the viewport's edge and from the anchor, in px. */
+export interface Spacing {
+  margin: number;
+  gap: number;
+}
+
+/** Computes fixed `{ top, left }` coordinates below `rect` (or flipped above if room is tight), clamped `margin` inside the viewport. */
 export function computePreviewPosition(
   rect: { top: number; bottom: number; left: number },
   box: { width: number; height: number },
   viewport: { width: number; height: number },
+  { margin, gap }: Spacing = { margin: PREVIEW_MARGIN, gap: PREVIEW_GAP },
 ): { top: number; left: number } {
-  const below = viewport.height - rect.bottom - PREVIEW_GAP - PREVIEW_MARGIN;
-  const above = rect.top - PREVIEW_GAP - PREVIEW_MARGIN;
+  const below = viewport.height - rect.bottom - gap - margin;
+  const above = rect.top - gap - margin;
   const top =
     box.height > below && above > below
-      ? Math.max(PREVIEW_MARGIN, rect.top - PREVIEW_GAP - box.height)
-      : Math.min(rect.bottom + PREVIEW_GAP, Math.max(PREVIEW_MARGIN, viewport.height - box.height - PREVIEW_MARGIN));
-  const left = Math.min(Math.max(PREVIEW_MARGIN, rect.left), Math.max(PREVIEW_MARGIN, viewport.width - box.width - PREVIEW_MARGIN));
+      ? Math.max(margin, rect.top - gap - box.height)
+      : Math.min(rect.bottom + gap, Math.max(margin, viewport.height - box.height - margin));
+  const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewport.width - box.width - margin));
   return { top, left };
 }

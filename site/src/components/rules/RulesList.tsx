@@ -3,7 +3,6 @@
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import CloseIcon from '../../icons/Close.tsx';
 import LinkIcon from '../../icons/Link.tsx';
 import SearchIcon from '../../icons/Search.tsx';
 import { fold } from '../../lib/gallery/view.ts';
@@ -15,6 +14,7 @@ import { Chip } from '../shared/Controls.tsx';
 import { Details } from '../shared/Disclosure.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import Kbd from '../shared/Kbd.tsx';
+import PanelHead from '../shared/PanelHead.tsx';
 import PreviewShell, { usePaneQuery } from '../shared/PreviewShell.tsx';
 import './rules-list.css';
 
@@ -395,17 +395,18 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
         scrollKey={selected?.id}
         head={
           selected && (
-            <div class="preview-pane__intro">
-              <div class="preview-pane__top">
-                <p class="preview-pane__key">{capitalize(config.noun)}</p>
-                <Button variant="ghost" class="preview-pane__close" label="Close preview" onClick={closePreview}>
-                  <CloseIcon />
-                </Button>
-              </div>
-              <h2 class="preview-pane__name" id={nameId}>
-                {selected.name}
-                {selected.tag && <span class="rules-list__tag"> [{selected.tag}]</span>}
-              </h2>
+            <PanelHead
+              eyebrow={capitalize(config.noun)}
+              title={
+                <>
+                  {selected.name}
+                  {selected.tag && <span class="rules-list__tag"> [{selected.tag}]</span>}
+                </>
+              }
+              titleId={nameId}
+              onClose={closePreview}
+              closeLabel="Close preview"
+            >
               {chips(selected)}
               <div class="preview-pane__actions">
                 <Button
@@ -417,7 +418,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                   <LinkIcon /> Copy link
                 </Button>
               </div>
-            </div>
+            </PanelHead>
           )
         }
         foot={

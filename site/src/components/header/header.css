@@ -216,33 +216,7 @@
     gap: var(--space-xs);
   }
 
-  .palette__preview-eyebrow {
-    margin: 0;
-    --label-color: var(--accent);
-  }
-
-  .palette__preview-inner--rule .palette__preview-eyebrow {
-    --label-color: var(--accent-rule);
-  }
-
-  .palette__preview-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--panel-title-size);
-    font-weight: var(--font-weight-display);
-    letter-spacing: var(--display-tracking);
-    line-height: var(--leading-heading);
-    color: var(--color-text);
-  }
-
-  .palette__preview-subtitle {
-    margin: 0;
-    font-style: italic;
-    color: var(--color-text-secondary);
-  }
-
-  .palette__preview-desc,
-  .palette__preview-status {
+  .palette__preview-desc {
     margin: 0;
     color: var(--color-text-secondary);
   }
@@ -261,24 +235,7 @@
   }
 
   /* Rule and entry previews in place (docs/site.md#rule-and-entry-previews). */
-  .hover-preview {
-    position: fixed;
-    z-index: var(--hover-preview-z);
-    display: flex;
-    flex-direction: column;
-    inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
-    max-block-size: var(--hover-preview-max-height);
-    overflow: hidden;
-    border: var(--border-width) solid var(--color-rule-strong);
-    border-radius: var(--hover-preview-radius);
-    background: var(--sheet-bg);
-    box-shadow: var(--shadow-float);
-    color: var(--color-text);
-  }
-
   .hover-preview__head {
-    display: grid;
-    gap: var(--space-3xs);
     padding: var(--space-xs) var(--space-s);
     border-block-end: var(--border-width) solid var(--color-rule);
     background: var(--sheet-bg);
@@ -288,32 +245,6 @@
   .hover-preview__back {
     justify-self: start;
     font-size: var(--text-small);
-  }
-
-  .hover-preview__eyebrow {
-    margin: 0;
-    --label-color: var(--accent);
-  }
-
-  .hover-preview__eyebrow--rule {
-    --label-color: var(--accent-rule);
-  }
-
-  .hover-preview__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--panel-title-size);
-    font-weight: var(--font-weight-display);
-    letter-spacing: var(--display-tracking);
-    line-height: var(--leading-heading);
-    color: var(--color-text);
-  }
-
-  .hover-preview__subtitle {
-    margin: 0;
-    font-style: italic;
-    font-size: var(--text-small);
-    color: var(--color-text-secondary);
   }
 
   .hover-preview__body {

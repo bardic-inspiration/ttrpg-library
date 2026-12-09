@@ -1,0 +1,113 @@
+// The floating surface (docs/styling.md#shared-components "Floating"): a non-modal panel placed
+// under an anchor, inside the viewport, following the anchor as the page scrolls or resizes. A click
+// outside it closes it, and so does Escape; the caller says what closing means. `trigger="click"` is
+// a button's popover: it keeps to the room below the anchor, scrolling on its own, and takes focus
+// when it opens, never a field in it, so a phone's keyboard stays down. `trigger="hover"` is a
+// preview in place, flipped above the anchor when there's more room there. The caller owns the
+// trigger, whether it's open, and the panel's parts.
+import type { ComponentChildren, RefObject } from 'preact';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { computePreviewPosition, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '../../lib/preview-popover.ts';
+import './shared.css';
+
+/** Why a floating surface asked to close. */
+export type FloatingClose = 'escape' | 'outside';
+
+export interface FloatingProps {
+  id?: string;
+  /** What the panel is placed against. */
+  anchor: RefObject<HTMLElement | null>;
+  placement?: 'below';
+  open: boolean;
+  onClose: (reason: FloatingClose) => void;
+  trigger: 'click' | 'hover';
+  /** The panel's accessible name. */
+  label: string;
+  class?: string;
+  /** The accent type (`data-type`) its parts read. */
+  type?: string;
+  /** The panel itself, for a caller that tracks the pointer over it. */
+  panelRef?: RefObject<HTMLDivElement | null>;
+  children: ComponentChildren;
+}
+
+/** The viewport margin and the gap to the anchor, from their tokens. */
+function spacing(): Spacing {
+  const read = (name: string, fallback: number) => {
+    const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
+  return { margin: read('--floating-viewport-margin', PREVIEW_MARGIN), gap: read('--floating-gap', PREVIEW_GAP) };
+}
+
+export default function Floating({ id, anchor, open, onClose, trigger, label, class: extra, type, panelRef, children }: FloatingProps) {
+  const own = useRef<HTMLDivElement>(null);
+  const panel = panelRef ?? own;
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Placed under the anchor as the page scrolls or resizes.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!open || !el) return;
+    const place = () => {
+      const rect = anchor.current?.getBoundingClientRect();
+      if (!rect) return;
+      const room = spacing();
+      const view = { width: window.innerWidth, height: window.innerHeight };
+      if (trigger === 'hover') {
+        const pos = computePreviewPosition(rect, { width: el.offsetWidth, height: el.offsetHeight }, view, room);
+        el.style.top = `${pos.top}px`;
+        el.style.left = `${pos.left}px`;
+        return;
+      }
+      el.style.maxBlockSize = `${Math.max(0, view.height - rect.bottom - room.gap - room.margin)}px`;
+      const left = Math.min(Math.max(room.margin, rect.left), Math.max(room.margin, view.width - el.offsetWidth - room.margin));
+      el.style.top = `${rect.bottom + room.gap}px`;
+      el.style.left = `${left}px`;
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [open, trigger, anchor.current]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!panel.current?.contains(target) && !anchor.current?.contains(target)) close.current('outside');
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open]);
+
+  // A button's popover takes focus itself; a hover preview does only when the caller pins it.
+  useEffect(() => {
+    if (open && trigger === 'click') panel.current?.focus();
+  }, [open, trigger]);
+
+  if (!open) return null;
+  return (
+    <div
+      ref={panel}
+      id={id}
+      class={['floating', `floating--${trigger === 'hover' ? 'hover' : 'popover'}`, extra].filter(Boolean).join(' ')}
+      role="dialog"
+      aria-label={label}
+      tabIndex={-1}
+      data-type={type}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        close.current('escape');
+      }}
+    >
+      {children}
+    </div>
+  );
+}

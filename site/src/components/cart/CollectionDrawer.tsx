@@ -13,8 +13,9 @@ import { keyEntry } from '../../lib/gallery/selection.ts';
 import BookmarkIcon from '../../icons/Bookmark.tsx';
 import CloseIcon from '../../icons/Close.tsx';
 import Button, { countBadge } from '../shared/Button.tsx';
-import Drawer from '../shared/Drawer.tsx';
+import Dialog from '../shared/Dialog.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
+import PanelHead from '../shared/PanelHead.tsx';
 import './collection.css';
 
 /** What the drawer shows of an entry: its name, its page, and its key line. */
@@ -79,10 +80,10 @@ export default function CollectionDrawer({
 
   useEffect(() => {
     if (focusNext === undefined) return;
-    const root = body.current?.closest('.drawer');
+    const root = body.current?.closest('.dialog');
     const target =
       focusNext === null
-        ? root?.querySelector<HTMLButtonElement>('.collection__close')
+        ? root?.querySelector<HTMLButtonElement>('.panel-head__close')
         : [...(root?.querySelectorAll<HTMLButtonElement>('.collection__remove') ?? [])].find((b) => b.dataset.key === focusNext);
     target?.focus();
     setFocusNext(undefined);
@@ -117,7 +118,8 @@ export default function CollectionDrawer({
           </Button>
         </span>
       )}
-      <Drawer
+      <Dialog
+        placement="right"
         id={id}
         class="collection"
         labelledBy={titleId}
@@ -126,19 +128,7 @@ export default function CollectionDrawer({
         onClose={() => setOpen(false)}
         returnFocus={() => button.current?.querySelector('button')}
         foot={foot && cart.length > 0 ? foot(() => setFocusNext(null)) : undefined}
-        head={
-          <>
-            <div class="collection__heading">
-              <p class="label">Your prep</p>
-              <h2 class="collection__title" id={titleId}>
-                Collection
-              </h2>
-            </div>
-            <Button variant="ghost" class="collection__close" label="Close" onClick={() => setOpen(false)}>
-              <CloseIcon />
-            </Button>
-          </>
-        }
+        head={<PanelHead eyebrow="Your prep" title="Collection" titleId={titleId} onClose={() => setOpen(false)} />}
       >
         <div ref={body}>
           {groups.length === 0 ? (
@@ -171,7 +161,7 @@ export default function CollectionDrawer({
             ))
           )}
         </div>
-      </Drawer>
+      </Dialog>
     </>
   );
 }
