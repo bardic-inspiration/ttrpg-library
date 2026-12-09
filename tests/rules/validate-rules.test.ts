@@ -69,6 +69,42 @@ describe('links to rules', () => {
   });
 });
 
+describe('links from rules data and extensions (docs/rulesets.md#rules-data)', () => {
+  const OFFICIAL = 'content/fixture-rules/note/official-notes.json';
+  const TERM = 'rulesets/fixture-rules/rules/term/advantage.json';
+  const withText = async (file: string, text: string) => {
+    const json = await fixtureJson(file);
+    json.stats.text = text;
+    return json;
+  };
+
+  it('let rules data link to an official entry but not to homebrew', async () => {
+    const note = await fixtureJson(NOTE);
+    const official = { ...note, id: 'official-notes', name: 'Official Notes', author: 'publisher', stats: { text: 'Plain.' } };
+    const ok = await errorsWith({ [OFFICIAL]: official, [TERM]: await withText(TERM, 'See {ref:note/official-notes}.') });
+    expect(ok.filter((e) => e.includes('links only'))).toEqual([]);
+    const errors = await errorsWith({ [TERM]: await withText(TERM, 'See {ref:note/field-notes}.') });
+    expect(errors).toContain(`${TERM}: stats.text: rules data links only to rules data and official entries; "note/field-notes" is a homebrew note entry`);
+    const pages = await fixtureJson(PAGES);
+    pages[0].blocks.push({ kind: 'prose', title: 'See', text: 'See {ref:gear/mallet}.' });
+    expect(await errorsWith({ [PAGES]: pages })).toContain(
+      `${PAGES}: glossary.blocks[${pages[0].blocks.length - 1}].text: rules data links only to rules data and official entries; "gear/mallet" is a homebrew gear entry`,
+    );
+  });
+
+  it('let an extension link to rules data, official entries, and entries of its source', async () => {
+    const note = await fixtureJson(NOTE);
+    const mallet = await fixtureJson(MALLET);
+    const official = { ...note, id: 'official-notes', name: 'Official Notes', author: 'publisher', stats: { text: 'Plain.' } };
+    const linking = (source?: string) => ({ ...mallet, ...(source ? { source } : {}), stats: { ...mallet.stats, text: 'Like the {ref:note/field-notes}, {ref:note/official-notes}, {ref:gear/hammer}.' } });
+    const message = 'content/fixture-rules/gear/mallet.json: stats.text: an extension links only to rules data, official entries, and entries that share its source; "note/field-notes" is a homebrew note entry that doesn\'t';
+    expect(await errorsWith({ [OFFICIAL]: official, [MALLET]: linking() })).toContain(message);
+    expect(await errorsWith({ [OFFICIAL]: official, [MALLET]: linking('Mine'), [NOTE]: { ...note, source: 'Other' } })).toContain(message);
+    const shared = await errorsWith({ [OFFICIAL]: official, [MALLET]: linking('Mine'), [NOTE]: { ...note, source: 'Mine' } });
+    expect(shared.filter((e) => e.includes('links only'))).toEqual([]);
+  });
+});
+
 describe('primitives', () => {
   it('validate against their type schema and the primitive file schema', async () => {
     const errors = await errorsWith({

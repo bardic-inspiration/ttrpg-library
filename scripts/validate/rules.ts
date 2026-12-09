@@ -164,7 +164,6 @@ export async function loadRules(
     for (const { key, pages: on } of placement.twice) error(pagesFile, `${key} appears on more than one page: ${on.join(', ')}`);
     for (const key of placement.unplaced) error(pagesFile, `${key} appears on no page; add a block that shows it`);
   }
-  issues.push(...checkRulesLinks(data, linkable, rel));
   return { data, issues, heads, linkable, texts };
 }
 
@@ -255,29 +254,41 @@ function checkPages(pages: RulesPage[], types: { type: string }[], groups: Map<s
   return issues;
 }
 
+/** What a link check needs of a target: whether it is official, and its `source`. Rules data is official. */
+export interface LinkEnd {
+  official: boolean;
+  source?: string;
+}
+
+/** The link ends of the library by `<ruleset>:<type>/<id>`, for the checks below. */
+export type LinkEnds = Map<string, LinkEnd>;
+
+const describe = (key: string): string => `"${key}" is a homebrew ${key.slice(0, key.indexOf('/'))} entry`;
+
 /**
- * Rules data links only to rules data (docs/rulesets.md#rules-data): a primitive's, group's, or
- * page's link to a content entry would make the ruleset depend on the library. A page's links are
- * checked here too, since pages aren't link ends: each must name a primitive or group.
+ * Rules data links only to rules data and official entries (docs/rulesets.md#rules-data): a
+ * primitive's, group's, or page's link to homebrew would make the ruleset depend on content it
+ * doesn't ship. `linkable` is the ruleset's primitives and groups. A page's links are checked here
+ * for resolving too, since pages aren't link ends; `resolves` says whether a missing target is an
+ * error.
  */
-function checkRulesLinks(data: RulesData, linkable: RefEntry[], rel: string): FileIssue[] {
+export function checkRulesLinks(data: RulesData, linkable: RefEntry[], rel: string, ends: LinkEnds, resolves: (key: string) => boolean): FileIssue[] {
   const issues: FileIssue[] = [];
-  const rulesTypes = new Set(data.types.map((t) => t.type));
-  const keys = new Set(linkable.map((l) => `${l.type}/${l.id}`));
+  const message = (path: string, ref: string) => `${path}: rules data links only to rules data and official entries; ${describe(ref)}`;
   for (const l of linkable) {
     if (l.stats === undefined) continue;
     for (const { path, ref } of collectRefs(l.stats, l.statsPath ?? 'stats')) {
-      const type = ref.slice(0, ref.indexOf('/'));
-      if (!rulesTypes.has(type)) issues.push({ level: 'error', file: l.file, message: `${path}: rules data links only to rules data; "${ref}" is a ${type} entry` });
+      if (ends.get(`${data.ruleset}:${ref}`)?.official === false) issues.push({ level: 'error', file: l.file, message: message(path, ref) });
     }
   }
+  const file = `${rel}/rules/pages.json`;
   const visit = (texts: { path: string; text: string }[]) => {
     for (const { path, text } of texts) {
       for (const { ref } of textRefs(text, path).refs) {
-        const type = ref.slice(0, ref.indexOf('/'));
-        const file = `${rel}/rules/pages.json`;
-        if (!rulesTypes.has(type)) issues.push({ level: 'error', file, message: `${path}: rules data links only to rules data; "${ref}" is a ${type} entry` });
-        else if (!keys.has(ref)) issues.push({ level: 'error', file, message: `${path}: ref "${ref}" does not resolve` });
+        const end = ends.get(`${data.ruleset}:${ref}`);
+        if (!end) {
+          if (resolves(ref)) issues.push({ level: 'error', file, message: `${path}: ref "${ref}" does not resolve` });
+        } else if (!end.official) issues.push({ level: 'error', file, message: message(path, ref) });
       }
     }
   };
@@ -288,4 +299,20 @@ function checkRulesLinks(data: RulesData, linkable: RefEntry[], rel: string): Fi
     ]);
   data.pages.forEach((page) => visit(proseTexts(page.blocks as { text?: string; sections?: unknown[] }[], `${page.id}.blocks`)));
   return issues;
+}
+
+/**
+ * An extension links only to rules data, official entries, and entries that share its source
+ * (docs/rulesets.md#rules-data). An extension with no `source` shares none.
+ */
+export function checkExtensionLinks(entry: { ruleset: string; source?: string; description?: unknown; stats: unknown }, file: string, ends: LinkEnds): FileIssue[] {
+  const refs = [
+    ...(typeof entry.description === 'string' ? collectRefs(entry.description, 'description') : []),
+    ...collectRefs(entry.stats),
+  ];
+  return refs.flatMap(({ path, ref }) => {
+    const end = ends.get(`${entry.ruleset}:${ref}`);
+    if (!end || end.official || (entry.source !== undefined && end.source === entry.source)) return [];
+    return [{ level: 'error' as const, file, message: `${path}: an extension links only to rules data, official entries, and entries that share its source; ${describe(ref)} that doesn't` }];
+  });
 }
