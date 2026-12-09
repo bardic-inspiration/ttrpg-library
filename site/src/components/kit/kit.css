@@ -1,0 +1,9 @@
+/* Kit parts' shared pieces (docs/site.md#kit-parts). */
+@layer components {
+  .kit-ref {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+}

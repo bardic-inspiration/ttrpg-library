@@ -254,7 +254,7 @@ Every interactive pattern has one rule and one component, in
 other components build these patterns only through them.
 `tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
-`<button>`, checkbox, `<kbd>`, or `<dialog>`, renders a card without `CardLink` (or with an `<a>` of
+`<button>`, checkbox, `<kbd>`, `<dialog>`, or `<table>` (markdown tables are the one exception, built by the markdown renderer), renders a card without `CardLink` (or with an `<a>` of
 its own), renders or restyles a count class `Count` replaced, or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
@@ -272,6 +272,20 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
+  `layout` picks one of three: `list` is the Library's table (sortable,
+  selectable rows, bookmarks, grouping; columns are the registry's
+  `ColumnDef`); `static` is a read-only table of `columns` and `rows`, in the
+  markdown tables' box and head, with optional `zebra`, `hover`, `compact`
+  density, and `scroll` row and box styles, used by rules, spell, spawn,
+  level, and calculator tables; `ability-strip` is a creature's or
+  character's six scores as a strip of boxes on screen, keeping the plain
+  table for print. A cell renders by its `kind` through one map in
+  `DataTable.tsx` (`text`, `missing`, `flags`, `school`, `rarity`, `die`,
+  `cast`, `abbrs`, `link`, `html`), so a new kind of cell is a map entry. A
+  static table renders from Astro with no client code. Every table head,
+  including the markdown tables', is one recipe (Label `sm` on the raised
+  sheet), and one `row-flash` animation marks a row or section a link lands on.
 - **Card** (`Card.tsx`). The one linked card, in a named `layout`, each a
   fixed arrangement of optional slots on one surface (`--card-padding`,
   `--card-radius`, `--sheet-*`) with the name at `--card-title-size`.

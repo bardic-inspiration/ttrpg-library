@@ -43,6 +43,7 @@ import { Chip } from '../shared/Controls.tsx';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 import TableOfContents from './parts/TableOfContents.astro';
+import DataTable from '../shared/DataTable';
 
 type Props = TemplateProps;
 
@@ -201,48 +202,29 @@ const contents: TocItem[] = [
           >
             {spellTabs.map((tab) => (
               <Fragment slot={`panel-${tab.id}`}>
-                <div class="class-spells__table" role="region" tabindex="0" aria-label={tab.tableLabel}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th scope="col">{words.spellColumns.spell}</th>
-                        <th scope="col">{words.spellColumns.school}</th>
-                        <th scope="col">{words.spellColumns.castingTime}</th>
-                        <th scope="col">{words.spellColumns.range}</th>
-                        <th scope="col">{words.spellColumns.tags}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tab.spells.map((spell) => (
-                        <tr>
-                          <td><a class="ref-link" href={spell.href}>{spell.name}</a></td>
-                          <td>
-                            <span class="class-spells__school" data-school={spell.schoolKey}>
-                              <span class="class-spells__dot" aria-hidden="true" />
-                              {spell.school}
-                            </span>
-                          </td>
-                          <td>{spell.castingTime}</td>
-                          <td>{spell.range}</td>
-                          <td>
-                            {spell.tags.length > 0 ? (
-                              <span class="class-spells__tags">
-                                {spell.tags.map((tag) => (
-                                  <span class="class-spells__tag" title={tag.label}>
-                                    <span aria-hidden="true">{tag.letter}</span>
-                                    <span class="visually-hidden">{tag.label}</span>
-                                  </span>
-                                ))}
-                              </span>
-                            ) : (
-                              <span class="class-spells__none">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable
+                  layout="static"
+                  scroll
+                  zebra
+                  label={tab.tableLabel}
+                  columns={[
+                    { key: 'spell', label: words.spellColumns.spell },
+                    { key: 'school', label: words.spellColumns.school },
+                    { key: 'castingTime', label: words.spellColumns.castingTime },
+                    { key: 'range', label: words.spellColumns.range },
+                    { key: 'tags', label: words.spellColumns.tags },
+                  ]}
+                  rows={tab.spells.map((spell) => ({
+                    key: spell.href,
+                    cells: {
+                      spell: { kind: 'link', href: spell.href, text: spell.name },
+                      school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school },
+                      castingTime: spell.castingTime,
+                      range: spell.range,
+                      tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : { kind: 'missing' },
+                    },
+                  }))}
+                />
               </Fragment>
             ))}
           </Tabs>
@@ -511,87 +493,6 @@ const contents: TocItem[] = [
       font-weight: var(--font-weight-label);
     }
 
-    .class-spells__table {
-      max-inline-size: 100%;
-      max-block-size: var(--class-spells-scroll-max);
-      overflow: auto;
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--statblock-box-radius);
-
-      & table {
-        inline-size: 100%;
-        border-collapse: collapse;
-        font-family: var(--font-ui);
-        font-size: var(--class-spells-cell-size);
-        font-variant-numeric: tabular-nums;
-      }
-
-      & th,
-      & td {
-        padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
-        text-align: start;
-        vertical-align: middle;
-      }
-
-      & th {
-        position: sticky;
-        inset-block-start: 0;
-        background: var(--color-sheet-raised);
-        font-size: var(--label-size-sm);
-        font-weight: var(--label-weight);
-        letter-spacing: var(--label-tracking);
-        text-transform: uppercase;
-        color: var(--label-color);
-        border-block-end: var(--border-width) solid var(--color-rule-strong);
-      }
-
-      & td {
-        border-block-end: var(--border-width) solid var(--color-rule);
-      }
-
-      & tbody tr:last-child td {
-        border-block-end: 0;
-      }
-
-      & tbody tr:nth-child(even) td {
-        background: var(--table-stripe-bg);
-      }
-    }
-
-    .class-spells__school {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-3xs);
-      white-space: nowrap;
-    }
-
-    .class-spells__dot {
-      inline-size: var(--class-spells-dot-size);
-      block-size: var(--class-spells-dot-size);
-      border-radius: 50%;
-      background: var(--school-color);
-      flex: none;
-    }
-
-    .class-spells__tags {
-      display: inline-flex;
-      gap: var(--space-3xs);
-    }
-
-    .class-spells__tag {
-      display: inline-grid;
-      place-items: center;
-      min-inline-size: var(--class-spells-flag-min-width);
-      border: var(--flag-border);
-      border-radius: var(--radius-tag);
-      font-size: var(--class-spells-flag-size);
-      font-weight: var(--font-weight-strong);
-    }
-
-    .class-spells__none {
-      color: var(--color-text-muted);
-    }
-
     /* Multiclassing */
     .class-multiclass {
       padding: var(--class-multiclass-padding);
@@ -601,11 +502,6 @@ const contents: TocItem[] = [
     }
 
     @media print {
-      .class-spells__table {
-        max-block-size: none;
-        overflow: visible;
-      }
-
       .subclass-card__actions {
         display: none;
       }

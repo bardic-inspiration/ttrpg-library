@@ -197,9 +197,9 @@ describe('loadPrintRun', () => {
 
 describe('print fragment (docs/export.md#print)', () => {
   it('renders the template in print mode, with no page shell', async () => {
-    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { createContainer } = await import('./container.ts');
     const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(PrintEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
     expect(html).toMatch(/^\s*<article class="print-entry[^"]*" data-id="cinder-hound" data-name="Cinder Hound" data-type="creature"/);
     expect(html).toContain('data-mode="print"');
@@ -208,9 +208,9 @@ describe('print fragment (docs/export.md#print)', () => {
   });
 
   it('renders a primitive with a card in its type\'s template, as a custom one prints', async () => {
-    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { createContainer } = await import('./container.ts');
     const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const cards = primitiveCards(rules);
     expect(cards.map((c) => c.loaded.entry.type).filter((t, i, a) => a.indexOf(t) === i).sort()).toEqual(['condition', 'equipment']);
     const blinded = cards.find((c) => c.loaded.entry.id === 'blinded')!;

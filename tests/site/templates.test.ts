@@ -1,4 +1,4 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import type { Entry } from '../../site/src/lib/library.ts';
@@ -8,7 +8,7 @@ import { fixtureLibrary, textOf } from './library-fixtures.ts';
 const lib = await fixtureLibrary();
 
 async function render(entry: Entry, derived: Record<string, unknown>, extra: Record<string, unknown> = {}): Promise<string> {
-  const container = await AstroContainer.create();
+  const container = await createContainer();
   return container.renderToString(EntryTemplate, { props: { entry, derived, names: lib.names, ...extra } });
 }
 
@@ -97,7 +97,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
       { ability: 'CON', score: 12, mod: '+1', save: '+4', proficient: false },
       { ability: 'INT', score: 10, mod: '+0', save: '+0', proficient: true },
     ];
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const screen = await container.renderToString(AbilityTable, { props: { rows, mode: 'screen' } });
     expect(screen).toContain('class="ability-strip"');
     const boxes = [...screen.matchAll(/<div class="ability-strip__box"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]!);

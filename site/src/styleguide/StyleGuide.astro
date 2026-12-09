@@ -68,6 +68,8 @@ import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
 import { readTokens, resolveToken, tokensIn, type TokenDecl } from '../lib/design-tokens';
 import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/library';
 import { readFileSync } from 'node:fs';
+import DataTable from '../components/shared/DataTable.tsx';
+import { escapeHtml } from '../lib/markdown';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
 import semanticCss from '../styles/tokens/semantic.css?raw';
 import componentsCss from '../styles/tokens/components.css?raw';
@@ -249,12 +251,12 @@ const modes = ['screen', 'capture'] as const;
 
   <section class="sg-section" aria-labelledby="sg-components">
     <h2 id="sg-components">Component tokens</h2>
-    <table class="sg-table">
-      <thead><tr><th scope="col">Token</th><th scope="col">Defaults to</th></tr></thead>
-      <tbody>
-        {componentTokens.map(([name, value]) => <tr><td><code>{name}</code></td><td><code>{value}</code></td></tr>)}
-      </tbody>
-    </table>
+    <DataTable
+      layout="static"
+      label="Token, Defaults to"
+      columns={[{ key: 'token', label: 'Token' }, { key: 'value', label: 'Defaults to' }]}
+      rows={componentTokens.map(([name, value]) => ({ key: name, cells: { token: { kind: 'html', html: `<code>${escapeHtml(name)}</code>` }, value: { kind: 'html', html: `<code>${escapeHtml(value)}</code>` } } }))}
+    />
   </section>
 
   <section class="sg-section" aria-labelledby="sg-shared">
@@ -472,6 +474,49 @@ const modes = ['screen', 'capture'] as const;
           <PanelHead eyebrow="Hover" title="A preview head" subtitle="Eyebrow, title, subtitle, and Close" onClose={() => {}} />
         </div>
       </div>
+
+      <h3>DataTable</h3>
+      <p class="measure">The one table, configured by columns. The <code>list</code> layout is the Library's table; <code>static</code> is a read-only table with the markdown tables' head and box; <code>ability-strip</code> is a creature's six scores.</p>
+      <h4>List</h4>
+      {(() => {
+        const record = fixtures.records.find((r) => r.type === 'creature') ?? fixtures.records[0]!;
+        const info = cardInfo(record);
+        return <DataTable layout="list" records={[record]} columns={info.columns} subtitles={{}} sources={cardSources} sort={info.defaultSort} />;
+      })()}
+      <h4>Static, striped</h4>
+      <DataTable
+        layout="static"
+        zebra
+        label="Spell, School, Casting time, Flags"
+        columns={[{ key: 'name', label: 'Spell' }, { key: 'school', label: 'School' }, { key: 'cast', label: 'Casting time' }, { key: 'flags', label: 'Flags' }]}
+        rows={[
+          { key: 'a', cells: { name: { kind: 'link', href: '#sg-components', text: 'Spark' }, school: { kind: 'school', school: 'evocation', letter: 'E', text: 'Evocation' }, cast: { kind: 'cast', unit: 'action', text: 'Action' }, flags: { kind: 'flags', flags: [{ letter: 'C', label: 'Concentration' }] } } },
+          { key: 'b', cells: { name: { kind: 'link', href: '#sg-components', text: 'Veil' }, school: { kind: 'school', school: 'illusion', letter: 'I', text: 'Illusion' }, cast: { kind: 'cast', unit: 'bonus-action', text: 'Bonus Action' }, flags: { kind: 'missing' } } },
+          { key: 'c', cells: { name: { kind: 'link', href: '#sg-components', text: 'Gust' }, school: { kind: 'school', school: 'transmutation', letter: 'T', text: 'Transmutation' }, cast: { kind: 'cast', unit: 'action', text: 'Action' }, flags: { kind: 'flags', flags: [{ letter: 'R', label: 'Ritual' }, { letter: 'M', label: 'Material' }] } } },
+        ]}
+      />
+      <h4>Static, hover rows with a row header, compact</h4>
+      <DataTable
+        layout="static"
+        hover
+        rowHeader
+        density="compact"
+        label="Level, PB"
+        columns={[{ key: 'level', label: 'Level' }, { key: 'pb', label: 'PB', align: 'end' }]}
+        rows={[1, 2, 3].map((level) => ({ key: String(level), header: String(level), cells: { pb: '+2' } }))}
+      />
+      <h4>Ability strip</h4>
+      <DataTable
+        layout="ability-strip"
+        rows={[
+          { ability: 'STR', score: 10, mod: '+0', save: '+0' },
+          { ability: 'DEX', score: 14, mod: '+2', save: '+4', proficient: true },
+          { ability: 'CON', score: 12, mod: '+1', save: '+1' },
+          { ability: 'INT', score: 8, mod: '-1', save: '-1' },
+          { ability: 'WIS', score: 13, mod: '+1', save: '+1' },
+          { ability: 'CHA', score: 15, mod: '+2', save: '+2' },
+        ]}
+      />
 
       <h3>Icons</h3>
       <ul class="cluster sg-row sg-icons">
@@ -713,20 +758,6 @@ const modes = ['screen', 'capture'] as const;
       background: var(--color-accent);
       vertical-align: middle;
       margin-inline-end: var(--space-2xs);
-    }
-
-    .sg-table {
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      display: block;
-      overflow-x: auto;
-
-      & th,
-      & td {
-        text-align: start;
-        padding: var(--space-3xs) var(--space-2xs);
-        border-block-end: var(--border-width) solid var(--color-border);
-      }
     }
 
     .sg-samples {

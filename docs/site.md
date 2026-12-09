@@ -541,7 +541,7 @@ one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
 
 A block with `"view": "table"` (adventuring gear, mounts and vehicles, and the
-weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, columns from
+weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, a static DataTable; columns from
 `site/src/lib/rules-table.ts`) in place of a section each: a name column, then
 each statistic any member has (capacity, speed, crew, weight, cost) and its
 description or rule. Each row is anchored at its key, so a link to a member
@@ -873,7 +873,7 @@ scrollbar, and Sort follows them. The active filters bar hides while it holds
 only its hint. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)).
 
-**The table** (`components/gallery/Table.tsx`). One row per entry. Its
+**The table** (`components/shared/DataTable.tsx`, layout `list`). One row per entry. Its
 columns: the bookmark ([The Collection](#the-collection)), **Name**, the
 type's registry `columns`, then **Source**.
 

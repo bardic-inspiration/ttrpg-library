@@ -309,7 +309,7 @@ const isList = page.layout === 'list';
       }
 
       &[data-flash='true'] {
-        animation: rule-flash var(--duration-highlight) ease-out;
+        animation: row-flash var(--duration-highlight) ease-out;
       }
     }
 
@@ -333,16 +333,6 @@ const isList = page.layout === 'list';
 
     .rules-page :global(:is(.rules-section, .rule, .rule-group, .rule-prose):hover > .rule-heading > .rule-copy) {
       opacity: 1;
-    }
-
-    @keyframes rule-flash {
-      0% {
-        background-color: var(--rules-flash-bg);
-      }
-
-      100% {
-        background-color: transparent;
-      }
     }
   }
 </style>

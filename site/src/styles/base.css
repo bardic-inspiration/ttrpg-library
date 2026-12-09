@@ -193,7 +193,8 @@
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
   /* On screen, a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
-  :is(.entry-sheet, [data-mode='screen']) .md-table {
+  :is(.entry-sheet, [data-mode='screen']) .md-table,
+  .data-table {
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--statblock-box-radius);
 
@@ -229,6 +230,11 @@
     & tbody tr:nth-child(even) td {
       background: var(--table-stripe-bg);
     }
+  }
+
+  /* A DataTable (components/shared/DataTable.tsx) stripes its rows only when its layout asks. */
+  .data-table:not([data-zebra]) tbody tr:nth-child(even) td {
+    background: transparent;
   }
 
   .icon {
