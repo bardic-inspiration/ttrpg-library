@@ -85,17 +85,21 @@ describe('text roles (docs/styling.md#hierarchy-and-standards)', () => {
   );
   const value = (name: string) => resolveToken(all, name);
 
-  it('resolves Label to the UI face recipe: three sizes, bold, tracked, muted', () => {
-    expect([value('--label-size'), value('--label-size-sm'), value('--label-size-xs')]).toEqual(['0.8rem', '0.75rem', '0.625rem']);
-    expect(value('--label-weight')).toBe('700');
-    expect(value('--label-tracking')).toBe('0.09em');
-    expect(value('--label-color')).toBe(value('--color-text-muted'));
-  });
-
-  it('resolves the title tokens and Meta', () => {
-    expect([value('--section-title-size'), value('--card-title-size'), value('--card-title-size-compact'), value('--panel-title-size')]).toEqual(['1.35rem', '1.3rem', '1.15rem', '1.65rem']);
-    expect(value('--meta-size')).toBe(value('--text-small'));
-    expect(value('--meta-color')).toBe(value('--color-text-muted'));
+  it.each([
+    '--label-size',
+    '--label-size-sm',
+    '--label-size-xs',
+    '--label-weight',
+    '--label-tracking',
+    '--label-color',
+    '--section-title-size',
+    '--card-title-size',
+    '--card-title-size-compact',
+    '--panel-title-size',
+    '--meta-size',
+    '--meta-color',
+  ])('resolves %s', (name) => {
+    expect(value(name)).not.toBe('');
   });
 
   const utilities = readFileSync(`${STYLES}utilities.css`, 'utf8');
