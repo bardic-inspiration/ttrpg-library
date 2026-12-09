@@ -1,7 +1,9 @@
 // The popover (docs/styling.md#shared-components "Popover"): a button that opens a non-modal dialog
-// under it, named for what it holds. The dialog sits under its button, or above it when there's no
-// room below, inside the viewport, and follows its button as the page scrolls. Opening it moves focus
-// into it; Escape or a click outside closes it, and Escape returns focus to its button.
+// under it, named for what it holds. The dialog always sits under its button, inside the viewport,
+// scrolling on its own when there's less room than it needs, and follows its button as the page
+// scrolls. Opening it moves focus to the dialog itself, never to a field in it, so a phone's keyboard
+// stays down until the reader touches one; Escape or a click outside closes it, and Escape returns
+// focus to its button.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import './shared.css';
@@ -22,13 +24,11 @@ export interface PopoverProps {
   active?: boolean;
   /** The button's content. */
   trigger: ComponentChildren;
-  /** Where focus goes on opening, in order of preference: the first selector that matches, else the dialog. */
-  focus: string[];
   children: ComponentChildren;
 }
 
 /** A button and its popover. Changing a value inside keeps it open. */
-export default function Popover({ id, label, class: wrapper, buttonClass, active, trigger, focus, children }: PopoverProps) {
+export default function Popover({ id, label, class: wrapper, buttonClass, active, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const popover = useRef<HTMLDivElement>(null);
@@ -42,8 +42,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, active
   useEffect(() => {
     if (!open) return;
     const panel = popover.current;
-    const first = focus.map((selector) => panel?.querySelector<HTMLElement>(selector)).find((el) => el);
-    (first ?? panel)?.focus();
+    panel?.focus();
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!panel?.contains(target) && !button.current?.contains(target)) close(false);
@@ -92,7 +91,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, active
   );
 }
 
-/** Places an open popover under its button, or above it when there's no room below, inside the viewport, as the page scrolls or resizes. */
+/** Places an open popover under its button, inside the viewport, as the page scrolls or resizes. Its height is capped to the room below. */
 function usePlacement(open: boolean, anchor: RefObject<HTMLElement | null>, floating: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     if (!open) return;
@@ -101,13 +100,11 @@ function usePlacement(open: boolean, anchor: RefObject<HTMLElement | null>, floa
       const el = floating.current;
       if (!a || !el) return;
       const { innerWidth: vw, innerHeight: vh } = window;
-      const height = el.offsetHeight;
       const width = el.offsetWidth;
-      const below = vh - a.bottom - GAP - VIEWPORT_MARGIN;
-      const above = a.top - GAP - VIEWPORT_MARGIN;
-      const top = height > below && above > below ? Math.max(VIEWPORT_MARGIN, a.top - GAP - height) : a.bottom + GAP;
+      const below = Math.max(0, vh - a.bottom - GAP - VIEWPORT_MARGIN);
+      el.style.maxBlockSize = `${below}px`;
       const left = Math.min(Math.max(VIEWPORT_MARGIN, a.left), Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN));
-      el.style.top = `${top}px`;
+      el.style.top = `${a.bottom + GAP}px`;
       el.style.left = `${left}px`;
     };
     place();

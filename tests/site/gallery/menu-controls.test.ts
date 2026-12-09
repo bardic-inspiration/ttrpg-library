@@ -61,7 +61,7 @@ describe('the filter buttons', () => {
     expect(dialog.getAttribute('role')).toBe('dialog');
     expect(dialog.getAttribute('aria-label')).toBe('Creature type');
     expect(button('Creature type').getAttribute('aria-expanded')).toBe('true');
-    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(dialog);
     act(() => void dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(popover()).toBeNull();
     expect(document.activeElement).toBe(button('Creature type'));
@@ -94,7 +94,7 @@ describe('the filter buttons', () => {
   it('chooses a CR preset, showing its range on the button: 5–10 shows the creatures from CR 5 to 10', () => {
     mount();
     open('CR');
-    expect(document.activeElement?.id).toBe('filter-stats-cr-min');
+    expect(document.activeElement).toBe(popover());
     const presets = [...popover()!.querySelectorAll('.menu__chips .chip')].map((c) => c.textContent);
     expect(presets).toEqual(['0–1', '2–4', '5–10', '11–16', '17+']);
     act(() => button('5–10', popover()!).click());
@@ -110,7 +110,7 @@ describe('the filter buttons', () => {
     mount();
     open('Condition immunities');
     const find = popover()!.querySelector<HTMLInputElement>('input[type="search"]')!;
-    expect(document.activeElement).toBe(find);
+    expect(document.activeElement).toBe(popover());
     expect([...popover()!.querySelectorAll('.menu__value label')].map((l) => l.firstChild?.textContent?.trim())).toEqual(['Charmed', 'Poisoned']);
     act(() => {
       find.value = 'poi';
@@ -204,6 +204,20 @@ describe('sorting by a header', () => {
     expect(head().getAttribute('aria-sort')).toBe('descending');
   });
 
+  it('opens Sort as a popover of radios that re-sorts at once, focus on the dialog', () => {
+    mount();
+    act(() => button('Sort').click());
+    const dialog = popover()!;
+    expect(dialog.getAttribute('aria-label')).toBe('Sort by');
+    expect(document.activeElement).toBe(dialog);
+    const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    expect(radios.length).toBeGreaterThan(1);
+    const before = names();
+    act(() => radios.find((r) => !r.checked)!.click());
+    expect(popover()).not.toBeNull();
+    expect(names()).not.toEqual(before);
+  });
+
   it('reverses with the Sort direction button', () => {
     mount();
     act(() => root.querySelector<HTMLButtonElement>('.toolbar__direction')!.click());
@@ -222,7 +236,7 @@ describe('the Type dropdown, off a type’s page (the style guide’s gallery)',
     });
     expect(names()).toEqual(['Bless', 'Fireball']);
     expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('l');
-    expect(root.querySelector<HTMLSelectElement>('#gallery-sort')!.value).toBe('stats.level');
+    expect(button('Sort').textContent).toContain('Level');
   });
 });
 

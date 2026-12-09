@@ -17,7 +17,6 @@ import type { SourceBandData } from '../../lib/source-band.ts';
 import { keyLine } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import SearchIcon from '../../icons/Search.tsx';
-import SortIcon from '../../icons/Sort.tsx';
 import TableIcon from '../../icons/Table.tsx';
 import CardsIcon from '../../icons/Cards.tsx';
 import { cartKey, pruneCart } from '../../lib/cart.ts';
@@ -29,7 +28,7 @@ import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
 import Card from './Card.tsx';
 import { cardSubtitle } from '../../lib/subtitle.ts';
-import { FilterButtons, TypeSelect } from './Filters.tsx';
+import { FilterButtons, SortMenu, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
 import Table, { type RowHandlers } from './Table.tsx';
 import './gallery.css';
@@ -313,25 +312,15 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             />
           </div>
           <div class="toolbar__sort">
-            <label for="gallery-sort">
-              <SortIcon /> Sort
-            </label>
-            <select
-              id="gallery-sort"
+            <SortMenu
+              choices={choices}
               value={state.sort.path}
-              onChange={(e) => {
-                const path = (e.currentTarget as HTMLSelectElement).value;
+              onChange={(path) =>
                 update((next) => {
                   next.sort = { ...next.sort, path };
-                });
-              }}
-            >
-              {choices.map((c) => (
-                <option key={c.path} value={c.path}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+                })
+              }
+            />
             <Button
               variant="ghost"
               class="toolbar__direction"

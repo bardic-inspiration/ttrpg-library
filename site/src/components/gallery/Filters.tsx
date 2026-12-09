@@ -12,8 +12,9 @@ import { presetText, rangeText } from '../../lib/gallery/list.ts';
 import { parseNumber } from '../../lib/gallery/values.ts';
 import { formatValue } from '../../lib/format.ts';
 import ChevronDownIcon from '../../icons/ChevronDown.tsx';
+import SortIcon from '../../icons/Sort.tsx';
 import SearchIcon from '../../icons/Search.tsx';
-import { Checkbox, Chip, PressButton, SegmentedControl } from '../shared/Controls.tsx';
+import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 
 /** The Type dropdown, off a type's page (the style guide's gallery): one type at a time, each option with its count ("Spells (4)"). */
@@ -29,6 +30,32 @@ export function TypeSelect({ types, onChange }: { types: TypeOption[]; onChange:
         ))}
       </select>
     </div>
+  );
+}
+
+/** The Sort control: a popover button naming the current sort, holding one radio per choice. */
+export function SortMenu({ choices, value, onChange }: { choices: { path: string; label: string }[]; value: string; onChange: (path: string) => void }) {
+  const current = choices.find((c) => c.path === value);
+  const trigger = (
+    <>
+      <SortIcon />
+      Sort
+      {current && <span class="filter-button__range">{current.label}</span>}
+      <ChevronDownIcon />
+    </>
+  );
+  return (
+    <Popover id="gallery-sort" label="Sort by" class="filter" buttonClass="filter-button" trigger={trigger}>
+      <ul class="menu__values" role="radiogroup" aria-label="Sort by">
+        {choices.map((c) => (
+          <li key={c.path} class="menu__value">
+            <Radio id={`gallery-sort-${c.path.replace(/[^a-z0-9-]/gi, '-')}`} name="gallery-sort" checked={c.path === value} onChange={() => onChange(c.path)}>
+              {c.label}
+            </Radio>
+          </li>
+        ))}
+      </ul>
+    </Popover>
   );
 }
 
@@ -243,9 +270,6 @@ interface PopoverButtonProps {
   children: ComponentChildren;
 }
 
-/** Where focus goes in an opened filter popover: its Find field, else its range Min, else its first value. */
-const FOCUS = ['input[type="search"]', '.menu__bound input', 'input:not(:disabled), button:not(:disabled)'];
-
 /** A filter button and its popover: the filter's label, its count or range, and a chevron. */
 export function PopoverButton({ id, label, count, range, active, children }: PopoverButtonProps) {
   const trigger = (
@@ -256,7 +280,7 @@ export function PopoverButton({ id, label, count, range, active, children }: Pop
     </>
   );
   return (
-    <Popover id={id} label={label} class="filter" buttonClass="filter-button" active={active} trigger={trigger} focus={FOCUS}>
+    <Popover id={id} label={label} class="filter" buttonClass="filter-button" active={active} trigger={trigger}>
       {children}
     </Popover>
   );

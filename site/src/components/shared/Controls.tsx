@@ -31,6 +31,25 @@ export function Checkbox({ id, checked, onChange, disabled, children, class: ext
   );
 }
 
+export interface RadioProps {
+  id: string;
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  /** The label, beside the dot. */
+  children: ComponentChildren;
+}
+
+/** A radio and its label, as siblings: one of a list of exclusive choices. */
+export function Radio({ id, name, checked, onChange, children }: RadioProps) {
+  return (
+    <>
+      <input type="radio" id={id} name={name} checked={checked} onChange={onChange} />
+      <label for={id}>{children}</label>
+    </>
+  );
+}
+
 export interface ChipProps {
   pressed: boolean;
   onChange?: (pressed: boolean) => void;
