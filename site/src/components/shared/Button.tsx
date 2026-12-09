@@ -2,7 +2,7 @@
 // secondary is every other action; icon is an icon alone, named by `label`; ghost has no border or
 // ground until hovered, and with a `label` is an icon alone too; link reads as a link in running
 // text, a minor action set apart from the buttons beside it. Any variant can carry a count badge.
-import type { ButtonHTMLAttributes, ComponentChildren } from 'preact';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentChildren } from 'preact';
 import './shared.css';
 import Count from './Count.tsx';
 
@@ -33,5 +33,22 @@ export default function Button({ variant = 'secondary', class: extra, label, cou
       {children}
       {count !== undefined && countBadge(count)}
     </button>
+  );
+}
+
+export type LinkButtonProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'class' | 'label' | 'role'> & {
+  variant?: ButtonVariant;
+  class?: string;
+  label?: string;
+  href: string;
+  children: ComponentChildren;
+};
+
+/** A button that navigates: Button's look on a link, as a pager's previous and next. */
+export function LinkButton({ variant = 'secondary', class: extra, label, children, ...rest }: LinkButtonProps) {
+  return (
+    <a class={buttonClass(variant, extra, label)} {...(iconOnly(variant, label) && label ? { 'aria-label': label } : {})} {...rest}>
+      {children}
+    </a>
   );
 }
