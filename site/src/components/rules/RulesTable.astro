@@ -5,6 +5,7 @@
 import { anchorId, ruleKey, type Primitive } from '../../../../lib/rules';
 import { renderInlineMarkdown } from '../../lib/markdown';
 import { isProseColumn, rulesTable } from '../../lib/rules-table';
+import { nameWithTag } from '../../lib/name-tag';
 import { primitiveTitle, tagLabel, type RulesContext } from '../../lib/rules';
 import { url } from '../../lib/url';
 import DataTable from '../shared/DataTable';
@@ -33,7 +34,7 @@ const [nameHeader, ...columns] = headers;
     ]}
     rows={rows.map(({ primitive, cross, cells, variant }) => {
       const path = cross ? ctx.paths.get(ruleKey(primitive)) : undefined;
-      const label = `${primitive.name} [${tagLabel(primitive.type)}]`;
+      const label = nameWithTag(primitive.name, tagLabel(primitive.type));
       return {
         key: `${ruleKey(primitive)}:${variant ?? ''}`,
         id: cross || variant !== undefined ? undefined : anchorId(ruleKey(primitive)),

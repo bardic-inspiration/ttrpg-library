@@ -203,9 +203,6 @@
     --class-equip-pill-size: var(--font-size-detail);
     --class-equip-or-size: var(--font-size-1);
     --class-spells-scroll-max: var(--size-hover-preview-height);
-    --class-multiclass-bg: var(--color-sheet-raised);
-    --class-multiclass-radius: var(--radius-card);
-    --class-multiclass-padding: var(--space-s) var(--space-m);
 
     /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site.md#detail-page). */
     --subclass-band-bg: var(--accent-class);

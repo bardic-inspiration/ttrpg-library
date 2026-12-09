@@ -31,33 +31,7 @@
   }
 
   .rules-list__search {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
     max-inline-size: var(--size-filters);
-    block-size: var(--filter-button-height);
-    padding-inline: var(--space-2xs);
-    border: var(--control-border);
-    border-radius: var(--control-radius);
-    background: var(--control-bg);
-    color: var(--color-text-muted);
-    font-family: var(--font-ui);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--color-text);
-      font: inherit;
-      outline: none;
-    }
-
-    &:focus-within {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
   }
 
   .rules-list__rows {

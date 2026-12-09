@@ -1,15 +1,10 @@
 // @vitest-environment happy-dom
-// Interactive behavior for layout primitives (Slider, Tabs, SegmentedControl, Callout) and range/tab helpers.
+// Interactive behavior for layout primitives (Slider, Tabs) and range/tab helpers.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import Callout from '../../site/src/components/shared/Callout.tsx';
-import { Segmented } from '../../site/src/components/shared/Controls.tsx';
-import SegmentedControl from '../../site/src/components/shared/SegmentedControl.tsx';
 import Slider from '../../site/src/components/shared/Slider.tsx';
-import Tabs from '../../site/src/components/shared/Tabs.tsx';
-import { bodyHeadings } from '../../site/src/lib/detail.ts';
 import { inRangeInput } from '../../site/src/lib/detail-set.ts';
 import { initTabs, nextTabIndex } from '../../site/src/lib/tabs.ts';
 
@@ -104,98 +99,6 @@ describe('Tabs and initTabs', () => {
     expect(nextTabIndex(0, 0, 'ArrowRight')).toBeUndefined();
   });
 
-  it('renders WAI-ARIA tablist semantics, switches on click, and handles Arrow/Home/End with preventDefault and focus', () => {
-    root = document.createElement('div');
-    document.body.appendChild(root);
-    const onChange = vi.fn();
-
-    act(() => {
-      render(
-        h(Tabs, {
-          id: 'ref-tabs',
-          label: 'Referenced by',
-          items: [
-            { id: 'creatures', label: 'Creatures', count: 5 },
-            { id: 'items', label: 'Items', count: 3 },
-            { id: 'options', label: 'Character', sublabel: 'OPT', count: 2 },
-          ],
-          panels: {
-            creatures: 'Creature rows',
-            items: 'Item rows',
-            options: 'Option rows',
-          },
-          onChange,
-        }),
-        root,
-      );
-    });
-
-    const tablist = root.querySelector('[role="tablist"]')!;
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
-
-    expect(tablist.getAttribute('aria-label')).toBe('Referenced by');
-    expect(tabs).toHaveLength(3);
-    expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
-    expect(tabs[0]!.tabIndex).toBe(0);
-    expect(tabs[1]!.getAttribute('aria-selected')).toBe('false');
-    expect(tabs[1]!.tabIndex).toBe(-1);
-    expect(tabs[0]!.getAttribute('aria-controls')).toBe(panels[0]!.id);
-    expect(panels[0]!.getAttribute('aria-labelledby')).toBe(tabs[0]!.id);
-    expect(panels[0]!.hidden).toBe(false);
-    expect(panels[1]!.hidden).toBe(true);
-    expect(tabs[0]!.querySelector('.tabs__count')?.textContent).toBe('5');
-    expect(tabs[2]!.querySelector('.tabs__sublabel')?.textContent).toBe('OPT');
-
-    act(() => {
-      tabs[1]!.click();
-    });
-    expect(onChange).toHaveBeenLastCalledWith('items');
-    expect(tabs[1]!.getAttribute('aria-selected')).toBe('true');
-    expect(tabs[1]!.tabIndex).toBe(0);
-    expect(tabs[0]!.tabIndex).toBe(-1);
-    expect(panels[1]!.hidden).toBe(false);
-    expect(panels[0]!.hidden).toBe(true);
-
-    const rightEvent = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-    act(() => {
-      tabs[1]!.focus();
-      tabs[1]!.dispatchEvent(rightEvent);
-    });
-    expect(rightEvent.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tabs[2]);
-    expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');
-    expect(panels[2]!.hidden).toBe(false);
-
-    const wrapRight = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-    act(() => {
-      tabs[2]!.dispatchEvent(wrapRight);
-    });
-    expect(wrapRight.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tabs[0]);
-
-    const endEvent = new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true });
-    act(() => {
-      tabs[0]!.dispatchEvent(endEvent);
-    });
-    expect(endEvent.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tabs[2]);
-
-    const homeEvent = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
-    act(() => {
-      tabs[2]!.dispatchEvent(homeEvent);
-    });
-    expect(homeEvent.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tabs[0]);
-
-    const leftWrap = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
-    act(() => {
-      tabs[0]!.dispatchEvent(leftWrap);
-    });
-    expect(leftWrap.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tabs[2]);
-  });
-
   it('progressively enhances Tabs.astro markup via initTabs: reveals tablist, hides fallback labels & inactive panels, and wires click/keys', () => {
     root = document.createElement('div');
     root.innerHTML = `
@@ -236,61 +139,5 @@ describe('Tabs and initTabs', () => {
     expect(document.activeElement).toBe(tabs[0]);
     expect(panels[0]!.hidden).toBe(false);
     expect(panels[1]!.hidden).toBe(true);
-  });
-});
-
-describe('SegmentedControl', () => {
-  let root: HTMLElement;
-
-  afterEach(() => {
-    if (root) {
-      act(() => render(null, root));
-      root.remove();
-    }
-  });
-
-  it('aliases Segmented and invokes onChange on option click', () => {
-    expect(SegmentedControl).toBe(Segmented);
-
-    root = document.createElement('div');
-    document.body.appendChild(root);
-    const onChange = vi.fn();
-
-    act(() => {
-      render(
-        h(SegmentedControl, {
-          label: 'Magic',
-          value: 'full',
-          options: [
-            { value: 'any', children: 'Any' },
-            { value: 'full', children: 'Full' },
-            { value: 'half', children: 'Half' },
-          ],
-          onChange,
-        }),
-        root,
-      );
-    });
-
-    const group = root.querySelector('[role="group"]')!;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.segmented__option')];
-    expect(group.getAttribute('aria-label')).toBe('Magic');
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
-
-    act(() => {
-      buttons[2]!.click();
-    });
-    expect(onChange).toHaveBeenCalledWith('half');
-  });
-});
-
-describe('Callout', () => {
-  it('emits no heading elements so detail-page bodyHeadings() stays clean', () => {
-    const html = renderToString(
-      h(Callout, { title: 'Using a higher-level spell slot', children: h('p', null, 'Extra damage.') }),
-    );
-    expect(html).toContain('<p class="callout__title">Using a higher-level spell slot</p>');
-    expect(html).not.toMatch(/<h[1-6]\b/);
-    expect(bodyHeadings(html).headings).toEqual([]);
   });
 });

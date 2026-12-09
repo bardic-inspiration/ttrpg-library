@@ -14,7 +14,8 @@ import Count from '../shared/Count.tsx';
 import { formatValue } from '../../lib/format.ts';
 import ChevronDownIcon from '../../icons/ChevronDown.tsx';
 import SortIcon from '../../icons/Sort.tsx';
-import SearchIcon from '../../icons/Search.tsx';
+import SearchField from '../shared/SearchField.tsx';
+import { fold } from '../../lib/fold.ts';
 import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 
@@ -190,23 +191,15 @@ const countValues = (values: ValueNode[]): number => values.reduce((n, v) => n +
 
 const flatten = (values: ValueNode[]): ValueNode[] => values.flatMap((v) => [{ ...v, children: [] }, ...flatten(v.children)]);
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
-
 /** Checkboxes, with a Find field that narrows them to the values whose names contain its text. */
 function FindValues({ id, label, values, find, onToggle }: { id: string; label: string; values: ValueNode[]; find: boolean; onToggle: (key: string) => void }) {
   const [text, setText] = useState('');
-  const query = fold(text);
+  const query = fold(text.trim());
   const shown = query === '' ? values : flatten(values).filter((v) => fold(v.label).includes(query));
   return (
     <>
       {find && (
-        <div class="popover__find">
-          <SearchIcon />
-          <label class="visually-hidden" for={`${id}-find`}>
-            Find {label.toLowerCase()}
-          </label>
-          <input id={`${id}-find`} type="search" placeholder="Find…" autocomplete="off" value={text} onInput={(e) => setText((e.currentTarget as HTMLInputElement).value)} />
-        </div>
+        <SearchField id={`${id}-find`} label={`Find ${label.toLowerCase()}`} placeholder="Find…" value={text} onInput={setText} />
       )}
       {shown.length === 0 ? <p class="popover__none">No match</p> : <Values id={id} values={shown} onToggle={onToggle} />}
     </>

@@ -370,8 +370,8 @@ caller styles it.
   - A **pressed button** (`PressButton`, `aria-pressed`, `data-active` while
     pressed) is a setting shown as a button in its caller's look: a toggle
     filter in a type list's toolbar.
-  - A **segmented control** (`Segmented` in `Controls.tsx`, re-exported with
-    `SegmentedControl.tsx` and `SegmentedControl.astro`) is one choice of a few, as
+  - A **segmented control** (`Segmented` in `Controls.tsx`, also exported as
+    `SegmentedControl`) is one choice of a few, as
     `aria-pressed` buttons in one bordered group named by its `label`: the
     pressed one paper on ink (`--segmented-*`). A type list's Table | Cards switch
     and segmented filters use it.
@@ -383,7 +383,7 @@ caller styles it.
   markup). A native range input (`<input type="range">`) with its label,
   optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
-- **Tabs** (`Tabs.tsx`, and `Tabs.astro` for Astro pages with progressive
+- **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
@@ -391,11 +391,31 @@ caller styles it.
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class spell lists and detail margin `Referenced by` sections use it.
-- **Callout** (`Callout.tsx`, and `Callout.astro` for Astro pages, with the
-  same markup). A tinted inset note box (`--callout-bg`) with `--callout-*`
-  padding and radius and an optional uppercase title in `--accent`
-  (`<p class="callout__title">`, using no heading tags so detail-page outlines
-  stay clean). Spell cards and previews use it.
+- **Callout** (`Callout.astro`). `variant` is `note` or `read-aloud`. `note` is
+  a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
+  an optional uppercase title in `--accent` (`<p class="callout__title">`,
+  using no heading tags so detail-page outlines stay clean); spell cards and
+  previews, and a class's Multiclassing box, use it. `read-aloud` is the boxed
+  text a module or encounter reads out, with an accent bar
+  (`--kit-read-aloud-*`), in italics on screen.
+- **Sheet** (`Sheet.astro`, and `Sheet.tsx` for islands). The raised page
+  surface (`--sheet-*`) under a detail page's entry and a rules chapter,
+  `as` an `article`, `section`, or `div`.
+- **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
+  `name` as the page's `h1`, an optional `subtitle` (HTML) and `summary`, and
+  the accent bar under them (`--page-hero-accent` over `--accent`). Its slots
+  are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
+  art. A detail page's hero is `wide` for classes, subclasses, and modules, and
+  `site/src/lib/hero-slots.ts` says, by template name, which hero part
+  fills each slot. A rules page and the Extensions page use it for their
+  title block.
+- **Search field** (`SearchField.tsx`, rendered statically from Astro). A
+  boxed input with a search icon and a visually hidden `label`, named by `id`.
+  Matching goes through `fold()` in `site/src/lib/fold.ts`, so every list
+  narrows case- and accent-blind. The Library's name search, the rules list's
+  search, the filter popovers' Find, the rules page's Find, and the Extensions
+  search use it; a form field that submits, with a `name`, is the header's and the
+  landing page's search form before its script runs.
 - **Preview shell** (`PreviewShell.tsx`). The responsive preview container
   shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
   list (`RulesList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
@@ -457,7 +477,8 @@ caller styles it.
   (`copyLink` in `site/src/lib/copy-link.ts`); the buttons in a rules page's
   static markup carry `data-copy-id` and share one delegated listener.
 - **LevelBadge** (`LevelBadge.astro`), the one level marker. `medal`: a small
-  word over a number on a timeline, solid or outlined, or empty as a dot.
+  word over a number on a timeline, solid or outlined, or empty as a dot; with
+  no word, the number alone is a step, as an encounter's stages show it.
   `cell`: one level of the subclass track, a link when it has a target.
   `inline`: the number beside a line of text, in a subclass card or the
   Contents box.
@@ -475,6 +496,14 @@ caller styles it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](site.md#the-collection)).
+  `EntryRow.tsx` has two more `variant`s. `ref` is an object a kit part
+  refers to: an optional thumbnail and a line of inline Markdown, in a
+  `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
+  map part, and a spawn-table cell show them. `option` is a listbox row
+  (`role="option"`, `aria-selected`), a link or a plain row, its name with the
+  query's match underlined, its key line at the right, and the active one
+  inverted (`--palette-selected-*`): the header search's suggestions and
+  Recent Searches' results.
 - **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
   scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
   `center` (the caller's own markup, as Recent Searches draws it
@@ -625,7 +654,7 @@ Target: WCAG 2.2 AA.
   own build, [Library root](site.md#library-root)) renders from the test
   fixtures: every token as a swatch or sample; the type scale and typefaces;
   the heading levels, the link underlines, and the rhythm; the shared
-  components in their states (`SegmentedControl`, `Slider`, `Tabs`, `Callout`,
+  components in their states (`Segmented`, `Slider`, `Tabs`, `Callout`,
   and the rest);
   every template in each mode, with print previews in the wide and narrow print layouts; gallery
   cards with and without art; filter controls in their states; and the Collection

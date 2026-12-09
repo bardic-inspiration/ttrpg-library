@@ -2,11 +2,17 @@
 // EntryRow.astro: one link per entry, its name ellipsized, its key line at the right in its type's
 // accent, and an optional second line in the muted ink. An `action`, such as the Collection's
 // Remove, sits after the link, at the row's end.
+//
+// Two more variants, for Preact only. `ref` is an object a part refers to: its optional thumbnail
+// and its line, from inline Markdown. `option` is a listbox option, a link or a plain row, its name
+// with the query's match underlined.
 import type { ComponentChildren } from 'preact';
+import { highlightMatch } from '../../lib/palette.ts';
 import Tag from './Tag.tsx';
 import './shared.css';
 
-export interface EntryRowProps {
+interface EntryProps {
+  variant?: 'entry';
   href: string;
   name: string;
   /** Its key line (docs/site.md#key-lines). */
@@ -23,7 +29,80 @@ export interface EntryRowProps {
   action?: ComponentChildren;
 }
 
-export default function EntryRow({ href, name, keyLine, line, type, source, overflow, action }: EntryRowProps) {
+interface RefProps {
+  variant: 'ref';
+  /** The ref's line, as inline Markdown HTML. */
+  html: string;
+  /** A thumbnail before the line. */
+  media?: ComponentChildren;
+}
+
+interface OptionProps {
+  variant: 'option';
+  /** The option's id, for the listbox's `aria-activedescendant`. */
+  id: string;
+  name: string;
+  /** The text the field holds, whose match in the name is underlined. */
+  query?: string;
+  /** Its key line, at the right. */
+  keyLine?: string;
+  type?: string;
+  /** The option is a link when it has one. */
+  href?: string;
+  active: boolean;
+  class?: string;
+  onMouseEnter?: () => void;
+  onMouseDown?: (event: MouseEvent) => void;
+  onClick?: (event: MouseEvent) => void;
+}
+
+export type EntryRowProps = EntryProps | RefProps | OptionProps;
+
+/** A list of rows: the entry rows flow in columns, the ref rows stack. */
+export function RowList({ variant = 'entry', children }: { variant?: 'entry' | 'ref'; children: ComponentChildren }) {
+  return <ul class={variant === 'ref' ? 'entry-rows entry-rows--ref' : 'entry-rows'}>{children}</ul>;
+}
+
+function OptionRow({ id, name, query, keyLine, type, href, active, class: extra, onMouseEnter, onMouseDown, onClick }: OptionProps) {
+  const hl = query === undefined ? undefined : highlightMatch(name, query);
+  const cls = ['entry-row', 'entry-row--option', extra].filter(Boolean).join(' ');
+  const body = (
+    <>
+      <span class="entry-row__name">
+        {hl ? (
+          <>
+            {hl.before}
+            <mark class="entry-row__match">{hl.match}</mark>
+            {hl.after}
+          </>
+        ) : (
+          name
+        )}
+      </span>
+      {keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}
+    </>
+  );
+  const shared = { id, role: 'option', 'aria-selected': active, class: cls, 'data-type': type, onMouseEnter, onMouseDown, onClick } as const;
+  return href === undefined ? (
+    <div {...(shared as object)}>{body}</div>
+  ) : (
+    <a {...(shared as object)} href={href} tabIndex={-1}>
+      {body}
+    </a>
+  );
+}
+
+export default function EntryRow(props: EntryRowProps) {
+  if (props.variant === 'option') return <OptionRow {...props} />;
+  if (props.variant === 'ref') {
+    return (
+      <li class="entry-row entry-row--ref">
+        {props.media}
+        <span dangerouslySetInnerHTML={{ __html: props.html }} />
+      </li>
+    );
+  }
+  const { href, name, keyLine, line, type, source, overflow, action } = props;
   const cls = ['entry-row', source ? `entry-row--${source.official ? 'official' : 'homebrew'}` : '', action !== undefined ? 'entry-row--action' : '']
     .filter(Boolean)
     .join(' ');

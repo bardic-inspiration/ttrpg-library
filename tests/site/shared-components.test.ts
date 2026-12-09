@@ -28,13 +28,9 @@ import Toast from '../../site/src/components/shared/Toast.astro';
 import { Chip, PressButton, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
 import Popover from '../../site/src/components/shared/Popover.tsx';
 import Count from '../../site/src/components/shared/Count.tsx';
-import Callout from '../../site/src/components/shared/Callout.tsx';
 import CalloutAstro from '../../site/src/components/shared/Callout.astro';
-import SegmentedControl from '../../site/src/components/shared/SegmentedControl.tsx';
-import SegmentedControlAstro from '../../site/src/components/shared/SegmentedControl.astro';
 import Slider from '../../site/src/components/shared/Slider.tsx';
 import SliderAstro from '../../site/src/components/shared/Slider.astro';
-import Tabs from '../../site/src/components/shared/Tabs.tsx';
 import TabsAstro from '../../site/src/components/shared/Tabs.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
@@ -68,6 +64,10 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a table', /<table\b/],
   ['a copy-link button', /\bdata-copy-(?:id|href)\b/],
   ['a level badge', /\blevel-badge\b/],
+  // A filter field. A form field that submits, with a `name`, is the search form the header and
+  // landing page show until their script loads.
+  ['a listbox option', /role=["']option["']/],
+  ['a search field', /<input\b(?![^>]*\bname=)[^>]*\btype=["']search["']/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -103,6 +103,27 @@ describe('pages build interaction patterns only through the shared components', 
 
   it.each(files.map((file) => [relative(SRC, file), file]))('%s', (_, file) => {
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
+  });
+
+  it('renders a ref row and an option row', () => {
+    const ref = renderToString(h(EntryRowPreact, { variant: 'ref', html: '2 <a href="/x/">Ogre</a>' }));
+    expect(ref).toBe('<li class="entry-row entry-row--ref"><span><!--$-->2 <a href="/x/">Ogre</a></span></li>'.replace('<!--$-->', ''));
+    const option = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o1', href: '/x/', name: 'Ogre', query: 'og', keyLine: 'Creature', type: 'creature', active: true }));
+    expect(option).toContain('role="option"');
+    expect(option).toContain('aria-selected="true"');
+    expect(option).toContain('<mark class="entry-row__match">Og</mark>re');
+    const plain = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o2', name: 'Recent Searches', active: false }));
+    expect(plain).toMatch(/^<div[^>]*role="option"/);
+  });
+
+  it('fails a page that builds its own listbox option', () => {
+    expect(violations('x.tsx', '<a role="option" href="/x/">X</a>')).toEqual(['builds a listbox option']);
+  });
+
+  it('fails a page that builds its own search field', () => {
+    expect(violations('x.tsx', '<input type="search" />')).toEqual(['builds a search field']);
+    expect(violations('x.astro', '<input id="q" type="search" placeholder="Find" />')).toEqual(['builds a search field']);
+    expect(violations('x.astro', '<input id="q" name="q" type="search" />')).toEqual([]);
   });
 
   it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, table, count, pill, status tag, card link, card surface, or card grid', () => {
@@ -343,40 +364,16 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 
-  it('renders the same segmented control from Preact and from Astro', async () => {
+  it('renders a callout with and without a title, and a read-aloud one', async () => {
     const container = await AstroContainer.create();
-    const preact = renderToString(
-      h(SegmentedControl, {
-        label: 'Magic',
-        value: 'full',
-        options: [
-          { value: 'any', children: 'Any' },
-          { value: 'full', children: 'Full' },
-        ],
-      }),
+    expect(await container.renderToString(CalloutAstro, { props: { title: 'At higher levels' }, slots: { default: '<p>More damage.</p>' } })).toBe(
+      '<div class="callout"><p class="callout__title">At higher levels</p><div class="callout__body"><p>More damage.</p></div></div>',
     );
-    const astro = await container.renderToString(SegmentedControlAstro, {
-      props: {
-        label: 'Magic',
-        value: 'full',
-        options: [
-          { value: 'any', label: 'Any' },
-          { value: 'full', label: 'Full' },
-        ],
-      },
-    });
-    expect(astro).toBe(preact);
+    expect(await container.renderToString(CalloutAstro, { slots: { default: 'Plain note.' } })).toBe('<div class="callout"><div class="callout__body">Plain note.</div></div>');
+    expect(await container.renderToString(CalloutAstro, { props: { variant: 'read-aloud' }, slots: { default: 'Read this.' } })).toBe(
+      '<div class="callout callout--read-aloud"><div class="callout__body">Read this.</div></div>',
+    );
   });
-
-  it('renders the same callout from Preact and from Astro, with and without a title', async () => {
-    const container = await AstroContainer.create();
-    const titled = renderToString(h(Callout, { title: 'At higher levels', children: h('p', null, 'More damage.') }));
-    expect(await container.renderToString(CalloutAstro, { props: { title: 'At higher levels' }, slots: { default: '<p>More damage.</p>' } })).toBe(titled);
-
-    const untitled = renderToString(h(Callout, { children: 'Plain note.' }));
-    expect(await container.renderToString(CalloutAstro, { slots: { default: 'Plain note.' } })).toBe(untitled);
-  });
-
   it('renders the same slider from Preact and from Astro', async () => {
     const container = await AstroContainer.create();
     const props = { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] };
@@ -384,22 +381,7 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(await container.renderToString(SliderAstro, { props })).toBe(preact);
   });
 
-  it('renders Tabs in Preact and Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {
-    const preact = renderToString(
-      h(Tabs, {
-        id: 'ref',
-        label: 'Referenced by',
-        items: [
-          { id: 'creatures', label: 'Creatures', count: 5 },
-          { id: 'items', label: 'Items', count: 3 },
-        ],
-        panels: { creatures: 'Dragons', items: 'Wands' },
-      }),
-    );
-    expect(preact).toContain('role="tablist" aria-label="Referenced by"');
-    expect(preact).toContain('aria-selected="true" aria-controls="ref-panel-creatures" tabindex="0"');
-    expect(preact).toContain('aria-selected="false" aria-controls="ref-panel-items" tabindex="-1"');
-
+  it('renders Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {
     const container = await AstroContainer.create();
     const astro = await container.renderToString(TabsAstro, {
       props: {

@@ -146,60 +146,6 @@
     color: var(--label-color);
   }
 
-  .palette__option {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs);
-    padding: var(--space-2xs) var(--space-s);
-    color: var(--color-text);
-    text-decoration: none;
-    --palette-meta-color: var(--accent-rule);
-
-    &[data-type] {
-      --palette-meta-color: var(--accent);
-    }
-
-    &:hover {
-      background: var(--color-sheet-raised);
-      color: var(--color-text);
-    }
-  }
-
-  .palette__option.palette__option--selected,
-  .palette__option.palette__option--selected:hover {
-    background: var(--palette-selected-bg);
-    color: var(--palette-selected-text);
-
-    & .palette__option-meta {
-      color: var(--palette-selected-text);
-    }
-  }
-
-  .palette__option-name {
-    font-family: var(--font-body);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .palette__option-meta {
-    flex-shrink: 0;
-    font-family: var(--font-ui);
-    font-size: var(--entry-row-key-size);
-    font-variant-numeric: tabular-nums;
-    color: var(--palette-meta-color);
-  }
-
-  .palette__match {
-    background: transparent;
-    color: inherit;
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-gilt);
-    text-decoration-thickness: var(--border-width-strong);
-    text-underline-offset: var(--space-3xs);
-  }
-
   .palette__preview {
     display: var(--palette-preview-display);
     flex: 1;

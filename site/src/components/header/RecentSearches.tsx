@@ -1,12 +1,13 @@
 // The Recent Searches modal (docs/site.md#recent-searches): a dialog listing the recently viewed
 // entries alone, which its field narrows, with a live preview beside them from 56rem and
 // full-screen below 35rem. The search field's dropdown opens it.
+import EntryRow from '../shared/EntryRow.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
 import type { FacetData, LibraryRecord, Registry } from '../../lib/gallery/config.ts';
 import { previewUrl } from '../../lib/gallery/preview.ts';
 import { splitNameHeader } from '../../lib/detail.ts';
-import { highlightMatch, readRecent, recentItems, type PaletteItem } from '../../lib/palette.ts';
+import { readRecent, recentItems, type PaletteItem } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
@@ -136,18 +137,6 @@ export default function RecentSearches({
     }
   };
 
-  const renderName = (name: string) => {
-    const hl = highlightMatch(name, query);
-    if (!hl) return name;
-    return (
-      <>
-        {hl.before}
-        <mark class="palette__match">{hl.match}</mark>
-        {hl.after}
-      </>
-    );
-  };
-
   return (
     <Dialog id="recent-searches" placement="center" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
       <div class="palette__sheet">
@@ -185,24 +174,23 @@ export default function RecentSearches({
                 flat.map((item, idx) => {
                   const isSelected = idx === activeIndex;
                   return (
-                    <a
+                    <EntryRow
+                      variant="option"
                       key={item.optionId}
                       id={item.optionId}
-                      role="option"
-                      aria-selected={isSelected}
                       href={item.url}
-                      class={`palette__option${isSelected ? ' palette__option--selected' : ''}`}
-                      data-type={item.type}
+                      name={item.name}
+                      query={query}
+                      keyLine={item.meta}
+                      active={isSelected}
+                      type={item.type}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={(event) => {
                         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                         event.preventDefault();
                         navigate(item);
                       }}
-                    >
-                      <span class="palette__option-name">{renderName(item.name)}</span>
-                      <span class="palette__option-meta">{item.meta}</span>
-                    </a>
+                    />
                   );
                 })}
             </div>

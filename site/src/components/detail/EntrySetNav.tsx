@@ -7,6 +7,7 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import ChevronLeftIcon from '../../icons/ChevronLeft.tsx';
 import ChevronRightIcon from '../../icons/ChevronRight.tsx';
 import { breadcrumbTrail } from '../../lib/breadcrumb.ts';
+import { syncBreadcrumb } from '../shell/breadcrumb-list.ts';
 import {
   detailBreadcrumb,
   hasOpenOverlay,
@@ -17,14 +18,13 @@ import {
   resolveDetailSet,
   swipeDirection,
   type DetailEntry,
-  type ResolvedCrumb,
   type ResolvedSet,
 } from '../../lib/detail-set.ts';
 import { NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
 import { clearSet } from '../../lib/gallery/preview.ts';
 import { loadLibrary } from '../../lib/library-view.ts';
 import { showToast } from '../../lib/toast.ts';
-import Button from '../shared/Button.tsx';
+import Button, { LinkButton } from '../shared/Button.tsx';
 import './detail-nav.css';
 
 export interface EntrySetNavProps {
@@ -41,37 +41,6 @@ export interface EntrySetNavProps {
 }
 
 const registry = registryJson as unknown as Registry;
-
-/** Syncs the static `<nav class="breadcrumb">` list to the resolved set's breadcrumb trail. */
-function syncBreadcrumb(crumbs: ResolvedCrumb[]): void {
-  const list = document.querySelector<HTMLOListElement>('.detail-nav .breadcrumb__list');
-  if (!list) return;
-  list.replaceChildren(
-    ...crumbs.map((crumb, i) => {
-      const li = document.createElement('li');
-      li.className = 'breadcrumb__item';
-      if (i > 0) {
-        const sep = document.createElement('span');
-        sep.className = 'breadcrumb__separator';
-        sep.setAttribute('aria-hidden', 'true');
-        sep.textContent = '/';
-        li.appendChild(sep);
-      }
-      if (crumb.href !== undefined) {
-        const a = document.createElement('a');
-        a.href = crumb.href;
-        a.textContent = crumb.label;
-        li.appendChild(a);
-      } else {
-        const span = document.createElement('span');
-        span.setAttribute('aria-current', 'page');
-        span.textContent = crumb.label;
-        li.appendChild(span);
-      }
-      return li;
-    }),
-  );
-}
 
 /** Reader-facing text when the entry is outside the type's current filters. */
 const outsideText = (filters: string): string => (filters ? `Not in your current filters (${filters})` : 'Not in your current filters');
@@ -216,7 +185,7 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
       {(resolved.prev || resolved.next) && (
         <nav class="entry-pager" aria-label="In this set">
           {resolved.prev && (
-            <a
+            <LinkButton
               class="entry-pager__button entry-pager__prev"
               href={resolved.prev.url}
               rel="prev"
@@ -225,10 +194,10 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
             >
               <ChevronLeftIcon />
               <span class="entry-pager__name">{resolved.prev.name}</span>
-            </a>
+            </LinkButton>
           )}
           {resolved.next && (
-            <a
+            <LinkButton
               class="entry-pager__button entry-pager__next"
               href={resolved.next.url}
               rel="next"
@@ -237,7 +206,7 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
             >
               <span class="entry-pager__name">{resolved.next.name}</span>
               <ChevronRightIcon />
-            </a>
+            </LinkButton>
           )}
         </nav>
       )}

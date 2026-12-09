@@ -7,10 +7,10 @@ import LevelBadge from '../../shared/LevelBadge.astro';
 
 interface Props {
   /**
-   * The medal's small word and its number ("Level", 3), and what it reads as when the word is
+   * The medal's small word and its number ("Level", 3), or the number alone for a step, and what it reads as when the word is
    * short for more ("Encounter 3" for "Enc" 3); without it, the medal is empty.
    */
-  medal?: { top: string; num: string | number; label?: string };
+  medal?: { top?: string; num: string | number; label?: string };
   /**
    * The medal's size: `dot` shrinks an empty medal to a bullet-sized dot on a narrow rail. It
    * applies only to an item with no `medal`; a numbered medal is always full size.

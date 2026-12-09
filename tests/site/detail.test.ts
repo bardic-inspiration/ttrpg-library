@@ -73,7 +73,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).toContain('Medium Monstrosity, Unaligned');
     expect(text).toContain('A soot-black hunting hound');
     expect(html).not.toContain('media--art');
-    expect(html).not.toContain('entry-detail__art');
+    expect(html).not.toContain('page-hero__art');
     expect(text).not.toContain('Art placeholder');
     expect(text).toContain('HP 32 (5d8 + 10)');
     expect(html).toContain('ability-strip');
@@ -91,7 +91,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
         targets: fixtureMargin.targets,
       },
     });
-    expect(html).toContain('entry-detail__art');
+    expect(html).toContain('page-hero__art');
     expect(html).toMatch(/<img class="media media--art" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
@@ -106,13 +106,13 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).not.toContain('entry-detail__type');
     const sourceAt = html.indexOf('entry-detail__source');
     const bandAt = html.indexOf('class="source-band');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     expect(sourceAt).toBeGreaterThanOrEqual(0);
     expect(bandAt).toBeGreaterThan(sourceAt);
     expect(bandAt).toBeLessThan(sheetAt);
-    const hero = html.slice(html.indexOf('entry-hero'), html.indexOf('</header>'));
+    const hero = html.slice(html.indexOf('page-hero'), html.indexOf('</header>'));
     expect(hero).not.toContain('source-band');
-    const positions = ['entry-detail__eyebrow', '<h1', 'entry-detail__subtitle', 'entry-detail__summary', 'actions-slot-probe'].map((s) =>
+    const positions = ['page-hero__eyebrow', '<h1', 'page-hero__subtitle', 'page-hero__summary', 'actions-slot-probe'].map((s) =>
       hero.indexOf(s),
     );
     expect(positions.every((p) => p >= 0)).toBe(true);
@@ -321,7 +321,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
   it('renders module/library-anomalies with a wide hero whose glance strip holds its lines, which its sheet leaves out', async () => {
     const html = await renderReal('module/library-anomalies');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const hero = html.slice(html.indexOf('entry-detail__hero'), sheetAt);
     const glance = hero.slice(hero.indexOf('module-glance'));
     expect([...glance.matchAll(/<div class="facts__cell"[\s\S]*?<\/dd>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
@@ -339,12 +339,12 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toMatch(/<h1[^>]*>Wizard<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Wizard<\/h[2-6]>/);
-    expect(html).not.toContain('entry-detail__subtitle');
+    expect(html).not.toContain('page-hero__subtitle');
     expect(html).toContain('Class · d6 hit die');
 
     // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip, its hit die drawn as the die.
     const heroAt = html.indexOf('entry-detail__hero');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const marginAt = html.indexOf('<aside class="entry-margin"');
     expect(heroAt).toBeGreaterThan(-1);
     expect(heroAt).toBeLessThan(sheetAt);
@@ -366,7 +366,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html.indexOf('data-subclass-id="evoker"')).toBeLessThan(html.indexOf('data-subclass-id="chronicler"'));
     expect(html).toMatch(/<section class="class-section class-equipment[^"]*" id="section-starting-equipment"/);
     expect(html).toMatch(/<section class="class-section class-spells[^"]*" id="section-spell-list"/);
-    expect(html).toMatch(/<section class="class-section class-multiclass[^"]*" id="section-multiclassing"/);
+    expect(html).toMatch(/<div class="callout[^"]*"[^>]*><div class="callout__body"[^>]*><section class="class-section[^"]*" id="section-multiclassing"/);
     expect(html).toMatch(/<details class="accordion class-section class-all-features"[^>]*id="section-all-features"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>All Wizard features<\/h2>/);
     expect(html).toMatch(/<h3 id="class-feature-wizard-spellcasting" class="feature-timeline__title"[^>]*>Spellcasting<\/h3>/);
@@ -404,16 +404,16 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
   it('renders tool links in ClassGlanceStrip for Druid/Monk/Rogue, Any N skills for Bard, and joined primary abilities for Fighter', async () => {
     const druid = await renderReal('class/druid');
-    const druidGlance = druid.slice(druid.indexOf('class-glance'), druid.indexOf('<article class="entry-sheet"'));
+    const druidGlance = druid.slice(druid.indexOf('class-glance'), druid.indexOf('class="sheet entry-sheet"'));
     expect(druidGlance).toContain('Tools:');
     expect(druidGlance).toContain('<a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-herbalism-kit">Herbalism Kit</a>');
 
     const bard = await renderReal('class/bard');
-    const bardGlance = textOf(bard.slice(bard.indexOf('class-glance'), bard.indexOf('<article class="entry-sheet"')));
+    const bardGlance = textOf(bard.slice(bard.indexOf('class-glance'), bard.indexOf('class="sheet entry-sheet"')));
     expect(bardGlance).toContain('Skills · choose 3 Any 3 skills');
 
     const fighter = await renderReal('class/fighter');
-    const fighterGlance = textOf(fighter.slice(fighter.indexOf('class-glance'), fighter.indexOf('<article class="entry-sheet"')));
+    const fighterGlance = textOf(fighter.slice(fighter.indexOf('class-glance'), fighter.indexOf('class="sheet entry-sheet"')));
     expect(fighterGlance).toContain('Primary ability STR DEX Strength or Dexterity');
   });
 
@@ -423,7 +423,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toMatch(/<h1[^>]*>Evoker<\/h1>/);
 
     const heroAt = html.indexOf('entry-detail__hero');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const marginAt = html.indexOf('<aside class="entry-margin"');
     expect(heroAt).toBeGreaterThan(-1);
     expect(heroAt).toBeLessThan(sheetAt);
@@ -485,14 +485,14 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
   it('handles Paladin level-20 track bounds, Cleric Life Domain 3 features at level 3, Fighter level-18 track, and no-sibling omission', async () => {
     const devotion = await renderReal('subclass/oath-of-devotion');
-    const devotionTrack = devotion.slice(devotion.indexOf('subclass-track'), devotion.indexOf('<article class="entry-sheet"'));
+    const devotionTrack = devotion.slice(devotion.indexOf('subclass-track'), devotion.indexOf('class="sheet entry-sheet"'));
     expect(devotionTrack).toContain('href="#class-feature-oath-of-devotion-holy-nimbus"');
     const spans = [...devotionTrack.matchAll(/grid-column:\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
     expect(spans).toEqual([[3, 7], [7, 15], [15, 18], [18, 21]]);
     expect(spans.every(([s, e]) => s >= 1 && e <= 21 && s < e)).toBe(true);
 
     const life = await renderReal('subclass/life-domain');
-    const lifeBody = life.slice(life.indexOf('<article class="entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
+    const lifeBody = life.slice(life.indexOf('class="sheet entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
     expect(lifeBody.match(/level-badge--repeat/g)).toHaveLength(2);
     expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
@@ -514,7 +514,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       },
     });
     expect(lone).not.toContain('subclass-siblings');
-    expect(lone).not.toContain('entry-hero--with-aside');
+    expect(lone).not.toContain('page-hero--with-aside');
   });
 
   it('keeps non-class detail pages inline unless wide-hero slots are provided', async () => {
@@ -532,7 +532,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       },
     });
     expect(withSlots).toContain('entry-detail__hero');
-    expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('<article class="entry-sheet"'));
+    expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('class="sheet entry-sheet"'));
     expect(withSlots).toContain('probe-top');
     expect(withSlots).toContain('probe-aside');
     expect(withSlots).toContain('probe-footer');

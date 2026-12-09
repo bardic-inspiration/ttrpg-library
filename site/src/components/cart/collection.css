@@ -67,39 +67,4 @@
     font-size: var(--text-h3);
     color: var(--color-text);
   }
-
-  /* The foot (docs/export.md#controls): the title, the formats two per row, each centered in its cell, then Clear and the export status. */
-  .set-actions {
-    display: grid;
-    gap: var(--space-2xs);
-
-    & > p {
-      margin: 0;
-    }
-  }
-
-  .set-actions__formats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2xs);
-
-    & > .button {
-      justify-content: center;
-    }
-  }
-
-  .set-actions__clear {
-    justify-self: start;
-  }
-
-  .set-actions__feedback {
-    display: grid;
-    gap: var(--space-3xs);
-  }
-
-  .set-actions__status {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
 }

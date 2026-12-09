@@ -1,60 +1,40 @@
 ---
 // A detail page's sheet (docs/site.md#detail-page): the hero (eyebrow, h1 name, extracted
-// subtitle without repeating the type or summary, summary, and actions), the body (the type
-// template in screen mode without its name header, any page-specific section such as an
-// encounter's Difficulty, and lore with its drop cap), and the provenance line at its foot.
+// subtitle without repeating the type or summary, summary, and actions) unless a wide hero sits
+// above it, the body (the type template in screen mode without its name header, any page-specific
+// section such as an encounter's Difficulty, and lore with its drop cap, assembled by EntryFrame),
+// and the provenance line at its foot.
 import type { LoadedEntry } from '../../lib/library';
 import type { Provenance } from '../../lib/detail';
-import { heroSubtitle, splitNameHeader } from '../../lib/detail';
 import { present } from '../../lib/display';
-import { renderMarkdown } from '../../lib/markdown';
-import SectionHeading from '../shared/SectionHeading.astro';
-import EntryHero from './EntryHero.astro';
+import { url } from '../../lib/url';
+import PageHero from '../shared/PageHero.astro';
+import Sheet from '../shared/Sheet.astro';
 
 interface Props {
   loaded: LoadedEntry;
-  typeLabel: string;
   eyebrow: string;
   provenance: Provenance;
-  names: Map<string, string>;
-  paths?: Map<string, string>;
-  /** Pre-rendered body HTML (template, page sections, and lore) with heading anchors injected. */
-  bodyHtml?: string;
-  /** Pre-extracted hero subtitle HTML paired with `bodyHtml`. */
-  subtitleHtml?: string;
+  /** The body HTML with heading anchors injected. */
+  bodyHtml: string;
+  /** The hero's subtitle HTML. */
+  subtitleHtml?: string | undefined;
   /** Omit the hero when EntryFrame renders a wide hero above the sheet and margin. */
   hideHero?: boolean;
 }
 
-const { loaded, typeLabel, eyebrow, provenance, names, paths, bodyHtml, subtitleHtml, hideHero = false } = Astro.props;
+const { loaded, eyebrow, provenance, bodyHtml, subtitleHtml, hideHero = false } = Astro.props;
 const { entry } = loaded;
-const split = bodyHtml === undefined ? splitNameHeader(await Astro.slots.render('body')) : undefined;
-const body = bodyHtml ?? split!.body;
-const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabel, entry.summary) : subtitleHtml;
 ---
-<article class="entry-sheet" data-type={entry.type}>
+<Sheet class="entry-sheet" data-type={entry.type}>
   {!hideHero && (
-    <EntryHero entry={entry} eyebrow={eyebrow} subtitle={subtitle}>
-      {Astro.slots.has('hero-top') && <slot name="hero-top" slot="top" />}
-      {Astro.slots.has('hero-aside') && <slot name="hero-aside" slot="aside" />}
+    <PageHero name={entry.name} eyebrow={eyebrow} subtitle={subtitleHtml} summary={entry.summary} image={entry.image && url(entry.image)}>
       <slot name="actions" slot="actions" />
-      {Astro.slots.has('hero-footer') && <slot name="hero-footer" slot="footer" />}
-    </EntryHero>
+    </PageHero>
   )}
 
   <div class="entry-body">
-    <Fragment set:html={body} />
-    {bodyHtml === undefined && (
-      <>
-        <slot />
-        {present(entry.description) && (
-          <section class="entry-detail__lore" aria-labelledby="lore-heading">
-            <SectionHeading id="lore-heading" title="Lore" />
-            <div class="lore" set:html={renderMarkdown(entry.description, { names, ruleset: entry.ruleset, paths })} />
-          </section>
-        )}
-      </>
-    )}
+    <Fragment set:html={bodyHtml} />
   </div>
 
   <p class="entry-detail__provenance">
@@ -68,17 +48,11 @@ const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabe
       )}
     </small>
   </p>
-</article>
+</Sheet>
 
 <style>
   @layer components {
     .entry-sheet {
-      background: var(--sheet-bg);
-      border: var(--sheet-border);
-      border-radius: var(--sheet-radius);
-      box-shadow: var(--sheet-shadow);
-      padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
-      min-inline-size: 0;
       container-type: inline-size;
       container-name: entry-sheet;
     }

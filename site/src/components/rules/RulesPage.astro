@@ -10,6 +10,9 @@ import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
 import type { RulesPage } from '../../../../lib/rules';
 import Contents from '../shared/Contents.astro';
+import PageHero from '../shared/PageHero.astro';
+import SearchField from '../shared/SearchField.tsx';
+import Sheet from '../shared/Sheet.astro';
 import CrossListed from './CrossListed.astro';
 import RuleSection from './RuleSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -45,10 +48,7 @@ const isList = page.layout === 'list';
   {!isList && contents.length > 0 && (
     <aside class="rules-toc" aria-label="On this page">
       {showFind && (
-        <div class="rules-toc__find">
-          <label for="rules-find" class="visually-hidden">Find in {page.title}</label>
-          <input id="rules-find" type="search" placeholder={`Find in ${page.title}…`} data-rules-find />
-        </div>
+        <SearchField id="rules-find" label={`Find in ${page.title}`} placeholder={`Find in ${page.title}…`} attrs={{ 'data-rules-find': '' }} />
       )}
       <Contents layout="rail" items={contents} label="Contents" />
     </aside>
@@ -56,23 +56,19 @@ const isList = page.layout === 'list';
 
   {isList ? (
     <div class="rules-list-page">
-      <header class="rules-hero">
-        <p class="label rules-hero__eyebrow">Rules</p>
-        <h1 class="rules-hero__title">{page.title}</h1>
-        <p class="rules-hero__summary">{sectionCount}</p>
-      </header>
+      <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
       {intro && (
-        <article class="rules-page rules-sheet">
+        <Sheet class="rules-page">
           <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />
-        </article>
+        </Sheet>
       )}
 
       {runs.map((run) =>
         run[0]!.kind === 'primitives' ? (
           <RulesListSection ctx={ctx} block={run[0] as Extract<Block, { kind: 'primitives' }>} />
         ) : (
-          <article class="rules-page rules-sheet">
+          <Sheet class="rules-page">
             {run.map((block) => {
               if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={block} level={2} top />;
               if (block.kind === 'group') {
@@ -82,26 +78,22 @@ const isList = page.layout === 'list';
               }
               return null;
             })}
-          </article>
+          </Sheet>
         ),
       )}
 
       {extensions.length > 0 && (
-        <section class="rules-page rules-sheet rules-list-extensions">
+        <Sheet as="section" class="rules-page rules-list-extensions">
           <RuleSection kind="text" class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
             <Fragment slot="title">Extensions</Fragment>
             <SearchableList label="Search extensions" items={extensions} />
           </RuleSection>
-        </section>
+        </Sheet>
       )}
     </div>
   ) : (
-    <article class="rules-page rules-sheet">
-      <header class="rules-hero">
-        <p class="label rules-hero__eyebrow">Rules</p>
-        <h1 class="rules-hero__title">{page.title}</h1>
-        <p class="rules-hero__summary">{sectionCount}</p>
-      </header>
+    <Sheet class="rules-page">
+      <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
       {intro && <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />}
 
@@ -126,7 +118,7 @@ const isList = page.layout === 'list';
           <SearchableList label="Search extensions" items={extensions} />
         </RuleSection>
       )}
-    </article>
+    </Sheet>
   )}
 </div>
 
@@ -177,53 +169,9 @@ const isList = page.layout === 'list';
       min-inline-size: 0;
     }
 
-    .rules-toc__find input {
-      inline-size: 100%;
-      box-sizing: border-box;
-      font-size: var(--text-small);
-    }
-
-    .rules-sheet {
-      min-inline-size: 0;
-      padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
-      border: var(--sheet-border);
-      border-radius: var(--sheet-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-    }
-
-    .rules-hero {
-      position: relative;
-      display: grid;
-      gap: var(--space-3xs);
-      padding-block-end: var(--space-s);
-      border-block-end: var(--border-width-strong) solid var(--color-rule-strong);
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block-end: calc(var(--border-width-strong) * -1);
-        inline-size: var(--detail-hero-bar-width);
-        block-size: var(--detail-hero-bar-height);
-        background: var(--accent-rule);
-      }
-    }
-
-    .rules-hero__eyebrow {
-      margin: 0;
-      --label-color: var(--accent-rule);
-    }
-
-    .rules-hero__title {
-      margin: 0;
-    }
-
-    .rules-hero__summary {
-      margin: 0;
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      color: var(--color-text-muted);
+    /* A rules title block's rule and bar read in the rules' neutral accent. */
+    .rules-layout :global(.page-hero) {
+      --page-hero-accent: var(--accent-rule);
     }
 
     .rules-page > :global(* + *) {

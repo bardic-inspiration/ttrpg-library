@@ -48,7 +48,7 @@ const mount = async (loadRecords: () => Promise<LibraryRecord[]>) => {
 
 const listbox = () => root.querySelector('[role="listbox"]')!;
 const status = () => root.querySelector('[role="status"]');
-const options = () => [...root.querySelectorAll('[role="option"]')].map((o) => o.querySelector('.palette__option-name')?.textContent);
+const options = () => [...root.querySelectorAll('[role="option"]')].map((o) => o.querySelector('.entry-row__name')?.textContent);
 
 describe('the Recent Searches modal', () => {
   it('shows Loading as a status outside the listbox', async () => {

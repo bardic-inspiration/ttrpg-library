@@ -30,31 +30,13 @@
     gap: var(--space-2xs);
   }
 
+  /* A pager button is a secondary Button; here only its width and height are the pager's. */
   .entry-pager__button {
     box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
     gap: var(--space-3xs);
     inline-size: var(--detail-pager-width);
     max-inline-size: var(--detail-pager-max-width);
     block-size: var(--detail-pager-height);
-    padding-inline: var(--space-xs);
-    border: var(--control-border);
-    border-radius: var(--button-radius);
-    background: var(--sheet-bg);
-    color: var(--control-text);
-    font-family: var(--font-ui);
-    font-size: var(--button-size);
-    font-weight: var(--font-weight-label);
-    text-decoration: none;
-    transition:
-      background-color var(--duration-quick),
-      border-color var(--duration-quick);
-
-    &:hover {
-      background: var(--color-sheet-raised);
-      border-color: var(--color-rule-strong);
-    }
 
     & .icon {
       flex: none;

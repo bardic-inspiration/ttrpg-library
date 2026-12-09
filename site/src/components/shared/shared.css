@@ -660,6 +660,69 @@
     color: var(--color-text-muted);
   }
 
+  /* A ref row: an object a part refers to, a thumbnail and its line, stacked in a short list. */
+  .entry-rows--ref {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .entry-row--ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    border-block-end: 0;
+  }
+
+  /* An option in a listbox, a link or a plain row: its name, and its key line at the right. */
+  .entry-row--option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs) var(--space-s);
+    border-block-end: 0;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    --entry-row-key-color: var(--accent-rule);
+
+    &[data-type] {
+      --entry-row-key-color: var(--accent);
+    }
+
+    &:hover {
+      background: var(--color-sheet-raised);
+      color: var(--color-text);
+    }
+
+    &[aria-selected='true'],
+    &[aria-selected='true']:hover {
+      background: var(--palette-selected-bg);
+      color: var(--palette-selected-text);
+      --entry-row-key-color: var(--palette-selected-text);
+    }
+
+    & .entry-row__name {
+      font-family: var(--font-body);
+      font-weight: var(--font-weight-body);
+    }
+
+    & .entry-row__key {
+      flex-shrink: 0;
+      color: var(--entry-row-key-color);
+    }
+  }
+
+  .entry-row__match {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gilt);
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-3xs);
+  }
+
   .entry-row__source {
     display: flex;
     flex-wrap: wrap;
@@ -907,6 +970,10 @@
     position: fixed;
   }
 
+  .floating--sample {
+    position: static;
+  }
+
   /* A button's popover: scrolls on its own, holding a label over its controls. */
   .floating--popover {
     display: grid;
@@ -981,6 +1048,16 @@
     }
   }
 
+  /* Sheet: the raised surface under a page's content. */
+  .sheet {
+    min-inline-size: 0;
+    padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
+    border: var(--sheet-border);
+    border-radius: var(--sheet-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--sheet-shadow);
+  }
+
   /* Callout: tinted inset note box, title in the entry's accent. */
   .callout {
     background: var(--callout-bg);
@@ -998,6 +1075,21 @@
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--callout-title-color);
+  }
+
+  /* Read-aloud: text a part reads out, set off with an accent bar; italic and softened on screen. */
+  .callout--read-aloud {
+    border-radius: 0;
+    border-inline-start: var(--border-width-strong) solid var(--accent);
+    background: var(--kit-read-aloud-bg);
+    padding: var(--space-2xs) var(--space-s);
+  }
+
+  :where(.statblock[data-mode='screen']) .callout--read-aloud {
+    border-inline-start-width: var(--kit-read-aloud-bar-width);
+    border-radius: var(--kit-read-aloud-radius);
+    background: var(--kit-read-aloud-screen-bg);
+    font-style: italic;
   }
 
   .callout__body {
@@ -1433,6 +1525,37 @@
 
     & thead th {
       color: var(--accent);
+    }
+  }
+
+  /* Search field: a boxed input with an icon; the ring goes around the whole field. */
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    block-size: var(--filter-button-height);
+    padding-inline: var(--space-2xs);
+    border: var(--control-border);
+    border-radius: var(--control-radius);
+    background: var(--control-bg);
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      outline: none;
+    }
+
+    &:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
     }
   }
 }

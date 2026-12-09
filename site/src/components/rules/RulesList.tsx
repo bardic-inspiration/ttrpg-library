@@ -3,8 +3,10 @@
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import SearchIcon from '../../icons/Search.tsx';
-import { fold } from '../../lib/gallery/view.ts';
+import SearchField from '../shared/SearchField.tsx';
+import Sheet from '../shared/Sheet.tsx';
+import { fold } from '../../lib/fold.ts';
+import { bracketed } from '../../lib/name-tag.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
@@ -250,7 +252,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const chips = (item: RulesListItem) =>
     item.includes.length > 0 && (
       <div class="rules-list__includes">
-        <span class="rules-list__includes-label">Includes</span>
+        <span class="rules-list__includes-label">{sayText('list.includes')}</span>
         {item.includes.map((inc) => (
           <Chip key={inc.id} tone="type" class="rules-list__chip" onPress={() => select(inc.id, { scroll: true })}>
             {inc.name}
@@ -261,22 +263,16 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
 
   return (
     <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
-      <section class="rules-list__sheet rules-sheet" aria-label={`${config.nouns} list`}>
+      <Sheet as="section" class="rules-list__sheet" label={`${config.nouns} list`}>
         <div class="rules-list__toolbar" role="search">
-          <div class="rules-list__search">
-            <SearchIcon />
-            <label for={searchId} class="visually-hidden">
-              Find {config.a}
-            </label>
-            <input id={searchId} type="search" placeholder={`Find ${config.a}…`} value={query} onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)} />
-          </div>
+          <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
 
         {filtered.length === 0 ? (
           <div class="rules-list__empty">
             <p class="rules-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
             <Button variant="secondary" onClick={() => setQuery('')}>
-              Clear search
+              {sayText('list.clearSearch')}
             </Button>
           </div>
         ) : (
@@ -336,7 +332,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       >
                         <span class="rules-list__name">
                           {c.name}
-                          {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                          {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
                         </span>
                         <span aria-hidden="true">→</span>
                       </a>
@@ -356,7 +352,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     >
                       <span class="rules-list__name">
                         {c.name}
-                        {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                        {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
                       </span>
                       {(c.count || c.summary) && (
                         <span class="rules-list__summary">
@@ -374,7 +370,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
             </ul>
           </div>
         )}
-      </section>
+      </Sheet>
 
       {glide && railOn && (
         <div class="rules-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
@@ -399,7 +395,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
               title={
                 <>
                   {selected.name}
-                  {selected.tag && <span class="rules-list__tag"> [{selected.tag}]</span>}
+                  {selected.tag && <span class="rules-list__tag"> {bracketed(selected.tag)}</span>}
                 </>
               }
               titleId={nameId}

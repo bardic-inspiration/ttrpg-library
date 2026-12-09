@@ -141,7 +141,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
   it("shows its map part's thumbnail as the map's Library card on screen, with no line, and as a thumbnail in print", async () => {
     const map = section(html, 'section-map');
     expect(map.match(/media--thumbnail/g)).toHaveLength(1);
-    expect(map).not.toContain('class="kit-map"');
+    expect(map).not.toContain('class="entry-rows entry-rows--ref"');
     expect(map).toContain('<article class="card linked-card" data-type="map"');
     expect(map).toContain('<span class="media media--thumbnail media--diagram"><svg');
     expect(map).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/map\/sunken-cistern\/">Sunken Cistern<\/a><\/h4>/);
@@ -153,12 +153,16 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
     expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
-    expect(html.match(/class="feature-timeline__item[" ]/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1);
-    const medals = [...html.matchAll(/<div class="level-badge level-badge--medal( level-badge--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    // A step is a medal with its number alone, as in an embedded encounter's stages; the others carry a word.
+    const all = [...html.matchAll(/<div class="level-badge level-badge--medal( level-badge--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    const steps = all.filter((medal) => /^\d+$/.test(medal));
+    const medals = all.filter((medal) => !/^\d+$/.test(medal));
+    expect(steps.length).toBeGreaterThan(0);
+    expect(html.match(/class="feature-timeline__item[" ]/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1 + steps.length);
     expect(medals).toEqual(['Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
     expect(html).toContain('<span class="level-badge__top" aria-hidden="true">Enc</span>');
     // A contained encounter's Library card stands in place of its item's card; the card it embeds as its template doesn't.
-    expect(html.match(/class="feature-timeline__card feature-timeline__card--bare"/g)).toHaveLength(4);
+    expect(html.match(/class="feature-timeline__card feature-timeline__card--bare"/g)).toHaveLength(4 + steps.length);
   });
 
   it("leaves its lines to a detail page's hero when asked", async () => {
@@ -205,7 +209,7 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     // The page's own copy runs the cards as an island, so each bookmark keeps the Collection.
     expect(hook).toContain('<astro-island');
     expect(cards[0]).toContain('aria-label="Add Brannoc Ashguard to collection"');
-    expect(section(html, 'section-hook-2')).not.toContain('kit-list');
+    expect(section(html, 'section-hook-2')).not.toContain('entry-rows--ref');
   });
 
   it("runs a part's two or more cards in a carousel row named by their type's plural", () => {

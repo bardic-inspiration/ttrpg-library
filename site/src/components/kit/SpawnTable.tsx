@@ -6,7 +6,7 @@ import type { Difficulty, SpawnRow } from '../../../../rulesets/dnd-5e-2024/type
 import Die from '../../icons/Die.tsx';
 import { dieOf } from '../../icons/die.ts';
 import DataTable from '../shared/DataTable.tsx';
-import KitRef from './KitRef.tsx';
+import KitRefs from './KitRefs.tsx';
 
 interface Props {
   roll?: string;
@@ -34,13 +34,7 @@ export default function SpawnTable({ roll, rows, kit, difficulty, creatures }: P
           roll: row.range ? rangeText(row.range) : '',
           difficulty: difficultyName(level),
           creatures: (
-            <ul class="kit-list">
-              {row.creatures.map((creature, i) => (
-                <li key={i}>
-                  <KitRef view={refView(creature)} kit={kit} />
-                </li>
-              ))}
-            </ul>
+            <KitRefs views={row.creatures.map(refView)} kit={kit} />
           ),
         },
       }))}

@@ -489,7 +489,9 @@ Each page in a ruleset's `rules/pages.json` builds at
   Collection's export acts on the Collection alone ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
-page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
+page at `/<ruleset>/rules/extensions/`: a rules title block, then one searchable
+list per such type, matching names and summaries ignoring case and accents, as
+the rules list does.
 The contents sidebar and the landing page list a ruleset's rules pages in
 `pages.json` order, then its Extensions page when it has one
 ([Contents sidebar](#contents-sidebar), [Landing page](#landing-page)).
@@ -1621,8 +1623,10 @@ its caption; and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `kit.`
 sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
 
-- **Refs.** Each ref object reads as a line: its count and its name linked
-  (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when it has no count.
+- **Refs.** Each ref object reads as a line, a ref row
+  ([Shared components](styling.md#shared-components) "Entry row"): its count
+  and its name linked (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when
+  it has no count.
   As its `show` says, `link` is the line alone; `thumbnail` puts the target's
   small form before the line, a map's diagram (`thumbnailDiagram`, with a
   named zone's shape marked `data-target`) or an entry's art, or nothing for
@@ -1650,13 +1654,14 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   the item's card, as wide; one shown as a card is still its target's
   template.
 - **Text parts** (`prose`, `description`, `dm-guide`) render as rules text;
-  a description, read aloud, is set off as boxed text.
+  a description, read aloud, is a read-aloud `Callout`.
 - **Roster:** its lines, then its cards.
 - **Spawn table:** a table of its rows, low to high: when it has a `roll`,
   the die as the first column's header and each row's range on it ("1–2",
   or "6"); then the difficulty and the row's creature lines; then its cards.
 - **Sequence:** structured, the trigger, then each stage (its name as a
-  heading, its turn loop, and its transition), then the victory condition,
+  heading, its turn loop, and its transition; on screen, a numbered step of a
+  `Timeline`), then the victory condition,
   each label an inline heading ("***Trigger.***"); or its example, as one
   prose text. Every node renders its `{ref:…}` tokens as links.
 - **Table:** its text as a table in text renders, with its `title` as the

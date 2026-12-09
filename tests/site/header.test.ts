@@ -123,7 +123,7 @@ describe('the search field’s dropdown (docs/site.md#search)', () => {
     await act(() => field().focus());
     await type(field(), 'wiz');
     await settle();
-    const names = options().map((o) => o.querySelector('.site-search__name')?.textContent ?? o.textContent);
+    const names = options().map((o) => o.querySelector('.entry-row__name')?.textContent ?? o.textContent);
     expect(names.at(-1)).toBe('Recent Searches');
     const suggested = names.slice(0, -1);
     expect(suggested).toContain('Wizard');

@@ -88,7 +88,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('sets the description off as read-aloud text', () => {
-    expect(section(html, 'description')).toContain('kit-text kit-text--read-aloud');
+    expect(section(html, 'description')).toContain('callout callout--read-aloud');
   });
 
   it("lists the roster's lines with their counts, then the cards it shows, once each", () => {
@@ -149,7 +149,7 @@ describe('the bandit attack, a spawn table with a roll', async () => {
   it('plays its example sequence as one prose text', () => {
     const sequence = section(html, 'sequence');
     expect(textOf(sequence)).toContain('The lookout whistles');
-    expect(sequence).not.toContain('kit-stages');
+    expect(sequence).not.toContain('feature-timeline');
   });
 
   it('lists loot by difficulty, with coins and counted items, then its card', () => {

@@ -91,34 +91,7 @@
   }
 
   .toolbar__name {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
     flex: 1 1 var(--toolbar-name-width);
-    min-inline-size: 0;
-    block-size: var(--filter-button-height);
-    padding-inline: var(--space-2xs);
-    border: var(--border-width) solid var(--color-control-border);
-    border-radius: var(--filter-button-radius);
-    background: var(--control-bg);
-    color: var(--color-text-muted);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--color-text);
-      font: inherit;
-      outline: none;
-    }
-
-    /* The ring goes around the whole field. */
-    &:focus-within {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
   }
 
   .toolbar__filters {
@@ -188,19 +161,6 @@
   .filter-button__range {
     font-variant-numeric: tabular-nums;
   }
-
-  .popover__find {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    color: var(--color-text-muted);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-    }
-  }
-
   .popover__none {
     color: var(--color-text-muted);
   }
