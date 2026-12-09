@@ -68,7 +68,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
 | Card | `Card.tsx` | `library`, `compact`, `tile`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards |
-| CardCollection | `CardCollection.tsx` | `grid`, `carousel` | Library grid, module and encounter card rows, rules-page grids |
+| CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and kit thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
 | Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, kit loot |
@@ -176,13 +176,36 @@ caller styles it.
   footer formatter for a type's `card.footer` path is an entry in
   `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
   Count as the `tag` and `count` slots.
-- **CardCollection** (`CardCollection.tsx`). The one grid or carousel of cards:
+- **CardGallery** (`CardGallery.tsx`). The one grid or carousel of cards:
   `layout` `grid` (as many columns as fit `--card-min-width`) or `carousel`
   (a `Carousel` named by `label`). Given `cards` (the Library's card data) it
   renders Library cards with their names at heading `level` and bookmarks
   kept in step with the Collection when `bookmarks` is set; given children,
-  they are its `<li>` items. A page sets `--card-min-width` on a collection
+  they are its `<li>` items. A page sets `--card-min-width` on a gallery
   to resize its columns.
+  With `cycle` and `cards`, the cards are a pool and the collection is one
+  centered row of them (`CardCycle.tsx`, rules in `lib/card-cycle.ts`),
+  whatever `layout` says:
+  - **Alignment.** `align` sets where the row sits when it has room to spare:
+    `left`, `center` (the default), or `right`. A phone's single card is always
+    centered.
+  - **How many.** As many whole cards as fit the row at `--card-cycle-width`,
+    one at `--card-cycle-single-width` when the row is 600px wide or less, and
+    never more than the pool holds. A pool no bigger than the row doesn't cycle.
+  - **Cycling.** Every `interval` ms (2880) one card on screen, at random,
+    fades out over `fade` ms (720) and a pool card not on screen fades in over
+    the same. The next wait starts when it has faded in. The pool is walked as a
+    shuffled deck, so a card repeats only once the pool is spent.
+  - **Swipe.** A swipe across the row that passes 40px swaps one card at once,
+    without waiting for release, and restarts the wait. It is ignored while a
+    swap is under way.
+  - **Still.** Hovering with a mouse or focusing a card pauses the wait; reduced
+    motion stops cycling and leaves the first cards in place.
+  - **Height.** The row reserves the height of the tallest pool card at the
+    card width it has, measured on mount, on resize, and when fonts load, so a
+    swap never moves the page.
+  - **No script.** The first three cards of the pool show.
+  Without `cycle`, a gallery shows its whole set, as before.
 - **Media** (`Media.tsx`). The one frame for art and thumbnails: `variant`
   `art` (the picture at the art ratio, the entry name as its alt text) or
   `thumbnail` (`--media-thumbnail-size`, decorative beside a link), holding a

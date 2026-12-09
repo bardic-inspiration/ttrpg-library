@@ -61,7 +61,7 @@ import SliderAstro from '../components/shared/Slider.astro';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/shared/Card';
-import CardCollection from '../components/shared/CardCollection';
+import CardGallery from '../components/shared/CardGallery';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters';
 import { keyLine } from '../lib/key-line';
 import { phraseBook } from '../lib/phrases';
@@ -599,7 +599,7 @@ const modes = ['screen', 'capture'] as const;
       <h3>Card layouts</h3>
       <p class="measure">One linked card with four layouts, each a fixed arrangement of slots. The library layout is the Library's own; the others are for a short list of related entries, a chapter, and a source.</p>
       <h4>Library</h4>
-      <CardCollection>
+      <CardGallery>
         {fixtures.records.map((record, i) => (
           <li>
             <Card
@@ -612,9 +612,9 @@ const modes = ['screen', 'capture'] as const;
             />
           </li>
         ))}
-      </CardCollection>
+      </CardGallery>
       <h4>Compact</h4>
-      <CardCollection>
+      <CardGallery>
         <li>
           <Card layout="compact" href="#" name="Path of the Example" tagline="A sample subclass with a short, italic tagline.">
             <Fragment slot="tag"><Tag official /></Fragment>
@@ -625,23 +625,23 @@ const modes = ['screen', 'capture'] as const;
             <Fragment slot="tag"><Tag official={false} /></Fragment>
           </Card>
         </li>
-      </CardCollection>
+      </CardGallery>
       <h4>Tile</h4>
-      <CardCollection>
+      <CardGallery>
         <li>
           <Card layout="tile" href="#" name="Sample chapter" type="spell" meta="First entry, second entry, third entry…">
             <Fragment slot="count"><Count variant="plain" value="12" hint="entries" /></Fragment>
           </Card>
         </li>
-      </CardCollection>
+      </CardGallery>
       <h4>Source</h4>
-      <CardCollection>
+      <CardGallery>
         <li>
           <Card layout="source" spine="Official" status="official">
             <SourceSummary official name="Sample source" line="by Sample author · 12 entries" parts={[{ type: 'spell', count: 8, words: '8 spells' }, { type: 'monster', count: 4, words: '4 monsters' }]} level={4} href="#" />
           </Card>
         </li>
-      </CardCollection>
+      </CardGallery>
       <h4>Media</h4>
       <p class="measure">The frame for art and thumbnails: art at the art ratio, a thumbnail beside a link.</p>
       <div class="cluster sg-row">
@@ -651,7 +651,7 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Carousel</h3>
       <p class="measure">One row of items that scrolls sideways, snapping item by item and swiped on touch. While it overflows, Previous and Next step it and wrap around at either end.</p>
-      <CardCollection
+      <CardGallery
         client:visible
         layout="carousel"
         cards={fixtures.records.map((record) => ({ record, keyLine: keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets), source: cardSources.get(record.url) ?? '' }))}
