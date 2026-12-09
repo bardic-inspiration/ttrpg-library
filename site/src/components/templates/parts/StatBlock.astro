@@ -101,5 +101,11 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
         margin-block-start: var(--space-m);
       }
     }
+
+    /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site.md#kit-parts). */
+    :global(.statblock:is([data-type='encounter'], [data-type='module']):is([data-mode='print'], [data-mode='capture']) a) {
+      color: inherit;
+      text-decoration: none;
+    }
   }
 </style>

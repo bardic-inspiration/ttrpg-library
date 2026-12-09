@@ -67,7 +67,7 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams, ...extra } }));
 };
 /** The page's own parts' sections, each kind with its anchor; the cards it embeds have none. */
-const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
+const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
 /** The text of the section at an anchor. */
 const section = (html: string, id: string) => {
   const start = html.indexOf(`id="${id}">`);

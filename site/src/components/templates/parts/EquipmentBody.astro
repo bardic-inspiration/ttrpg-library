@@ -23,7 +23,7 @@ const tableMarkdown = table && [
   ...table.rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
 ].join('\n');
 ---
-<div class="equipment-body">
+<div class="equipment-body flow">
   {stats.text && <RulesText text={stats.text} refs={refs} />}
   {tableMarkdown && <div set:html={renderMarkdown(tableMarkdown, refs)} />}
   <Facts lines={equipmentLines(stats, stats.group === 'shields')} refs={refs} dice />
@@ -31,8 +31,5 @@ const tableMarkdown = table && [
 
 <style>
   @layer components {
-    .equipment-body > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
   }
 </style>

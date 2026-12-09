@@ -27,7 +27,7 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
 <StatBlock name={`${entry.name} species`} type="species" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle="Species" level={level} />
   <Facts lines={speciesLines(s)} />
-  <div class="species-traits">
+  <div class="species-traits flow">
     <p>{speciesIntro(entry.name, s)}</p>
     {mode === 'screen' ? (
       <>
@@ -46,8 +46,5 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
 
 <style>
   @layer components {
-    .species-traits > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
   }
 </style>

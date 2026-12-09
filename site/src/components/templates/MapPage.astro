@@ -16,6 +16,7 @@ import type { PropertyLine, TemplateProps } from '../../lib/template';
 import { url } from '../../lib/url';
 import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';
+import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -37,7 +38,7 @@ const anchors = mode === 'screen';
   <StatBlockHeader name={entry.name} subtitle={`${formatTitle(s.scale)} map`} level={level} />
   <Facts lines={lines} refs={refs} />
   <figure class="map-diagram" set:html={diagram} />
-  <section class="map-zones">
+  <section class="map-zones flow">
     <Heading level={sub} class="statblock-heading">Zones</Heading>
     <ol class="map-zones__list">
       {zones.map((zone) => (
@@ -62,12 +63,7 @@ const anchors = mode === 'screen';
       ))}
     </ol>
   </section>
-  {mode !== 'screen' && present(entry.description) && (
-    <section class="map-zones">
-      <Heading level={sub} class="statblock-heading">Description</Heading>
-      <div class="map-lore" set:html={renderMarkdown(entry.description!, refs)} />
-    </section>
-  )}
+  <LoreBlock title="Description" text={entry.description} mode={mode} level={sub} refs={refs} />
 </StatBlock>
 
 <script>
@@ -109,10 +105,6 @@ const anchors = mode === 'screen';
       list-style: none;
     }
 
-    .map-zones > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
-
     .map-zone {
       padding: var(--space-3xs) var(--space-2xs);
       border-inline-start: var(--border-width-strong) solid transparent;
@@ -128,16 +120,11 @@ const anchors = mode === 'screen';
       }
     }
 
-    .map-lore {
-      font-style: italic;
-      color: var(--color-text-muted);
-    }
-
     /*
      * In print and capture, the name, the parent, and the diagram span the page's columns, then the
      * zones and the description take them.
      */
-    :global(.statblock[data-type='map']:is([data-mode='print'], [data-mode='capture']) > :not(.map-zones)) {
+    :global(.statblock[data-type='map']:is([data-mode='print'], [data-mode='capture']) > :not(.map-zones, .lore-block)) {
       column-span: all;
       break-inside: avoid;
     }

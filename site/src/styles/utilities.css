@@ -11,6 +11,11 @@
     white-space: nowrap;
   }
 
+  /* Vertical rhythm: a gap between a container's children (docs/styling.md#styling-system). */
+  .flow > * + * {
+    margin-block-start: var(--space-2xs);
+  }
+
   .cluster {
     display: flex;
     flex-wrap: wrap;

@@ -1,0 +1,35 @@
+---
+// A page type's description as lore (docs/site.md#templates): a titled section of italic, muted text
+// that only print and capture show, since the detail page shows the description itself. Nothing
+// renders on screen or for an empty description.
+import { present } from '../../../lib/display';
+import { renderMarkdown, type TextRefs } from '../../../lib/markdown';
+import type { TemplateMode } from '../../../lib/template';
+import Heading from './Heading.astro';
+
+interface Props {
+  title: string;
+  text: string | undefined;
+  mode?: TemplateMode;
+  /** The heading's level. */
+  level: number;
+  refs?: TextRefs;
+}
+
+const { title, text, mode = 'screen', level, refs } = Astro.props;
+---
+{mode !== 'screen' && present(text) && (
+  <section class="lore-block flow">
+    <Heading level={level} class="statblock-heading">{title}</Heading>
+    <div class="lore-block__text" set:html={renderMarkdown(text, refs)} />
+  </section>
+)}
+
+<style>
+  @layer components {
+    .lore-block__text {
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+  }
+</style>

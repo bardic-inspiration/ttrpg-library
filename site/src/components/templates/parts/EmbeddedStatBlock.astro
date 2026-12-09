@@ -1,18 +1,16 @@
 ---
 // A stat block printed inside a spell or magic item (docs/rulesets.md#embedded-stat-blocks, docs/rulesets.md#embedded-stat-blocks,
 // docs/site.md#templates), such as Summon Dragon's Draconic Spirit. It reuses the creature stat
-// block's parts and sits inside the parent card, one heading level down: its name reads as a
+// block's parts (lib/templates.ts) and sits inside the parent card, one heading level down: its name reads as a
 // section heading of the parent, and its sections a step smaller. Its
 // lines are authored as printed; only the ability modifiers and saves are
 // derived.
 import type { DerivedStatBlock, StatBlock } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import type { TextRefs } from '../../../lib/markdown';
 import type { TemplateMode } from '../../../lib/template';
-import { abilityRows, coreLines, detailLines, itemSections } from '../../../lib/stat-block';
-import AbilityTable from './AbilityTable.astro';
-import ActionList from './ActionList.astro';
-import Facts from '../../shared/Facts.astro';
+import { embeddedParts } from '../../../lib/templates';
 import StatBlockHeader from './StatBlockHeader.astro';
+import StatBlockParts from './StatBlockParts.astro';
 
 interface Props {
   block: StatBlock;
@@ -24,15 +22,10 @@ interface Props {
 }
 
 const { block, derived, level, refs, mode = 'screen' } = Astro.props;
-const core = coreLines(block);
-const details = detailLines(block);
 ---
 <section class="embedded-statblock" aria-label={`${block.name} stat block`}>
   <StatBlockHeader name={block.name} subtitle={block.typeLine} level={level} section />
-  {core.length > 0 && <Facts lines={core} />}
-  <AbilityTable rows={abilityRows(block, derived)} mode={mode} />
-  {details.length > 0 && <Facts lines={details} />}
-  {itemSections(block).map((section) => <ActionList title={section.title} items={section.items} level={level + 1} refs={refs} nested />)}
+  <StatBlockParts parts={embeddedParts(block, derived, level, refs, mode)} />
 </section>
 
 <style>
