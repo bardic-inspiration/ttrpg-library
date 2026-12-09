@@ -177,7 +177,9 @@ and `blocks` in order:
 | `{ "kind": "group", "group": "<type>/<id>", "view" }` | A group's tree: its section, then its members (a leaf) or the groups nested in it, with union groups last |
 
 `view` is `"sections"` (default) or `"table"`: with `"table"`, a block's members
-read as one table, a row each, rather than a section each.
+read as one table, a row each, rather than a section each. A page with
+`layout: "list"` shows its primitives block as a selectable list; the block's
+`rail: "alpha"` adds an A–Z rail.
 
 Every primitive and group appears on exactly one page, and the validator
 names any that appear on none or on several. `extensions` is not a page id;

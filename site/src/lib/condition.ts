@@ -5,6 +5,7 @@ import type { Primitive } from '../../../lib/rules.ts';
 import type { ConditionStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { escapeMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import type { RulesContext } from './rules.ts';
+import type { RulesListBucket, RulesListEntry, RulesListItem } from './rules-list.ts';
 import { nounFor, pluralOf, sayText, titleCase } from './wording.ts';
 
 /** "While you have the Poisoned condition, you experience the following effect." */
@@ -34,24 +35,8 @@ export function conditionIncludes(stats: ConditionStats): string[] {
   return [...found];
 }
 
-export interface CausedByEntry {
-  key: string;
-  name: string;
-  path: string;
-  type: string;
-  official: boolean;
-  keyLine?: string;
-  sourceName?: string;
-}
-
-export interface CausedByBucket {
-  label: string;
-  type: string;
-  entries: CausedByEntry[];
-}
-
 export interface ConditionCausedBy {
-  buckets: CausedByBucket[];
+  buckets: RulesListBucket[];
   total: number;
   totalLabel: string;
   immuneCreatureCount: number;
@@ -100,7 +85,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
   const links = ctx.links.get(`condition/${id}`)?.refBy ?? [];
   const immuneCreatures = new Set<string>();
   const seen = new Set<string>();
-  const grouped = new Map<string, { meta: BucketMeta; entries: CausedByEntry[] }>();
+  const grouped = new Map<string, { meta: BucketMeta; entries: RulesListEntry[] }>();
 
   for (const link of links) {
     if (link.path.startsWith('stats.immunities.conditions')) {
@@ -127,7 +112,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
     });
   }
 
-  const buckets: CausedByBucket[] = [...grouped.values()]
+  const buckets: RulesListBucket[] = [...grouped.values()]
     .sort((a, b) => a.meta.order - b.meta.order || a.meta.label.localeCompare(b.meta.label))
     .map(({ meta, entries }) => ({
       label: meta.label,
@@ -158,55 +143,34 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
   };
 }
 
-export interface ConditionEffectHtml {
-  name: string;
-  html: string;
-}
-
-export interface ConditionItem {
-  id: string;
-  name: string;
-  intro: string;
-  effectCount: string;
-  effectSummary: string;
-  effects: ConditionEffectHtml[];
-  includes: { id: string; name: string }[];
-  causedBy: ConditionCausedBy;
-}
-
-export interface ConditionListLabels {
-  noCausedBy: string;
-  noMatches: (query: string) => string;
-  copyLink: (name: string) => string;
-}
-
-export const conditionNoMatches = (query: string): string => sayText('condition.noMatches', { query });
-export const conditionCopyLabel = (name: string): string => sayText('condition.copyLink', { name });
 export const conditionNoCausedBy = (): string => sayText('condition.noCausedBy');
 
+/** A condition's "Caused by" group in the list's preview: its buckets, total, and the link to its immune creatures. */
+const causedByGroup = (causedBy: ConditionCausedBy): NonNullable<RulesListItem['related']> => ({
+  title: 'Caused by',
+  totalLabel: causedBy.totalLabel,
+  emptyLabel: conditionNoCausedBy(),
+  buckets: causedBy.buckets,
+  ...(causedBy.immuneUrl && causedBy.immuneLabel && { link: { url: causedBy.immuneUrl, label: causedBy.immuneLabel } }),
+});
+
 /** Builds the list and preview items for every condition primitive on the Conditions page. */
-export function conditionListItems(ctx: RulesContext, primitives: Primitive[]): ConditionItem[] {
+export function conditionListItems(ctx: RulesContext, primitives: Primitive[]): RulesListItem[] {
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   return primitives.map((primitive) => {
     const stats = primitive.stats as unknown as ConditionStats;
-    const includes = conditionIncludes(stats).map((id) => ({ id, name: ctx.names.get(`condition/${id}`) ?? titleCase(id) }));
-    const effects = stats.effects.map((e) => ({
-      name: e.name,
-      html: renderMarkdown(`***${escapeMarkdown(e.name)}.*** ${e.text}`, refs),
-    }));
-    const effectCount = sayText('condition.effectCount', {
-      count: stats.effects.length.toLocaleString('en'),
-      effects: nounFor(stats.effects.length, 'effect'),
-    });
     return {
       id: primitive.id,
       name: primitive.name,
+      count: sayText('condition.effectCount', {
+        count: stats.effects.length.toLocaleString('en'),
+        effects: nounFor(stats.effects.length, 'effect'),
+      }),
+      summary: stats.effects.map((e) => e.name).join(' · '),
+      includes: conditionIncludes(stats).map((id) => ({ id, name: ctx.names.get(`condition/${id}`) ?? titleCase(id) })),
       intro: conditionIntro(primitive.name, stats),
-      effectCount,
-      effectSummary: stats.effects.map((e) => e.name).join(' · '),
-      effects,
-      includes,
-      causedBy: conditionCausedBy(primitive.id, ctx),
+      bodyHtml: stats.effects.map((e) => renderMarkdown(`***${escapeMarkdown(e.name)}.*** ${e.text}`, refs)),
+      related: causedByGroup(conditionCausedBy(primitive.id, ctx)),
     };
   });
 }

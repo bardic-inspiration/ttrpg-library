@@ -580,6 +580,14 @@
      * (PANE_QUERY in lib/gallery/preview.ts), on the sheet with a thin-rule border, the pane radius,
      * and the float shadow; below it, a drawer risen from the bottom.
      */
+    /* The list's A–Z rail (docs/site.md#rules-pages "List view"). */
+    --rail-width: var(--size-rail);
+    --rail-line-width: var(--border-width-strong);
+    --rail-medal-size: var(--size-rail-medal);
+    --rail-medal-current-size: var(--size-rail-medal-current);
+    --rail-medal-ring-gap: var(--space-3xs);
+    --rail-medal-ring: 0 0 0 var(--rail-medal-ring-gap) var(--color-sheet-raised), 0 0 0 calc(var(--rail-medal-ring-gap) + var(--border-width)) var(--accent);
+    --rail-bubble-size: var(--size-rail-bubble);
     --preview-width: clamp(var(--size-preview-min), 32vw, var(--size-preview-max));
     --preview-radius: var(--radius-6);
     --preview-shadow: var(--shadow-float);

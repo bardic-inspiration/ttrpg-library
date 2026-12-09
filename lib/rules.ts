@@ -33,7 +33,7 @@ export interface ProseSection {
   sections?: ProseSection[];
 }
 
-export type PageBlock = (Omit<ProseSection, 'title'> & { title?: string; kind: 'prose' }) | { kind: 'primitives'; type: string; crossList?: string[]; view?: RulesView } | { kind: 'group'; group: string; view?: RulesView };
+export type PageBlock = (Omit<ProseSection, 'title'> & { title?: string; kind: 'prose' }) | { kind: 'primitives'; type: string; crossList?: string[]; view?: RulesView; rail?: 'alpha' } | { kind: 'group'; group: string; view?: RulesView };
 
 /** How a block's members read on a rules page: as sections, or as one table. */
 export type RulesView = 'sections' | 'table';

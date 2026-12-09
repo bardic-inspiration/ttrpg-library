@@ -2,6 +2,8 @@
 // mastery properties, base items as links worded as the SRD prints them, custom equipment, and the checks.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { placeRules } from '../../../lib/rules.ts';
@@ -28,8 +30,18 @@ const data = rulesData(definition, files);
 const lookup = baseLookup([data]);
 const stats = (id: string) => data.primitives.find((p) => p.type === 'equipment' && p.id === id)!.stats as unknown as EquipmentStats;
 const item = async (id: string) => (await readJson(join(ROOT, 'content/dnd-5e-2024/item', `${id}.json`))) as Entry;
-const render = async (component: any, props: Record<string, unknown>) =>
-  (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+const render = async (component: any, props: Record<string, unknown>) => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as any, p as any)) }),
+    },
+  });
+  return (await container.renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+};
 
 describe('the SRD equipment', () => {
   it('is every weapon, armor, tool, piece of gear, mount, and vehicle, with the weapon and mastery properties', () => {
@@ -45,7 +57,7 @@ describe('the SRD equipment', () => {
   });
 
   it('is placed on the Equipment page and one page per category, every primitive and group once', () => {
-    expect(data.pages.map((p) => p.id)).toEqual(['glossary', 'conditions', 'equipment', 'weapons', 'armor', 'tools', 'adventuring-gear', 'mounts-and-vehicles']);
+    expect(data.pages.map((p) => p.id)).toEqual(['glossary', 'conditions', 'equipment', 'weapons', 'weapon-masteries', 'armor', 'tools', 'adventuring-gear', 'mounts-and-vehicles']);
     const { pages, twice, unplaced } = placeRules(data);
     expect([twice, unplaced]).toEqual([[], []]);
     expect(pages.get('equipment/medium-armor')).toBe('armor');
@@ -123,7 +135,8 @@ describe('the equipment pages', async () => {
   it('show weapon properties and mastery properties, linked from each weapon', async () => {
     const html = await render(RulesPage, { ctx, page: page('weapons') });
     expect(html).toContain('id="weapon-property-finesse"');
-    expect(html).toContain('id="mastery-property-vex"');
+    const masteries = await render(RulesPage, { ctx, page: page('weapon-masteries') });
+    expect(masteries).toContain('id="mastery-property-vex"');
     expect(html).toMatch(/id="equipment-rapier"[\s\S]*href="\/dnd-5e-2024\/rules\/weapons\/#weapon-property-finesse">Finesse<\/a>/);
     expect(html).toMatch(/id="weapon-property-finesse"[\s\S]*Weapons[\s\S]*Dagger/);
     // Melee Weapons, a union, lists its members as links.

@@ -197,11 +197,10 @@ describe('the Conditions page', () => {
     expect(html).toMatch(/id="condition-incapacitated"[\s\S]*Referenced by[\s\S]*href="\/dnd-5e-2024\/rules\/conditions\/#condition-paralyzed">Paralyzed/);
     expect(html).toMatch(/<\/noscript>[\s\S]*Extensions[\s\S]*href="\/dnd-5e-2024\/condition\/mired\/">Mired<\/a>/);
 
-    // Glossary keeps its standard sections layout and TOC sidebar unchanged
+    // Glossary is a list page too: the list, and its terms as sections without JavaScript
     const glossaryHtml = await render(RulesPage, { ctx, page: data.pages.find((p) => p.id === 'glossary') });
-    expect(glossaryHtml).toContain('class="rules-toc"');
-    expect(glossaryHtml).not.toContain('<astro-island');
-    expect(glossaryHtml).not.toContain('<noscript>');
+    expect(glossaryHtml).toContain('<astro-island');
+    expect(glossaryHtml).toContain('id="glossary-advantage"');
   });
 });
 

@@ -11,8 +11,8 @@ import './shared.css';
 export const PANE_QUERY = '(width >= 69rem)';
 
 /** Whether `PANE_QUERY` matches (or the explicit test override when provided). */
-export function usePaneQuery(override?: boolean): boolean {
-  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(PANE_QUERY));
+export function usePaneQuery(override?: boolean, query: string = PANE_QUERY): boolean {
+  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query));
   const [matches, setMatches] = useState(() => override ?? list()?.matches ?? false);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function usePaneQuery(override?: boolean): boolean {
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
-  }, [override]);
+  }, [override, query]);
 
   return override ?? matches;
 }
@@ -35,6 +35,8 @@ export interface PreviewShellProps {
   open: boolean;
   /** Render as a bottom modal drawer rather than a sticky pane; defaults to `!usePaneQuery()`. */
   modal?: boolean;
+  /** The media query for the pane, when the list sits in a narrower column than the page; defaults to `PANE_QUERY`. */
+  paneQuery?: string;
   onClose: () => void;
   /** Control to focus when the preview closes. */
   returnFocus?: () => HTMLElement | null | undefined;
@@ -53,6 +55,7 @@ export default function PreviewShell({
   labelledBy,
   open,
   modal: modalOverride,
+  paneQuery,
   onClose,
   returnFocus,
   type,
@@ -62,7 +65,7 @@ export default function PreviewShell({
   children,
   foot,
 }: PreviewShellProps) {
-  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride);
+  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
   const modal = modalOverride ?? !wide;
   const scroller = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
