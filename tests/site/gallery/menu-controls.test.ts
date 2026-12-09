@@ -81,7 +81,7 @@ describe('the filter buttons', () => {
     expect(names()).toEqual(['Ogre', 'Troll']);
     expect(popover()).not.toBeNull();
     expect(button('Creature type').getAttribute('data-active')).toBe('true');
-    expect(button('Creature type').querySelector('.filter-button__count')?.textContent).toBe('1 chosen');
+    expect(button('Creature type').querySelector('.count')?.textContent).toBe('1 chosen');
   });
 
   it('dims values with no matches', () => {

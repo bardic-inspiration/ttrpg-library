@@ -126,7 +126,7 @@ describe('the Collection’s export (docs/export.md#controls)', () => {
 
   it('is titled for the Collection’s count, naming a group of one button per format, then Clear', () => {
     const html = render(setTarget(all, keys(a!, b!, c!)));
-    expect(html).toContain('<p class="eyebrow set-actions__title" id="collection-export-title">Export 3 entries</p>');
+    expect(html).toContain('<p class="label set-actions__title" id="collection-export-title">Export 3 entries</p>');
     expect(html).toContain('<div class="set-actions__formats" role="group" aria-labelledby="collection-export-title">');
     expect(html.match(/<button/g)).toHaveLength(configuredChoices().length + 1);
     expect(html).toContain('<button type="button" class="button button--link set-actions__clear">Clear collection</button>');

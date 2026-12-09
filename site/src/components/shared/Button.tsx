@@ -4,6 +4,7 @@
 // text, a minor action set apart from the buttons beside it. Any variant can carry a count badge.
 import type { ButtonHTMLAttributes, ComponentChildren } from 'preact';
 import './shared.css';
+import Count from './Count.tsx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'icon' | 'ghost' | 'link';
 
@@ -18,7 +19,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'class' 
 };
 
 /** A button's count badge: white on the accent, tabular, muted at zero. */
-export const countBadge = (count: number) => <span class="button__count" data-count={count}>{count}</span>;
+export const countBadge = (count: number) => <Count value={count} />;
 
 /** Whether a button is an icon alone, named by its label: an icon button, or a ghost button with a label. */
 export const iconOnly = (variant: ButtonVariant, label?: string) => variant === 'icon' || (variant === 'ghost' && label !== undefined);

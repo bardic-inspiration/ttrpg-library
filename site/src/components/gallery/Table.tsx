@@ -8,6 +8,7 @@ import { cartKey } from '../../lib/cart.ts';
 import Bookmark from '../cart/Bookmark.tsx';
 import Die from '../../icons/Die.tsx';
 import { SortButton } from '../shared/Controls.tsx';
+import Count from '../shared/Count.tsx';
 
 export interface TableProps {
   records: LibraryRecord[];
@@ -201,7 +202,7 @@ export default function Table({ records, columns, subtitles, sources, sort, onSo
                 <span class="list-table__group-inner">
                   <span class="list-table__group-title">{group.label}</span>
                   <span class="list-table__group-rule" aria-hidden="true" />
-                  <span class="list-table__group-count">{group.count}</span>
+                  <Count variant="plain" value={group.count} />
                 </span>
               </th>
             </tr>

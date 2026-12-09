@@ -87,7 +87,7 @@
     gap: var(--space-2xs) var(--space-xs);
     margin: 0;
     font-family: var(--font-ui);
-    font-size: var(--detail-set-line-size);
+    font-size: var(--meta-size);
     line-height: var(--leading-ui);
     color: var(--color-text-muted);
   }

@@ -177,9 +177,9 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     const asc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:asc' });
     expect(asc.match(/<tbody>/g)).toHaveLength(2);
     expect(asc).toContain('<span class="list-table__group-title">Cantrips</span>');
-    expect(asc).toContain('<span class="list-table__group-count">2 spells</span>');
+    expect(asc).toContain('<span class="count count--plain">2 spells</span>');
     expect(asc).toContain('<span class="list-table__group-title">Level 3</span>');
-    expect(asc).toContain('<span class="list-table__group-count">1 spell</span>');
+    expect(asc).toContain('<span class="count count--plain">1 spell</span>');
     expect(asc.indexOf('Cantrips')).toBeLessThan(asc.indexOf('Level 3'));
 
     const desc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:desc' });

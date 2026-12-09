@@ -210,11 +210,11 @@
     & th {
       background: var(--color-sheet-raised);
       font-family: var(--font-ui);
-      font-size: var(--table-screen-head-size);
-      font-weight: var(--font-weight-strong);
-      letter-spacing: var(--table-head-tracking);
+      font-size: var(--label-size-sm);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
       text-transform: uppercase;
-      color: var(--color-text-secondary);
+      color: var(--label-color);
       border-block-end: var(--border-width) solid var(--color-rule-strong);
     }
 

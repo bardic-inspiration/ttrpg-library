@@ -92,7 +92,9 @@
 
     /* Fixed sizes: body text on screen, eyebrows, key lines, and the section head's title. */
     --font-size-body: 1.0625rem;
-    --font-size-eyebrow: 0.8rem;
+    --font-size-label: 0.8rem;
+    --font-size-label-sm: 0.75rem;
+    --font-size-label-xs: 0.625rem;
     --font-size-key: 0.82rem;
     --font-size-tag: 0.72rem;
     --font-size-section: 1.35rem;
@@ -100,6 +102,7 @@
     --font-size-lede: 1.15rem;
     --font-size-tile: 1.45rem;
     --font-size-card: 1.3rem;
+    --font-size-card-compact: 1.15rem;
     --font-size-chip: 0.93rem;
     --font-size-crumb: 0.92rem;
     --font-size-detail: 0.85rem;
@@ -107,7 +110,6 @@
     --font-size-control: 0.95rem;
     --font-size-badge: 0.78rem;
     --font-size-kbd: 0.78em;
-    --font-size-drawer-title: 1.6rem;
     /* Type lists: the table's header row, names, and cells, the HB tag, and a card's footer. */
     --font-size-table-head: 0.76rem;
     --font-size-row-name: 1.06rem;
@@ -130,9 +132,6 @@
     --font-size-dropcap: 3.3em;
     /* Search palette, rule/entry previews, and rules pages. */
     --font-size-palette-input: 1.25rem;
-    --font-size-palette-title: 1.7rem;
-    --font-size-hover-title: 1.35rem;
-    --font-size-rules-heading: 1.4rem;
     /* Callout, tabs, and slider. */
     --font-size-callout-title: 0.75rem;
     --font-size-tab: 0.875rem;

@@ -82,7 +82,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
 
   return (
     <div class="set-actions">
-      <p class="eyebrow set-actions__title" id={titleId}>
+      <p class="label set-actions__title" id={titleId}>
         {exportTitle(target.records.length)}
       </p>
       <div class="set-actions__formats" role="group" aria-labelledby={titleId}>

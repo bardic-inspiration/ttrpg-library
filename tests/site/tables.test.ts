@@ -2,7 +2,7 @@
 // a table validate with it, and it renders as one site-wide table on the
 // card, the detail page, the print view, and the PNG capture.
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../scripts/validate/index.ts';
 import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
@@ -104,19 +104,19 @@ describe('table rendering (docs/site.md#templates)', () => {
     const { entry, derived } = byKey(key);
 
     it.each(['screen', 'capture'])('renders its table on the card in %s mode', async (mode) => {
-      const container = await AstroContainer.create();
+      const container = await createContainer();
       const html = await container.renderToString(EntryTemplate, { props: { entry, derived, names, mode } });
       expect(firstTable(html)).toEqual({ header, firstRow });
     });
 
     it('renders its table on the detail page', async () => {
-      const container = await AstroContainer.create();
+      const container = await createContainer();
       const html = await container.renderToString(EntryDetail, { props: { loaded: byKey(key), names, targets: refTargets(all, library.rules) } });
       expect(firstTable(html)).toEqual({ header, firstRow });
     });
 
     it('renders its table in the print view', async () => {
-      const container = await AstroContainer.create();
+      const container = await createContainer();
       const html = await container.renderToString(PrintEntry, { props: { loaded: byKey(key), names } });
       expect(firstTable(html)).toEqual({ header, firstRow });
     });

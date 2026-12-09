@@ -102,7 +102,9 @@ const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabe
     }
 
     .entry-body :global(.entry-detail__lore-heading) {
-      font-size: var(--statblock-screen-heading-size);
+      font-family: var(--font-heading);
+      font-size: var(--section-title-size);
+      font-weight: var(--font-weight-strong);
       color: var(--accent);
       margin-block-end: var(--flow-text);
     }
@@ -131,7 +133,7 @@ const subtitle = bodyHtml === undefined ? heroSubtitle(split!.subtitle, typeLabe
       padding-block-start: var(--space-xs);
       border-block-start: var(--border-width) solid var(--color-rule);
       font-family: var(--font-ui);
-      font-size: var(--detail-provenance-size);
+      font-size: var(--meta-size);
       color: var(--color-text-muted);
     }
   }

@@ -9,6 +9,7 @@ import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource 
 import type { RefTarget } from '../../lib/refs';
 import { url } from '../../lib/url';
 import Button from '../shared/Button.astro';
+import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
 import Tabs from '../shared/Tabs.astro';
 import TermChip from '../shared/TermChip.astro';
@@ -45,7 +46,10 @@ const crossSource = (target: RefTarget) =>
         <h2 id={section.id} class="entry-margin__label">
           {section.label}
           {!section.tabs && section.entries.length > 0 && (
-            <span class="entry-margin__count"> · {(section.rules.length + section.entries.length).toLocaleString('en')}</span>
+             <>
+                {' · '}
+                <Count variant="plain" value={(section.rules.length + section.entries.length).toLocaleString('en')} />
+              </>
           )}
         </h2>
         {section.rules.length > 0 && (
@@ -156,17 +160,14 @@ const crossSource = (target: RefTarget) =>
       padding-block-end: var(--space-3xs);
       border-block-end: var(--border-width) solid var(--color-rule-strong);
       font-family: var(--font-ui);
-      font-size: var(--detail-margin-label-size);
-      font-weight: var(--font-weight-strong);
-      letter-spacing: var(--detail-margin-label-tracking);
+      font-size: var(--label-size-sm);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
       line-height: var(--leading-ui);
       text-transform: uppercase;
-      color: var(--color-text-muted);
+      color: var(--label-color);
     }
 
-    .entry-margin__count {
-      font-variant-numeric: tabular-nums;
-    }
 
     .entry-margin__toc-list {
       margin: 0;

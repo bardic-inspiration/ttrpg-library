@@ -300,7 +300,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
             ← Back to {previous.item.title}
           </Button>
         )}
-        <p class={`eyebrow hover-preview__eyebrow${content.kind === 'rule' ? ' hover-preview__eyebrow--rule' : ''}`}>
+        <p class={`label hover-preview__eyebrow${content.kind === 'rule' ? ' hover-preview__eyebrow--rule' : ''}`}>
           {content.kind === 'rule' ? content.item.pageTitle : content.eyebrow}
         </p>
         <h2 class="hover-preview__title">{label}</h2>

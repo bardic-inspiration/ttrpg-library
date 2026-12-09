@@ -18,14 +18,40 @@
     gap: var(--space-2xs);
   }
 
-  /* An eyebrow: a small uppercase label above a title, in the element's accent or the muted ink. */
-  .eyebrow {
+  /*
+   * Label (docs/styling.md#hierarchy-and-standards): a small uppercase label in the UI face, in the
+   * muted ink; a type key adds --accent. The map diagram's own .label (SVG text) is not one.
+   */
+  .label:not(svg .label) {
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--eyebrow-color);
+    color: var(--label-color);
+  }
+
+  .label--sm:not(svg .label) {
+    font-size: var(--label-size-sm);
+  }
+
+  .label--xs:not(svg .label) {
+    font-size: var(--label-size-xs);
+  }
+
+  .label--accent:not(svg .label) {
+    --label-color: var(--accent);
+  }
+
+  /* Meta: footers, provenance, and the line under a title, in the muted ink or the secondary. */
+  .meta {
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
+  }
+
+  .meta--secondary {
+    color: var(--color-text-secondary);
   }
 
   .measure {

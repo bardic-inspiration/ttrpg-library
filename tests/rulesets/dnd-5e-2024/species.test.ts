@@ -2,7 +2,7 @@
 // components, its schema and checks, and its page.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from '../../site/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
@@ -103,7 +103,7 @@ describe('the page', async () => {
   const paths = refPaths([data], all);
   const dragonborn = all.find(({ entry }) => entry.id === 'dragonborn')!;
   const renderIn = async (mode: 'screen' | 'print') =>
-    (await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...dragonborn, names, paths, components: dragonborn.components, mode } })).replace(
+    (await (await createContainer()).renderToString(EntryTemplate, { props: { ...dragonborn, names, paths, components: dragonborn.components, mode } })).replace(
       / data-astro-cid-\w+/g,
       '',
     );

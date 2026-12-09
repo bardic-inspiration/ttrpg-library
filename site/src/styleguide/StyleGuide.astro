@@ -8,6 +8,7 @@
 // fixtures (docs/styling.md#refinement-workflow), and the Collection drawer shows
 // its populated (with export controls) and empty states (docs/export.md#controls).
 import Base from '../layouts/Base.astro';
+import Count from '../components/shared/Count.tsx';
 import EntryTemplate from '../components/templates/EntryTemplate.astro';
 import PrintEntry from '../components/print/PrintEntry.astro';
 
@@ -188,13 +189,22 @@ const modes = ['screen', 'capture'] as const;
         <li><p class="sg-heading" style={`font-size: var(--text-h${level})`}>Heading level {level}</p><code>h{level} · --text-h{level}</code></li>
       ))}
     </ul>
-    <h3>Titles and eyebrows</h3>
-    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. An eyebrow sits above a title in the muted ink or its accent.</p>
+    <h3>Titles, labels, and meta</h3>
+    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. A label sits above a title or over a value in the muted ink, or in a type's accent. Meta is a line of detail under a title.</p>
     <ul class="sg-list">
       {['--title-landing', '--title-page', '--title-detail'].map((name) => (
         <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
       ))}
-      <li><p class="eyebrow">Creature · CR 2 · Beast</p><code>.eyebrow</code></li>
+      {['--section-title-size', '--card-title-size', '--card-title-size-compact', '--panel-title-size'].map((name) => (
+        <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
+      ))}
+      <li><p class="label">Creature · CR 2 · Beast</p><code>.label · --label-size</code></li>
+      <li><p class="label label--sm">Hit points</p><code>.label--sm · --label-size-sm</code></li>
+      <li><p class="label label--xs">Homebrew</p><code>.label--xs · --label-size-xs, inside a badge</code></li>
+      <li data-type="creature"><p class="label label--accent">Creature · CR 2</p><code>.label--accent</code></li>
+      <li><p class="meta">Dragon's Hoard · 3 of 40</p><code>.meta · --meta-size</code></li>
+      <li><p class="meta meta--secondary">A summary line in the secondary ink.</p><code>.meta--secondary</code></li>
+      <li><p><Count value={3} /> <Count value={0} /> <Count variant="plain" value={329} /></p><code>Count · pill, pill at zero, plain</code></li>
     </ul>
     <h3>Links</h3>
     <ul class="sg-list">

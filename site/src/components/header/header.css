@@ -139,11 +139,11 @@
     margin: 0;
     padding: var(--space-3xs) var(--space-s);
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
   }
 
   .palette__option {
@@ -218,17 +218,17 @@
 
   .palette__preview-eyebrow {
     margin: 0;
-    --eyebrow-color: var(--accent);
+    --label-color: var(--accent);
   }
 
   .palette__preview-inner--rule .palette__preview-eyebrow {
-    --eyebrow-color: var(--accent-rule);
+    --label-color: var(--accent-rule);
   }
 
   .palette__preview-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--palette-title-size);
+    font-size: var(--panel-title-size);
     font-weight: var(--font-weight-display);
     letter-spacing: var(--display-tracking);
     line-height: var(--leading-heading);
@@ -292,17 +292,17 @@
 
   .hover-preview__eyebrow {
     margin: 0;
-    --eyebrow-color: var(--accent);
+    --label-color: var(--accent);
   }
 
   .hover-preview__eyebrow--rule {
-    --eyebrow-color: var(--accent-rule);
+    --label-color: var(--accent-rule);
   }
 
   .hover-preview__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--hover-preview-title-size);
+    font-size: var(--panel-title-size);
     font-weight: var(--font-weight-display);
     letter-spacing: var(--display-tracking);
     line-height: var(--leading-heading);

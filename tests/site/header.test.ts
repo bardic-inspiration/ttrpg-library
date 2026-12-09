@@ -283,7 +283,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     await act(() => library());
     expect(collectionButton().textContent).toBe('Collection, 2 entries');
     expect(collectionButton().getAttribute('aria-haspopup')).toBe('dialog');
-    expect(collectionButton().querySelector('.button__count')?.textContent).toBe('2');
+    expect(collectionButton().querySelector('.count')?.textContent).toBe('2');
     expect(collectionButton().closest('.header-actions__cart')?.querySelectorAll(':scope > *')).toHaveLength(2);
     expect(root.querySelector('.header-actions__cart > .set-actions')).toBeNull();
     expect(drawer().open).toBe(false);
@@ -369,7 +369,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     expect(bookmark('Cinder Hound').getAttribute('aria-pressed')).toBe('false');
     await act(async () => bookmark('Cinder Hound').click());
     expect(bookmark('Cinder Hound').getAttribute('aria-pressed')).toBe('true');
-    expect(collectionButton().querySelector('.button__count')?.textContent).toBe('1');
+    expect(collectionButton().querySelector('.count')?.textContent).toBe('1');
     expect(toast.textContent).toContain('Cinder Hound');
     await act(async () => collectionButton().click());
     await vi.waitFor(() => expect(groups()).toEqual([['Creatures · 1', ['Cinder Hound']]]));

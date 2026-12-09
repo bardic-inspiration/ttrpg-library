@@ -113,10 +113,10 @@
   .site-search__recent {
     border-block-start: var(--border-width) solid var(--color-rule);
     font-family: var(--font-ui);
-    font-size: var(--entry-row-key-size);
+    font-size: var(--label-size);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
   }
 
   .site-search__option + .site-search__recent {

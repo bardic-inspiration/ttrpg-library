@@ -239,11 +239,11 @@
   .rules-preview__caused-title {
     margin: 0;
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
   }
 
   .rules-preview__caused-total {
@@ -374,11 +374,11 @@
     block-size: var(--rail-medal-size);
     translate: -50% -50%;
     border: var(--border-width-strong) solid var(--accent);
-    border-radius: var(--radius-chip);
+    border-radius: var(--chip-radius);
     background: var(--color-sheet-raised);
     color: var(--accent);
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
+    font-size: var(--label-size);
     font-weight: var(--font-weight-strong);
     line-height: normal;
     transition:
@@ -406,7 +406,7 @@
     inline-size: var(--rail-bubble-size);
     block-size: var(--rail-bubble-size);
     translate: calc(var(--rail-bubble-size) * -1.5) -50%;
-    border-radius: var(--radius-chip);
+    border-radius: var(--chip-radius);
     background: var(--accent);
     color: var(--color-on-accent);
     font-family: var(--font-heading);
