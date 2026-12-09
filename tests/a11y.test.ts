@@ -33,23 +33,22 @@ describe('a11yPages (docs/styling.md#accessibility)', () => {
     expect(a11yPages([record('item', 'wand', { 'stats.rarity': 'very-rare' })])[1]!.path).toBe('dnd-5e-2024/item/?f.stats.rarity=very-rare');
   });
 
-  it('checks each rules page, then the Extensions page of a ruleset that has one', () => {
+  it('checks each rules page, grouped by ruleset', () => {
     const pages = a11yPages([], [
-      { ruleset: 'dnd-5e-2024', id: 'glossary', title: 'Glossary', extensions: true },
-      { ruleset: 'dnd-5e-2024', id: 'weapons', title: 'Weapons', extensions: true },
-      { ruleset: 'fixture-rules', id: 'terms', title: 'Terms', extensions: false },
+      { ruleset: 'dnd-5e-2024', id: 'glossary', title: 'Glossary' },
+      { ruleset: 'dnd-5e-2024', id: 'weapons', title: 'Weapons' },
+      { ruleset: 'fixture-rules', id: 'terms', title: 'Terms' },
     ]);
     expect(pages.slice(0, 2).map((p) => p.path)).toEqual(['dnd-5e-2024/', 'fixture-rules/']);
     expect(pages.slice(2)).toEqual([
       { label: 'rules page: Glossary', path: 'dnd-5e-2024/rules/glossary/' },
       { label: 'rules page: Weapons', path: 'dnd-5e-2024/rules/weapons/' },
-      { label: 'rules page: Extensions', path: 'dnd-5e-2024/rules/extensions/' },
       { label: 'rules page: Terms', path: 'fixture-rules/rules/terms/' },
     ]);
   });
 
   it('checks every source page last', () => {
-    const pages = a11yPages([record('creature', 'cinder-hound', {})], [{ ruleset: 'dnd-5e-2024', id: 'glossary', title: 'Glossary', extensions: false }], [
+    const pages = a11yPages([record('creature', 'cinder-hound', {})], [{ ruleset: 'dnd-5e-2024', id: 'glossary', title: 'Glossary' }], [
       { ruleset: 'dnd-5e-2024', slug: 'srd-5-2' },
       { ruleset: 'dnd-5e-2024', slug: 'uncollected-bardic-inspiration' },
     ]);

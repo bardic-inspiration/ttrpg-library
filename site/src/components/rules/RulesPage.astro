@@ -109,7 +109,7 @@ const isList = page.layout === 'list';
         }
         const slash = block.group.indexOf('/');
         const tree = ctx.data.groups.get(block.group.slice(0, slash));
-        return tree && <RuleSection kind="group" ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} table={block.view === 'table'} />;
+        return tree && <RuleSection kind="group" ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} table={block.view === 'table'} combined={block.view === 'combined'} />;
       })}
 
       {extensions.length > 0 && (
@@ -204,6 +204,32 @@ const isList = page.layout === 'list';
       margin: 0;
       font-family: var(--font-heading);
       font-size: var(--section-title-size);
+      color: var(--accent-rule);
+    }
+
+    /* A section's own heading has no rule above it when it opens the sheet. */
+    .rules-page > :global(.rules-section:first-child) {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    /* A section nested in another sits a block below the text before it. */
+    .rules-page :global(.rule-prose > .rule-prose) {
+      margin-block-start: var(--flow-block);
+    }
+
+    /* Headings under a section's title read smaller than it, in the same accent. */
+    .rules-page :global(.section-heading__title:is(h3, h4, h5, h6)) {
+      font-size: var(--rules-subheading-size);
+      color: var(--accent-rule);
+    }
+
+    /* A collapsible section's title reads as a section's, with its chevron at the start. */
+    .rules-page :global(.rule-prose__collapsible-title) {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--section-title-size);
+      font-weight: var(--font-weight-strong);
       color: var(--accent-rule);
     }
 

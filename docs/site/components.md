@@ -82,7 +82,8 @@ serve. Details of each are in [Component reference](#component-reference).
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
-| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages |
+| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps |
+| Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
 
 The set also holds the interaction primitives the patterns above build on:
 Disclosure, Button, Controls (Checkbox, Toggle, PressButton, Segmented,
@@ -139,6 +140,10 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **Throughline list** (`.throughline`, in `shared.css`). A bullet list as small
+  dots on a thin line, each item's lead-in term (bold or bold italic) over its
+  text: smaller and lighter than the timeline. A rules page's markdown bullet
+  lists render as one (`renderMarkdown`'s `throughline` option).
 - **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
   auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
@@ -148,7 +153,8 @@ caller styles it.
   selectable rows, bookmarks, grouping; columns are the registry's
   `ColumnDef`); `static` is a read-only table of `columns` and `rows`, in the
   markdown tables' box and head, with optional `zebra`, `hover`, `compact`
-  density, and `scroll` row and box styles, used by rules, spell, spawn,
+  density, and `scroll` row and box styles, and a `divider` row (one cell across
+  the table, on its own background, naming the rows after it), used by rules, spell, spawn,
   level, and calculator tables; `ability-strip` is a creature's or
   character's six scores as a strip of boxes on screen, keeping the plain
   table for print. A cell renders by its `kind` through one map in

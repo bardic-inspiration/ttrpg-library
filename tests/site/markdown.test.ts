@@ -21,4 +21,11 @@ describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
     const names = new Map([['spell/fireball', 'Fireball']]);
     expect(renderMarkdown('Casts {ref:spell/fireball}.', { names, ruleset: 'dnd-5e-2024', plain: true })).toBe('<p>Casts Fireball.</p>\n');
   });
+
+  it('draws bullet lists as throughline lists only when asked, leaving numbered lists alone', () => {
+    expect(renderMarkdown('- a\n- b')).toContain('<ul>');
+    const html = renderMarkdown('- ***Term.*** a\n- b\n\n1. c', undefined, { throughline: true });
+    expect(html).toContain('<ul class="throughline">');
+    expect(html).toContain('<ol>');
+  });
 });

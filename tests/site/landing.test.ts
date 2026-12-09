@@ -182,7 +182,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     const rules = main.slice(main.indexOf('id="rules"'), main.indexOf('id="sources"'));
     expect(rules).toMatch(/<ul class="entry-rows landing__rules"/);
     expect(rules).toMatch(/<li class="entry-row"[^>]*><a href="\/dnd-5e-2024\/rules\/conditions\/"[^>]*><span class="entry-row__name"[^>]*>Conditions<\/span><span class="entry-row__key"[^>]*>\d+ sections<\/span><\/a><\/li>/);
-    expect(rules).toMatch(/<span class="entry-row__name"[^>]*>Extensions<\/span><\/a>/);
+    expect(rules).not.toContain('Extensions');
   });
 
   it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {

@@ -2,7 +2,7 @@
 // read from the built library.json, a Library filtered to a type and
 // a facet, one detail page per type that has an entry, and the print view (docs/export.md#print)
 // showing those same entries. A type with no entries has no detail page to check yet. Then every rules
-// page (docs/site.md#rules-pages), the Extensions page of a ruleset that has one, and every source page
+// page (docs/site.md#rules-pages) and every source page
 // (docs/site.md#source-pages).
 
 import { SITE_BASE } from '../../lib/site.ts';
@@ -36,12 +36,11 @@ function filterFor(record: IndexRecord): string | undefined {
   return undefined;
 }
 
-/** A rules page from a ruleset's rules/pages.json, and whether the ruleset has an Extensions page. */
+/** A rules page from a ruleset's rules/pages.json. */
 export interface RulesPageRef {
   ruleset: string;
   id: string;
   title: string;
-  extensions: boolean;
 }
 
 /** A built source page: its ruleset and the last segment of its path. */
@@ -76,9 +75,7 @@ export function a11yPages(records: IndexRecord[], rulesPages: RulesPageRef[] = [
     });
   }
   for (const ruleset of new Set(rulesPages.map((p) => p.ruleset))) {
-    const own = rulesPages.filter((p) => p.ruleset === ruleset);
-    for (const page of own) pages.push({ label: `rules page: ${page.title}`, path: `${ruleset}/rules/${page.id}/` });
-    if (own.some((p) => p.extensions)) pages.push({ label: 'rules page: Extensions', path: `${ruleset}/rules/extensions/` });
+    for (const page of rulesPages.filter((p) => p.ruleset === ruleset)) pages.push({ label: `rules page: ${page.title}`, path: `${ruleset}/rules/${page.id}/` });
   }
   for (const page of sourcePages) pages.push({ label: `source page: ${page.slug}`, path: `${page.ruleset}/sources/${page.slug}/` });
   return pages;

@@ -6,7 +6,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { placeRules } from '../../../lib/rules.ts';
+import { placeRules, rulePaths } from '../../../lib/rules.ts';
 import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { EquipmentStats, ItemStats } from '../../../rulesets/dnd-5e-2024/types.ts';
@@ -125,12 +125,13 @@ describe('the equipment pages', async () => {
     for (const p of data.primitives.filter((p) => ['armor'].includes(ruleset.derive(p.type, p.stats, data).category as string))) {
       expect(html).toContain(`id="equipment-${p.id}"`);
     }
+    // The armor reads as one table: each category is a delineator row, which a link to the category lands on.
     for (const g of ['armor', 'light-armor', 'medium-armor', 'heavy-armor', 'shields']) expect(html).toContain(`id="equipment-${g}"`);
+    expect(html).toMatch(/<tr[^>]*id="equipment-light-armor"/);
+    expect(html).toContain('data-table__divider');
     const order = ['hide-armor', 'chain-shirt', 'scale-mail', 'breastplate', 'half-plate-armor'].map((id) => html.indexOf(`id="equipment-${id}"`));
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(textOf(html)).toContain('Medium Armor (5 Minutes to Don and 1 Minute to Doff)');
-    // Adamantine Armor names Medium and Heavy Armor and excludes Hide Armor.
-    expect(html).toMatch(/id="equipment-medium-armor"[\s\S]*Base of[\s\S]*Adamantine Armor/);
+    expect(textOf(html)).toContain('Medium armor 5 minutes 1 minute');
   });
 
   it('show weapon properties and mastery properties, linked from each weapon', async () => {
@@ -140,8 +141,52 @@ describe('the equipment pages', async () => {
     expect(masteries).toContain('id="mastery-property-vex"');
     expect(html).toMatch(/id="equipment-rapier"[\s\S]*href="\/dnd-5e-2024\/rules\/weapons\/#weapon-property-finesse">Finesse<\/a>/);
     expect(html).toMatch(/id="weapon-property-finesse"[\s\S]*Weapons[\s\S]*Dagger/);
-    // Melee Weapons, a union, lists its members as links.
-    expect(html).toMatch(/id="equipment-melee-weapons"[\s\S]*#equipment-club">Club<\/a>/);
+    // Melee Weapons, a union, has no section; a link to it lands on Weapons.
+    expect(html).not.toContain('id="equipment-melee-weapons"');
+    expect(rulePaths(data).get('equipment/melee-weapons')).toBe('dnd-5e-2024/rules/weapons/#equipment-weapons');
+  });
+});
+
+describe('the rules pages’ presentation', async () => {
+  const all = loadLibrary([await item('adamantine-armor')], [data]);
+  const ctx = rulesContext(data, all, [data]);
+  const page = (id: string) => data.pages.find((p) => p.id === id)!;
+
+  it('read a rules list as a throughline list, with its terms over their text', async () => {
+    const html = await render(RulesPage, { ctx, page: page('weapons') });
+    expect(html).toMatch(/<ul class="throughline">\s*<li><em><strong>Category\.<\/strong><\/em> Every weapon/);
+  });
+
+  it('draw a weapon’s dice as icons in its table, each die of a roll its own, and name the groups under Simple Weapons Melee and Ranged', async () => {
+    const html = await render(RulesPage, { ctx, page: page('weapons') });
+    const greatsword = html.slice(html.indexOf('id="equipment-greatsword"'), html.indexOf('id="equipment-halberd"'));
+    expect(greatsword.match(/class="die"/g)).toHaveLength(2);
+    expect(greatsword).not.toContain('2d6');
+    const headings = [...html.matchAll(/<h[34] class="section-heading__title">([^<]*)</g)].map((m) => m[1]);
+    expect(headings).toEqual(['Simple Weapons', 'Melee', 'Ranged', 'Martial Weapons', 'Melee', 'Ranged']);
+  });
+
+  it('put the armor’s donning and doffing in a table of its own, apart from the one armor table', async () => {
+    const html = await render(RulesPage, { ctx, page: page('armor') });
+    expect(html.match(/<table/g)).toHaveLength(2);
+    expect(textOf(html)).toContain('Donning and Doffing How long it takes to don or doff armor depends on its category.');
+    expect(html.indexOf('Donning and Doffing')).toBeLessThan(html.indexOf('id="equipment-armor"'));
+  });
+
+  it('show magic items as a timeline of dots and crafting as numbered steps', async () => {
+    const html = await render(RulesPage, { ctx, page: page('equipment') });
+    const magic = html.slice(html.indexOf('id="section-magic-items"'), html.indexOf('id="section-crafting-nonmagical-items"'));
+    expect(magic).toContain('feature-timeline');
+    expect(magic).not.toContain('feature-medal');
+    const crafting = html.slice(html.indexOf('id="section-crafting-nonmagical-items"'), html.indexOf('id="section-brewing-potions-of-healing"'));
+    expect(crafting.match(/class="[^"]*feature-timeline__item/g)).toHaveLength(3);
+    expect(textOf(crafting)).toMatch(/1\s*Tools[\s\S]*2\s*Raw Materials[\s\S]*3\s*Time/);
+  });
+
+  it('put each lifestyle in a table row with its food and drink prices, and the food and drink prices alone in their table', async () => {
+    const html = await render(RulesPage, { ctx, page: page('equipment') });
+    expect(textOf(html)).toContain('Lifestyle Cost Inn Stay Meal Description Wretched Free');
+    expect(textOf(html)).toContain('Item Cost Ale (mug) 4 CP Bread (loaf) 2 CP Cheese (wedge) 1 SP Wine, Common (bottle) 2 SP Wine, Fine (bottle) 10 GP');
   });
 });
 

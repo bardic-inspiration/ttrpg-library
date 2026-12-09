@@ -23,8 +23,7 @@ where it's licensed).
   official content and each ruleset's publisher.
 - [Licenses](../../docs/licensing.md#licenses).
 - [Contents sidebar](../../docs/site.md#contents-sidebar) and
-  [Landing page](../../docs/site.md#landing-page): each ruleset's rules pages
-  and its Extensions page.
+  [Landing page](../../docs/site.md#landing-page): each ruleset's rules pages.
 
 ## Design
 

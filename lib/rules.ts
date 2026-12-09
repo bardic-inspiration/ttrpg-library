@@ -21,6 +21,8 @@ export interface RulesGroup {
   union?: string[];
   note?: string;
   text?: string;
+  /** The heading it takes on its rules page when that reads shorter than its name under its parent ("Melee" under "Simple Weapons"). */
+  heading?: string;
 }
 
 /** A group with its type, as a link target. */
@@ -31,12 +33,20 @@ export interface ProseSection {
   title: string;
   text?: string;
   sections?: ProseSection[];
+  /** How the section reads: closed under its title, or its nested sections on a timeline of dots (`timeline`) or numbered steps (`steps`). */
+  display?: ProseDisplay;
 }
 
-export type PageBlock = (Omit<ProseSection, 'title'> & { title?: string; kind: 'prose' }) | { kind: 'primitives'; type: string; crossList?: string[]; view?: RulesView; rail?: 'alpha' } | { kind: 'group'; group: string; view?: RulesView };
+/** How a prose section reads, beside plain text under a heading. */
+export type ProseDisplay = 'collapsible' | 'timeline' | 'steps';
 
-/** How a block's members read on a rules page: as sections, or as one table. */
-export type RulesView = 'sections' | 'table';
+export type PageBlock =
+  | (Omit<ProseSection, 'title'> & { title?: string; kind: 'prose' })
+  | { kind: 'primitives'; type: string; title?: string; text?: string; crossList?: string[]; view?: RulesView; rail?: 'alpha' }
+  | { kind: 'group'; group: string; view?: RulesView };
+
+/** How a block's members read on a rules page: as sections, as one table per group, or as one table across groups. */
+export type RulesView = 'sections' | 'table' | 'combined';
 
 export interface RulesPage {
   id: string;
@@ -94,6 +104,14 @@ export class GroupTree {
     return [...kids.filter((g) => !g.union), ...kids.filter((g) => g.union)];
   }
 
+  /**
+   * The groups a rules page shows as sections under `id`, in file order: its children without the
+   * unions, which exist for filters and for naming a group of groups, not as sections of their own.
+   */
+  sections(id: string | undefined): RulesGroup[] {
+    return this.groups.filter((g) => g.parent === id && !g.union);
+  }
+
   /** `id` and every group nested in it, at any depth. */
   descendants(id: string): Set<string> {
     const out = new Set<string>([id]);
@@ -134,6 +152,9 @@ export class GroupTree {
     return members.filter((m) => this.contains(id, m)).sort(byName);
   }
 }
+
+/** A group's heading on its rules page. */
+export const groupHeading = (group: Pick<RulesGroup, 'name' | 'heading'>): string => group.heading ?? group.name;
 
 export const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name);
 
@@ -255,10 +276,18 @@ export function sortMembers<T extends Member>(group: RulesGroup, members: T[], d
 export const typedGroups = (data: RulesData): TypedGroup[] =>
   [...data.groups.values()].flatMap((tree) => tree.groups.map((g) => ({ ...g, type: tree.type })));
 
-/** Primitive and group key → path under the site base, for links. */
+/**
+ * Primitive and group key → path under the site base, for links. A union group has no section on
+ * its page, so a link to it lands on the section of the group it sits in.
+ */
 export function rulePaths(data: RulesData): Map<string, string> {
   const { pages } = placeRules(data);
-  return new Map([...pages].map(([key, page]) => [key, rulePath(data.ruleset, page, key)]));
+  const anchorKey = (key: string): string => {
+    const slash = key.indexOf('/');
+    const group = data.groups.get(key.slice(0, slash))?.byId.get(key.slice(slash + 1));
+    return group?.union && group.parent !== undefined ? ruleKey({ type: key.slice(0, slash), id: group.parent }) : key;
+  };
+  return new Map([...pages].map(([key, page]) => [key, rulePath(data.ruleset, page, anchorKey(key))]));
 }
 
 /** Primitive and group key → name. */

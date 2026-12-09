@@ -6,21 +6,26 @@
 //   group  a group's anchored heading with its note, its opening text, its links, then its members
 //          (a leaf group), each a section of its own, or the groups nested in it. A union group
 //          lists its members as links instead.
-//   prose  SRD chapter text that isn't a primitive, with its nested sections a level down. A
+//   prose  SRD chapter text that isn't a primitive, with its nested sections a level down, or on a
+//          timeline of dots or numbered steps, or closed under its title, as its `display` says. A
 //          titled section at the top of the page is anchored at `section-<title>`, so the page's
 //          contents link to it, and carries a Copy link button.
-import { anchorId, ruleKey, sortMembers, type GroupTree, type ProseSection } from '../../../../lib/rules';
+import { anchorId, groupHeading, ruleKey, sortMembers, type GroupTree, type ProseSection } from '../../../../lib/rules';
 import { sectionId } from '../../lib/accordion';
 import { renderMarkdown } from '../../lib/markdown';
 import type { RulesContext } from '../../lib/rules';
-import { url } from '../../lib/url';
 import registry from '@library/config/types.json';
+import Accordion from '../templates/parts/Accordion.astro';
+import Heading from '../templates/parts/Heading.astro';
+import Timeline from '../templates/parts/Timeline.astro';
+import TimelineItem from '../templates/parts/TimelineItem.astro';
 import CardCollection from '../shared/CardCollection.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RefLinks from './RefLinks.astro';
 import RulesTable from './RulesTable.astro';
+import type { RulesTableMember } from '../../lib/rules-table';
 
 interface Base {
   level: number;
@@ -41,8 +46,9 @@ interface GroupProps extends Base {
   ctx: RulesContext;
   tree: GroupTree;
   id: string;
-  /** The group's members read as one table (the block's `view`). */
+  /** How the group's members read (the block's `view`): a table each, or one table across the leaf groups under it. */
   table?: boolean;
+  combined?: boolean;
 }
 interface ProseProps extends Base {
   kind: 'prose';
@@ -72,7 +78,7 @@ if (props.kind === 'text') {
   id = anchorId(ruleKey({ type: props.tree.type, id: props.id }));
   type = props.tree.type;
   top = level === 2;
-  copyTitle = props.tree.byId.get(props.id)!.name;
+  copyTitle = groupHeading(props.tree.byId.get(props.id)!);
   sectionClass = ['rule-group', top && 'rules-section'];
 } else {
   title = props.section.title;
@@ -88,7 +94,7 @@ const group = props.kind === 'group' ? props.tree.byId.get(props.id)! : undefine
 const tree = props.kind === 'group' ? props.tree : undefined;
 const key = props.kind === 'group' ? ruleKey({ type: props.tree.type, id: props.id }) : undefined;
 const primitives = tree ? props.kind === 'group' && props.ctx.data.primitives.filter((p) => p.type === tree.type) : [];
-const children = props.kind === 'group' && tree ? tree.children(props.id) : [];
+const children = props.kind === 'group' && tree && !props.combined ? tree.sections(props.id) : [];
 const members = props.kind === 'group' && tree && primitives && tree.isLeaf(props.id) ? sortMembers(group!, tree.membersOf(props.id, primitives), props.ctx.derive) : [];
 // A type whose primitives read as cards (its registry template is a card) lays its members out as a grid of them.
 const template =
@@ -96,11 +102,30 @@ const template =
     ? (registry as Record<string, { types: Record<string, { template?: string }> }>)[props.ctx.data.ruleset]?.types[tree.type]?.template
     : undefined;
 const cards = template === 'equipment-card';
-const unionMembers = props.kind === 'group' && tree && primitives && group?.union ? tree.allMembers(props.id, primitives) : [];
+// One table across a group's leaf groups: a delineator row for each, then its members.
+const combinedRows: RulesTableMember[] = [];
+if (props.kind === 'group' && props.combined && tree && primitives) {
+  const addLeaves = (id: string) => {
+    const own = tree.byId.get(id)!;
+    const below = tree.sections(id);
+    if (below.length > 0) below.forEach((child) => addLeaves(child.id));
+    else {
+      combinedRows.push({ divider: groupHeading(own), key: anchorId(ruleKey({ type: tree.type, id })) });
+      combinedRows.push(...sortMembers(own, tree.membersOf(id, primitives), props.ctx.derive).map((primitive) => ({ primitive })));
+    }
+  };
+  addLeaves(props.id);
+}
+// A prose section's display: nested sections on a timeline, or the whole section closed under its title.
+const display = props.kind === 'prose' ? props.section.display : undefined;
+const steps = display === 'steps';
+const timeline = display === 'timeline' || steps;
+const nested = props.kind === 'prose' ? (props.section.sections ?? []) : [];
+const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline: true }) : '');
 ---
 <section
   class:list={sectionClass}
-  id={id}
+  id={display === 'collapsible' ? undefined : id}
   data-type={type}
   data-rules-section={top ? '' : undefined}
   data-rules-title={top && copyTitle ? copyTitle : undefined}
@@ -117,17 +142,14 @@ const unionMembers = props.kind === 'group' && tree && primitives && group?.unio
   {props.kind === 'group' && group && tree && key && refs && (
     <>
       <SectionHeading level={level}>
-        <Fragment slot="title">{group.name}{group.note && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
-        <CopyLinkButton slot="action" class="rule-copy" target={id} title={group.name} />
+        <Fragment slot="title">{groupHeading(group)}{group.note && !props.combined && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
+        <CopyLinkButton slot="action" class="rule-copy" target={id} title={groupHeading(group)} />
       </SectionHeading>
-      {group.text && <div class="rule-group__text" set:html={renderMarkdown(group.text, refs)} />}
+      {group.text && <div class="rule-group__text" set:html={html(group.text)} />}
       <RefLinks ctx={props.ctx} key={key} />
-      {unionMembers.length > 0 && (
-        <ul class="rule-group__union">
-          {unionMembers.map((p) => <li><a href={url(props.ctx.paths.get(ruleKey(p)) ?? '')}>{p.name}</a></li>)}
-        </ul>
-      )}
-      {props.table ? (
+      {props.combined ? (
+        <RulesTable ctx={props.ctx} primitives={combinedRows} />
+      ) : props.table ? (
         <RulesTable ctx={props.ctx} primitives={members.map((primitive) => ({ primitive }))} />
       ) : cards ? (
         <CardCollection>
@@ -139,7 +161,13 @@ const unionMembers = props.kind === 'group' && tree && primitives && group?.unio
       {children.map((child) => <Astro.self kind="group" ctx={props.ctx} tree={tree} id={child.id} level={level + 1} table={props.table} />)}
     </>
   )}
-  {props.kind === 'prose' && refs && (
+  {props.kind === 'prose' && refs && (display === 'collapsible' ? (
+    <Accordion level={level} id={id} class="rule-prose__collapsible" headingClass="rule-prose__collapsible-title">
+      <Fragment slot="title">{title}</Fragment>
+      {props.section.text && <div set:html={html(props.section.text)} />}
+      {nested.map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}
+    </Accordion>
+  ) : (
     <>
       {title && (
         id ? (
@@ -151,10 +179,22 @@ const unionMembers = props.kind === 'group' && tree && primitives && group?.unio
           <SectionHeading level={level} title={title} />
         )
       )}
-      {props.section.text && <div set:html={renderMarkdown(props.section.text, refs)} />}
-      {(props.section.sections ?? []).map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}
+      {props.section.text && <div set:html={html(props.section.text)} />}
+      {timeline ? (
+        <Timeline compact>
+          {nested.map((inner, index) => (
+            <TimelineItem medal={steps ? { num: index + 1, label: `Step ${index + 1}` } : undefined} size="dot">
+              <Heading level={level + 1} class="rule-timeline__title">{inner.title}</Heading>
+              {inner.text && <div set:html={html(inner.text)} />}
+              {(inner.sections ?? []).map((deeper) => <Astro.self kind="prose" ctx={props.ctx} section={deeper} level={level + 2} />)}
+            </TimelineItem>
+          ))}
+        </Timeline>
+      ) : (
+        nested.map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)
+      )}
     </>
-  )}
+  ))}
 </section>
 
 <style>
@@ -173,6 +213,16 @@ const unionMembers = props.kind === 'group' && tree && primitives && group?.unio
 
     .rule-group__note {
       font-weight: normal;
+    }
+
+    /* A timeline item's title reads as a feature card's, so the marker centers on its first line. */
+    :global(.feature-timeline__card .rule-timeline__title) {
+      margin: 0;
+      font-family: var(--statblock-heading-font);
+      font-size: var(--feature-title-size);
+      line-height: var(--feature-title-leading);
+      font-weight: var(--font-weight-label);
+      color: var(--accent-rule);
     }
   }
 </style>

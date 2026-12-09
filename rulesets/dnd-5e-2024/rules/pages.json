@@ -6,17 +6,15 @@
     "blocks": [
       {
         "kind": "prose",
-        "title": "Glossary Conventions",
-        "text": "The glossary uses the following conventions:\n\n**Tags in Brackets.** Some entries have a tag in brackets after the entry's name, as in \"Attack [{ref:glossary/action}].\" A tag—Action, {ref:glossary/area-of-effect}, {ref:glossary/attitude}, {ref:glossary/condition}, or {ref:glossary/hazard}—indicates that a rule is part of a family of rules. The tags also have glossary entries.\n\n**\"You.\"** The game's rules—in this glossary and elsewhere—often talk about something happening to you in the game world. That \"you\" refers to the creature or object that the rule applies to in a particular moment of play. For example, the \"you\" in the {ref:condition/prone} condition is a creature that currently has that condition.\n\n**\"See Also.\"** Some glossary entries include a *See also* section that points to other entries in the glossary, to other parts of this document, or both.\n\n**No Obsolete Terms.** The glossary contains definitions of current rules terms only. If you're looking for a term from an earlier version of the fifth edition rules, consult the index.\n\n**Abbreviations.** The abbreviations listed below appear in this glossary and elsewhere in the rules.\n\n- **AC** {ref:glossary/armor-class}\n- **C** Concentration\n- **CE** Chaotic Evil\n- **CG** Chaotic Good\n- **Cha.** Charisma\n- **CN** Chaotic Neutral\n- **Con.** Constitution\n- **CP** Copper Piece(s)\n- **CR** {ref:glossary/challenge-rating}\n- **DC** {ref:glossary/difficulty-class}\n- **Dex.** Dexterity\n- **EP** Electrum Piece(s)\n- **GM** Game Master\n- **GP** Gold Piece(s)\n- **HP** Hit Point(s)\n- **Int.** Intelligence\n- **LE** Lawful Evil\n- **LG** Lawful Good\n- **LN** Lawful Neutral\n- **M** Material component\n- **N** Neutral\n- **NE** Neutral Evil\n- **NG** Neutral Good\n- **NPC** Nonplayer character\n- **PB** Proficiency Bonus\n- **PP** Platinum Piece(s)\n- **R** Ritual\n- **S** Somatic component\n- **SP** Silver Piece(s)\n- **Str.** Strength\n- **V** Verbal component\n- **Wis.** Wisdom\n- **XP** Experience Point(s)"
-      },
-      {
-        "kind": "prose",
-        "title": "Rules Definitions",
-        "text": "Here are definitions of various rules."
+        "title": "Glossary Conventions and Abbreviations",
+        "text": "The glossary uses the following conventions:\n\n- **Tags in Brackets.** Some entries have a tag in brackets after the entry's name, as in \"Attack [{ref:glossary/action}].\" A tag—Action, {ref:glossary/area-of-effect}, {ref:glossary/attitude}, {ref:glossary/condition}, or {ref:glossary/hazard}—indicates that a rule is part of a family of rules. The tags also have glossary entries.\n- **\"You.\"** The game's rules—in this glossary and elsewhere—often talk about something happening to you in the game world. That \"you\" refers to the creature or object that the rule applies to in a particular moment of play. For example, the \"you\" in the {ref:condition/prone} condition is a creature that currently has that condition.\n- **\"See Also.\"** Some glossary entries include a *See also* section that points to other entries in the glossary, to other parts of this document, or both.\n- **No Obsolete Terms.** The glossary contains definitions of current rules terms only. If you're looking for a term from an earlier version of the fifth edition rules, consult the index.\n- **Abbreviations.** The abbreviations in the table below appear in this glossary and elsewhere in the rules.\n\n**Abbreviations**\n\n| Abbr. | Meaning | Abbr. | Meaning | Abbr. | Meaning |\n|---|---|---|---|---|---|\n| **AC** | {ref:glossary/armor-class} | **C** | Concentration | **CE** | Chaotic Evil |\n| **CG** | Chaotic Good | **Cha.** | Charisma | **CN** | Chaotic Neutral |\n| **Con.** | Constitution | **CP** | Copper Piece(s) | **CR** | {ref:glossary/challenge-rating} |\n| **DC** | {ref:glossary/difficulty-class} | **Dex.** | Dexterity | **EP** | Electrum Piece(s) |\n| **GM** | Game Master | **GP** | Gold Piece(s) | **HP** | Hit Point(s) |\n| **Int.** | Intelligence | **LE** | Lawful Evil | **LG** | Lawful Good |\n| **LN** | Lawful Neutral | **M** | Material component | **N** | Neutral |\n| **NE** | Neutral Evil | **NG** | Neutral Good | **NPC** | Nonplayer character |\n| **PB** | Proficiency Bonus | **PP** | Platinum Piece(s) | **R** | Ritual |\n| **S** | Somatic component | **SP** | Silver Piece(s) | **Str.** | Strength |\n| **V** | Verbal component | **Wis.** | Wisdom | **XP** | Experience Point(s) |",
+        "display": "collapsible"
       },
       {
         "kind": "primitives",
         "type": "glossary",
+        "title": "Rules Definitions",
+        "text": "Here are definitions of various rules.",
         "crossList": [
           "condition"
         ],
@@ -57,42 +55,12 @@
       {
         "kind": "prose",
         "title": "Lifestyle Expenses",
-        "text": "Lifestyle expenses summarize the cost of living in a fantasy world. They cover lodging, food, equipment maintenance, and other necessities.\n\nAt the start of each week or month (GM's choice), choose a lifestyle below—Wretched, Squalid, Poor, Modest, Comfortable, Wealthy, or Aristocratic—and pay the price to sustain that lifestyle.\n\nLifestyles have no inherent consequences, but the GM might take them into account when determining risks or how others perceive your character.",
-        "sections": [
-          {
-            "title": "Wretched (Free)",
-            "text": "You survive via chance and charity. You're often exposed to natural dangers as a result of sleeping outside."
-          },
-          {
-            "title": "Squalid (1 SP per Day)",
-            "text": "You spend the bare minimum for your necessities. You might be exposed to unhealthy conditions and opportunistic criminals."
-          },
-          {
-            "title": "Poor (2 SP per Day)",
-            "text": "You spend frugally for your necessities."
-          },
-          {
-            "title": "Modest (1 GP per Day)",
-            "text": "You support yourself at an average level."
-          },
-          {
-            "title": "Comfortable (2 GP per Day)",
-            "text": "You spend modestly for your necessities and enjoy a few luxuries."
-          },
-          {
-            "title": "Wealthy (4 GP per Day)",
-            "text": "You're accustomed to the finer things in life and might have servants."
-          },
-          {
-            "title": "Aristocratic (10 GP per Day)",
-            "text": "You pay for the best and might have a staff that supports your lifestyle. Others notice your wealth and might encourage you to share it, either legally or otherwise."
-          }
-        ]
+        "text": "Lifestyle expenses summarize the cost of living in a fantasy world. They cover lodging, food, equipment maintenance, and other necessities.\n\nAt the start of each week or month (GM's choice), choose a lifestyle below—Wretched, Squalid, Poor, Modest, Comfortable, Wealthy, or Aristocratic—and pay the price to sustain that lifestyle.\n\nLifestyles have no inherent consequences, but the GM might take them into account when determining risks or how others perceive your character.\n\n**Lifestyle Expenses (per Day)**\n\n| Lifestyle | Cost | Inn Stay | Meal | Description |\n|---|---|---|---|---|\n| Wretched | Free | — | — | You survive via chance and charity. You're often exposed to natural dangers as a result of sleeping outside. |\n| Squalid | 1 SP | 7 CP | 1 CP | You spend the bare minimum for your necessities. You might be exposed to unhealthy conditions and opportunistic criminals. |\n| Poor | 2 SP | 1 SP | 2 CP | You spend frugally for your necessities. |\n| Modest | 1 GP | 5 SP | 1 SP | You support yourself at an average level. |\n| Comfortable | 2 GP | 8 SP | 2 SP | You spend modestly for your necessities and enjoy a few luxuries. |\n| Wealthy | 4 GP | 2 GP | 3 SP | You're accustomed to the finer things in life and might have servants. |\n| Aristocratic | 10 GP | 4 GP | 6 SP | You pay for the best and might have a staff that supports your lifestyle. Others notice your wealth and might encourage you to share it, either legally or otherwise. |"
       },
       {
         "kind": "prose",
         "title": "Food, Drink, and Lodging",
-        "text": "The Food, Drink, and Lodging table gives prices for food and a single night's lodging. Prices for daily lodging and meals are included in your lifestyle's expenses.\n\n**Food, Drink, and Lodging**\n\n| Item | Cost |\n|---|---|\n| Ale (mug) | 4 CP |\n| Bread (loaf) | 2 CP |\n| Cheese (wedge) | 1 SP |\n| Inn Stay per Day | |\n| Squalid | 7 CP |\n| Poor | 1 SP |\n| Modest | 5 SP |\n| Comfortable | 8 SP |\n| Wealthy | 2 GP |\n| Aristocratic | 4 GP |\n| Meal | |\n| Squalid | 1 CP |\n| Poor | 2 CP |\n| Modest | 1 SP |\n| Comfortable | 2 SP |\n| Wealthy | 3 SP |\n| Aristocratic | 6 SP |\n| Wine (bottle) | |\n| Common | 2 SP |\n| Fine | 10 GP |"
+        "text": "The Food, Drink, and Lodging table gives prices for food and drink. Prices for daily lodging and meals are included in your lifestyle's expenses, listed in the Lifestyle Expenses table.\n\n**Food, Drink, and Lodging**\n\n| Item | Cost |\n|---|---|\n| Ale (mug) | 4 CP |\n| Bread (loaf) | 2 CP |\n| Cheese (wedge) | 1 SP |\n| Wine, Common (bottle) | 2 SP |\n| Wine, Fine (bottle) | 10 GP |"
       },
       {
         "kind": "prose",
@@ -145,7 +113,8 @@
               }
             ]
           }
-        ]
+        ],
+        "display": "timeline"
       },
       {
         "kind": "prose",
@@ -164,7 +133,8 @@
             "title": "Time",
             "text": "To determine how many days (working 8 hours a day) it takes to make an item, divide its purchase cost in GP by 10 (round a fraction up to a day). For example, you need 5 days to make a {ref:equipment/heavy-crossbow}, which sells for 50 GP.\n\nIf an item requires multiple days, the days needn't be consecutive.\n\nCharacters can combine their efforts to shorten the crafting time. Divide the time needed to create an item by the number of characters working on it. Normally, only one other character can assist you, but the GM might allow more assistants."
           }
-        ]
+        ],
+        "display": "steps"
       },
       {
         "kind": "prose",
@@ -198,7 +168,7 @@
     "blocks": [
       {
         "kind": "prose",
-        "text": "The Weapons table in this section shows the game's main weapons. The table lists the cost and weight of each weapon, as well as the following details:\n\n***Category.*** Every weapon falls into a category: Simple or Martial. Weapon proficiencies are usually tied to one of these categories. For example, you might have proficiency with Simple weapons.\n\n***Melee or Ranged.*** A weapon is classified as either Melee or Ranged. A Melee weapon is used to attack a target within 5 feet, whereas a Ranged weapon is used to attack at a greater distance.\n\n***Damage.*** The table lists the amount of damage a weapon deals when an attacker hits with it as well as the type of that damage.\n\n***Properties.*** Any properties a weapon has are listed in the Properties column. Each property is defined in the \"Properties\" section.\n\n***Mastery.*** Each weapon has a mastery property, which is defined in the \"Mastery Properties\" section. To use that property, you must have a feature that lets you use it."
+        "text": "The Weapons table in this section shows the game's main weapons. The table lists the cost and weight of each weapon, as well as the following details:\n\n- ***Category.*** Every weapon falls into a category: Simple or Martial. Weapon proficiencies are usually tied to one of these categories. For example, you might have proficiency with Simple weapons.\n- ***Melee or Ranged.*** A weapon is classified as either Melee or Ranged. A Melee weapon is used to attack a target within 5 feet, whereas a Ranged weapon is used to attack at a greater distance.\n- ***Damage.*** The table lists the amount of damage a weapon deals when an attacker hits with it as well as the type of that damage.\n- ***Properties.*** Any properties a weapon has are listed in the Properties column. Each property is defined in the \"Properties\" section.\n- ***Mastery.*** Each weapon has a mastery property, which is defined in the \"Mastery Properties\" section. To use that property, you must have a feature that lets you use it."
       },
       {
         "kind": "prose",
@@ -249,7 +219,7 @@
     "blocks": [
       {
         "kind": "prose",
-        "text": "The Armor table lists the game's main armor. The table includes the cost and weight of armor, as well as the following details:\n\n***Category.*** Every type of armor falls into a category: Light, Medium, or Heavy. The category determines how long it takes to don or doff the armor (as shown in the table).\n\n***Armor Class (AC).*** The table's Armor Class column tells you what your base AC is when you wear a type of armor. For example, if you wear {ref:equipment/leather-armor}, your base AC is 11 plus your Dexterity modifier, whereas your AC is 16 in {ref:equipment/chain-mail}.\n\n***Strength.*** If the table shows a Strength score in the Strength column for an armor type, that armor reduces the wearer's speed by 10 feet unless the wearer has a Strength score equal to or higher than the listed score.\n\n***Stealth.*** If the table shows \"{ref:glossary/disadvantage}\" in the Stealth column for an armor type, the wearer has Disadvantage on Dexterity (Stealth) checks."
+        "text": "The Armor table lists the game's main armor. The table includes the cost and weight of armor, as well as the following details:\n\n- ***Category.*** Every type of armor falls into a category: Light, Medium, or Heavy. The category determines how long it takes to don or doff the armor (as shown in the table).\n- ***Armor Class (AC).*** The table's Armor Class column tells you what your base AC is when you wear a type of armor. For example, if you wear {ref:equipment/leather-armor}, your base AC is 11 plus your Dexterity modifier, whereas your AC is 16 in {ref:equipment/chain-mail}.\n- ***Strength.*** If the table shows a Strength score in the Strength column for an armor type, that armor reduces the wearer's speed by 10 feet unless the wearer has a Strength score equal to or higher than the listed score.\n- ***Stealth.*** If the table shows \"{ref:glossary/disadvantage}\" in the Stealth column for an armor type, the wearer has Disadvantage on Dexterity (Stealth) checks."
       },
       {
         "kind": "prose",
@@ -272,9 +242,14 @@
         "text": "A creature can wear only one suit of armor at a time and wield only one {ref:equipment/shield} at a time."
       },
       {
+        "kind": "prose",
+        "title": "Donning and Doffing",
+        "text": "How long it takes to don or doff armor depends on its category.\n\n**Donning and Doffing**\n\n| Category | Don | Doff |\n|---|---|---|\n| Light armor | 1 minute | 1 minute |\n| Medium armor | 5 minutes | 1 minute |\n| Heavy armor | 10 minutes | 5 minutes |\n| Shield | Utilize action | Utilize action |"
+      },
+      {
         "kind": "group",
         "group": "equipment/armor",
-        "view": "table"
+        "view": "combined"
       }
     ]
   },
@@ -284,7 +259,7 @@
     "blocks": [
       {
         "kind": "prose",
-        "text": "A tool helps you make specialized ability checks, craft certain items, or both. A tool's description includes the tool's cost and weight, as well as the following entries:\n\n***Ability.*** This entry lists the ability to use when making an ability check with the tool.\n\n***Utilize.*** This entry lists things you can do with the tool when you take the {ref:glossary/utilize} action. You can do one of those things each time you take the action. This entry also provides the DC for the action.\n\n***Craft.*** This entry lists what, if anything, you can craft with the tool. For crafting rules, see \"Crafting Nonmagical Items,\" \"Brewing Potions of Healing,\" and \"Scribing Spell Scrolls\" later in \"Equipment.\"\n\n***Variants.*** This entry appears if the tool has variants, which are listed. Each requires a separate proficiency."
+        "text": "A tool helps you make specialized ability checks, craft certain items, or both. A tool's description includes the tool's cost and weight, as well as the following entries:\n\n- ***Ability.*** This entry lists the ability to use when making an ability check with the tool.\n- ***Utilize.*** This entry lists things you can do with the tool when you take the {ref:glossary/utilize} action. You can do one of those things each time you take the action. This entry also provides the DC for the action.\n- ***Craft.*** This entry lists what, if anything, you can craft with the tool. For crafting rules, see \"Crafting Nonmagical Items,\" \"Brewing Potions of Healing,\" and \"Scribing Spell Scrolls\" later in \"Equipment.\"\n- ***Variants.*** This entry appears if the tool has variants, which are listed. Each requires a separate proficiency."
       },
       {
         "kind": "prose",

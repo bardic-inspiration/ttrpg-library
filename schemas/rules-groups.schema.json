@@ -25,6 +25,12 @@
         "minLength": 1,
         "maxLength": 80
       },
+      "heading": {
+        "description": "The heading the group takes on its rules page when that reads shorter than its name under its parent, such as \"Melee\" for Simple Melee Weapons under Simple Weapons.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
       "qualifier": {
         "description": "The group's short form, such as \"Martial\" for Martial Weapons.",
         "type": "string",
@@ -41,7 +47,7 @@
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
       },
       "union": {
-        "description": "The ids of the groups this one joins. A union group has no members of its own, and its section lists its members after the tree.",
+        "description": "The ids of the groups this one joins. A union group has no members of its own and no section on a rules page: it names a group of groups for filters.",
         "type": "array",
         "minItems": 2,
         "items": {

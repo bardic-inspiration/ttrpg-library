@@ -22,7 +22,6 @@ describe('breadcrumbTrail', () => {
     ['dnd-5e-2024/creature/', 'Creatures', [library, { label: 'Creatures' }]],
     ['dnd-5e-2024/creature/adult-black-dragon/', 'Adult Black Dragon', [library, { label: 'Creatures', path: 'dnd-5e-2024/creature/' }, { label: 'Adult Black Dragon' }]],
     ['dnd-5e-2024/rules/glossary/', 'Glossary', [library, { label: 'Rules', path: 'dnd-5e-2024/#rules' }, { label: 'Glossary' }]],
-    ['dnd-5e-2024/rules/extensions/', 'Extensions', [library, { label: 'Rules', path: 'dnd-5e-2024/#rules' }, { label: 'Extensions' }]],
     ['dnd-5e-2024/sources/srd-5-2/', 'SRD 5.2', [library, { label: 'Sources', path: 'dnd-5e-2024/#sources' }, { label: 'SRD 5.2' }]],
   ])('reads %s', (path, current, trail) => {
     expect(breadcrumbTrail(registry, path, current)).toEqual(trail);
@@ -46,7 +45,6 @@ describe('every page below the landing page', () => {
     'type pages': ['[type]/index.astro', (p: Paths[number]) => `${p.params.ruleset}/${p.params.type}/`],
     'detail pages': ['[type]/[id].astro', (p: Paths[number]) => `${p.params.ruleset}/${p.params.type}/${p.params.id}/`],
     'rules pages': ['rules/[page].astro', (p: Paths[number]) => `${p.params.ruleset}/rules/${p.params.page}/`],
-    'Extensions pages': ['rules/extensions.astro', (p: Paths[number]) => `${p.params.ruleset}/rules/extensions/`],
     'source pages': ['sources/[source].astro', (p: Paths[number]) => `${p.params.ruleset}/sources/${p.params.source}/`],
   } as const;
 

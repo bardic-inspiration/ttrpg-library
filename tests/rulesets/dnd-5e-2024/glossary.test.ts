@@ -86,9 +86,8 @@ describe('the Glossary page', () => {
     expect(data.pages[0]!.id).toBe('glossary');
     const html = await render(RulesPage, { ctx, page });
     const text = textOf(withoutContents(html));
-    expect(text.trim()).toMatch(/^Rules Glossary \d+ sections Glossary Conventions The glossary uses the following conventions: Tags in Brackets\./);
+    expect(text.trim()).toMatch(/^Rules Glossary \d+ sections Glossary Conventions and Abbreviations The glossary uses the following conventions: Tags in Brackets\./);
     expect(text).toContain('AC Armor Class');
-    expect(text).toMatch(/Rules Definitions Here are definitions of various rules\./);
     for (const t of terms) expect(html).toContain(`id="glossary-${t.id}"`);
     expect(html).toMatch(/id="glossary-armor-training"[\s\S]*id="glossary-attack"[\s\S]*id="glossary-attack-roll"/);
   });
@@ -103,7 +102,7 @@ describe('the Glossary page', () => {
     const html = await render(RulesPage, { ctx, page });
     expect(html).toMatch(/id="glossary-attunement"[\s\S]*<a href="\/dnd-5e-2024\/rules\/conditions\/#condition-blinded">Blinded \[Condition\]<\/a>[\s\S]*id="glossary-blindsight"/);
     expect(html).not.toContain('id="condition-blinded"');
-    expect(page.blocks).toContainEqual({ kind: 'primitives', type: 'glossary', crossList: ['condition'], rail: 'alpha' });
+    expect(page.blocks).toContainEqual({ kind: 'primitives', type: 'glossary', title: 'Rules Definitions', text: 'Here are definitions of various rules.', crossList: ['condition'], rail: 'alpha' });
   });
 });
 
