@@ -65,6 +65,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|palette__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
   ['a count', COUNT],
   ['a card grid', /\bcard-grid\b/],
+  ['a table', /<table\b/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -101,13 +102,14 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, pill, status tag, card link, card surface, or card grid', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, table, count, pill, status tag, card link, card surface, or card grid', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
     expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
     expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
+    expect(violations('x.astro', '---\n---\n<table><tr><td>1</td></tr></table>')).toEqual(['builds a table']);
     expect(violations('x.tsx', '<div role="dialog">Hi</div>')).toEqual(['builds a floating panel']);
     expect(violations('x.tsx', '<h2 class="preview-pane__name">Hi</h2>')).toEqual(['builds a preview head']);
     expect(violations('x.tsx', '<span class="menu__count">3</span>')).toEqual(['builds a count']);

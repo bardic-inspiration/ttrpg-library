@@ -16,7 +16,7 @@ import CardLink, { linkedCard } from './CardLink.tsx';
 import Media from './Media.tsx';
 import Tag from './Tag.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
-import { rowProps, type RowHandlers } from '../gallery/Table.tsx';
+import { rowProps, type RowHandlers } from './DataTable.tsx';
 import './card.css';
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;

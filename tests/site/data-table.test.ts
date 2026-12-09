@@ -1,0 +1,78 @@
+// DataTable's static and ability-strip layouts (docs/styling.md#shared-components): one head recipe,
+// cells by renderer kind, a row header, and the data hooks a page finds a row by.
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import { describe, expect, it } from 'vitest';
+import DataTable from '../../site/src/components/shared/DataTable.tsx';
+
+const render = (props: Record<string, unknown>) => renderToString(h(DataTable as never, props as never));
+
+describe('static layout', () => {
+  const html = render({
+    layout: 'static',
+    zebra: true,
+    rowHeader: true,
+    label: 'Level, Feature',
+    columns: [
+      { key: 'level', label: 'Level' },
+      { key: 'feature', label: 'Feature', nowrap: true },
+      { key: 'school', label: 'School' },
+    ],
+    rows: [
+      {
+        key: '1',
+        id: 'row-1',
+        attrs: { 'data-rules-row': '' },
+        header: '1',
+        cells: {
+          feature: { kind: 'link', href: '/x/', text: 'Rage' },
+          school: { kind: 'school', school: 'evocation', letter: 'E', text: 'Evocation' },
+        },
+      },
+    ],
+  });
+
+  it('shares the markdown tables’ box and head, in a labeled scroll region', () => {
+    expect(html).toContain('class="md-table data-table"');
+    expect(html).toContain('role="region"');
+    expect(html).toContain('aria-label="Table: Level, Feature"');
+    expect(html).toContain('data-zebra="true"');
+    expect(html).toMatch(/<thead><tr><th scope="col">Level<\/th><th scope="col" class="md-table__cell--nowrap">Feature<\/th>/);
+  });
+
+  it('makes the first column the row header, and renders each cell by its kind', () => {
+    expect(html).toContain('<th scope="row">1</th>');
+    expect(html).toContain('<a class="ref-link" href="/x/">Rage</a>');
+    expect(html).toContain('class="school-glyph" data-school="evocation"');
+  });
+
+  it('keeps the row’s id and data hooks', () => {
+    expect(html).toContain('<tr id="row-1" data-rules-row>');
+  });
+
+  it('renders markup from the markdown renderer as it is', () => {
+    const out = render({ layout: 'static', columns: [{ key: 'a', label: 'A' }], rows: [{ key: 'r', cells: { a: { kind: 'html', html: '<em>x</em>' } } }] });
+    expect(out).toContain('<td><span><em>x</em></span></td>');
+  });
+});
+
+describe('ability-strip layout', () => {
+  const rows = [
+    { ability: 'STR', score: 10, mod: '+0', save: '+0' },
+    { ability: 'DEX', score: 14, mod: '+2', save: '+4' },
+  ];
+
+  it('is a strip of boxes on screen, marking a proficient save', () => {
+    const html = render({ layout: 'ability-strip', rows });
+    expect(html).toContain('class="ability-strip"');
+    expect(html.match(/class="ability-strip__box"/g)).toHaveLength(2);
+    expect(html).toContain('ability-strip__save--proficient');
+    expect(html).not.toContain('<table');
+  });
+
+  it('keeps the table in print', () => {
+    const html = render({ layout: 'ability-strip', rows, mode: 'print' });
+    expect(html).toContain('<table class="ability-table">');
+    expect(html).not.toContain('ability-strip__box');
+  });
+});

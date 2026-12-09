@@ -4,7 +4,7 @@ import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
 import { FilterControl } from '../../../site/src/components/gallery/Filters.tsx';
-import Table from '../../../site/src/components/gallery/Table.tsx';
+import DataTable from '../../../site/src/components/shared/DataTable.tsx';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
 import { chipFacets, loadSchemas } from '../../../site/src/lib/gallery/facet-data.ts';
 import { libraryMenu } from '../../../site/src/lib/gallery/menu.ts';
@@ -154,7 +154,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('draws a class’s hit die as its die, named for assistive technology', () => {
     const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
     const info = config.types.get('dnd-5e-2024/class')!;
-    const html = renderToString(h(Table, { records: records.filter((r) => r.type === 'class'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
+    const html = renderToString(h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'class'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
     expect(html).toMatch(/<span class="die list-table__die" data-die="d\d+" title="D\d+"><svg class="die__art"[^>]*aria-hidden="true"/);
     expect(html).toMatch(/<span class="visually-hidden">D\d+<\/span>/);
   });
@@ -203,7 +203,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('renders statically without sort buttons or bookmarks, as the page does without JavaScript', () => {
     const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
     const info = config.types.get('dnd-5e-2024/creature')!;
-    const html = renderToString(h(Table, { records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
+    const html = renderToString(h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
     expect(html).not.toContain('<button');
     expect(html).toContain('>Cinder Hound</a>');
     expect(html).toContain('aria-sort="ascending"');

@@ -31,7 +31,7 @@ import CardCollection from '../shared/CardCollection.tsx';
 import { cardSubtitle } from '../../lib/subtitle.ts';
 import { FilterButtons, SortMenu, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
-import Table, { type RowHandlers } from './Table.tsx';
+import DataTable, { type RowHandlers } from '../shared/DataTable.tsx';
 import './gallery.css';
 
 export interface GalleryProps {
@@ -354,7 +354,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
             </div>
           ) : view === 'table' ? (
-            <Table
+            <DataTable
+              layout="list"
               records={shown}
               columns={info.columns}
               subtitles={subtitles}

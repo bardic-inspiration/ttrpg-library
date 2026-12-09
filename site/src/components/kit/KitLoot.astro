@@ -4,7 +4,7 @@
 import { byDifficulty, coinsText, difficultyName, refView, type KitContext } from '../../lib/kit';
 import type { Difficulty, LootRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import KitCards from './KitCards.astro';
-import KitRef from './KitRef.astro';
+import KitRef from './KitRef.tsx';
 
 interface Props {
   rows: Partial<Record<Difficulty, LootRow>>;

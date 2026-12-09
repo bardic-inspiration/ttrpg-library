@@ -1,0 +1,405 @@
+// The site's one table (docs/styling.md#shared-components), in three layouts:
+//  - `list`: a type's list (docs/site.md#gallery "The table"): a bookmark, Name with its subtitle, the
+//    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
+//    columns hide as the table's container narrows. Without `onSort` and `onCart`, it's the table the
+//    page shows without JavaScript: no sort buttons and no bookmarks.
+//  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
+//  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print.
+// Cell kinds render through one map (`CELLS`), so a new kind is an entry there.
+import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '../../lib/gallery/config.ts';
+import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '../../lib/gallery/list.ts';
+import { cartKey } from '../../lib/cart.ts';
+import Bookmark from '../cart/Bookmark.tsx';
+import Die from '../../icons/Die.tsx';
+import { Chip, SortButton } from './Controls.tsx';
+import Tag from './Tag.tsx';
+import type { ComponentChildren, JSX } from 'preact';
+import Count from './Count.tsx';
+import './shared.css';
+
+export interface ListTableProps {
+  records: LibraryRecord[];
+  columns: ColumnDef[];
+  /** Each record's subtitle, by URL. */
+  subtitles: Record<string, string>;
+  /** Each record's source name, by URL. */
+  sources: Map<string, string>;
+  sort: SortKey;
+  onSort?: (sort: SortKey) => void;
+  /** Optional facet to group rows by when sorted by that facet. */
+  groupBy?: FilterDef;
+  /** Singular/plural item noun for group counts (e.g. `Spell` / `Spells`). */
+  groupNoun?: { label: string; plural: string };
+  /** The Collection's keys; with `onCart`, each row has its bookmark. */
+  inCart?: ReadonlySet<string>;
+  onCart?: (record: LibraryRecord, on: boolean) => void;
+  /** What a reader does with a row: with it, rows are focusable and preview their entries. */
+  rows?: RowHandlers;
+}
+
+/** How a list's rows or cards respond (docs/site.md#gallery "Keyboard"). */
+export interface RowHandlers {
+  /** The previewed entry's URL, whose row is marked selected. */
+  selected?: string;
+  /** The URL of the row that takes Tab focus: the last one focused, else the first. */
+  current?: string;
+  onClick: (record: LibraryRecord, event: MouseEvent) => void;
+  onDblClick: (record: LibraryRecord, event: MouseEvent) => void;
+  onKeyDown: (record: LibraryRecord, event: KeyboardEvent) => void;
+  onFocus: (record: LibraryRecord) => void;
+  /** Called as the entry's name is followed, before the page changes. */
+  onFollow: (record: LibraryRecord) => void;
+}
+
+/** A row's or card's focus and selection attributes and handlers. */
+export const rowProps = (rows: RowHandlers | undefined, record: LibraryRecord, first: boolean, selectedAttr: 'aria-selected' | 'aria-current') =>
+  rows === undefined
+    ? {}
+    : {
+        'data-key': cartKey(record),
+        tabIndex: (rows.current === undefined ? first : rows.current === record.url) ? 0 : -1,
+        [selectedAttr]: rows.selected === record.url ? 'true' : undefined,
+        onClick: (event: MouseEvent) => rows.onClick(record, event),
+        onDblClick: (event: MouseEvent) => rows.onDblClick(record, event),
+        onKeyDown: (event: KeyboardEvent) => rows.onKeyDown(record, event),
+        onFocus: (event: FocusEvent) => event.target === event.currentTarget && rows.onFocus(record),
+      };
+
+const priorityClass = (priority: 1 | 2 | undefined) => (priority === undefined ? '' : ` list-table__col--p${priority}`);
+
+/** A cell a `static` table's row holds: a gallery cell, markup from the markdown renderer, or a link. */
+export type DataCell = Cell | { kind: 'html'; html: string } | { kind: 'link'; href: string; text: string; class?: string };
+
+/** How each kind of cell renders: a new kind is an entry here, not a prop. */
+const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) => ComponentChildren } = {
+  missing: () => <span class="list-table__missing">—</span>,
+  flags: (value) => (
+    <span class="list-table__flags">
+      {value.flags.map((flag) => (
+        <span key={flag.letter} class="list-table__flag" data-flag={flag.letter.toLowerCase()} title={flag.label}>
+          <span aria-hidden="true">{flag.letter}</span>
+          <span class="visually-hidden">{flag.label}</span>
+        </span>
+      ))}
+    </span>
+  ),
+  rarity: (value) => (
+    <span class="list-table__rarity" data-rarity={value.rarity}>
+      <span class="list-table__dot" aria-hidden="true" />
+      {value.text}
+    </span>
+  ),
+  school: (value) => (
+    <span class="school-glyph" data-school={value.school} title={value.text}>
+      <span aria-hidden="true">{value.letter}</span>
+      <span class="visually-hidden">{value.text}</span>
+    </span>
+  ),
+  die: (value) => <Die die={value.die} label={value.text} class="list-table__die" />,
+  cast: (value) => (
+    <Chip as="static" data-cast={value.unit}>
+      {value.text}
+    </Chip>
+  ),
+  abbrs: (value) => (
+    <span class="list-table__abbrs">
+      {value.items.map((item) => (
+        <Chip key={item.name} as="static" class="chip--abbr" title={item.name}>
+          <span aria-hidden="true">{item.abbr}</span>
+          <span class="visually-hidden">{item.name}</span>
+        </Chip>
+      ))}
+    </span>
+  ),
+  text: (value) => <>{value.text}</>,
+  html: (value) => <span dangerouslySetInnerHTML={{ __html: value.html }} />,
+  link: (value) => (
+    <a class={(value.class ?? 'ref-link') || undefined} href={value.href}>
+      {value.text}
+    </a>
+  ),
+};
+
+function CellView({ value }: { value: DataCell }) {
+  return <>{(CELLS[value.kind] as (v: DataCell) => ComponentChildren)(value)}</>;
+}
+
+function Header({ label, path, sort, onSort, extra }: { label: string; path?: string; sort: SortKey; onSort?: ListTableProps['onSort']; extra?: string }) {
+  const sorted = path !== undefined && sort.path === path;
+  const ariaSort = sorted ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined;
+  return (
+    <th scope="col" class={`list-table__head${extra ?? ''}`} aria-sort={ariaSort} data-sorted={sorted || undefined}>
+      {path !== undefined && onSort ? (
+        <SortButton class="list-table__sort" direction={sorted ? sort.dir : undefined} onClick={() => onSort(headerSort(sort, path))}>
+          {label}
+        </SortButton>
+      ) : (
+        label
+      )}
+    </th>
+  );
+}
+
+function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy, groupNoun, inCart, onCart, rows }: ListTableProps) {
+  const bookmarks = onCart !== undefined;
+  const firstUrl = records[0]?.url;
+  const colSpan = (bookmarks ? 1 : 0) + 2 + columns.length;
+  const groups = groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined;
+
+  const renderRow = (record: LibraryRecord) => {
+    const source = sources.get(record.url) ?? '';
+    const subtitle = subtitles[record.url];
+    return (
+      <tr key={record.url} data-type={record.type} {...rowProps(rows, record, record.url === firstUrl, 'aria-selected')}>
+        {bookmarks && (
+          <td class="list-table__bookmark">
+            <Bookmark name={record.name} inCart={inCart?.has(cartKey(record)) ?? false} onChange={(on) => onCart(record, on)} />
+          </td>
+        )}
+        <th scope="row" class="list-table__name">
+          <a href={record.url} onClick={rows && (() => rows.onFollow(record))}>
+            {record.name}
+          </a>
+          {subtitle && <span class="list-table__subtitle">{subtitle}</span>}
+        </th>
+        {columns.map((column, i) => {
+          const value = cell(column, record);
+          const numeric = value.kind === 'text' && value.numeric;
+          return (
+            <td
+              key={column.path}
+              class={`list-table__cell${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
+            >
+              <CellView value={value} />
+            </td>
+          );
+        })}
+        <td class="list-table__cell list-table__source list-table__col--p1" title={source}>
+          {isHomebrew(record) && (
+            <Tag variant="short" official={false} class="list-table__hb" />
+          )}
+          <span class="list-table__source-name">{source}</span>
+        </td>
+      </tr>
+    );
+  };
+
+  return (
+    <table class="list-table">
+      <thead>
+        <tr>
+          {bookmarks && (
+            <th scope="col" class="list-table__head list-table__bookmark">
+              <span class="visually-hidden">Collection</span>
+            </th>
+          )}
+          <Header label="Name" path={NAME} sort={sort} onSort={onSort} extra=" list-table__name" />
+          {columns.map((column, i) => (
+            <Header
+              key={column.path}
+              label={column.label}
+              path={sortable(column) ? column.path : undefined}
+              sort={sort}
+              onSort={onSort}
+              extra={`${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' ? ' list-table__number' : ''}`}
+            />
+          ))}
+          <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra=" list-table__source list-table__col--p1" />
+        </tr>
+      </thead>
+      {groups ? (
+        groups.map((group) => (
+          <tbody key={group.key}>
+            <tr class="list-table__group-row">
+              <th scope="rowgroup" colSpan={colSpan} class="list-table__group">
+                <span class="list-table__group-inner">
+                  <span class="list-table__group-title">{group.label}</span>
+                  <span class="list-table__group-rule" aria-hidden="true" />
+                  <Count variant="plain" value={group.count} />
+                </span>
+              </th>
+            </tr>
+            {group.records.map(renderRow)}
+          </tbody>
+        ))
+      ) : (
+        <tbody>{records.map(renderRow)}</tbody>
+      )}
+    </table>
+  );
+}
+
+/** A column of a `static` table: its head, and how its cells align and render. */
+export interface StaticColumn {
+  key: string;
+  /** The head: text, or markup such as a die icon. */
+  label: ComponentChildren;
+  align?: 'center' | 'end';
+  /** Keeps the cell on one line. */
+  nowrap?: boolean;
+  /** A class for the column's cells, not its head. */
+  class?: string;
+}
+
+/** A row of a `static` table: its row header, and each column's cell by its key. */
+export interface StaticRow {
+  key: string;
+  /** The row header (`th[scope=row]`): the column `rowHeader` names. */
+  header?: DataCell | ComponentChildren;
+  cells: Record<string, DataCell | ComponentChildren>;
+  id?: string;
+  class?: string;
+  /** Extra attributes, such as the data hooks a page script finds the row by. */
+  attrs?: Record<string, string | undefined>;
+}
+
+export interface StaticTableProps {
+  layout: 'static';
+  columns: StaticColumn[];
+  rows: StaticRow[];
+  /** The column whose head sits over the row headers; rows' `header` fills it. */
+  rowHeader?: boolean;
+  density?: 'regular' | 'compact';
+  /** Row styles of the layout: striping, or a hover highlight. */
+  zebra?: boolean;
+  hover?: boolean;
+  /** Names the table for its scroll box (`Table: ...`). */
+  label?: string;
+  /** Caps the box's height; the head sticks as the rows scroll. */
+  scroll?: boolean;
+  class?: string;
+  /** The box's own attributes (`data-type`, and the like). */
+  attrs?: Record<string, string | undefined>;
+}
+
+const isCell = (value: unknown): value is DataCell =>
+  typeof value === 'object' && value !== null && 'kind' in value && typeof (value as { kind: unknown }).kind === 'string' && (value as { kind: string }).kind in CELLS;
+
+const content = (value: DataCell | ComponentChildren) => (isCell(value) ? <CellView value={value} /> : (value as ComponentChildren));
+
+const alignClass = (column: StaticColumn, own = false) =>
+  [column.align && `md-table__cell--${column.align}`, column.nowrap && 'md-table__cell--nowrap', own && column.class].filter(Boolean).join(' ') || undefined;
+
+function StaticTable({ columns, rows, rowHeader = false, density = 'regular', zebra = false, hover = false, label, scroll = false, class: className, attrs }: StaticTableProps) {
+  const heads = columns.map((column) => column.label);
+  const aria = label ?? heads.filter((head): head is string => typeof head === 'string').join(', ');
+  return (
+    <div
+      class={`md-table data-table${className ? ` ${className}` : ''}`}
+      role="region"
+      tabIndex={0}
+      aria-label={`Table: ${aria}`}
+      data-density={density}
+      data-zebra={zebra || undefined}
+      data-hover={hover || undefined}
+      data-scroll={scroll || undefined}
+      {...attrs}
+    >
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.key} scope="col" class={alignClass(column)}>
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key} id={row.id} class={row.class} {...row.attrs}>
+              {columns.map((column, i) => {
+                const value = i === 0 && rowHeader ? row.header : row.cells[column.key];
+                const body = content(value);
+                return i === 0 && rowHeader ? (
+                  <th key={column.key} scope="row" class={alignClass(column, true)}>
+                    {body}
+                  </th>
+                ) : (
+                  <td key={column.key} class={alignClass(column, true)}>
+                    {body}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** One ability's score, modifier, and save, each formatted. */
+export interface AbilityRow {
+  ability: string;
+  score: number;
+  mod: string;
+  save: string;
+  /** Whether the save is proficient; falls back to save differing from modifier. */
+  proficient?: boolean;
+}
+
+export interface AbilityStripProps {
+  layout: 'ability-strip';
+  rows: AbilityRow[];
+  /** `screen` is the strip of boxes; any other mode keeps the plain table. */
+  mode?: string;
+}
+
+function AbilityStrip({ rows, mode = 'screen' }: AbilityStripProps) {
+  if (mode !== 'screen')
+    return (
+      <table class="ability-table">
+        <thead>
+          <tr>
+            <th scope="col">Ability</th>
+            <th scope="col">Score</th>
+            <th scope="col">Mod</th>
+            <th scope="col">Save</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.ability}>
+              <th scope="row">{row.ability}</th>
+              <td>{row.score}</td>
+              <td>{row.mod}</td>
+              <td>{row.save}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  return (
+    <div class="ability-strip" role="table" aria-label="Ability scores">
+      {rows.map((row) => {
+        const prof = row.proficient ?? row.save !== row.mod;
+        return (
+          <div key={row.ability} class="ability-strip__box" role="row">
+            <span class="ability-strip__ability" role="rowheader">
+              {row.ability}
+            </span>
+            <span class="ability-strip__score" role="cell">
+              {row.score}
+            </span>
+            <span class="ability-strip__mod" role="cell">
+              {row.mod}
+            </span>
+            <span class={`ability-strip__save${prof ? ' ability-strip__save--proficient' : ''}`} role="cell" data-proficient={prof ? '' : undefined}>
+              Save {row.save}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export type DataTableProps = (ListTableProps & { layout: 'list' }) | StaticTableProps | AbilityStripProps;
+
+/** The one table: `layout` picks the list, the read-only table, or the ability strip. */
+export default function DataTable(props: DataTableProps): JSX.Element {
+  if (props.layout === 'static') return <StaticTable {...props} />;
+  if (props.layout === 'ability-strip') return <AbilityStrip {...props} />;
+  return <ListTable {...props} />;
+}

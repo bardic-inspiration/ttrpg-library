@@ -1,4 +1,4 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
 import { deriveCreature } from '../../rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
@@ -16,7 +16,7 @@ describe('display helpers (docs/content-model.md#situational-fields)', () => {
 });
 
 async function render(stats: CreatureStats): Promise<string> {
-  const container = await AstroContainer.create();
+  const container = await createContainer();
   const html = await container.renderToString(CreatureStatBlock, {
     props: {
       entry: { ...(await cinderHound()), name: 'Test Creature', stats },
