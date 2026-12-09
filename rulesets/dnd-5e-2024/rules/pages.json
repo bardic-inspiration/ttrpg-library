@@ -165,6 +165,7 @@
   {
     "id": "weapons",
     "title": "Weapons",
+    "collapsible": true,
     "blocks": [
       {
         "kind": "prose",
@@ -191,25 +192,19 @@
         "view": "table"
       },
       {
-        "kind": "group",
-        "group": "equipment/weapons",
-        "view": "table"
-      }
-    ]
-  },
-  {
-    "id": "weapon-masteries",
-    "title": "Weapon Masteries",
-    "layout": "list",
-    "blocks": [
-      {
         "kind": "prose",
         "title": "Mastery Properties",
         "text": "Each weapon has a mastery property, which is usable only by a character who has a feature, such as Weapon Mastery, that unlocks the property for the character. The properties are defined below."
       },
       {
         "kind": "primitives",
-        "type": "mastery-property"
+        "type": "mastery-property",
+        "view": "list"
+      },
+      {
+        "kind": "group",
+        "group": "equipment/weapons",
+        "view": "table"
       }
     ]
   },

@@ -562,7 +562,12 @@ lists are throughline lists ([Components](site/components.md#component-reference
 Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
-A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
+A page with `"collapsible": true` (Weapons) closes each titled section, and each
+group, under its title, open at first, with what follows a title (a table, a list)
+inside it, and opens with a Contents box of those titles. A primitives block with
+`"view": "list"` reads as the selectable list below, on any page.
+
+A rules page with `"layout": "list"` (Conditions, Glossary)
 renders its primitives block as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
 ([Components](site/components.md#component-reference)). The page's prose blocks
@@ -585,7 +590,7 @@ Conditions builder in `site/src/lib/condition.ts`):
   **Caused by**, non-rule back-references (excluding immunity lists and
   rule-to-rule links) grouped by display category with proportional count bars
   and official-first entry links, plus a link to the creatures immune to it;
-  Weapon Masteries has **Used by**, the weapons with it as one plain list of
+  the Weapons page's Mastery Properties list has **Used by**, the weapons with it as one plain list of
   entry links, with no categories; a type with none shows no group.
 - **The A–Z rail** (a block's `"rail": "alpha"`, the Glossary) is a timeline
   along the list's left: a throughline with a medal for each letter that has a

@@ -58,7 +58,7 @@ describe('the SRD equipment', () => {
   });
 
   it('is placed on the Equipment page and one page per category, every primitive and group once', () => {
-    expect(data.pages.map((p) => p.id)).toEqual(['glossary', 'conditions', 'equipment', 'weapons', 'weapon-masteries', 'armor', 'tools', 'adventuring-gear', 'mounts-and-vehicles']);
+    expect(data.pages.map((p) => p.id)).toEqual(['glossary', 'conditions', 'equipment', 'weapons', 'armor', 'tools', 'adventuring-gear', 'mounts-and-vehicles']);
     const { pages, twice, unplaced } = placeRules(data);
     expect([twice, unplaced]).toEqual([[], []]);
     expect(pages.get('equipment/medium-armor')).toBe('armor');
@@ -137,8 +137,7 @@ describe('the equipment pages', async () => {
   it('show weapon properties and mastery properties, linked from each weapon', async () => {
     const html = await render(RulesPage, { ctx, page: page('weapons') });
     expect(html).toContain('id="weapon-property-finesse"');
-    const masteries = await render(RulesPage, { ctx, page: page('weapon-masteries') });
-    expect(masteries).toContain('id="mastery-property-vex"');
+    expect(html).toContain('id="mastery-property-vex"');
     expect(html).toMatch(/id="equipment-rapier"[\s\S]*href="\/dnd-5e-2024\/rules\/weapons\/#weapon-property-finesse">Finesse<\/a>/);
     expect(html).toMatch(/id="weapon-property-finesse"[\s\S]*Weapons[\s\S]*Dagger/);
     // Melee Weapons, a union, has no section; a link to it lands on Weapons.

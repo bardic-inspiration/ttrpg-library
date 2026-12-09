@@ -30,6 +30,10 @@
           "list"
         ]
       },
+      "collapsible": {
+        "description": "Whether each titled section, and each group, closes under its title (open at first), under a Contents box at the top.",
+        "type": "boolean"
+      },
       "blocks": {
         "description": "What the page shows, in order.",
         "type": "array",
@@ -186,10 +190,11 @@
               ]
             },
             "view": {
-              "description": "How the members read: as sections (default), or as one table, a row each, anchored at its key.",
+              "description": "How the members read: as sections (default), as one table, a row each, anchored at its key, or as a selectable list with a preview.",
               "enum": [
                 "sections",
-                "table"
+                "table",
+                "list"
               ]
             }
           }

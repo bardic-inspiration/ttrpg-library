@@ -5,10 +5,13 @@
 // Each section has its Copy link button and collapses its refs into one closed "Links · <n>"
 // disclosure. Arriving at a section scrolls it under the top bar with a gilt flash and marks its
 // contents item current.
+import { sectionId } from '../../lib/accordion';
 import { entryPath } from '../../lib/library';
 import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
 import type { RulesPage } from '../../../../lib/rules';
+import { anchorId, groupHeading, ruleKey } from '../../../../lib/rules';
+import Accordion from '../templates/parts/Accordion.astro';
 import Contents from '../shared/Contents.astro';
 import PageHero from '../shared/PageHero.astro';
 import SearchField from '../shared/SearchField.tsx';
@@ -43,6 +46,23 @@ const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entr
 const showFind = contents.length > RULES_FIND_THRESHOLD;
 const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length === 1 ? 'section' : 'sections'}`;
 const isList = page.layout === 'list';
+// A collapsible page closes each titled section, and each group, under its title, with what follows a title
+// (a list, a table) inside it. A box of those titles heads the page.
+const groupKeyOf = (group: string) => {
+  const slash = group.indexOf('/');
+  return { tree: ctx.data.groups.get(group.slice(0, slash)), id: group.slice(slash + 1) };
+};
+const sections = page.collapsible
+  ? blocks.reduce<{ title: string; id: string; head?: Extract<Block, { kind: 'prose' }>; group?: string; rest: Block[] }[]>((acc, block) => {
+      if (block.kind === 'prose' && block.title) acc.push({ title: block.title, id: sectionId(block.title), head: block, rest: [] });
+      else if (block.kind === 'group') {
+        const { tree, id } = groupKeyOf(block.group);
+        if (tree) acc.push({ title: groupHeading(tree.byId.get(id)!), id: anchorId(ruleKey({ type: tree.type, id })), group: block.group, rest: [block] });
+      } else acc.at(-1)?.rest.push(block);
+      return acc;
+    }, [])
+  : [];
+const guide = sections.map(({ title, id }) => ({ id, label: title }));
 ---
 <div class:list={['rules-layout', isList && 'rules-layout--list']} data-rules-page>
   {!isList && contents.length > 0 && (
@@ -95,9 +115,38 @@ const isList = page.layout === 'list';
     <Sheet class="rules-page">
       <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
+      {page.collapsible && <Contents layout="box" items={guide} />}
+
       {intro && <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />}
 
-      {blocks.map((block) => {
+      {page.collapsible ? sections.map((section) =>
+        section.head ? (
+          <RuleSection kind="prose" ctx={ctx} section={{ ...section.head, display: 'collapsible' }} level={2} top open>
+            {section.rest.map((block) =>
+              block.kind === 'primitives' && block.view === 'table' ? (
+                <RulesTable ctx={ctx} primitives={blockPrimitives(ctx.data, block)} />
+              ) : block.kind === 'primitives' && block.view === 'list' ? (
+                <RulesListSection ctx={ctx} block={block} />
+              ) : block.kind === 'primitives' ? (
+                blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
+                  cross ? <CrossListed ctx={ctx} primitive={primitive} level={3} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={3} />,
+                )
+              ) : null,
+            )}
+          </RuleSection>
+        ) : (
+          <section class="rules-section" data-rules-section data-rules-title={section.title}>
+            <Accordion level={2} id={section.id} open headingClass="rule-prose__collapsible-title">
+              <Fragment slot="title">{section.title}</Fragment>
+              {section.rest.map((block) => {
+                if (block.kind !== 'group') return null;
+                const { tree, id } = groupKeyOf(block.group);
+                return tree && <RuleSection kind="group" ctx={ctx} tree={tree} id={id} level={2} headless table={block.view === 'table'} combined={block.view === 'combined'} />;
+              })}
+            </Accordion>
+          </section>
+        ),
+      ) : blocks.map((block) => {
         if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={block} level={2} top />;
         if (block.kind === 'primitives') {
           if (block.view === 'table') {
