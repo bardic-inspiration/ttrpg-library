@@ -12,7 +12,10 @@ import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
 import { galleryConfig } from './gallery/config.ts';
 import { libraryFacetData } from './gallery/facet-data.ts';
 import { keyLine } from './key-line.ts';
-import { entryPath, loadEntries } from './library.ts';
+import { entryPath, loadEntries, type LoadedEntry } from './library.ts';
+import { entryCard, type EntryCardData } from './entry-card.ts';
+import { diagramSource } from './map.ts';
+import { samplePool } from './card-cycle.ts';
 import { phraseBook } from './phrases.ts';
 import { typeKey } from './type-key.ts';
 import { loadRules, primitiveCards } from './rules.ts';
@@ -38,6 +41,8 @@ export interface Landing {
 }
 
 let records: LandingRecord[] | undefined;
+/** Each record's loaded entry, for the cards a source page's gallery draws. */
+const loadedOf = new Map<LandingRecord, LoadedEntry>();
 
 /**
  * The library's entries and carded primitives of registered types, the records library.json lists,
@@ -49,14 +54,15 @@ export function landingRecords(registry: Registry): LandingRecord[] {
   const all = loadEntries(rules);
   const config = galleryConfig(registry, libraryFacetData(rules, all));
   const entries = all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt }));
-  const primitives = primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null }));
+  const carded = primitiveCards(rules);
+  const primitives = carded.map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null }));
+  const loaded = new Map([...all, ...carded.map(({ loaded }) => loaded)].map((l) => [l.entry, l]));
   records = [...entries, ...primitives].flatMap(({ entry, derived, path, createdAt }) => {
     const info = config.types.get(typeKey(entry.ruleset, entry.type));
     if (!info) return [];
     const source = { stats: entry.stats, derived };
     const facets = Object.fromEntries(info.fields.map((def) => [def.path, def.ref ? refKeys(at(source, def.path)) : at(source, def.path)]));
-    return [
-      {
+    const record: LandingRecord = {
         ruleset: entry.ruleset,
         type: entry.type,
         id: entry.id,
@@ -67,8 +73,9 @@ export function landingRecords(registry: Registry): LandingRecord[] {
         sourceKey: sourceKey(registry, counted(entry)),
         author: entry.author,
         keyLine: keyLine(phraseBook(entry.ruleset), info, facets),
-      },
-    ];
+    };
+    loadedOf.set(record, loaded.get(entry)!);
+    return [record];
   });
   return records;
 }
@@ -96,6 +103,8 @@ export interface SourcePage {
   source: SourceItem;
   parts: SourcePart[];
   sections: SourceSection[];
+  /** Library cards for a sample of the source's entries, the pool its page's gallery cycles through. */
+  pool: EntryCardData[];
 }
 
 /** Each of a ruleset's sources in the sidebar, as its page shows it. */
@@ -106,5 +115,15 @@ export function loadSourcePages(registry: Registry, ruleset: string): SourcePage
     source,
     parts: sourceParts(registry, ruleset, groups, source),
     sections: sourceSections(registry, ruleset, groups, source, records),
+    pool: sourcePool(ruleset, source, records),
   }));
+}
+
+/** Cards for a random sample of a source's entries (`CYCLE_POOL`), drawn afresh each build. */
+export function sourcePool(ruleset: string, source: SourceItem, records: LandingRecord[], random?: () => number): EntryCardData[] {
+  const own = records.filter((r) => r.ruleset === ruleset && r.sourceKey === source.key);
+  return samplePool(own, undefined, random).flatMap((record) => {
+    const loaded = loadedOf.get(record);
+    return loaded ? [entryCard(loaded, new Map(), loaded.entry.type === 'map' ? diagramSource(loaded.entry) : undefined)] : [];
+  });
 }

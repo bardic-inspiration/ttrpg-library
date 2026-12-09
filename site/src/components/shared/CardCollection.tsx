@@ -7,6 +7,7 @@
 // item, and the collection owns only the arrangement.
 import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
+import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
 import { useCart } from '../cart/useCart.ts';
 import { cartKey } from '../../lib/cart.ts';
@@ -24,6 +25,12 @@ export interface CardCollectionProps {
   cards?: EntryCardData[];
   /** Whether those cards have bookmarks; a static copy, as a preview fragment is, has none. */
   bookmarks?: boolean;
+  /** Cycle the cards: one centered row of as many whole cards as fit, with `cards` as the pool they swap from (`layout` doesn't apply). */
+  cycle?: boolean;
+  /** With `cycle`, how long a card fades out, then in, in milliseconds. */
+  fade?: number;
+  /** With `cycle`, the wait between swaps, in milliseconds. */
+  interval?: number;
   class?: string;
   /** The collection's `<li>` items, instead of `cards`. */
   children?: ComponentChildren;
@@ -47,7 +54,8 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardCollection({ layout = 'grid', label, level = 2, cards, bookmarks = false, class: extra, children }: CardCollectionProps) {
+export default function CardCollection({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, fade, interval, class: extra, children }: CardCollectionProps) {
+  if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
     return (

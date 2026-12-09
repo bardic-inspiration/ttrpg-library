@@ -406,6 +406,10 @@ every source has its own page. Top to bottom, after the breadcrumb:
    words, as the landing page's source card draws them
    (`components/shell/TypeBar.astro`). Items 1 to 4 are the shared
    `SourceSummary`, the body of the landing page's source card.
+   **The gallery** closes the hero: a cycling `CardCollection`
+   ([Components](site/components.md#component-reference) "CardCollection") of
+   Library cards drawn from a pool of up to 24 of the source's entries, chosen
+   at random each build (`sourcePool` in `lib/landing-load.ts`).
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
    ([Components](site/components.md#component-reference) "SectionHeading") holds

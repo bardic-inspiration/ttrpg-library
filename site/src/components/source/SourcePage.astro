@@ -1,6 +1,6 @@
 ---
 // A source's page (docs/site.md#source-pages), static: its status tag, its name as the `h1`, who
-// it's by and its counts, its type bar, then a section per type with entries in it on the desk:
+// it's by and its counts, its type bar, a cycling gallery of its cards, then a section per type with entries in it on the desk:
 // a section head with Browse in the Library, its first twelve entries as entry rows with their key
 // lines, and See all when it has more. Its data comes from lib/landing-load.ts; type accents come
 // from each section's data-type.
@@ -10,18 +10,22 @@ import { url } from '../../lib/url';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import SourceSummary from '../shared/SourceSummary.astro';
+import CardCollection from '../shared/CardCollection.tsx';
 
 interface Props {
   page: SourcePage;
 }
 
 const { page } = Astro.props;
-const { source, parts, sections } = page;
+const { source, parts, sections, pool } = page;
 const number = (n: number) => n.toLocaleString('en');
 ---
 <div class="source-page" data-source-name={source.name}>
   <header class="source-page__hero">
-    <SourceSummary official={source.official} name={source.name} line={sourceLine(source)} parts={parts} level={1} />
+    <div class="source-page__summary">
+      <SourceSummary official={source.official} name={source.name} line={sourceLine(source)} parts={parts} level={1} />
+    </div>
+    {pool.length > 0 && <CardCollection client:load cycle cards={pool} label={`A sample of ${source.name}`} level={2} bookmarks />}
   </header>
 
   {sections.map((section) => (
@@ -75,6 +79,12 @@ const number = (n: number) => n.toLocaleString('en');
     }
 
     .source-page__hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+
+    .source-page__summary {
       max-inline-size: var(--measure);
     }
 
