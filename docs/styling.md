@@ -353,8 +353,8 @@ caller styles it.
   `.popover`, is up to `--popover-width` wide and `--popover-height` high,
   scrolling on its own, on the sheet with a strong-rule border,
   `--popover-radius`, and the float shadow. A type list's filter buttons use
-  it ([Gallery](site.md#gallery) "Filters"), and so does the toolbar's Sort,
-  holding a radio per sort.
+  it ([Gallery](site.md#gallery) "Filters"), and so do the toolbar's Sort and
+  Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
   with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
@@ -468,8 +468,8 @@ Target: WCAG 2.2 AA.
   that opens a non-modal popover holding its labelled checkboxes,
   `aria-pressed` chips, or range Min and Max inputs (with a Find field above
   long checkbox lists and comboboxes); each count reads as "<n> entries". Off a
-  type's page (such as the style guide), the Type dropdown is a labelled
-  `<select>`. Art takes alt text from the entry name.
+  type's page (such as the style guide), the Type control is a popover of radios.
+  Art takes alt text from the entry name.
 - **Motion.** Every transition and animation the site adds is instant under
   `prefers-reduced-motion: reduce`. They use duration tokens, which become
   `0ms` there; Stylelint keeps literal durations out of the site's CSS, and

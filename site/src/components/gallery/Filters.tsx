@@ -17,19 +17,28 @@ import SearchIcon from '../../icons/Search.tsx';
 import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 
-/** The Type dropdown, off a type's page (the style guide's gallery): one type at a time, each option with its count ("Spells (4)"). */
+/** The Type control, off a type's page (the style guide's gallery): a popover button naming the current type, holding one radio per type, each with its count ("Spells (4)"). */
 export function TypeSelect({ types, onChange }: { types: TypeOption[]; onChange: (key: string) => void }) {
+  const current = types.find((t) => t.selected);
+  const trigger = (
+    <>
+      Type
+      {current && <span class="filter-button__range">{current.label}</span>}
+      <ChevronDownIcon />
+    </>
+  );
   return (
-    <div class="menu__type">
-      <label for="gallery-type">Type</label>
-      <select id="gallery-type" value={types.find((t) => t.selected)?.key} onChange={(e) => onChange((e.currentTarget as HTMLSelectElement).value)}>
+    <Popover id="gallery-type" label="Type" class="filter" buttonClass="filter-button" trigger={trigger}>
+      <ul class="menu__values" role="radiogroup" aria-label="Type">
         {types.map((t) => (
-          <option key={t.key} value={t.key}>
-            {t.label} ({t.count})
-          </option>
+          <li key={t.key} class="menu__value">
+            <Radio id={`gallery-type-${t.key.replace(/[^a-z0-9-]/gi, '-')}`} name="gallery-type" checked={t.selected} onChange={() => onChange(t.key)}>
+              {t.label} <Count n={t.count} />
+            </Radio>
+          </li>
         ))}
-      </select>
-    </div>
+      </ul>
+    </Popover>
   );
 }
 

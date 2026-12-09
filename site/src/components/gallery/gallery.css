@@ -147,16 +147,6 @@
     }
   }
 
-  .menu__type {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
-
-    & label {
-      font-weight: var(--font-weight-label);
-    }
-  }
-
   /* A filter button: its label, a count or range, then a chevron; the accent and its tint while active. */
   .filter {
     flex: none;

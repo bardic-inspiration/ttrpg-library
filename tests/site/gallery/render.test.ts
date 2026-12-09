@@ -70,11 +70,12 @@ describe('the list', () => {
 
   it('labels every control', () => {
     const html = render({ initialQuery: '?f.stats.cr=1..' });
-    for (const id of ['gallery-q', 'gallery-type']) {
+    for (const id of ['gallery-q']) {
       expect(html).toContain(`for="${id}"`);
       expect(html).toContain(`id="${id}"`);
     }
     expect(html).toContain('aria-controls="gallery-sort-popover"');
+    expect(html).toContain('aria-controls="gallery-type-popover"');
     expect(html).toContain('<label for="gallery-q" class="visually-hidden">Filter creatures by name</label>');
     expect(html).toContain('aria-label="Sorted ascending; sort descending"');
     expect(html).toContain('aria-label="Add Cinder Hound to collection" aria-pressed="false"');

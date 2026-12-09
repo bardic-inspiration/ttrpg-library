@@ -834,7 +834,7 @@ Sort, and Collection need JavaScript.
    in the type's registry `view`; the switch isn't kept in the URL.
 2. **The toolbar**, sticky under the top bar: the name field, a search field
    (`role="search"`, placeholder "Filter creatures by name") with a search
-   icon, the filter buttons ("Filters" below), and **Sort**, a select of the
+   icon, the filter buttons ("Filters" below), and **Sort**, a popover of radios for the
    sort choices with a Ghost button that reverses the direction ("Sort"
    below).
 3. **The active filters bar** ("Active filters" below).
@@ -1038,7 +1038,7 @@ those entries. Every filter checkbox behaves the same way: it reads checked
 when its filter holds its value, and a click adds or removes that value;
 Homebrew also reads checked while a value under it is.
 
-- **Type**, off a type's page, is a native `<select>` labeled "Type", for the type filter
+- **Type**, off a type's page, is a popover of radios labeled "Type", for the type filter
   (`f.type`), listing the ruleset's types that have entries, and the active
   one, by their `plural` label, in registry order. Exactly one type is active.
   Each option shows its count of entries under the current search and
@@ -1118,7 +1118,7 @@ leaves, and keeps the search and Sources. The sort returns to the new type's
 `defaultSort`, else `name:asc`.
 
 **Sort.** By name, created date, a facet, or source, ascending or descending.
-The toolbar's Sort select offers name, date added, the active type's facets,
+The toolbar's Sort popover offers name, date added, the active type's facets,
 minus card-only ones, in registry order, then Source (`sortChoices` in
 `site/src/lib/gallery/config.ts`): on Spells, it lists name, date added,
 level, school, the spell's other facets, and Source, but not CR. The button

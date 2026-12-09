@@ -228,12 +228,10 @@ describe('sorting by a header', () => {
 describe('the Type dropdown, off a type’s page (the style guide’s gallery)', () => {
   it('changes type, clearing the old type’s filters, keeping the search and Sources, and opening the new type’s view', () => {
     act(() => render(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, facetData, initialQuery: '?q=l&f.stats.cr=20..&f.author=publisher,homebrew', ruleset: 'dnd-5e-2024' }), root));
-    const select = root.querySelector<HTMLSelectElement>('#gallery-type')!;
+    act(() => button('Type').click());
+    const spells = [...popover()!.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((r) => r.id.endsWith('spell'))!;
     expect(names()).toEqual(['Lich']);
-    act(() => {
-      select.value = 'dnd-5e-2024/spell';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    act(() => spells.click());
     expect(names()).toEqual(['Bless', 'Fireball']);
     expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('l');
     expect(button('Sort').textContent).toContain('Level');
