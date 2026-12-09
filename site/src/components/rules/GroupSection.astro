@@ -9,6 +9,7 @@ import { url } from '../../lib/url';
 import LinkIcon from '../../icons/Link.astro';
 import Button from '../shared/Button.astro';
 import Heading from '../templates/parts/Heading.astro';
+import registry from '@library/config/types.json';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RefLinks from './RefLinks.astro';
 
@@ -28,6 +29,9 @@ const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const primitives = ctx.data.primitives.filter((p) => p.type === tree.type);
 const children = tree.children(id);
 const members = tree.isLeaf(id) ? sortMembers(group, tree.membersOf(id, primitives), ctx.derive) : [];
+// A type whose primitives read as cards (its registry template is a card) lays its members out as a grid of them.
+const template = (registry as Record<string, { types: Record<string, { template?: string }> }>)[ctx.data.ruleset]?.types[tree.type]?.template;
+const cards = template === 'equipment-card';
 const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
 ---
 <section
@@ -50,7 +54,13 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
       {unionMembers.map((p) => <li><a href={url(ctx.paths.get(ruleKey(p)) ?? '')}>{p.name}</a></li>)}
     </ul>
   )}
-  {members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)}
+  {cards ? (
+    <div class="rule-group__cards">
+      {members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)}
+    </div>
+  ) : (
+    members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)
+  )}
   {children.map((child) => <Astro.self ctx={ctx} tree={tree} id={child.id} level={level + 1} />)}
 </section>
 
@@ -65,6 +75,13 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-xs);
+    }
+
+    /* The Library's card grid: as many columns as fit the cards' minimum width. */
+    .rule-group__cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+      gap: var(--grid-gap);
     }
 
     .rule-group__note {

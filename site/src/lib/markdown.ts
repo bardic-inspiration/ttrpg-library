@@ -18,7 +18,7 @@ import { leadingRefToken, splitZone } from '../../../scripts/validate/refs.ts';
 import { dieNode, dieOf } from '../icons/die.ts';
 import { url } from './url.ts';
 
-const escapeHtml = (text: string): string =>
+export const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 
 /** What `{ref:…}` links resolve against: names by `<type>/<id>`, and the entry's ruleset (refs never cross one). */
@@ -131,6 +131,25 @@ const marked = new Marked({
  * reads as written: every character markdown could treat as syntax is
  * backslash-escaped.
  */
+/**
+ * Rendered text with each die it names ("1d8", "2d6") drawn as the site's die art
+ * (icons/die.ts): each die of a roll is a drawing of its own. Only text between tags is read, so
+ * an attribute is never rewritten.
+ */
+export function withDice(html: string): string {
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) =>
+      part.startsWith('<')
+        ? part
+        : part.replace(/\b(\d*)(d(?:4|6|8|10|12|20))\b/gi, (match, count: string, die: string) => {
+            const node = renderToString(dieNode({ die: die.toLowerCase(), label: die.toUpperCase() }));
+            return node.repeat(Math.max(1, Number(count) || 1));
+          }),
+    )
+    .join('');
+}
+
 export { escapeMarkdown } from '../../../lib/wording/phrase.ts';
 
 /** Renders with `refs` as the current link context, restoring the previous one after. */

@@ -466,7 +466,8 @@ Each page in a ruleset's `rules/pages.json` builds at
   `<type>-<id>`, so a link lands on it and two types on one page can't
   collide. A primitive's section shows its name and its rules: with its
   type's body part when its registry template has one (a condition's
-  effects, or equipment's lines, as on its card), otherwise its rules text as
+  effects; equipment's description and lines, as on its card, in a card
+  frame, a leaf group's pieces in a grid of them), otherwise its rules text as
   paragraphs when that is all it has (a weapon property), its `tag` in
   brackets after its name when it has one (a glossary term, "Attack
   [Action]"), or its `stats` as
