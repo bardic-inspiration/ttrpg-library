@@ -9,7 +9,7 @@ import { genericLines } from '../../../lib/generic';
 import type { TextRefs } from '../../../lib/markdown';
 import type { TemplateMode } from '../../../lib/template';
 import Accordion from './Accordion.astro';
-import PropertyList from './PropertyList.astro';
+import Facts from '../../shared/Facts.astro';
 import RulesText from './RulesText.astro';
 import TableOfContents from './TableOfContents.astro';
 
@@ -35,7 +35,7 @@ const onlyText = (stats: unknown): stats is { text: string } =>
       {onlyText(entry.stats) ? (
         <RulesText text={entry.stats.text} refs={refs} />
       ) : (
-        <PropertyList lines={genericLines(entry.stats, refs.names)} refs={refs} />
+        <Facts lines={genericLines(entry.stats, refs.names)} refs={refs} />
       )}
     </Accordion>
   ))}

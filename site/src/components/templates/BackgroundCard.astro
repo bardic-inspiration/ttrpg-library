@@ -5,7 +5,7 @@
 import type { BackgroundStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { backgroundLines } from '../../lib/background';
 import type { TemplateProps } from '../../lib/template';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -16,5 +16,5 @@ const refs = { names, ruleset: entry.ruleset, paths };
 ---
 <StatBlock name={`${entry.name} background`} type="background" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle="Background" level={level} />
-  <PropertyList lines={backgroundLines(entry.stats as BackgroundStats, names)} refs={refs} />
+  <Facts lines={backgroundLines(entry.stats as BackgroundStats, names)} refs={refs} />
 </StatBlock>

@@ -11,7 +11,7 @@ import type { TemplateMode } from '../../../lib/template';
 import { abilityRows, coreLines, detailLines, itemSections } from '../../../lib/stat-block';
 import AbilityTable from './AbilityTable.astro';
 import ActionList from './ActionList.astro';
-import PropertyList from './PropertyList.astro';
+import Facts from '../../shared/Facts.astro';
 import StatBlockHeader from './StatBlockHeader.astro';
 
 interface Props {
@@ -29,9 +29,9 @@ const details = detailLines(block);
 ---
 <section class="embedded-statblock" aria-label={`${block.name} stat block`}>
   <StatBlockHeader name={block.name} subtitle={block.typeLine} level={level} section />
-  {core.length > 0 && <PropertyList lines={core} />}
+  {core.length > 0 && <Facts lines={core} />}
   <AbilityTable rows={abilityRows(block, derived)} mode={mode} />
-  {details.length > 0 && <PropertyList lines={details} />}
+  {details.length > 0 && <Facts lines={details} />}
   {itemSections(block).map((section) => <ActionList title={section.title} items={section.items} level={level + 1} refs={refs} nested />)}
 </section>
 

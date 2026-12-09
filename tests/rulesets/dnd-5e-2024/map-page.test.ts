@@ -68,7 +68,7 @@ describe('a dungeon map with a room map within its third zone', async () => {
 
   it('lists under the third zone what is set there and the room map that details it', () => {
     const shrine = html.slice(html.indexOf('id="zone-drowned-shrine"'), html.indexOf('id="zone-keepers-cells"'));
-    expect(textOf(shrine)).toContain('Child maps: Drowned Shrine');
+    expect(textOf(shrine)).toContain('Child maps Drowned Shrine');
     expect(shrine).toContain('<a class="ref-link" href="/dnd-5e-2024/map/drowned-shrine/">Drowned Shrine</a>');
     expect(shrine).toContain('<a class="ref-link" href="/dnd-5e-2024/creature/shrine-lurker/">Shrine Lurker</a>');
     expect(textOf(html.slice(html.indexOf('id="zone-sluice-gate"'), html.indexOf('id="zone-flooded-hall"')))).not.toContain(':');
@@ -85,7 +85,7 @@ describe('a dungeon map with a room map within its third zone', async () => {
     expect(diagram).toBeGreaterThan(-1);
     expect(printed.indexOf('Zones')).toBeGreaterThan(diagram);
     expect(printed.indexOf('Description')).toBeGreaterThan(printed.indexOf('Overflow</h5>'));
-    expect(textOf(printed)).toContain('Child maps: Drowned Shrine');
+    expect(textOf(printed)).toContain('Child maps Drowned Shrine');
     expect(printed).not.toContain('id="zone-');
   });
 });

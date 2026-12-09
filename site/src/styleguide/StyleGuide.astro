@@ -68,6 +68,7 @@ import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
 import { readTokens, resolveToken, tokensIn, type TokenDecl } from '../lib/design-tokens';
 import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/library';
 import { readFileSync } from 'node:fs';
+import Facts from '../components/shared/Facts.astro';
 import DataTable from '../components/shared/DataTable.tsx';
 import { escapeHtml } from '../lib/markdown';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
@@ -474,6 +475,14 @@ const modes = ['screen', 'capture'] as const;
           <PanelHead eyebrow="Hover" title="A preview head" subtitle="Eyebrow, title, subtitle, and Close" onClose={() => {}} />
         </div>
       </div>
+
+      <h3>Facts</h3>
+      <p class="measure">The one label/value display, from <code>PropertyLine[]</code>. <code>lines</code> is the stat block's list; <code>tiles</code> is an auto-fit grid of cells, as in the hero strips and the previews.</p>
+      <h4>Lines</h4>
+      <Facts lines={[{ label: 'Armor Class', value: '15' }, { label: 'Casting Time', value: '1 action' }]} />
+      <Facts separator=":" lines={[{ label: 'Easy', value: '2d6 GP' }, { label: 'Hard', value: '4d6 × 10 GP' }]} />
+      <h4>Tiles</h4>
+      <Facts layout="tiles" type="spell" lines={[{ label: 'Casting Time', value: '1 action' }, { label: 'Range', value: '150 feet' }, { label: 'Duration', value: 'Instantaneous' }]} />
 
       <h3>DataTable</h3>
       <p class="measure">The one table, configured by columns. The <code>list</code> layout is the Library's table; <code>static</code> is a read-only table with the markdown tables' head and box; <code>ability-strip</code> is a creature's six scores.</p>

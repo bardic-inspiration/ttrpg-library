@@ -5,7 +5,7 @@
 import type { EquipmentStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { equipmentLines, variantsTable } from '../../../lib/equipment';
 import { escapeMarkdown, renderMarkdown, type TextRefs } from '../../../lib/markdown';
-import PropertyList from './PropertyList.astro';
+import Facts from '../../shared/Facts.astro';
 import RulesText from './RulesText.astro';
 
 interface Props {
@@ -26,7 +26,7 @@ const tableMarkdown = table && [
 <div class="equipment-body">
   {stats.text && <RulesText text={stats.text} refs={refs} />}
   {tableMarkdown && <div set:html={renderMarkdown(tableMarkdown, refs)} />}
-  <PropertyList lines={equipmentLines(stats, stats.group === 'shields')} refs={refs} dice />
+  <Facts lines={equipmentLines(stats, stats.group === 'shields')} refs={refs} dice />
 </div>
 
 <style>

@@ -4,6 +4,7 @@
 
 import { present, whenPresent } from './display.ts';
 import { concat, countOf, joinWith, link, markdown, name, pluralOf, say, sayText, text, toMarkdown, type Phrase } from './wording.ts';
+import type { PropertyLine } from './template.ts';
 import type { SpellStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 
 /**
@@ -67,6 +68,16 @@ export function durationLine(s: SpellStats): string {
 }
 
 /** Callout title for a spell's higher-level slot scaling. */
+/** The four casting properties, as the spell card and the spell preview show them. */
+export function spellLines(s: SpellStats): PropertyLine[] {
+  return [
+    { label: 'Casting Time', value: castingTimeLine(s), markdown: true },
+    { label: 'Range', value: rangeLine(s) },
+    { label: 'Components', value: componentsLine(s) },
+    { label: 'Duration', value: durationLine(s) },
+  ];
+}
+
 export const higherLevelsLabel = (): string => sayText('spell.higherLevels');
 
 /** Callout title for a cantrip's level scaling. */
