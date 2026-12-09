@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
 import { fold } from '../../lib/fold.ts';
+import { bracketed } from '../../lib/name-tag.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
@@ -331,7 +332,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       >
                         <span class="rules-list__name">
                           {c.name}
-                          {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                          {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
                         </span>
                         <span aria-hidden="true">→</span>
                       </a>
@@ -351,7 +352,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     >
                       <span class="rules-list__name">
                         {c.name}
-                        {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                        {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
                       </span>
                       {(c.count || c.summary) && (
                         <span class="rules-list__summary">
@@ -394,7 +395,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
               title={
                 <>
                   {selected.name}
-                  {selected.tag && <span class="rules-list__tag"> [{selected.tag}]</span>}
+                  {selected.tag && <span class="rules-list__tag"> {bracketed(selected.tag)}</span>}
                 </>
               }
               titleId={nameId}
