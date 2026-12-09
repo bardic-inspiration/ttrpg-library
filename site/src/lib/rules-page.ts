@@ -7,14 +7,14 @@ import { showToast } from './toast.ts';
 /** Pages with more than this many top-level sections show the Find field above their contents. */
 export const RULES_FIND_THRESHOLD = 12;
 
-/** Filters top-level rules sections and contents items whose titles don't contain `query` (accent- and case-insensitive). */
+/** Filters top-level rules sections, table rows, and contents items whose titles don't contain `query` (accent- and case-insensitive). */
 export function filterRulesSections(root: ParentNode, query: string): void {
   const q = fold(query.trim());
   for (const item of root.querySelectorAll<HTMLElement>('[data-rules-toc-item]')) {
     const title = item.getAttribute('data-rules-title') ?? item.textContent ?? '';
     item.hidden = q !== '' && !fold(title).includes(q);
   }
-  for (const section of root.querySelectorAll<HTMLElement>('[data-rules-section]')) {
+  for (const section of root.querySelectorAll<HTMLElement>('[data-rules-section], [data-rules-row]')) {
     const title = section.getAttribute('data-rules-title') ?? '';
     section.hidden = q !== '' && !fold(title).includes(q);
   }

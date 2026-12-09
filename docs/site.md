@@ -539,6 +539,15 @@ Sections are anchored as described above. The contents list each titled prose se
 one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
 
+A block with `"view": "table"` (weapon masteries, adventuring gear, mounts and
+vehicles) shows its members as one table (`RulesTable.astro`, columns from
+`site/src/lib/rules-table.ts`) in place of a section each: a name column, then
+each statistic any member has (capacity, speed, crew, weight, cost) and its
+description or rule. Each row is anchored at its key, so a link to a member
+lands on its row (and Find hides rows by name), and a group's tables sit under its heading and its nested
+groups' headings. Pipe tables follow the site's one table style, scrolling in
+their own box when wider than the column.
+
 A rules page with `"layout": "list"` (Conditions) renders instead as a
 single-column selectable list (`ConditionsList.tsx`, data in
 `site/src/lib/condition.ts`) paired with the shared `PreviewShell`
@@ -1598,7 +1607,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   entries an arrangement shows with it, and the entry of each `arrangement`
   part (`shown` on a loaded entry, from `shownKeys` in
   `site/src/lib/library.ts`).
-- **The Library's cards.** On a module's page on screen, a ref shown as a
+- **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
   ([Gallery](#gallery) "Cards", `KitLibraryCards.astro` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one

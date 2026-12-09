@@ -18,7 +18,8 @@
         "type": "glossary",
         "crossList": [
           "condition"
-        ]
+        ],
+        "view": "table"
       }
     ]
   },
@@ -215,7 +216,8 @@
       },
       {
         "kind": "primitives",
-        "type": "weapon-property"
+        "type": "weapon-property",
+        "view": "table"
       },
       {
         "kind": "prose",
@@ -224,11 +226,13 @@
       },
       {
         "kind": "primitives",
-        "type": "mastery-property"
+        "type": "mastery-property",
+        "view": "table"
       },
       {
         "kind": "group",
-        "group": "equipment/weapons"
+        "group": "equipment/weapons",
+        "view": "table"
       }
     ]
   },
@@ -262,7 +266,8 @@
       },
       {
         "kind": "group",
-        "group": "equipment/armor"
+        "group": "equipment/armor",
+        "view": "table"
       }
     ]
   },
@@ -281,7 +286,8 @@
       },
       {
         "kind": "group",
-        "group": "equipment/tools"
+        "group": "equipment/tools",
+        "view": "table"
       }
     ]
   },
@@ -295,7 +301,8 @@
       },
       {
         "kind": "group",
-        "group": "equipment/adventuring-gear"
+        "group": "equipment/adventuring-gear",
+        "view": "table"
       }
     ]
   },
@@ -319,7 +326,8 @@
       },
       {
         "kind": "group",
-        "group": "equipment/mounts-and-vehicles"
+        "group": "equipment/mounts-and-vehicles",
+        "view": "table"
       }
     ]
   }

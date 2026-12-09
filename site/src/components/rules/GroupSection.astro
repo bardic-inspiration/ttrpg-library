@@ -12,15 +12,18 @@ import Heading from '../templates/parts/Heading.astro';
 import registry from '@library/config/types.json';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RefLinks from './RefLinks.astro';
+import RulesTable from './RulesTable.astro';
 
 interface Props {
   ctx: RulesContext;
   tree: GroupTree;
   id: string;
   level: number;
+  /** The group's members read as one table (the block's `view`). */
+  table?: boolean;
 }
 
-const { ctx, tree, id, level } = Astro.props;
+const { ctx, tree, id, level, table = false } = Astro.props;
 const group = tree.byId.get(id)!;
 const key = ruleKey({ type: tree.type, id });
 const anchor = anchorId(key);
@@ -54,14 +57,16 @@ const unionMembers = group.union ? tree.allMembers(id, primitives) : [];
       {unionMembers.map((p) => <li><a href={url(ctx.paths.get(ruleKey(p)) ?? '')}>{p.name}</a></li>)}
     </ul>
   )}
-  {cards ? (
+  {table ? (
+    <RulesTable ctx={ctx} primitives={members.map((primitive) => ({ primitive }))} />
+  ) : cards ? (
     <div class="rule-group__cards">
       {members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)}
     </div>
   ) : (
     members.map((primitive) => <PrimitiveSection ctx={ctx} primitive={primitive} level={level + 1} />)
   )}
-  {children.map((child) => <Astro.self ctx={ctx} tree={tree} id={child.id} level={level + 1} />)}
+  {children.map((child) => <Astro.self ctx={ctx} tree={tree} id={child.id} level={level + 1} table={table} />)}
 </section>
 
 <style>

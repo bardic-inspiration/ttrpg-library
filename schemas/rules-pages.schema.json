@@ -154,6 +154,13 @@
                 "type": "string",
                 "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
               }
+            },
+            "view": {
+              "description": "How the members read: as sections (default) or as one table, a row each, anchored at its key.",
+              "enum": [
+                "sections",
+                "table"
+              ]
             }
           }
         },
@@ -173,6 +180,13 @@
               "description": "The group's key, <type>/<id>.",
               "type": "string",
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "view": {
+              "description": "How the members read: as sections (default) or as one table, a row each, anchored at its key.",
+              "enum": [
+                "sections",
+                "table"
+              ]
             }
           }
         }
