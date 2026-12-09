@@ -1,0 +1,494 @@
+// Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"): the
+// Conditions page, a page's weapon masteries, the glossary. Its items, their related group
+// ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
+// Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import CloseIcon from '../../icons/Close.tsx';
+import LinkIcon from '../../icons/Link.tsx';
+import SearchIcon from '../../icons/Search.tsx';
+import { fold } from '../../lib/gallery/view.ts';
+import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
+import { copySectionLink } from '../../lib/rules-page.ts';
+import { capitalize, sayText } from '../../lib/wording.ts';
+import Button from '../shared/Button.tsx';
+import { Details } from '../shared/Disclosure.tsx';
+import EntryRow from '../shared/EntryRow.tsx';
+import Kbd from '../shared/Kbd.tsx';
+import PreviewShell, { usePaneQuery } from '../shared/PreviewShell.tsx';
+import './rules-list.css';
+
+export interface RulesListProps {
+  items: RulesListItem[];
+  config: RulesListConfig;
+  /** Site base URL ending in `/`. */
+  base: string;
+  /** Official source label for the preview footer (e.g. "SRD 5.2"). */
+  sourceLabel: string;
+  /** The media query for the pane when the list sits in a column narrower than the page. */
+  paneQuery?: string;
+  /** Explicit modal override for tests; defaults to `!usePaneQuery()`. */
+  modal?: boolean;
+  /** Render immediately without waiting for mount; for SSR tests. */
+  ready?: boolean;
+}
+
+/** Extracts a known item id from `#<type>-<id>`, or undefined. */
+export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string>): string | undefined {
+  const prefix = `#${type}-`;
+  const id = hash.startsWith(prefix) ? hash.slice(prefix.length) : undefined;
+  return id !== undefined && ids.has(id) ? id : undefined;
+}
+
+const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+const matches = (item: RulesListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
+
+export default function RulesList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, ready: initialReady = false }: RulesListProps) {
+  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
+  const modal = modalOverride ?? !wide;
+  const prefix = `${config.type}-`;
+  const ids = useMemo(() => new Set(items.filter((c) => !c.href).map((c) => c.id)), [items]);
+  const initialHash = typeof window === 'undefined' ? undefined : itemFromHash(window.location.hash, config.type, ids);
+
+  const [ready, setReady] = useState(initialReady);
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<string | undefined>(() => initialHash ?? (modal ? undefined : items.find((c) => !c.href)?.id));
+  const [focusedId, setFocusedId] = useState<string | undefined>(() => initialHash ?? items[0]?.id);
+  const [paneOpen, setPaneOpen] = useState<boolean>(() => initialHash !== undefined || !modal);
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(() => initialHash !== undefined);
+  const [scrollNonce, setScrollNonce] = useState(0);
+  const [tops, setTops] = useState<Record<string, number>>({});
+  const [letter, setLetter] = useState<string | undefined>();
+  const [glide, setGlide] = useState<{ x: number; y: number } | undefined>();
+
+  const pendingScroll = useRef<string | undefined>(initialHash);
+  const rowRefs = useRef(new Map<string, HTMLLIElement>());
+  const rowButtons = useRef(new Map<string, HTMLElement>());
+  const rowsRef = useRef<HTMLUListElement>(null);
+  const gliding = useRef(false);
+
+  const foldedQuery = fold(query.trim());
+  const filtered = useMemo(() => (foldedQuery === '' ? items : items.filter((c) => matches(c, foldedQuery))), [items, foldedQuery]);
+  const railOn = config.rail && filtered.length > 0;
+  const letters = useMemo(() => {
+    const first = new Map<string, string>();
+    for (const item of filtered) {
+      const l = railLetter(item.name);
+      if (!first.has(l)) first.set(l, item.id);
+    }
+    return first;
+  }, [filtered]);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      const id = itemFromHash(window.location.hash, config.type, ids);
+      if (!id) return;
+      pendingScroll.current = id;
+      setScrollNonce((n) => n + 1);
+      const q = fold(query.trim());
+      const item = items.find((c) => c.id === id);
+      if (q !== '' && item && !matches(item, q)) setQuery('');
+      setSelectedId(id);
+      setFocusedId(id);
+      setPaneOpen(true);
+      setDrawerOpen(true);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [ids, items, query, config.type]);
+
+  useEffect(() => {
+    if (!ready || !pendingScroll.current) return;
+    const id = pendingScroll.current;
+    const row = rowRefs.current.get(id);
+    if (row) {
+      pendingScroll.current = undefined;
+      row.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [ready, query, selectedId, scrollNonce]);
+
+  // The rail's medals sit at the first row of each letter; the current one follows the page's scroll.
+  useEffect(() => {
+    const list = rowsRef.current;
+    if (!railOn || !list) return;
+    const measure = () => {
+      const base = list.getBoundingClientRect().top;
+      const next: Record<string, number> = {};
+      for (const li of list.children) {
+        const l = li.getAttribute('data-letter');
+        if (!l || next[l] !== undefined) continue;
+        const name = li.querySelector('.rules-list__name')?.getBoundingClientRect();
+        if (name) next[l] = name.top + name.height / 2 - base;
+      }
+      setTops((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const track = () => {
+      const top = list.getBoundingClientRect().top;
+      let current: string | undefined;
+      for (const li of list.children) {
+        if (top + (li as HTMLElement).offsetTop <= window.innerHeight * 0.25) current = li.getAttribute('data-letter') ?? current;
+      }
+      setLetter((prev) => (current ?? list.children[0]?.getAttribute('data-letter') ?? prev) || undefined);
+    };
+    measure();
+    track();
+    window.addEventListener('scroll', track, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('scroll', track);
+      window.removeEventListener('resize', measure);
+    };
+  }, [railOn, filtered, ready, selectedId, paneOpen]);
+
+  if (!ready) return null;
+
+  const updateHash = (id: string) => {
+    if (typeof window === 'undefined') return;
+    const nextHash = `#${prefix}${id}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+    }
+  };
+
+  const select = (id: string, { scroll = false }: { scroll?: boolean } = {}) => {
+    if (!filtered.some((c) => c.id === id)) setQuery('');
+    if (scroll) {
+      pendingScroll.current = id;
+      setScrollNonce((n) => n + 1);
+    }
+    setSelectedId(id);
+    setFocusedId(id);
+    setPaneOpen(true);
+    setDrawerOpen(true);
+    updateHash(id);
+  };
+
+  const closePreview = () => {
+    if (modal) setDrawerOpen(false);
+    else setPaneOpen(false);
+  };
+
+  const onRowKeyDown = (id: string, event: KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
+    const index = filtered.findIndex((c) => c.id === id);
+    if (index === -1) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const nextIndex =
+        event.key === 'ArrowDown'
+          ? Math.min(index + 1, filtered.length - 1)
+          : event.key === 'ArrowUp'
+            ? Math.max(index - 1, 0)
+            : event.key === 'Home'
+              ? 0
+              : filtered.length - 1;
+      const next = filtered[nextIndex];
+      if (!next) return;
+      setFocusedId(next.id);
+      rowButtons.current.get(next.id)?.focus();
+      if (!modal && paneOpen && !next.href) {
+        setSelectedId(next.id);
+        updateHash(next.id);
+      }
+    } else if (filtered[index]?.href) {
+      return;
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      select(id);
+    } else if (event.key === 'Escape' && previewOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      closePreview();
+    }
+  };
+
+  const jumpTo = (l: string) => {
+    const id = letters.get(l);
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (id) rowRefs.current.get(id)?.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  // Gliding on the rail scrolls the page like a scroll bar: the pointer's height in the window is how
+  // far down the page it goes, wherever the pointer is sideways. Leaving the window cancels it.
+  const glideTo = (event: PointerEvent) => {
+    const page = scroller();
+    page.scrollTop = Math.min(1, Math.max(0, event.clientY / window.innerHeight)) * (page.scrollHeight - window.innerHeight);
+    setGlide({ x: event.clientX, y: event.clientY });
+  };
+  const onRailDown = (event: PointerEvent) => {
+    gliding.current = true;
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    glideTo(event);
+  };
+  const onRailMove = (event: PointerEvent) => {
+    if (!gliding.current) return;
+    if (event.clientX < 0 || event.clientY < 0 || event.clientX > window.innerWidth || event.clientY > window.innerHeight) {
+      stopGlide(event);
+      return;
+    }
+    glideTo(event);
+  };
+  const stopGlide = (event?: PointerEvent) => {
+    gliding.current = false;
+    if (event) (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
+    setGlide(undefined);
+  };
+
+  const previewOpen = modal ? drawerOpen : paneOpen;
+  const selected = selectedId ? items.find((c) => c.id === selectedId) : undefined;
+  const tabTarget = filtered.some((c) => c.id === focusedId) ? focusedId : filtered[0]?.id;
+  const related = selected?.related;
+  const maxBucketCount = related ? Math.max(...related.buckets.map((b) => b.entries.length), 1) : 1;
+  const searchId = `${prefix}find`;
+  const nameId = `${prefix}preview-name`;
+  const currentLetter = letter && letters.has(letter) ? letter : [...letters.keys()][0];
+
+  const chips = (item: RulesListItem) =>
+    item.includes.length > 0 && (
+      <div class="rules-list__includes">
+        <span class="rules-list__includes-label">Includes</span>
+        {item.includes.map((inc) => (
+          <Button key={inc.id} variant="secondary" class="rules-list__chip" onClick={() => select(inc.id, { scroll: true })}>
+            {inc.name}
+          </Button>
+        ))}
+      </div>
+    );
+
+  return (
+    <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
+      <section class="rules-list__sheet rules-sheet" aria-label={`${config.nouns} list`}>
+        <div class="rules-list__toolbar" role="search">
+          <div class="rules-list__search">
+            <SearchIcon />
+            <label for={searchId} class="visually-hidden">
+              Find {config.a}
+            </label>
+            <input id={searchId} type="search" placeholder={`Find ${config.a}…`} value={query} onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)} />
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div class="rules-list__empty">
+            <p class="rules-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
+            <Button variant="secondary" onClick={() => setQuery('')}>
+              Clear search
+            </Button>
+          </div>
+        ) : (
+          <div class="rules-list__body">
+            {railOn && (
+              <nav
+                class="rules-list__rail"
+                aria-label="Jump to letter"
+                onPointerDown={onRailDown}
+                onPointerMove={onRailMove}
+                onPointerUp={() => stopGlide()}
+                onPointerCancel={() => stopGlide()}
+              >
+                {[...letters.keys()].map((l) =>
+                  tops[l] === undefined ? null : (
+                    <Button
+                      key={l}
+                      variant="ghost"
+                      class="rules-list__medal"
+                      style={{ insetBlockStart: `${tops[l]}px` }}
+                      aria-label={`Jump to ${l}`}
+                      aria-current={l === currentLetter ? 'true' : undefined}
+                      onClick={() => jumpTo(l)}
+                    >
+                      <span class="rules-list__mark">{l}</span>
+                    </Button>
+                  ),
+                )}
+              </nav>
+            )}
+            <ul class="rules-list__rows" ref={rowsRef}>
+              {filtered.map((c) => {
+                const isSelected = selectedId === c.id;
+                return (
+                  <li
+                    key={c.id}
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(c.id, el);
+                      else rowRefs.current.delete(c.id);
+                    }}
+                    id={`${prefix}${c.id}`}
+                    class="rules-list__row"
+                    data-letter={railLetter(c.name)}
+                    data-selected={isSelected || undefined}
+                  >
+                    {c.href !== undefined ? (
+                      <a
+                        class="rules-list__pick rules-list__link"
+                        href={`${base}${c.href}`}
+                        tabIndex={c.id === tabTarget ? 0 : -1}
+                        ref={(el) => {
+                          if (el) rowButtons.current.set(c.id, el);
+                          else rowButtons.current.delete(c.id);
+                        }}
+                        onFocus={() => setFocusedId(c.id)}
+                        onKeyDown={(e) => onRowKeyDown(c.id, e)}
+                      >
+                        <span class="rules-list__name">
+                          {c.name}
+                          {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                        </span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                    <Button
+                      variant="ghost"
+                      class="rules-list__pick"
+                      aria-pressed={isSelected}
+                      tabIndex={c.id === tabTarget ? 0 : -1}
+                      ref={(el: HTMLButtonElement | null) => {
+                        if (el) rowButtons.current.set(c.id, el);
+                        else rowButtons.current.delete(c.id);
+                      }}
+                      onClick={() => select(c.id)}
+                      onFocus={() => setFocusedId(c.id)}
+                      onKeyDown={(e) => onRowKeyDown(c.id, e)}
+                    >
+                      <span class="rules-list__name">
+                        {c.name}
+                        {c.tag && <span class="rules-list__tag"> [{c.tag}]</span>}
+                      </span>
+                      {(c.count || c.summary) && (
+                        <span class="rules-list__summary">
+                          {c.count && <span class="rules-list__count">{c.count}</span>}
+                          {c.count && c.summary && ' · '}
+                          {c.summary && <span class="rules-list__effects-line">{c.summary}</span>}
+                        </span>
+                      )}
+                    </Button>
+                    )}
+                    {chips(c)}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      {glide && railOn && (
+        <div class="rules-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
+          {currentLetter}
+        </div>
+      )}
+
+      <PreviewShell
+        id={`${prefix}preview`}
+        labelledBy={nameId}
+        open={previewOpen && selected !== undefined}
+        modal={modal}
+        paneQuery={paneQuery}
+        onClose={closePreview}
+        returnFocus={() => (selectedId ? rowButtons.current.get(selectedId) : undefined)}
+        type={config.type}
+        scrollKey={selected?.id}
+        head={
+          selected && (
+            <div class="preview-pane__intro">
+              <div class="preview-pane__top">
+                <p class="preview-pane__key">{capitalize(config.noun)}</p>
+                <Button variant="ghost" class="preview-pane__close" label="Close preview" onClick={closePreview}>
+                  <CloseIcon />
+                </Button>
+              </div>
+              <h2 class="preview-pane__name" id={nameId}>
+                {selected.name}
+                {selected.tag && <span class="rules-list__tag"> [{selected.tag}]</span>}
+              </h2>
+              {chips(selected)}
+              <div class="preview-pane__actions">
+                <Button
+                  variant="secondary"
+                  class="rules-preview__copy"
+                  aria-label={sayText('list.copyLink', { name: selected.name })}
+                  onClick={() => void copySectionLink(`${prefix}${selected.id}`, selected.name)}
+                >
+                  <LinkIcon /> Copy link
+                </Button>
+              </div>
+            </div>
+          )
+        }
+        foot={
+          <p class="preview-pane__foot-line">
+            <span>{sourceLabel}</span>
+            <span class="preview-pane__hint">
+              <Kbd>Esc</Kbd> closes
+            </span>
+          </p>
+        }
+      >
+        {selected && (
+          <div class="rules-preview__body" tabIndex={0}>
+            <div class="rules-preview__effects">
+              {selected.intro && <p>{selected.intro}</p>}
+              {selected.bodyHtml.map((html, i) => (
+                <div key={i} class="rules-text" dangerouslySetInnerHTML={{ __html: html }} />
+              ))}
+            </div>
+
+            {related && (
+              <div class="rules-preview__caused-by">
+                <div class="rules-preview__caused-head">
+                  <h3 class="rules-preview__caused-title">{related.title}</h3>
+                  <span class="rules-preview__caused-total">{related.totalLabel}</span>
+                </div>
+                {related.buckets.length === 0 ? (
+                  <p class="rules-preview__empty">{related.emptyLabel}</p>
+                ) : (
+                  <div class="rules-preview__buckets">
+                    {related.buckets.map((bucket) => (
+                      <Details
+                        key={`${selected.id}-${bucket.label}`}
+                        class="rules-preview__bucket"
+                        summary={
+                          <span class="rules-preview__bucket-row" data-type={bucket.type}>
+                            <span class="rules-preview__bucket-label">{bucket.label}</span>
+                            <span class="rules-preview__bar" aria-hidden="true">
+                              <span class="rules-preview__bar-fill" style={{ width: `${Math.round((bucket.entries.length / maxBucketCount) * 100)}%` }} />
+                            </span>
+                            <span class="rules-preview__bucket-count">{bucket.entries.length.toLocaleString('en')}</span>
+                          </span>
+                        }
+                      >
+                        <ul class="entry-rows rules-preview__entries">
+                          {bucket.entries.map((entry) => (
+                            <EntryRow
+                              key={entry.key}
+                              href={`${base}${entry.path}`}
+                              name={entry.name}
+                              keyLine={entry.keyLine}
+                              type={entry.type}
+                              source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
+                            />
+                          ))}
+                        </ul>
+                      </Details>
+                    ))}
+                  </div>
+                )}
+                {related.link && (
+                  <p class="rules-preview__immune">
+                    <a href={`${base}${related.link.url}`}>
+                      {related.link.label} <span aria-hidden="true">→</span>
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </PreviewShell>
+    </div>
+  );
+}

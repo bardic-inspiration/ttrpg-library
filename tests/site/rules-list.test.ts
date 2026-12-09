@@ -1,15 +1,16 @@
 // @vitest-environment happy-dom
-// Selectable list and preview pane for the Conditions rules page (docs/site.md#rules-pages):
+// Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"), on
+// conditions, weapon masteries, and glossary terms:
 // search folding, selection, keyboard navigation, Includes chip switching, hash sync on load and
 // hashchange, desktop pane vs < 69rem modal bottom drawer, Caused by disclosures, and Escape/Close
 // focus restoration.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ConditionsList from '../../site/src/components/rules/ConditionsList.tsx';
-import type { ConditionItem } from '../../site/src/lib/condition.ts';
+import RulesList from '../../site/src/components/rules/RulesList.tsx';
+import { rulesListConfig, type RulesListItem } from '../../site/src/lib/rules-list.ts';
 
-const conditions: ConditionItem[] = [
+const legacy = [
   {
     id: 'blinded',
     name: 'Blinded',
@@ -109,6 +110,24 @@ const conditions: ConditionItem[] = [
   },
 ];
 
+const conditions: RulesListItem[] = legacy.map((c) => ({
+  id: c.id,
+  name: c.name,
+  count: c.effectCount,
+  summary: c.effectSummary,
+  includes: c.includes,
+  intro: c.intro,
+  bodyHtml: c.effects.map((e) => e.html),
+  related: {
+    title: 'Caused by',
+    totalLabel: c.causedBy.totalLabel,
+    emptyLabel: 'No entries cause this condition.',
+    buckets: c.causedBy.buckets,
+    ...(c.causedBy.immuneUrl && { link: { url: c.causedBy.immuneUrl, label: c.causedBy.immuneLabel! } }),
+  },
+}));
+const config = rulesListConfig('condition', false);
+
 let root: HTMLElement;
 beforeEach(() => {
   window.history.replaceState(null, '', '/dnd-5e-2024/rules/conditions/');
@@ -121,18 +140,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const mount = async (modal = false, list = conditions) => {
+const mount = async (modal = false, list: RulesListItem[] = conditions) => {
   await act(() => {
-    render(h(ConditionsList, { conditions: list, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal }), root);
+    render(h(RulesList, { items: list, config, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal }), root);
   });
 };
 
-const rows = () => [...root.querySelectorAll<HTMLLIElement>('.conditions-list__row')];
+const rows = () => [...root.querySelectorAll<HTMLLIElement>('.rules-list__row')];
 const row = (id: string) => root.querySelector<HTMLLIElement>(`#condition-${id}`)!;
-const rowBtn = (id: string) => row(id).querySelector<HTMLButtonElement>('.conditions-list__pick')!;
+const rowBtn = (id: string) => row(id).querySelector<HTMLButtonElement>('.rules-list__pick')!;
 const pane = () => root.querySelector<HTMLElement>('.preview-pane');
 const paneName = () => pane()?.querySelector('.preview-pane__name')?.textContent;
-const searchInput = () => root.querySelector<HTMLInputElement>('#conditions-find')!;
+const searchInput = () => root.querySelector<HTMLInputElement>('#condition-find')!;
 
 const key = (target: HTMLElement, k: string) =>
   act(() => {
@@ -150,24 +169,24 @@ const input = (el: HTMLInputElement, value: string) =>
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-describe('ConditionsList', () => {
+describe('RulesList', () => {
   it('filters by condition name and effect headings using accent/case folding', async () => {
     await mount(false);
     expect(rows()).toHaveLength(4);
 
     // Match by effect heading ("Poison Immunity")
     await input(searchInput(), 'poison immunity');
-    expect(rows().map((r) => r.dataset.condition)).toEqual(['petrified']);
+    expect(rows().map((r) => r.id.replace('condition-', ''))).toEqual(['petrified']);
 
     // Accent folding ("Naïve Defense" matches "NAIVE")
     await input(searchInput(), 'NAIVE');
-    expect(rows().map((r) => r.dataset.condition)).toEqual(['stunned']);
+    expect(rows().map((r) => r.id.replace('condition-', ''))).toEqual(['stunned']);
 
     // Empty state + clear button
     await input(searchInput(), 'nonexistent');
     expect(rows()).toHaveLength(0);
-    expect(root.querySelector('.conditions-list__empty-text')?.textContent).toContain('No conditions match');
-    await click(root.querySelector<HTMLButtonElement>('.conditions-list__empty button')!);
+    expect(root.querySelector('.rules-list__empty-text')?.textContent).toContain('No conditions match');
+    await click(root.querySelector<HTMLButtonElement>('.rules-list__empty button')!);
     expect(rows()).toHaveLength(4);
   });
 
@@ -187,7 +206,7 @@ describe('ConditionsList', () => {
 
   it('supports roving tabIndex and keyboard navigation (ArrowDown, ArrowUp, Enter, Space, Escape)', async () => {
     await mount(false);
-    expect(rows().map((r) => r.querySelector<HTMLButtonElement>('.conditions-list__pick')!.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(rows().map((r) => r.querySelector<HTMLButtonElement>('.rules-list__pick')!.tabIndex)).toEqual([0, -1, -1, -1]);
 
     rowBtn('blinded').focus();
     await key(rowBtn('blinded'), 'ArrowDown');
@@ -216,10 +235,10 @@ describe('ConditionsList', () => {
   it('switches selection and updates hash when clicking Includes chips in rows or preview pane', async () => {
     await mount(false);
     await input(searchInput(), 'petri');
-    expect(rows().map((r) => r.dataset.condition)).toEqual(['petrified']);
+    expect(rows().map((r) => r.id.replace('condition-', ''))).toEqual(['petrified']);
 
     // Clicking the Includes chip in Petrified's row clears search so Incapacitated is visible and selected
-    const rowChip = row('petrified').querySelector<HTMLButtonElement>('.conditions-list__chip')!;
+    const rowChip = row('petrified').querySelector<HTMLButtonElement>('.rules-list__chip')!;
     await click(rowChip);
     expect(searchInput().value).toBe('');
     expect(paneName()).toBe('Incapacitated');
@@ -228,7 +247,7 @@ describe('ConditionsList', () => {
     // Clicking Includes chip inside the preview pane switches selection too
     await click(rowBtn('stunned'));
     expect(paneName()).toBe('Stunned');
-    const paneChip = pane()!.querySelector<HTMLButtonElement>('.conditions-list__chip')!;
+    const paneChip = pane()!.querySelector<HTMLButtonElement>('.rules-list__chip')!;
     await click(paneChip);
     expect(paneName()).toBe('Incapacitated');
     expect(window.location.hash).toBe('#condition-incapacitated');
@@ -242,9 +261,9 @@ describe('ConditionsList', () => {
 
     await mount(false);
     expect(paneName()).toBe('Blinded');
-    const buckets = [...pane()!.querySelectorAll<HTMLDetailsElement>('.conditions-preview__bucket')];
+    const buckets = [...pane()!.querySelectorAll<HTMLDetailsElement>('.rules-preview__bucket')];
     expect(buckets).toHaveLength(2);
-    expect(buckets.map((b) => b.querySelector('.conditions-preview__bucket-label')?.textContent)).toEqual(['Creatures', 'Spells']);
+    expect(buckets.map((b) => b.querySelector('.rules-preview__bucket-label')?.textContent)).toEqual(['Creatures', 'Spells']);
     expect(pane()!.querySelector('.entry-row a')?.getAttribute('href')).toBe('/ttrpg-library/dnd-5e-2024/creature/grimlock/');
 
     // Zero dead "#" links
@@ -252,12 +271,12 @@ describe('ConditionsList', () => {
     expect(hrefs.every((h) => h && h !== '#')).toBe(true);
 
     // Immune creatures filter link
-    const immune = pane()!.querySelector<HTMLAnchorElement>('.conditions-preview__immune a')!;
+    const immune = pane()!.querySelector<HTMLAnchorElement>('.rules-preview__immune a')!;
     expect(immune.getAttribute('href')).toBe('/ttrpg-library/dnd-5e-2024/creature/?f.stats.immunities.conditions=condition/blinded');
     expect(immune.textContent).toContain('Browse 4 immune creatures');
 
     // Copy link
-    await click(pane()!.querySelector<HTMLButtonElement>('.conditions-preview__copy')!);
+    await click(pane()!.querySelector<HTMLButtonElement>('.rules-preview__copy')!);
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/dnd-5e-2024/rules/conditions/#condition-blinded`);
     expect(toast.textContent).toBe('Link to Blinded copied');
 
@@ -277,7 +296,7 @@ describe('ConditionsList', () => {
 
     // Filter out Stunned, then trigger hashchange to #condition-stunned
     await input(searchInput(), 'blind');
-    expect(rows().map((r) => r.dataset.condition)).toEqual(['blinded']);
+    expect(rows().map((r) => r.id.replace('condition-', ''))).toEqual(['blinded']);
 
     scrollSpy.mockClear();
     await act(() => {
@@ -323,5 +342,55 @@ describe('ConditionsList', () => {
     });
     expect(pane()!.tagName).toBe('DIALOG');
     expect(paneName()).toBe('Stunned');
+  });
+});
+
+const terms: RulesListItem[] = [
+  { id: 'action', name: 'Action', tag: 'Action', summary: 'Something you do.', includes: [], bodyHtml: ['<p>An action.</p>'] },
+  { id: 'advantage', name: 'Advantage', summary: 'Roll two d20s.', includes: [], bodyHtml: ['<p>Advantage.</p>'] },
+  { id: 'cross-condition-blinded', name: 'Blinded', tag: 'Condition', includes: [], bodyHtml: [], href: 'dnd-5e-2024/rules/conditions/#condition-blinded' },
+  { id: 'cone', name: 'Cone', tag: 'Area Of Effect', summary: 'A shape.', includes: [], bodyHtml: ['<p>A cone.</p>'] },
+];
+
+describe('RulesList for terms', () => {
+  const mountTerms = async (rail: boolean) => {
+    await act(() => {
+      render(h(RulesList, { items: terms, config: rulesListConfig('glossary', rail), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+  };
+
+  it('prints a term’s tag in brackets and opens its text in the preview, with no related group', async () => {
+    await mountTerms(false);
+    expect(root.querySelector('#glossary-action .rules-list__name')?.textContent).toBe('Action [Action]');
+    expect(pane()?.textContent).toContain('An action.');
+    expect(pane()?.querySelector('.rules-preview__caused-by')).toBeNull();
+    expect(root.querySelector<HTMLInputElement>('input[type=search]')!.placeholder).toBe('Find a term…');
+  });
+
+  it('shows a cross-listed primitive as a link row to its own page, with no preview', async () => {
+    await mountTerms(false);
+    const link = root.querySelector<HTMLAnchorElement>('#glossary-cross-condition-blinded a')!;
+    expect(link.getAttribute('href')).toBe('/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-blinded');
+    expect(link.textContent).toContain('Blinded [Condition]');
+  });
+
+  it('has no rail unless the page asks for one', async () => {
+    await mountTerms(false);
+    expect(root.querySelector('.rules-list__rail')).toBeNull();
+  });
+});
+
+describe('the A–Z rail', () => {
+  const mountRail = async () => {
+    await act(() => {
+      render(h(RulesList, { items: terms, config: rulesListConfig('glossary', true), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+  };
+
+  it('is a nav on the list, with a medal only for letters that have a term', async () => {
+    await mountRail();
+    expect(root.querySelector('nav.rules-list__rail')?.getAttribute('aria-label')).toBe('Jump to letter');
+    // happy-dom lays out nothing, so no medal has a position yet; the letters are what the list holds.
+    expect(rows().map((r) => r.getAttribute('data-letter'))).toEqual(['A', 'A', 'B', 'C']);
   });
 });

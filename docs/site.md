@@ -539,8 +539,8 @@ Sections are anchored as described above. The contents list each titled prose se
 one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
 
-A block with `"view": "table"` (weapon masteries, adventuring gear, mounts and
-vehicles) shows its members as one table (`RulesTable.astro`, columns from
+A block with `"view": "table"` (adventuring gear, mounts and vehicles, and the
+weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, columns from
 `site/src/lib/rules-table.ts`) in place of a section each: a name column, then
 each statistic any member has (capacity, speed, crew, weight, cost) and its
 description or rule. Each row is anchored at its key, so a link to a member
@@ -548,32 +548,41 @@ lands on its row (and Find hides rows by name), and a group's tables sit under i
 groups' headings. Pipe tables follow the site's one table style, scrolling in
 their own box when wider than the column.
 
-A rules page with `"layout": "list"` (Conditions) renders instead as a
-single-column selectable list (`ConditionsList.tsx`, data in
-`site/src/lib/condition.ts`) paired with the shared `PreviewShell`
-([Shared components](styling.md#shared-components)):
+A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
+renders its primitives block as a single-column selectable list
+(`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
+([Shared components](styling.md#shared-components)). The page's prose blocks
+stand above the list. The list is configured, not coded per type
+(`rulesListConfig`, `rulesListItems` in `site/src/lib/rules-list.ts`, with the
+Conditions builder in `site/src/lib/condition.ts`):
 
 - **The hero** sits above the list sheet, with no left-column contents list.
-- **The list sheet** holds a search field ("Find a condition…", matching
-  condition names and effect names ignoring case and accents) and rows showing
-  each condition's name, effect count and effect-name summary, and `Includes`
-  chips (`conditionIncludes`) for other conditions explicitly granted in its
-  effects (excluding immunity clauses).
-- **The preview** (`PreviewShell`) sits beside the list from `69rem`
-  (`PANE_QUERY`) with the first condition selected on load, or opens as a
-  bottom modal `Drawer` below `69rem`. It shows the condition's name, `Includes`
-  chips (selecting and scrolling to the included condition), **Copy link**
-  (`#condition-<id>`), opening sentence and effects, and **Caused by**
-  (`conditionCausedBy`): non-rule back-references (excluding
-  `stats.immunities.conditions` and rule-to-rule links) grouped by display
-  category into `<Details>` buckets with proportional count bars and
-  official-first `EntryRow` links, plus a link to immune creatures filtered by
-  `f.stats.immunities.conditions=condition/<id>` when any exist.
-- **Hash and keyboard:** selecting a condition updates `#condition-<id>` via
-  `replaceState`; arriving with or changing to `#condition-<id>` selects and
-  scrolls to that row (clearing any non-matching search query) and opens the
-  preview. Rows support `↑`/`↓`/`Home`/`End`, `Enter`/`Space`, and `Escape`.
-- **Without JavaScript**, `ConditionsList` renders nothing until mounted and
+- **The list sheet** holds a search field ("Find a condition…", matching names
+  and summaries ignoring case and accents) and a row per primitive: its name
+  (a term's tag in brackets), a one-line summary, and `Includes` chips for
+  other entries its text grants. A cross-listed primitive is a link row to its
+  own page, with no preview.
+- **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
+  first row selected on load, or opens as a bottom modal `Drawer` below it. It
+  shows the name, `Includes` chips (selecting and scrolling to the included
+  row), **Copy link** (`#<type>-<id>`), and the rule's text. The type's
+  related group is optional and labeled by the config: Conditions has
+  **Caused by**, non-rule back-references (excluding immunity lists and
+  rule-to-rule links) grouped by display category with proportional count bars
+  and official-first entry links, plus a link to the creatures immune to it;
+  a type with none shows no group.
+- **The A–Z rail** (a block's `"rail": "alpha"`, the Glossary) is a timeline
+  along the list's left: a throughline with a medal for each letter that has a
+  term, aligned with that letter's first row. The list has no scroll box of its
+  own; the page scrolls. Dragging along the rail glides the page like a scroll
+  bar, keeps gliding when the pointer leaves the rail, and cancels, leaving the
+  page where it is, when the pointer leaves the window. Clicking a medal jumps
+  to its letter; the rail is also reachable by keyboard.
+- **Hash and keyboard:** selecting a row updates `#<type>-<id>` via
+  `replaceState`; arriving with or changing to it selects and scrolls to that
+  row (clearing any non-matching search) and opens the preview. Rows support
+  `↑`/`↓`/`Home`/`End`, `Enter`/`Space`, and `Escape`.
+- **Without JavaScript**, `RulesList` renders nothing until mounted and
   `<noscript>` renders the standard anchored reference sections; any Extensions
   section renders below on its own sheet.
 

@@ -335,8 +335,8 @@ caller styles it.
   (`<p class="callout__title">`, using no heading tags so detail-page outlines
   stay clean). Spell cards and previews use it.
 - **Preview shell** (`PreviewShell.tsx`). The responsive preview container
-  shared by the Gallery preview pane (`PreviewPane.tsx`) and the Conditions
-  rules list (`ConditionsList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
+  shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
+  list (`RulesList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
   sticky pane beside the list with a sticky head, scrolling body, and optional
   foot, closing on Escape; below `69rem`, it renders the shared `Drawer` risen
   from the bottom as a modal sheet. It restores focus via `returnFocus` and

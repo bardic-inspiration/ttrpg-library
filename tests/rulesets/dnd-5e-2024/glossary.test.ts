@@ -4,6 +4,8 @@ import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { afterAll, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../../scripts/validate/index.ts';
 import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
@@ -26,8 +28,18 @@ const ctx = rulesContext(data, all, [data]);
 const terms = data.primitives.filter((p) => p.type === 'glossary');
 const term = (id: string) => terms.find((p) => p.id === id)!;
 const page = data.pages.find((p) => p.id === 'glossary')!;
-const render = async (component: any, props: Record<string, unknown>) =>
-  (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+const render = async (component: any, props: Record<string, unknown>) => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as any, p as any)) }),
+    },
+  });
+  return (await container.renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+};
 
 const temps: string[] = [];
 afterAll(async () => {
@@ -75,7 +87,7 @@ describe('the Glossary page', () => {
     const text = textOf(withoutContents(html));
     expect(text.trim()).toMatch(/^Rules Glossary \d+ sections Glossary Conventions The glossary uses the following conventions: Tags in Brackets\./);
     expect(text).toContain('AC Armor Class');
-    expect(text).toMatch(/Rules Definitions Here are definitions of various rules\. Name Rule Ability Check An ability check/);
+    expect(text).toMatch(/Rules Definitions Here are definitions of various rules\./);
     for (const t of terms) expect(html).toContain(`id="glossary-${t.id}"`);
     expect(html).toMatch(/id="glossary-armor-training"[\s\S]*id="glossary-attack"[\s\S]*id="glossary-attack-roll"/);
   });
@@ -90,7 +102,7 @@ describe('the Glossary page', () => {
     const html = await render(RulesPage, { ctx, page });
     expect(html).toMatch(/id="glossary-attunement"[\s\S]*<a href="\/dnd-5e-2024\/rules\/conditions\/#condition-blinded">Blinded \[Condition\]<\/a>[\s\S]*id="glossary-blindsight"/);
     expect(html).not.toContain('id="condition-blinded"');
-    expect(page.blocks).toContainEqual({ kind: 'primitives', type: 'glossary', crossList: ['condition'], view: 'table' });
+    expect(page.blocks).toContainEqual({ kind: 'primitives', type: 'glossary', crossList: ['condition'], rail: 'alpha' });
   });
 });
 

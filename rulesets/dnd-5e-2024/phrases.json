@@ -5,9 +5,11 @@
     "condition.effectCount": "{count} {effects}",
     "condition.entryCount": "{count} {entries}",
     "condition.immuneCreatures": "Browse {count} immune {creatures}",
-    "condition.noMatches": "No conditions match “{query}”.",
+    "list.noMatches": "No {nouns} match “{query}”.",
+    "list.entryCount": "{count} {entries}",
+    "mastery.noUsedBy": "No weapons have this property.",
     "condition.noCausedBy": "No entries cause this condition.",
-    "condition.copyLink": "Copy link to {name}",
+    "list.copyLink": "Copy link to {name}",
     "feat.heading": "{category} Feat",
     "feat.headingWithPrerequisite": "{category} Feat (Prerequisite: {prerequisite})",
     "feat.level": "Level {level}+",
@@ -418,6 +420,11 @@
       "half": "Half",
       "pact": "Pact",
       "none": "None"
+    },
+    "rulesType": {
+      "glossary": "term",
+      "condition": "condition",
+      "mastery-property": "weapon mastery"
     }
   },
   "plurals": {

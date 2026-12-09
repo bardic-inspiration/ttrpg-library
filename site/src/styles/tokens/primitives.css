@@ -211,6 +211,10 @@
     --size-popover-width: 20rem;
     --size-popover-height: 26rem;
     --size-card-diagram: 9rem;
+    --size-rail: 3rem;
+    --size-rail-medal: 1.5rem;
+    --size-rail-medal-current: 2rem;
+    --size-rail-bubble: 3.5rem;
     --size-preview-min: 22rem;
     --size-preview-max: 34rem;
     /* Detail page: the sheet, its margin, hero accent bar, summary measure, and screen stat-block geometry. */

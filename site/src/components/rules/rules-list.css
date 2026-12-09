@@ -1,9 +1,9 @@
 /*
- * Selectable list and preview pane for the Conditions rules page (docs/site.md#rules-pages).
+ * Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"): conditions, weapon masteries, and glossary terms.
  * Uses only semantic, component, and content tokens; knobs live in tokens/components.css.
  */
 @layer components {
-  .conditions-list {
+  .rules-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
@@ -14,7 +14,7 @@
     }
   }
 
-  .conditions-list__sheet {
+  .rules-list__sheet {
     min-inline-size: 0;
     padding: 0;
     background: var(--sheet-bg);
@@ -24,13 +24,13 @@
     overflow: hidden;
   }
 
-  .conditions-list__toolbar {
+  .rules-list__toolbar {
     padding: var(--space-xs) var(--space-s);
     border-block-end: var(--list-row-rule);
     background: var(--sheet-bg);
   }
 
-  .conditions-list__search {
+  .rules-list__search {
     display: flex;
     align-items: center;
     gap: var(--space-3xs);
@@ -60,13 +60,14 @@
     }
   }
 
-  .conditions-list__rows {
+  .rules-list__rows {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .conditions-list__row {
+  .rules-list__row {
+    scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--space-s));
     display: grid;
     min-inline-size: 0;
     gap: var(--space-3xs);
@@ -87,7 +88,7 @@
     }
   }
 
-  .button.conditions-list__pick {
+  .button.rules-list__pick {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
@@ -110,14 +111,33 @@
     }
   }
 
-  .conditions-list__name {
+  .rules-list__link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-s);
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--list-row-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  .rules-list__name {
     font-family: var(--font-heading);
     font-size: var(--list-name-size);
     font-weight: var(--font-weight-label);
     color: var(--accent);
   }
 
-  .conditions-list__summary {
+  .rules-list__summary {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-weight: var(--font-weight-body);
@@ -125,12 +145,19 @@
     line-height: var(--leading-ui);
   }
 
-  .conditions-list__count {
+  .rules-list__tag {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-body);
+    color: var(--color-text-muted);
+  }
+
+  .rules-list__count {
     font-weight: var(--font-weight-strong);
     color: var(--color-text);
   }
 
-  .conditions-list__includes {
+  .rules-list__includes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -141,12 +168,12 @@
     color: var(--color-text-muted);
   }
 
-  .preview-pane__intro .conditions-list__includes {
+  .preview-pane__intro .rules-list__includes {
     padding: 0;
     margin-block-start: var(--space-3xs);
   }
 
-  .button.conditions-list__chip {
+  .button.rules-list__chip {
     block-size: auto;
     padding: var(--space-3xs) var(--space-2xs);
     border: var(--term-chip-border);
@@ -162,7 +189,7 @@
     }
   }
 
-  .conditions-list__empty {
+  .rules-list__empty {
     display: grid;
     justify-items: center;
     gap: var(--space-2xs);
@@ -171,11 +198,11 @@
     color: var(--color-text-muted);
   }
 
-  .conditions-list__empty-text {
+  .rules-list__empty-text {
     margin: 0;
   }
 
-  .conditions-preview__body {
+  .rules-preview__body {
     display: grid;
     gap: var(--space-m);
 
@@ -185,7 +212,7 @@
     }
   }
 
-  .conditions-preview__effects {
+  .rules-preview__effects {
     display: grid;
     gap: var(--space-2xs);
 
@@ -194,7 +221,7 @@
     }
   }
 
-  .conditions-preview__caused-by {
+  .rules-preview__caused-by {
     display: grid;
     gap: var(--space-xs);
     padding-block-start: var(--space-s);
@@ -202,14 +229,14 @@
     font-family: var(--font-ui);
   }
 
-  .conditions-preview__caused-head {
+  .rules-preview__caused-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2xs);
   }
 
-  .conditions-preview__caused-title {
+  .rules-preview__caused-title {
     margin: 0;
     font-family: var(--font-ui);
     font-size: var(--text-eyebrow);
@@ -219,24 +246,24 @@
     color: var(--color-text-muted);
   }
 
-  .conditions-preview__caused-total {
+  .rules-preview__caused-total {
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
-  .conditions-preview__empty {
+  .rules-preview__empty {
     margin: 0;
     font-size: var(--text-small);
     color: var(--color-text-muted);
   }
 
-  .conditions-preview__buckets {
+  .rules-preview__buckets {
     display: grid;
     gap: var(--space-3xs);
   }
 
-  .conditions-preview__bucket-row {
+  .rules-preview__bucket-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     align-items: center;
@@ -247,12 +274,12 @@
     color: var(--color-text);
   }
 
-  .conditions-preview__bucket-label {
+  .rules-preview__bucket-label {
     font-weight: var(--font-weight-label);
     white-space: nowrap;
   }
 
-  .conditions-preview__bar {
+  .rules-preview__bar {
     display: block;
     block-size: var(--space-2xs);
     border-radius: var(--chip-radius);
@@ -260,27 +287,131 @@
     overflow: hidden;
   }
 
-  .conditions-preview__bar-fill {
+  .rules-preview__bar-fill {
     display: block;
     block-size: 100%;
     background: var(--accent);
     border-radius: var(--chip-radius);
   }
 
-  .conditions-preview__bucket-count {
+  .rules-preview__bucket-count {
     font-weight: var(--font-weight-strong);
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
-  .conditions-preview__entries {
+  .rules-preview__entries {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--space-3xs);
     padding-inline-start: var(--space-s);
   }
 
-  .conditions-preview__immune {
+  .rules-preview__immune {
     margin: 0;
     font-size: var(--text-small);
+  }
+
+  /* The A–Z rail (docs/site.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
+  .rules-list__body {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .rules-list__body > .rules-list__rows {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .rules-list__rail {
+    position: relative;
+    flex: none;
+    inline-size: var(--rail-width);
+    border-inline-end: var(--list-row-rule);
+    background: var(--color-sheet-raised);
+    touch-action: none;
+    user-select: none;
+    cursor: ns-resize;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--rail-width) / 2 - var(--rail-line-width) / 2);
+      inline-size: var(--rail-line-width);
+      background: var(--color-rule-strong);
+    }
+  }
+
+  .button.rules-list__medal {
+    position: absolute;
+    inset-inline: 0;
+    block-size: var(--rail-medal-size);
+    margin-block-start: calc(var(--rail-medal-size) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: inherit;
+
+    &:hover:not(:disabled) {
+      background: transparent;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  .rules-list__mark {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: grid;
+    place-items: center;
+    inline-size: var(--rail-medal-size);
+    block-size: var(--rail-medal-size);
+    translate: -50% -50%;
+    border: var(--border-width-strong) solid var(--accent);
+    border-radius: var(--radius-chip);
+    background: var(--color-sheet-raised);
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--font-weight-strong);
+    line-height: normal;
+    transition:
+      inline-size var(--duration-quick),
+      block-size var(--duration-quick);
+
+    .rules-list__medal:hover & {
+      background: var(--list-selected-bg);
+    }
+
+    .rules-list__medal[aria-current='true'] & {
+      inline-size: var(--rail-medal-current-size);
+      block-size: var(--rail-medal-current-size);
+      background: var(--accent);
+      color: var(--color-on-accent);
+      box-shadow: var(--rail-medal-ring);
+    }
+  }
+
+  /* The letter under the pointer while gliding, so it stays visible beneath a finger. */
+  .rules-list__bubble {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    inline-size: var(--rail-bubble-size);
+    block-size: var(--rail-bubble-size);
+    translate: calc(var(--rail-bubble-size) * -1.5) -50%;
+    border-radius: var(--radius-chip);
+    background: var(--accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    box-shadow: var(--shadow-float);
+    pointer-events: none;
   }
 }

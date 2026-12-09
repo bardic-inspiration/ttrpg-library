@@ -1,0 +1,34 @@
+---
+// A primitives block shown as a selectable list with a preview (docs/site.md#rules-pages "List view"):
+// the page's weapon masteries, its glossary terms, or its conditions. Without JavaScript the
+// block's primitives stand as the page's ordinary sections.
+import { entrySource } from '../../lib/contents-load';
+import type { Registry } from '../../lib/gallery/config';
+import { blockPrimitives, rulesetPublishers, type RulesContext } from '../../lib/rules';
+import { rulesListConfig, rulesListItems } from '../../lib/rules-list';
+import { url } from '../../lib/url';
+import type { PageBlock } from '../../../../lib/rules';
+import registry from '@library/config/types.json';
+import CrossListed from './CrossListed.astro';
+import PrimitiveSection from './PrimitiveSection.astro';
+import RulesList from './RulesList';
+
+interface Props {
+  ctx: RulesContext;
+  block: Extract<PageBlock, { kind: 'primitives' }>;
+  /** The pane's media query, when the list sits in a column narrower than the page. */
+  paneQuery?: string;
+}
+
+const { ctx, block, paneQuery } = Astro.props;
+const items = rulesListItems(ctx, block);
+const config = rulesListConfig(block.type, block.rail === 'alpha');
+const sourceLabel =
+  entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type: block.type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
+---
+<RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} />
+<noscript>
+  {blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
+    cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
+  )}
+</noscript>

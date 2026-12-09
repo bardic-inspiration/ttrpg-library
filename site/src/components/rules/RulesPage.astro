@@ -6,19 +6,14 @@
 // disclosure. Arriving at a section scrolls it under the top bar with a gilt flash and marks its
 // contents item current.
 import { entryPath } from '../../lib/library';
-import { conditionListItems } from '../../lib/condition';
-import { entrySource } from '../../lib/contents-load';
-import type { Registry } from '../../lib/gallery/config';
-import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, rulesetPublishers, type RulesContext } from '../../lib/rules';
+import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
-import { url } from '../../lib/url';
 import type { RulesPage } from '../../../../lib/rules';
-import registry from '@library/config/types.json';
-import ConditionsList from './ConditionsList';
 import CrossListed from './CrossListed.astro';
 import GroupSection from './GroupSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import ProseSection from './ProseSection.astro';
+import RulesListSection from './RulesListSection.astro';
 import RulesTable from './RulesTable.astro';
 import SearchableList from './SearchableList.astro';
 import TextSection from './TextSection.astro';
@@ -33,26 +28,19 @@ const { ctx, page } = Astro.props;
 const [first, ...rest] = page.blocks;
 const intro = first?.kind === 'prose' && !first.title ? first : undefined;
 const blocks = intro ? rest : page.blocks;
+// A list page reads its blocks in order: runs of prose and groups on a sheet, each primitives block as a list.
+type Block = (typeof page.blocks)[number];
+const runs = blocks.reduce<Block[][]>((acc, block) => {
+  const last = acc.at(-1);
+  if (block.kind !== 'primitives' && last && last[0]!.kind !== 'primitives') last.push(block);
+  else acc.push([block]);
+  return acc;
+}, []);
 const contents = pageContents(ctx, page);
 const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entry.name, path: entryPath(entry), summary: entry.summary }));
 const showFind = contents.length > RULES_FIND_THRESHOLD;
 const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length === 1 ? 'section' : 'sections'}`;
 const isList = page.layout === 'list';
-const listPrimitives = isList
-  ? blocks.flatMap((block) =>
-      block.kind === 'primitives'
-        ? blockPrimitives(ctx.data, block)
-            .filter(({ cross }) => !cross)
-            .map(({ primitive }) => primitive)
-        : [],
-    )
-  : [];
-const conditionItems = isList ? conditionListItems(ctx, listPrimitives) : [];
-const sourceLabel = isList
-  ? entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type: 'condition', author: 'publisher' })?.name ??
-    rulesetPublishers()[ctx.data.ruleset] ??
-    ''
-  : '';
 ---
 <div class:list={['rules-layout', isList && 'rules-layout--list']} data-rules-page>
   {!isList && contents.length > 0 && (
@@ -105,23 +93,23 @@ const sourceLabel = isList
         </article>
       )}
 
-      <ConditionsList client:load conditions={conditionItems} base={url()} sourceLabel={sourceLabel} />
-
-      <noscript>
-        <article class="rules-page rules-sheet">
-          {blocks.map((block) => {
-            if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
-            if (block.kind === 'primitives') {
-              return blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
-                cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
-              );
-            }
-            const slash = block.group.indexOf('/');
-            const tree = ctx.data.groups.get(block.group.slice(0, slash));
-            return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
-          })}
-        </article>
-      </noscript>
+      {runs.map((run) =>
+        run[0]!.kind === 'primitives' ? (
+          <RulesListSection ctx={ctx} block={run[0] as Extract<Block, { kind: 'primitives' }>} />
+        ) : (
+          <article class="rules-page rules-sheet">
+            {run.map((block) => {
+              if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
+              if (block.kind === 'group') {
+                const slash = block.group.indexOf('/');
+                const tree = ctx.data.groups.get(block.group.slice(0, slash));
+                return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
+              }
+              return null;
+            })}
+          </article>
+        ),
+      )}
 
       {extensions.length > 0 && (
         <section class="rules-page rules-sheet rules-list-extensions">
