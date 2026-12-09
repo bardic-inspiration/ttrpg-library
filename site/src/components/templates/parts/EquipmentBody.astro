@@ -26,7 +26,7 @@ const tableMarkdown = table && [
 <div class="equipment-body">
   {stats.text && <RulesText text={stats.text} refs={refs} />}
   {tableMarkdown && <div set:html={renderMarkdown(tableMarkdown, refs)} />}
-  <PropertyList lines={equipmentLines(stats, stats.group === 'shields')} refs={refs} />
+  <PropertyList lines={equipmentLines(stats, stats.group === 'shields')} refs={refs} dice />
 </div>
 
 <style>

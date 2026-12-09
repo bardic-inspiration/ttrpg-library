@@ -54,6 +54,19 @@ const title = primitiveTitle(primitive);
       border: var(--sheet-border);
       border-radius: var(--card-radius);
       box-shadow: var(--sheet-shadow);
+
+      /* The card's name is one size at any depth, the statblock's title size. */
+      & :global(.rule-heading > :is(h2, h3, h4, h5, h6)) {
+        font-family: var(--statblock-heading-font);
+        font-size: var(--statblock-title-size);
+        color: var(--accent);
+      }
+
+      /* A die sits in the line's text, a little larger than its letters. */
+      & :global(.property-list .die) {
+        --die-size: var(--table-die-size);
+        margin-inline: var(--space-3xs);
+      }
     }
   }
 </style>
