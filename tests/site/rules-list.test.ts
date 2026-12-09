@@ -170,6 +170,25 @@ const input = (el: HTMLInputElement, value: string) =>
   });
 
 describe('RulesList', () => {
+  it('in accordion mode closes the list under its heading and opens again', async () => {
+    await act(() => {
+      render(
+        h(RulesList, { items: conditions, config: { ...config, heading: { title: 'Conditions', html: '<p>Intro</p>' } }, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false, accordion: true }),
+        root,
+      );
+    });
+    const toggle = () => root.querySelector<HTMLButtonElement>('.rules-list__heading button[aria-expanded]')!;
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(rows()).toHaveLength(4);
+    await click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector<HTMLElement>('.rules-list__toolbar')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('.rules-list__body')!.hidden).toBe(true);
+    expect(root.querySelector('.rules-list__heading .rules-text')).toBeNull();
+    await click(toggle());
+    expect(root.querySelector<HTMLElement>('.rules-list__toolbar')!.hidden).toBe(false);
+  });
+
   it('filters by condition name and effect headings using accent/case folding', async () => {
     await mount(false);
     expect(rows()).toHaveLength(4);
