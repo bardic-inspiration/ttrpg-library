@@ -29,6 +29,7 @@ import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
 import CollectionDrawer from '../components/cart/CollectionDrawer';
 import Dialog from '../components/shared/Dialog';
+import Floating from '../components/shared/Floating';
 import PanelHead from '../components/shared/PanelHead';
 import { cartTarget } from '../lib/gallery/selection';
 import Bookmark from '../components/cart/Bookmark';
@@ -490,10 +491,10 @@ const modes = ['screen', 'capture'] as const;
         </Dialog>
       </div>
       <div class="cluster">
-        <div class="floating floating--popover sg-popover">
+        <Floating sample open trigger="hover" label="Floating" onClose={() => {}}>
           <p class="floating__label">Floating</p>
           <PanelHead eyebrow="Hover" title="A preview head" subtitle="Eyebrow, title, subtitle, and Close" onClose={() => {}} />
-        </div>
+        </Floating>
       </div>
 
       <h3>Facts</h3>
@@ -633,10 +634,10 @@ const modes = ['screen', 'capture'] as const;
             </div>
             <div class="sg-popovers">
               {menu.filters.filter((node) => node.kind !== 'toggle').map((node) => (
-                <div class="floating floating--popover sg-popover">
+                <Floating sample open trigger="click" label={node.def.label} onClose={noop}>
                   <p class="floating__label">{node.def.label}</p>
                   <FilterControl node={node} filters={filters} onEnum={noop} onRange={noop} />
-                </div>
+                </Floating>
               ))}
             </div>
           </>
@@ -841,11 +842,6 @@ const modes = ['screen', 'capture'] as const;
       flex-wrap: wrap;
       align-items: start;
       gap: var(--grid-gap);
-    }
-
-    .sg-popovers :global(.sg-popover),
-    :global(.sg-popover) {
-      position: static;
     }
 
     :global(.sg-dialog-sheet) {

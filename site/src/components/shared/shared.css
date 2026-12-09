@@ -970,6 +970,10 @@
     position: fixed;
   }
 
+  .floating--sample {
+    position: static;
+  }
+
   /* A button's popover: scrolls on its own, holding a label over its controls. */
   .floating--popover {
     display: grid;

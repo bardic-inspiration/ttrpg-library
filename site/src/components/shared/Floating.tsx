@@ -16,9 +16,11 @@ export type FloatingClose = 'escape' | 'outside';
 export interface FloatingProps {
   id?: string;
   /** What the panel is placed against. */
-  anchor: RefObject<HTMLElement | null>;
+  anchor?: RefObject<HTMLElement | null>;
   placement?: 'below';
   open: boolean;
+  /** A sample for the style guide: set in the flow, placing and closing nothing. */
+  sample?: boolean;
   onClose: (reason: FloatingClose) => void;
   trigger: 'click' | 'hover';
   /** The panel's accessible name. */
@@ -40,8 +42,10 @@ function spacing(): Spacing {
   return { margin: read('--floating-viewport-margin', PREVIEW_MARGIN), gap: read('--floating-gap', PREVIEW_GAP) };
 }
 
-export default function Floating({ id, anchor, open, onClose, trigger, label, class: extra, type, panelRef, children }: FloatingProps) {
+export default function Floating({ id, anchor: given, open, sample = false, onClose, trigger, label, class: extra, type, panelRef, children }: FloatingProps) {
   const own = useRef<HTMLDivElement>(null);
+  const none = useRef<HTMLElement>(null);
+  const anchor = given ?? none;
   const panel = panelRef ?? own;
   const close = useRef(onClose);
   close.current = onClose;
@@ -49,7 +53,7 @@ export default function Floating({ id, anchor, open, onClose, trigger, label, cl
   // Placed under the anchor as the page scrolls or resizes.
   useLayoutEffect(() => {
     const el = panel.current;
-    if (!open || !el) return;
+    if (!open || !el || sample) return;
     const place = () => {
       const rect = anchor.current?.getBoundingClientRect();
       if (!rect) return;
@@ -73,29 +77,29 @@ export default function Floating({ id, anchor, open, onClose, trigger, label, cl
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
-  }, [open, trigger, anchor.current]);
+  }, [open, sample, trigger, anchor.current]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || sample) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!panel.current?.contains(target) && !anchor.current?.contains(target)) close.current('outside');
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  }, [open, sample]);
 
   // A button's popover takes focus itself; a hover preview does only when the caller pins it.
   useEffect(() => {
-    if (open && trigger === 'click') panel.current?.focus();
-  }, [open, trigger]);
+    if (open && trigger === 'click' && !sample) panel.current?.focus();
+  }, [open, sample, trigger]);
 
   if (!open) return null;
   return (
     <div
       ref={panel}
       id={id}
-      class={['floating', `floating--${trigger === 'hover' ? 'hover' : 'popover'}`, extra].filter(Boolean).join(' ')}
+      class={['floating', `floating--${trigger === 'hover' ? 'hover' : 'popover'}`, sample ? 'floating--sample' : '', extra].filter(Boolean).join(' ')}
       role="dialog"
       aria-label={label}
       tabIndex={-1}

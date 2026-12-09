@@ -34,26 +34,17 @@ const { id, level, mode = 'screen', type, class: className, headingClass } = Ast
 
 <script>
   import { openAround } from '../../../lib/accordion';
+  import { onHashTarget } from '../../../lib/hash-target';
 
   // A link's target may sit in a collapsed section: open it, and the ones around it, then scroll
   // to it. Runs on load, on every new hash, and on a click on a link to the hash already
   // showing, which fires no hashchange.
-  const reveal = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+  onHashTarget((id) => {
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
     openAround(target);
     target.scrollIntoView();
-  };
-  reveal();
-  addEventListener('hashchange', reveal);
-  document.addEventListener('click', (event) => {
-    const link = (event.target as Element | null)?.closest?.('a[href*="#"]');
-    if (link instanceof HTMLAnchorElement && link.pathname === location.pathname && link.hash !== '' && link.hash === location.hash) {
-      event.preventDefault();
-      reveal();
-    }
-  });
+  }, { again: true });
 
   // Printing the page prints every section, then closes the ones that were closed.
   let closed: HTMLDetailsElement[] = [];

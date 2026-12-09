@@ -67,19 +67,18 @@ const anchors = mode === 'screen';
 </StatBlock>
 
 <script>
+  import { onHashTarget } from '../../lib/hash-target';
+
   // The zone a link lands on is highlighted in the zone list by :target, and in the diagram here:
   // its shape is marked on load and on every new hash.
-  const mark = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+  onHashTarget((id) => {
     for (const shape of document.querySelectorAll('.map-diagram [data-zone]')) shape.removeAttribute('data-target');
     if (!id.startsWith('zone-')) return;
     const zone = id.slice('zone-'.length);
     for (const shape of document.querySelectorAll('.map-diagram [data-zone]')) {
       if (shape.getAttribute('data-zone') === zone) shape.setAttribute('data-target', '');
     }
-  };
-  mark();
-  addEventListener('hashchange', mark);
+  });
 </script>
 
 <style>
