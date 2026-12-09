@@ -1,4 +1,4 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import type { Entry } from '../../site/src/lib/library.ts';
@@ -8,7 +8,7 @@ import { fixtureLibrary, textOf } from './library-fixtures.ts';
 const lib = await fixtureLibrary();
 
 async function render(entry: Entry, derived: Record<string, unknown>, extra: Record<string, unknown> = {}): Promise<string> {
-  const container = await AstroContainer.create();
+  const container = await createContainer();
   return container.renderToString(EntryTemplate, { props: { entry, derived, names: lib.names, ...extra } });
 }
 
@@ -97,7 +97,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
       { ability: 'CON', score: 12, mod: '+1', save: '+4', proficient: false },
       { ability: 'INT', score: 10, mod: '+0', save: '+0', proficient: true },
     ];
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const screen = await container.renderToString(AbilityTable, { props: { rows, mode: 'screen' } });
     expect(screen).toContain('class="ability-strip"');
     const boxes = [...screen.matchAll(/<div class="ability-strip__box"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]!);
@@ -261,5 +261,18 @@ describe('generic template (docs/site.md#templates)', () => {
     for (const line of ['Size large', 'Crew 4', 'System points 0', 'Dockable No', 'Beaten by red, blue']) expect(text).toContain(line);
     expect(text.indexOf('Size large')).toBeLessThan(text.indexOf('Crew 4'));
     expect(text.indexOf('Crew 4')).toBeLessThan(text.indexOf('Beaten by'));
+  });
+});
+
+describe('the registry names a template that resolves (docs/site.md#templates)', () => {
+  it('maps every `template` in config/types.json to a page template or a config', async () => {
+    const registry = (await import('../../config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
+    const { PAGE_TEMPLATES } = await import('../../site/src/lib/template.ts');
+    const { STAT_BLOCK_CONFIGS } = await import('../../site/src/lib/templates.ts');
+    const names = Object.values(registry).flatMap(({ types }) => Object.values(types).flatMap(({ template }) => (template === undefined ? [] : [template])));
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      expect([...PAGE_TEMPLATES, ...Object.keys(STAT_BLOCK_CONFIGS)], name).toContain(name);
+    }
   });
 });

@@ -85,10 +85,10 @@ describe('the Library search', () => {
 
   it('filters the gallery as the reader types', async () => {
     await act(() => library('?f.type=class'));
-    const before = root.querySelectorAll('.gallery__grid > li').length;
+    const before = root.querySelectorAll('.card-grid > li').length;
     await type(search(), 'wiz');
-    const names = [...root.querySelectorAll('.gallery__grid article h3, .gallery__grid article h2')].map((n) => n.textContent);
-    expect(root.querySelectorAll('.gallery__grid > li').length).toBeLessThan(before);
+    const names = [...root.querySelectorAll('.card-grid article h3, .card-grid article h2')].map((n) => n.textContent);
+    expect(root.querySelectorAll('.card-grid > li').length).toBeLessThan(before);
     expect(names.join(' ')).toMatch(/Wizard/);
     expect(root.querySelectorAll('[role="search"]')).toHaveLength(1);
   });
@@ -123,7 +123,7 @@ describe('the search field’s dropdown (docs/site.md#search)', () => {
     await act(() => field().focus());
     await type(field(), 'wiz');
     await settle();
-    const names = options().map((o) => o.querySelector('.site-search__name')?.textContent ?? o.textContent);
+    const names = options().map((o) => o.querySelector('.entry-row__name')?.textContent ?? o.textContent);
     expect(names.at(-1)).toBe('Recent Searches');
     const suggested = names.slice(0, -1);
     expect(suggested).toContain('Wizard');
@@ -158,10 +158,10 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
 
   it('acts on the Collection alone on the Library, whatever the filters show, and shows only while it holds entries', async () => {
     await act(() => library());
-    expect(root.querySelector('.drawer__foot')).toBeNull();
+    expect(root.querySelector('.dialog__foot')).toBeNull();
     await act(() => void writeCart([key('Cinder Hound'), key('Frost Lance')]));
     expect(title()).toBe('Export 2 entries');
-    expect(root.querySelector('.drawer__foot .set-actions')).not.toBeNull();
+    expect(root.querySelector('.dialog__foot .set-actions')).not.toBeNull();
     expect(formats().every((b) => !b.disabled)).toBe(true);
   });
 
@@ -200,9 +200,9 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
     await act(async () => root.querySelector<HTMLButtonElement>('.set-actions__clear')!.click());
     expect(readCart()).toEqual([]);
     expect(root.querySelector<HTMLDialogElement>('dialog.collection')!.open).toBe(true);
-    expect(root.querySelector('.drawer__foot')).toBeNull();
+    expect(root.querySelector('.dialog__foot')).toBeNull();
     expect(root.querySelector('.collection__empty')).not.toBeNull();
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     expect(collectionButton().textContent).toBe('Collection, 0 entries');
   });
 
@@ -283,7 +283,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     await act(() => library());
     expect(collectionButton().textContent).toBe('Collection, 2 entries');
     expect(collectionButton().getAttribute('aria-haspopup')).toBe('dialog');
-    expect(collectionButton().querySelector('.button__count')?.textContent).toBe('2');
+    expect(collectionButton().querySelector('.count')?.textContent).toBe('2');
     expect(collectionButton().closest('.header-actions__cart')?.querySelectorAll(':scope > *')).toHaveLength(2);
     expect(root.querySelector('.header-actions__cart > .set-actions')).toBeNull();
     expect(drawer().open).toBe(false);
@@ -331,9 +331,9 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     // With Wizard gone, Frost Lance is the first added, so Spells lead; the last row has no next one, and focus moves to Close.
     expect(groups()).toEqual([['Spells · 1', ['Frost Lance']], ['Classes · 1', ['Sorcerer']]]);
     await act(async () => remove('Sorcerer').click());
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     await act(async () => remove('Frost Lance').click());
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     expect(root.querySelector('.collection__empty')).not.toBeNull();
   });
 
@@ -342,7 +342,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     await act(() => library());
     const closers: [string, () => void][] = [
       ['Escape', () => void drawer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
-      ['Close', () => root.querySelector<HTMLButtonElement>('.collection__close')!.click()],
+      ['Close', () => root.querySelector<HTMLButtonElement>('.panel-head__close')!.click()],
       ['the scrim', () => void drawer().dispatchEvent(new MouseEvent('click', { bubbles: true }))],
     ];
     for (const [, close] of closers) {
@@ -369,11 +369,11 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     expect(bookmark('Cinder Hound').getAttribute('aria-pressed')).toBe('false');
     await act(async () => bookmark('Cinder Hound').click());
     expect(bookmark('Cinder Hound').getAttribute('aria-pressed')).toBe('true');
-    expect(collectionButton().querySelector('.button__count')?.textContent).toBe('1');
+    expect(collectionButton().querySelector('.count')?.textContent).toBe('1');
     expect(toast.textContent).toContain('Cinder Hound');
     await act(async () => collectionButton().click());
     await vi.waitFor(() => expect(groups()).toEqual([['Creatures · 1', ['Cinder Hound']]]));
-    await act(async () => root.querySelector<HTMLButtonElement>('.collection__close')!.click());
+    await act(async () => root.querySelector<HTMLButtonElement>('.panel-head__close')!.click());
     await act(async () => bookmark('Cinder Hound').click());
     expect(toast.textContent).toContain('Cinder Hound');
     expect(readCart()).toEqual([]);

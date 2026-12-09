@@ -12,11 +12,13 @@ import { url } from '../../lib/url';
 import logo from '../../assets/logo.webp';
 import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
+import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
-import SectionHead from '../shared/SectionHead.astro';
-import StatusTag from '../shared/StatusTag.astro';
-import TermChip from '../shared/TermChip.astro';
-import TypeBar from '../shell/TypeBar.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import { Chip } from '../shared/Controls.tsx';
+import Card from '../shared/Card.tsx';
+import CardCollection from '../shared/CardCollection.tsx';
+import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch';
 
 interface Props {
@@ -43,14 +45,14 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.quickReference.length > 0 && (
     <section class="landing__section" aria-labelledby="quick-reference">
-      <SectionHead id="quick-reference" title="Quick reference" description="Hover or tap a rule to read it without leaving the page." />
+      <SectionHeading id="quick-reference" title="Quick reference" description="Hover or tap a rule to read it without leaving the page." />
       <div class="landing__columns">
         {landing.quickReference.map((group) => (
           <div class="landing__group">
-            <h3 class="eyebrow">{group.label}</h3>
+            <h3 class="label">{group.label}</h3>
             <ul class="landing__chips">
               {group.chips.map((chip) => (
-                <li><TermChip href={url(chip.path)} name={chip.name} /></li>
+                <li><Chip as="link" tone="rule" href={url(chip.path)} text={chip.name} /></li>
               ))}
             </ul>
           </div>
@@ -60,30 +62,32 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   )}
 
   <section class="landing__section" aria-labelledby="chapters">
-    <SectionHead id="chapters" title="Chapters" description={landing.chaptersLine} />
+    <SectionHeading id="chapters" title="Chapters" description={landing.chaptersLine} />
     {landing.chapters.map((group) => (
       <div class="landing__group">
-        <h3 class="eyebrow">{group.label}</h3>
-        <ul class="landing__tiles">
+        <h3 class="label">{group.label}</h3>
+        <CardCollection class="landing__tiles">
           {group.tiles.map((tile) => (
-            <li data-type={tile.type}>
-              <a class="landing__tile" href={url(typePath(ruleset, tile.type))}>
-                <span class="landing__tile-head">
-                  <span class="landing__tile-name">{tile.plural}</span>
-                  <span class="landing__count">{tile.count.toLocaleString('en')}<span class="visually-hidden"> {tile.count === 1 ? 'entry' : 'entries'}</span></span>
-                </span>
-                <span class="landing__tile-names">{tile.names.join(', ')}{tile.count > tile.names.length && '…'}</span>
-              </a>
+            <li>
+              <Card
+                layout="tile"
+                href={url(typePath(ruleset, tile.type))}
+                name={tile.plural}
+                type={tile.type}
+                meta={tile.names.join(', ') + (tile.count > tile.names.length ? '…' : '')}
+              >
+                <Fragment slot="count"><Count variant="plain" value={tile.count.toLocaleString('en')} hint={tile.count === 1 ? 'entry' : 'entries'} /></Fragment>
+              </Card>
             </li>
           ))}
-        </ul>
+        </CardCollection>
       </div>
     ))}
   </section>
 
   {landing.rules.length > 0 && (
     <section class="landing__section" id="rules" aria-labelledby="rules-heading">
-      <SectionHead id="rules-heading" title="Rules" />
+      <SectionHeading id="rules-heading" title="Rules" />
       <ul class="entry-rows landing__rules">
         {landing.rules.map((link) => (
           <EntryRow href={link.href} name={link.title} keyLine={link.sections !== undefined ? count(link.sections, 'section', 'sections') : undefined} />
@@ -94,29 +98,29 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.sources.length > 0 && (
     <section class="landing__section" id="sources" aria-labelledby="sources-heading">
-      <SectionHead id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
-      <ul class="landing__books">
+      <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+      <CardCollection class="landing__books">
         {landing.sources.map((source) => (
           <li>
-            <a class="book" href={url(sourcePath(ruleset, source.slug))} data-status={source.official ? 'official' : 'homebrew'}>
-              <span class="book__spine" aria-hidden="true">{source.official ? 'Official' : 'Homebrew'}</span>
-              <div class="book__body">
-                <StatusTag official={source.official} />
-                <h3 class="book__name">{source.name}</h3>
-                <span class="book__by">by {source.author} · {count(source.count, 'entry', 'entries')}</span>
-                <TypeBar parts={source.parts} />
-                <span class="book__types">{source.parts.map((part) => part.words).join(' · ')}</span>
-              </div>
-            </a>
+            <Card layout="source" spine={source.official ? 'Official' : 'Homebrew'} status={source.official ? 'official' : 'homebrew'}>
+              <SourceSummary
+                official={source.official}
+                name={source.name}
+                line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
+                parts={source.parts}
+                level={3}
+                href={url(sourcePath(ruleset, source.slug))}
+              />
+            </Card>
           </li>
         ))}
-      </ul>
+      </CardCollection>
     </section>
   )}
 
   {landing.recent.length > 0 && (
     <section class="landing__section" aria-labelledby="recently-added">
-      <SectionHead id="recently-added" title="Recently added" />
+      <SectionHeading id="recently-added" title="Recently added" />
       <ul class="entry-rows">
         {landing.recent.map((record) => (
           <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
@@ -170,160 +174,27 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       gap: var(--space-s);
     }
 
-    .landing__chips,
-    .landing__tiles,
-    .landing__books {
+    .landing__chips {
+      display: flex;
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-
-    .landing__chips {
-      display: flex;
       flex-wrap: wrap;
       gap: var(--space-2xs);
     }
 
-    .landing__tiles {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min-width)), 1fr));
-      gap: var(--space-s);
+    /* The chapters' tiles and the sources' cards are narrower and wider than the Library's. */
+    :global(.landing__tiles) {
+      --card-min-width: var(--tile-min-width);
     }
 
-    .landing__tile {
-      display: grid;
-      align-content: start;
-      gap: var(--space-3xs);
-      block-size: 100%;
-      box-sizing: border-box;
-      padding: var(--space-s);
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--card-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-      color: var(--color-text);
-      text-decoration: none;
-      transition:
-        transform var(--duration-quick) ease,
-        border-color var(--duration-quick);
-
-      &:hover {
-        border-color: var(--accent);
-        background: var(--sheet-bg);
-        color: var(--color-text);
-        transform: translateY(calc(var(--border-width) * -1));
-      }
-    }
-
-    .landing__tile-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2xs);
-    }
-
-    .landing__tile-name {
-      font-family: var(--font-display);
-      font-size: var(--tile-title-size);
-      font-weight: var(--font-weight-display);
-      letter-spacing: var(--display-tracking);
-      line-height: var(--leading-heading);
-      color: var(--accent);
-    }
-
-    .landing__count {
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      font-variant-numeric: tabular-nums;
-      color: var(--color-text-muted);
-    }
-
-    .landing__tile-names {
-      font-size: var(--text-small);
-      color: var(--color-text-secondary);
+    :global(.landing__books) {
+      --card-min-width: var(--source-card-min-width);
     }
 
     /* The rules pages' counts of sections, in the rules accent. */
     .landing__rules {
       --accent: var(--accent-rule);
-    }
-
-    .landing__books {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--source-card-min-width)), 1fr));
-      gap: var(--space-s);
-    }
-
-    .book {
-      --spine-bg: var(--color-binding);
-
-      display: grid;
-      grid-template-columns: var(--spine-width) minmax(0, 1fr);
-      block-size: 100%;
-      overflow: hidden;
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--card-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-      color: var(--color-text);
-      text-decoration: none;
-      transition: border-color var(--duration-quick);
-
-      &[data-status='homebrew'] {
-        --spine-bg: var(--color-homebrew-spine);
-      }
-
-      &:hover {
-        border-color: var(--color-rule-strong);
-        background: var(--sheet-bg);
-        color: var(--color-text);
-      }
-
-      &:hover .book__name {
-        text-decoration-line: underline;
-      }
-    }
-
-    /* The spine: the status word set from bottom to top in gilt small caps. */
-    .book__spine {
-      display: grid;
-      place-items: center;
-      padding-block: var(--space-xs);
-      background: var(--spine-bg);
-      color: var(--color-gilt);
-      font-family: var(--font-heading);
-      font-weight: var(--font-weight-strong);
-      letter-spacing: var(--label-tracking);
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-    }
-
-    .book__body {
-      display: grid;
-      align-content: start;
-      justify-items: start;
-      gap: var(--space-2xs);
-      min-inline-size: 0;
-      padding: var(--space-s);
-    }
-
-    .book__name {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: var(--source-card-title-size);
-      font-weight: var(--font-weight-display);
-      letter-spacing: var(--display-tracking);
-      overflow-wrap: anywhere;
-    }
-
-    .book__by,
-    .book__types {
-      font-family: var(--font-ui);
-      color: var(--color-text-muted);
-    }
-
-    .book__types {
-      font-size: var(--source-card-detail-size);
     }
   }
 </style>

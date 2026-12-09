@@ -8,6 +8,10 @@
 // fixtures (docs/styling.md#refinement-workflow), and the Collection drawer shows
 // its populated (with export controls) and empty states (docs/export.md#controls).
 import Base from '../layouts/Base.astro';
+import Count from '../components/shared/Count.tsx';
+import SearchField from '../components/shared/SearchField.tsx';
+import Media from '../components/shared/Media.tsx';
+import SourceSummary from '../components/shared/SourceSummary.astro';
 import EntryTemplate from '../components/templates/EntryTemplate.astro';
 import PrintEntry from '../components/print/PrintEntry.astro';
 
@@ -24,6 +28,9 @@ import DownloadIcon from '../icons/Download';
 import PrintIcon from '../icons/Print';
 import SetActions from '../components/export/SetActions';
 import CollectionDrawer from '../components/cart/CollectionDrawer';
+import Dialog from '../components/shared/Dialog';
+import Floating from '../components/shared/Floating';
+import PanelHead from '../components/shared/PanelHead';
 import { cartTarget } from '../lib/gallery/selection';
 import Bookmark from '../components/cart/Bookmark';
 import BookmarkIcon from '../icons/Bookmark';
@@ -36,18 +43,25 @@ import SourceBand from '../components/shared/SourceBand.astro';
 import ButtonAstro from '../components/shared/Button.astro';
 import Kbd from '../components/shared/Kbd.astro';
 import Toast from '../components/shared/Toast.astro';
-import SectionHead from '../components/shared/SectionHead.astro';
+import SectionHeading from '../components/shared/SectionHeading.astro';
+import Contents from '../components/shared/Contents.astro';
+import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
+import LevelBadge from '../components/shared/LevelBadge.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
-import StatusTag from '../components/shared/StatusTag.astro';
-import TermChip from '../components/shared/TermChip.astro';
+import EntryRowPreact, { RowList } from '../components/shared/EntryRow.tsx';
+import PageHero from '../components/shared/PageHero.astro';
+import Sheet from '../components/shared/Sheet.astro';
+import Timeline from '../components/templates/parts/Timeline.astro';
+import TimelineItem from '../components/templates/parts/TimelineItem.astro';
+import Tag from '../components/shared/Tag.tsx';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls';
 import SliderAstro from '../components/shared/Slider.astro';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
-import Card from '../components/gallery/Card';
-import LibraryCards from '../components/kit/LibraryCards';
+import Card from '../components/shared/Card';
+import CardCollection from '../components/shared/CardCollection';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters';
 import { keyLine } from '../lib/key-line';
 import { phraseBook } from '../lib/phrases';
@@ -64,6 +78,9 @@ import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
 import { readTokens, resolveToken, tokensIn, type TokenDecl } from '../lib/design-tokens';
 import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/library';
 import { readFileSync } from 'node:fs';
+import Facts from '../components/shared/Facts.astro';
+import DataTable from '../components/shared/DataTable.tsx';
+import { escapeHtml } from '../lib/markdown';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
 import semanticCss from '../styles/tokens/semantic.css?raw';
 import componentsCss from '../styles/tokens/components.css?raw';
@@ -188,13 +205,22 @@ const modes = ['screen', 'capture'] as const;
         <li><p class="sg-heading" style={`font-size: var(--text-h${level})`}>Heading level {level}</p><code>h{level} · --text-h{level}</code></li>
       ))}
     </ul>
-    <h3>Titles and eyebrows</h3>
-    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. An eyebrow sits above a title in the muted ink or its accent.</p>
+    <h3>Titles, labels, and meta</h3>
+    <p class="measure">Every page title, an <code>h1</code>, is in the display face at its title size. A label sits above a title or over a value in the muted ink, or in a type's accent. Meta is a line of detail under a title.</p>
     <ul class="sg-list">
       {['--title-landing', '--title-page', '--title-detail'].map((name) => (
         <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
       ))}
-      <li><p class="eyebrow">Creature · CR 2 · Beast</p><code>.eyebrow</code></li>
+      {['--section-title-size', '--card-title-size', '--card-title-size-compact', '--panel-title-size'].map((name) => (
+        <li><p class="sg-title" style={`font-size: var(${name})`}>Cinder Hound</p><code>{name}</code></li>
+      ))}
+      <li><p class="label">Creature · CR 2 · Beast</p><code>.label · --label-size</code></li>
+      <li><p class="label label--sm">Hit points</p><code>.label--sm · --label-size-sm</code></li>
+      <li><p class="label label--xs">Homebrew</p><code>.label--xs · --label-size-xs, inside a badge</code></li>
+      <li data-type="creature"><p class="label label--accent">Creature · CR 2</p><code>.label--accent</code></li>
+      <li><p class="meta">Dragon's Hoard · 3 of 40</p><code>.meta · --meta-size</code></li>
+      <li><p class="meta meta--secondary">A summary line in the secondary ink.</p><code>.meta--secondary</code></li>
+      <li><p><Count value={3} /> <Count value={0} /> <Count variant="plain" value={329} /></p><code>Count · pill, pill at zero, plain</code></li>
     </ul>
     <h3>Links</h3>
     <ul class="sg-list">
@@ -236,12 +262,12 @@ const modes = ['screen', 'capture'] as const;
 
   <section class="sg-section" aria-labelledby="sg-components">
     <h2 id="sg-components">Component tokens</h2>
-    <table class="sg-table">
-      <thead><tr><th scope="col">Token</th><th scope="col">Defaults to</th></tr></thead>
-      <tbody>
-        {componentTokens.map(([name, value]) => <tr><td><code>{name}</code></td><td><code>{value}</code></td></tr>)}
-      </tbody>
-    </table>
+    <DataTable
+      layout="static"
+      label="Token, Defaults to"
+      columns={[{ key: 'token', label: 'Token' }, { key: 'value', label: 'Defaults to' }]}
+      rows={componentTokens.map(([name, value]) => ({ key: name, cells: { token: { kind: 'html', html: `<code>${escapeHtml(name)}</code>` }, value: { kind: 'html', html: `<code>${escapeHtml(value)}</code>` } } }))}
+    />
   </section>
 
   <section class="sg-section" aria-labelledby="sg-shared">
@@ -348,11 +374,47 @@ const modes = ['screen', 'capture'] as const;
           <p>The damage increases by 1d6 for each spell slot level above 3.</p>
         </CalloutAstro>
       </div>
+      <p class="measure"><code>read-aloud</code> is the italic boxed text a part reads out, with an accent bar.</p>
+      <div data-type="encounter">
+        <CalloutAstro variant="read-aloud">
+          <p>Torchlight gutters on the cistern's green water. Something below shifts.</p>
+        </CalloutAstro>
+      </div>
 
-      <h3>Section head</h3>
+      <h3>Sheet and PageHero</h3>
+      <p class="measure">Sheet is the raised surface under a page's content. PageHero is its head: an eyebrow, the title, a summary, and the accent bar under them; a detail page's hero adds art, a subtitle, and actions.</p>
+      <Sheet as="div">
+        <PageHero eyebrow="Rules" name="Adventuring" summary="12 sections" />
+        <p>A sheet's body follows its hero.</p>
+      </Sheet>
+
+      <h3>SectionHeading</h3>
       <p class="measure">A small-caps title, a muted description, an optional action at the far end, and a strong rule under them. With <code>accent</code>, the title takes the section's type accent.</p>
-      <SectionHead id="sg-section-head" title="Recently added" description="12 entries" />
-      <div data-type="creature"><SectionHead id="sg-section-head-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+      <SectionHeading id="sg-section-heading" title="Recently added" description="12 entries" />
+      <div data-type="creature"><SectionHeading id="sg-section-heading-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+
+      <p class="measure">The <code>margin</code> variant is a Label over a strong rule, for the detail margin's sections.</p>
+      <SectionHeading variant="margin" id="sg-section-heading-margin" title="Referenced by">{' · '}<Count variant="plain" value="12" /></SectionHeading>
+
+      <h3>Contents</h3>
+      <p class="measure">The in-page table of contents: a <code>box</code> that summarises a page, with level badges and chips, and a <code>rail</code> of links down a rule.</p>
+      <Contents items={[{ id: 'sg-shared', label: 'Progression' }, { label: 'Features', children: [{ label: 'Level 1', children: [{ id: 'sg-shared', label: 'Spellcasting' }] }] }]} />
+      <Contents layout="rail" label="Rail" items={[{ id: 'sg-shared', label: 'Traits', current: true }, { id: 'sg-shared', label: 'Actions', children: [{ id: 'sg-shared', label: 'Multiattack' }] }]} />
+
+      <h3>CopyLinkButton</h3>
+      <p class="measure">The one copy-link control: an icon beside a heading, or a labeled button. Both copy through one helper and confirm in the toast.</p>
+      <p><CopyLinkButton target="sg-shared" title="Shared components" /> <CopyLinkButton variant="labeled" /></p>
+
+      <h3>LevelBadge</h3>
+      <p class="measure">The one level marker: a <code>medal</code> on a timeline, a <code>cell</code> in the subclass track, and an <code>inline</code> number beside text.</p>
+      <div class="cluster"><LevelBadge variant="medal" top="Level" level={3} /> <LevelBadge variant="medal" top="Level" level={3} repeat /> <LevelBadge variant="cell" level={5} kind="subclass" href="#sg-shared" label="Level 5" /> <LevelBadge variant="cell" level={6} kind="class" /> <LevelBadge variant="cell" level={7} /> <LevelBadge variant="inline" level={9} /></div>
+
+      <h3>Timeline steps</h3>
+      <p class="measure">A Timeline with numbered step markers, as an encounter's stages read.</p>
+      <Timeline compact>
+        <TimelineItem as="div" medal={{ num: 1 }} bare><p>The lookout whistles; the camp wakes.</p></TimelineItem>
+        <TimelineItem as="div" medal={{ num: 2 }} bare><p>Reinforcements arrive from the east.</p></TimelineItem>
+      </Timeline>
 
       <h3>Entry rows</h3>
       <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>
@@ -362,22 +424,38 @@ const modes = ['screen', 'capture'] as const;
         <EntryRow href="#sg-shared" name="Aldric Marrowquill" keyLine="Wizard 6" line="Uncollected homebrew · bardic-inspiration" type="character" />
         <EntryRow href="#sg-shared" name="The Exceedingly Long-Named Gargantuan Clockwork Leviathan of the Sunken Archive" keyLine="CR 23 · Construct" type="creature" />
       </ul>
-
-      <h3>Status tag</h3>
-      <p class="measure">The status word in its color on its tint; solid, as a source band's, in white on its color.</p>
-      <div class="cluster">
-        <StatusTag official />
-        <StatusTag official={false} />
-        <StatusTag official solid />
-        <StatusTag official={false} solid />
+      <p class="measure">A <code>ref</code> row is an object a part refers to, a line of inline Markdown after an optional thumbnail; an <code>option</code> row is a listbox option, the active one inverted, its match underlined.</p>
+      <RowList variant="ref">
+        <EntryRowPreact variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
+        <EntryRowPreact variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
+      </RowList>
+      <div role="listbox" aria-label="Sample options">
+        <EntryRowPreact variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
+        <EntryRowPreact variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
       </div>
 
-      <h3>Term chip</h3>
-      <p class="measure">A link to a rule as a pill on the sheet; hovered, it takes the rules accent. Quick reference uses it.</p>
+      <h3>Tag</h3>
+      <p class="measure">A small uppercase mark. <code>status</code> is the status word in its color on its tint, or with <code>solid</code>, as a source band's, in white on its color; <code>short</code> is "HB" or "SRD" with the word as its name; <code>badge</code> is a short value, outlined or, with <code>solid</code>, filled in the accent.</p>
+      <div class="cluster">
+        <Tag official />
+        <Tag official={false} />
+        <Tag official solid />
+        <Tag official={false} solid />
+        <Tag variant="short" official={false} />
+        <Tag variant="short" official />
+        <Tag variant="badge" text="Str" />
+        <Tag variant="badge" solid text="Dex" />
+        <Tag variant="badge" tone="type" data-type="spell" text="Spell" />
+      </div>
+
+      <h3>Chip</h3>
+      <p class="measure">One value as a pill. <code>as</code> sets how it behaves: <code>toggle</code> presses, <code>link</code> goes to a page, <code>removable</code> is a value in force, <code>static</code> is a mark. <code>tone</code> sets its color: <code>rule</code>, <code>type</code>, or <code>neutral</code>.</p>
       <ul class="cluster sg-chips">
-        <li><TermChip href="#sg-shared" name="Grappled" /></li>
-        <li><TermChip href="#sg-shared" name="Opportunity Attack" /></li>
-        <li><TermChip href="#sg-shared" name="Difficult Terrain" /></li>
+        <li><Chip as="link" tone="rule" href="#sg-shared" text="Grappled" /></li>
+        <li><Chip as="link" tone="rule" href="#sg-shared" text="Opportunity Attack" /></li>
+        <li><Chip as="link" tone="type" href="#sg-shared" data-type="spell" text="Wizard" /></li>
+        <li><Chip as="static" tone="neutral" text="Static" /></li>
+        <li><Chip as="removable" tone="neutral" onRemove={noop} text="Undead" /></li>
       </ul>
 
       <h3>Toast</h3>
@@ -405,9 +483,10 @@ const modes = ['screen', 'capture'] as const;
     <div class="sg-samples">
       <p>Body text with a <a href="#sg-samples">link</a> and <span class="sg-muted">muted text</span>.</p>
 
-      <h3>Inputs</h3>
+      <h3>Search field</h3>
+      <p class="measure">One boxed input with an icon, matching case and accents the same way everywhere.</p>
       <div class="cluster">
-        <label>Search <input type="search" placeholder="Name" /></label>
+        <SearchField id="sg-search" label="Search" placeholder="Name" />
       </div>
       <h3>The Collection</h3>
       <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>
@@ -433,6 +512,77 @@ const modes = ['screen', 'capture'] as const;
         <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
+      <h3>Dialog, Floating, and PanelHead</h3>
+      <p class="measure">Dialog is the one modal base, in three placements: centered, from the right edge, and risen from the bottom. Floating is the one positioned surface; its popover form is under the filter buttons below. PanelHead is the head every preview and panel overlay shares.</p>
+      <div class="cluster sg-drawers">
+        <Dialog id="sg-dialog-center" placement="center" label="Center" open sample onClose={() => {}}>
+          <div class="sg-dialog-sheet"><PanelHead eyebrow="Center" title="Recent Searches" subtitle="Holds its own markup" /></div>
+        </Dialog>
+        <Dialog id="sg-dialog-right" placement="right" labelledBy="sg-dialog-right-title" open sample onClose={() => {}} head={<PanelHead eyebrow="Right" title="Collection" titleId="sg-dialog-right-title" onClose={() => {}} />} foot="Foot">
+          A drawer from the page's right edge.
+        </Dialog>
+        <Dialog id="sg-dialog-bottom" placement="bottom" labelledBy="sg-dialog-bottom-title" open sample onClose={() => {}} head={<PanelHead eyebrow="Bottom" title="Preview" titleId="sg-dialog-bottom-title" subtitle="A subtitle" onClose={() => {}} />}>
+          A sheet risen from the bottom.
+        </Dialog>
+      </div>
+      <div class="cluster">
+        <Floating sample open trigger="hover" label="Floating" onClose={() => {}}>
+          <p class="floating__label">Floating</p>
+          <PanelHead eyebrow="Hover" title="A preview head" subtitle="Eyebrow, title, subtitle, and Close" onClose={() => {}} />
+        </Floating>
+      </div>
+
+      <h3>Facts</h3>
+      <p class="measure">The one label/value display, from <code>PropertyLine[]</code>. <code>lines</code> is the stat block's list; <code>tiles</code> is an auto-fit grid of cells, as in the hero strips and the previews.</p>
+      <h4>Lines</h4>
+      <Facts lines={[{ label: 'Armor Class', value: '15' }, { label: 'Casting Time', value: '1 action' }]} />
+      <Facts separator=":" lines={[{ label: 'Easy', value: '2d6 GP' }, { label: 'Hard', value: '4d6 × 10 GP' }]} />
+      <h4>Tiles</h4>
+      <Facts layout="tiles" type="spell" lines={[{ label: 'Casting Time', value: '1 action' }, { label: 'Range', value: '150 feet' }, { label: 'Duration', value: 'Instantaneous' }]} />
+
+      <h3>DataTable</h3>
+      <p class="measure">The one table, configured by columns. The <code>list</code> layout is the Library's table; <code>static</code> is a read-only table with the markdown tables' head and box; <code>ability-strip</code> is a creature's six scores.</p>
+      <h4>List</h4>
+      {(() => {
+        const record = fixtures.records.find((r) => r.type === 'creature') ?? fixtures.records[0]!;
+        const info = cardInfo(record);
+        return <DataTable layout="list" records={[record]} columns={info.columns} subtitles={{}} sources={cardSources} sort={info.defaultSort} />;
+      })()}
+      <h4>Static, striped</h4>
+      <DataTable
+        layout="static"
+        zebra
+        label="Spell, School, Casting time, Flags"
+        columns={[{ key: 'name', label: 'Spell' }, { key: 'school', label: 'School' }, { key: 'cast', label: 'Casting time' }, { key: 'flags', label: 'Flags' }]}
+        rows={[
+          { key: 'a', cells: { name: { kind: 'link', href: '#sg-components', text: 'Spark' }, school: { kind: 'school', school: 'evocation', letter: 'E', text: 'Evocation' }, cast: { kind: 'cast', unit: 'action', text: 'Action' }, flags: { kind: 'flags', flags: [{ letter: 'C', label: 'Concentration' }] } } },
+          { key: 'b', cells: { name: { kind: 'link', href: '#sg-components', text: 'Veil' }, school: { kind: 'school', school: 'illusion', letter: 'I', text: 'Illusion' }, cast: { kind: 'cast', unit: 'bonus-action', text: 'Bonus Action' }, flags: { kind: 'missing' } } },
+          { key: 'c', cells: { name: { kind: 'link', href: '#sg-components', text: 'Gust' }, school: { kind: 'school', school: 'transmutation', letter: 'T', text: 'Transmutation' }, cast: { kind: 'cast', unit: 'action', text: 'Action' }, flags: { kind: 'flags', flags: [{ letter: 'R', label: 'Ritual' }, { letter: 'M', label: 'Material' }] } } },
+        ]}
+      />
+      <h4>Static, hover rows with a row header, compact</h4>
+      <DataTable
+        layout="static"
+        hover
+        rowHeader
+        density="compact"
+        label="Level, PB"
+        columns={[{ key: 'level', label: 'Level' }, { key: 'pb', label: 'PB', align: 'end' }]}
+        rows={[1, 2, 3].map((level) => ({ key: String(level), header: String(level), cells: { pb: '+2' } }))}
+      />
+      <h4>Ability strip</h4>
+      <DataTable
+        layout="ability-strip"
+        rows={[
+          { ability: 'STR', score: 10, mod: '+0', save: '+0' },
+          { ability: 'DEX', score: 14, mod: '+2', save: '+4', proficient: true },
+          { ability: 'CON', score: 12, mod: '+1', save: '+1' },
+          { ability: 'INT', score: 8, mod: '-1', save: '-1' },
+          { ability: 'WIS', score: 13, mod: '+1', save: '+1' },
+          { ability: 'CHA', score: 15, mod: '+2', save: '+2' },
+        ]}
+      />
+
       <h3>Icons</h3>
       <ul class="cluster sg-row sg-icons">
         {icons.map(([name, IconComponent]) => <li><IconComponent /><small>{name}</small></li>)}
@@ -440,14 +590,16 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Type and rarity badges</h3>
       <ul class="cluster sg-row">
-        {types.map((type) => <li class="sg-badge" data-type={type}>{label(type)}</li>)}
+        {types.map((type) => <li><Tag variant="badge" tone="type" data-type={type} text={label(type)} /></li>)}
       </ul>
       <ul class="cluster sg-row">
-        {rarities.map((rarity) => <li class="sg-badge" data-rarity={rarity}>{label(rarity)}</li>)}
+        {rarities.map((rarity) => <li><Tag variant="badge" tone="type" data-rarity={rarity} text={label(rarity)} /></li>)}
       </ul>
 
-      <h3>Gallery cards</h3>
-      <ul class="sg-cards">
+      <h3>Card layouts</h3>
+      <p class="measure">One linked card with four layouts, each a fixed arrangement of slots. The library layout is the Library's own; the others are for a short list of related entries, a chapter, and a source.</p>
+      <h4>Library</h4>
+      <CardCollection>
         {fixtures.records.map((record, i) => (
           <li>
             <Card
@@ -460,15 +612,51 @@ const modes = ['screen', 'capture'] as const;
             />
           </li>
         ))}
-      </ul>
+      </CardCollection>
+      <h4>Compact</h4>
+      <CardCollection>
+        <li>
+          <Card layout="compact" href="#" name="Path of the Example" tagline="A sample subclass with a short, italic tagline.">
+            <Fragment slot="tag"><Tag official /></Fragment>
+          </Card>
+        </li>
+        <li>
+          <Card layout="compact" href="#" name="Circle of Samples" tagline="Another sample subclass.">
+            <Fragment slot="tag"><Tag official={false} /></Fragment>
+          </Card>
+        </li>
+      </CardCollection>
+      <h4>Tile</h4>
+      <CardCollection>
+        <li>
+          <Card layout="tile" href="#" name="Sample chapter" type="spell" meta="First entry, second entry, third entry…">
+            <Fragment slot="count"><Count variant="plain" value="12" hint="entries" /></Fragment>
+          </Card>
+        </li>
+      </CardCollection>
+      <h4>Source</h4>
+      <CardCollection>
+        <li>
+          <Card layout="source" spine="Official" status="official">
+            <SourceSummary official name="Sample source" line="by Sample author · 12 entries" parts={[{ type: 'spell', count: 8, words: '8 spells' }, { type: 'monster', count: 4, words: '4 monsters' }]} level={4} href="#" />
+          </Card>
+        </li>
+      </CardCollection>
+      <h4>Media</h4>
+      <p class="measure">The frame for art and thumbnails: art at the art ratio, a thumbnail beside a link.</p>
+      <div class="cluster sg-row">
+        <div class="sg-media"><Media variant="art" src={sampleArt.src} name="Sample art" /></div>
+        <Media variant="thumbnail" src={sampleArt.src} name="Sample art" decorative />
+      </div>
 
       <h3>Carousel</h3>
       <p class="measure">One row of items that scrolls sideways, snapping item by item and swiped on touch. While it overflows, Previous and Next step it and wrap around at either end.</p>
-      <LibraryCards
+      <CardCollection
         client:visible
+        layout="carousel"
         cards={fixtures.records.map((record) => ({ record, keyLine: keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets), source: cardSources.get(record.url) ?? '' }))}
         level={4}
-        row="Sample entries"
+        label="Sample entries"
       />
 
       <h3>Filter buttons and their popovers</h3>
@@ -481,10 +669,10 @@ const modes = ['screen', 'capture'] as const;
             </div>
             <div class="sg-popovers">
               {menu.filters.filter((node) => node.kind !== 'toggle').map((node) => (
-                <div class="popover sg-popover">
-                  <p class="popover__label">{node.def.label}</p>
+                <Floating sample open trigger="click" label={node.def.label} onClose={noop}>
+                  <p class="floating__label">{node.def.label}</p>
                   <FilterControl node={node} filters={filters} onEnum={noop} onRange={noop} />
-                </div>
+                </Floating>
               ))}
             </div>
           </>
@@ -637,20 +825,6 @@ const modes = ['screen', 'capture'] as const;
       margin-inline-end: var(--space-2xs);
     }
 
-    .sg-table {
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      display: block;
-      overflow-x: auto;
-
-      & th,
-      & td {
-        text-align: start;
-        padding: var(--space-3xs) var(--space-2xs);
-        border-block-end: var(--border-width) solid var(--color-border);
-      }
-    }
-
     .sg-samples {
       display: grid;
       align-content: start;
@@ -680,18 +854,6 @@ const modes = ['screen', 'capture'] as const;
       }
     }
 
-    .sg-badge {
-      list-style: none;
-      font-family: var(--badge-font);
-      font-size: var(--text-small);
-      font-weight: var(--font-weight-label);
-      text-transform: capitalize;
-      color: var(--badge-text);
-      border: var(--badge-border);
-      border-radius: var(--chip-radius);
-      padding: 0 var(--space-2xs);
-    }
-
     .sg-row {
       padding: 0;
     }
@@ -701,12 +863,8 @@ const modes = ['screen', 'capture'] as const;
       align-items: start;
     }
 
-    .sg-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
-      gap: var(--grid-gap);
-      padding: 0;
-      list-style: none;
+    .sg-media {
+      inline-size: min(100%, var(--card-min-width));
     }
 
     .sg-filters {
@@ -721,8 +879,11 @@ const modes = ['screen', 'capture'] as const;
       gap: var(--grid-gap);
     }
 
-    .sg-popovers :global(.sg-popover) {
-      position: static;
+    :global(.sg-dialog-sheet) {
+      padding: var(--space-s);
+      background: var(--sheet-bg);
+      border: var(--popover-border);
+      border-radius: var(--popover-radius);
     }
 
   }

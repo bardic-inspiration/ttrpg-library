@@ -114,7 +114,7 @@ on one page, and tests catch accessibility regressions.
   badge's number on the accent red, and the **deep ink** (`--color-ink-deep`,
   black) under a hovered primary button.
 - **The rules accent** (`--accent-rule`, the condition slate) marks rule
-  links, and is the accent for term chips and rules pages.
+  links, and is the accent for rule chips and rules pages.
 - **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
   `--shadow-card` reads) under sheets, tiles, and cards, and the **float
   shadow** (`--shadow-float`, which `--shadow-raised` reads) under popovers,
@@ -148,9 +148,18 @@ on one page, and tests catch accessibility regressions.
 - **Title sizes** are tokens: the landing page's title (`--title-landing`), a
   list, source, or rules page's (`--title-page`, which `--text-h1` reads), and
   a detail page's name (`--title-detail`).
-- **Eyebrow:** the `eyebrow` utility, a small label above a title in Alegreya
-  Sans 700 at `--text-eyebrow`, uppercase and letter-spaced, in
-  `--eyebrow-color`: the muted ink unless a caller sets its accent.
+- **Label:** the `label` utility, a small uppercase label (a card's type key, a
+  margin heading, a hero strip's name, a filter popover's title, a sidebar
+  group, a table head) in Alegreya Sans 700, letter-spaced. One recipe, three
+  sizes: `--label-size` (0.8rem), `--label-size-sm` (`.label--sm`, 0.75rem, for
+  the margin, strips, and table heads) and `--label-size-xs` (`.label--xs`,
+  0.625rem, inside a badge). Its color is `--label-color`, the muted ink;
+  `.label--accent` sets the accent for a type key. A table head reads Label
+  `sm` on the raised sheet (muted passes 4.5:1 there).
+- **Meta:** the `meta` utility, a line of detail under or beside a title (a
+  card's footer, a preview's footer, provenance, the pager line) in Alegreya
+  Sans at `--meta-size`, in `--meta-color` (the muted ink); `.meta--secondary`
+  uses the secondary ink for a summary.
 - **Numbers** in counts and key lines are tabular.
 - **Type scale:** a modular scale (ratio 1.2), `--font-size--1` to
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
@@ -182,6 +191,11 @@ shows.
   | `h5` and `h6` | `--text-h5`, `--text-h6` | Step 0 |
   | Body and rules text | `--text-body` | `1.0625rem` on screen |
   | Labels, counts, badges, notes, the footer | `--text-small` | Step −1 |
+  | Label, uppercase | `--label-size`, `--label-size-sm`, `--label-size-xs` | 0.8, 0.75, and 0.625rem |
+  | Meta | `--meta-size` | `--text-small` |
+  | Section title | `--section-title-size` | 1.35rem |
+  | Card title | `--card-title-size`, `--card-title-size-compact` | 1.3rem, 1.15rem |
+  | Panel title | `--panel-title-size` | 1.65rem |
 
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
@@ -240,8 +254,8 @@ Every interactive pattern has one rule and one component, in
 other components build these patterns only through them.
 `tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
-`<button>`, checkbox, `<kbd>`, or `<dialog>`, renders a card without `CardLink` (or with an `<a>` of
-its own), or restyles the chevron, the disclosure, or the card link.
+`<button>`, checkbox, `<kbd>`, `<dialog>`, or `<table>` (markdown tables are the one exception, built by the markdown renderer), renders a card without `CardLink` (or with an `<a>` of
+its own), renders or restyles a count class `Count` replaced, or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
@@ -258,6 +272,49 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
+  `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
+  auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
+  rows of its own content.
+- **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
+  `layout` picks one of three: `list` is the Library's table (sortable,
+  selectable rows, bookmarks, grouping; columns are the registry's
+  `ColumnDef`); `static` is a read-only table of `columns` and `rows`, in the
+  markdown tables' box and head, with optional `zebra`, `hover`, `compact`
+  density, and `scroll` row and box styles, used by rules, spell, spawn,
+  level, and calculator tables; `ability-strip` is a creature's or
+  character's six scores as a strip of boxes on screen, keeping the plain
+  table for print. A cell renders by its `kind` through one map in
+  `DataTable.tsx` (`text`, `missing`, `flags`, `school`, `rarity`, `die`,
+  `cast`, `abbrs`, `link`, `html`), so a new kind of cell is a map entry. A
+  static table renders from Astro with no client code. Every table head,
+  including the markdown tables', is one recipe (Label `sm` on the raised
+  sheet), and one `row-flash` animation marks a row or section a link lands on.
+- **Card** (`Card.tsx`). The one linked card, in a named `layout`, each a
+  fixed arrangement of optional slots on one surface (`--card-padding`,
+  `--card-radius`, `--sheet-*`) with the name at `--card-title-size`.
+  `library` is the Library's card (key line, bookmark, art, name, subtitle,
+  summary, the type's ability strip and footer from `CardConfig`, and source).
+  `compact` is a name (`--card-title-size-compact`), a Tag, and an italic
+  tagline, with room for rows under it; subclass cards use it. `tile` is the
+  name in the accent, a Meta line, and a Count; the landing page's Chapters
+  use it. `source` is a spine label beside a `SourceSummary` (Tag, name,
+  by-line, and TypeBar), which the source page's title block also uses. A
+  footer formatter for a type's `card.footer` path is an entry in
+  `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
+  Count as the `tag` and `count` slots.
+- **CardCollection** (`CardCollection.tsx`). The one grid or carousel of cards:
+  `layout` `grid` (as many columns as fit `--card-min-width`) or `carousel`
+  (a `Carousel` named by `label`). Given `cards` (the Library's card data) it
+  renders Library cards with their names at heading `level` and bookmarks
+  kept in step with the Collection when `bookmarks` is set; given children,
+  they are its `<li>` items. A page sets `--card-min-width` on a collection
+  to resize its columns.
+- **Media** (`Media.tsx`). The one frame for art and thumbnails: `variant`
+  `art` (the picture at the art ratio, the entry name as its alt text) or
+  `thumbnail` (`--media-thumbnail-size`, decorative beside a link), holding a
+  `src` or a map's `diagram`. One radius and padding, and a diagram's labels
+  are hidden in a thumbnail.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the bookmark) above
@@ -288,31 +345,36 @@ caller styles it.
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
   | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection, Show all | Under or after the buttons or list it goes with |
 
-  Any variant takes a **count badge** with `count`: the number after the
-  content, white on the accent red in a pill, tabular, and muted (the inset
-  sheet and the muted ink) at zero, marked by `data-count="0"`. The number is
-  part of the button's text, so it's read with the label.
+  Any variant takes a **count badge** with `count`: a `Count` pill after the
+  content. The number is part of the button's text, so it's read with the
+  label.
+
+- **Count** (`Count.tsx`, rendered statically from Astro too). A number beside
+  a label or on a control: the Collection button, a filter button's chosen
+  count, the sidebar, the landing tiles, the margin headings, a page's
+  Contents box, and a Library group row. `variant` is `pill` (white on the
+  accent red, tabular, muted at zero) or `plain` (tabular, at `--meta-size`
+  in `--meta-color`). Zero is marked by `data-count="0"`. `hint` is a hidden
+  suffix that completes the number for a screen reader ("entries").
+  `--count-*` tokens style the pill.
 
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values.
-  - A **chip** (`Chip`, `aria-pressed`) is one value of a small range, such as
-    a spell level, shown as the value alone: a chip facet's filter values
+  - A **chip** (`Chip`) is one value as a pill; see "Chip" below. A toggle
+    chip is one value of a small range, such as a spell level, shown as the
+    value alone: a chip facet's filter values
     ([Display](content-model.md#display)).
   - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
     off by itself, not one of a list.
   - A **pressed button** (`PressButton`, `aria-pressed`, `data-active` while
     pressed) is a setting shown as a button in its caller's look: a toggle
     filter in a type list's toolbar.
-  - A **segmented control** (`Segmented` in `Controls.tsx`, re-exported with
-    `SegmentedControl.tsx` and `SegmentedControl.astro`) is one choice of a few, as
+  - A **segmented control** (`Segmented` in `Controls.tsx`, also exported as
+    `SegmentedControl`) is one choice of a few, as
     `aria-pressed` buttons in one bordered group named by its `label`: the
     pressed one paper on ink (`--segmented-*`). A type list's Table | Cards switch
     and segmented filters use it.
-  - A **removable chip** (`RemoveChip`) is a value in force, its label then a
-    ×, named "Remove <label>", that a click removes: a pill on the sheet with a
-    strong-rule border, the accent red when hovered. The active filters bar's
-    chips.
   - A **sort button** (`SortButton`) is a column header's label as a button,
     with an arrow after it while its column is the sort (↑ ascending, ↓
     descending, hidden from assistive technology, since the header carries
@@ -321,7 +383,7 @@ caller styles it.
   markup). A native range input (`<input type="range">`) with its label,
   optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
-- **Tabs** (`Tabs.tsx`, and `Tabs.astro` for Astro pages with progressive
+- **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
@@ -329,30 +391,55 @@ caller styles it.
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class spell lists and detail margin `Referenced by` sections use it.
-- **Callout** (`Callout.tsx`, and `Callout.astro` for Astro pages, with the
-  same markup). A tinted inset note box (`--callout-bg`) with `--callout-*`
-  padding and radius and an optional uppercase title in `--accent`
-  (`<p class="callout__title">`, using no heading tags so detail-page outlines
-  stay clean). Spell cards and previews use it.
+- **Callout** (`Callout.astro`). `variant` is `note` or `read-aloud`. `note` is
+  a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
+  an optional uppercase title in `--accent` (`<p class="callout__title">`,
+  using no heading tags so detail-page outlines stay clean); spell cards and
+  previews, and a class's Multiclassing box, use it. `read-aloud` is the boxed
+  text a module or encounter reads out, with an accent bar
+  (`--kit-read-aloud-*`), in italics on screen.
+- **Sheet** (`Sheet.astro`, and `Sheet.tsx` for islands). The raised page
+  surface (`--sheet-*`) under a detail page's entry and a rules chapter,
+  `as` an `article`, `section`, or `div`.
+- **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
+  `name` as the page's `h1`, an optional `subtitle` (HTML) and `summary`, and
+  the accent bar under them (`--page-hero-accent` over `--accent`). Its slots
+  are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
+  art. A detail page's hero is `wide` for classes, subclasses, and modules, and
+  `site/src/lib/hero-slots.ts` says, by template name, which hero part
+  fills each slot. A rules page and the Extensions page use it for their
+  title block.
+- **Search field** (`SearchField.tsx`, rendered statically from Astro). A
+  boxed input with a search icon and a visually hidden `label`, named by `id`.
+  Matching goes through `fold()` in `site/src/lib/fold.ts`, so every list
+  narrows case- and accent-blind. The Library's name search, the rules list's
+  search, the filter popovers' Find, the rules page's Find, and the Extensions
+  search use it; a form field that submits, with a `name`, is the header's and the
+  landing page's search form before its script runs.
 - **Preview shell** (`PreviewShell.tsx`). The responsive preview container
   shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
   list (`RulesList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
   sticky pane beside the list with a sticky head, scrolling body, and optional
-  foot, closing on Escape; below `69rem`, it renders the shared `Drawer` risen
-  from the bottom as a modal sheet. It restores focus via `returnFocus` and
+  foot, closing on Escape; below `69rem`, it renders the shared `Dialog` risen
+  from the bottom as a modal sheet. Its head is a `PanelHead`. It restores focus via `returnFocus` and
   resets body scroll when `scrollKey` changes.
+- **Floating** (`Floating.tsx`). The one non-modal panel placed against an
+  anchor, with `trigger` `click` or `hover`. It sits fixed under its anchor,
+  `--floating-viewport-margin` inside the viewport and `--floating-gap` from
+  the anchor, on `--z-floating`, and follows the anchor as the page scrolls
+  or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
+  `click` (a popover) keeps to the room below its anchor, scrolling on its own up
+  to `--popover-width` wide and `--popover-height` high, and takes focus
+  itself, never a field in it, so a phone's keyboard stays down until the
+  reader touches one. `hover` (a preview in place) flips above the anchor when
+  there is more room there. One `.floating` surface (the sheet with a
+  strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
+  and the header search's dropdown.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
-  `data-active` while its setting is in force) that opens a non-modal dialog
-  (`role="dialog"`, named by its `label`, which heads it as a small uppercase
-  label). The dialog is placed fixed under its button, never above it,
-  `12px` inside the viewport and `6px` from its button, its height capped to
-  the room below, and follows its button as the page scrolls or resizes.
-  Opening it moves focus to the dialog itself, never to a field in it, so a
-  phone's keyboard stays down until the reader touches one; Escape closes it and returns focus to its button, and a
-  click outside closes it. Changing a value inside keeps it open. Its look,
-  `.popover`, is up to `--popover-width` wide and `--popover-height` high,
-  scrolling on its own, on the sheet with a strong-rule border,
-  `--popover-radius`, and the float shadow. A type list's filter buttons use
+  `data-active` while its setting is in force) that opens a `Floating` panel
+  named by its `label`, which heads it as a small uppercase label. Escape
+  returns focus to its button, and a click outside closes it. Changing a
+  value inside keeps it open. A type list's filter buttons use
   it ([Gallery](site.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
@@ -365,13 +452,36 @@ caller styles it.
   ([Source pages](site.md#source-pages)). It sizes to its content, never wider
   than its column, and wraps inside it. A detail page opens with it above the
   sheet and margin ([Detail page](site.md#detail-page)).
-- **Section head** (`SectionHead.astro`). A small-caps `h2` at
-  `--section-head-title-size`, a muted description beside it ("329"), an
-  optional action link at the far end ("Browse in the Library →", with a
-  hidden context naming its section), and a strong rule under them all. On a
-  narrow screen the action wraps under the title. With `accent`, the title
-  takes the nearest `data-type`'s accent. Source pages use it
+- **SectionHeading** (`SectionHeading.astro`), the one section title, at the
+  `level` the page gives it. `page`: a small-caps title at
+  `--section-title-size`, a muted description beside it ("329"), an
+  optional action at the far end (a link such as "Browse in the Library →",
+  with a hidden context naming its section, or a CopyLinkButton in the
+  `action` slot), and a strong rule under them all; on a narrow screen the
+  action wraps under the title. With `accent`, the title takes the nearest
+  `data-type`'s accent. `margin`: a Label over a strong rule, for the detail
+  margin's sections and the "other subclasses" list. Landing and source pages,
+  rules pages, the lore and Difficulty sections use it
   ([Source pages](site.md#source-pages)).
+- **Contents** (`Contents.astro`), the one in-page table of contents, from
+  `items`. `box`: the page's structured summary, its title a Label, its
+  chips Chips and its levels LevelBadges
+  ([Accordion pages](site.md#accordion-pages)). `rail`: the list of links
+  down a rule that the detail margin's "On this page" and a rules page's side
+  list share, marking the current section with `aria-current`. The sidebar's
+  Contents menu is a different component.
+- **CopyLinkButton** (`CopyLinkButton.tsx`), the one copy-link control, for a
+  `target` (a section id on the page, or a full href; none is the page) and a
+  `title` that the toast names. `icon` is a ghost icon alone, `labeled` a
+  button reading "Copy link". One helper copies and confirms in the toast
+  (`copyLink` in `site/src/lib/copy-link.ts`); the buttons in a rules page's
+  static markup carry `data-copy-id` and share one delegated listener.
+- **LevelBadge** (`LevelBadge.astro`), the one level marker. `medal`: a small
+  word over a number on a timeline, solid or outlined, or empty as a dot; with
+  no word, the number alone is a step, as an encounter's stages show it.
+  `cell`: one level of the subclass track, a link when it has a target.
+  `inline`: the number beside a line of text, in a subclass card or the
+  Contents box.
 - **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
   same markup). One link per entry or rule: its name in
   the body face at weight 500, ellipsized; its key line
@@ -386,8 +496,20 @@ caller styles it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](site.md#the-collection)).
-- **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
-  named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
+  `EntryRow.tsx` has two more `variant`s. `ref` is an object a kit part
+  refers to: an optional thumbnail and a line of inline Markdown, in a
+  `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
+  map part, and a spawn-table cell show them. `option` is a listbox row
+  (`role="option"`, `aria-selected`), a link or a plain row, its name with the
+  query's match underlined, its key line at the right, and the active one
+  inverted (`--palette-selected-*`): the header search's suggestions and
+  Recent Searches' results.
+- **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
+  scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
+  `center` (the caller's own markup, as Recent Searches draws it
+  ([Recent Searches](site.md#recent-searches)), with `ComboboxInput` for ARIA
+  combobox fields), `right` (the sheet below), or `bottom`. `right` is a
+  drawer from the page's right edge, `--modal-drawer-width` wide and the
   full width on phones: the sheet with the float shadow, padded to the safe
   areas, over the ink scrim with `--modal-drawer-blur` behind it. Its `head` is fixed with a thin rule under it, its
   body scrolls, and its optional `foot` is fixed on the raised sheet over a
@@ -400,18 +522,35 @@ caller styles it.
   `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
   export ([The Collection](site.md#the-collection)), and `PreviewShell` uses
   the bottom placement below `69rem`.
-- **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
-  Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
-  color on its tint, with `--status-tag-radius`; with `solid`, in white on
-  its status color, as a source band's (`statusTagClass` in
-  `SourceBand.tsx` gives the band the same classes). A source page's head,
-  the landing page's source cards, and cross-source rows in a detail page's
-  margin show it.
-- **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
-  at `--term-chip-size` on the sheet, slate-tinted in the rules accent with
-  `--slate-200` border, deepening on hover with a faint slate tint. Quick
-  reference and detail page margins use it ([Landing page](site.md#landing-page),
-  [Detail page](site.md#detail-page)).
+- **PanelHead** (`PanelHead.tsx`). The head of every preview and panel:
+  an eyebrow in the accent, the title at `--panel-title-size` in the display
+  face, an optional subtitle, an actions slot, a ghost Close button, and a slot
+  below for a source band or buttons. The preview pane, the rules list's
+  preview, the hover preview, the Recent Searches preview, and the Collection
+  use it. `PreviewBody` is the status text and fragment wrapper under it.
+- **Tag** (`Tag.tsx`, rendered statically from Astro). A small uppercase mark in
+  Alegreya Sans 700, with `variant`: `status` is "Official" or "Homebrew" in its
+  status color on its tint at `--tag-size` and `--tag-radius`, or with `solid`
+  in white on its status color, as a source band's; `short` is "HB" or "SRD"
+  with the full word as its accessible name (the Library table, Library
+  cards); `badge` is a short value, outlined or, with `solid`, filled in the
+  accent, and `tone="type"` takes the nearest `data-type` accent (a class's
+  ability and save badges, the style guide's type and rarity badges). A source
+  page's head, the landing page's source cards, cross-source rows in a detail
+  page's margin, and the Library show it. Astro passes `text` where Preact
+  passes children.
+- **Chip** (`Chip` in `Controls.tsx`). One value as a pill, with `as` for its
+  behavior and `tone` for its color. `as`: `toggle` (`aria-pressed`, or with
+  `onPress` and no `pressed`, a button that acts when clicked), `link` (to
+  `href`), `removable` (a value in force, its label then a ×, named "Remove
+  <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
+  accent on a slate border, deepening on hover; rule links in Quick reference
+  and detail page margins, opened in place by the hover preview), `type` (the
+  nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
+  `count` shows a plain Count. Filter value chips, the active filters bar, the
+  rules list's Includes chips, Contents box chips, class equipment pills, spell
+  preview class chips, and a table's casting-time and class pills use it
+  ([Landing page](site.md#landing-page), [Detail page](site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
   `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
@@ -424,11 +563,6 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
-- **Modal** (`Modal.tsx`). A centered modal `<dialog>` over the ink scrim
-  (with `ComboboxInput` for ARIA combobox fields that keep `aria-expanded` in
-  `components/shared/`). Escape and clicking the scrim close it and return
-  focus to the opener. The Recent Searches modal uses it
-  ([Recent Searches](site.md#recent-searches)).
 - **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
   same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
@@ -520,7 +654,7 @@ Target: WCAG 2.2 AA.
   own build, [Library root](site.md#library-root)) renders from the test
   fixtures: every token as a swatch or sample; the type scale and typefaces;
   the heading levels, the link underlines, and the rhythm; the shared
-  components in their states (`SegmentedControl`, `Slider`, `Tabs`, `Callout`,
+  components in their states (`Segmented`, `Slider`, `Tabs`, `Callout`,
   and the rest);
   every template in each mode, with print previews in the wide and narrow print layouts; gallery
   cards with and without art; filter controls in their states; and the Collection

@@ -3,7 +3,7 @@
 // on screen and in print, each value from the derived values and each entry it names linked.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from '../../site/container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { abilityRows, attackText, type Character } from '../../../site/src/lib/character.ts';
@@ -32,7 +32,7 @@ const names = entryNames(all, [rules]);
 const paths = refPaths([rules], all);
 
 const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen') =>
-  (await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode } })).replace(/ data-astro-cid-\w+/g, '');
+  (await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode } })).replace(/ data-astro-cid-\w+/g, '');
 const character = (id: string) => all.find(({ entry }) => entry.type === 'character' && entry.id === id)!;
 
 describe('the profile of a multiclass build', async () => {

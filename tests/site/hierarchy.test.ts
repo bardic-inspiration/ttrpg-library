@@ -1,15 +1,18 @@
 // The text hierarchy and its standards (docs/styling.md#hierarchy-and-standards): every heading
 // level has a size role, the spacing rhythm is a set of tokens, and rendered stat blocks nest
 // their heading levels cleanly.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { readTokens } from '../../site/src/lib/design-tokens.ts';
+import { readTokens, resolveToken, tokensIn } from '../../site/src/lib/design-tokens.ts';
 import { entryNames, loadLibrary } from '../../site/src/lib/library.ts';
 import { createContainer } from './container.ts';
 import { fixtureLibrary, withoutContents } from './library-fixtures.ts';
 
-const STYLES = new URL('../../site/src/styles/', import.meta.url).pathname;
+const SRC = new URL('../../site/src/', import.meta.url).pathname;
+const STYLES = `${SRC}styles/`;
 const base = readFileSync(`${STYLES}base.css`, 'utf8');
 const semantic = readTokens(readFileSync(`${STYLES}tokens/semantic.css`, 'utf8'));
 const declared = new Set(semantic.map((d) => d.name));
@@ -71,5 +74,71 @@ describe('stat block section headings (docs/styling.md#hierarchy-and-standards)'
     expect(hs.find((h) => h.text === 'Frost Lance')!.classes).toEqual(['statblock-header__name']);
     expect(hs.find((h) => h.text === 'Frost Sprite')!.classes).toEqual(['statblock-heading']);
     expect(hs.find((h) => h.text === 'Actions')!.classes).toEqual(['statblock-heading', 'statblock-heading--nested', 'action-list__heading']);
+  });
+});
+
+// The text roles (docs/styling.md#hierarchy-and-standards): each role is one set of tokens, read by
+// every component that shows it.
+describe('text roles (docs/styling.md#hierarchy-and-standards)', () => {
+  const all = new Map(
+    ['primitives', 'semantic'].flatMap((file) => [...tokensIn(readTokens(readFileSync(`${STYLES}tokens/${file}.css`, 'utf8')), 'base')]),
+  );
+  const value = (name: string) => resolveToken(all, name);
+
+  it.each([
+    '--label-size',
+    '--label-size-sm',
+    '--label-size-xs',
+    '--label-weight',
+    '--label-tracking',
+    '--label-color',
+    '--section-title-size',
+    '--card-title-size',
+    '--card-title-size-compact',
+    '--panel-title-size',
+    '--meta-size',
+    '--meta-color',
+  ])('resolves %s', (name) => {
+    expect(value(name)).not.toBe('');
+  });
+
+  const utilities = readFileSync(`${STYLES}utilities.css`, 'utf8');
+  it.each(['.label', '.label--sm', '.label--xs', '.label--accent', '.meta', '.meta--secondary'])('defines %s', (selector) => {
+    expect(utilities).toContain(`${selector}`);
+  });
+
+  // Stat block, tag, level badge, and school seal interiors keep their own size until their components
+  // are replaced or are listed as intentionally separate.
+  const OWN_SIZE = ['.tag', '.level-badge__top', '.spell-preview__seal-label'];
+
+  function stylesheets(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+      const path = join(dir, d.name);
+      if (d.isDirectory()) return stylesheets(path);
+      return /\.(css|astro)$/.test(d.name) ? [path] : [];
+    });
+  }
+
+  /** Every rule that sets `text-transform: uppercase` and a font size that is not a label size. */
+  function offenders(file: string, text: string): string[] {
+    const css = file.endsWith('.astro') ? [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n') : text;
+    const found: string[] = [];
+    postcss.parse(css).walkRules((rule) => {
+      const own = rule.nodes.filter((n) => n.type === 'decl') as postcss.Declaration[];
+      const size = own.find((d) => d.prop === 'font-size')?.value;
+      const uppercase = own.some((d) => d.prop === 'text-transform' && d.value === 'uppercase');
+      if (uppercase && size !== undefined && !/^var\(--label-size(-sm|-xs)?\)$/.test(size) && !OWN_SIZE.some((s) => rule.selector.includes(s))) found.push(`${rule.selector}: ${size}`);
+    });
+    return found;
+  }
+
+  it('sizes every uppercase label with a label size token', () => {
+    const found = stylesheets(SRC).flatMap((file) => offenders(file, readFileSync(file, 'utf8')).map((o) => `${file}: ${o}`));
+    expect(found).toEqual([]);
+  });
+
+  it('fails an uppercase rule with its own size', () => {
+    expect(offenders('x.css', '.a { font-size: 0.8rem; text-transform: uppercase; }')).toEqual(['.a: 0.8rem']);
+    expect(offenders('x.css', '.a { font-size: var(--label-size-sm); text-transform: uppercase; }')).toEqual([]);
   });
 });

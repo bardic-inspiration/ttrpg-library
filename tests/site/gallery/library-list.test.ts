@@ -69,14 +69,14 @@ describe('the library’s type lists (spec cases)', () => {
     const html = list('map', '?f.ruleset=dnd-5e-2024');
     expect(html).toContain('data-view="cards"');
     const card = html.split('<article').find((part) => part.includes('>Greencheck Tavern</a>'))!;
-    expect(card).toContain('<div class="card__thumbnail"><svg');
+    expect(card).toContain('<span class="media media--thumbnail media--diagram"><svg');
   });
 
   it('creature/scree-pika shows on a fresh list, with the HB tag, and is hidden on Official alone', () => {
     expect(list('creature', '?f.author=publisher')).not.toContain('>Scree Pika</a>');
     const shown = list('creature');
     const row = shown.split('<tr').find((part) => part.includes('>Scree Pika</a>'))!;
-    expect(row).toContain('class="hb-tag"');
+    expect(row).toContain('class="tag tag--short tag--homebrew');
   });
 
   it('creature CR 5–10 shows the creatures from CR 5 to 10', () => {

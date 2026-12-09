@@ -6,7 +6,7 @@ import { ADD_LIMIT, addAllLabel } from '../../lib/collection.ts';
 import PlusIcon from '../../icons/Plus.tsx';
 import Button from '../shared/Button.tsx';
 import Kbd from '../shared/Kbd.tsx';
-import { RemoveChip } from '../shared/Controls.tsx';
+import { Chip } from '../shared/Controls.tsx';
 
 export interface ActiveFiltersProps {
   chips: ActiveChip[];
@@ -37,7 +37,9 @@ export default function ActiveFilters({ chips, narrowed, count, onRemove, onClea
       <ul class="active-filters__chips" aria-labelledby="active-filters-label">
         {chips.map((chip) => (
           <li key={chip.key}>
-            <RemoveChip label={chip.label} onRemove={() => onRemove(chip)} />
+            <Chip as="removable" onRemove={() => onRemove(chip)}>
+              {chip.label}
+            </Chip>
           </li>
         ))}
       </ul>

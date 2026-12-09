@@ -10,6 +10,7 @@
 import { useState } from 'preact/hooks';
 import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '../../exporters/index.ts';
 import { runSetExport } from '../../exporters/io.ts';
+import './set-actions.css';
 import { writeCart } from '../../lib/cart.ts';
 import { exportTitle } from '../../lib/collection.ts';
 import type { SetTarget, TargetEntry } from '../../lib/gallery/selection.ts';
@@ -82,7 +83,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
 
   return (
     <div class="set-actions">
-      <p class="eyebrow set-actions__title" id={titleId}>
+      <p class="label set-actions__title" id={titleId}>
         {exportTitle(target.records.length)}
       </p>
       <div class="set-actions__formats" role="group" aria-labelledby={titleId}>

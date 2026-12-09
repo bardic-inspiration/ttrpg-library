@@ -19,8 +19,8 @@
 
   .type-list__eyebrow {
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--accent);
@@ -91,34 +91,7 @@
   }
 
   .toolbar__name {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
     flex: 1 1 var(--toolbar-name-width);
-    min-inline-size: 0;
-    block-size: var(--filter-button-height);
-    padding-inline: var(--space-2xs);
-    border: var(--border-width) solid var(--color-control-border);
-    border-radius: var(--filter-button-radius);
-    background: var(--control-bg);
-    color: var(--color-text-muted);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--color-text);
-      font: inherit;
-      outline: none;
-    }
-
-    /* The ring goes around the whole field. */
-    &:focus-within {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
   }
 
   .toolbar__filters {
@@ -184,31 +157,10 @@
     }
   }
 
-  .filter-button__count {
-    padding: 0 var(--space-2xs);
-    border-radius: var(--chip-radius);
-    background: var(--accent);
-    color: var(--color-on-accent);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-  }
 
   .filter-button__range {
     font-variant-numeric: tabular-nums;
   }
-
-  .popover__find {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    color: var(--color-text-muted);
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-    }
-  }
-
   .popover__none {
     color: var(--color-text-muted);
   }
@@ -283,15 +235,10 @@
     list-style: none;
   }
 
-  .menu__count {
-    color: var(--filter-count-text);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-  }
 
   /* A count reads on a pressed chip's or toggle's fill too. */
-  .chip[aria-pressed='true'] .menu__count,
-  .filter-button[data-active] .menu__count {
+  .chip[aria-pressed='true'] .count--plain,
+  .filter-button[data-active] .count--plain {
     color: inherit;
   }
 
@@ -338,26 +285,6 @@
   .active-filters__chips {
     display: contents;
     list-style: none;
-  }
-
-  .filter-chip {
-    padding: 0 var(--space-xs);
-    border: var(--filter-chip-border);
-    border-radius: var(--chip-radius);
-    background: var(--sheet-bg);
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--filter-chip-hover);
-      color: var(--filter-chip-hover);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
   }
 
   .active-filters__add {
@@ -409,12 +336,12 @@
     background: var(--sheet-bg);
     padding: var(--space-2xs) var(--space-xs);
     border-block-end: var(--list-row-rule);
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-align: start;
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
     white-space: nowrap;
 
     &[data-sorted] {
@@ -503,12 +430,6 @@
     background: var(--list-group-rule);
   }
 
-  .list-table__group-count {
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
 
   .list-table__name {
     inline-size: 40%;
@@ -567,15 +488,8 @@
     white-space: nowrap;
   }
 
-  .hb-tag {
+  .list-table__hb {
     margin-inline-end: var(--space-3xs);
-    padding: 0 var(--space-3xs);
-    border-radius: var(--radius-tag);
-    background: var(--hb-tag-bg);
-    color: var(--hb-tag-text);
-    font-size: var(--hb-tag-size);
-    font-weight: var(--font-weight-strong);
-    text-transform: uppercase;
   }
 
   .list-table__flags {
@@ -635,50 +549,10 @@
     outline: var(--border-width) solid var(--color-on-accent);
   }
 
-  .list-table__cast {
-    display: inline-block;
-    padding: var(--cast-pill-padding);
-    border-radius: var(--chip-radius);
-    background: var(--cast-bg);
-    color: var(--cast-text);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-label);
-    white-space: nowrap;
-
-    &[data-cast='bonus-action'] {
-      background: var(--cast-bonus-bg);
-      color: var(--cast-bonus-text);
-    }
-
-    &[data-cast='reaction'] {
-      background: var(--cast-reaction-bg);
-      color: var(--cast-reaction-text);
-    }
-
-    &[data-cast='minute'],
-    &[data-cast='hour'] {
-      background: var(--cast-long-bg);
-      color: var(--cast-long-text);
-    }
-  }
-
   .list-table__abbrs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
-  }
-
-  .list-table__abbr {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--class-pill-size);
-    block-size: var(--class-pill-size);
-    border-radius: 50%;
-    background: var(--class-pill-bg);
-    color: var(--class-pill-text);
-    font-size: var(--class-pill-font-size);
-    font-weight: var(--font-weight-strong);
   }
 
   .list-table__rarity {
@@ -714,11 +588,6 @@
    * Gallery-specific additions to the shared preview shell (PreviewShell.tsx / shared.css):
    * the subtitle, Open page link button, stat-block main area, and loading/error status.
    */
-  .preview-pane__subtitle {
-    font-style: italic;
-    color: var(--color-text-secondary);
-  }
-
   /* A link set as a secondary button, as the base styles set a button. */
   .preview-pane__open {
     background: var(--control-bg);
@@ -748,10 +617,6 @@
     color: var(--color-text-muted);
   }
 
-  .preview-pane__status {
-    color: var(--color-text-muted);
-  }
-
   /* Inline segmented filter in the toolbar (e.g. class Magic filter). */
   .filter-segmented {
     display: inline-flex;
@@ -761,115 +626,13 @@
   }
 
   .filter-segmented__label {
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
     white-space: nowrap;
   }
 
-  /* Ability-strip legend beside the count line on class cards view. */
-  .ability-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-inline-start: auto;
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-  }
-
-  .ability-legend__item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-  }
-
-  .ability-legend__swatch {
-    inline-size: var(--class-legend-swatch-size);
-    block-size: var(--class-legend-swatch-size);
-    border-radius: var(--radius-3);
-    background: var(--accent);
-  }
-
-  .ability-legend__dot {
-    inline-size: var(--class-legend-dot-size);
-    block-size: var(--class-legend-dot-size);
-    border-radius: 50%;
-    background: var(--class-ability-dot-color);
-  }
-
-  /* 6-cell ability strip on class cards. */
-  .card__ability-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-3xs);
-    margin-block-start: var(--space-3xs);
-  }
-
-  .card__ability {
-    position: relative;
-    padding: var(--class-ability-padding);
-    border-radius: var(--class-ability-radius);
-    background: var(--class-ability-bg);
-    color: var(--class-ability-color);
-    font-family: var(--font-ui);
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: var(--label-tracking);
-    text-align: center;
-
-    &[data-primary] {
-      background: var(--accent);
-      color: var(--color-on-accent);
-    }
-  }
-
-  .card__ability-dot {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-end: var(--space-3xs);
-    inline-size: var(--class-ability-dot-size);
-    block-size: var(--class-ability-dot-size);
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: var(--class-ability-dot-color);
-  }
-
-  .card__ability[data-primary] .card__ability-dot {
-    outline: var(--border-width) solid var(--color-on-accent);
-  }
-
-  .card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3xs) var(--space-2xs);
-    margin-block-start: auto;
-    padding-block-start: var(--space-2xs);
-    border-block-start: var(--sheet-border);
-    font-family: var(--font-ui);
-    font-size: var(--list-card-foot-size);
-    color: var(--color-text-secondary);
-  }
-
-  .card__meta + .card__foot {
-    margin-block-start: 0;
-    padding-block-start: 0;
-    border-block-start: 0;
-  }
-
   /* Badges, as the style guide shows them. */
-  .badge {
-    font-family: var(--badge-font);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-label);
-    color: var(--badge-text);
-    border: var(--badge-border);
-    border-radius: var(--chip-radius);
-    padding: 0 var(--space-2xs);
-  }
 }

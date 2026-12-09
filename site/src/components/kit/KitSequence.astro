@@ -1,12 +1,15 @@
 ---
 // A `sequence` part (docs/site.md#kit-parts): structured, its trigger, then each stage's name, turn
 // loop, and transition, then its victory condition; or its example, as one prose text. Every node
-// is markdown-subset text with its refs linked.
+// is markdown-subset text with its refs linked. On screen the stages are the steps of a Timeline;
+// printed, they run on down the page.
 import type { KitContext } from '../../lib/kit';
 import type { Part } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { sayText } from '../../lib/wording';
-import Heading from '../templates/parts/Heading.astro';
 import RulesText from '../templates/parts/RulesText.astro';
+import Timeline from '../templates/parts/Timeline.astro';
+import TimelineItem from '../templates/parts/TimelineItem.astro';
+import KitStage from './KitStage.astro';
 
 interface Props {
   sequence: Extract<Part, { part: 'sequence' }>;
@@ -21,36 +24,17 @@ const { trigger, stages = [], victory, example } = sequence;
 ) : (
   <>
     {trigger !== undefined && <RulesText label={sayText('kit.trigger')} text={trigger} refs={kit.refs} />}
-    <ol class="kit-stages">
-      {stages.map((stage) => (
-        <li class="kit-stage">
-          <Heading level={kit.level + 1} class="statblock-heading statblock-heading--nested">{stage.name}</Heading>
-          <RulesText text={stage.loop} refs={kit.refs} />
-          {stage.transition !== undefined && <RulesText label={sayText('kit.transition')} text={stage.transition} refs={kit.refs} />}
-        </li>
-      ))}
-    </ol>
+    {kit.mode === 'screen' && stages.length > 0 ? (
+      <Timeline compact>
+        {stages.map((stage, i) => (
+          <TimelineItem as="div" medal={{ num: i + 1 }} bare>
+            <KitStage stage={stage} kit={kit} />
+          </TimelineItem>
+        ))}
+      </Timeline>
+    ) : (
+      stages.map((stage) => <KitStage stage={stage} kit={kit} />)
+    )}
     {victory !== undefined && <RulesText label={sayText('kit.victory')} text={victory} refs={kit.refs} />}
   </>
 )}
-
-<style>
-  @layer components {
-    .kit-stages {
-      display: grid;
-      gap: var(--space-xs);
-      padding: 0;
-      list-style: none;
-    }
-
-    .kit-stage {
-      padding-inline-start: var(--space-s);
-      border-inline-start: var(--border-width-strong) solid var(--color-border);
-      break-inside: avoid;
-
-      & > :global(* + *) {
-        margin-block-start: var(--space-3xs);
-      }
-    }
-  }
-</style>

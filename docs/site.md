@@ -326,7 +326,7 @@ page. Counts read
 desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
 in `site/src/lib/landing.ts`) from the sidebar's data and the same records.
 Each section after the hero opens with a section head
-([Shared components](styling.md#shared-components) "Section head"). Top to
+([Shared components](styling.md#shared-components) "SectionHeading"). Top to
 bottom:
 
 1. **The logo** as the `h1`, `--logo-landing-height` high.
@@ -342,8 +342,8 @@ bottom:
    it without leaving the page.": the registry's `quickReference` groups
    ([Type registry](#type-registry)), side by side as columns, as many as fit
    at `--quick-reference-min-width`, each under its label as a muted eyebrow,
-   its rules as term chips
-   ([Shared components](styling.md#shared-components) "Term chip") that open rule
+   its rules as rule chips
+   ([Shared components](styling.md#shared-components) "Chip") that open rule
    previews in place ([Rule and entry previews](#rule-and-entry-previews)) and
    link to their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
@@ -352,7 +352,7 @@ bottom:
 4. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
    tiles' counts, and the sum of the rules pages' counts of sections. Then the
    sidebar's chapter groups, each label a muted eyebrow over a grid of tiles at
-   `--tile-min-width`. A tile, carrying the type's `data-type`, is a sheet with
+   `--tile-min-width`. A tile (the `tile` layout of the shared Card, carrying the type's `data-type`) is a sheet with
    a thin-rule border, the card radius, and the sheet shadow: its `plural` in
    the display face at `--tile-title-size` in the type's accent, its count at
    the right in the muted ink, and under them three of its entries' names,
@@ -366,12 +366,12 @@ bottom:
    then Extensions, with none.
 6. **Sources**, anchored at `#sources`, its head reading "Official rules and
    homebrew, published as packages by their authors.": the sidebar's sources,
-   in its order, as cards in a grid at `--source-card-min-width`. A card is a
-   sheet in two columns. The **spine**, `--spine-width` wide, the binding for
+   in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
+   shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
-   caps, hidden from assistive technology. The **body** holds its status tag
-   ([Shared components](styling.md#shared-components) "Status tag"), its name
+   caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
+   ([Shared components](styling.md#shared-components) "Tag"), its name
    in the display face, "by <author> · <n> entries" in the muted ink, a bar of
    its entries by type in their accents (hidden from assistive technology), and
    the same counts in words, "329 creatures · 339 spells", in chapter order. A
@@ -399,17 +399,18 @@ source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
 1. **The status tag**, "Official" in green or "Homebrew" in brown
-   ([Shared components](styling.md#shared-components) "Status tag").
+   ([Shared components](styling.md#shared-components) "Tag").
 2. **The source's name** as the `h1`, in the display face at the page title
    size.
 3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
    being a type it has entries of.
 4. **The type bar**, up to `--source-type-bar-width` wide, and its counts in
    words, as the landing page's source card draws them
-   (`components/shell/TypeBar.astro`).
+   (`components/shell/TypeBar.astro`). Items 1 to 4 are the shared
+   `SourceSummary`, the body of the landing page's source card.
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
-   ([Shared components](styling.md#shared-components) "Section head") holds
+   ([Shared components](styling.md#shared-components) "SectionHeading") holds
    its `plural` in the type's accent, its count as the description, and
    **Browse in the Library →**, which opens the type's page with Sources set
    to this source: an official source is the Official box
@@ -488,7 +489,9 @@ Each page in a ruleset's `rules/pages.json` builds at
   Collection's export acts on the Collection alone ([Controls](export.md#controls)).
 
 A ruleset with a rules type that takes extensions also builds an Extensions
-page at `/<ruleset>/rules/extensions/`: one searchable list per such type.
+page at `/<ruleset>/rules/extensions/`: a rules title block, then one searchable
+list per such type, matching names and summaries ignoring case and accents, as
+the rules list does.
 The contents sidebar and the landing page list a ruleset's rules pages in
 `pages.json` order, then its Extensions page when it has one
 ([Contents sidebar](#contents-sidebar), [Landing page](#landing-page)).
@@ -521,7 +524,7 @@ logic in `site/src/lib/rules-page.ts`):
 - **Collapsed links:** each section's forward refs, back-refs, and homebrew
   links collapse into one closed disclosure (`RefLinks.astro`), "Links · <n>",
   whose homebrew group labels read "Homebrew: <label>".
-- **Copy link:** each section's heading carries a Ghost icon button at its end
+- **Copy link:** each section's heading (a SectionHeading) carries a CopyLinkButton, a Ghost icon button, at its end
   that shows while the section is hovered or the button is focused, copies the
   section's URL, and confirms in the toast ("Link to Grappled copied").
 - **Arriving at a section**, by anchor on load, hash change, or clicking a
@@ -531,7 +534,7 @@ logic in `site/src/lib/rules-page.ts`):
 
 Each titled prose section, each primitive, and the Extensions list renders as a
 plain section under its own heading, a level below the page's or its group's
-(`TextSection`), with its body under it; a prose section's own subsections show
+(`RuleSection`, `kind` `text`), with its body under it; a prose section's own subsections show
 inside it, a level down. A group's heading, note, text, and links sit over its
 members' sections and the groups nested in it. A cross-listed primitive is a
 heading among the sections, not an anchored section. Titled top-level prose
@@ -540,7 +543,7 @@ one), each group with its subgroups nested under it, and Extensions
 (`pageContents` in `site/src/lib/rules.ts`).
 
 A block with `"view": "table"` (adventuring gear, mounts and vehicles, and the
-weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, columns from
+weapon, armor, and tool groups) shows its members as one table (`RulesTable.astro`, a static DataTable; columns from
 `site/src/lib/rules-table.ts`) in place of a section each: a name column, then
 each statistic any member has (capacity, speed, crew, weight, cost) and its
 description or rule. Each row is anchored at its key, so a link to a member
@@ -563,7 +566,7 @@ Conditions builder in `site/src/lib/condition.ts`):
   other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
-  first row selected on load, or opens as a bottom modal `Drawer` below it. It
+  first row selected on load, or opens as a bottom modal `Dialog` below it. It
   shows the name, `Includes` chips (selecting and scrolling to the included
   row), **Copy link** (`#<type>-<id>`), and the rule's text. The type's
   related group is optional and labeled by the config: Conditions has
@@ -599,7 +602,7 @@ structured summary of their sections:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
   any other titled section (`sectionId` in `site/src/lib/accordion.ts`), such
   as "Core Barbarian Traits" at `#section-core-barbarian-traits`.
-- **The structured summary** (`TableOfContents`) is a compact `nav` labeled
+- **The structured summary** (`Contents`, layout `box`) is a compact `nav` labeled
   "Contents" after the page's opening, with its count of sections. Its
   columns follow its own width, not the viewport's. `tocBlocks`
   (`site/src/lib/accordion.ts`) sorts the page's items by shape:
@@ -768,7 +771,7 @@ again when it has focus. It opens no modal.
 The search field's Recent Searches opens a modal dialog
 (`components/header/RecentSearches.tsx`, hosted by `HeaderActions.tsx` and opened
 through a window event, `OPEN_RECENT_EVENT`), labeled "Recent Searches", over
-the scrim (`Modal.tsx`), with a field that narrows the list, a listbox, and from
+the scrim (the shared `Dialog`, centered), with a field that narrows the list, a listbox, and from
 `56rem` a live preview beside it. Below `35rem`, it fills the screen.
 
 - **Items:** the recently viewed entries alone: the last eight detail pages in
@@ -785,7 +788,7 @@ the scrim (`Modal.tsx`), with a field that narrows the list, a listbox, and from
 ### Rule and entry previews
 
 A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
-`TermChip` in Quick reference or a detail page's margin) opens an in-place
+a rule `Chip` in Quick reference or a detail page's margin) opens an in-place
 preview (`components/header/HoverPreview.tsx`, logic in
 `site/src/lib/preview-popover.ts`):
 
@@ -872,7 +875,7 @@ scrollbar, and Sort follows them. The active filters bar hides while it holds
 only its hint. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
 `tokens/components.css` ([styling.md](styling.md#tokens)).
 
-**The table** (`components/gallery/Table.tsx`). One row per entry. Its
+**The table** (`components/shared/DataTable.tsx`, layout `list`). One row per entry. Its
 columns: the bookmark ([The Collection](#the-collection)), **Name**, the
 type's registry `columns`, then **Source**.
 
@@ -912,7 +915,7 @@ type's registry `columns`, then **Source**.
 - **No results:** "No <plural> match", "Try removing a filter.", and a
   **Clear filters** button, which does what Clear all does.
 
-**Cards** (`components/gallery/Card.tsx`). A grid of up to four columns, one
+**Cards** (`components/shared/Card.tsx`, in a `CardCollection`). A grid of up to four columns, one
 on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
 map's diagram; its name in the display face, linking to its page; its subtitle
@@ -951,9 +954,9 @@ or Enter on a focused row, opens its entry in the pane:
   sticky under the top bar and scrolling on its own. The results narrow
   beside it, hiding columns by priority ("The table"). Focus stays on the
   row, so ↑ and ↓ keep stepping.
-- **Below `69rem`:** a sheet over the page, the shared Drawer risen from the
+- **Below `69rem`:** a sheet over the page, the shared Dialog risen from the
   bottom to `10vh` from the top, modal over the ink scrim
-  ([Shared components](styling.md#shared-components) "Drawer"), with the same
+  ([Shared components](styling.md#shared-components) "Dialog"), with the same
   head, body, and foot. Opening it moves focus to its Close button.
 - **Below `40rem`:** a row opens the entry's page instead.
 
@@ -965,7 +968,9 @@ subtitle in italics, the source band
 **Open page**, a link set as a small secondary button with an external-link
 icon, and the Collection button, a detail page's as a small secondary button
 ([The Collection](#the-collection)). Then the summary in italics in the muted
-ink, the entry's stat block from its preview fragment, and a foot on the
+ink, the entry's stat block from its preview fragment (a class's and a spell's
+are built from the same parts as their pages: Facts `tiles` for the traits, read
+from the data the hero strip and the spell sheet read), and a foot on the
 raised sheet in Alegreya Sans at `0.78rem`: its source as the Source column
 names it, "· by <author>" for homebrew, and "Esc closes". Beside the results
 it's `22rem` to `34rem` wide, on the sheet with a thin-rule border, a `10px`
@@ -1039,7 +1044,7 @@ are buttons in the toolbar: the Type dropdown, off a type's page, then
 is a pressed button in the toolbar itself (Concentration, Ritual), and a
 segmented filter shows its label beside an inline `SegmentedControl` in the
 toolbar with "Any" plus each value; every other is a button that opens a
-popover under it holding its control, the shared `Popover`
+popover under it holding its control, the shared `Popover` and its `Floating` panel
 ([Shared components](styling.md#shared-components)), with spell school chips
 adding their circular school glyph (`data-school`) before each school name. A
 button shows its label, then the count of values chosen in a pill, or a range filter's range
@@ -1225,8 +1230,8 @@ reader sees says "Collection", while code and storage keep `cart`.
   (`components/cart/CollectionDrawer.tsx`), in the top bar, is a secondary
   button (`aria-haspopup="dialog"`, named "Collection,
   3 entries") showing a bookmark, the word Collection from `56rem`, and the
-  count as its count badge. It opens **the drawer**, the shared Drawer
-  ([Shared components](styling.md#shared-components) "Drawer"):
+  count as its count badge. It opens **the drawer**, the shared Dialog
+  ([Shared components](styling.md#shared-components) "Dialog"):
   - **Head:** "Your prep" as a muted eyebrow over "Collection", an `h2` in the
     display face at `--collection-title-size`, which names the dialog, and a
     Ghost Close button (an ×).
@@ -1303,17 +1308,16 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Shared components](styling.md#shared-components) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
+     (`copyLink` in `site/src/lib/copy-link.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
      `RulesText` inside the hero and omitted from `.entry-body`.
   9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
      when other subclasses share its parent class): linked cards with
-     `StatusTag` and italic tagline.
-  10. **At-a-glance strip** (`GlanceStrip.astro` with a `GlanceCell` per
-      column, in `hero-footer`), cells across the hero's foot, each a small
-      caps label over its content. On a class page (`ClassGlanceStrip.astro`),
+     `Tag` and italic tagline.
+  10. **At-a-glance strip** (`Facts` `tiles`, in `hero-footer`), cells across
+      the hero's foot, each a small caps label over its content. On a class page (`ClassGlanceStrip.astro`),
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
       skills. On a module page (`ModuleGlanceStrip.astro`), the module's
@@ -1397,7 +1401,7 @@ the margin follows the sheet, its sections flowing in columns.
      "References" or "Referenced by"
      ([The ruleset module](rulesets.md#the-ruleset-module)).
      - Links to rules (primitives and groups of the ruleset) render as term
-       chips ([Shared components](styling.md#shared-components) "Term chip");
+       chips ([Shared components](styling.md#shared-components) "Chip");
        under the generic forward label they sit under **Rules referenced**.
      - Links to entries render as entry rows with their key lines
        ([Shared components](styling.md#shared-components) "Entry row"), under
@@ -1512,17 +1516,31 @@ through the ruleset's `difficulty.ts`.
 
 ### Templates
 
-- One component per type template, `background-card`, `character-profile`, `class-page`,
-  `condition-card`, `creature-stat-block`, `encounter-page`, `equipment-card`, `feat-card`,
-  `item-card`, `map-page`, `module-page`, `species-page`, `spell-card`, and `subclass-page`, plus a `generic` fallback that renders the fixed keys,
-  `stats` and then the ruleset's derived values as one definition list. A derived value is labeled as a stored one is, from its key, and
-  listed in the order the ruleset's module returns it. Each text in `stats`
-  renders the ruleset's text tokens through its module's `renderTokens`
-  ([Text tokens](rulesets.md#text-tokens)); a template's `module` prop
-  supplies the module where the library's own isn't the entry's, as in tests. `EntryTemplate` picks the component
-  from the registry's `template`, falling back to `generic`. The generic
-  lines render a ref as its target's name, linked to its page or rules
-  anchor; a rules page renders a primitive's `stats` with the same lines.
+- Seven page templates have a component of their own: `character-profile`, `class-page`,
+  `encounter-page`, `map-page`, `module-page`, `species-page`, and `subclass-page`. Every other
+  type's sheet is one `StatBlockTemplate`, driven by a config in `site/src/lib/templates.ts` keyed by
+  the registry's `template` name (`background-card`, `condition-card`, `creature-stat-block`,
+  `equipment-card`, `feat-card`, `item-card`, `spell-card`), plus a `generic` fallback that renders
+  the fixed keys, `stats` and then the ruleset's derived values as one definition list. A derived
+  value is labeled as a stored one is, from its key, and listed in the order the ruleset's module
+  returns it. Each text in `stats` renders the ruleset's text tokens through its module's
+  `renderTokens` ([Text tokens](rulesets.md#text-tokens)); a template's `module` prop supplies the
+  module where the library's own isn't the entry's, as in tests. `EntryTemplate` picks the component
+  from the registry's `template`, falling back to `generic`. The generic lines render a ref as its
+  target's name, linked to its page or rules anchor; a rules page renders a primitive's `stats` with
+  the same lines.
+- **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
+  ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived
+  values, and its refs; `props` may return a list to render the part once per item, `when` hides it,
+  and consecutive parts with the same `group` share one `.flow` wrapper. The parts are `facts`,
+  `paragraph`, `rules-text`, `ability-strip`, `actions`, `callout`, `embedded-stat-block`,
+  `condition-effects`, `equipment-body`, and `ref-list`, mapped to components in
+  `StatBlockParts.astro`. To add a simple type's template, add a config entry and name it in the
+  registry; to add a part, add it to that map. An embedded stat block (a spell's or a magic item's)
+  renders the creature's part names one level down through `embeddedParts`.
+- **`LoreBlock`** is the description a page type shows as italic, muted lore in print and capture
+  (characters, encounters, modules, maps); the detail page shows the description itself. `.flow`
+  is the utility that spaces a container's children.
 - The same component renders on the detail page, in the preview pane, in PNG
   capture, and in print, with a `mode` prop (`screen`, `capture`, `print`) that
   adjusts presentation, spacing, columns, and interactive elements.
@@ -1539,7 +1557,7 @@ through the ruleset's `difficulty.ts`.
   in a raised box. Print and capture keep their framed stat-block look, ability
   table, and print table styles.
 - Each template is built from small parts with one job each (`StatBlockHeader`,
-  `AbilityTable`, `PropertyLine`, `ActionList`, `ArtFrame`, …), so refining one
+  `AbilityTable`, `PropertyLine`, `ActionList`, …), so refining one
   part never means editing a large file. Markup is semantic: the entry name is a
   heading, section labels are subheadings, property lines and ability scores are
   definition lists or tables, and action names are inline headings.
@@ -1605,8 +1623,10 @@ its caption; and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `kit.`
 sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
 
-- **Refs.** Each ref object reads as a line: its count and its name linked
-  (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when it has no count.
+- **Refs.** Each ref object reads as a line, a ref row
+  ([Shared components](styling.md#shared-components) "Entry row"): its count
+  and its name linked (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when
+  it has no count.
   As its `show` says, `link` is the line alone; `thumbnail` puts the target's
   small form before the line, a map's diagram (`thumbnailDiagram`, with a
   named zone's shape marked `data-target`) or an entry's art, or nothing for
@@ -1618,7 +1638,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   `site/src/lib/library.ts`).
 - **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
-  ([Gallery](#gallery) "Cards", `KitLibraryCards.astro` and
+  ([Gallery](#gallery) "Cards", `kitCollection` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
   carousel's row ([Shared components](styling.md#shared-components)
@@ -1627,20 +1647,21 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   hook, a map part), such a ref has no line unless the line says more than
   the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
-  (`LibraryCards.tsx`), so each bookmark keeps the Collection; a preview
+  (`CardCollection.tsx`), so each bookmark keeps the Collection; a preview
   fragment's have no bookmarks. A contained arrangement shown as a link or a
   thumbnail is its target's Library card in place of its heading, the name at
   the part's heading level, and on a module's timeline it stands in place of
   the item's card, as wide; one shown as a card is still its target's
   template.
 - **Text parts** (`prose`, `description`, `dm-guide`) render as rules text;
-  a description, read aloud, is set off as boxed text.
+  a description, read aloud, is a read-aloud `Callout`.
 - **Roster:** its lines, then its cards.
 - **Spawn table:** a table of its rows, low to high: when it has a `roll`,
   the die as the first column's header and each row's range on it ("1–2",
   or "6"); then the difficulty and the row's creature lines; then its cards.
 - **Sequence:** structured, the trigger, then each stage (its name as a
-  heading, its turn loop, and its transition), then the victory condition,
+  heading, its turn loop, and its transition; on screen, a numbered step of a
+  `Timeline`), then the victory condition,
   each label an inline heading ("***Trigger.***"); or its example, as one
   prose text. Every node renders its `{ref:…}` tokens as links.
 - **Table:** its text as a table in text renders, with its `title` as the
@@ -1663,7 +1684,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   - **Lines:** Length (the phrase book's `moduleLength` vocabulary), Levels
     ("2–4", or "3" for one level), and the counts it derives, Encounters and
     Maps ([Modules](rulesets.md#modules)).
-  - **The structured summary** (`TableOfContents`,
+  - **The structured summary** (`Contents`,
     [Accordion pages](#accordion-pages)) lists its parts in order, each
     linked to its section: by its heading, a table by its title, and an
     arrangement by its contained entry's name; a `prose` part without a

@@ -1,11 +1,12 @@
 ---
 // The cards a kit part shows after it (docs/site.md#kit-parts): each ref shown as a card embeds
 // its target's type template, one heading level below the part's, in the page's mode. Where the
-// part shows the Library's cards, its cards and thumbnails are those instead (KitLibraryCards).
+// part shows the Library's cards, its cards and thumbnails are those instead (CardCollection).
 import { partCards, type KitContext } from '../../lib/kit';
 import type { Part } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import KitLibraryCards from './KitLibraryCards.astro';
+import CardCollection from '../shared/CardCollection.tsx';
+import { kitCollection } from '../../lib/entry-card';
 
 interface Props {
   part: Part;
@@ -16,11 +17,11 @@ const { part, kit } = Astro.props;
 const cards = partCards(part, kit).flatMap((view) => kit.shown.get(view.entry) ?? []);
 ---
 {cards.length > 0 && kit.libraryCards ? (
-  <KitLibraryCards entries={cards} kit={kit} />
+  kit.libraryCards.bookmarks ? <CardCollection client:visible {...kitCollection(cards, kit)} bookmarks /> : <CardCollection {...kitCollection(cards, kit)} />
 ) : cards.length > 0 && (
-  <div class="kit-cards">
+  <CardCollection class="kit-cards">
     {cards.map((loaded) => (
-      <div class="kit-card">
+      <li class="kit-card">
         <EntryTemplate
           entry={loaded.entry}
           derived={loaded.derived}
@@ -35,17 +36,16 @@ const cards = partCards(part, kit).flatMap((view) => kit.shown.get(view.entry) ?
           level={kit.level + 1}
           diagram={loaded.entry.type === 'map' ? kit.diagram(`${loaded.entry.type}/${loaded.entry.id}`) : undefined}
         />
-      </div>
+      </li>
     ))}
-  </div>
+  </CardCollection>
 )}
 
 <style>
   @layer components {
-    .kit-cards {
-      display: grid;
+    /* A template's cards are wide, so they take one column. */
+    :global(.kit-cards) {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-s);
     }
 
     /* A card is its target's own stat block, framed apart from the arrangement around it. */

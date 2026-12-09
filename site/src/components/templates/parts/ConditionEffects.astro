@@ -15,15 +15,12 @@ interface Props {
 
 const { name, stats, refs } = Astro.props;
 ---
-<div class="condition-effects">
+<div class="condition-effects flow">
   <p>{conditionIntro(name, stats)}</p>
   {stats.effects.map((effect) => <RulesText label={effect.name} text={effect.text} refs={refs} />)}
 </div>
 
 <style>
   @layer components {
-    .condition-effects > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
   }
 </style>

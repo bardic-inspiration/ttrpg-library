@@ -12,7 +12,7 @@ export async function openSearch(page: Page): Promise<string[]> {
   if (!focused) return ['Pressing / did not focus the search field'];
   await page.keyboard.type('grap');
   const hasOption = await page
-    .waitForSelector('.site-search__option[data-type], .site-search__option:not(.site-search__recent)', { timeout: 5000 })
+    .waitForSelector('.site-search .entry-row--option:not(.site-search__recent)', { timeout: 5000 })
     .then(() => true)
     .catch(() => false);
   if (!hasOption) return ['The search field suggested nothing for "grap"'];
@@ -38,7 +38,7 @@ export async function closeRecentProblems(page: Page): Promise<string[]> {
 
 /** Opens a rule preview dialog by clicking the first rule chip or ref link on the page. */
 export async function openRulePreview(page: Page): Promise<string[]> {
-  const link = page.locator("a.term-chip, a.ref-link[href*='/rules/']").first();
+  const link = page.locator("a.chip--rule, a.ref-link[href*='/rules/']").first();
   if ((await link.count()) === 0) return ['No rule link found on page to open preview'];
   await link.click();
   const opened = await page

@@ -21,13 +21,13 @@ import {
   spellLines,
   type Character,
 } from '../../lib/character';
-import { present } from '../../lib/display';
-import { renderInlineMarkdown, renderMarkdown } from '../../lib/markdown';
+import { renderInlineMarkdown } from '../../lib/markdown';
 import type { TemplateProps } from '../../lib/template';
 import AbilityTable from './parts/AbilityTable.astro';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
+import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -44,10 +44,10 @@ const sub = level + 1;
 ---
 <StatBlock name={`${entry.name} character`} type="character" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={classLevels(s, names)} level={level} />
-  <PropertyList lines={identityLines(s)} refs={refs} />
-  <PropertyList lines={combatLines(d)} />
+  <Facts lines={identityLines(s)} refs={refs} />
+  <Facts lines={combatLines(d)} />
   <AbilityTable rows={abilityRows(d)} mode={mode} />
-  <section class="character-section">
+  <section class="character-section flow">
     <Heading level={sub} class="statblock-heading">Skills</Heading>
     <ul class="character-skills">
       {skillItems(d).map((item) => (
@@ -58,50 +58,41 @@ const sub = level + 1;
       ))}
     </ul>
   </section>
-  <section class="character-section">
+  <section class="character-section flow">
     <Heading level={sub} class="statblock-heading">Proficiencies</Heading>
-    <PropertyList lines={proficiencyLines(d)} refs={refs} />
+    <Facts lines={proficiencyLines(d)} refs={refs} />
     {multiclassTraining(d, names).map((text) => <RulesText text={text} refs={refs} />)}
   </section>
   {d.attacks.length > 0 && (
-    <section class="character-section">
+    <section class="character-section flow">
       <Heading level={sub} class="statblock-heading">Attacks</Heading>
       {d.attacks.map((attack) => <RulesText text={attackText(attack)} refs={refs} />)}
     </section>
   )}
   {casting.length > 0 && (
-    <section class="character-section">
+    <section class="character-section flow">
       <Heading level={sub} class="statblock-heading">Spellcasting</Heading>
-      <PropertyList lines={casting} />
-      {spells.length > 0 && <PropertyList lines={spells} refs={refs} />}
+      <Facts lines={casting} />
+      {spells.length > 0 && <Facts lines={spells} refs={refs} />}
     </section>
   )}
-  <section class="character-section">
+  <section class="character-section flow">
     <Heading level={sub} class="statblock-heading">Features</Heading>
-    <PropertyList lines={featureLines(s, d, names)} refs={refs} />
+    <Facts lines={featureLines(s, d, names)} refs={refs} />
   </section>
   {equipment.length > 0 && (
-    <section class="character-section">
+    <section class="character-section flow">
       <Heading level={sub} class="statblock-heading">Equipment</Heading>
       <ul class="character-equipment">
         {equipment.map((item) => <li set:html={renderInlineMarkdown(item, refs)} />)}
       </ul>
     </section>
   )}
-  {mode !== 'screen' && present(entry.description) && (
-    <section class="character-section">
-      <Heading level={sub} class="statblock-heading">Description</Heading>
-      <div class="character-lore" set:html={renderMarkdown(entry.description!, refs)} />
-    </section>
-  )}
+  <LoreBlock title="Description" text={entry.description} mode={mode} level={sub} refs={refs} />
 </StatBlock>
 
 <style>
   @layer components {
-    .character-section > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
-
     .character-skills {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--skill-column-width)), 1fr));
@@ -118,11 +109,6 @@ const sub = level + 1;
       font-size: var(--text-small);
       color: var(--color-text-muted);
       margin-inline-start: var(--space-2xs);
-    }
-
-    .character-lore {
-      font-style: italic;
-      color: var(--color-text-muted);
     }
 
     .character-equipment {

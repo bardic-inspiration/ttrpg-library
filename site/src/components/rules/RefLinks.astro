@@ -6,6 +6,7 @@ import type { Links } from '../../../../scripts/validate/refs';
 import { groupRefs, splitHomebrew } from '../../lib/refs';
 import type { RulesContext } from '../../lib/rules';
 import { url } from '../../lib/url';
+import { sayText } from '../../lib/wording';
 import Disclosure from '../shared/Disclosure.astro';
 
 interface Props {
@@ -20,13 +21,13 @@ const grouped = groupRefs(type, links.refs, links.refBy, ctx.targets, ctx.labelF
 const { official, homebrew } = splitHomebrew([...grouped.forward, ...grouped.back]);
 const allGroups = [
   ...official.map((g) => ({ label: g.label, targets: g.targets })),
-  ...homebrew.map((g) => ({ label: `Homebrew: ${g.label}`, targets: g.targets })),
+  ...homebrew.map((g) => ({ label: sayText('rules.homebrewGroup', { label: g.label }), targets: g.targets })),
 ];
 const total = allGroups.reduce((sum, g) => sum + g.targets.length, 0);
 ---
 {total > 0 && (
   <Disclosure class="rule-links-disclosure">
-    <Fragment slot="summary">Links · {total.toLocaleString('en')}</Fragment>
+    <Fragment slot="summary">{sayText('rules.links', { count: total.toLocaleString('en') })}</Fragment>
     <dl class="rule-links">
       {allGroups.map((group) => (
         <>

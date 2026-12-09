@@ -1,19 +1,19 @@
 // The search field (docs/site.md#search): a combobox whose dropdown suggests a few entries, and
 // rules where the scope has them, matching its text within the current filter set, and ends with
 // Recent Searches, which opens the Recent Searches modal through OPEN_RECENT_EVENT.
+import EntryRow from '../shared/EntryRow.tsx';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { LibraryRecord, Registry } from '../../lib/gallery/config.ts';
 import {
   buildSuggestions,
-  highlightMatch,
   loadRulesIndex,
   OPEN_RECENT_EVENT,
   SEARCH_FIELD_ATTR,
   type RulesIndexItem,
 } from '../../lib/palette.ts';
 import SearchIcon from '../../icons/Search.tsx';
-import { ComboboxInput } from '../shared/Modal.tsx';
+import { ComboboxInput } from '../shared/ComboboxInput.tsx';
 import './search.css';
 
 export interface SearchBoxProps {
@@ -108,18 +108,6 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
 
   const activeId = activeIndex === -1 ? undefined : activeIndex === recentIndex ? recentId : suggestions[activeIndex]?.optionId;
 
-  const renderName = (name: string) => {
-    const hl = highlightMatch(name, query);
-    if (!hl) return name;
-    return (
-      <>
-        {hl.before}
-        <mark class="site-search__match">{hl.match}</mark>
-        {hl.after}
-      </>
-    );
-  };
-
   const resting = !focused && query === '';
 
   return (
@@ -160,7 +148,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
         </span>
       )}
       {hint && !focused && <span class="site-search__hint">{hint}</span>}
-      <div class="site-search__menu" hidden={!open}>
+      <div class="floating site-search__menu" hidden={!open}>
         {open && !loaded && query.trim() !== '' && (
           <p class="site-search__status" role="status">
             Loading…
@@ -174,15 +162,16 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
         <div id={listId} role="listbox" aria-label="Suggestions">
           {open &&
             suggestions.map((item, index) => (
-              <a
+              <EntryRow
+                variant="option"
                 key={item.optionId}
                 id={item.optionId}
-                role="option"
-                aria-selected={index === activeIndex}
-                tabIndex={-1}
                 href={item.url}
-                class={`site-search__option${index === activeIndex ? ' site-search__option--active' : ''}`}
-                data-type={item.kind === 'entry' ? item.type : undefined}
+                name={item.name}
+                query={query}
+                keyLine={item.label}
+                active={index === activeIndex}
+                type={item.kind === 'entry' ? item.type : undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={(event) => {
@@ -190,23 +179,19 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
                   event.preventDefault();
                   go(item.url);
                 }}
-              >
-                <span class="site-search__name">{renderName(item.name)}</span>
-                <span class="site-search__label">{item.label}</span>
-              </a>
+              />
             ))}
           {open && (
-            <div
+            <EntryRow
+              variant="option"
               id={recentId}
-              role="option"
-              aria-selected={activeIndex === recentIndex}
-              class={`site-search__option site-search__recent${activeIndex === recentIndex ? ' site-search__option--active' : ''}`}
+              name="Recent Searches"
+              active={activeIndex === recentIndex}
+              class="site-search__recent"
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActiveIndex(recentIndex)}
               onClick={openRecent}
-            >
-              Recent Searches
-            </div>
+            />
           )}
         </div>
       </div>

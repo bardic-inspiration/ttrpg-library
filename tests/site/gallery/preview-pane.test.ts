@@ -47,7 +47,7 @@ const mount = async (media: Media = WIDE, initialQuery: string | null = '', view
 const rows = () => [...root.querySelectorAll<HTMLElement>('[data-key]')];
 const row = (name: string) => rows().find((r) => r.textContent?.includes(name))!;
 const pane = () => root.querySelector<HTMLElement>('.preview-pane');
-const paneName = () => pane()?.querySelector('.preview-pane__name')?.textContent;
+const paneName = () => pane()?.querySelector('.panel-head__title')?.textContent;
 const key = (target: HTMLElement, k: string) =>
   act(() => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
@@ -155,7 +155,7 @@ describe('the keyboard', () => {
   it('closes on Close, returning focus to the row', async () => {
     await mount();
     await key(row('Troll'), 'Enter');
-    await act(() => pane()!.querySelector<HTMLButtonElement>('.preview-pane__close')!.click());
+    await act(() => pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!.click());
     expect(pane()).toBeNull();
     expect(document.activeElement).toBe(row('Troll'));
   });

@@ -1,0 +1,86 @@
+---
+// The one label/value display (docs/styling.md#shared-components), from `PropertyLine[]`:
+// `lines` is the stat block's definition list ("Armor Class 15", "Casting Time 1 action"), the
+// label in the stat block label face and accent; `tiles` is an auto-fit grid of cells, each a
+// small caps label over its value in the display face (hero strips, preview traits). Its slot takes
+// rows of its own content: `dt`/`dd` pairs for `lines`, `FactsCell`s for `tiles`. Callers pass only the lines
+// that display (docs/content-model.md#situational-fields).
+import { escapeHtml, renderInlineMarkdown, withDice, type TextRefs } from '../../lib/markdown';
+import type { PropertyLine } from '../../lib/template';
+import FactsCell from './FactsCell.astro';
+
+interface Props {
+  lines?: PropertyLine[];
+  refs?: TextRefs;
+  /** Draws each die a value names ("1d8") as the die's art. */
+  dice?: boolean;
+  layout?: 'lines' | 'tiles';
+  /** Text after each `lines` label ("Easy:"). */
+  separator?: string;
+  /** The entry type the tiles take their accent from. */
+  type?: string;
+  class?: string;
+}
+
+const { lines = [], refs, dice = false, layout = 'lines', separator, type, class: className } = Astro.props;
+const html = (line: PropertyLine) => {
+  const rendered = line.markdown ? renderInlineMarkdown(line.value, refs) : escapeHtml(line.value);
+  return dice ? withDice(rendered) : rendered;
+};
+const hasSlot = Astro.slots.has('default');
+---
+{layout === 'tiles' ? (
+  (lines.length > 0 || hasSlot) && (
+    <dl class:list={['facts', className]} data-layout="tiles" data-type={type}>
+      {lines.map((line) => <FactsCell label={line.label} html={html(line)} />)}
+      <slot />
+    </dl>
+  )
+) : (
+  (lines.length > 0 || hasSlot) && (
+    <dl class:list={['facts', className]} data-layout="lines" style={separator ? `--facts-separator: '${separator}'` : undefined}>
+      {lines.map((line) => <><dt>{line.label}</dt>{line.markdown || dice ? <dd set:html={html(line)} /> : <dd>{line.value}</dd>}</>)}
+      <slot />
+    </dl>
+  )
+)}
+
+<style>
+  @layer components {
+    .facts {
+      margin: 0;
+    }
+
+    /* Labels take their full width only while the values still fit; on a narrow page
+       a long label ("Saving Throw Proficiencies") wraps instead of pushing the page wide. */
+    .facts[data-layout='lines'] {
+      display: grid;
+      grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
+      row-gap: var(--space-3xs);
+      column-gap: var(--space-s);
+
+      & dt {
+        font-family: var(--statblock-label-font);
+        font-weight: var(--font-weight-strong);
+        color: var(--accent);
+
+        &::after {
+          content: var(--facts-separator, none);
+        }
+      }
+
+      & dd {
+        margin: 0;
+      }
+    }
+
+    .facts[data-layout='tiles'] {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--glance-min-width)), 1fr));
+      gap: var(--border-width);
+      border-block-start: var(--border-width) solid var(--color-rule);
+      background: var(--color-rule);
+      font-family: var(--font-ui);
+    }
+  }
+</style>

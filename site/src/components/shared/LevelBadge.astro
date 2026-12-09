@@ -1,0 +1,50 @@
+---
+// LevelBadge (docs/styling.md#shared-components "LevelBadge"): the one level marker.
+//   medal   a square-cornered badge on a timeline: a small word (`top`) over the number, solid or
+//           `repeat` (outlined), or with no `level` an empty medal, or a `dot`. With no `top`, the
+//           number alone: a step.
+//   cell    one level in the subclass track, a link when it has an `href`; `kind` tints it.
+//   inline  the number alone, beside a line of text (a subclass card's rows, the Contents box).
+// `label` is what the badge reads as when its words are short for more; `decorative` hides it from
+// assistive technology when the text beside it already says the level.
+import './shared.css';
+
+interface Props {
+  level?: string | number;
+  variant: 'medal' | 'cell' | 'inline';
+  /** The medal's small word above its number. */
+  top?: string;
+  label?: string;
+  /** A medal outlined rather than solid, as for a repeat level. */
+  repeat?: boolean;
+  /** A medal with no number, shrunk to a bullet-sized dot. */
+  dot?: boolean;
+  /** A cell's link target. */
+  href?: string;
+  /** A cell's tint. */
+  kind?: 'subclass' | 'class' | 'neutral';
+  decorative?: boolean;
+}
+
+const { level, variant, top, label, repeat = false, dot = false, href, kind = 'neutral', decorative = false } = Astro.props;
+const hide = decorative || label !== undefined ? 'true' : undefined;
+---
+{variant === 'medal' && (
+  <div class:list={['level-badge', 'level-badge--medal', repeat && 'level-badge--repeat', dot && 'level-badge--dot']}>
+    {level !== undefined && (
+      <>
+        {top !== undefined && <span class="level-badge__top" aria-hidden={hide}>{top}</span>}
+        <span class="level-badge__num" aria-hidden={hide}>{level}</span>
+        {label !== undefined && <span class="visually-hidden">{label}</span>}
+      </>
+    )}
+  </div>
+)}
+{variant === 'cell' && (
+  href ? (
+    <a class:list={['level-badge', 'level-badge--cell', `level-badge--${kind}`]} href={href} aria-label={label} title={label}>{level}</a>
+  ) : (
+    <span class:list={['level-badge', 'level-badge--cell', `level-badge--${kind}`]}>{level}</span>
+  )
+)}
+{variant === 'inline' && <span class="level-badge level-badge--inline" aria-hidden={decorative ? 'true' : undefined}>{level}</span>}

@@ -5,7 +5,7 @@
 // fragments rely on (docs/site.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
 // `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
 import Gallery from './Gallery';
-import Table from './Table';
+import DataTable from '../shared/DataTable';
 import { entryNames, entryPath, loadEntries } from '../../lib/library';
 import { libraryFacetData, loadSchemas } from '../../lib/gallery/facet-data';
 import { galleryConfig, type LibraryRecord, type Registry } from '../../lib/gallery/config';
@@ -81,7 +81,7 @@ const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegis
   ) : (
     <div class="type-list__sheet type-list__sheet--static">
       <section class="type-list__results" aria-label="Results">
-        <Table records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} groupBy={info.groupBy} groupNoun={{ label: info.label, plural: info.plural }} />
+        <DataTable layout="list" records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} groupBy={info.groupBy} groupNoun={{ label: info.label, plural: info.plural }} />
       </section>
     </div>
   )}

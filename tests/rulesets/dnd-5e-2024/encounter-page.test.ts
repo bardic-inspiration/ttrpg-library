@@ -15,6 +15,7 @@ import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type:
 import type { Part } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { textOf } from '../../site/library-fixtures.ts';
 import { FIXTURES } from '../../helpers.ts';
+import { renderPreact } from '../../site/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -50,16 +51,16 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams } }));
 };
 /** The text of one part's section. */
 const section = (html: string, part: string) => {
-  const start = html.indexOf(`<section class="kit-part" data-part="${part}">`);
+  const start = html.indexOf(`<section class="kit-part flow" data-part="${part}">`);
   expect(start).toBeGreaterThan(-1);
-  const next = html.indexOf('<section class="kit-part"', start + 1);
+  const next = html.indexOf('<section class="kit-part flow"', start + 1);
   return html.slice(start, next === -1 ? undefined : next);
 };
 
@@ -74,7 +75,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('renders its parts in order, each under its heading', () => {
-    expect([...html.matchAll(/<section class="kit-part" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
+    expect([...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
     expect(html).toContain('<h3 class="statblock-heading">Map</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Creatures</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Sequence</h3>');
@@ -87,7 +88,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('sets the description off as read-aloud text', () => {
-    expect(section(html, 'description')).toContain('kit-text kit-text--read-aloud');
+    expect(section(html, 'description')).toContain('callout callout--read-aloud');
   });
 
   it("lists the roster's lines with their counts, then the cards it shows, once each", () => {
@@ -148,7 +149,7 @@ describe('the bandit attack, a spawn table with a roll', async () => {
   it('plays its example sequence as one prose text', () => {
     const sequence = section(html, 'sequence');
     expect(textOf(sequence)).toContain('The lookout whistles');
-    expect(sequence).not.toContain('kit-stages');
+    expect(sequence).not.toContain('feature-timeline');
   });
 
   it('lists loot by difficulty, with coins and counted items, then its card', () => {

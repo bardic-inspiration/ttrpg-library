@@ -15,7 +15,8 @@ import { refObjectKey } from '../../../../scripts/validate/refs';
 import type { PropertyLine, TemplateProps } from '../../lib/template';
 import { url } from '../../lib/url';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
+import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -35,49 +36,49 @@ const anchors = mode === 'screen';
 ---
 <StatBlock name={`${entry.name} map`} type="map" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={`${formatTitle(s.scale)} map`} level={level} />
-  <PropertyList lines={lines} refs={refs} />
+  <Facts lines={lines} refs={refs} />
   <figure class="map-diagram" set:html={diagram} />
-  <section class="map-zones">
+  <section class="map-zones flow">
     <Heading level={sub} class="statblock-heading">Zones</Heading>
     <ol class="map-zones__list">
       {zones.map((zone) => (
         <li class="map-zone" id={anchors ? `zone-${zone.id}` : undefined}>
           <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">{zone.name}</Heading>
           {present(zone.note) && <div class="map-zone__note" set:html={renderMarkdown(zone.note!, refs)} />}
-          {zone.groups.map((group) => (
-            <p class="map-zone__refs">
-              <span class="map-zone__label">{group.label}:</span>{' '}
-              {group.targets.map((target, i) => (
-                <>{i > 0 && ', '}<a class="ref-link" href={url(target.path)}>{target.name}</a></>
+          {zone.groups.length > 0 && (
+            <Facts separator=":">
+              {zone.groups.map((group) => (
+                <>
+                  <dt>{group.label}</dt>
+                  <dd>
+                    {group.targets.map((target, i) => (
+                      <>{i > 0 && ', '}<a class="ref-link" href={url(target.path)}>{target.name}</a></>
+                    ))}
+                  </dd>
+                </>
               ))}
-            </p>
-          ))}
+            </Facts>
+          )}
         </li>
       ))}
     </ol>
   </section>
-  {mode !== 'screen' && present(entry.description) && (
-    <section class="map-zones">
-      <Heading level={sub} class="statblock-heading">Description</Heading>
-      <div class="map-lore" set:html={renderMarkdown(entry.description!, refs)} />
-    </section>
-  )}
+  <LoreBlock title="Description" text={entry.description} mode={mode} level={sub} refs={refs} />
 </StatBlock>
 
 <script>
+  import { onHashTarget } from '../../lib/hash-target';
+
   // The zone a link lands on is highlighted in the zone list by :target, and in the diagram here:
   // its shape is marked on load and on every new hash.
-  const mark = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+  onHashTarget((id) => {
     for (const shape of document.querySelectorAll('.map-diagram [data-zone]')) shape.removeAttribute('data-target');
     if (!id.startsWith('zone-')) return;
     const zone = id.slice('zone-'.length);
     for (const shape of document.querySelectorAll('.map-diagram [data-zone]')) {
       if (shape.getAttribute('data-zone') === zone) shape.setAttribute('data-target', '');
     }
-  };
-  mark();
-  addEventListener('hashchange', mark);
+  });
 </script>
 
 <style>
@@ -103,10 +104,6 @@ const anchors = mode === 'screen';
       list-style: none;
     }
 
-    .map-zones > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
-
     .map-zone {
       padding: var(--space-3xs) var(--space-2xs);
       border-inline-start: var(--border-width-strong) solid transparent;
@@ -122,21 +119,11 @@ const anchors = mode === 'screen';
       }
     }
 
-    .map-zone__label {
-      font-family: var(--statblock-label-font);
-      font-weight: var(--font-weight-strong);
-    }
-
-    .map-lore {
-      font-style: italic;
-      color: var(--color-text-muted);
-    }
-
     /*
      * In print and capture, the name, the parent, and the diagram span the page's columns, then the
      * zones and the description take them.
      */
-    :global(.statblock[data-type='map']:is([data-mode='print'], [data-mode='capture']) > :not(.map-zones)) {
+    :global(.statblock[data-type='map']:is([data-mode='print'], [data-mode='capture']) > :not(.map-zones, .lore-block)) {
       column-span: all;
       break-inside: avoid;
     }

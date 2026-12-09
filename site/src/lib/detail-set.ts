@@ -339,7 +339,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 
 /** Whether a modal dialog or the contents drawer overlay is open. */
 export function hasOpenOverlay(root: Document = document): boolean {
-  return root.querySelector('dialog[open]:not(.drawer--sample), .contents[data-open], [role="dialog"]:not([hidden])') !== null;
+  return root.querySelector('dialog[open]:not(.dialog--sample), .contents[data-open], [role="dialog"]:not([hidden])') !== null;
 }
 
 /** Whether a keydown event should page previous (ArrowLeft) or next (ArrowRight): not from a field, a box that scrolls sideways, or under an overlay. */

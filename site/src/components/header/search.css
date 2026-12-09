@@ -65,12 +65,7 @@
     position: absolute;
     inset-block-start: calc(100% + var(--space-3xs));
     inset-inline: 0;
-    z-index: var(--hover-preview-z);
     padding-block: var(--space-3xs);
-    border: var(--popover-border);
-    border-radius: var(--control-radius);
-    background: var(--sheet-bg);
-    box-shadow: var(--preview-shadow);
 
     &[hidden] {
       display: none;
@@ -83,63 +78,18 @@
     color: var(--color-text-muted);
   }
 
-  .site-search__option {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs);
-    padding: var(--space-2xs) var(--space-s);
-    color: var(--color-text);
-    text-decoration: none;
-    cursor: pointer;
-    --site-search-label-color: var(--accent-rule);
-
-    &[data-type] {
-      --site-search-label-color: var(--accent);
-    }
-
-    &:hover {
-      color: var(--color-text);
-    }
-  }
-
-  .site-search__option.site-search__option--active {
-    background: var(--palette-selected-bg);
-    color: var(--palette-selected-text);
-    --site-search-label-color: var(--palette-selected-text);
-  }
-
   /* Recent Searches closes the list, under a rule. */
   .site-search__recent {
+    margin-block-start: var(--space-3xs);
     border-block-start: var(--border-width) solid var(--color-rule);
     font-family: var(--font-ui);
-    font-size: var(--entry-row-key-size);
+    font-size: var(--label-size);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
+    color: var(--label-color);
 
-  .site-search__option + .site-search__recent {
-    margin-block-start: var(--space-3xs);
-  }
-
-  .site-search__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .site-search__label {
-    flex-shrink: 0;
-    font-size: var(--entry-row-key-size);
-    color: var(--site-search-label-color);
-  }
-
-  .site-search__match {
-    background: transparent;
-    color: inherit;
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-gilt);
-    text-decoration-thickness: var(--border-width-strong);
+    & .entry-row__name {
+      font: inherit;
+    }
   }
 }

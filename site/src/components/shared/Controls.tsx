@@ -2,6 +2,8 @@
 // is one of a list of independent choices; a chip is one value of a small range, shown as the value
 // alone; a toggle is one setting of the view, on or off by itself.
 import type { ComponentChildren } from 'preact';
+import Count from './Count.tsx';
+import { passedAttrs } from './Tag.tsx';
 import './shared.css';
 
 export interface CheckboxProps {
@@ -51,16 +53,69 @@ export function Radio({ id, name, checked, onChange, children }: RadioProps) {
 }
 
 export interface ChipProps {
-  pressed: boolean;
+  /** How it behaves: `toggle` presses on and off, `link` goes to `href`, `removable` is a value in force a click removes, `static` is a plain mark. */
+  as?: 'toggle' | 'link' | 'removable' | 'static';
+  /** Its color: `rule` for a rule's term, `type` in the nearest data-type accent, `neutral` in ink. */
+  tone?: 'rule' | 'type' | 'neutral';
+  href?: string;
+  pressed?: boolean;
   onChange?: (pressed: boolean) => void;
-  children: ComponentChildren;
+  onRemove?: () => void;
+  /** With `as="toggle"` and no `pressed`: a button that acts when clicked, not one that stays on. */
+  onPress?: () => void;
+  count?: number;
+  /** Markup for a chip whose text holds links or emphasis, from data the build has rendered. */
+  html?: string;
+  /** Plain text, as Astro passes it: Astro passes no children to Preact. */
+  text?: string;
+  class?: string;
+  title?: string;
+  children?: ComponentChildren;
+  [attr: `data-${string}`]: string | undefined;
 }
 
-/** A pressable chip, `aria-pressed` while it's on. */
-export function Chip({ pressed, onChange, children }: ChipProps) {
+/**
+ * A chip: one value as a pill. A toggle is `aria-pressed` while on; a removable chip is named
+ * "Remove …" for a screen reader.
+ */
+export function Chip({ as = 'toggle', tone = 'neutral', href, pressed, onChange, onRemove, onPress, count, html, text, class: extra, title, children, ...rest }: ChipProps) {
+  const cls = ['chip', `chip--${tone}`, extra].filter(Boolean).join(' ');
+  const body = html !== undefined ? <span dangerouslySetInnerHTML={{ __html: html }} /> : (children ?? text);
+  const tail = count !== undefined && <Count value={count} variant="plain" />;
+  if (as === 'link')
+    return (
+      <a class={cls} href={href} title={title} {...passedAttrs(rest)}>
+        {body}
+        {tail}
+      </a>
+    );
+  if (as === 'static')
+    return (
+      <span class={cls} title={title} {...passedAttrs(rest)}>
+        {body}
+        {tail}
+      </span>
+    );
+  if (as === 'removable') {
+    const name = typeof body === 'string' ? body : (title ?? '');
+    return (
+      <button type="button" class={cls} aria-label={`Remove ${name}`} onClick={onRemove} {...passedAttrs(rest)}>
+        {body}
+        <span aria-hidden="true"> ×</span>
+      </button>
+    );
+  }
+  if (pressed === undefined)
+    return (
+      <button type="button" class={cls} title={title} onClick={onPress} {...passedAttrs(rest)}>
+        {body}
+        {tail}
+      </button>
+    );
   return (
-    <button type="button" class="chip" aria-pressed={pressed} disabled={!onChange} onClick={() => onChange?.(!pressed)}>
-      {children}
+    <button type="button" class={cls} aria-pressed={pressed} disabled={!onChange} title={title} onClick={() => onChange?.(!pressed)} {...passedAttrs(rest)}>
+      {body}
+      {tail}
     </button>
   );
 }
@@ -121,16 +176,6 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
 
 export type SegmentedControlProps<T extends string> = SegmentedProps<T>;
 export const SegmentedControl = Segmented;
-
-/** A removable chip: a value in force, named "Remove …" for a screen reader, that a click removes. */
-export function RemoveChip({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <button type="button" class="filter-chip" aria-label={`Remove ${label}`} onClick={onRemove}>
-      {label}
-      <span aria-hidden="true"> ×</span>
-    </button>
-  );
-}
 
 export interface SortButtonProps {
   /** The direction it sorts in now, if its column is the sort. */

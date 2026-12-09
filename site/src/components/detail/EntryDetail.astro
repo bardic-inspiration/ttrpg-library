@@ -20,6 +20,8 @@ import { present } from '../../lib/display';
 import { entrySource } from '../../lib/contents-load';
 import { sourceBand } from '../../lib/source-band';
 import registry from '@library/config/types.json';
+import { HERO_SLOTS } from '../../lib/hero-slots';
+import { templateFor } from '../../lib/template';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
 import ModuleGlanceStrip from '../templates/parts/ModuleGlanceStrip.astro';
@@ -62,9 +64,10 @@ const sections = marginLinkSections(links.forward, links.back, pageSource, label
 
 const key = entryKeyLine(entry, derived, names)?.keyLine ?? typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
-const isClass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'class';
-const isSubclass = entry.ruleset === 'dnd-5e-2024' && entry.type === 'subclass';
-const isModule = entry.ruleset === 'dnd-5e-2024' && entry.type === 'module';
+const template = templateFor(typeConfig?.template);
+const hero = HERO_SLOTS[template] ?? {};
+const wideHero = Object.keys(hero).some((slot) => slot !== 'omitIntro');
+const isSubclass = template === 'subclass-page';
 const subclassStats = isSubclass ? (entry.stats as SubclassStats) : undefined;
 const subclassDerived = isSubclass ? (derived as unknown as Partial<LinkedSubclass>) : undefined;
 const subclassParent = subclassDerived?.parent;
@@ -90,30 +93,30 @@ const subclassFeatures = isSubclass
   sections={sections}
   similar={similar}
   pageSource={pageSource}
-  wideHero={isClass || isSubclass || isModule}
+  wideHero={wideHero}
 >
   {Astro.slots.has('hero-top') ? (
     <slot name="hero-top" slot="hero-top" />
-  ) : isSubclass && subclassParent ? (
+  ) : hero.top === 'subclass-parent' && subclassParent ? (
     <SubclassParentBand slot="hero-top" parent={subclassParent} ruleset={entry.ruleset} />
   ) : null}
   {Astro.slots.has('hero-intro') ? (
     <slot name="hero-intro" slot="hero-intro" />
-  ) : isSubclass && subclassStats && present(subclassStats.text) ? (
+  ) : hero.intro === 'subclass-text' && subclassStats && present(subclassStats.text) ? (
     <RulesText slot="hero-intro" class="subclass-hero-intro" text={subclassStats.text} refs={{ names, ruleset: entry.ruleset, paths }} />
   ) : null}
   {Astro.slots.has('hero-aside') ? (
     <slot name="hero-aside" slot="hero-aside" />
-  ) : isSubclass && subclassSiblings.length > 0 ? (
+  ) : hero.aside === 'subclass-siblings' && subclassSiblings.length > 0 ? (
     <SubclassSiblings slot="hero-aside" className={subclassClassName} ruleset={entry.ruleset} siblings={subclassSiblings} />
   ) : null}
   {Astro.slots.has('hero-footer') ? (
     <slot name="hero-footer" slot="hero-footer" />
-  ) : isClass ? (
+  ) : hero.footer === 'class-glance' ? (
     <ClassGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
-  ) : isModule ? (
+  ) : hero.footer === 'module-glance' ? (
     <ModuleGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
-  ) : isSubclass && subclassParent ? (
+  ) : hero.footer === 'subclass-track' && subclassParent ? (
     <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}
   <slot name="actions" slot="actions" />
@@ -128,7 +131,7 @@ const subclassFeatures = isSubclass
     shown={loaded.shown}
     mode="screen"
     level={1}
-    omitIntro={isSubclass || isModule}
+    omitIntro={hero.omitIntro ?? false}
   />
   <slot />
 </EntryFrame>

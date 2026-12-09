@@ -3,7 +3,7 @@
 // rendered on their parent's page, and linked at their anchors there.
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from '../site/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildIndex } from '../../scripts/build-index/index.ts';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
@@ -28,7 +28,7 @@ const HANDBOOK = 'content/fixture-rules/manual/handbook.json';
 const BASICS = 'content/fixture-rules/chapter/handbook-basics.json';
 const RULESET = 'rulesets/fixture-rules/ruleset.json';
 const render = async (component: any, props: Record<string, unknown>) =>
-  (await (await AstroContainer.create()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
+  (await (await createContainer()).renderToString(component, { props })).replace(/ data-astro-cid-\w+/g, '');
 
 describe('validation', () => {
   it('keeps components apart from entries, each with its parent', async () => {

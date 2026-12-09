@@ -1,0 +1,302 @@
+/*
+ * The Card's layouts (docs/styling.md#shared-components "Card"): library, compact, tile, and source,
+ * on one surface. Preact islands can't carry a scoped <style> block, so Card.tsx imports this file.
+ * Tokens only; knobs live in tokens/components.css.
+ */
+@layer components {
+  /* A grid of cards, as many columns as fit the card's minimum width, up to four on the desk. */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width)), 1fr));
+    align-content: start;
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    block-size: 100%;
+    padding: var(--card-padding);
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--sheet-shadow);
+
+    &:hover {
+      border-color: var(--color-rule-strong);
+    }
+
+    &[tabindex] {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    /* The previewed card, in the type's accent. */
+    &[aria-current='true'] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--sheet-bg), var(--list-selected-bg));
+      box-shadow: var(--list-selected-bar);
+    }
+  }
+
+  .card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .card__key {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .card__name {
+    font-family: var(--font-display);
+    font-size: var(--card-title-size);
+    overflow-wrap: anywhere;
+
+    & .card-link {
+      color: var(--color-text);
+      text-decoration-color: var(--accent);
+      text-decoration-line: none;
+    }
+  }
+
+  .card__subtitle {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .card__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .card__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xs);
+    border-block-start: var(--sheet-border);
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--color-text-muted);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .card__tag {
+    flex: none;
+    padding-inline: var(--space-3xs);
+    font-size: var(--label-size-xs);
+    letter-spacing: 0;
+  }
+
+  .card__source {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact: name, Tag, and italic tagline. */
+  .card--compact {
+    gap: var(--space-3xs);
+  }
+
+  .card__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .card--compact .card__name {
+    font-size: var(--card-title-size-compact);
+    line-height: var(--leading-tight);
+  }
+
+  .card__tagline {
+    font-style: italic;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-snug);
+  }
+
+  /* Tile: the name in the accent, a Meta line, and a Count. */
+  .card--tile {
+    gap: var(--space-3xs);
+    transition:
+      transform var(--duration-quick) ease,
+      border-color var(--duration-quick);
+
+    &:hover {
+      border-color: var(--accent);
+      transform: translateY(calc(var(--border-width) * -1));
+    }
+
+    & .card__heading {
+      flex-wrap: nowrap;
+      align-items: baseline;
+    }
+
+    & .card__name {
+      color: var(--accent);
+    }
+
+    & .card__name .card-link {
+      color: var(--accent);
+    }
+  }
+
+  .card__meta-line {
+    font-size: var(--meta-size);
+    color: var(--color-text-secondary);
+  }
+
+  /* Source: a spine, then the source's summary. */
+  .card--source {
+    --spine-bg: var(--color-binding);
+
+    grid-template-columns: var(--spine-width) minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+
+    &[data-status='homebrew'] {
+      --spine-bg: var(--color-homebrew-spine);
+    }
+  }
+
+  /* The spine: the status word set from bottom to top in gilt small caps. */
+  .card__spine {
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-xs);
+    background: var(--spine-bg);
+    color: var(--color-gilt);
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .card__body {
+    min-inline-size: 0;
+    padding: var(--card-padding);
+  }
+
+  /* Ability-strip legend beside the count line on class cards view. */
+  .ability-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .ability-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .ability-legend__swatch {
+    inline-size: var(--class-legend-swatch-size);
+    block-size: var(--class-legend-swatch-size);
+    border-radius: var(--radius-3);
+    background: var(--accent);
+  }
+
+  .ability-legend__dot {
+    inline-size: var(--class-legend-dot-size);
+    block-size: var(--class-legend-dot-size);
+    border-radius: 50%;
+    background: var(--class-ability-dot-color);
+  }
+
+  /* 6-cell ability strip on class cards. */
+  .card__ability-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .card__ability {
+    position: relative;
+    padding: var(--class-ability-padding);
+    border-radius: var(--class-ability-radius);
+    background: var(--class-ability-bg);
+    color: var(--class-ability-color);
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-align: center;
+
+    &[data-primary] {
+      background: var(--accent);
+      color: var(--color-on-accent);
+    }
+  }
+
+  .card__ability-dot {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: var(--space-3xs);
+    inline-size: var(--class-ability-dot-size);
+    block-size: var(--class-ability-dot-size);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--class-ability-dot-color);
+  }
+
+  .card__ability[data-primary] .card__ability-dot {
+    outline: var(--border-width) solid var(--color-on-accent);
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xs);
+    border-block-start: var(--sheet-border);
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--color-text-secondary);
+  }
+
+  .card__meta + .card__foot {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}

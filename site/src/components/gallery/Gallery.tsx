@@ -16,7 +16,7 @@ import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, s
 import type { SourceBandData } from '../../lib/source-band.ts';
 import { keyLine } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
-import SearchIcon from '../../icons/Search.tsx';
+import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '../../icons/Table.tsx';
 import CardsIcon from '../../icons/Cards.tsx';
 import { cartKey, pruneCart } from '../../lib/cart.ts';
@@ -26,11 +26,12 @@ import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
-import Card from './Card.tsx';
+import Card from '../shared/Card.tsx';
+import CardCollection from '../shared/CardCollection.tsx';
 import { cardSubtitle } from '../../lib/subtitle.ts';
 import { FilterButtons, SortMenu, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
-import Table, { type RowHandlers } from './Table.tsx';
+import DataTable, { type RowHandlers } from '../shared/DataTable.tsx';
 import './gallery.css';
 
 export interface GalleryProps {
@@ -285,22 +286,15 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
       <div ref={sheet} class="type-list__sheet" data-view={view}>
         <div ref={toolbar} class="toolbar">
-          <div class="toolbar__name" role="search">
-            <SearchIcon />
-            <label for={nameId} class="visually-hidden">
-              Filter {plural.toLowerCase()} by name
-            </label>
-            <input
-              id={nameId}
-              type="search"
-              placeholder={`Filter ${plural.toLowerCase()} by name`}
-              value={state.q}
-              onInput={(e) => {
-                const q = (e.currentTarget as HTMLInputElement).value;
-                setState((current) => (current.q === q ? current : { ...current, q }));
-              }}
-            />
-          </div>
+          <SearchField
+            class="toolbar__name"
+            landmark
+            id={nameId}
+            label={`Filter ${plural.toLowerCase()} by name`}
+            placeholder={`Filter ${plural.toLowerCase()} by name`}
+            value={state.q}
+            onInput={(q) => setState((current) => (current.q === q ? current : { ...current, q }))}
+          />
           <div class="toolbar__filters">
             {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
             <FilterButtons
@@ -353,7 +347,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
             </div>
           ) : view === 'table' ? (
-            <Table
+            <DataTable
+              layout="list"
               records={shown}
               columns={info.columns}
               subtitles={subtitles}
@@ -367,7 +362,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               rows={rows}
             />
           ) : (
-            <ul class="gallery__grid card-grid">
+            <CardCollection>
               {shown.map((record, index) => (
                 <li key={record.url}>
                   <Card
@@ -385,7 +380,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                   />
                 </li>
               ))}
-            </ul>
+            </CardCollection>
           )}
         </section>
       </div>

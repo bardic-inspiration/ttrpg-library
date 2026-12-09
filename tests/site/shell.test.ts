@@ -6,6 +6,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import Base from '../../site/src/layouts/Base.astro';
 import { redirectScript } from '../../site/src/lib/redirects.ts';
+import { renderPreact } from './container.ts';
 
 const ATTRIBUTION =
   'This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. This site adapts that material: it is reformatted for the web and its wording is composed from structured data.';
@@ -24,7 +25,7 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return container.renderToString(page, { props, request: new Request(`https://bardic-inspiration.github.io${path}`) });
@@ -87,7 +88,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     const nav = contents(await renderBase({ title: 'Test' }));
     const headings = [...nav.matchAll(/<h2 class="contents__heading"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[1]);
     expect(headings).toEqual(['Bestiary &amp; magic', 'Character options', 'Adventures', 'More', 'Rules', 'Sources']);
-    expect(nav).toMatch(/<li data-type="creature"[^>]*><a class="contents__link"[^>]*href="\/dnd-5e-2024\/creature\/"[^>]*>\s*<span class="contents__swatch"[^>]*aria-hidden="true"[^>]*><\/span>\s*<span class="contents__label"[^>]*>Creatures<\/span>\s*<span class="contents__count"[^>]*>\d+<span class="visually-hidden"[^>]*> entries<\/span>/);
+    expect(nav).toMatch(/<li data-type="creature"[^>]*><a class="contents__link"[^>]*href="\/dnd-5e-2024\/creature\/"[^>]*>\s*<span class="contents__swatch"[^>]*aria-hidden="true"[^>]*><\/span>\s*<span class="contents__label"[^>]*>Creatures<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> entries<\/span>/);
     const more = nav.slice(nav.indexOf('>More<'), nav.indexOf('>Rules<'));
     expect(more).toContain('>Conditions<');
   });
@@ -95,7 +96,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   it('lists the rules pages with their section counts, then Extensions, replacing the Library menu’s Rules list', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const rules = nav.slice(nav.indexOf('>Rules<'), nav.indexOf('>Sources<'));
-    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="contents__count"[^>]*>\d+<span class="visually-hidden"[^>]*> sections<\/span>/);
+    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> sections<\/span>/);
     expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/extensions\/"[^>]*>\s*<span class="contents__label"[^>]*>Extensions<\/span>\s*<\/a>/);
   });
 

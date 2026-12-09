@@ -1,0 +1,25 @@
+// What a detail page's wide hero holds, by the template of its type (docs/site.md#detail-page):
+// each slot names a hero part, and EntryDetail renders the part. A template with no entry has the
+// standard hero: its name, summary, and actions.
+
+/** The parts a wide hero can hold. */
+export type HeroPart = 'subclass-parent' | 'subclass-text' | 'subclass-siblings' | 'subclass-track' | 'class-glance' | 'module-glance';
+
+export interface HeroSlots {
+  /** Above the title stack. */
+  top?: HeroPart;
+  /** After the summary and actions. */
+  intro?: HeroPart;
+  /** Beside the title stack. */
+  aside?: HeroPart;
+  /** Below, across the hero. */
+  footer?: HeroPart;
+  /** The template leaves its intro lines out of the body, as the hero's parts say them. */
+  omitIntro?: boolean;
+}
+
+export const HERO_SLOTS: Record<string, HeroSlots> = {
+  'class-page': { footer: 'class-glance' },
+  'subclass-page': { top: 'subclass-parent', intro: 'subclass-text', aside: 'subclass-siblings', footer: 'subclass-track', omitIntro: true },
+  'module-page': { footer: 'module-glance', omitIntro: true },
+};

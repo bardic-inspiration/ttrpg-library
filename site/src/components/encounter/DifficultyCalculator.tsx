@@ -9,6 +9,7 @@ import { DIFFICULTIES, difficultyOf, partyBudget } from '../../../../rulesets/dn
 import type { Budget, Difficulty, DifficultyResult, XpSpan } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { MAX_LEVEL, onPartyChange, readParty, writeParty } from '../../lib/party.ts';
 import Button from '../shared/Button.tsx';
+import DataTable from '../shared/DataTable.tsx';
 import './calculator.css';
 
 /** The encounter's side: a roster's XP, or each spawn table row's span, in difficulty order. */
@@ -109,30 +110,30 @@ export default function DifficultyCalculator({ budgets, encounter, labels, level
               {formatXp(encounter.xp)}: <strong>{reads(encounter.xp)}</strong>
             </p>
           ) : (
-            <div class="md-table">
-              <table class="calculator__rows">
-                <thead>
-                  <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Minimum</th>
-                    <th scope="col">Average</th>
-                    <th scope="col">Maximum</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {encounter.rows.map((row) => (
-                    <tr key={row.difficulty}>
-                      <th scope="row">{labels[row.difficulty]}</th>
-                      {(['min', 'average', 'max'] as const).map((at) => (
-                        <td key={at}>
-                          {formatXp(row.xp[at])}: <strong>{reads(row.xp[at])}</strong>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              layout="static"
+              class="calculator__rows"
+              rowHeader
+              label="Row, Minimum, Average, Maximum"
+              columns={[
+                { key: 'row', label: 'Row' },
+                { key: 'min', label: 'Minimum' },
+                { key: 'average', label: 'Average' },
+                { key: 'max', label: 'Maximum' },
+              ]}
+              rows={encounter.rows.map((row) => ({
+                key: row.difficulty,
+                header: labels[row.difficulty],
+                cells: Object.fromEntries(
+                  (['min', 'average', 'max'] as const).map((at) => [
+                    at,
+                    <>
+                      {formatXp(row.xp[at])}: <strong>{reads(row.xp[at])}</strong>
+                    </>,
+                  ]),
+                ),
+              }))}
+            />
           )}
         </div>
       </section>

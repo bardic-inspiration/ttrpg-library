@@ -1,8 +1,11 @@
 // Rules page interactivity (docs/site.md#rules-pages): Find filtering over sections and contents,
 // Copy link on section headings, arriving-at-section gilt flash, and current-section tracking.
 
-import { fold } from './gallery/view.ts';
-import { showToast } from './toast.ts';
+import { fold } from './fold.ts';
+import { initCopyLinks } from './copy-link.ts';
+
+/** The selector of a Contents rail's list, whose links `markCurrentSection` marks. */
+export const CONTENTS_RAIL = '.page-contents--rail';
 
 /** Pages with more than this many top-level sections show the Find field above their contents. */
 export const RULES_FIND_THRESHOLD = 12;
@@ -20,31 +23,9 @@ export function filterRulesSections(root: ParentNode, query: string): void {
   }
 }
 
-/** Copies a rules section's URL and confirms in the toast ("Link to Grappled copied"). */
-export async function copySectionLink(
-  id: string,
-  title: string,
-  originAndPath: string = typeof location === 'undefined' ? '' : `${location.origin}${location.pathname}`,
-  clipboard: { writeText(text: string): Promise<void> } | undefined = typeof navigator === 'undefined' ? undefined : navigator.clipboard,
-  toast: (message: string) => void = showToast,
-): Promise<boolean> {
-  if (!clipboard?.writeText) {
-    toast("Copying isn't allowed here");
-    return false;
-  }
-  try {
-    await clipboard.writeText(`${originAndPath}#${id}`);
-    toast(`Link to ${title} copied`);
-    return true;
-  } catch {
-    toast("Copying isn't allowed here");
-    return false;
-  }
-}
-
 /** Marks the contents link for `id` as current (`aria-current="location"`), clearing any previous one. */
 export function markCurrentSection(root: ParentNode, id: string): void {
-  for (const link of root.querySelectorAll<HTMLAnchorElement>('.rules-toc__list a[href^="#"]')) {
+  for (const link of root.querySelectorAll<HTMLAnchorElement>(`${CONTENTS_RAIL} a[href^="#"]`)) {
     if (link.getAttribute('href') === `#${id}`) {
       link.setAttribute('aria-current', 'location');
     } else {
@@ -60,16 +41,9 @@ export function initRulesPage(root: HTMLElement): void {
     find.addEventListener('input', () => filterRulesSections(root, find.value));
   }
 
+  initCopyLinks(root);
   root.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const copyBtn = target?.closest<HTMLButtonElement>('[data-copy-id]');
-    if (copyBtn) {
-      const id = copyBtn.getAttribute('data-copy-id') ?? '';
-      const title = copyBtn.getAttribute('data-copy-title') ?? '';
-      if (id && title) void copySectionLink(id, title);
-      return;
-    }
-    const tocLink = target?.closest<HTMLAnchorElement>('.rules-toc__list a[href^="#"]');
+    const tocLink = (event.target instanceof Element ? event.target : null)?.closest<HTMLAnchorElement>(`${CONTENTS_RAIL} a[href^="#"]`);
     if (tocLink) {
       const id = tocLink.getAttribute('href')?.slice(1) ?? '';
       if (id) arriveAt(id);

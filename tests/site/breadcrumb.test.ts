@@ -10,6 +10,7 @@ import registryJson from '../../config/types.json' with { type: 'json' };
 import Base from '../../site/src/layouts/Base.astro';
 import { LIBRARY, breadcrumbTrail } from '../../site/src/lib/breadcrumb.ts';
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
+import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;
 const RULESET_PAGES = join(import.meta.dirname, '../../site/src/pages/[ruleset]');
@@ -76,7 +77,7 @@ describe('the rendered breadcrumb', async () => {
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   const render = (path: string, props: Record<string, unknown>) =>

@@ -10,10 +10,10 @@ import { primitiveTitle, textOnly, type RulesContext } from '../../lib/rules';
 import registry from '@library/config/types.json';
 import ConditionEffects from '../templates/parts/ConditionEffects.astro';
 import EquipmentBody from '../templates/parts/EquipmentBody.astro';
-import PropertyList from '../templates/parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import RefLinks from './RefLinks.astro';
-import TextSection from './TextSection.astro';
+import RuleSection from './RuleSection.astro';
 
 interface Props {
   ctx: RulesContext;
@@ -31,7 +31,7 @@ const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const onlyText = textOnly(primitive);
 const title = primitiveTitle(primitive);
 ---
-<TextSection class:list={['rule', template === 'equipment-card' && 'rule--card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
+<RuleSection kind="text" class:list={['rule', template === 'equipment-card' && 'rule--card card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
   <Fragment slot="title">{title}</Fragment>
   {template === 'condition-card' ? (
     <ConditionEffects name={primitive.name} stats={primitive.stats as unknown as ConditionStats} refs={refs} />
@@ -40,36 +40,30 @@ const title = primitiveTitle(primitive);
   ) : onlyText ? (
     <RulesText text={primitive.stats.text as string} refs={refs} />
   ) : (
-    <PropertyList lines={genericLines(primitive.stats, ctx.names, '', skip)} refs={refs} />
+    <Facts lines={genericLines(primitive.stats, ctx.names, '', skip)} refs={refs} />
   )}
   <RefLinks ctx={ctx} key={key} />
-</TextSection>
+</RuleSection>
 
 <style>
   @layer components {
-    /* A piece of equipment is a card on its page, framed as the Library's card is (docs/site.md#rules-pages). */
+    /* A piece of equipment is a card on its page, on the Card's surface (docs/site.md#rules-pages). */
     :global(.rule--card) {
-      padding: var(--card-padding);
-      background: var(--sheet-bg);
-      border: var(--sheet-border);
-      border-radius: var(--card-radius);
-      box-shadow: var(--sheet-shadow);
-
       /* The card's name is one size at any depth, the statblock's title size. */
-      & :global(.rule-heading > :is(h2, h3, h4, h5, h6)) {
+      & :global(.section-heading > :is(h2, h3, h4, h5, h6)) {
         font-family: var(--statblock-heading-font);
         font-size: var(--statblock-title-size);
         color: var(--accent);
       }
 
       /* A die sits in the line's text, a little larger than its letters. */
-      & :global(.property-list .die) {
+      & :global(.facts .die) {
         --die-size: var(--table-die-size);
         margin-inline: var(--space-3xs);
       }
 
       /* The dice of one roll sit together; each drawing has its own margin inside its box. */
-      & :global(.property-list .die + .die) {
+      & :global(.facts .die + .die) {
         margin-inline-start: calc(-1 * var(--space-2xs));
       }
     }

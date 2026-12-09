@@ -10,10 +10,12 @@ import type { FilterValue } from '../../lib/gallery/state.ts';
 import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type TypeOption, type ValueNode } from '../../lib/gallery/menu.ts';
 import { presetText, rangeText } from '../../lib/gallery/list.ts';
 import { parseNumber } from '../../lib/gallery/values.ts';
+import Count from '../shared/Count.tsx';
 import { formatValue } from '../../lib/format.ts';
 import ChevronDownIcon from '../../icons/ChevronDown.tsx';
 import SortIcon from '../../icons/Sort.tsx';
-import SearchIcon from '../../icons/Search.tsx';
+import SearchField from '../shared/SearchField.tsx';
+import { fold } from '../../lib/fold.ts';
 import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 
@@ -33,7 +35,7 @@ export function TypeSelect({ types, onChange }: { types: TypeOption[]; onChange:
         {types.map((t) => (
           <li key={t.key} class="menu__value">
             <Radio id={`gallery-type-${t.key.replace(/[^a-z0-9-]/gi, '-')}`} name="gallery-type" checked={t.selected} onChange={() => onChange(t.key)}>
-              {t.label} <Count n={t.count} />
+              {t.label} <EntryCount n={t.count} />
             </Radio>
           </li>
         ))}
@@ -80,13 +82,8 @@ const selectedOf = (filters: Map<string, FilterValue>, path: string) => {
 
 const flip = (values: string[], key: string) => (values.includes(key) ? values.filter((v) => v !== key) : [...values, key]);
 
-function Count({ n }: { n: number }) {
-  return (
-    <span class="menu__count">
-      {n}
-      <span class="visually-hidden"> {n === 1 ? 'entry' : 'entries'}</span>
-    </span>
-  );
+function EntryCount({ n }: { n: number }) {
+  return <Count variant="plain" value={n} hint={n === 1 ? 'entry' : 'entries'} />;
 }
 
 export interface FiltersProps {
@@ -128,7 +125,7 @@ function FilterButton({ node, filters, onEnum, onRange }: FilterProps) {
   if (node.kind === 'toggle') {
     return (
       <PressButton class="filter-button filter-button--toggle" pressed={node.value.selected} onChange={() => onEnum(path, flip(selected, node.value.key))}>
-        {node.value.label} <Count n={node.value.count} />
+        {node.value.label} <EntryCount n={node.value.count} />
       </PressButton>
     );
   }
@@ -179,7 +176,7 @@ export function FilterControl({ node, filters, onEnum, onRange }: FilterProps) {
                   {value.label.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              {value.label} <Count n={value.count} />
+              {value.label} <EntryCount n={value.count} />
             </Chip>
           </li>
         ))}
@@ -194,23 +191,15 @@ const countValues = (values: ValueNode[]): number => values.reduce((n, v) => n +
 
 const flatten = (values: ValueNode[]): ValueNode[] => values.flatMap((v) => [{ ...v, children: [] }, ...flatten(v.children)]);
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
-
 /** Checkboxes, with a Find field that narrows them to the values whose names contain its text. */
 function FindValues({ id, label, values, find, onToggle }: { id: string; label: string; values: ValueNode[]; find: boolean; onToggle: (key: string) => void }) {
   const [text, setText] = useState('');
-  const query = fold(text);
+  const query = fold(text.trim());
   const shown = query === '' ? values : flatten(values).filter((v) => fold(v.label).includes(query));
   return (
     <>
       {find && (
-        <div class="popover__find">
-          <SearchIcon />
-          <label class="visually-hidden" for={`${id}-find`}>
-            Find {label.toLowerCase()}
-          </label>
-          <input id={`${id}-find`} type="search" placeholder="Find…" autocomplete="off" value={text} onInput={(e) => setText((e.currentTarget as HTMLInputElement).value)} />
-        </div>
+        <SearchField id={`${id}-find`} label={`Find ${label.toLowerCase()}`} placeholder="Find…" value={text} onInput={setText} />
       )}
       {shown.length === 0 ? <p class="popover__none">No match</p> : <Values id={id} values={shown} onToggle={onToggle} />}
     </>
@@ -224,7 +213,7 @@ function Values({ id, values, onToggle }: { id: string; values: ValueNode[]; onT
       {values.map((value) => (
         <li key={value.key} class="menu__value" data-empty={(value.count === 0 && !value.selected) || undefined}>
           <Checkbox id={`${id}-${value.key.replace(/[^a-z0-9-]/gi, '-')}`} checked={value.selected} onChange={() => onToggle(value.key)}>
-            {value.label} <Count n={value.count} />
+            {value.label} <EntryCount n={value.count} />
           </Checkbox>
           {value.children.length > 0 && <Values id={`${id}-${value.key}`} values={value.children} onToggle={onToggle} />}
         </li>
@@ -246,13 +235,13 @@ function Sources({ menu, filters, onEnum, onRange }: Omit<FiltersProps, 'sources
     <ul class="menu__values">
       <li class="menu__value" data-empty={(official.count === 0 && !official.selected) || undefined}>
         <Checkbox id="filter-sources-official" checked={official.selected} onChange={() => onEnum('author', flip(authors, official.key))}>
-          {OFFICIAL_LABEL} <Count n={official.count} />
+          {OFFICIAL_LABEL} <EntryCount n={official.count} />
         </Checkbox>
       </li>
       {homebrew && (
         <li class="menu__value" data-empty={(homebrew.value.count === 0 && !homebrew.value.selected) || undefined}>
           <Checkbox id="filter-sources-homebrew" checked={homebrew.value.selected} onChange={() => (homebrew.value.selected ? leaveHomebrew() : onEnum('author', [...authors, homebrew.value.key]))}>
-            {HOMEBREW_LABEL} <Count n={homebrew.value.count} />
+            {HOMEBREW_LABEL} <EntryCount n={homebrew.value.count} />
           </Checkbox>
           <div class="menu__nested">
             {homebrew.filters.map((node) => (
@@ -284,7 +273,7 @@ export function PopoverButton({ id, label, count, range, active, children }: Pop
   const trigger = (
     <>
       {label}
-      {range !== undefined ? <span class="filter-button__range">{range}</span> : count !== undefined && <span class="filter-button__count">{count}<span class="visually-hidden"> chosen</span></span>}
+      {range !== undefined ? <span class="filter-button__range">{range}</span> : count !== undefined && <Count value={count} hint="chosen" />}
       <ChevronDownIcon />
     </>
   );

@@ -3,12 +3,14 @@
 // title, and its card holding the item, unframed when the item is a card itself. The rail's line is
 // continuous from the first marker to the last; each marker, a medal (solid or outlined, a small
 // word over a number, or empty) or a dot, masks the line with clear space around it.
+import LevelBadge from '../../shared/LevelBadge.astro';
+
 interface Props {
   /**
-   * The medal's small word and its number ("Level", 3), and what it reads as when the word is
+   * The medal's small word and its number ("Level", 3), or the number alone for a step, and what it reads as when the word is
    * short for more ("Encounter 3" for "Enc" 3); without it, the medal is empty.
    */
-  medal?: { top: string; num: string | number; label?: string };
+  medal?: { top?: string; num: string | number; label?: string };
   /**
    * The medal's size: `dot` shrinks an empty medal to a bullet-sized dot on a narrow rail. It
    * applies only to an item with no `medal`; a numbered medal is always full size.
@@ -29,21 +31,7 @@ const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
 <div class:list={['feature-timeline__item', bare && 'feature-timeline__item--bare']}>
   <div class="feature-timeline__rail">
     <div class="feature-timeline__marker">
-    <div class:list={['feature-timeline__medal', outlined && 'feature-timeline__medal--repeat', dot && 'feature-timeline__medal--dot']}>
-      {medal && medal.label === undefined && (
-        <>
-          <span class="feature-timeline__medal-top">{medal.top}</span>
-          <span class="feature-timeline__medal-num">{medal.num}</span>
-        </>
-      )}
-      {medal?.label !== undefined && (
-        <>
-          <span class="feature-timeline__medal-top" aria-hidden="true">{medal.top}</span>
-          <span class="feature-timeline__medal-num" aria-hidden="true">{medal.num}</span>
-          <span class="visually-hidden">{medal.label}</span>
-        </>
-      )}
-    </div>
+      <LevelBadge variant="medal" top={medal?.top} level={medal?.num} label={medal?.label} repeat={outlined} dot={dot} />
     </div>
   </div>
   {as === 'div' ? (
@@ -111,55 +99,6 @@ const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
       padding: var(--feature-marker-gap);
       border-radius: var(--radius-pill);
       background: var(--feature-mask-bg);
-    }
-
-    .feature-timeline__medal {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      inline-size: var(--feature-medal-size);
-      block-size: var(--feature-medal-size);
-      border-radius: var(--chip-radius);
-      border: var(--border-width-strong) solid var(--accent);
-      background: var(--feature-medal-bg);
-      color: var(--feature-medal-text);
-    }
-
-    .feature-timeline__medal--repeat {
-      background: var(--feature-medal-repeat-bg);
-      color: var(--feature-medal-repeat-text);
-    }
-
-    /* A bullet-sized dot on a narrow rail, filled. */
-    /* The rail is as wide as the timeline's widest marker: narrow only when every marker is a dot. */
-    :global(.feature-timeline:not(:has(.feature-timeline__medal:not(.feature-timeline__medal--dot)))) {
-      --feature-medal-col: var(--feature-dot-col);
-    }
-
-    .feature-timeline__medal--dot {
-      inline-size: var(--feature-dot-size);
-      block-size: var(--feature-dot-size);
-      border-radius: var(--radius-pill);
-      background: var(--feature-medal-bg);
-    }
-
-    .feature-timeline__medal-top {
-      font-family: var(--font-ui);
-      font-size: var(--feature-medal-top-size);
-      font-weight: var(--font-weight-strong);
-      letter-spacing: var(--label-tracking);
-      line-height: var(--leading-tight);
-      text-transform: uppercase;
-    }
-
-    .feature-timeline__medal-num {
-      font-family: var(--font-display);
-      font-size: var(--feature-medal-num-size);
-      font-weight: var(--font-weight-strong);
-      font-variant-numeric: tabular-nums;
-      line-height: var(--leading-tight);
     }
 
     /* One column as wide as the card: an `auto` track would grow to a wide table's width. */

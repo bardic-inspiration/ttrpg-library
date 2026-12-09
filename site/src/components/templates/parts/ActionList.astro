@@ -15,12 +15,15 @@ interface Props {
   refs?: TextRefs;
   /** A section of a stat block nested in another entry's, a step smaller. */
   nested?: boolean;
+  /** Text before the blocks, such as the legendary-action intro. */
+  intro?: string;
 }
 
-const { title, items, level, refs, nested = false } = Astro.props;
+const { title, items, level, refs, nested = false, intro } = Astro.props;
 ---
 <section class="action-list">
   <Heading level={level} class:list={['statblock-heading', nested && 'statblock-heading--nested', 'action-list__heading']}>{title}</Heading>
+  {intro !== undefined && <RulesText text={intro} refs={refs} />}
   <slot />
   {items.map((item) => (
     <RulesText class="action-list__item" label={item.name} text={item.body} refs={refs} />

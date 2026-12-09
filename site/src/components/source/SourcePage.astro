@@ -8,9 +8,8 @@ import type { SourcePage } from '../../lib/landing-load';
 import { SECTION_ENTRIES, sourceLine } from '../../lib/source-page';
 import { url } from '../../lib/url';
 import EntryRow from '../shared/EntryRow.astro';
-import SectionHead from '../shared/SectionHead.astro';
-import StatusTag from '../shared/StatusTag.astro';
-import TypeBar from '../shell/TypeBar.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import SourceSummary from '../shared/SourceSummary.astro';
 
 interface Props {
   page: SourcePage;
@@ -22,16 +21,12 @@ const number = (n: number) => n.toLocaleString('en');
 ---
 <div class="source-page" data-source-name={source.name}>
   <header class="source-page__hero">
-    <StatusTag official={source.official} />
-    <h1 class="source-page__name">{source.name}</h1>
-    <p class="source-page__line">{sourceLine(source)}</p>
-    <div class="source-page__bar"><TypeBar parts={parts} /></div>
-    <p class="source-page__types">{parts.map((part) => part.words).join(' · ')}</p>
+    <SourceSummary official={source.official} name={source.name} line={sourceLine(source)} parts={parts} level={1} />
   </header>
 
   {sections.map((section) => (
     <section class="source-page__section" data-type={section.type} data-set-keys={JSON.stringify(section.keys)} aria-labelledby={`section-${section.type}`}>
-      <SectionHead
+      <SectionHeading
         id={`section-${section.type}`}
         title={section.plural}
         description={number(section.count)}
@@ -80,31 +75,7 @@ const number = (n: number) => n.toLocaleString('en');
     }
 
     .source-page__hero {
-      display: grid;
-      justify-items: start;
-      gap: var(--space-2xs);
       max-inline-size: var(--measure);
-    }
-
-    .source-page__name {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .source-page__line,
-    .source-page__types {
-      margin: 0;
-      font-family: var(--font-ui);
-      color: var(--color-text-muted);
-    }
-
-    .source-page__types {
-      font-size: var(--text-small);
-    }
-
-    .source-page__bar {
-      inline-size: 100%;
-      max-inline-size: var(--source-type-bar-width);
     }
 
     .source-page__section {

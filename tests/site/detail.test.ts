@@ -10,7 +10,8 @@ import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
 import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
 import EntryMargin from '../../site/src/components/detail/EntryMargin.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { copyLink, entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
+import { copyLink } from '../../site/src/lib/copy-link.ts';
+import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
 import { buildMarginIndex } from '../../site/src/lib/margin.ts';
@@ -50,14 +51,14 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(textOf(margin)).toContain('Spells · 1');
     expect(margin).toMatch(/<li class="entry-row entry-row--homebrew" data-type="spell"><a href="[^"]*\/dnd-5e-2024\/spell\/frost-lance\/"><span class="entry-row__name">Frost Lance<\/span>/);
-    expect(margin).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span>');
+    expect(margin).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span><span>Uncollected homebrew</span>');
 
     // On a homebrew page, official targets read in green with Official tags, while same-source targets carry no tag.
     const spell = await render('frost-lance');
     const spellMargin = spell.slice(spell.indexOf('<aside class="entry-margin"'));
     expect(textOf(spellMargin)).toContain('Classes · 2');
     expect(spellMargin).toMatch(/<li class="entry-row entry-row--official" data-type="class"><a href="[^"]*\/dnd-5e-2024\/class\/sorcerer\/"><span class="entry-row__name">Sorcerer<\/span>/);
-    expect(spellMargin).toContain('<span class="status-tag status-tag--official">Official</span><span>SRD 5.2</span>');
+    expect(spellMargin).toContain('<span class="tag tag--status tag--official">Official</span><span>SRD 5.2</span>');
     expect(spellMargin).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/wand-of-frost-lances\/">/);
   });
 
@@ -71,8 +72,8 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).toContain('Creature · CR 2 · Monstrosity');
     expect(html).toContain('Medium Monstrosity, Unaligned');
     expect(text).toContain('A soot-black hunting hound');
-    expect(html).not.toContain('art-frame');
-    expect(html).not.toContain('entry-detail__art');
+    expect(html).not.toContain('media--art');
+    expect(html).not.toContain('page-hero__art');
     expect(text).not.toContain('Art placeholder');
     expect(text).toContain('HP 32 (5d8 + 10)');
     expect(html).toContain('ability-strip');
@@ -90,8 +91,8 @@ describe('detail page (docs/site.md#detail-page)', () => {
         targets: fixtureMargin.targets,
       },
     });
-    expect(html).toContain('entry-detail__art');
-    expect(html).toMatch(/<img class="art-frame art-frame--image[^"]*" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
+    expect(html).toContain('page-hero__art');
+    expect(html).toMatch(/<img class="media media--art" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
   it('places the source band above the sheet and orders the hero: eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
@@ -105,13 +106,13 @@ describe('detail page (docs/site.md#detail-page)', () => {
     expect(html).not.toContain('entry-detail__type');
     const sourceAt = html.indexOf('entry-detail__source');
     const bandAt = html.indexOf('class="source-band');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     expect(sourceAt).toBeGreaterThanOrEqual(0);
     expect(bandAt).toBeGreaterThan(sourceAt);
     expect(bandAt).toBeLessThan(sheetAt);
-    const hero = html.slice(html.indexOf('entry-hero'), html.indexOf('</header>'));
+    const hero = html.slice(html.indexOf('page-hero'), html.indexOf('</header>'));
     expect(hero).not.toContain('source-band');
-    const positions = ['entry-detail__eyebrow', '<h1', 'entry-detail__subtitle', 'entry-detail__summary', 'actions-slot-probe'].map((s) =>
+    const positions = ['page-hero__eyebrow', '<h1', 'page-hero__subtitle', 'page-hero__summary', 'actions-slot-probe'].map((s) =>
       hero.indexOf(s),
     );
     expect(positions.every((p) => p >= 0)).toBe(true);
@@ -165,7 +166,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(margin).not.toContain('<details');
     expect(margin).not.toContain('role="tablist"');
-    expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*<span class="entry-margin__count[^"]*"[^>]*> · 1<\/span>\s*<\/h2>/);
+    expect(margin).toMatch(/<h2 class="section-heading section-heading--margin[^"]*" id="margin-cast-by">Cast by · <span class="count count--plain"[^>]*>1<\/span><\/h2>/);
     expect(margin).toContain('class="entry-rows entry-margin__rows');
   });
 
@@ -205,8 +206,8 @@ describe('detail page (docs/site.md#detail-page)', () => {
   // so at 320px the values column couldn't fit its longest word. The label column now starts at
   // its min-content width and grows to max-content only while the values still fit.
   it('lets property-line labels wrap before the values overflow', () => {
-    const source = readFileSync(new URL('../../site/src/components/templates/parts/PropertyList.astro', import.meta.url), 'utf8');
-    const rule = source.match(/\.property-list \{([^}]*)/)?.[1] ?? '';
+    const source = readFileSync(new URL('../../site/src/components/shared/Facts.astro', import.meta.url), 'utf8');
+    const rule = source.match(/\.facts\[data-layout='lines'\] \{([^}]*)/)?.[1] ?? '';
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(min-content,\s*max-content\)\s+minmax\(min-content,\s*1fr\);/);
   });
 
@@ -269,11 +270,11 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(boxes[0]!)).toContain('STR 23 +6 Save +6');
 
     const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
-    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!).trim());
+    const headings = [...aside.matchAll(/<h2[^>]*class="section-heading section-heading--margin[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!).trim());
     expect(headings).toEqual(['On this page', 'Rules referenced', 'Casts · 5', 'Similar creatures']);
 
     // On this page links to Traits, Actions, and Legendary Actions, with matching ids in the body.
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['section-traits', 'Traits'],
       ['section-actions', 'Actions'],
@@ -282,7 +283,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     for (const id of ['section-traits', 'section-actions', 'section-legendary-actions']) expect(html).toContain(`id="${id}"`);
 
     // Rules referenced as term chips.
-    const chips = [...aside.matchAll(/<a class="term-chip"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+    const chips = [...aside.matchAll(/<a class="chip chip--rule"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
     expect(chips).toEqual(['Disadvantage', 'Concentration', 'Speed']);
 
     // Casts · 5 lists the five spells with key lines.
@@ -313,17 +314,17 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const similar = aside.slice(aside.indexOf('id="margin-similar"'));
     expect(textOf(similar)).toContain('Similar items');
     expect(similar).toContain('class="entry-row entry-row--homebrew"');
-    expect(similar).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(similar).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     // Mithral Armor is from the same source (SRD 5.2), so it stays untagged.
     expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
   });
 
   it('renders module/library-anomalies with a wide hero whose glance strip holds its lines, which its sheet leaves out', async () => {
     const html = await renderReal('module/library-anomalies');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const hero = html.slice(html.indexOf('entry-detail__hero'), sheetAt);
     const glance = hero.slice(hero.indexOf('module-glance'));
-    expect([...glance.matchAll(/<div class="glance__cell"[\s\S]*?<\/p>[\s\S]*?<\/p>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
+    expect([...glance.matchAll(/<div class="facts__cell"[\s\S]*?<\/dd>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
       'Length Multi-session',
       'Levels 5–7',
       'Encounters 12',
@@ -338,12 +339,12 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toMatch(/<h1[^>]*>Wizard<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Wizard<\/h[2-6]>/);
-    expect(html).not.toContain('entry-detail__subtitle');
+    expect(html).not.toContain('page-hero__subtitle');
     expect(html).toContain('Class · d6 hit die');
 
     // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip, its hit die drawn as the die.
     const heroAt = html.indexOf('entry-detail__hero');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const marginAt = html.indexOf('<aside class="entry-margin"');
     expect(heroAt).toBeGreaterThan(-1);
     expect(heroAt).toBeLessThan(sheetAt);
@@ -358,14 +359,14 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(textOf(glance)).toContain('Training Armor: None Weapons: Simple weapons');
     expect(textOf(glance)).toContain('Skills · choose 2 Arcana, History, Insight, Investigation, Medicine, Nature, Religion');
 
-    expect(html).toContain('<nav class="toc"');
+    expect(html).toContain('<nav class="page-contents page-contents--box"');
     expect(html).toMatch(/<section class="class-card class-progression[^"]*" id="section-progression"/);
     expect(html).toContain('data-progression-fallback');
     expect(html).toMatch(/<section class="class-section class-subclasses[^"]*" id="section-subclasses"/);
     expect(html.indexOf('data-subclass-id="evoker"')).toBeLessThan(html.indexOf('data-subclass-id="chronicler"'));
     expect(html).toMatch(/<section class="class-section class-equipment[^"]*" id="section-starting-equipment"/);
     expect(html).toMatch(/<section class="class-section class-spells[^"]*" id="section-spell-list"/);
-    expect(html).toMatch(/<section class="class-section class-multiclass[^"]*" id="section-multiclassing"/);
+    expect(html).toMatch(/<div class="callout[^"]*"[^>]*><div class="callout__body"[^>]*><section class="class-section[^"]*" id="section-multiclassing"/);
     expect(html).toMatch(/<details class="accordion class-section class-all-features"[^>]*id="section-all-features"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>All Wizard features<\/h2>/);
     expect(html).toMatch(/<h3 id="class-feature-wizard-spellcasting" class="feature-timeline__title"[^>]*>Spellcasting<\/h3>/);
@@ -375,7 +376,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(new Set(sectionIds).size).toBe(sectionIds.length);
 
     const aside = html.slice(marginAt);
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
     expect(tocLinks).toEqual([
       ['section-progression', 'Progression'],
@@ -388,7 +389,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
     // EntryMargin keeps Rules referenced chips on class pages.
     expect(aside).toContain('id="margin-rules-referenced"');
-    expect(aside).toContain('class="term-chip"');
+    expect(aside).toContain('class="chip chip--rule"');
 
     // Spells lists SRD spells first, then homebrew spells tagged in brown, marks rows past 8 as overflow, and includes Show all.
     const spells = aside.slice(aside.indexOf('id="margin-spells"'), aside.indexOf('</section>', aside.indexOf('id="margin-spells"')));
@@ -403,16 +404,16 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
   it('renders tool links in ClassGlanceStrip for Druid/Monk/Rogue, Any N skills for Bard, and joined primary abilities for Fighter', async () => {
     const druid = await renderReal('class/druid');
-    const druidGlance = druid.slice(druid.indexOf('class-glance'), druid.indexOf('<article class="entry-sheet"'));
+    const druidGlance = druid.slice(druid.indexOf('class-glance'), druid.indexOf('class="sheet entry-sheet"'));
     expect(druidGlance).toContain('Tools:');
     expect(druidGlance).toContain('<a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-herbalism-kit">Herbalism Kit</a>');
 
     const bard = await renderReal('class/bard');
-    const bardGlance = textOf(bard.slice(bard.indexOf('class-glance'), bard.indexOf('<article class="entry-sheet"')));
+    const bardGlance = textOf(bard.slice(bard.indexOf('class-glance'), bard.indexOf('class="sheet entry-sheet"')));
     expect(bardGlance).toContain('Skills · choose 3 Any 3 skills');
 
     const fighter = await renderReal('class/fighter');
-    const fighterGlance = textOf(fighter.slice(fighter.indexOf('class-glance'), fighter.indexOf('<article class="entry-sheet"')));
+    const fighterGlance = textOf(fighter.slice(fighter.indexOf('class-glance'), fighter.indexOf('class="sheet entry-sheet"')));
     expect(fighterGlance).toContain('Primary ability STR DEX Strength or Dexterity');
   });
 
@@ -422,7 +423,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html).toMatch(/<h1[^>]*>Evoker<\/h1>/);
 
     const heroAt = html.indexOf('entry-detail__hero');
-    const sheetAt = html.indexOf('<article class="entry-sheet"');
+    const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const marginAt = html.indexOf('<aside class="entry-margin"');
     expect(heroAt).toBeGreaterThan(-1);
     expect(heroAt).toBeLessThan(sheetAt);
@@ -440,7 +441,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const siblings = hero.slice(hero.indexOf('subclass-siblings'));
     expect(textOf(siblings)).toContain('Other Wizard subclasses');
     expect(siblings).toContain('href="/dnd-5e-2024/subclass/chronicler/"');
-    expect(siblings).toContain('<span class="status-tag status-tag--homebrew">Homebrew</span>');
+    expect(siblings).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     expect(textOf(siblings)).toContain('Record, Recall, and Rewrite');
 
     // Intro renders in the hero and is not duplicated inside .entry-body.
@@ -450,7 +451,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
     // 20-cell track: subclass cells jump to first feature at level; class cells link to parent class; neutral cells are spans.
     const track = hero.slice(hero.indexOf('subclass-track'));
-    expect(track.match(/class="subclass-track__cell\b/g)).toHaveLength(20);
+    expect(track.match(/class="level-badge level-badge--cell\b/g)).toHaveLength(20);
     expect(track).toContain('href="#class-feature-evoker-evocation-savant"');
     expect(track).toContain('href="#class-feature-evoker-sculpt-spells"');
     expect(track).toContain('href="#class-feature-evoker-empowered-evocation"');
@@ -460,14 +461,14 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     // Open level-medal timeline cards in .entry-body: level 3 has 1 solid + 1 repeat medal, and no collapsed accordion.
     const body = html.slice(sheetAt, marginAt);
     expect(body).not.toContain('<details');
-    expect(body.match(/feature-timeline__medal--repeat/g)).toHaveLength(1);
+    expect(body.match(/level-badge--repeat/g)).toHaveLength(1);
     expect(body).toMatch(/<h2 id="class-feature-evoker-evocation-savant"[^>]*>Evocation Savant<\/h2>/);
     expect(body).toMatch(/<h2 id="class-feature-evoker-overchannel"[^>]*>Overchannel<\/h2>/);
     expect(body).not.toContain('section-evocation-savant');
 
     // Margin On this page reuses #class-feature-<id> anchors without duplicate section-* ids.
     const aside = html.slice(marginAt);
-    const toc = aside.slice(aside.indexOf('entry-margin__toc-list'), aside.indexOf('</ul>', aside.indexOf('entry-margin__toc-list')));
+    const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
     expect([...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['class-feature-evoker-evocation-savant', 'Evocation Savant'],
       ['class-feature-evoker-potent-cantrip', 'Potent Cantrip'],
@@ -484,16 +485,16 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
 
   it('handles Paladin level-20 track bounds, Cleric Life Domain 3 features at level 3, Fighter level-18 track, and no-sibling omission', async () => {
     const devotion = await renderReal('subclass/oath-of-devotion');
-    const devotionTrack = devotion.slice(devotion.indexOf('subclass-track'), devotion.indexOf('<article class="entry-sheet"'));
+    const devotionTrack = devotion.slice(devotion.indexOf('subclass-track'), devotion.indexOf('class="sheet entry-sheet"'));
     expect(devotionTrack).toContain('href="#class-feature-oath-of-devotion-holy-nimbus"');
     const spans = [...devotionTrack.matchAll(/grid-column:\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
     expect(spans).toEqual([[3, 7], [7, 15], [15, 18], [18, 21]]);
     expect(spans.every(([s, e]) => s >= 1 && e <= 21 && s < e)).toBe(true);
 
     const life = await renderReal('subclass/life-domain');
-    const lifeBody = life.slice(life.indexOf('<article class="entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
+    const lifeBody = life.slice(life.indexOf('class="sheet entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
-    expect(lifeBody.match(/feature-timeline__medal--repeat/g)).toHaveLength(2);
+    expect(lifeBody.match(/level-badge--repeat/g)).toHaveLength(2);
     expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
 
     const champion = await renderReal('subclass/champion');
@@ -513,7 +514,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       },
     });
     expect(lone).not.toContain('subclass-siblings');
-    expect(lone).not.toContain('entry-hero--with-aside');
+    expect(lone).not.toContain('page-hero--with-aside');
   });
 
   it('keeps non-class detail pages inline unless wide-hero slots are provided', async () => {
@@ -531,7 +532,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
       },
     });
     expect(withSlots).toContain('entry-detail__hero');
-    expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('<article class="entry-sheet"'));
+    expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('class="sheet entry-sheet"'));
     expect(withSlots).toContain('probe-top');
     expect(withSlots).toContain('probe-aside');
     expect(withSlots).toContain('probe-footer');
@@ -565,7 +566,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   it('gives component margin rows their parent type accent (subclass / class) and renders rules as TermChips', async () => {
     const fireball = await renderReal('spell/fireball');
     const fireballMargin = fireball.slice(fireball.indexOf('<aside class="entry-margin"'));
-    expect(fireballMargin).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(fireballMargin).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
     expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/circle-of-the-land\/#class-feature-circle-of-the-land-circle-of-the-land-spells"><span class="entry-row__name">Circle of the Land › Circle of the Land Spells<\/span>/);
     expect(fireballMargin).toMatch(/<li class="entry-row" data-type="subclass"><a href="[^"]*\/dnd-5e-2024\/subclass\/fiend-patron\/#class-feature-fiend-patron-fiend-spells"><span class="entry-row__name">Fiend Patron › Fiend Spells<\/span>/);
     expect(fireballMargin).not.toContain('data-type="class-feature"');
@@ -633,16 +634,16 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
         ],
       },
     });
-    expect(html).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
+    expect(html).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-sphere">Sphere</a>');
     expect(html).toContain('<li class="entry-row" data-type="subclass"><a href="/dnd-5e-2024/subclass/circle-of-the-land/#class-feature-circle-spells"><span class="entry-row__name">Circle of the Land › Circle Spells</span></a></li>');
-    expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="status-tag status-tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
+    expect(html).toContain('<li class="entry-row entry-row--homebrew" data-type="creature"><a href="/dnd-5e-2024/creature/scaleblood-sorcerer/"><span class="entry-row__name">Scaleblood Sorcerer</span><span class="entry-row__key">CR 7 · Humanoid</span><span class="entry-row__line entry-row__source"><span class="tag tag--status tag--homebrew">Homebrew</span><span>Uncollected homebrew</span></span></a></li>');
     expect(html).toContain('<li class="entry-row" data-type="spell"><a href="/dnd-5e-2024/spell/lightning-bolt/"><span class="entry-row__name">Lightning Bolt</span><span class="entry-row__key">Level 3 · Evocation</span></a></li>');
   });
 
   it('renders spell/fireball with Classes · n and a tabbed Referenced by section (Creatures, Items, Character)', async () => {
     const html = await renderReal('spell/fireball');
     const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
-    const headings = [...aside.matchAll(/<h2[^>]*class="entry-margin__label[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
+    const headings = [...aside.matchAll(/<h2[^>]*class="section-heading section-heading--margin[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
       textOf(m[1]!).trim(),
     );
     expect(headings).toContain('Classes · 2');
@@ -732,17 +733,17 @@ describe('detail helpers and actions (docs/site.md#detail-page)', () => {
   it('copies the URL and reports success or refusal in the toast', async () => {
     const toast = vi.fn();
     const writeText = vi.fn().mockResolvedValue(undefined);
-    expect(await copyLink('https://example.com/entry/', { writeText }, toast)).toBe(true);
+    expect(await copyLink('https://example.com/entry/', undefined, { writeText }, toast)).toBe(true);
     expect(writeText).toHaveBeenCalledWith('https://example.com/entry/');
     expect(toast).toHaveBeenCalledWith('Link copied');
 
     toast.mockClear();
     const refused = vi.fn().mockRejectedValue(new Error('denied'));
-    expect(await copyLink('https://example.com/entry/', { writeText: refused }, toast)).toBe(false);
+    expect(await copyLink('https://example.com/entry/', undefined, { writeText: refused }, toast)).toBe(false);
     expect(toast).toHaveBeenCalledWith("Copying isn't allowed here");
 
     toast.mockClear();
-    expect(await copyLink('https://example.com/entry/', undefined, toast)).toBe(false);
+    expect(await copyLink('https://example.com/entry/', undefined, undefined, toast)).toBe(false);
     expect(toast).toHaveBeenCalledWith("Copying isn't allowed here");
   });
 

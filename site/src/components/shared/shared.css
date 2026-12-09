@@ -106,23 +106,32 @@
     padding: 0;
   }
 
-  /* A count badge: white on the accent, tabular; muted at zero. */
-  .button__count {
+  /* Count (Count.tsx): a pill is white on the accent, muted at zero; plain is tabular, at the Meta size. */
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count--pill {
     display: inline-grid;
     place-items: center;
-    min-inline-size: var(--button-count-size);
-    block-size: var(--button-count-size);
+    min-inline-size: var(--count-size);
+    block-size: var(--count-size);
     padding-inline: var(--space-3xs);
     border-radius: var(--chip-radius);
-    background: var(--button-count-bg);
-    color: var(--button-count-text);
-    font-size: var(--button-count-text-size);
-    font-variant-numeric: tabular-nums;
+    background: var(--count-bg);
+    color: var(--count-text);
+    font-size: var(--count-text-size);
 
     &[data-count='0'] {
-      background: var(--button-count-zero-bg);
-      color: var(--button-count-zero-text);
+      background: var(--count-zero-bg);
+      color: var(--count-zero-text);
     }
+  }
+
+  .count--plain {
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
   }
 
   /* Ghost: no border or ground until hovered. */
@@ -196,15 +205,138 @@
     cursor: pointer;
   }
 
-  /* Chip: a pressable pill for one value of a small range. */
+  /*
+   * Chip: one value as a pill. A toggle fills in the accent while pressed; a link or removable chip
+   * deepens on hover. Tone sets its color: `neutral` in ink, `rule` in the rule accent on slate, `type`
+   * in the nearest data-type accent.
+   */
   .chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    padding: var(--chip-padding);
+    border: var(--chip-border);
     border-radius: var(--chip-radius);
-    padding-inline: var(--space-2xs);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-family: var(--font-ui);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-quick),
+      background-color var(--duration-quick),
+      color var(--duration-quick);
 
-    &[aria-pressed='true'] {
-      background: var(--chip-pressed-bg);
-      color: var(--chip-pressed-text);
-      border-color: var(--chip-pressed-bg);
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-hover);
+      color: var(--chip-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .chip--rule {
+    border: var(--chip-rule-border);
+    color: var(--chip-rule-color);
+    font-size: var(--chip-size);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-rule-color);
+      background: var(--chip-rule-hover-bg);
+      color: var(--chip-rule-color);
+    }
+  }
+
+  .chip--type {
+    color: var(--accent);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--list-selected-bg);
+      color: var(--accent);
+    }
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--chip-pressed-bg);
+    color: var(--chip-pressed-text);
+    border-color: var(--chip-pressed-bg);
+  }
+
+  /* A chip that names something typed in text rather than linked: a dashed edge. */
+  .chip--dashed {
+    border-style: dashed;
+  }
+
+  /* A price: tinted, in bold figures. */
+  .chip--gp {
+    border-color: transparent;
+    background: var(--class-equip-gp-bg);
+    color: var(--class-equip-gp-text);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A casting time in a table: tinted by how long it takes. */
+  .chip[data-cast] {
+    border-color: transparent;
+    background: var(--cast-bg);
+    color: var(--cast-text);
+    padding: var(--cast-pill-padding);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+  }
+
+  .chip[data-cast='bonus-action'] {
+    background: var(--cast-bonus-bg);
+    color: var(--cast-bonus-text);
+  }
+
+  .chip[data-cast='reaction'] {
+    background: var(--cast-reaction-bg);
+    color: var(--cast-reaction-text);
+  }
+
+  .chip[data-cast='minute'],
+  .chip[data-cast='hour'] {
+    background: var(--cast-long-bg);
+    color: var(--cast-long-text);
+  }
+
+  /* A class's abbreviation in a table: a small tinted circle. */
+  .chip--abbr {
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    inline-size: var(--class-pill-size);
+    block-size: var(--class-pill-size);
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--class-pill-font-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* A class on a spell: tinted, with no border. */
+  .chip--class {
+    padding: var(--class-chip-padding);
+    border-color: transparent;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+
+    &:is(a):hover {
+      background: var(--class-pill-bg);
+      color: var(--class-pill-text);
+      text-decoration: underline;
     }
   }
 
@@ -299,39 +431,154 @@
     overflow-wrap: anywhere;
   }
 
-  /* Section head: a small-caps title and its description, an action at the far end, ruled under. */
-  .section-head {
+  /* Section heading: a small-caps title and its description, an action at the far end, ruled under; or in the margin, a label over a rule. */
+  .section-heading--page {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-3xs) var(--space-s);
     padding-block-end: var(--space-2xs);
-    border-block-end: var(--section-head-rule);
+    border-block-end: var(--section-heading-rule);
   }
 
-  .section-head__title {
+  .section-heading__title {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--section-head-title-size);
     font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
   }
 
-  .section-head--accent .section-head__title {
+  /* A deeper heading keeps its level's size. */
+  .section-heading__title:is(h1, h2) {
+    font-size: var(--section-title-size);
+  }
+
+  .section-heading--margin {
+    margin: 0;
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--section-heading-rule);
+    line-height: var(--leading-ui);
+  }
+
+  .section-heading--accent .section-heading__title {
     color: var(--accent);
   }
 
-  .section-head__description {
+  .section-heading__description {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
-  .section-head__action {
+  .section-heading__action {
     margin-inline-start: auto;
     font-family: var(--font-ui);
     font-weight: var(--font-weight-label);
+  }
+
+  /* Level badge: the medal on a timeline, a cell in the subclass track, and the number beside a line of text. */
+  .level-badge--medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--feature-medal-size);
+    block-size: var(--feature-medal-size);
+    border-radius: var(--chip-radius);
+    border: var(--border-width-strong) solid var(--accent);
+    background: var(--feature-medal-bg);
+    color: var(--feature-medal-text);
+  }
+
+  .level-badge--repeat {
+    background: var(--feature-medal-repeat-bg);
+    color: var(--feature-medal-repeat-text);
+  }
+
+  /* A timeline's rail is as wide as its widest marker: narrow only when every marker is a dot. */
+  .feature-timeline:not(:has(.level-badge--medal:not(.level-badge--dot))) {
+    --feature-medal-col: var(--feature-dot-col);
+  }
+
+  .level-badge--dot {
+    inline-size: var(--feature-dot-size);
+    block-size: var(--feature-dot-size);
+    border-radius: var(--radius-pill);
+    background: var(--feature-medal-bg);
+  }
+
+  .level-badge__top {
+    font-family: var(--font-ui);
+    font-size: var(--feature-medal-top-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .level-badge__num {
+    font-family: var(--font-display);
+    font-size: var(--feature-medal-num-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+  }
+
+  .level-badge--cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--subclass-track-cell-height);
+    border-radius: var(--subclass-track-cell-radius);
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-cell-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  .level-badge--subclass {
+    background: var(--subclass-track-subclass-bg);
+    color: var(--subclass-track-subclass-text);
+
+    &:hover {
+      color: var(--subclass-track-subclass-text);
+    }
+  }
+
+  .level-badge--class {
+    background: var(--subclass-track-class-bg);
+    color: var(--subclass-track-class-text);
+
+    &:hover {
+      color: var(--subclass-track-class-text);
+    }
+  }
+
+  .level-badge--neutral {
+    background: var(--subclass-track-neutral-bg);
+    color: var(--subclass-track-neutral-text);
+  }
+
+  /* The inline badge reads its shape from custom properties, so a container (the Contents box) can round it. */
+  .level-badge--inline {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-inline-size: var(--level-badge-size);
+    padding-inline: var(--level-badge-padding);
+    border: var(--level-badge-border);
+    border-radius: var(--level-badge-radius);
+    background: var(--level-badge-bg);
+    color: var(--level-badge-text);
+    font-family: var(--font-ui);
+    font-size: var(--level-badge-font-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Entry rows: a list that flows in as many columns as fit, each row ruled under. */
@@ -413,6 +660,69 @@
     color: var(--color-text-muted);
   }
 
+  /* A ref row: an object a part refers to, a thumbnail and its line, stacked in a short list. */
+  .entry-rows--ref {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .entry-row--ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    border-block-end: 0;
+  }
+
+  /* An option in a listbox, a link or a plain row: its name, and its key line at the right. */
+  .entry-row--option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs) var(--space-s);
+    border-block-end: 0;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    --entry-row-key-color: var(--accent-rule);
+
+    &[data-type] {
+      --entry-row-key-color: var(--accent);
+    }
+
+    &:hover {
+      background: var(--color-sheet-raised);
+      color: var(--color-text);
+    }
+
+    &[aria-selected='true'],
+    &[aria-selected='true']:hover {
+      background: var(--palette-selected-bg);
+      color: var(--palette-selected-text);
+      --entry-row-key-color: var(--palette-selected-text);
+    }
+
+    & .entry-row__name {
+      font-family: var(--font-body);
+      font-weight: var(--font-weight-body);
+    }
+
+    & .entry-row__key {
+      flex-shrink: 0;
+      color: var(--entry-row-key-color);
+    }
+  }
+
+  .entry-row__match {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gilt);
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-3xs);
+  }
+
   .entry-row__source {
     display: flex;
     flex-wrap: wrap;
@@ -421,58 +731,80 @@
     margin-block-start: var(--space-3xs);
   }
 
-  /* Status tag: the status word, uppercase and tracked, in its color on its tint. */
-  .status-tag {
+  /*
+   * Tag: a small uppercase mark. `status` is the status word in its color on its tint; `solid` is
+   * white on the status color. `badge` is a short value, outlined, or filled in the accent with
+   * `solid`. `short` is "HB" or "SRD".
+   */
+  .tag {
     display: inline-block;
     padding-inline: var(--space-2xs);
-    border-radius: var(--status-tag-radius);
-    background: var(--color-official-bg);
-    color: var(--color-official);
+    border-radius: var(--tag-radius);
     font-family: var(--font-ui);
-    font-size: var(--status-tag-size);
+    font-size: var(--tag-size);
     font-weight: var(--font-weight-strong);
     letter-spacing: var(--label-tracking);
     line-height: var(--leading-ui);
     text-transform: uppercase;
   }
 
-  .status-tag--homebrew {
+  .tag--official {
+    background: var(--color-official-bg);
+    color: var(--color-official);
+  }
+
+  .tag--homebrew {
     background: var(--color-homebrew-bg);
     color: var(--color-homebrew);
   }
 
-  /* A solid status tag, a source band's: white on its status color. */
-  .status-tag--solid {
+  .tag--status.tag--solid {
     background: var(--color-official);
     color: var(--color-on-status);
   }
 
-  .status-tag--solid.status-tag--homebrew {
+  .tag--status.tag--solid.tag--homebrew {
     background: var(--color-homebrew);
   }
 
-  /* Term chip: a rule as a pill on the sheet, slate-tinted and deepening on hover. */
-  .term-chip {
-    display: inline-block;
-    padding: var(--control-padding-block) var(--space-xs);
-    border: var(--term-chip-border);
-    border-radius: var(--chip-radius);
-    background: var(--sheet-bg);
-    color: var(--term-chip-color);
-    font-family: var(--font-ui);
-    font-size: var(--term-chip-size);
-    line-height: var(--leading-ui);
-    text-decoration: none;
-    transition:
-      border-color var(--duration-quick),
-      background-color var(--duration-quick),
-      color var(--duration-quick);
+  .tag--short {
+    padding-inline: var(--space-3xs);
+    font-size: var(--tag-short-size);
+    letter-spacing: 0;
+  }
 
-    &:hover {
-      border-color: var(--term-chip-hover);
-      background: var(--term-chip-hover-bg);
-      color: var(--term-chip-hover);
-    }
+  .tag--badge {
+    padding: var(--tag-badge-padding);
+    border: var(--border-width-strong) solid var(--tag-save-color);
+    border-radius: var(--tag-badge-radius);
+    background: transparent;
+    color: var(--tag-save-color);
+    font-size: var(--tag-badge-size);
+    letter-spacing: 0;
+    line-height: var(--leading-tight);
+    text-transform: none;
+  }
+
+  .tag--badge.tag--solid {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--color-on-accent);
+  }
+
+  .tag--badge.tag--type:not(.tag--solid) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* A subclass's name in the class level slider: amber on its tint, tracked. */
+  .tag--subclass {
+    padding: 0 var(--space-2xs);
+    border-color: transparent;
+    background: var(--tag-subclass-bg);
+    color: var(--tag-subclass-text);
+    font-size: var(--tag-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
   }
 
   /*
@@ -537,23 +869,16 @@
   }
 
   /*
-   * A drawer: a modal dialog from the right edge, the full width on phones, over the ink scrim
-   * blurred behind. Its head and foot are fixed and its body scrolls; the sheet fills the dialog,
-   * so a click on the dialog itself is on the scrim.
+   * The dialog (Dialog.tsx): a modal over the ink scrim blurred behind. `right` is a drawer from the
+   * page's right edge, the full width on phones; `bottom` a sheet risen to near the top; `center`
+   * holds the caller's own markup. A sheet's head and foot are fixed and its body scrolls; the sheet
+   * fills the dialog, so a click on the dialog itself is on the scrim.
    */
-  .drawer {
-    inset-block: 0;
-    inset-inline: auto 0;
-    inline-size: min(var(--modal-drawer-width), 100%);
-    max-inline-size: 100%;
-    block-size: 100dvb;
-    max-block-size: 100dvb;
+  .dialog {
     margin: 0;
     padding: 0;
     border: 0;
-    background: var(--modal-drawer-bg);
     color: var(--color-text);
-    box-shadow: var(--modal-drawer-shadow);
 
     &::backdrop {
       background: var(--modal-drawer-scrim);
@@ -561,7 +886,38 @@
     }
   }
 
-  .drawer__sheet {
+  .dialog--right,
+  .dialog--bottom {
+    background: var(--modal-drawer-bg);
+    box-shadow: var(--modal-drawer-shadow);
+  }
+
+  .dialog--right {
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(var(--modal-drawer-width), 100%);
+    max-inline-size: 100%;
+    block-size: 100dvb;
+    max-block-size: 100dvb;
+  }
+
+  /* Risen from the bottom: the full width, to near the top, its top corners rounded. */
+  .dialog--bottom {
+    inset: var(--modal-sheet-top) 0 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: none;
+    border-radius: var(--modal-sheet-radius);
+  }
+
+  /* Centered: the browser's own centering, the caller's markup drawing the sheet. */
+  .dialog--center {
+    background: transparent;
+    overflow: visible;
+  }
+
+  .dialog__sheet {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     block-size: 100%;
@@ -569,7 +925,7 @@
     padding-inline-end: env(safe-area-inset-right);
   }
 
-  .drawer__head {
+  .dialog__head {
     display: flex;
     align-items: start;
     justify-content: space-between;
@@ -578,37 +934,48 @@
     border-block-end: var(--modal-drawer-rule);
   }
 
-  .drawer__body {
+  .dialog__body {
     overflow-y: auto;
     padding: var(--modal-drawer-padding);
   }
 
-  .drawer__foot {
+  .dialog__foot {
     padding: var(--modal-drawer-padding);
     border-block-start: var(--modal-drawer-rule);
     background: var(--modal-drawer-foot-bg);
   }
 
-  /* Risen from the bottom: the full width, to near the top, its top corners rounded. */
-  .drawer--bottom {
-    inset: var(--modal-sheet-top) 0 0;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: none;
-    border-radius: var(--modal-sheet-radius);
-  }
-
   /* The style guide's still copy: in place, not modal, as tall as its content. */
-  .drawer--sample {
+  .dialog--sample {
     position: static;
     block-size: auto;
     max-block-size: none;
   }
 
-  /* The popover (Popover.tsx): placed by its script under its button, scrolling on its own. */
-  .popover {
+  /*
+   * The floating surface (Floating.tsx): one look for the filter popovers, the hover preview, and
+   * the header search's dropdown. Placed by its script, or by its wrapper for the search menu.
+   */
+  .floating {
+    z-index: var(--z-floating);
+    background: var(--sheet-bg);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+  }
+
+  .floating--popover,
+  .floating--hover {
     position: fixed;
-    z-index: 5;
+  }
+
+  .floating--sample {
+    position: static;
+  }
+
+  /* A button's popover: scrolls on its own, holding a label over its controls. */
+  .floating--popover {
     display: grid;
     align-content: start;
     gap: var(--space-2xs);
@@ -618,33 +985,24 @@
     max-block-size: min(var(--popover-height), 80vh);
     overflow-y: auto;
     padding: var(--space-xs);
-    background: var(--sheet-bg);
-    border: var(--popover-border);
-    border-radius: var(--popover-radius);
-    box-shadow: var(--shadow-float);
     font-family: var(--font-ui);
   }
 
-  .popover__label {
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+  /* A preview in place: a head, a body that scrolls, and a foot. */
+  .floating--hover {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
+    max-block-size: var(--hover-preview-max-height);
+    overflow: hidden;
   }
 
-  /* A centered modal dialog (Modal.tsx): reset browser defaults and use the shared ink scrim. */
-  .modal {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-text);
-    overflow: visible;
-
-    &::backdrop {
-      background: var(--modal-drawer-scrim);
-      backdrop-filter: blur(var(--modal-drawer-blur));
-    }
+  .floating__label {
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
   }
 
   /* Segmented control: mutually exclusive choices in one bordered group, active option paper on ink. */
@@ -690,6 +1048,16 @@
     }
   }
 
+  /* Sheet: the raised surface under a page's content. */
+  .sheet {
+    min-inline-size: 0;
+    padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
+    border: var(--sheet-border);
+    border-radius: var(--sheet-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--sheet-shadow);
+  }
+
   /* Callout: tinted inset note box, title in the entry's accent. */
   .callout {
     background: var(--callout-bg);
@@ -701,12 +1069,27 @@
 
   .callout__title {
     margin: 0 0 var(--space-3xs);
-    font-family: var(--callout-title-font);
-    font-size: var(--callout-title-size);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: var(--callout-title-tracking);
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--callout-title-color);
+  }
+
+  /* Read-aloud: text a part reads out, set off with an accent bar; italic and softened on screen. */
+  .callout--read-aloud {
+    border-radius: 0;
+    border-inline-start: var(--border-width-strong) solid var(--accent);
+    background: var(--kit-read-aloud-bg);
+    padding: var(--space-2xs) var(--space-s);
+  }
+
+  :where(.statblock[data-mode='screen']) .callout--read-aloud {
+    border-inline-start-width: var(--kit-read-aloud-bar-width);
+    border-radius: var(--kit-read-aloud-radius);
+    background: var(--kit-read-aloud-screen-bg);
+    font-style: italic;
   }
 
   .callout__body {
@@ -810,8 +1193,8 @@
   }
 
   .tabs__sublabel {
-    font-size: var(--tabs-sublabel-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--tabs-count-color);
@@ -902,8 +1285,8 @@
     border-block-start: var(--preview-border);
   }
 
-  .preview-pane__intro {
-    flex: 1;
+  /* The panel head (PanelHead.tsx). */
+  .panel-head {
     display: grid;
     gap: var(--space-3xs);
     min-inline-size: 0;
@@ -911,30 +1294,45 @@
     & > .source-band {
       justify-self: start;
     }
+
+    & > * {
+      margin: 0;
+    }
   }
 
-  .preview-pane__top {
+  .panel-head__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2xs);
   }
 
-  .preview-pane__key {
+  .panel-head__eyebrow {
     min-inline-size: 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--accent);
+    margin: 0;
+    --label-color: var(--accent);
   }
 
-  .preview-pane__name {
+  .panel-head--rule .panel-head__eyebrow {
+    --label-color: var(--accent-rule);
+  }
+
+  .panel-head__title {
     font-family: var(--font-display);
-    font-size: var(--preview-name-size);
+    font-size: var(--panel-title-size);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
     line-height: var(--leading-heading);
     overflow-wrap: anywhere;
+  }
+
+  .panel-head__subtitle {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .preview-body__status {
+    color: var(--color-text-muted);
   }
 
   .preview-pane__actions {
@@ -954,7 +1352,7 @@
     justify-content: space-between;
     gap: var(--space-3xs) var(--space-s);
     font-family: var(--font-ui);
-    font-size: var(--preview-foot-size);
+    font-size: var(--meta-size);
     color: var(--color-text-muted);
   }
 
@@ -988,5 +1386,176 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--space-xs);
+  }
+}
+
+/*
+ * DataTable's static layout (components/shared/DataTable.tsx): a read-only table in the markdown
+ * tables' box with the same head (base.css), plus the layout's own row styles, density, and scroll.
+ */
+@layer components {
+  .data-table {
+    & th[scope='row'] {
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      text-transform: none;
+      color: inherit;
+      border-block-end: var(--border-width) solid var(--color-rule);
+    }
+
+    & tbody tr:last-child :is(td, th[scope='row']) {
+      border-block-end: 0;
+    }
+
+    & td,
+    & th[scope='row'] {
+      vertical-align: middle;
+    }
+
+    &[data-density='compact'] :is(th, td) {
+      padding-block: calc(var(--table-cell-padding-block) / 2);
+    }
+
+    &[data-hover] tbody tr {
+      transition: background-color var(--duration-quick);
+
+      &:hover :is(td, th) {
+        background: var(--list-row-hover);
+      }
+    }
+
+    &[data-scroll] {
+      max-block-size: var(--class-spells-scroll-max);
+      overflow: auto;
+
+      & thead th {
+        position: sticky;
+        inset-block-start: 0;
+      }
+    }
+
+    & tbody tr[data-flash='true'] {
+      animation: row-flash var(--duration-highlight) ease-out;
+    }
+  }
+
+  /* A row or section the reader was sent to flashes once. */
+  @keyframes row-flash {
+    0% {
+      background-color: var(--rules-flash-bg);
+    }
+
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  @media print {
+    .data-table[data-scroll] {
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
+}
+
+/* DataTable's ability-strip layout: the six ability scores as a strip of boxes on screen. */
+@layer components {
+  .ability-strip {
+    display: grid;
+    grid-template-columns: repeat(var(--ability-strip-columns), minmax(0, 1fr));
+    gap: var(--ability-strip-gap);
+    font-family: var(--font-ui);
+    break-inside: avoid;
+  }
+
+  .ability-strip__box {
+    text-align: center;
+    padding: var(--ability-box-padding);
+    border-radius: var(--statblock-box-radius);
+    background: var(--ability-box-bg);
+    border: var(--border-width) solid var(--color-rule);
+  }
+
+  .ability-strip__ability {
+    display: block;
+    font-family: var(--statblock-label-font);
+    font-size: var(--ability-label-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--ability-label-tracking);
+    color: var(--accent);
+  }
+
+  .ability-strip__score {
+    font-size: var(--ability-score-size);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text);
+    line-height: var(--leading-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ability-strip__mod {
+    font-size: var(--ability-mod-size);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: var(--space-3xs);
+  }
+
+  .ability-strip__save {
+    display: block;
+    font-size: var(--ability-save-size);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ability-strip__save--proficient {
+    color: var(--accent);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .ability-table {
+    inline-size: 100%;
+    text-align: center;
+
+    & th {
+      font-family: var(--statblock-label-font);
+      font-weight: var(--font-weight-label);
+    }
+
+    & thead th {
+      color: var(--accent);
+    }
+  }
+
+  /* Search field: a boxed input with an icon; the ring goes around the whole field. */
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    block-size: var(--filter-button-height);
+    padding-inline: var(--space-2xs);
+    border: var(--control-border);
+    border-radius: var(--control-radius);
+    background: var(--control-bg);
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      outline: none;
+    }
+
+    &:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
   }
 }

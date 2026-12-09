@@ -4,7 +4,7 @@ import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
 import { FilterControl } from '../../../site/src/components/gallery/Filters.tsx';
-import Table from '../../../site/src/components/gallery/Table.tsx';
+import DataTable from '../../../site/src/components/shared/DataTable.tsx';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
 import { chipFacets, loadSchemas } from '../../../site/src/lib/gallery/facet-data.ts';
 import { libraryMenu } from '../../../site/src/lib/gallery/menu.ts';
@@ -132,7 +132,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
     expect(hound).toContain('<td class="list-table__cell list-table__first list-table__number">2</td>');
     expect(hound).toContain('<td class="list-table__cell">Monstrosity</td>');
-    expect(hound).toContain('<span class="hb-tag" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
+    expect(hound).toContain('<span class="tag tag--short tag--homebrew list-table__hb" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
   });
 
   it('marks priority columns, so they hide as the table narrows', () => {
@@ -154,7 +154,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('draws a class’s hit die as its die, named for assistive technology', () => {
     const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
     const info = config.types.get('dnd-5e-2024/class')!;
-    const html = renderToString(h(Table, { records: records.filter((r) => r.type === 'class'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
+    const html = renderToString(h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'class'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
     expect(html).toMatch(/<span class="die list-table__die" data-die="d\d+" title="D\d+"><svg class="die__art"[^>]*aria-hidden="true"/);
     expect(html).toMatch(/<span class="visually-hidden">D\d+<\/span>/);
   });
@@ -162,9 +162,9 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('reads the spell’s school glyph, cast pill, and class abbreviation pills with accessible names, and a missing value as a dash', () => {
     const lance = row(render({ initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">E</span><span class="visually-hidden">Evocation</span></span>');
-    expect(lance).toContain('<span class="list-table__cast" data-cast="action">Action</span>');
-    expect(lance).toContain('<span class="list-table__abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
-    expect(lance).toContain('<span class="list-table__abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
+    expect(lance).toContain('<span class="chip chip--neutral" data-cast="action">Action</span>');
+    expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
+    expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
     expect(lance).toContain('<span class="list-table__missing">—</span>');
   });
 
@@ -177,9 +177,9 @@ describe('the table (docs/site.md#gallery "The table")', () => {
     const asc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:asc' });
     expect(asc.match(/<tbody>/g)).toHaveLength(2);
     expect(asc).toContain('<span class="list-table__group-title">Cantrips</span>');
-    expect(asc).toContain('<span class="list-table__group-count">2 spells</span>');
+    expect(asc).toContain('<span class="count count--plain">2 spells</span>');
     expect(asc).toContain('<span class="list-table__group-title">Level 3</span>');
-    expect(asc).toContain('<span class="list-table__group-count">1 spell</span>');
+    expect(asc).toContain('<span class="count count--plain">1 spell</span>');
     expect(asc.indexOf('Cantrips')).toBeLessThan(asc.indexOf('Level 3'));
 
     const desc = render({ records: spells, initialQuery: '?f.type=spell&sort=stats.level:desc' });
@@ -203,7 +203,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   it('renders statically without sort buttons or bookmarks, as the page does without JavaScript', () => {
     const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
     const info = config.types.get('dnd-5e-2024/creature')!;
-    const html = renderToString(h(Table, { records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
+    const html = renderToString(h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort: info.defaultSort }));
     expect(html).not.toContain('<button');
     expect(html).toContain('>Cinder Hound</a>');
     expect(html).toContain('aria-sort="ascending"');
@@ -222,22 +222,22 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
   it('show a homebrew card’s Homebrew tag and author', () => {
     const html = render({ initialQuery: '?f.type=spell' });
     // Spells open as a table; switch the fixture's type to cards by rendering classes' view.
-    expect(html).toContain('hb-tag');
+    expect(html).toContain('tag--short');
     const wizardry = records.map((r) => (r.type === 'class' ? { ...r, author: 'bardic-inspiration', source: null } : r));
     const cardHtml = card(render({ records: wizardry, initialQuery: '?f.type=class' }), records.find((r) => r.type === 'class')!.name);
-    expect(cardHtml).toMatch(/<p class="card__foot"><span class="card__homebrew">Homebrew<\/span><span class="card__source">Uncollected homebrew · by bardic-inspiration<\/span><\/p>/);
+    expect(cardHtml).toMatch(/<p class="card__foot"><span class="tag tag--status tag--homebrew card__tag">Homebrew<\/span><span class="card__source">Uncollected homebrew · by bardic-inspiration<\/span><\/p>/);
   });
 
   it('show art only when the entry has it, and a map’s diagram as its thumbnail', () => {
     const withArt = records.map((r) => (r.type === 'class' ? { ...r, image: 'assets/images/x.webp' } : r));
-    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="card__art" src="\/ttrpg-library\/assets\/images\/x\.webp"/);
+    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="media media--art" src="\/ttrpg-library\/assets\/images\/x\.webp"/);
     const diagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" class="diagram card__diagram" aria-hidden="true" focusable="false"><rect class="zone" x="0" y="0" width="5" height="5" /></svg>';
     const cistern = record({ id: 'sunken-cistern', type: 'map', name: 'Sunken Cistern', diagram, facets: { 'stats.scale': 'dungeon' } });
     const html = render({ records: [...records, cistern], initialQuery: '?f.type=map', subtitles: { [cistern.url]: 'Dungeon map' } });
     expect(cards(html)).toBe(1);
-    expect(html).toContain(`<div class="card__thumbnail">${diagram}</div>`);
+    expect(html).toContain(`<span class="media media--thumbnail media--diagram">${diagram}</span>`);
     expect(html).toContain('<p class="card__subtitle">Dungeon map</p>');
-    expect(html).not.toContain('card__art');
+    expect(html).not.toContain('media--art');
   });
 
   it('leave out a subtitle that only names the type', () => {
@@ -263,7 +263,7 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
       const blinded = card(fresh('?f.type=condition'), 'Blinded');
       expect(blinded).toContain('href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-blinded"');
       expect(blinded).not.toContain('card__summary');
-      expect(blinded).not.toContain('card__homebrew');
+      expect(blinded).not.toContain('card__tag');
       expect(blinded).toContain('aria-label="Add Blinded to collection"');
     });
 

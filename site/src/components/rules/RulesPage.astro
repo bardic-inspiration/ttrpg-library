@@ -9,14 +9,16 @@ import { entryPath } from '../../lib/library';
 import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
 import type { RulesPage } from '../../../../lib/rules';
+import Contents from '../shared/Contents.astro';
+import PageHero from '../shared/PageHero.astro';
+import SearchField from '../shared/SearchField.tsx';
+import Sheet from '../shared/Sheet.astro';
 import CrossListed from './CrossListed.astro';
-import GroupSection from './GroupSection.astro';
+import RuleSection from './RuleSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
-import ProseSection from './ProseSection.astro';
 import RulesListSection from './RulesListSection.astro';
 import RulesTable from './RulesTable.astro';
 import SearchableList from './SearchableList.astro';
-import TextSection from './TextSection.astro';
 
 interface Props {
   ctx: RulesContext;
@@ -46,92 +48,57 @@ const isList = page.layout === 'list';
   {!isList && contents.length > 0 && (
     <aside class="rules-toc" aria-label="On this page">
       {showFind && (
-        <div class="rules-toc__find">
-          <label for="rules-find" class="visually-hidden">Find in {page.title}</label>
-          <input id="rules-find" type="search" placeholder={`Find in ${page.title}…`} data-rules-find />
-        </div>
+        <SearchField id="rules-find" label={`Find in ${page.title}`} placeholder={`Find in ${page.title}…`} attrs={{ 'data-rules-find': '' }} />
       )}
-      <nav class="rules-toc__nav" aria-label="Contents">
-        <ul class="rules-toc__list">
-          {contents.map((item) => (
-            <li data-rules-toc-item data-rules-title={item.label}>
-              {item.id ? <a href={`#${item.id}`}>{item.label}</a> : <span class="rules-toc__label">{item.label}</span>}
-              {item.children && item.children.length > 0 && (
-                <ul class="rules-toc__sublist">
-                  {item.children.map((child) => (
-                    <li>
-                      {child.id ? <a href={`#${child.id}`}>{child.label}</a> : <span>{child.label}</span>}
-                      {child.children && child.children.length > 0 && (
-                        <ul class="rules-toc__sublist">
-                          {child.children.map((grand) => (
-                            <li>{grand.id ? <a href={`#${grand.id}`}>{grand.label}</a> : <span>{grand.label}</span>}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Contents layout="rail" items={contents} label="Contents" />
     </aside>
   )}
 
   {isList ? (
     <div class="rules-list-page">
-      <header class="rules-hero">
-        <p class="eyebrow rules-hero__eyebrow">Rules</p>
-        <h1 class="rules-hero__title">{page.title}</h1>
-        <p class="rules-hero__summary">{sectionCount}</p>
-      </header>
+      <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
       {intro && (
-        <article class="rules-page rules-sheet">
-          <ProseSection ctx={ctx} section={intro} level={2} />
-        </article>
+        <Sheet class="rules-page">
+          <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />
+        </Sheet>
       )}
 
       {runs.map((run) =>
         run[0]!.kind === 'primitives' ? (
           <RulesListSection ctx={ctx} block={run[0] as Extract<Block, { kind: 'primitives' }>} />
         ) : (
-          <article class="rules-page rules-sheet">
+          <Sheet class="rules-page">
             {run.map((block) => {
-              if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
+              if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={block} level={2} top />;
               if (block.kind === 'group') {
                 const slash = block.group.indexOf('/');
                 const tree = ctx.data.groups.get(block.group.slice(0, slash));
-                return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
+                return tree && <RuleSection kind="group" ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} />;
               }
               return null;
             })}
-          </article>
+          </Sheet>
         ),
       )}
 
       {extensions.length > 0 && (
-        <section class="rules-page rules-sheet rules-list-extensions">
-          <TextSection class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
+        <Sheet as="section" class="rules-page rules-list-extensions">
+          <RuleSection kind="text" class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
             <Fragment slot="title">Extensions</Fragment>
             <SearchableList label="Search extensions" items={extensions} />
-          </TextSection>
-        </section>
+          </RuleSection>
+        </Sheet>
       )}
     </div>
   ) : (
-    <article class="rules-page rules-sheet">
-      <header class="rules-hero">
-        <p class="eyebrow rules-hero__eyebrow">Rules</p>
-        <h1 class="rules-hero__title">{page.title}</h1>
-        <p class="rules-hero__summary">{sectionCount}</p>
-      </header>
+    <Sheet class="rules-page">
+      <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
-      {intro && <ProseSection ctx={ctx} section={intro} level={2} />}
+      {intro && <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />}
 
       {blocks.map((block) => {
-        if (block.kind === 'prose') return <ProseSection ctx={ctx} section={block} level={2} top />;
+        if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={block} level={2} top />;
         if (block.kind === 'primitives') {
           if (block.view === 'table') {
             return <RulesTable ctx={ctx} primitives={blockPrimitives(ctx.data, block)} />;
@@ -142,16 +109,16 @@ const isList = page.layout === 'list';
         }
         const slash = block.group.indexOf('/');
         const tree = ctx.data.groups.get(block.group.slice(0, slash));
-        return tree && <GroupSection ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} table={block.view === 'table'} />;
+        return tree && <RuleSection kind="group" ctx={ctx} tree={tree} id={block.group.slice(slash + 1)} level={2} table={block.view === 'table'} />;
       })}
 
       {extensions.length > 0 && (
-        <TextSection class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
+        <RuleSection kind="text" class="rules-page__extensions" id={EXTENSIONS_SECTION} level={2} copyTitle="Extensions" top>
           <Fragment slot="title">Extensions</Fragment>
           <SearchableList label="Search extensions" items={extensions} />
-        </TextSection>
+        </RuleSection>
       )}
-    </article>
+    </Sheet>
   )}
 </div>
 
@@ -202,98 +169,9 @@ const isList = page.layout === 'list';
       min-inline-size: 0;
     }
 
-    .rules-toc__find input {
-      inline-size: 100%;
-      box-sizing: border-box;
-      font-size: var(--text-small);
-    }
-
-    .rules-toc__list,
-    .rules-toc__sublist {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .rules-toc__list {
-      font-family: var(--font-ui);
-      font-size: var(--rules-toc-size);
-      line-height: var(--leading-ui);
-
-      & li[hidden] {
-        display: none;
-      }
-
-      & a {
-        display: block;
-        padding: var(--space-3xs) 0 var(--space-3xs) var(--space-xs);
-        border-inline-start: var(--border-width-strong) solid var(--color-rule-strong);
-        color: var(--color-text-secondary);
-        text-decoration: none;
-        transition:
-          border-color var(--duration-quick),
-          color var(--duration-quick);
-
-        &:hover,
-        &:focus-visible {
-          border-inline-start-color: var(--accent-rule);
-          color: var(--accent-rule);
-          text-decoration: none;
-        }
-
-        &[aria-current='location'] {
-          border-inline-start-color: var(--accent-rule);
-          color: var(--color-text);
-          font-weight: var(--font-weight-strong);
-        }
-      }
-    }
-
-    .rules-toc__sublist a {
-      padding-inline-start: var(--space-m);
-    }
-
-    .rules-sheet {
-      min-inline-size: 0;
-      padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
-      border: var(--sheet-border);
-      border-radius: var(--sheet-radius);
-      background: var(--sheet-bg);
-      box-shadow: var(--sheet-shadow);
-    }
-
-    .rules-hero {
-      position: relative;
-      display: grid;
-      gap: var(--space-3xs);
-      padding-block-end: var(--space-s);
-      border-block-end: var(--border-width-strong) solid var(--color-rule-strong);
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block-end: calc(var(--border-width-strong) * -1);
-        inline-size: var(--detail-hero-bar-width);
-        block-size: var(--detail-hero-bar-height);
-        background: var(--accent-rule);
-      }
-    }
-
-    .rules-hero__eyebrow {
-      margin: 0;
-      --eyebrow-color: var(--accent-rule);
-    }
-
-    .rules-hero__title {
-      margin: 0;
-    }
-
-    .rules-hero__summary {
-      margin: 0;
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      color: var(--color-text-muted);
+    /* A rules title block's rule and bar read in the rules' neutral accent. */
+    .rules-layout :global(.page-hero) {
+      --page-hero-accent: var(--accent-rule);
     }
 
     .rules-page > :global(* + *) {
@@ -309,15 +187,23 @@ const isList = page.layout === 'list';
       }
 
       &[data-flash='true'] {
-        animation: rule-flash var(--duration-highlight) ease-out;
+        animation: row-flash var(--duration-highlight) ease-out;
       }
     }
 
-    .rules-page :global(.rules-section > .rule-heading > :is(h2, h3)),
+    /* A rule's heading sits plain on its section, its Copy link at the end, with no rule of its own under it. */
+    .rules-page :global(.section-heading) {
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+
+    .rules-page :global(.rules-section > .section-heading > :is(h2, h3)),
     .rules-page :global(.rule--cross > :is(h2, h3)) {
       margin: 0;
       font-family: var(--font-heading);
-      font-size: var(--rules-heading-size);
+      font-size: var(--section-title-size);
       color: var(--accent-rule);
     }
 
@@ -331,18 +217,8 @@ const isList = page.layout === 'list';
       }
     }
 
-    .rules-page :global(:is(.rules-section, .rule, .rule-group, .rule-prose):hover > .rule-heading > .rule-copy) {
+    .rules-page :global(:is(.rules-section, .rule, .rule-group, .rule-prose):hover > .section-heading > .rule-copy) {
       opacity: 1;
-    }
-
-    @keyframes rule-flash {
-      0% {
-        background-color: var(--rules-flash-bg);
-      }
-
-      100% {
-        background-color: transparent;
-      }
     }
   }
 </style>

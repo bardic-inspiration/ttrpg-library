@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ClassProgressionLabels, ProgressionLevel, ProgressionSubclass } from '../../../lib/class.ts';
 import Slider from '../../shared/Slider.tsx';
+import Tag from '../../shared/Tag.tsx';
 import './class-progression.css';
 
 export interface ClassProgressionProps {
@@ -157,7 +158,7 @@ export default function ClassProgression({
             ))}
             {subclassFeatures.map((feature) => (
               <p key={feature.id} class="class-progression__feature class-progression__feature--subclass">
-                <span class="class-progression__subclass-tag">{selectedSubclass!.name}</span>{' '}
+                <Tag variant="badge" class="tag--subclass class-progression__subclass-tag">{selectedSubclass!.name}</Tag>{' '}
                 <strong>
                   <em>
                     <a href={feature.href}>{feature.name}</a>

@@ -29,17 +29,23 @@ import { url } from '../../lib/url';
 import { sectionId, type TocItem } from '../../lib/accordion';
 import { sayText } from '../../lib/wording';
 import Button from '../shared/Button.astro';
-import StatusTag from '../shared/StatusTag.astro';
+import Card from '../shared/Card.tsx';
+import CardCollection from '../shared/CardCollection.tsx';
+import Tag from '../shared/Tag.tsx';
 import Tabs from '../shared/Tabs.astro';
 import Accordion from './parts/Accordion.astro';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
 import ClassProgression from './parts/ClassProgression.tsx';
+import Callout from '../shared/Callout.astro';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
+import { Chip } from '../shared/Controls.tsx';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
+import Contents from '../shared/Contents.astro';
+import LevelBadge from '../shared/LevelBadge.astro';
+import DataTable from '../shared/DataTable';
 
 type Props = TemplateProps;
 
@@ -96,7 +102,7 @@ const contents: TocItem[] = [
   <StatBlockHeader name={entry.name} subtitle="Class" level={level} />
   {mode === 'screen' ? (
     <>
-      <TableOfContents items={contents} />
+      <Contents items={contents} />
       {d.featureRows && (
         <section class="class-card class-progression" id="section-progression">
           <Heading level={level + 1} class="statblock-heading">{progressionTitle}</Heading>
@@ -112,44 +118,49 @@ const contents: TocItem[] = [
           {s.subclassLevels.length > 0 && (
             <p class="class-subclasses__levels">{subclassLevelsNote(s.subclassLevels)}</p>
           )}
-          <div class="class-subclasses__grid">
+          <CardCollection>
             {subclassCards.map((sub) => (
-              <article class="subclass-card" data-subclass-id={sub.id} data-selected="false">
-                <div class="subclass-card__meta">
-                  <StatusTag official={sub.official} />
-                  {sub.source && <span class="subclass-card__source">{sub.source}</span>}
-                </div>
-                <Heading level={level + 2} class="subclass-card__name">{sub.name}</Heading>
-                <p class="subclass-card__tagline">{sub.tagline}</p>
-                <ul class="subclass-card__features">
-                  {sub.featuresByLevel.map((group) => (
-                    <li class="subclass-card__feature-row">
-                      <span class="subclass-card__level">{group.level}</span>
-                      <span class="subclass-card__feature-names">
-                        {group.features.map((f, i) => (
-                          <>{i > 0 && ' · '}{f.name}{f.note ? ` (${f.note})` : ''}</>
-                        ))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <div class="subclass-card__actions">
-                  <Button
-                    variant="secondary"
-                    class="subclass-card__toggle"
-                    aria-pressed="false"
-                    data-subclass-toggle={sub.id}
-                    data-class-id={entry.id}
-                    data-label-on={words.subclassShownOnTimeline}
-                    data-label-off={words.subclassShowOnTimeline}
-                  >{words.subclassShowOnTimeline}</Button>
-                  <a class="subclass-card__link" href={url(`${entry.ruleset}/${sub.ref}/`)}>
-                    {subclassReadLabel(sub.name)} <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </article>
+              <li>
+                <Card
+                  layout="compact"
+                  href={url(`${entry.ruleset}/${sub.ref}/`)}
+                  name={sub.name}
+                  level={level + 2}
+                  tagline={sub.tagline}
+                  root={{ 'data-subclass-id': sub.id, 'data-selected': 'false' }}
+                >
+                  <Fragment slot="tag"><Tag official={sub.official} /></Fragment>
+                  {sub.source && <p class="subclass-card__source">{sub.source}</p>}
+                  <ul class="subclass-card__features">
+                    {sub.featuresByLevel.map((group) => (
+                      <li class="subclass-card__feature-row">
+                        <LevelBadge variant="inline" level={group.level} />
+                        <span class="subclass-card__feature-names">
+                          {group.features.map((f, i) => (
+                            <>{i > 0 && ' · '}{f.name}{f.note ? ` (${f.note})` : ''}</>
+                          ))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="subclass-card__actions">
+                    <Button
+                      variant="secondary"
+                      class="subclass-card__toggle"
+                      aria-pressed="false"
+                      data-subclass-toggle={sub.id}
+                      data-class-id={entry.id}
+                      data-label-on={words.subclassShownOnTimeline}
+                      data-label-off={words.subclassShowOnTimeline}
+                    >{words.subclassShowOnTimeline}</Button>
+                    <a class="subclass-card__link" href={url(`${entry.ruleset}/${sub.ref}/`)}>
+                      {subclassReadLabel(sub.name)} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </Card>
+              </li>
             ))}
-          </div>
+          </CardCollection>
         </section>
       )}
       <section class="class-section class-equipment" id={startingEquipmentId}>
@@ -168,9 +179,9 @@ const contents: TocItem[] = [
                   <p class="equip-option__label">{opt.label}</p>
                   <div class="equip-option__pills">
                     {opt.pills.map((pill) => (
-                      <span class:list={['equip-pill', pill.kind === 'ref' ? 'equip-pill--ref' : 'equip-pill--text']} set:html={pill.html} />
+                      <Chip as="static" class={pill.kind === 'ref' ? undefined : 'chip--dashed'} html={pill.html} />
                     ))}
-                    {opt.gp && <span class="equip-pill equip-pill--gp">{opt.gp}</span>}
+                    {opt.gp && <Chip as="static" class="chip--gp" text={opt.gp} />}
                   </div>
                 </div>
               )}
@@ -193,57 +204,40 @@ const contents: TocItem[] = [
           >
             {spellTabs.map((tab) => (
               <Fragment slot={`panel-${tab.id}`}>
-                <div class="class-spells__table" role="region" tabindex="0" aria-label={tab.tableLabel}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th scope="col">{words.spellColumns.spell}</th>
-                        <th scope="col">{words.spellColumns.school}</th>
-                        <th scope="col">{words.spellColumns.castingTime}</th>
-                        <th scope="col">{words.spellColumns.range}</th>
-                        <th scope="col">{words.spellColumns.tags}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tab.spells.map((spell) => (
-                        <tr>
-                          <td><a class="ref-link" href={spell.href}>{spell.name}</a></td>
-                          <td>
-                            <span class="class-spells__school" data-school={spell.schoolKey}>
-                              <span class="class-spells__dot" aria-hidden="true" />
-                              {spell.school}
-                            </span>
-                          </td>
-                          <td>{spell.castingTime}</td>
-                          <td>{spell.range}</td>
-                          <td>
-                            {spell.tags.length > 0 ? (
-                              <span class="class-spells__tags">
-                                {spell.tags.map((tag) => (
-                                  <span class="class-spells__tag" title={tag.label}>
-                                    <span aria-hidden="true">{tag.letter}</span>
-                                    <span class="visually-hidden">{tag.label}</span>
-                                  </span>
-                                ))}
-                              </span>
-                            ) : (
-                              <span class="class-spells__none">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable
+                  layout="static"
+                  scroll
+                  zebra
+                  label={tab.tableLabel}
+                  columns={[
+                    { key: 'spell', label: words.spellColumns.spell },
+                    { key: 'school', label: words.spellColumns.school },
+                    { key: 'castingTime', label: words.spellColumns.castingTime },
+                    { key: 'range', label: words.spellColumns.range },
+                    { key: 'tags', label: words.spellColumns.tags },
+                  ]}
+                  rows={tab.spells.map((spell) => ({
+                    key: spell.href,
+                    cells: {
+                      spell: { kind: 'link', href: spell.href, text: spell.name },
+                      school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school },
+                      castingTime: spell.castingTime,
+                      range: spell.range,
+                      tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : { kind: 'missing' },
+                    },
+                  }))}
+                />
               </Fragment>
             ))}
           </Tabs>
         </section>
       )}
-      <section class="class-section class-multiclass" id={multiclassId}>
-        <Heading level={level + 1} class="statblock-heading">{words.multiclassSection}</Heading>
-        <RulesText text={s.multiclass} refs={refs} />
-      </section>
+      <Callout>
+        <section class="class-section" id={multiclassId}>
+          <Heading level={level + 1} class="statblock-heading">{words.multiclassSection}</Heading>
+          <RulesText text={s.multiclass} refs={refs} />
+        </section>
+      </Callout>
       <Accordion class="class-section class-all-features" id={allFeaturesId} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.allFeatures}</Fragment>
         <p>{words.featuresIntro}</p>
@@ -273,7 +267,7 @@ const contents: TocItem[] = [
     <>
       <Accordion class="class-section" id={sectionId(words.coreTraits)} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.coreTraits}</Fragment>
-        <PropertyList lines={classLines(entry.name, s, names)} refs={refs} />
+        <Facts lines={classLines(entry.name, s, names)} refs={refs} />
       </Accordion>
       <Accordion class="class-section" id={sectionId(words.becoming)} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.becoming}</Fragment>
@@ -361,58 +355,21 @@ const contents: TocItem[] = [
     /* Subclasses */
     .class-subclasses__levels {
       font-family: var(--font-ui);
-      font-size: var(--class-subclass-meta-size);
+      font-size: var(--meta-size);
       color: var(--color-text-muted);
     }
 
-    .class-subclasses__grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--class-subclass-min-width)), 1fr));
-      gap: var(--space-s);
-    }
-
-    .subclass-card {
-      display: grid;
-      align-content: start;
-      gap: var(--space-2xs);
-      padding: var(--card-padding);
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--card-radius);
-      background: var(--class-subclass-bg);
-
-      &[data-selected='true'] {
-        border-width: var(--border-width-strong);
-        border-color: var(--class-subclass-selected-border);
-        background: var(--class-subclass-selected-bg);
-      }
-    }
-
-    .subclass-card__meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2xs);
+    /* The selected subclass, the one shown on the timeline. */
+    :global(.card[data-subclass-id][data-selected='true']) {
+      border-width: var(--border-width-strong);
+      border-color: var(--class-subclass-selected-border);
+      background: var(--class-subclass-selected-bg);
     }
 
     .subclass-card__source {
       font-family: var(--font-ui);
-      font-size: var(--class-subclass-meta-size);
+      font-size: var(--meta-size);
       color: var(--color-text-muted);
-    }
-
-    .subclass-card__name {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: var(--card-title-size);
-      font-weight: var(--font-weight-display);
-      line-height: var(--leading-heading);
-      color: var(--color-text);
-    }
-
-    .subclass-card__tagline {
-      font-style: italic;
-      font-size: var(--class-subclass-tagline-size);
-      color: var(--color-text-secondary);
     }
 
     .subclass-card__features {
@@ -427,22 +384,6 @@ const contents: TocItem[] = [
       display: flex;
       align-items: baseline;
       gap: var(--space-xs);
-    }
-
-    .subclass-card__level {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      min-inline-size: var(--class-subclass-level-size);
-      padding-inline: var(--space-3xs);
-      border-radius: var(--radius-tag);
-      background: var(--class-subclass-level-bg);
-      color: var(--class-subclass-level-text);
-      font-family: var(--font-ui);
-      font-size: var(--class-subclass-level-font-size);
-      font-weight: var(--font-weight-strong);
-      font-variant-numeric: tabular-nums;
     }
 
     .subclass-card__actions {
@@ -468,7 +409,7 @@ const contents: TocItem[] = [
 
     .subclass-card__link {
       font-family: var(--font-ui);
-      font-size: var(--class-subclass-meta-size);
+      font-size: var(--meta-size);
       font-weight: var(--font-weight-label);
       white-space: nowrap;
     }
@@ -503,11 +444,11 @@ const contents: TocItem[] = [
 
     .equip-option__label {
       font-family: var(--font-ui);
-      font-size: var(--class-equip-label-size);
-      font-weight: var(--font-weight-strong);
+      font-size: var(--label-size-sm);
+      font-weight: var(--label-weight);
       letter-spacing: var(--label-tracking);
       text-transform: uppercase;
-      color: var(--color-text-muted);
+      color: var(--label-color);
     }
 
     .equip-option__gp-total {
@@ -526,33 +467,6 @@ const contents: TocItem[] = [
       font-size: var(--class-equip-pill-size);
     }
 
-    .equip-pill {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: var(--space-3xs);
-      padding: var(--control-padding-block) var(--space-xs);
-      border-radius: var(--chip-radius);
-      line-height: var(--leading-ui);
-    }
-
-    .equip-pill--ref {
-      border: var(--border-width) solid var(--color-rule-strong);
-      background: var(--sheet-bg);
-    }
-
-    .equip-pill--text {
-      border: var(--border-width) dashed var(--color-rule-strong);
-      background: var(--sheet-bg);
-    }
-
-    .equip-pill--gp {
-      background: var(--class-equip-gp-bg);
-      color: var(--class-equip-gp-text);
-      font-weight: var(--font-weight-strong);
-      font-variant-numeric: tabular-nums;
-    }
-
     .class-equipment__or {
       align-self: center;
       font-family: var(--font-heading);
@@ -563,105 +477,11 @@ const contents: TocItem[] = [
     /* Tabbed spell list */
     .class-spells__all {
       font-family: var(--font-ui);
-      font-size: var(--class-subclass-meta-size);
+      font-size: var(--meta-size);
       font-weight: var(--font-weight-label);
     }
 
-    .class-spells__table {
-      max-inline-size: 100%;
-      max-block-size: var(--class-spells-scroll-max);
-      overflow: auto;
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--statblock-box-radius);
-
-      & table {
-        inline-size: 100%;
-        border-collapse: collapse;
-        font-family: var(--font-ui);
-        font-size: var(--class-spells-cell-size);
-        font-variant-numeric: tabular-nums;
-      }
-
-      & th,
-      & td {
-        padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
-        text-align: start;
-        vertical-align: middle;
-      }
-
-      & th {
-        position: sticky;
-        inset-block-start: 0;
-        background: var(--color-sheet-raised);
-        font-size: var(--class-spells-head-size);
-        font-weight: var(--font-weight-strong);
-        letter-spacing: var(--table-head-tracking);
-        text-transform: uppercase;
-        color: var(--color-text-secondary);
-        border-block-end: var(--border-width) solid var(--color-rule-strong);
-      }
-
-      & td {
-        border-block-end: var(--border-width) solid var(--color-rule);
-      }
-
-      & tbody tr:last-child td {
-        border-block-end: 0;
-      }
-
-      & tbody tr:nth-child(even) td {
-        background: var(--table-stripe-bg);
-      }
-    }
-
-    .class-spells__school {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-3xs);
-      white-space: nowrap;
-    }
-
-    .class-spells__dot {
-      inline-size: var(--class-spells-dot-size);
-      block-size: var(--class-spells-dot-size);
-      border-radius: 50%;
-      background: var(--school-color);
-      flex: none;
-    }
-
-    .class-spells__tags {
-      display: inline-flex;
-      gap: var(--space-3xs);
-    }
-
-    .class-spells__tag {
-      display: inline-grid;
-      place-items: center;
-      min-inline-size: var(--class-spells-flag-min-width);
-      border: var(--flag-border);
-      border-radius: var(--radius-tag);
-      font-size: var(--class-spells-flag-size);
-      font-weight: var(--font-weight-strong);
-    }
-
-    .class-spells__none {
-      color: var(--color-text-muted);
-    }
-
-    /* Multiclassing */
-    .class-multiclass {
-      padding: var(--class-multiclass-padding);
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--class-multiclass-radius);
-      background: var(--class-multiclass-bg);
-    }
-
     @media print {
-      .class-spells__table {
-        max-block-size: none;
-        overflow: visible;
-      }
-
       .subclass-card__actions {
         display: none;
       }

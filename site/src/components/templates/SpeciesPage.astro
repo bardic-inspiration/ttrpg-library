@@ -10,11 +10,11 @@ import { speciesIntro, speciesLines } from '../../lib/species';
 import type { TemplateProps } from '../../lib/template';
 import { type TocItem } from '../../lib/accordion';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
+import Contents from '../shared/Contents.astro';
 
 type Props = TemplateProps;
 
@@ -26,12 +26,12 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
 ---
 <StatBlock name={`${entry.name} species`} type="species" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle="Species" level={level} />
-  <PropertyList lines={speciesLines(s)} />
-  <div class="species-traits">
+  <Facts lines={speciesLines(s)} />
+  <div class="species-traits flow">
     <p>{speciesIntro(entry.name, s)}</p>
     {mode === 'screen' ? (
       <>
-        <TableOfContents items={contents} />
+        <Contents items={contents} />
         <FeatureTimeline features={traits} level={level + 1} refs={refs} compact size="dot" />
       </>
     ) : (
@@ -46,8 +46,5 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
 
 <style>
   @layer components {
-    .species-traits > :global(* + *) {
-      margin-block-start: var(--space-2xs);
-    }
   }
 </style>

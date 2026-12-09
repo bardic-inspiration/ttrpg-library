@@ -5,6 +5,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { anchorId, extensionPage, placeRules, rulePath } from '../../lib/rules.ts';
+import SearchableList from '../../site/src/components/rules/SearchableList.astro';
 import ExtensionsPage from '../../site/src/components/rules/ExtensionsPage.astro';
 import RulesPage from '../../site/src/components/rules/RulesPage.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
@@ -14,6 +15,7 @@ import { textOf, withoutContents } from '../site/library-fixtures.ts';
 import { openAround, sectionId } from '../../site/src/lib/accordion.ts';
 import { pageContents } from '../../site/src/lib/rules.ts';
 import { fixtureSite } from './fixture.ts';
+import { renderPreact } from '../site/container.ts';
 
 const { data, all, ctx, module } = await fixtureSite();
 const page = (id: string) => data.pages.find((p) => p.id === id)!;
@@ -23,7 +25,7 @@ container.addServerRenderer({
   renderer: {
     name: '@astrojs/preact',
     check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-    renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+    renderToStaticMarkup: renderPreact as never,
   },
 });
 /** Renders a component, without Astro's scoped-style attributes. */
@@ -128,7 +130,7 @@ describe('a rules page', () => {
 
   it('lists its extensions at the bottom, searchable, linked to their cards', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<section class="text-section rules-section rules-page__extensions" id="section-extensions"[^>]*>[\s\S]*<h2>Extensions<\/h2>[\s\S]*<input type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
+    expect(html).toMatch(/<section class="text-section rules-section rules-page__extensions" id="section-extensions"[^>]*>[\s\S]*<h2[^>]*>Extensions<\/h2>[\s\S]*type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
   });
 });
 
@@ -155,22 +157,22 @@ describe('a rules page as a reference chapter', () => {
 
   it('renders a contents sidebar, hero, copy-link buttons, and prose/primitive sections as text', async () => {
     const html = await render(RulesPage, { ctx, page: page('glossary') });
-    expect(html).toMatch(/<aside class="rules-toc" aria-label="On this page">[\s\S]*<nav class="rules-toc__nav" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>/);
+    expect(html).toMatch(/<aside class="rules-toc" aria-label="On this page">[\s\S]*<nav class="page-contents page-contents--rail" aria-label="Contents">[\s\S]*<a href="#term-advantage">Advantage<\/a>/);
     // 3 sections <= 12, so no Find field.
     expect(html).not.toContain('data-rules-find');
-    expect(html).toMatch(/<section class="rule-prose rules-section" id="section-conventions"[^>]*>[\s\S]*<h2>Conventions<\/h2>[\s\S]*data-copy-id="section-conventions"[\s\S]*<h3>Tags<\/h3>/);
-    expect(html).toMatch(/<section class="text-section rules-section rule" id="term-advantage" data-type="term"[^>]*>[\s\S]*<h2>Advantage<\/h2>[\s\S]*data-copy-id="term-advantage"[\s\S]*<div class="text-section__body">/);
+    expect(html).toMatch(/<section class="rule-prose rules-section" id="section-conventions"[^>]*>[\s\S]*<h2[^>]*>Conventions<\/h2>[\s\S]*data-copy-id="section-conventions"[\s\S]*<h3[^>]*>Tags<\/h3>/);
+    expect(html).toMatch(/<section class="text-section rules-section rule" id="term-advantage" data-type="term"[^>]*>[\s\S]*<h2[^>]*>Advantage<\/h2>[\s\S]*data-copy-id="term-advantage"[\s\S]*<div class="text-section__body">/);
   });
 
   it('renders a group over its members, each a section a level below it', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<section class="rule-group" id="gear-hand-tools" data-type="gear">[\s\S]*<h3>Hand Tools/);
-    expect(html).toMatch(/<section class="text-section rule" id="gear-hammer" data-type="gear">[\s\S]*<h4>Hammer<\/h4>/);
+    expect(html).toMatch(/<section class="rule-group" id="gear-hand-tools" data-type="gear">[\s\S]*<h3[^>]*>Hand Tools/);
+    expect(html).toMatch(/<section class="text-section rule" id="gear-hammer" data-type="gear">[\s\S]*<h4[^>]*>Hammer<\/h4>/);
   });
 
   it('nests a group’s subgroups in the contents sidebar', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    const toc = html.match(/<nav class="rules-toc__nav"[\s\S]*?<\/nav>/)![0];
+    const toc = html.match(/<nav class="page-contents page-contents--rail"[\s\S]*?<\/nav>/)![0];
     expect(toc).toContain('<a href="#gear-tools">Tools</a>');
     expect(toc).toContain('<a href="#gear-hand-tools">Hand Tools</a>');
     expect(toc).toContain('<a href="#gear-big-tools">Big Tools</a>');
@@ -207,5 +209,10 @@ describe('the Extensions page', () => {
     expect(text).toContain('Extensions Gear');
     expect(text).not.toContain('term');
     expect(html).toContain('href="/fixture-rules/gear/mallet/">Mallet</a>');
+  });
+
+  it('folds accents in the search text, as the rules list does', async () => {
+    const html = await render(SearchableList, { label: 'Search extensions', items: [{ name: 'Café Mallet', path: 'gear/cafe/' }] });
+    expect(html).toContain('data-search="cafe mallet "');
   });
 });

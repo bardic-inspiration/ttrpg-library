@@ -3,6 +3,10 @@
 // per rules type that takes extensions, each linked to its card.
 import { entryPath } from '../../lib/library';
 import type { RulesContext } from '../../lib/rules';
+import { sayText } from '../../lib/wording';
+import PageHero from '../shared/PageHero.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import Sheet from '../shared/Sheet.astro';
 import SearchableList from './SearchableList.astro';
 
 interface Props {
@@ -22,12 +26,12 @@ const sections = ctx.data.types
       .map(({ entry }) => ({ name: entry.name, path: entryPath(entry), summary: entry.summary })),
   }));
 ---
-<article class="rules-page">
-  <h1>Extensions</h1>
+<Sheet class="rules-page">
+  <PageHero eyebrow="Rules" name="Extensions" />
   {sections.map((section) => (
     <section aria-labelledby={`extensions-${section.type}`}>
-      <h2 id={`extensions-${section.type}`}>{section.title}</h2>
-      {section.items.length > 0 ? <SearchableList label={`Search ${section.title.toLowerCase()}`} items={section.items} /> : <p>None yet.</p>}
+      <SectionHeading id={`extensions-${section.type}`} title={section.title} />
+      {section.items.length > 0 ? <SearchableList label={`Search ${section.title.toLowerCase()}`} items={section.items} /> : <p>{sayText('list.noneYet')}</p>}
     </section>
   ))}
-</article>
+</Sheet>

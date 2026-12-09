@@ -2,7 +2,9 @@
 // A list of entry links with a search box that narrows it as you type (docs/site.md#rules-pages):
 // the extensions at the bottom of a rules page and on the Extensions page.
 // Without JavaScript the whole list shows.
+import { fold } from '../../lib/fold';
 import { url } from '../../lib/url';
+import SearchField from '../shared/SearchField.tsx';
 
 interface Props {
   /** The search box's label, such as "Search extensions". */
@@ -11,15 +13,13 @@ interface Props {
 }
 
 const { label, items } = Astro.props;
+const id = `searchable-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 <div class="searchable-list" data-searchable-list>
-  <label class="searchable-list__search">
-    <span>{label}</span>
-    <input type="search" autocomplete="off" />
-  </label>
+  <SearchField class="searchable-list__search" id={id} label={label} placeholder={`${label}…`} />
   <ul>
     {items.map((item) => (
-      <li data-search={`${item.name} ${item.summary ?? ''}`.toLowerCase()}>
+      <li data-search={fold(`${item.name} ${item.summary ?? ''}`)}>
         <a href={url(item.path)}>{item.name}</a>{item.summary && <>: {item.summary}</>}
       </li>
     ))}
@@ -27,11 +27,13 @@ const { label, items } = Astro.props;
 </div>
 
 <script>
+  import { fold } from '../../lib/fold';
+
   for (const list of document.querySelectorAll<HTMLElement>('[data-searchable-list]')) {
     const input = list.querySelector('input');
     const items = [...list.querySelectorAll<HTMLElement>('li[data-search]')];
     input?.addEventListener('input', () => {
-      const query = input.value.trim().toLowerCase();
+      const query = fold(input.value.trim());
       for (const item of items) item.hidden = query !== '' && !(item.dataset.search ?? '').includes(query);
     });
   }
@@ -45,8 +47,6 @@ const { label, items } = Astro.props;
     }
 
     .searchable-list__search {
-      display: grid;
-      gap: var(--space-3xs);
       max-inline-size: var(--card-min-width);
     }
   }

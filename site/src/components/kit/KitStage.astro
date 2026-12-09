@@ -1,0 +1,18 @@
+---
+// One stage of a `sequence` part (docs/site.md#kit-parts): its name, its turn loop, and its
+// transition.
+import type { KitContext } from '../../lib/kit';
+import { sayText } from '../../lib/wording';
+import Heading from '../templates/parts/Heading.astro';
+import RulesText from '../templates/parts/RulesText.astro';
+
+interface Props {
+  stage: { name: string; loop: string; transition?: string | undefined };
+  kit: KitContext;
+}
+
+const { stage, kit } = Astro.props;
+---
+<Heading level={kit.level + 1} class="statblock-heading statblock-heading--nested">{stage.name}</Heading>
+<RulesText text={stage.loop} refs={kit.refs} />
+{stage.transition !== undefined && <RulesText label={sayText('kit.transition')} text={stage.transition} refs={kit.refs} />}

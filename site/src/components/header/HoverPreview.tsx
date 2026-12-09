@@ -1,7 +1,7 @@
 // Rule and entry previews in place (docs/site.md#rule-and-entry-previews): hover preview on fine
 // pointers (220ms for rules, 380ms for entries, 260ms leave delay, closes on scroll) and click/tap
 // non-modal dialog for rule links with in-preview navigation and "← Back to <rule>".
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { cartKey } from '../../lib/cart.ts';
 import { splitNameHeader } from '../../lib/detail.ts';
 import { fetchFresh } from '../../lib/fetch-fresh.ts';
@@ -11,7 +11,6 @@ import { keyLine } from '../../lib/key-line.ts';
 import { loadRulesIndex, type RulesIndexItem } from '../../lib/palette.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import {
-  computePreviewPosition,
   ENTRY_HOVER_MS,
   LEAVE_CLOSE_MS,
   previewTargetFor,
@@ -20,6 +19,8 @@ import {
 } from '../../lib/preview-popover.ts';
 import { typeKey } from '../../lib/type-key.ts';
 import Button from '../shared/Button.tsx';
+import Floating from '../shared/Floating.tsx';
+import PanelHead from '../shared/PanelHead.tsx';
 
 export interface HoverPreviewProps {
   base: string;
@@ -60,10 +61,12 @@ function sourceLabel(record: LibraryRecord, registry: Registry): string {
 export default function HoverPreview({ base, ruleset, registry, facetData, loadRecords }: HoverPreviewProps) {
   const [open, setOpen] = useState<OpenPreview | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLElement | null>(null);
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
   const openRef = useRef<OpenPreview | null>(null);
   openRef.current = open;
+  anchorRef.current = open?.anchor ?? null;
   // The preview being loaded: a newer request, or the pointer leaving a hovered link, makes it stale.
   const pending = useRef<{ anchor: HTMLAnchorElement; mode: 'hover' | 'dialog' } | null>(null);
 
@@ -202,13 +205,6 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       }
     };
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (!openRef.current) return;
-      const node = event.target instanceof Node ? event.target : null;
-      if (node && (panelRef.current?.contains(node) || openRef.current.anchor.contains(node))) return;
-      closePreview(true);
-    };
-
     const onScroll = (event: Event) => {
       if (!openRef.current || openRef.current.mode !== 'hover') return;
       const node = event.target instanceof Node ? event.target : null;
@@ -219,14 +215,12 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     document.addEventListener('pointerover', onPointerOver);
     document.addEventListener('pointerout', onPointerOut);
     document.addEventListener('click', onClick);
-    document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       clearTimers();
       document.removeEventListener('pointerover', onPointerOver);
       document.removeEventListener('pointerout', onPointerOut);
       document.removeEventListener('click', onClick);
-      document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [base, ruleset]);
@@ -238,30 +232,6 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     }
   }, [open?.mode, open?.anchor]);
 
-  // Place the preview under its anchor, flipping above if needed, clamped 12px inside viewport.
-  useLayoutEffect(() => {
-    const el = panelRef.current;
-    if (!open || !el) return;
-    const place = () => {
-      const rect = open.anchor.getBoundingClientRect();
-      const pos = computePreviewPosition(
-        rect,
-        { width: el.offsetWidth, height: el.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-      );
-      el.style.top = `${pos.top}px`;
-      el.style.left = `${pos.left}px`;
-    };
-    place();
-    // The dialog stays open while the page scrolls, so it follows its link.
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => {
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
-    };
-  }, [open]);
-
   if (!open) return null;
 
   const { content, history } = open;
@@ -269,44 +239,40 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   const label = content.kind === 'rule' ? content.item.title : content.record.name;
 
   return (
-    <div
-      ref={panelRef}
+    <Floating
+      anchor={anchorRef}
+      panelRef={panelRef}
+      open
+      trigger="hover"
+      label={label}
       class="hover-preview"
-      role="dialog"
-      aria-label={label}
-      tabIndex={-1}
-      data-type={content.kind === 'entry' ? content.record.type : undefined}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          closePreview(true);
-        }
-      }}
+      type={content.kind === 'entry' ? content.record.type : undefined}
+      onClose={() => closePreview(true)}
     >
       <header class="hover-preview__head">
-        {previous && (
-          <Button
-            variant="link"
-            class="hover-preview__back"
-            onClick={() =>
-              setOpen((prev) =>
-                prev && prev.history.length > 0
-                  ? { ...prev, content: prev.history[prev.history.length - 1]!, history: prev.history.slice(0, -1) }
-                  : prev,
-              )
-            }
-          >
-            ← Back to {previous.item.title}
-          </Button>
-        )}
-        <p class={`eyebrow hover-preview__eyebrow${content.kind === 'rule' ? ' hover-preview__eyebrow--rule' : ''}`}>
-          {content.kind === 'rule' ? content.item.pageTitle : content.eyebrow}
-        </p>
-        <h2 class="hover-preview__title">{label}</h2>
-        {content.kind === 'entry' && content.subtitle && (
-          <p class="hover-preview__subtitle" dangerouslySetInnerHTML={{ __html: content.subtitle }} />
-        )}
+        <PanelHead
+          class={content.kind === 'rule' ? 'panel-head--rule' : undefined}
+          lead={
+            previous && (
+              <Button
+                variant="link"
+                class="hover-preview__back"
+                onClick={() =>
+                  setOpen((prev) =>
+                    prev && prev.history.length > 0
+                      ? { ...prev, content: prev.history[prev.history.length - 1]!, history: prev.history.slice(0, -1) }
+                      : prev,
+                  )
+                }
+              >
+                ← Back to {previous.item.title}
+              </Button>
+            )
+          }
+          eyebrow={content.kind === 'rule' ? content.item.pageTitle : content.eyebrow}
+          title={label}
+          subtitleHtml={content.kind === 'entry' ? content.subtitle : undefined}
+        />
       </header>
 
       <div class="hover-preview__body">
@@ -327,6 +293,6 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
           {content.kind === 'rule' ? `Open in ${content.item.pageTitle} →` : 'Open page →'}
         </a>
       </footer>
-    </div>
+    </Floating>
   );
 }

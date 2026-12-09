@@ -2,6 +2,7 @@
 // primitives, groups, and rules pages, read at build time. Validation has
 // already run in build:index, so the data here is known good.
 
+import { nameWithTag } from './name-tag.ts';
 import { titleCase } from '../../../lib/wording/grammar.ts';
 import type { RefLabels, RulesetDefinition, RulesetModule } from '../../../rulesets/module.ts';
 import { GroupTree, anchorId, byName, cardedPrimitives, extensionPage, rulePaths, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '../../../lib/rules.ts';
@@ -116,7 +117,7 @@ export const textOnly = (primitive: Primitive): boolean =>
 /** A primitive's heading: its name, with a text-only primitive's tag in brackets, "Attack [Action]". */
 export function primitiveTitle(primitive: Primitive): string {
   const tag = primitive.stats.tag;
-  return textOnly(primitive) && typeof tag === 'string' ? `${primitive.name} [${tagLabel(tag)}]` : primitive.name;
+  return textOnly(primitive) && typeof tag === 'string' ? nameWithTag(primitive.name, tagLabel(tag)) : primitive.name;
 }
 
 /**

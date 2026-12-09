@@ -4,6 +4,7 @@
 import type { RulesetModule } from '../../../rulesets/module.ts';
 import type { Link } from '../../../scripts/validate/refs.ts';
 import type { Entry, LoadedEntry } from './library.ts';
+import { STAT_BLOCK_CONFIGS } from './templates.ts';
 
 /** `screen` for gallery detail, `capture` for PNG, `print` for the print view. */
 export type TemplateMode = 'screen' | 'capture' | 'print';
@@ -46,29 +47,22 @@ export interface TemplateProps {
   diagrams?: Map<string, string>;
 }
 
-/** Template names (`config/types.json` `template`) that have their own component; others use `generic`. */
-export const TEMPLATES = [
-  'background-card',
+/** The page templates, each its own component; the others are configs in `STAT_BLOCK_CONFIGS` (lib/templates.ts). */
+export const PAGE_TEMPLATES = [
   'character-profile',
   'class-page',
-  'condition-card',
-  'creature-stat-block',
   'encounter-page',
-  'equipment-card',
-  'feat-card',
-  'item-card',
   'map-page',
   'module-page',
   'species-page',
-  'spell-card',
   'subclass-page',
 ] as const;
 
 /** Templates that place a page type's components themselves; any other gets them after it (docs/site.md#templates). */
 export const PLACES_COMPONENTS: readonly TemplateName[] = ['class-page', 'species-page', 'subclass-page'];
 
-export type TemplateName = (typeof TEMPLATES)[number] | 'generic';
+export type TemplateName = (typeof PAGE_TEMPLATES)[number] | keyof typeof STAT_BLOCK_CONFIGS;
 
-/** The component name for a registry `template`, falling back to `generic`. */
+/** The template name for a registry `template`, falling back to `generic`. */
 export const templateFor = (name: string | undefined): TemplateName =>
-  (TEMPLATES as readonly string[]).includes(name ?? '') ? (name as TemplateName) : 'generic';
+  name !== undefined && ((PAGE_TEMPLATES as readonly string[]).includes(name) || Object.hasOwn(STAT_BLOCK_CONFIGS, name)) ? (name as TemplateName) : 'generic';

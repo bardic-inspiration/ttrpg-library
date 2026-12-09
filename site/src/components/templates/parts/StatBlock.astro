@@ -64,10 +64,10 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
         border-block-start: 0;
       }
 
-      & > :global(* + .property-list),
-      & > :global(.property-list + .ability-strip),
-      & > :global(.property-list + .rules-text),
-      & > :global(.property-list + .spell-card__text) {
+      & > :global(* + .facts),
+      & > :global(.facts + .ability-strip),
+      & > :global(.facts + .rules-text),
+      & > :global(.facts + .flow) {
         padding-block-start: var(--statblock-gap);
         border-block-start: var(--border-width) solid var(--color-rule);
       }
@@ -91,7 +91,7 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
         padding-block-end: 0;
       }
 
-      & :global(.property-list),
+      & :global(.facts),
       & :global(.ability-strip),
       & :global(.action-list__item) {
         break-inside: avoid;
@@ -100,6 +100,12 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
       & > :global(.action-list) {
         margin-block-start: var(--space-m);
       }
+    }
+
+    /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site.md#kit-parts). */
+    :global(.statblock:is([data-type='encounter'], [data-type='module']):is([data-mode='print'], [data-mode='capture']) a) {
+      color: inherit;
+      text-decoration: none;
     }
   }
 </style>

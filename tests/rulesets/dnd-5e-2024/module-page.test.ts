@@ -20,6 +20,7 @@ import { loadRegistry } from '../../../scripts/validate/schema.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { textOf } from '../../site/library-fixtures.ts';
 import { FIXTURES } from '../../helpers.ts';
+import { renderPreact } from '../../site/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -60,13 +61,13 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams, ...extra } }));
 };
 /** The page's own parts' sections, each kind with its anchor; the cards it embeds have none. */
-const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
+const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
 /** The text of the section at an anchor. */
 const section = (html: string, id: string) => {
   const start = html.indexOf(`id="${id}">`);
@@ -94,7 +95,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
   });
 
   it('opens with the structured summary: its labeled parts in order, each linked to its section', () => {
-    const nav = html.slice(html.indexOf('<nav class="toc"'), html.indexOf('</nav>'));
+    const nav = html.slice(html.indexOf('<nav class="page-contents page-contents--box"'), html.indexOf('</nav>'));
     expect([...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual([
       'Background #section-background',
       'Map #section-map',
@@ -139,25 +140,29 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it("shows its map part's thumbnail as the map's Library card on screen, with no line, and as a thumbnail in print", async () => {
     const map = section(html, 'section-map');
-    expect(map).not.toContain('kit-thumbnail--map');
-    expect(map).not.toContain('class="kit-map"');
+    expect(map.match(/media--thumbnail/g)).toHaveLength(1);
+    expect(map).not.toContain('class="entry-rows entry-rows--ref"');
     expect(map).toContain('<article class="card linked-card" data-type="map"');
-    expect(map).toContain('<div class="card__thumbnail"><svg');
+    expect(map).toContain('<span class="media media--thumbnail media--diagram"><svg');
     expect(map).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/map\/sunken-cistern\/">Sunken Cistern<\/a><\/h4>/);
     expect(text).toContain('Sunken Cistern');
     const printed = await render(delve, 'print');
-    expect(printed).toContain('kit-thumbnail--map');
+    expect(printed).toContain('media--thumbnail');
     expect(printed).not.toContain('class="card ');
   });
 
   it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
     expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
-    expect(html.match(/class="feature-timeline__item[" ]/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1);
-    const medals = [...html.matchAll(/<div class="feature-timeline__medal( feature-timeline__medal--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    // A step is a medal with its number alone, as in an embedded encounter's stages; the others carry a word.
+    const all = [...html.matchAll(/<div class="level-badge level-badge--medal( level-badge--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    const steps = all.filter((medal) => /^\d+$/.test(medal));
+    const medals = all.filter((medal) => !/^\d+$/.test(medal));
+    expect(steps.length).toBeGreaterThan(0);
+    expect(html.match(/class="feature-timeline__item[" ]/g)).toHaveLength((delve.entry.stats as { parts: unknown[] }).parts.length - 1 + steps.length);
     expect(medals).toEqual(['Map 1 Map 1', 'Enc 1 Encounter 1', 'Enc 2 Encounter 2', 'Enc 3 Encounter 3', 'Enc 4 Encounter 4', 'Enc 5 Encounter 5']);
-    expect(html).toContain('<span class="feature-timeline__medal-top" aria-hidden="true">Enc</span>');
+    expect(html).toContain('<span class="level-badge__top" aria-hidden="true">Enc</span>');
     // A contained encounter's Library card stands in place of its item's card; the card it embeds as its template doesn't.
-    expect(html.match(/class="feature-timeline__card feature-timeline__card--bare"/g)).toHaveLength(4);
+    expect(html.match(/class="feature-timeline__card feature-timeline__card--bare"/g)).toHaveLength(4 + steps.length);
   });
 
   it("leaves its lines to a detail page's hero when asked", async () => {
@@ -184,13 +189,13 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
   });
 
   it("lists the nested module's arrangements under it in the summary, each linked to its page", () => {
-    const nav = html.slice(html.indexOf('<nav class="toc"'), html.indexOf('</nav>'));
+    const nav = html.slice(html.indexOf('<nav class="page-contents page-contents--box"'), html.indexOf('</nav>'));
     expect(textOf(nav).trim()).toBe(
       "Contents 8 sections Description Hook Hook Map Town Rumors Bandit Ambush The Sunken Cistern Delve Sluice Gate Watch Flooded Hall Crossing The Keeper's Cells The Warren King's Court The Overflow Running the Module",
     );
     expect(nav).toContain('<a href="#section-hook-2">Hook</a>');
     expect(nav).toContain(`<a href="#section-the-sunken-cistern-delve">${delve}</a>`);
-    expect(nav).toContain('<a class="toc__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
+    expect(nav).toContain('<a class="chip chip--neutral page-contents__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
   });
 
   it("lists a hook's refs with their notes, then its cards as the Library's, with no line of their own", () => {
@@ -204,7 +209,7 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     // The page's own copy runs the cards as an island, so each bookmark keeps the Collection.
     expect(hook).toContain('<astro-island');
     expect(cards[0]).toContain('aria-label="Add Brannoc Ashguard to collection"');
-    expect(section(html, 'section-hook-2')).not.toContain('kit-list');
+    expect(section(html, 'section-hook-2')).not.toContain('entry-rows--ref');
   });
 
   it("runs a part's two or more cards in a carousel row named by their type's plural", () => {
@@ -233,7 +238,7 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(card).not.toContain(' id="section-');
     // Its own parts sit below its name, its encounters as their Library cards.
     expect(card).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/encounter\/sluice-gate-watch\/">Sluice Gate Watch<\/a><\/h4>/);
-    expect(html.match(/<nav class="toc"/g)).toHaveLength(1);
+    expect(html.match(/<nav class="page-contents page-contents--box"/g)).toHaveLength(1);
   });
 
   it('prints what it embeds, with no summary or anchors', async () => {

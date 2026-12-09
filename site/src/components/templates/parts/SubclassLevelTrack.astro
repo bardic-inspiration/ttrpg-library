@@ -4,6 +4,7 @@
 // and under-track labels span non-overlapping columns bounded to 21.
 import type { ClassFeatureStats, LinkedSubclassParent } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { subclassTrackData } from '../../../lib/class';
+import LevelBadge from '../../shared/LevelBadge.astro';
 
 interface Props {
   parent: LinkedSubclassParent;
@@ -18,20 +19,7 @@ const track = subclassTrackData(parent, features, ruleset);
   <p class="subclass-track__title">{track.title}</p>
   <div class="subclass-track__scroll">
     <div class="subclass-track__cells">
-      {track.cells.map((cell) =>
-        cell.href ? (
-          <a
-            class:list={['subclass-track__cell', `subclass-track__cell--${cell.kind}`]}
-            href={cell.href}
-            aria-label={cell.label}
-            title={cell.label}
-          >
-            {cell.level}
-          </a>
-        ) : (
-          <span class:list={['subclass-track__cell', `subclass-track__cell--${cell.kind}`]}>{cell.level}</span>
-        ),
-      )}
+      {track.cells.map((cell) => <LevelBadge variant="cell" level={cell.level} kind={cell.kind} href={cell.href} label={cell.href ? cell.label : undefined} />)}
     </div>
     <div class="subclass-track__labels" aria-hidden="true">
       {track.labels.map((label) => (
@@ -56,11 +44,11 @@ const track = subclassTrackData(parent, features, ruleset);
 
     .subclass-track__title {
       font-family: var(--font-ui);
-      font-size: var(--detail-margin-label-size);
-      font-weight: var(--font-weight-strong);
-      letter-spacing: var(--detail-margin-label-tracking);
+      font-size: var(--label-size-sm);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
       text-transform: uppercase;
-      color: var(--color-text-muted);
+      color: var(--label-color);
     }
 
     .subclass-track__scroll {
@@ -74,42 +62,6 @@ const track = subclassTrackData(parent, features, ruleset);
       display: grid;
       grid-template-columns: repeat(20, minmax(var(--subclass-track-cell-min), 1fr));
       gap: var(--space-3xs);
-    }
-
-    .subclass-track__cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      block-size: var(--subclass-track-cell-height);
-      border-radius: var(--subclass-track-cell-radius);
-      font-family: var(--font-ui);
-      font-size: var(--subclass-track-cell-size);
-      font-weight: var(--font-weight-strong);
-      font-variant-numeric: tabular-nums;
-      text-decoration: none;
-    }
-
-    .subclass-track__cell--subclass {
-      background: var(--subclass-track-subclass-bg);
-      color: var(--subclass-track-subclass-text);
-
-      &:hover {
-        color: var(--subclass-track-subclass-text);
-      }
-    }
-
-    .subclass-track__cell--class {
-      background: var(--subclass-track-class-bg);
-      color: var(--subclass-track-class-text);
-
-      &:hover {
-        color: var(--subclass-track-class-text);
-      }
-    }
-
-    .subclass-track__cell--neutral {
-      background: var(--subclass-track-neutral-bg);
-      color: var(--subclass-track-neutral-text);
     }
 
     .subclass-track__labels {

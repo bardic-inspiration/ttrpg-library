@@ -197,9 +197,9 @@ describe('loadPrintRun', () => {
 
 describe('print fragment (docs/export.md#print)', () => {
   it('renders the template in print mode, with no page shell', async () => {
-    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { createContainer } = await import('./container.ts');
     const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(PrintEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
     expect(html).toMatch(/^\s*<article class="print-entry[^"]*" data-id="cinder-hound" data-name="Cinder Hound" data-type="creature"/);
     expect(html).toContain('data-mode="print"');
@@ -208,9 +208,9 @@ describe('print fragment (docs/export.md#print)', () => {
   });
 
   it('renders a primitive with a card in its type\'s template, as a custom one prints', async () => {
-    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { createContainer } = await import('./container.ts');
     const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const cards = primitiveCards(rules);
     expect(cards.map((c) => c.loaded.entry.type).filter((t, i, a) => a.indexOf(t) === i).sort()).toEqual(['condition', 'equipment']);
     const blinded = cards.find((c) => c.loaded.entry.id === 'blinded')!;
@@ -265,7 +265,10 @@ describe('print sizes (docs/export.md#print-layout)', async () => {
   const printEntry = await readFile(`${site}components/print/PrintEntry.astro`, 'utf8');
   const style = printEntry.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
   const scoped = new Map(readTokens(style).map((d) => [d.name, d.value]));
-  const components = tokensIn(readTokens(await readFile(`${site}styles/tokens/components.css`, 'utf8')), 'base');
+  const components = new Map([
+    ...tokensIn(readTokens(await readFile(`${site}styles/tokens/semantic.css`, 'utf8')), 'base'),
+    ...tokensIn(readTokens(await readFile(`${site}styles/tokens/components.css`, 'utf8')), 'base'),
+  ]);
   const textSized = [...components].filter(([, value]) => /^var\(--text-[a-z0-9-]+\)$/.test(value)).map(([name]) => name);
 
   // Follows var() through the print entry's own declarations to the first value it doesn't set.
@@ -276,7 +279,7 @@ describe('print sizes (docs/export.md#print-layout)', async () => {
   };
 
   it('finds the component size tokens built on text roles', () => {
-    expect(textSized).toEqual(expect.arrayContaining(['--statblock-title-size', '--statblock-heading-size', '--card-title-size']));
+    expect(textSized).toEqual(expect.arrayContaining(['--statblock-title-size', '--statblock-heading-size', '--meta-size']));
   });
 
   it.each(['--text-body', '--text-small', '--text-h3', '--text-h4', '--text-h5', '--text-h6'])('maps the text role %s to a print size', (name) => {

@@ -45,7 +45,7 @@ function renderPropertyList(lines: PropertyLine[], refs: TextRefs): string {
   const items = lines
     .map((line) => `<dt>${escapeHtml(line.label)}</dt><dd>${line.markdown ? renderInlineMarkdown(line.value, refs) : escapeHtml(line.value)}</dd>`)
     .join('');
-  return `<dl class="property-list">${items}</dl>`;
+  return `<dl class="facts" data-layout="lines">${items}</dl>`;
 }
 
 function renderRulesText(text: string, refs: TextRefs, label?: string): string {

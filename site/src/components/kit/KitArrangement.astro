@@ -9,8 +9,10 @@ import { arrangementCard, refView, type KitContext } from '../../lib/kit';
 import type { Show } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import Heading from '../templates/parts/Heading.astro';
-import KitLibraryCards from './KitLibraryCards.astro';
-import KitThumbnail from './KitThumbnail.astro';
+import CardCollection from '../shared/CardCollection.tsx';
+import Media from '../shared/Media.tsx';
+import { kitCollection } from '../../lib/entry-card';
+import { thumbnail } from './thumbnail';
 
 interface Props {
   arrangement: { ref: string; show?: Show };
@@ -20,9 +22,10 @@ interface Props {
 const { arrangement, kit } = Astro.props;
 const view = refView(arrangement);
 const target = kit.shown.get(view.entry);
+const thumb = target && thumbnail(target, kit);
 ---
 {arrangementCard({ part: 'arrangement', arrangement }, kit) && target ? (
-  <KitLibraryCards entries={[target]} kit={kit} level={kit.level} />
+  kit.libraryCards?.bookmarks ? <CardCollection client:visible {...kitCollection([target], kit, kit.level)} bookmarks /> : <CardCollection {...kitCollection([target], kit, kit.level)} />
 ) : view.show === 'card' && target ? (
   <div class="kit-card">
     <EntryTemplate
@@ -41,7 +44,7 @@ const target = kit.shown.get(view.entry);
   </div>
 ) : (
   <>
-    {view.show === 'thumbnail' && target && <KitThumbnail loaded={target} kit={kit} />}
+    {view.show === 'thumbnail' && target && thumb && <Media variant="thumbnail" decorative name={target.entry.name} {...thumb} />}
     <Heading level={kit.level} class="statblock-heading"><span set:html={renderInlineMarkdown(view.line, kit.refs)} /></Heading>
   </>
 )}

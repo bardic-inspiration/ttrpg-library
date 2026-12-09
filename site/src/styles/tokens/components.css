@@ -82,27 +82,25 @@
     --card-radius: var(--radius-card);
     --card-padding: var(--space-card);
     --card-shadow: var(--shadow-card);
-    --card-title-size: var(--text-h4);
     --art-aspect: var(--ratio-art);
     /* A filter popover's gaps, its values' counts, and a group's indent. */
     --filters-gap: var(--space-s);
-    --filter-count-text: var(--color-text-muted);
     --menu-indent: var(--space-s);
 
-    /* Accordion pages: the table of contents. Rows are looser on a narrow container, for touch. */
-    --toc-column-width: 14rem;
-    --toc-box-padding: var(--space-xs) var(--space-s);
-    --toc-bullet-indent: 1.1rem;
-    --toc-line-height: 1.25;
-    --toc-group-tracking: 0.02em;
-    --toc-underline-offset: 3px;
-    --toc-mark-size: 1.75rem;
-    --toc-mark-overhang: 0.13rem;
-    --toc-link-trim: 0.1rem;
-    --toc-pad-narrow: 0.4rem;
-    --toc-pad-wide: 0.15rem;
-    --toc-chip-height-narrow: 2.25rem;
-    --toc-chip-height-wide: 1.8rem;
+    /* Contents: the box's rows are looser on a narrow container, for touch; the rail's type size is set by its container. */
+    --contents-rail-size: var(--font-size-chip);
+    --contents-column-width: 14rem;
+    --contents-box-padding: var(--space-xs) var(--space-s);
+    --contents-bullet-indent: 1.1rem;
+    --contents-line-height: 1.25;
+    --contents-underline-offset: 3px;
+    --contents-mark-size: 1.75rem;
+    --contents-mark-overhang: 0.13rem;
+    --contents-link-trim: 0.1rem;
+    --contents-pad-narrow: 0.4rem;
+    --contents-pad-wide: 0.15rem;
+    --contents-chip-height-narrow: 2.25rem;
+    --contents-chip-height-wide: 1.8rem;
 
     /* A character profile's skill list: its column width. */
     --skill-column-width: var(--size-card-min);
@@ -126,7 +124,7 @@
     --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
 
     /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
-    --kit-thumbnail-size: 4rem;
+    --media-thumbnail-size: 4rem;
     --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
     --kit-read-aloud-screen-bg: var(--color-sheet-raised);
     --kit-read-aloud-bar-width: var(--stroke-thick);
@@ -148,9 +146,6 @@
     --detail-summary-width: var(--size-detail-summary-width);
     --detail-hero-bar-width: var(--size-hero-bar);
     --detail-hero-bar-height: var(--stroke-thick);
-    --detail-provenance-size: var(--font-size-detail);
-    --detail-margin-label-size: var(--font-size-margin-label);
-    --detail-margin-label-tracking: var(--tracking-margin);
     --detail-action-flex: 1 1 auto;
     /* Detail page set navigation: breadcrumb, pager, and set line (docs/site.md#detail-page). */
     --detail-nav-columns: minmax(0, 1fr);
@@ -162,7 +157,6 @@
     --detail-pager-prev-col: 1;
     --detail-pager-next-col: 2;
     --detail-pager-height: var(--size-button-small);
-    --detail-set-line-size: var(--font-size-crumb);
     --detail-column-gap: var(--size-detail-column-gap);
     --creature-columns: 1;
     --creature-column-rule: none;
@@ -178,18 +172,12 @@
     /* A detail hero's glance strip (docs/site.md#detail-page). */
     --glance-min-width: var(--size-glance-col);
     --glance-cell-padding: var(--space-s) var(--space-m);
-    --glance-label-size: var(--font-size-tag);
     --glance-value-size: var(--text-h4);
 
     /* Class detail hero strip and progression panel (docs/site.md#detail-page). */
-    --class-glance-badge-bg: var(--accent);
-    --class-glance-badge-text: var(--color-on-accent);
-    --class-glance-save-color: var(--amber-700);
-    --class-glance-badge-radius: var(--radius-statblock-box);
-    --class-glance-badge-padding: var(--space-3xs) var(--space-2xs);
     --class-glance-die-size: var(--size-die-large);
     /* An ability badge's height, which the hit die centers on so it lines up with the badges. */
-    --class-glance-badge-block: calc(var(--class-glance-text-size) * var(--leading-tight) + 2 * var(--space-3xs));
+    --class-glance-badge-block: calc(var(--tag-badge-size) * var(--leading-tight) + 2 * var(--space-3xs));
     --class-glance-text-size: var(--font-size-control);
     --class-glance-skills-size: var(--font-size-detail);
     --class-progression-panel-bg: var(--color-sheet-raised);
@@ -197,52 +185,30 @@
     --class-progression-panel-padding: var(--space-s) var(--space-m);
     --class-progression-level-size: var(--font-size-4);
     --class-progression-stat-size: var(--font-size-control);
-    --class-progression-earlier-size: var(--font-size-detail);
-    --class-progression-earlier-label-size: var(--font-size-tag);
-    --class-progression-subclass-bg: var(--amber-50);
-    --class-progression-subclass-text: var(--amber-700);
-    --class-progression-subclass-size: var(--font-size-tag);
     --class-subclass-min-width: var(--size-card-min);
-    --class-subclass-bg: var(--color-surface);
     --class-subclass-selected-border: var(--amber-700);
     --class-subclass-selected-bg: color-mix(in srgb, var(--amber-50) 45%, var(--sheet-bg));
-    --class-subclass-level-bg: var(--amber-50);
-    --class-subclass-level-text: var(--amber-700);
-    --class-subclass-level-size: var(--size-5);
-    --class-subclass-level-font-size: var(--font-size-tag);
-    --class-subclass-tagline-size: var(--font-size-control);
-    --class-subclass-meta-size: var(--font-size-detail);
+    --level-badge-bg: var(--amber-50);
+    --level-badge-text: var(--amber-700);
+    --level-badge-size: var(--size-5);
+    --level-badge-font-size: var(--font-size-tag);
+    --level-badge-padding: var(--space-3xs);
+    --level-badge-border: 0;
+    --level-badge-radius: var(--radius-tag);
     --class-equip-option-min-width: var(--size-card-min);
     --class-equip-gp-min-width: var(--size-slider-min-width);
     --class-equip-gp-bg: var(--amber-50);
     --class-equip-gp-text: var(--amber-700);
     --class-equip-gp-total-size: var(--font-size-4);
     --class-equip-pill-size: var(--font-size-detail);
-    --class-equip-label-size: var(--font-size-tag);
     --class-equip-or-size: var(--font-size-1);
-    --class-spells-dot-size: var(--list-dot-size);
     --class-spells-scroll-max: var(--size-hover-preview-height);
-    --class-spells-flag-size: var(--flag-size);
-    --class-spells-flag-min-width: var(--list-flag-size);
-    --class-spells-cell-size: var(--table-screen-size);
-    --class-spells-head-size: var(--table-screen-head-size);
-    --class-multiclass-bg: var(--color-sheet-raised);
-    --class-multiclass-radius: var(--radius-card);
-    --class-multiclass-padding: var(--space-s) var(--space-m);
 
     /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site.md#detail-page). */
     --subclass-band-bg: var(--accent-class);
     --subclass-band-text: var(--color-on-accent);
     --subclass-band-padding: var(--space-xs) var(--detail-sheet-padding-inline);
-    --subclass-band-label-size: var(--font-size-eyebrow);
     --subclass-band-traits-size: var(--font-size-control);
-    --subclass-sibling-bg: var(--sheet-bg);
-    --subclass-sibling-border: var(--border-width) solid var(--color-rule);
-    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
-    --subclass-sibling-radius: var(--radius-card);
-    --subclass-sibling-padding: var(--space-xs) var(--space-s);
-    --subclass-sibling-title-size: var(--font-size-subclass-sibling);
-    --subclass-sibling-tagline-size: var(--font-size-subclass-sibling-tagline);
     --subclass-track-bg: var(--color-sheet-raised);
     --subclass-track-padding: var(--space-s) var(--detail-sheet-padding-inline) var(--space-m);
     --subclass-track-cell-min: var(--size-subclass-track-cell);
@@ -358,13 +324,13 @@
     --button-primary-pressed-bg: var(--color-confirm);
     /* A link button's underline: the accent, as a link in running text. */
     --button-link-underline: color-mix(in srgb, var(--color-accent) 60%, transparent);
-    /* A count badge: white on the accent, muted (the inset sheet, the muted ink) at zero. */
-    --button-count-size: var(--size-badge);
-    --button-count-text-size: var(--font-size-badge);
-    --button-count-bg: var(--color-accent);
-    --button-count-text: var(--color-on-accent);
-    --button-count-zero-bg: var(--color-sheet-inset);
-    --button-count-zero-text: var(--color-text-muted);
+    /* A count pill: white on the accent, muted (the inset sheet, the muted ink) at zero. */
+    --count-size: var(--size-badge);
+    --count-text-size: var(--font-size-badge);
+    --count-bg: var(--color-accent);
+    --count-text: var(--color-on-accent);
+    --count-zero-bg: var(--color-sheet-inset);
+    --count-zero-text: var(--color-text-muted);
     --chip-pressed-bg: var(--color-accent);
     --chip-pressed-text: var(--color-surface);
     --toggle-track-width: var(--space-l);
@@ -377,9 +343,6 @@
     --callout-radius: var(--radius-card);
     --callout-padding: var(--space-xs) var(--space-s);
     --callout-leading: var(--leading-callout);
-    --callout-title-font: var(--font-ui);
-    --callout-title-size: var(--font-size-callout-title);
-    --callout-title-tracking: var(--label-tracking);
     --callout-title-color: var(--accent);
     /* Tabs: horizontal tab strip with an accent-underlined active tab. */
     --tabs-gap: var(--space-3xs);
@@ -392,7 +355,6 @@
     --tabs-active-border: var(--accent);
     --tabs-active-border-width: var(--border-width-strong);
     --tabs-count-color: var(--color-text-muted);
-    --tabs-sublabel-size: var(--font-size-slider-tick);
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -415,18 +377,21 @@
     --slider-tick-color: var(--color-text-muted);
     --slider-accent: var(--accent);
 
-    /* Eyebrows (docs/styling.md#visual-direction): the muted ink unless a caller sets its accent. */
-    --eyebrow-color: var(--color-text-muted);
-
     /* Section heads, entry rows, and status tags (docs/styling.md#shared-components). */
-    --section-head-title-size: var(--text-section-head);
-    --section-head-rule: var(--border-width) solid var(--color-rule-strong);
+    --section-heading-rule: var(--border-width) solid var(--color-rule-strong);
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
     --entry-rows-gap: var(--space-l);
-    --status-tag-size: var(--text-tag);
-    --status-tag-radius: var(--radius-tag);
+    --tag-size: var(--text-tag);
+    --tag-radius: var(--radius-tag);
+    --tag-badge-radius: var(--radius-statblock-box);
+    --tag-badge-padding: var(--space-3xs) var(--space-2xs);
+    --tag-badge-size: var(--font-size-control);
+    --tag-short-size: var(--label-size-xs);
+    --tag-subclass-bg: var(--amber-50);
+    --tag-subclass-text: var(--amber-700);
+    --tag-save-color: var(--amber-700);
 
     /* The type bar's widest on a source page. */
     --source-type-bar-width: var(--size-type-bar);
@@ -459,7 +424,6 @@
     --modal-sheet-radius: var(--radius-7) var(--radius-7) 0 0;
 
     /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
-    --collection-title-size: var(--font-size-drawer-title);
     /* Below the frame's breakpoint, the Collection button's word is visually hidden, still read in its name. */
     --collection-word-position: absolute;
     /* stylelint-disable-next-line unit-disallowed-list -- the standard 1px clip, not a design value */
@@ -481,12 +445,14 @@
     --kbd-text: var(--color-text-secondary);
     --kbd-padding: var(--size-kbd-block) var(--size-kbd-inline);
 
-    /* Term chips: a rule as a pill on the sheet, slate-tinted and deepening on hover. */
-    --term-chip-size: var(--font-size-chip);
-    --term-chip-border: var(--border-width) solid var(--slate-200);
-    --term-chip-color: var(--accent-rule);
-    --term-chip-hover: var(--accent-rule);
-    --term-chip-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
+    /* Chips: a value as a pill on the sheet. `rule` is slate-tinted and deepens on hover; `neutral` is in ink. */
+    --chip-size: var(--font-size-chip);
+    --chip-padding: var(--control-padding-block) var(--space-xs);
+    --chip-border: var(--border-width) solid var(--color-rule-strong);
+    --chip-hover: var(--color-accent);
+    --chip-rule-border: var(--border-width) solid var(--color-rule-slate);
+    --chip-rule-color: var(--accent-rule);
+    --chip-rule-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
 
     /* The breadcrumb: muted Alegreya Sans, its separator in the strong rule's color. */
     --breadcrumb-size: var(--font-size-crumb);
@@ -498,9 +464,7 @@
     --landing-search-width: var(--size-hero-search-width);
     --quick-reference-min-width: var(--size-quick-reference-column);
     --tile-min-width: var(--size-tile-min);
-    --tile-title-size: var(--font-size-tile);
     --source-card-min-width: var(--size-source-card-min);
-    --source-card-title-size: var(--font-size-card);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
 
@@ -512,7 +476,6 @@
     --list-count-size: var(--font-size-control);
     --list-sheet-radius: var(--radius-6);
     --list-raised-bg: var(--color-sheet-raised);
-    --list-head-size: var(--font-size-table-head);
     --list-name-size: var(--font-size-row-name);
     --list-cell-size: var(--font-size-cell);
     --list-row-rule: var(--border-width) solid var(--color-rule);
@@ -521,9 +484,6 @@
     /* Priority columns show until their container narrows (below). */
     --list-p1-display: table-cell;
     --list-p2-display: table-cell;
-    --hb-tag-size: var(--font-size-hb-tag);
-    --hb-tag-text: var(--color-homebrew);
-    --hb-tag-bg: var(--color-homebrew-bg);
     --flag-size: var(--font-size-tag);
     --list-flag-size: 1.6em;
     /* The toolbar's height, which the island sets on its sheet, for the sticky header row under it. */
@@ -560,8 +520,10 @@
     --class-chip-padding: var(--size-cast-pill-block) var(--space-xs);
     --filter-button-height: var(--size-filter-button);
     --filter-button-radius: var(--radius-control);
-    --filter-chip-border: var(--border-width) solid var(--color-rule-strong);
-    --filter-chip-hover: var(--color-accent);
+    /* Floating surfaces (docs/styling.md#shared-components "Floating"): their layer, and the room kept from the viewport's edge and from the anchor. */
+    --z-floating: 9;
+    --floating-viewport-margin: 12px;
+    --floating-gap: 6px;
     --popover-width: var(--size-popover-width);
     --popover-height: var(--size-popover-height);
     --popover-radius: var(--radius-filter-popover);
@@ -571,8 +533,6 @@
     --toolbar-filters-wrap: nowrap;
     --toolbar-filters-overflow: auto;
     --active-hint-display: none;
-    --list-card-name-size: var(--font-size-card);
-    --list-card-foot-size: var(--font-size-card-foot);
     --list-card-diagram-height: var(--size-card-diagram);
 
     /*
@@ -592,11 +552,9 @@
     --preview-radius: var(--radius-6);
     --preview-shadow: var(--shadow-float);
     --preview-border: var(--border-width) solid var(--color-rule);
-    --preview-name-size: var(--font-size-preview-name);
-    --preview-foot-size: var(--font-size-preview-foot);
     --preview-foot-bg: var(--color-sheet-raised);
 
-    /* Class cards and preview (docs/site.md#gallery): 6-cell ability strip, legend, trait tiles, and features table. */
+    /* Class cards and preview (docs/site.md#gallery): 6-cell ability strip, legend, and features table. */
     --class-ability-bg: var(--color-sheet-inset);
     --class-ability-color: var(--color-text-muted);
     --class-ability-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-class-ability-pad-bottom);
@@ -605,27 +563,17 @@
     --class-ability-dot-color: var(--color-save-dot);
     --class-legend-swatch-size: var(--space-xs);
     --class-legend-dot-size: var(--space-2xs);
-    --class-trait-bg: var(--color-sheet-raised);
-    --class-trait-padding: var(--space-2xs) var(--space-xs);
-    --class-trait-radius: var(--radius-card);
-    --class-trait-value-size: var(--font-size-ability-score);
     --class-subclass-highlight: var(--color-save-dot);
     --class-table-level-width: var(--size-class-table-level);
     --class-table-pb-width: var(--size-class-table-pb);
 
-    /* Spell preview: 72px school seal and 2x2 trait tiles. */
+    /* Spell preview: 72px school seal. */
     --spell-seal-size: var(--size-spell-seal);
     --spell-seal-shadow: var(--shadow-spell-seal);
     --spell-seal-label-size: var(--font-size-spell-seal-label);
     --spell-seal-value-size: var(--font-size-spell-seal-value);
-    --spell-trait-bg: var(--color-sheet-raised);
-    --spell-trait-padding: var(--space-2xs) var(--space-xs);
-    --spell-trait-radius: var(--radius-card);
 
     /* Badges. */
-    --badge-font: var(--font-ui);
-    --badge-border: var(--border-width) solid var(--accent);
-    --badge-text: var(--accent);
 
     /* Top bar search field and the Recent Searches modal (docs/site.md#search, docs/site.md#recent-searches). */
     --header-search-height: var(--size-header-search-height);
@@ -637,7 +585,6 @@
     --palette-results-width: 100%;
     --palette-preview-display: none;
     --palette-input-size: var(--font-size-palette-input);
-    --palette-title-size: var(--font-size-palette-title);
     --palette-selected-bg: var(--color-text);
     --palette-selected-text: var(--color-sheet);
 
@@ -645,8 +592,6 @@
     --hover-preview-width: var(--size-hover-preview-width);
     --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
     --hover-preview-radius: var(--radius-filter-popover);
-    --hover-preview-title-size: var(--font-size-hover-title);
-    --hover-preview-z: 9;
 
     /* Rules pages as reference chapters (docs/site.md#rules-pages). */
     --rules-columns: minmax(0, 1fr);
@@ -656,8 +601,6 @@
     --rules-toc-radius: var(--sheet-radius);
     --rules-toc-bg: var(--sheet-bg);
     --rules-toc-padding: var(--space-xs);
-    --rules-heading-size: var(--font-size-rules-heading);
-    --rules-toc-size: var(--font-size-chip);
     --rules-flash-bg: color-mix(in srgb, var(--color-gilt) 28%, transparent);
   }
 
@@ -671,8 +614,6 @@
     --statblock-rule-color: var(--accent);
     --statblock-heading-rule: color-mix(in srgb, var(--accent) 35%, transparent);
     --table-header-rule: var(--border-width-strong) solid var(--accent);
-    --badge-border: var(--border-width) solid var(--accent);
-    --badge-text: var(--accent);
     /* The selected row's tint, and an active filter button's. */
     --list-selected-bg: color-mix(in srgb, var(--accent) 8%, transparent);
     /* The selected row's accent bar, at its start. */
@@ -683,9 +624,7 @@
     --tabs-active-border: var(--accent);
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
-    --class-glance-badge-bg: var(--accent);
     --die-color: var(--accent);
-    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
     --subclass-track-subclass-bg: var(--accent);
     --feature-medal-bg: var(--accent);
     --feature-medal-repeat-text: var(--accent);
