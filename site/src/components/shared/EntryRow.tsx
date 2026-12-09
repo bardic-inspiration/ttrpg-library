@@ -21,6 +21,8 @@ interface EntryProps {
   line?: string;
   /** Its type, for the accent; a row inside an element with data-type takes that one's. */
   type?: string;
+  /** An item's rarity: its name and key line read in that rarity's color. */
+  rarity?: string;
   /** A different source than the page's: reads in its status color with a tagged source line. */
   source?: { official: boolean; name?: string };
   /** Marks rows past a margin list's first eight, collapsed until "Show all" is clicked. */
@@ -102,12 +104,12 @@ export default function EntryRow(props: EntryRowProps) {
       </li>
     );
   }
-  const { href, name, keyLine, line, type, source, overflow, action } = props;
+  const { href, name, keyLine, line, type, rarity, source, overflow, action } = props;
   const cls = ['entry-row', source ? `entry-row--${source.official ? 'official' : 'homebrew'}` : '', action !== undefined ? 'entry-row--action' : '']
     .filter(Boolean)
     .join(' ');
   return (
-    <li class={cls} data-type={type} data-overflow={overflow ? '' : undefined}>
+    <li class={cls} data-type={type} data-rarity={rarity} data-overflow={overflow ? '' : undefined}>
       <a href={href}>
         <span class="entry-row__name">{name}</span>
         {keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}

@@ -45,8 +45,11 @@ export type PageBlock =
   | { kind: 'primitives'; type: string; title?: string; text?: string; crossList?: string[]; view?: RulesView; rail?: 'alpha' }
   | { kind: 'group'; group: string; view?: RulesView };
 
-/** How a block's members read on a rules page: as sections, as one table per group, or as one table across groups. */
-export type RulesView = 'sections' | 'table' | 'combined';
+/**
+ * How a block's members read on a rules page: as sections, as one table per group, as one table
+ * across groups, or (a group on a list-layout page) as a selectable list with a preview.
+ */
+export type RulesView = 'sections' | 'table' | 'combined' | 'list';
 
 export interface RulesPage {
   id: string;
