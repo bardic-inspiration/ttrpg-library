@@ -31,7 +31,7 @@ const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const onlyText = textOnly(primitive);
 const title = primitiveTitle(primitive);
 ---
-<TextSection class:list={['rule', template === 'equipment-card' && 'rule--card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
+<TextSection class:list={['rule', template === 'equipment-card' && 'rule--card card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
   <Fragment slot="title">{title}</Fragment>
   {template === 'condition-card' ? (
     <ConditionEffects name={primitive.name} stats={primitive.stats as unknown as ConditionStats} refs={refs} />
@@ -47,14 +47,8 @@ const title = primitiveTitle(primitive);
 
 <style>
   @layer components {
-    /* A piece of equipment is a card on its page, framed as the Library's card is (docs/site.md#rules-pages). */
+    /* A piece of equipment is a card on its page, on the Card's surface (docs/site.md#rules-pages). */
     :global(.rule--card) {
-      padding: var(--card-padding);
-      background: var(--sheet-bg);
-      border: var(--sheet-border);
-      border-radius: var(--card-radius);
-      box-shadow: var(--sheet-shadow);
-
       /* The card's name is one size at any depth, the statblock's title size. */
       & :global(.rule-heading > :is(h2, h3, h4, h5, h6)) {
         font-family: var(--statblock-heading-font);

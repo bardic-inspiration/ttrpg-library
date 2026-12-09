@@ -4,7 +4,8 @@
 // and so does a thumbnail where the part shows the Library's cards.
 import { renderInlineMarkdown } from '../../lib/markdown';
 import { libraryCard, type KitContext, type KitRefView } from '../../lib/kit';
-import KitThumbnail from './KitThumbnail.astro';
+import Media from '../shared/Media.tsx';
+import { thumbnail } from './thumbnail';
 
 interface Props {
   view: KitRefView;
@@ -12,10 +13,11 @@ interface Props {
 }
 
 const { view, kit } = Astro.props;
-const target = view.show === 'thumbnail' && !libraryCard(view, kit) ? kit.shown.get(view.entry) : undefined;
+const loaded = view.show === 'thumbnail' && !libraryCard(view, kit) ? kit.shown.get(view.entry) : undefined;
+const thumb = loaded && thumbnail(loaded, kit, view.zone);
 ---
 <span class="kit-ref">
-  {target && <KitThumbnail loaded={target} zone={view.zone} kit={kit} />}
+  {loaded && thumb && <Media variant="thumbnail" decorative name={loaded.entry.name} {...thumb} />}
   <span set:html={renderInlineMarkdown(view.line, kit.refs)} />
 </span>
 

@@ -272,6 +272,31 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **Card** (`Card.tsx`). The one linked card, in a named `layout`, each a
+  fixed arrangement of optional slots on one surface (`--card-padding`,
+  `--card-radius`, `--sheet-*`) with the name at `--card-title-size`.
+  `library` is the Library's card (key line, bookmark, art, name, subtitle,
+  summary, the type's ability strip and footer from `CardConfig`, and source).
+  `compact` is a name (`--card-title-size-compact`), a Tag, and an italic
+  tagline, with room for rows under it; subclass cards use it. `tile` is the
+  name in the accent, a Meta line, and a Count; the landing page's Chapters
+  use it. `source` is a spine label beside a `SourceSummary` (Tag, name,
+  by-line, and TypeBar), which the source page's title block also uses. A
+  footer formatter for a type's `card.footer` path is an entry in
+  `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
+  Count as the `tag` and `count` slots.
+- **CardCollection** (`CardCollection.tsx`). The one grid or carousel of cards:
+  `layout` `grid` (as many columns as fit `--card-min-width`) or `carousel`
+  (a `Carousel` named by `label`). Given `cards` (the Library's card data) it
+  renders Library cards with their names at heading `level` and bookmarks
+  kept in step with the Collection when `bookmarks` is set; given children,
+  they are its `<li>` items. A page sets `--card-min-width` on a collection
+  to resize its columns.
+- **Media** (`Media.tsx`). The one frame for art and thumbnails: `variant`
+  `art` (the picture at the art ratio, the entry name as its alt text) or
+  `thumbnail` (`--media-thumbnail-size`, decorative beside a link), holding a
+  `src` or a map's `diagram`. One radius and padding, and a diagram's labels
+  are hidden in a thumbnail.
 - **Click targets** (`CardLink.tsx`). The whole card opens its entry: the
   title's link covers the card, and the card's root carries `linked-card`,
   which lifts every other control on the card (the bookmark) above

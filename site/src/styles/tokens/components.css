@@ -123,7 +123,7 @@
     --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
 
     /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
-    --kit-thumbnail-size: 4rem;
+    --media-thumbnail-size: 4rem;
     --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
     --kit-read-aloud-screen-bg: var(--color-sheet-raised);
     --kit-read-aloud-bar-width: var(--stroke-thick);
@@ -185,14 +185,12 @@
     --class-progression-level-size: var(--font-size-4);
     --class-progression-stat-size: var(--font-size-control);
     --class-subclass-min-width: var(--size-card-min);
-    --class-subclass-bg: var(--color-surface);
     --class-subclass-selected-border: var(--amber-700);
     --class-subclass-selected-bg: color-mix(in srgb, var(--amber-50) 45%, var(--sheet-bg));
     --class-subclass-level-bg: var(--amber-50);
     --class-subclass-level-text: var(--amber-700);
     --class-subclass-level-size: var(--size-5);
     --class-subclass-level-font-size: var(--font-size-tag);
-    --class-subclass-tagline-size: var(--font-size-control);
     --class-equip-option-min-width: var(--size-card-min);
     --class-equip-gp-min-width: var(--size-slider-min-width);
     --class-equip-gp-bg: var(--amber-50);
@@ -215,12 +213,6 @@
     --subclass-band-text: var(--color-on-accent);
     --subclass-band-padding: var(--space-xs) var(--detail-sheet-padding-inline);
     --subclass-band-traits-size: var(--font-size-control);
-    --subclass-sibling-bg: var(--sheet-bg);
-    --subclass-sibling-border: var(--border-width) solid var(--color-rule);
-    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
-    --subclass-sibling-radius: var(--radius-card);
-    --subclass-sibling-padding: var(--space-xs) var(--space-s);
-    --subclass-sibling-tagline-size: var(--font-size-subclass-sibling-tagline);
     --subclass-track-bg: var(--color-sheet-raised);
     --subclass-track-padding: var(--space-s) var(--detail-sheet-padding-inline) var(--space-m);
     --subclass-track-cell-min: var(--size-subclass-track-cell);
@@ -476,7 +468,6 @@
     --landing-search-width: var(--size-hero-search-width);
     --quick-reference-min-width: var(--size-quick-reference-column);
     --tile-min-width: var(--size-tile-min);
-    --tile-title-size: var(--font-size-tile);
     --source-card-min-width: var(--size-source-card-min);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
@@ -646,7 +637,6 @@
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --die-color: var(--accent);
-    --subclass-sibling-hover-border: var(--border-width) solid var(--accent);
     --subclass-track-subclass-bg: var(--accent);
     --feature-medal-bg: var(--accent);
     --feature-medal-repeat-text: var(--accent);

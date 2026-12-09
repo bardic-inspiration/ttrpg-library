@@ -4,6 +4,8 @@
 import type { LinkedSubclassSibling } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { subclassWords } from '../../../lib/class';
 import { url } from '../../../lib/url';
+import Card from '../../shared/Card.tsx';
+import CardCollection from '../../shared/CardCollection.tsx';
 import Tag from '../../shared/Tag.tsx';
 
 interface Props {
@@ -18,19 +20,15 @@ const words = subclassWords(className);
 {siblings.length > 0 && (
   <div class="subclass-siblings">
     <p class="subclass-siblings__heading">{words.otherSubclasses}</p>
-    <ul class="subclass-siblings__list">
+    <CardCollection>
       {siblings.map((sibling) => (
         <li>
-          <a class="subclass-siblings__item" href={url(`${ruleset}/${sibling.ref}/`)}>
-            <span class="subclass-siblings__top">
-              <span class="subclass-siblings__name">{sibling.name}</span>
-              <Tag official={sibling.official} />
-            </span>
-            <span class="subclass-siblings__tagline">{sibling.tagline}</span>
-          </a>
+          <Card layout="compact" href={url(`${ruleset}/${sibling.ref}/`)} name={sibling.name} tagline={sibling.tagline}>
+            <Fragment slot="tag"><Tag official={sibling.official} /></Fragment>
+          </Card>
         </li>
       ))}
-    </ul>
+    </CardCollection>
   </div>
 )}
 
@@ -49,64 +47,6 @@ const words = subclassWords(className);
       letter-spacing: var(--label-tracking);
       text-transform: uppercase;
       color: var(--label-color);
-    }
-
-    .subclass-siblings__list {
-      display: grid;
-      gap: var(--space-2xs);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .subclass-siblings__item {
-      display: grid;
-      gap: var(--space-3xs);
-      padding: var(--subclass-sibling-padding);
-      border: var(--subclass-sibling-border);
-      border-radius: var(--subclass-sibling-radius);
-      background: var(--subclass-sibling-bg);
-      color: var(--color-text);
-      text-decoration: none;
-      transition: border-color var(--duration-quick);
-
-      &:hover {
-        border: var(--subclass-sibling-hover-border);
-        color: var(--color-text);
-      }
-
-      &:hover .subclass-siblings__name {
-        text-decoration-line: underline;
-      }
-
-      &:focus-visible {
-        outline: var(--focus-ring);
-        outline-offset: var(--focus-ring-offset);
-      }
-    }
-
-    .subclass-siblings__top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2xs);
-    }
-
-    .subclass-siblings__name {
-      font-family: var(--font-display);
-      font-size: var(--card-title-size-compact);
-      font-weight: var(--font-weight-display);
-      line-height: var(--leading-tight);
-      text-underline-offset: var(--space-3xs);
-    }
-
-    .subclass-siblings__tagline {
-      font-family: var(--font-body);
-      font-size: var(--subclass-sibling-tagline-size);
-      font-style: italic;
-      color: var(--color-text-secondary);
-      line-height: var(--leading-snug);
     }
   }
 </style>

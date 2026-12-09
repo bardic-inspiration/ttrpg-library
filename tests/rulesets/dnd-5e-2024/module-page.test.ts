@@ -20,6 +20,7 @@ import { loadRegistry } from '../../../scripts/validate/schema.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { textOf } from '../../site/library-fixtures.ts';
 import { FIXTURES } from '../../helpers.ts';
+import { renderPreact } from '../../site/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -60,7 +61,7 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams, ...extra } }));
@@ -139,14 +140,14 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it("shows its map part's thumbnail as the map's Library card on screen, with no line, and as a thumbnail in print", async () => {
     const map = section(html, 'section-map');
-    expect(map).not.toContain('kit-thumbnail--map');
+    expect(map.match(/media--thumbnail/g)).toHaveLength(1);
     expect(map).not.toContain('class="kit-map"');
     expect(map).toContain('<article class="card linked-card" data-type="map"');
-    expect(map).toContain('<div class="card__thumbnail"><svg');
+    expect(map).toContain('<span class="media media--thumbnail media--diagram"><svg');
     expect(map).toMatch(/<h4 class="card__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/map\/sunken-cistern\/">Sunken Cistern<\/a><\/h4>/);
     expect(text).toContain('Sunken Cistern');
     const printed = await render(delve, 'print');
-    expect(printed).toContain('kit-thumbnail--map');
+    expect(printed).toContain('media--thumbnail');
     expect(printed).not.toContain('class="card ');
   });
 

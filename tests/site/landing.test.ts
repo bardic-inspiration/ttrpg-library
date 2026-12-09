@@ -11,6 +11,7 @@ import { loadRules } from '../../site/src/lib/rules.ts';
 import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
 import { landingRecords, loadLanding } from '../../site/src/lib/landing-load.ts';
 import type { SourceItem } from '../../site/src/lib/contents.ts';
+import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;
 const rules = loadRules();
@@ -133,7 +134,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   const page = (await import('../../site/src/pages/[ruleset]/index.astro')).default;
@@ -173,8 +174,8 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
   });
 
   it('links each chapter tile to its type’s page, its sample names ending with an ellipsis', () => {
-    expect(main).toMatch(/<li data-type="creature"[^>]*><a class="landing__tile"[^>]*href="\/dnd-5e-2024\/creature\/"/);
-    expect(main).toMatch(/<span class="landing__tile-names"[^>]*>[^<]+…<\/span>/);
+    expect(main).toMatch(/<article class="card card--tile linked-card"[^>]*data-type="creature"[^>]*>.*?<a class="card-link" href="\/dnd-5e-2024\/creature\/"/);
+    expect(main).toMatch(/<p class="card__meta-line"[^>]*>[^<]+…<\/p>/);
   });
 
   it('lists the rules pages as entry rows, each with its count of sections as its key line', () => {
@@ -186,9 +187,9 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
 
   it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {
     const sources = main.slice(main.indexOf('id="sources"'));
-    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/srd-5-2\/"[^>]*data-status="official"[^>]*>\s*<span class="book__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
-    expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
-    expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"[^>]*data-status="homebrew"[^>]*>\s*<span class="book__spine"[^>]*>Homebrew<\/span>/);
+    expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="official"[^>]*>\s*<span class="card__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
+    expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="source-summary__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/sources\/srd-5-2\/">SRD 5\.2<\/a><\/h3>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
+    expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="homebrew"[^>]*>\s*<span class="card__spine"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
   });
 
   it('lists twelve recent entries as entry rows with their key lines and source lines', () => {

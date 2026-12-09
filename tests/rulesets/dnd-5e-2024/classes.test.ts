@@ -595,7 +595,7 @@ describe('the pages', async () => {
     const order = [
       '<caption>Sorcerer Features</caption>',
       'id="section-subclasses"',
-      '<h4 class="subclass-card__name">Draconic Sorcery</h4>',
+      '<a class="card-link" href="/dnd-5e-2024/subclass/draconic-sorcery/">Draconic Sorcery</a>',
       'id="section-starting-equipment"',
       'id="section-spell-list"',
       'role="tablist"',

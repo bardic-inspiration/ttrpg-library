@@ -29,6 +29,8 @@ import { url } from '../../lib/url';
 import { sectionId, type TocItem } from '../../lib/accordion';
 import { sayText } from '../../lib/wording';
 import Button from '../shared/Button.astro';
+import Card from '../shared/Card.tsx';
+import CardCollection from '../shared/CardCollection.tsx';
 import Tag from '../shared/Tag.tsx';
 import Tabs from '../shared/Tabs.astro';
 import Accordion from './parts/Accordion.astro';
@@ -113,44 +115,49 @@ const contents: TocItem[] = [
           {s.subclassLevels.length > 0 && (
             <p class="class-subclasses__levels">{subclassLevelsNote(s.subclassLevels)}</p>
           )}
-          <div class="class-subclasses__grid">
+          <CardCollection>
             {subclassCards.map((sub) => (
-              <article class="subclass-card" data-subclass-id={sub.id} data-selected="false">
-                <div class="subclass-card__meta">
-                  <Tag official={sub.official} />
-                  {sub.source && <span class="subclass-card__source">{sub.source}</span>}
-                </div>
-                <Heading level={level + 2} class="subclass-card__name">{sub.name}</Heading>
-                <p class="subclass-card__tagline">{sub.tagline}</p>
-                <ul class="subclass-card__features">
-                  {sub.featuresByLevel.map((group) => (
-                    <li class="subclass-card__feature-row">
-                      <span class="subclass-card__level">{group.level}</span>
-                      <span class="subclass-card__feature-names">
-                        {group.features.map((f, i) => (
-                          <>{i > 0 && ' · '}{f.name}{f.note ? ` (${f.note})` : ''}</>
-                        ))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <div class="subclass-card__actions">
-                  <Button
-                    variant="secondary"
-                    class="subclass-card__toggle"
-                    aria-pressed="false"
-                    data-subclass-toggle={sub.id}
-                    data-class-id={entry.id}
-                    data-label-on={words.subclassShownOnTimeline}
-                    data-label-off={words.subclassShowOnTimeline}
-                  >{words.subclassShowOnTimeline}</Button>
-                  <a class="subclass-card__link" href={url(`${entry.ruleset}/${sub.ref}/`)}>
-                    {subclassReadLabel(sub.name)} <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </article>
+              <li>
+                <Card
+                  layout="compact"
+                  href={url(`${entry.ruleset}/${sub.ref}/`)}
+                  name={sub.name}
+                  level={level + 2}
+                  tagline={sub.tagline}
+                  root={{ 'data-subclass-id': sub.id, 'data-selected': 'false' }}
+                >
+                  <Fragment slot="tag"><Tag official={sub.official} /></Fragment>
+                  {sub.source && <p class="subclass-card__source">{sub.source}</p>}
+                  <ul class="subclass-card__features">
+                    {sub.featuresByLevel.map((group) => (
+                      <li class="subclass-card__feature-row">
+                        <span class="subclass-card__level">{group.level}</span>
+                        <span class="subclass-card__feature-names">
+                          {group.features.map((f, i) => (
+                            <>{i > 0 && ' · '}{f.name}{f.note ? ` (${f.note})` : ''}</>
+                          ))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="subclass-card__actions">
+                    <Button
+                      variant="secondary"
+                      class="subclass-card__toggle"
+                      aria-pressed="false"
+                      data-subclass-toggle={sub.id}
+                      data-class-id={entry.id}
+                      data-label-on={words.subclassShownOnTimeline}
+                      data-label-off={words.subclassShowOnTimeline}
+                    >{words.subclassShowOnTimeline}</Button>
+                    <a class="subclass-card__link" href={url(`${entry.ruleset}/${sub.ref}/`)}>
+                      {subclassReadLabel(sub.name)} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </Card>
+              </li>
             ))}
-          </div>
+          </CardCollection>
         </section>
       )}
       <section class="class-section class-equipment" id={startingEquipmentId}>
@@ -366,54 +373,17 @@ const contents: TocItem[] = [
       color: var(--color-text-muted);
     }
 
-    .class-subclasses__grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--class-subclass-min-width)), 1fr));
-      gap: var(--space-s);
-    }
-
-    .subclass-card {
-      display: grid;
-      align-content: start;
-      gap: var(--space-2xs);
-      padding: var(--card-padding);
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--card-radius);
-      background: var(--class-subclass-bg);
-
-      &[data-selected='true'] {
-        border-width: var(--border-width-strong);
-        border-color: var(--class-subclass-selected-border);
-        background: var(--class-subclass-selected-bg);
-      }
-    }
-
-    .subclass-card__meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2xs);
+    /* The selected subclass, the one shown on the timeline. */
+    :global(.card[data-subclass-id][data-selected='true']) {
+      border-width: var(--border-width-strong);
+      border-color: var(--class-subclass-selected-border);
+      background: var(--class-subclass-selected-bg);
     }
 
     .subclass-card__source {
       font-family: var(--font-ui);
       font-size: var(--meta-size);
       color: var(--color-text-muted);
-    }
-
-    .subclass-card__name {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: var(--card-title-size);
-      font-weight: var(--font-weight-display);
-      line-height: var(--leading-heading);
-      color: var(--color-text);
-    }
-
-    .subclass-card__tagline {
-      font-style: italic;
-      font-size: var(--class-subclass-tagline-size);
-      color: var(--color-text-secondary);
     }
 
     .subclass-card__features {

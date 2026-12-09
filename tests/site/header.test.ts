@@ -85,10 +85,10 @@ describe('the Library search', () => {
 
   it('filters the gallery as the reader types', async () => {
     await act(() => library('?f.type=class'));
-    const before = root.querySelectorAll('.gallery__grid > li').length;
+    const before = root.querySelectorAll('.card-grid > li').length;
     await type(search(), 'wiz');
-    const names = [...root.querySelectorAll('.gallery__grid article h3, .gallery__grid article h2')].map((n) => n.textContent);
-    expect(root.querySelectorAll('.gallery__grid > li').length).toBeLessThan(before);
+    const names = [...root.querySelectorAll('.card-grid article h3, .card-grid article h2')].map((n) => n.textContent);
+    expect(root.querySelectorAll('.card-grid > li').length).toBeLessThan(before);
     expect(names.join(' ')).toMatch(/Wizard/);
     expect(root.querySelectorAll('[role="search"]')).toHaveLength(1);
   });

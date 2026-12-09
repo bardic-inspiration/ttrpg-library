@@ -15,6 +15,7 @@ import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type:
 import type { Part } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { textOf } from '../../site/library-fixtures.ts';
 import { FIXTURES } from '../../helpers.ts';
+import { renderPreact } from '../../site/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -50,7 +51,7 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams } }));

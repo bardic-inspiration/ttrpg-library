@@ -100,7 +100,6 @@
     --font-size-section: 1.35rem;
     /* The landing page's ruleset line, a chapter tile's and a source card's names, a term chip, and the breadcrumb. */
     --font-size-lede: 1.15rem;
-    --font-size-tile: 1.45rem;
     --font-size-card: 1.3rem;
     --font-size-card-compact: 1.15rem;
     --font-size-chip: 0.93rem;
@@ -137,8 +136,6 @@
     --font-size-tab: 0.875rem;
     --font-size-slider-tick: 0.75rem;
     /* Subclass hero, track, and level-medal timeline. */
-    --font-size-subclass-sibling: 1.15rem;
-    --font-size-subclass-sibling-tagline: 0.94rem;
     --font-size-subclass-track-label: 0.78rem;
     --font-size-feature-medal-top: 0.625rem;
     --font-size-feature-medal: 1.5rem;

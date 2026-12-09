@@ -12,6 +12,7 @@ import { loadContents } from '../../site/src/lib/contents-load.ts';
 import { loadSourcePages, type SourcePage } from '../../site/src/lib/landing-load.ts';
 import type { LandingRecord } from '../../site/src/lib/landing.ts';
 import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '../../site/src/lib/source-page.ts';
+import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;
 const source = (over: Partial<SourceItem>): SourceItem => ({ key: 'k', name: 'S', slug: 's', official: false, author: 'ann', count: 1, types: {}, ...over });
@@ -100,7 +101,7 @@ describe('a rendered source page', async () => {
     renderer: {
       name: '@astrojs/preact',
       check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-      renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+      renderToStaticMarkup: renderPreact as never,
     },
   });
   const route = (await import('../../site/src/pages/[ruleset]/sources/[source].astro')) as unknown as {
@@ -115,7 +116,7 @@ describe('a rendered source page', async () => {
 
   it('opens with its status tag, its name as the h1, who it’s by with its counts, and its type bar', async () => {
     const main = await render('srd-5-2');
-    expect(main).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h1 class="source-page__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-page__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
+    expect(main).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h1 class="source-summary__name"[^>]*>SRD 5\.2<\/h1>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries in \d+ chapters<\/p>/);
     expect(main).toMatch(/<span class="type-bar" aria-hidden="true"/);
     expect([...main.matchAll(/<h1\b/g)]).toHaveLength(1);
   });

@@ -14,6 +14,7 @@ import { textOf, withoutContents } from '../site/library-fixtures.ts';
 import { openAround, sectionId } from '../../site/src/lib/accordion.ts';
 import { pageContents } from '../../site/src/lib/rules.ts';
 import { fixtureSite } from './fixture.ts';
+import { renderPreact } from '../site/container.ts';
 
 const { data, all, ctx, module } = await fixtureSite();
 const page = (id: string) => data.pages.find((p) => p.id === id)!;
@@ -23,7 +24,7 @@ container.addServerRenderer({
   renderer: {
     name: '@astrojs/preact',
     check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
-    renderToStaticMarkup: async (Component, props) => ({ html: renderToString(h(Component as any, props as any)) }),
+    renderToStaticMarkup: renderPreact as never,
   },
 });
 /** Renders a component, without Astro's scoped-style attributes. */
