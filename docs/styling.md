@@ -344,16 +344,17 @@ caller styles it.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a non-modal dialog
   (`role="dialog"`, named by its `label`, which heads it as a small uppercase
-  label). The dialog is placed fixed under its button, flipped above it when
-  there's more room there, `12px` inside the viewport and `6px` from its
-  button, and follows its button as the page scrolls or resizes. Opening it
-  moves focus to the first of its caller's `focus` selectors that matches,
-  else the dialog; Escape closes it and returns focus to its button, and a
+  label). The dialog is placed fixed under its button, never above it,
+  `12px` inside the viewport and `6px` from its button, its height capped to
+  the room below, and follows its button as the page scrolls or resizes.
+  Opening it moves focus to the dialog itself, never to a field in it, so a
+  phone's keyboard stays down until the reader touches one; Escape closes it and returns focus to its button, and a
   click outside closes it. Changing a value inside keeps it open. Its look,
   `.popover`, is up to `--popover-width` wide and `--popover-height` high,
   scrolling on its own, on the sheet with a strong-rule border,
   `--popover-radius`, and the float shadow. A type list's filter buttons use
-  it ([Gallery](site.md#gallery) "Filters").
+  it ([Gallery](site.md#gallery) "Filters"), and so do the toolbar's Sort and
+  Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
   with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
@@ -467,8 +468,8 @@ Target: WCAG 2.2 AA.
   that opens a non-modal popover holding its labelled checkboxes,
   `aria-pressed` chips, or range Min and Max inputs (with a Find field above
   long checkbox lists and comboboxes); each count reads as "<n> entries". Off a
-  type's page (such as the style guide), the Type dropdown is a labelled
-  `<select>`. Art takes alt text from the entry name.
+  type's page (such as the style guide), the Type control is a popover of radios.
+  Art takes alt text from the entry name.
 - **Motion.** Every transition and animation the site adds is instant under
   `prefers-reduced-motion: reduce`. They use duration tokens, which become
   `0ms` there; Stylelint keeps literal durations out of the site's CSS, and

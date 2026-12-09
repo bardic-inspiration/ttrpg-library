@@ -281,7 +281,7 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
   });
 
   it('renders a closed popover as its button, naming the dialog it opens', () => {
-    const html = renderToString(h(Popover, { id: 'f', label: 'Size', class: 'w', buttonClass: 'b', active: true, trigger: 'Size', focus: [], children: 'Body' }));
+    const html = renderToString(h(Popover, { id: 'f', label: 'Size', class: 'w', buttonClass: 'b', active: true, trigger: 'Size', children: 'Body' }));
     expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 
