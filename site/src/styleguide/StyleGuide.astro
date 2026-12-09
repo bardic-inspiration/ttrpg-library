@@ -39,8 +39,7 @@ import Kbd from '../components/shared/Kbd.astro';
 import Toast from '../components/shared/Toast.astro';
 import SectionHead from '../components/shared/SectionHead.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
-import StatusTag from '../components/shared/StatusTag.astro';
-import TermChip from '../components/shared/TermChip.astro';
+import Tag from '../components/shared/Tag.tsx';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls';
@@ -373,21 +372,28 @@ const modes = ['screen', 'capture'] as const;
         <EntryRow href="#sg-shared" name="The Exceedingly Long-Named Gargantuan Clockwork Leviathan of the Sunken Archive" keyLine="CR 23 · Construct" type="creature" />
       </ul>
 
-      <h3>Status tag</h3>
-      <p class="measure">The status word in its color on its tint; solid, as a source band's, in white on its color.</p>
+      <h3>Tag</h3>
+      <p class="measure">A small uppercase mark. <code>status</code> is the status word in its color on its tint, or with <code>solid</code>, as a source band's, in white on its color; <code>short</code> is "HB" or "SRD" with the word as its name; <code>badge</code> is a short value, outlined or, with <code>solid</code>, filled in the accent.</p>
       <div class="cluster">
-        <StatusTag official />
-        <StatusTag official={false} />
-        <StatusTag official solid />
-        <StatusTag official={false} solid />
+        <Tag official />
+        <Tag official={false} />
+        <Tag official solid />
+        <Tag official={false} solid />
+        <Tag variant="short" official={false} />
+        <Tag variant="short" official />
+        <Tag variant="badge" text="Str" />
+        <Tag variant="badge" solid text="Dex" />
+        <Tag variant="badge" tone="type" data-type="spell" text="Spell" />
       </div>
 
-      <h3>Term chip</h3>
-      <p class="measure">A link to a rule as a pill on the sheet; hovered, it takes the rules accent. Quick reference uses it.</p>
+      <h3>Chip</h3>
+      <p class="measure">One value as a pill. <code>as</code> sets how it behaves: <code>toggle</code> presses, <code>link</code> goes to a page, <code>removable</code> is a value in force, <code>static</code> is a mark. <code>tone</code> sets its color: <code>rule</code>, <code>type</code>, or <code>neutral</code>.</p>
       <ul class="cluster sg-chips">
-        <li><TermChip href="#sg-shared" name="Grappled" /></li>
-        <li><TermChip href="#sg-shared" name="Opportunity Attack" /></li>
-        <li><TermChip href="#sg-shared" name="Difficult Terrain" /></li>
+        <li><Chip as="link" tone="rule" href="#sg-shared" text="Grappled" /></li>
+        <li><Chip as="link" tone="rule" href="#sg-shared" text="Opportunity Attack" /></li>
+        <li><Chip as="link" tone="type" href="#sg-shared" data-type="spell" text="Wizard" /></li>
+        <li><Chip as="static" tone="neutral" text="Static" /></li>
+        <li><Chip as="removable" tone="neutral" onRemove={noop} text="Undead" /></li>
       </ul>
 
       <h3>Toast</h3>
@@ -450,10 +456,10 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Type and rarity badges</h3>
       <ul class="cluster sg-row">
-        {types.map((type) => <li class="sg-badge" data-type={type}>{label(type)}</li>)}
+        {types.map((type) => <li><Tag variant="badge" tone="type" data-type={type} text={label(type)} /></li>)}
       </ul>
       <ul class="cluster sg-row">
-        {rarities.map((rarity) => <li class="sg-badge" data-rarity={rarity}>{label(rarity)}</li>)}
+        {rarities.map((rarity) => <li><Tag variant="badge" tone="type" data-rarity={rarity} text={label(rarity)} /></li>)}
       </ul>
 
       <h3>Gallery cards</h3>
@@ -688,18 +694,6 @@ const modes = ['screen', 'capture'] as const;
         justify-items: center;
         gap: var(--space-3xs);
       }
-    }
-
-    .sg-badge {
-      list-style: none;
-      font-family: var(--badge-font);
-      font-size: var(--text-small);
-      font-weight: var(--font-weight-label);
-      text-transform: capitalize;
-      color: var(--badge-text);
-      border: var(--badge-border);
-      border-radius: var(--chip-radius);
-      padding: 0 var(--space-2xs);
     }
 
     .sg-row {

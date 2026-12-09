@@ -8,7 +8,7 @@ import type { ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets
 import { entryPath, type LoadedEntry } from '../../lib/library';
 import { url } from '../../lib/url';
 import { joinWith, list, name, sayText, toPlain } from '../../lib/wording';
-import StatusTag from '../shared/StatusTag.astro';
+import Tag from '../shared/Tag.tsx';
 
 interface Props {
   loaded: LoadedEntry;
@@ -145,7 +145,7 @@ const subclasses = (d.subclassCards ?? [])
                 <span class="class-preview__subclass-name">{sub.name}</span>
                 {sub.tagline && <span class="class-preview__subclass-tagline">{sub.tagline}</span>}
               </span>
-              <StatusTag official={sub.official} />
+              <Tag official={sub.official} />
             </a>
           </li>
         ))}

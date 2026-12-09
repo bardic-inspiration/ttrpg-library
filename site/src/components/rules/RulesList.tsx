@@ -11,6 +11,7 @@ import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/
 import { copySectionLink } from '../../lib/rules-page.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
+import { Chip } from '../shared/Controls.tsx';
 import { Details } from '../shared/Disclosure.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import Kbd from '../shared/Kbd.tsx';
@@ -252,9 +253,9 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
       <div class="rules-list__includes">
         <span class="rules-list__includes-label">Includes</span>
         {item.includes.map((inc) => (
-          <Button key={inc.id} variant="secondary" class="rules-list__chip" onClick={() => select(inc.id, { scroll: true })}>
+          <Chip key={inc.id} tone="type" class="rules-list__chip" onPress={() => select(inc.id, { scroll: true })}>
             {inc.name}
-          </Button>
+          </Chip>
         ))}
       </div>
     );

@@ -7,6 +7,7 @@
 // `href` links to that page. Its columns follow its own width, so it fits any container.
 // Shown on screen only.
 import { tocBlocks, tocMark, type TocItem } from '../../../lib/accordion';
+import { Chip } from '../../shared/Controls.tsx';
 import Count from '../../shared/Count.tsx';
 import { countOf } from '../../../lib/wording';
 
@@ -62,7 +63,7 @@ const blocks = tocBlocks(items);
           )}
           {block.kind === 'chips' && (
             <ul class="toc__chips">
-              {block.items.map((item) => <li>{href(item) ? <a class="toc__chip" href={href(item)}>{item.label}</a> : <span class="toc__chip">{item.label}</span>}</li>)}
+              {block.items.map((item) => <li>{href(item) ? <Chip as="link" class="toc__chip" href={href(item)} text={item.label} /> : <Chip as="static" class="toc__chip" text={item.label} />}</li>)}
             </ul>
           )}
         </div>
@@ -221,24 +222,11 @@ const blocks = tocBlocks(items);
       padding-block-start: var(--space-3xs);
     }
 
-    .toc__chip {
+    .toc__chips :global(.chip) {
       display: inline-flex;
       align-items: center;
       box-sizing: border-box;
       min-block-size: var(--toc-chip-height);
-      padding-inline: var(--space-xs);
-      border: var(--border-width) solid var(--color-rule-strong);
-      border-radius: var(--chip-radius);
-      background: var(--color-sheet);
-    }
-
-    .toc a.toc__chip {
-      text-decoration: none;
-    }
-
-    .toc a.toc__chip:hover {
-      background: var(--color-bg);
-      border-color: var(--accent);
     }
 
     @container (min-width: 36rem) {

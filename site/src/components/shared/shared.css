@@ -205,15 +205,138 @@
     cursor: pointer;
   }
 
-  /* Chip: a pressable pill for one value of a small range. */
+  /*
+   * Chip: one value as a pill. A toggle fills in the accent while pressed; a link or removable chip
+   * deepens on hover. Tone sets its color: `neutral` in ink, `rule` in the rule accent on slate, `type`
+   * in the nearest data-type accent.
+   */
   .chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    padding: var(--chip-padding);
+    border: var(--chip-border);
     border-radius: var(--chip-radius);
-    padding-inline: var(--space-2xs);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-family: var(--font-ui);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-quick),
+      background-color var(--duration-quick),
+      color var(--duration-quick);
 
-    &[aria-pressed='true'] {
-      background: var(--chip-pressed-bg);
-      color: var(--chip-pressed-text);
-      border-color: var(--chip-pressed-bg);
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-hover);
+      color: var(--chip-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .chip--rule {
+    border: var(--chip-rule-border);
+    color: var(--chip-rule-color);
+    font-size: var(--chip-size);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-rule-color);
+      background: var(--chip-rule-hover-bg);
+      color: var(--chip-rule-color);
+    }
+  }
+
+  .chip--type {
+    color: var(--accent);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--list-selected-bg);
+      color: var(--accent);
+    }
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--chip-pressed-bg);
+    color: var(--chip-pressed-text);
+    border-color: var(--chip-pressed-bg);
+  }
+
+  /* A chip that names something typed in text rather than linked: a dashed edge. */
+  .chip--dashed {
+    border-style: dashed;
+  }
+
+  /* A price: tinted, in bold figures. */
+  .chip--gp {
+    border-color: transparent;
+    background: var(--class-equip-gp-bg);
+    color: var(--class-equip-gp-text);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A casting time in a table: tinted by how long it takes. */
+  .chip[data-cast] {
+    border-color: transparent;
+    background: var(--cast-bg);
+    color: var(--cast-text);
+    padding: var(--cast-pill-padding);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+  }
+
+  .chip[data-cast='bonus-action'] {
+    background: var(--cast-bonus-bg);
+    color: var(--cast-bonus-text);
+  }
+
+  .chip[data-cast='reaction'] {
+    background: var(--cast-reaction-bg);
+    color: var(--cast-reaction-text);
+  }
+
+  .chip[data-cast='minute'],
+  .chip[data-cast='hour'] {
+    background: var(--cast-long-bg);
+    color: var(--cast-long-text);
+  }
+
+  /* A class's abbreviation in a table: a small tinted circle. */
+  .chip--abbr {
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    inline-size: var(--class-pill-size);
+    block-size: var(--class-pill-size);
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--class-pill-font-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* A class on a spell: tinted, with no border. */
+  .chip--class {
+    padding: var(--class-chip-padding);
+    border-color: transparent;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+
+    &:is(a):hover {
+      background: var(--class-pill-bg);
+      color: var(--class-pill-text);
+      text-decoration: underline;
     }
   }
 
@@ -430,58 +553,80 @@
     margin-block-start: var(--space-3xs);
   }
 
-  /* Status tag: the status word, uppercase and tracked, in its color on its tint. */
-  .status-tag {
+  /*
+   * Tag: a small uppercase mark. `status` is the status word in its color on its tint; `solid` is
+   * white on the status color. `badge` is a short value, outlined, or filled in the accent with
+   * `solid`. `short` is "HB" or "SRD".
+   */
+  .tag {
     display: inline-block;
     padding-inline: var(--space-2xs);
-    border-radius: var(--status-tag-radius);
-    background: var(--color-official-bg);
-    color: var(--color-official);
+    border-radius: var(--tag-radius);
     font-family: var(--font-ui);
-    font-size: var(--status-tag-size);
+    font-size: var(--tag-size);
     font-weight: var(--font-weight-strong);
     letter-spacing: var(--label-tracking);
     line-height: var(--leading-ui);
     text-transform: uppercase;
   }
 
-  .status-tag--homebrew {
+  .tag--official {
+    background: var(--color-official-bg);
+    color: var(--color-official);
+  }
+
+  .tag--homebrew {
     background: var(--color-homebrew-bg);
     color: var(--color-homebrew);
   }
 
-  /* A solid status tag, a source band's: white on its status color. */
-  .status-tag--solid {
+  .tag--status.tag--solid {
     background: var(--color-official);
     color: var(--color-on-status);
   }
 
-  .status-tag--solid.status-tag--homebrew {
+  .tag--status.tag--solid.tag--homebrew {
     background: var(--color-homebrew);
   }
 
-  /* Term chip: a rule as a pill on the sheet, slate-tinted and deepening on hover. */
-  .term-chip {
-    display: inline-block;
-    padding: var(--control-padding-block) var(--space-xs);
-    border: var(--term-chip-border);
-    border-radius: var(--chip-radius);
-    background: var(--sheet-bg);
-    color: var(--term-chip-color);
-    font-family: var(--font-ui);
-    font-size: var(--term-chip-size);
-    line-height: var(--leading-ui);
-    text-decoration: none;
-    transition:
-      border-color var(--duration-quick),
-      background-color var(--duration-quick),
-      color var(--duration-quick);
+  .tag--short {
+    padding-inline: var(--space-3xs);
+    font-size: var(--tag-short-size);
+    letter-spacing: 0;
+  }
 
-    &:hover {
-      border-color: var(--term-chip-hover);
-      background: var(--term-chip-hover-bg);
-      color: var(--term-chip-hover);
-    }
+  .tag--badge {
+    padding: var(--tag-badge-padding);
+    border: var(--border-width-strong) solid var(--tag-save-color);
+    border-radius: var(--tag-badge-radius);
+    background: transparent;
+    color: var(--tag-save-color);
+    font-size: var(--tag-badge-size);
+    letter-spacing: 0;
+    line-height: var(--leading-tight);
+    text-transform: none;
+  }
+
+  .tag--badge.tag--solid {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--color-on-accent);
+  }
+
+  .tag--badge.tag--type:not(.tag--solid) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* A subclass's name in the class level slider: amber on its tint, tracked. */
+  .tag--subclass {
+    padding: 0 var(--space-2xs);
+    border-color: transparent;
+    background: var(--tag-subclass-bg);
+    color: var(--tag-subclass-text);
+    font-size: var(--tag-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
   }
 
   /*

@@ -5,6 +5,7 @@ import type { ClassStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import Die from '../../../icons/Die.tsx';
 import { classGlanceData } from '../../../lib/class';
 import type { Entry } from '../../../lib/library';
+import Tag from '../../shared/Tag.tsx';
 import GlanceCell from './GlanceCell.astro';
 import GlanceStrip from './GlanceStrip.astro';
 
@@ -25,7 +26,7 @@ const glance = classGlanceData(entry.stats as ClassStats, {
   <GlanceCell label={glance.primaryAbility.label}>
     <div class="class-glance__abilities">
       {glance.primaryAbility.badges.map((badge) => (
-        <span class="class-glance__badge">{badge}</span>
+        <Tag variant="badge" solid text={badge} />
       ))}
       <span class="class-glance__ability-name">{glance.primaryAbility.text}</span>
     </div>
@@ -33,7 +34,7 @@ const glance = classGlanceData(entry.stats as ClassStats, {
   <GlanceCell label={glance.savingThrows.label}>
     <div class="class-glance__saves">
       {glance.savingThrows.badges.map((badge) => (
-        <span class="class-glance__save-badge">{badge}</span>
+        <Tag variant="badge" text={badge} />
       ))}
     </div>
   </GlanceCell>
@@ -67,29 +68,9 @@ const glance = classGlanceData(entry.stats as ClassStats, {
       margin-block-start: var(--space-2xs);
     }
 
-    .class-glance__badge {
-      background: var(--class-glance-badge-bg);
-      color: var(--class-glance-badge-text);
-      font-size: var(--class-glance-text-size);
-      font-weight: var(--font-weight-strong);
-      border-radius: var(--class-glance-badge-radius);
-      padding: var(--class-glance-badge-padding);
-      line-height: var(--leading-tight);
-    }
-
     .class-glance__ability-name {
       color: var(--color-text-secondary);
       font-size: var(--class-glance-text-size);
-    }
-
-    .class-glance__save-badge {
-      border: var(--border-width-strong) solid var(--class-glance-save-color);
-      color: var(--class-glance-save-color);
-      font-size: var(--class-glance-text-size);
-      font-weight: var(--font-weight-strong);
-      border-radius: var(--class-glance-badge-radius);
-      padding: var(--class-glance-badge-padding);
-      line-height: var(--leading-tight);
     }
 
     .class-glance__hit-die,

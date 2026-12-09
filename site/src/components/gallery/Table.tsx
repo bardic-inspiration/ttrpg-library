@@ -7,7 +7,8 @@ import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from 
 import { cartKey } from '../../lib/cart.ts';
 import Bookmark from '../cart/Bookmark.tsx';
 import Die from '../../icons/Die.tsx';
-import { SortButton } from '../shared/Controls.tsx';
+import { Chip, SortButton } from '../shared/Controls.tsx';
+import Tag from '../shared/Tag.tsx';
 import Count from '../shared/Count.tsx';
 
 export interface TableProps {
@@ -90,18 +91,18 @@ function CellView({ value }: { value: Cell }) {
   if (value.kind === 'die') return <Die die={value.die} label={value.text} class="list-table__die" />;
   if (value.kind === 'cast')
     return (
-      <span class="list-table__cast" data-cast={value.unit}>
+      <Chip as="static" data-cast={value.unit}>
         {value.text}
-      </span>
+      </Chip>
     );
   if (value.kind === 'abbrs')
     return (
       <span class="list-table__abbrs">
         {value.items.map((item) => (
-          <span key={item.name} class="list-table__abbr" title={item.name}>
+          <Chip key={item.name} as="static" class="chip--abbr" title={item.name}>
             <span aria-hidden="true">{item.abbr}</span>
             <span class="visually-hidden">{item.name}</span>
-          </span>
+          </Chip>
         ))}
       </span>
     );
@@ -160,10 +161,7 @@ export default function Table({ records, columns, subtitles, sources, sort, onSo
         })}
         <td class="list-table__cell list-table__source list-table__col--p1" title={source}>
           {isHomebrew(record) && (
-            <span class="hb-tag" title="Homebrew">
-              <span aria-hidden="true">HB</span>
-              <span class="visually-hidden">Homebrew</span>
-            </span>
+            <Tag variant="short" official={false} class="list-table__hb" />
           )}
           <span class="list-table__source-name">{source}</span>
         </td>

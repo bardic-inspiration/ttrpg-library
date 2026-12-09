@@ -173,22 +173,6 @@
     margin-block-start: var(--space-3xs);
   }
 
-  .button.rules-list__chip {
-    block-size: auto;
-    padding: var(--space-3xs) var(--space-2xs);
-    border: var(--term-chip-border);
-    border-radius: var(--chip-radius);
-    background: var(--sheet-bg);
-    color: var(--accent);
-    font-size: var(--text-small);
-    line-height: var(--leading-ui);
-
-    &:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: var(--list-selected-bg);
-    }
-  }
-
   .rules-list__empty {
     display: grid;
     justify-items: center;

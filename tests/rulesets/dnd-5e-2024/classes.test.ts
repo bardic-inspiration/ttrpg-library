@@ -616,7 +616,7 @@ describe('the pages', async () => {
   it('shows the class page on screen as collapsed sections, with its features by level and its options in its summary', () => {
     const toc = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
     expect(toc).toMatch(
-      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*<p class="toc__group"><a href="#section-all-features">All Sorcerer features<\/a><\/p><ul class="toc__levels"><li class="toc__level"><span class="toc__mark" aria-hidden="true">1<\/span>[\s\S]*<a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a><\/li><li><a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a>[\s\S]*<p class="toc__group"><a href="#section-metamagic-options">Metamagic Options<\/a><\/p><ul class="toc__chips"><li><a class="toc__chip" href="#class-option-sorcerer-careful-spell">Careful Spell</,
+      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*<p class="toc__group"><a href="#section-all-features">All Sorcerer features<\/a><\/p><ul class="toc__levels"><li class="toc__level"><span class="toc__mark" aria-hidden="true">1<\/span>[\s\S]*<a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a><\/li><li><a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a>[\s\S]*<p class="toc__group"><a href="#section-metamagic-options">Metamagic Options<\/a><\/p><ul class="toc__chips"><li><a class="chip chip--neutral toc__chip" href="#class-option-sorcerer-careful-spell">Careful Spell</,
     );
     // One numbered line per level, not one per feature; the number is the level's mark.
     expect(toc.match(/<span class="toc__mark" aria-hidden="true">1<\/span>/g)).toHaveLength(1);
@@ -717,11 +717,11 @@ describe('real classes screen templates', async () => {
   it('renders Bard string equipment with {ref:} tokens via renderInlineMarkdown and Wizard plain string Spellbook', async () => {
     const bardHtml = await renderReal('bard');
     const equip = bardHtml.slice(bardHtml.indexOf('id="section-starting-equipment"'), bardHtml.indexOf('id="section-spell-list"'));
-    expect(equip).toContain('<span class="equip-pill equip-pill--text"><a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-musical-instrument">Musical Instrument</a> of your choice</span>');
+    expect(equip).toContain('<span class="chip chip--neutral chip--dashed"><span><a class="ref-link" href="/dnd-5e-2024/rules/tools/#equipment-musical-instrument">Musical Instrument</a> of your choice</span></span>');
 
     const wizardHtml = await renderReal('wizard');
     const wizardEquip = wizardHtml.slice(wizardHtml.indexOf('id="section-starting-equipment"'), wizardHtml.indexOf('id="section-spell-list"'));
-    expect(wizardEquip).toContain('<span class="equip-pill equip-pill--text">Spellbook</span>');
+    expect(wizardEquip).toContain('<span class="chip chip--neutral chip--dashed"><span>Spellbook</span></span>');
   });
 
   it('renders Paladin half-caster spell tabs 1..5 with no Cantrip tab and header link to filtered spells', async () => {

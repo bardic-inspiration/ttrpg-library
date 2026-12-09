@@ -132,15 +132,11 @@
     white-space: nowrap;
   }
 
-  .card__homebrew {
+  .card__tag {
     flex: none;
-    padding: 0 var(--space-3xs);
-    border-radius: var(--radius-tag);
-    background: var(--hb-tag-bg);
-    color: var(--hb-tag-text);
+    padding-inline: var(--space-3xs);
     font-size: var(--label-size-xs);
-    font-weight: var(--font-weight-strong);
-    text-transform: uppercase;
+    letter-spacing: 0;
   }
 
   .card__source {

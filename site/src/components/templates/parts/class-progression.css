@@ -60,17 +60,7 @@
   }
 
   .class-progression__subclass-tag {
-    display: inline-block;
     margin-inline-end: var(--space-3xs);
-    padding: 0 var(--space-2xs);
-    border-radius: var(--radius-tag);
-    background: var(--class-progression-subclass-bg);
-    color: var(--class-progression-subclass-text);
-    font-family: var(--font-ui);
-    font-size: var(--class-progression-subclass-size);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
     vertical-align: baseline;
   }
 

@@ -27,6 +27,7 @@
     /* Rules: thin between rows and around sheets, strong under section heads. */
     --color-rule: var(--parchment-250);
     --color-rule-strong: var(--parchment-300);
+    --color-rule-slate: var(--slate-200);
 
     /* A pressed primary button's ground ("In collection"). */
     --color-confirm: var(--moss-700);

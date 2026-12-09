@@ -114,7 +114,7 @@ on one page, and tests catch accessibility regressions.
   badge's number on the accent red, and the **deep ink** (`--color-ink-deep`,
   black) under a hovered primary button.
 - **The rules accent** (`--accent-rule`, the condition slate) marks rule
-  links, and is the accent for term chips and rules pages.
+  links, and is the accent for rule chips and rules pages.
 - **Shadows and radii:** the **sheet shadow** (`--shadow-sheet`, which
   `--shadow-card` reads) under sheets, tiles, and cards, and the **float
   shadow** (`--shadow-float`, which `--shadow-raised` reads) under popovers,
@@ -318,8 +318,9 @@ caller styles it.
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
     independent choices, any number of them on: filter types and values.
-  - A **chip** (`Chip`, `aria-pressed`) is one value of a small range, such as
-    a spell level, shown as the value alone: a chip facet's filter values
+  - A **chip** (`Chip`) is one value as a pill; see "Chip" below. A toggle
+    chip is one value of a small range, such as a spell level, shown as the
+    value alone: a chip facet's filter values
     ([Display](content-model.md#display)).
   - A **toggle** (`Toggle`, `role="switch"`) is one setting of the view, on or
     off by itself, not one of a list.
@@ -331,10 +332,6 @@ caller styles it.
     `aria-pressed` buttons in one bordered group named by its `label`: the
     pressed one paper on ink (`--segmented-*`). A type list's Table | Cards switch
     and segmented filters use it.
-  - A **removable chip** (`RemoveChip`) is a value in force, its label then a
-    ×, named "Remove <label>", that a click removes: a pill on the sheet with a
-    strong-rule border, the accent red when hovered. The active filters bar's
-    chips.
   - A **sort button** (`SortButton`) is a column header's label as a button,
     with an arrow after it while its column is the sort (↑ ascending, ↓
     descending, hidden from assistive technology, since the header carries
@@ -422,18 +419,29 @@ caller styles it.
   `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
   export ([The Collection](site.md#the-collection)), and `PreviewShell` uses
   the bottom placement below `69rem`.
-- **Status tag** (`StatusTag.astro`). "Official" or "Homebrew" in Alegreya
-  Sans 700 at `--status-tag-size`, uppercase and letter-spaced, in its status
-  color on its tint, with `--status-tag-radius`; with `solid`, in white on
-  its status color, as a source band's (`statusTagClass` in
-  `SourceBand.tsx` gives the band the same classes). A source page's head,
-  the landing page's source cards, and cross-source rows in a detail page's
-  margin show it.
-- **Term chip** (`TermChip.astro`). A link to a rule as a pill: Alegreya Sans
-  at `--term-chip-size` on the sheet, slate-tinted in the rules accent with
-  `--slate-200` border, deepening on hover with a faint slate tint. Quick
-  reference and detail page margins use it ([Landing page](site.md#landing-page),
-  [Detail page](site.md#detail-page)).
+- **Tag** (`Tag.tsx`, rendered statically from Astro). A small uppercase mark in
+  Alegreya Sans 700, with `variant`: `status` is "Official" or "Homebrew" in its
+  status color on its tint at `--tag-size` and `--tag-radius`, or with `solid`
+  in white on its status color, as a source band's; `short` is "HB" or "SRD"
+  with the full word as its accessible name (the Library table, Library
+  cards); `badge` is a short value, outlined or, with `solid`, filled in the
+  accent, and `tone="type"` takes the nearest `data-type` accent (a class's
+  ability and save badges, the style guide's type and rarity badges). A source
+  page's head, the landing page's source cards, cross-source rows in a detail
+  page's margin, and the Library show it. Astro passes `text` where Preact
+  passes children.
+- **Chip** (`Chip` in `Controls.tsx`). One value as a pill, with `as` for its
+  behavior and `tone` for its color. `as`: `toggle` (`aria-pressed`, or with
+  `onPress` and no `pressed`, a button that acts when clicked), `link` (to
+  `href`), `removable` (a value in force, its label then a ×, named "Remove
+  <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
+  accent on a slate border, deepening on hover; rule links in Quick reference
+  and detail page margins, opened in place by the hover preview), `type` (the
+  nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
+  `count` shows a plain Count. Filter value chips, the active filters bar, the
+  rules list's Includes chips, Contents box chips, class equipment pills, spell
+  preview class chips, and a table's casting-time and class pills use it
+  ([Landing page](site.md#landing-page), [Detail page](site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
   `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region

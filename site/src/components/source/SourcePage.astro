@@ -9,7 +9,7 @@ import { SECTION_ENTRIES, sourceLine } from '../../lib/source-page';
 import { url } from '../../lib/url';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
-import StatusTag from '../shared/StatusTag.astro';
+import Tag from '../shared/Tag.tsx';
 import TypeBar from '../shell/TypeBar.astro';
 
 interface Props {
@@ -22,7 +22,7 @@ const number = (n: number) => n.toLocaleString('en');
 ---
 <div class="source-page" data-source-name={source.name}>
   <header class="source-page__hero">
-    <StatusTag official={source.official} />
+    <Tag official={source.official} />
     <h1 class="source-page__name">{source.name}</h1>
     <p class="source-page__line">{sourceLine(source)}</p>
     <div class="source-page__bar"><TypeBar parts={parts} /></div>

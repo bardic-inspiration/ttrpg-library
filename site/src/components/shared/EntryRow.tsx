@@ -3,7 +3,7 @@
 // accent, and an optional second line in the muted ink. An `action`, such as the Collection's
 // Remove, sits after the link, at the row's end.
 import type { ComponentChildren } from 'preact';
-import { statusLabel, statusTagClass } from './SourceBand.tsx';
+import Tag from './Tag.tsx';
 import './shared.css';
 
 export interface EntryRowProps {
@@ -35,7 +35,7 @@ export default function EntryRow({ href, name, keyLine, line, type, source, over
         {line !== undefined && <span class="entry-row__line">{line}</span>}
         {source !== undefined && (
           <span class="entry-row__line entry-row__source">
-            <span class={statusTagClass(source.official, false)}>{statusLabel(source.official)}</span>
+            <Tag official={source.official} />
             {source.name !== undefined && <span>{source.name}</span>}
           </span>
         )}

@@ -12,6 +12,7 @@ import { sentence, type PhraseBook } from '../../../../lib/wording/book.ts';
 import { counted, list } from '../../../../lib/wording/grammar.ts';
 import { toPlain } from '../../../../lib/wording/phrase.ts';
 import CardLink, { linkedCard } from '../shared/CardLink.tsx';
+import Tag from '../shared/Tag.tsx';
 import Bookmark from '../cart/Bookmark.tsx';
 import { rowProps, type RowHandlers } from './Table.tsx';
 import './card.css';
@@ -126,7 +127,7 @@ export default function Card({ record, keyLine, subtitle, source, imageSrc, inCa
         </p>
       )}
       <p class="card__foot">
-        {homebrew && <span class="card__homebrew">Homebrew</span>}
+        {homebrew && <Tag official={false} class="card__tag" />}
         <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>
       </p>
     </article>

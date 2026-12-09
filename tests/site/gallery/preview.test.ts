@@ -102,7 +102,7 @@ describe('preview fragments', () => {
     expect(wizardHtml).toContain(`href="${url('dnd-5e-2024/class/wizard/#class-feature-wizard-spellcasting')}"`);
     expect(wizardHtml).toContain(`href="${url('dnd-5e-2024/subclass/evoker/')}"`);
     expect(wizardHtml).toContain('Create Explosive Elemental Effects');
-    expect(wizardHtml).toContain('status-tag--official');
+    expect(wizardHtml).toContain('tag--official');
 
     const bard = all.find(({ entry }) => entry.type === 'class' && entry.id === 'bard')!;
     const bardHtml = (await container.renderToString(PreviewEntry, { props: { loaded: bard, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
@@ -120,7 +120,8 @@ describe('preview fragments', () => {
     const all = loadEntries(rules);
     const names = entryNames(all, rules);
     const paths = refPaths(rules, all);
-    const container = await AstroContainer.create();
+    const { createContainer } = await import('../container.ts');
+    const container = await createContainer();
 
     const fireball = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'fireball')!;
     const fireballHtml = (await container.renderToString(PreviewEntry, { props: { loaded: fireball, names, paths } })).replace(/ data-astro-cid-\w+/g, '');

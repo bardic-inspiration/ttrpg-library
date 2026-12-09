@@ -169,7 +169,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     const quick = main.slice(main.indexOf('id="quick-reference"'), main.indexOf('id="chapters"'));
     expect([...quick.matchAll(/<div class="landing__group"/g)]).toHaveLength(3);
     expect(quick).toMatch(/<div class="landing__columns"/);
-    expect(quick).toContain('<a class="term-chip" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
+    expect(quick).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
   });
 
   it('links each chapter tile to its type’s page, its sample names ending with an ellipsis', () => {
@@ -187,7 +187,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
   it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {
     const sources = main.slice(main.indexOf('id="sources"'));
     expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/srd-5-2\/"[^>]*data-status="official"[^>]*>\s*<span class="book__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
-    expect(sources).toMatch(/<span class="status-tag status-tag--official"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
+    expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="book__name"[^>]*>SRD 5\.2<\/h3>\s*<span class="book__by"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/span>/);
     expect(sources).toMatch(/<a class="book"[^>]*href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"[^>]*data-status="homebrew"[^>]*>\s*<span class="book__spine"[^>]*>Homebrew<\/span>/);
   });
 

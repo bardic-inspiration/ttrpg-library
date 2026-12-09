@@ -1,10 +1,10 @@
 ---
 // Sibling subclass list in the subclass detail hero's aside slot (docs/site.md#detail-page):
-// linked cards with StatusTag and italic tagline, omitted when a class has no other subclasses.
+// linked cards with Tag and italic tagline, omitted when a class has no other subclasses.
 import type { LinkedSubclassSibling } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { subclassWords } from '../../../lib/class';
 import { url } from '../../../lib/url';
-import StatusTag from '../../shared/StatusTag.astro';
+import Tag from '../../shared/Tag.tsx';
 
 interface Props {
   className: string;
@@ -24,7 +24,7 @@ const words = subclassWords(className);
           <a class="subclass-siblings__item" href={url(`${ruleset}/${sibling.ref}/`)}>
             <span class="subclass-siblings__top">
               <span class="subclass-siblings__name">{sibling.name}</span>
-              <StatusTag official={sibling.official} />
+              <Tag official={sibling.official} />
             </span>
             <span class="subclass-siblings__tagline">{sibling.tagline}</span>
           </a>

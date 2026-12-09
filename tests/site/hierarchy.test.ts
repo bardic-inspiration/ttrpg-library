@@ -105,7 +105,7 @@ describe('text roles (docs/styling.md#hierarchy-and-standards)', () => {
 
   // Stat block, tag, level badge, and school seal interiors keep their own size until their components
   // are replaced or are listed as intentionally separate.
-  const OWN_SIZE = ['.status-tag', '.class-progression__subclass-tag', '.feature-timeline__medal-top', '.spell-preview__seal-label'];
+  const OWN_SIZE = ['.tag', '.feature-timeline__medal-top', '.spell-preview__seal-label'];
 
   function stylesheets(dir: string): string[] {
     return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {

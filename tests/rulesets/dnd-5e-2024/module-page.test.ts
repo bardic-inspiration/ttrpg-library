@@ -190,7 +190,7 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     );
     expect(nav).toContain('<a href="#section-hook-2">Hook</a>');
     expect(nav).toContain(`<a href="#section-the-sunken-cistern-delve">${delve}</a>`);
-    expect(nav).toContain('<a class="toc__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
+    expect(nav).toContain('<a class="chip chip--neutral toc__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
   });
 
   it("lists a hook's refs with their notes, then its cards as the Library's, with no line of their own", () => {

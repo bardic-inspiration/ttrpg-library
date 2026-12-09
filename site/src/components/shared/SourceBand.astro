@@ -3,7 +3,8 @@
 // markup as SourceBand.tsx, so Astro pages render it without Preact.
 import type { SourceBandData } from '../../lib/source-band';
 import { url } from '../../lib/url';
-import { sourceBandClass, statusLabel, statusTagClass } from './SourceBand';
+import { sourceBandClass } from './SourceBand';
+import Tag from './Tag.tsx';
 import './shared.css';
 
 interface Props {
@@ -12,4 +13,4 @@ interface Props {
 
 const { band } = Astro.props;
 ---
-<a class={sourceBandClass(band.official)} href={url(band.path)}><span class={statusTagClass(band.official, true)}>{statusLabel(band.official)}</span><span class="source-band__name">{band.name}</span><span class="source-band__by">by {band.author}</span></a>
+<a class={sourceBandClass(band.official)} href={url(band.path)}><Tag official={band.official} solid /><span class="source-band__name">{band.name}</span><span class="source-band__by">by {band.author}</span></a>
