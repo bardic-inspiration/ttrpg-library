@@ -8,6 +8,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
+import { createContainer } from './container.ts';
 import Button from '../../site/src/components/shared/Button.tsx';
 import ButtonAstro from '../../site/src/components/shared/Button.astro';
 import CardLink, { linkedCard } from '../../site/src/components/shared/CardLink.tsx';
@@ -26,6 +27,7 @@ import KbdAstro from '../../site/src/components/shared/Kbd.astro';
 import Toast from '../../site/src/components/shared/Toast.astro';
 import { PressButton, RemoveChip, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
 import Popover from '../../site/src/components/shared/Popover.tsx';
+import Count from '../../site/src/components/shared/Count.tsx';
 import Callout from '../../site/src/components/shared/Callout.tsx';
 import CalloutAstro from '../../site/src/components/shared/Callout.astro';
 import SegmentedControl from '../../site/src/components/shared/SegmentedControl.tsx';
@@ -49,6 +51,9 @@ function sources(dir: string): string[] {
 /** The markup a source builds itself: an Astro file's template, or a whole TSX file. */
 const markup = (file: string, text: string) => (file.endsWith('.astro') ? text.replace(/^---[\s\S]*?\n---/, '') : text);
 
+/** The count classes Count replaced: a number beside a label or on a control is a Count. */
+const COUNT = /\b(?:button|filter-button|menu|contents|landing|entry-margin|toc)__count\b|\blist-table__group-count\b/;
+
 /** What a page or component outside the shared folder may not build on its own. */
 const OWN_MARKUP: [string, RegExp][] = [
   ['a disclosure', /<details\b|<summary\b|aria-expanded/],
@@ -56,12 +61,14 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a checkbox', /type=["']checkbox["']/],
   ['a keyboard hint', /<kbd\b/],
   ['a dialog', /<dialog\b/],
+  ['a count', COUNT],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
 const OWN_STYLE: [string, RegExp][] = [
   ['the disclosure', /\.chevron\b|::-webkit-details-marker|\bsummary\b\s*[{:,.]|\.disclosure\b/],
   ['the card link', /\.card-link::after|\.linked-card\b/],
+  ['a count', COUNT],
 ];
 
 /** A card: an element whose class list holds `card`. */
@@ -87,13 +94,15 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, or card link', () => {
+  it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, count, or card link', () => {
     expect(violations('x.tsx', '<details><summary>More</summary></details>')).toEqual(['builds a disclosure']);
     expect(violations('x.tsx', '<span aria-expanded={open} />')).toEqual(['builds a disclosure']);
     expect(violations('x.astro', '---\nconst a = 1;\n---\n<button type="button">Go</button>')).toEqual(['builds a button']);
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
     expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
     expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
+    expect(violations('x.tsx', '<span class="menu__count">3</span>')).toEqual(['builds a count']);
+    expect(violations('x.css', '.contents__count { font-size: 1rem; }')).toEqual(['restyles a count']);
     expect(violations('x.tsx', '<article class="card"><h2><a href={url}>Name</a></h2></article>')).toEqual(['builds a card link']);
     expect(violations('x.tsx', '<article class={`card ${linkedCard}`}><h2><CardLink href={url}>Name</CardLink></h2></article>')).toEqual([]);
     expect(violations('x.css', '.tree summary::-webkit-details-marker { display: none; }')).toEqual(['restyles the disclosure']);
@@ -140,11 +149,17 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost', label: 'Contents' }, slots: { default: '≡' } })).toBe(icon);
   });
 
+  it('renders a Count as a pill or plain, marking zero and completing the number for a screen reader', () => {
+    expect(renderToString(h(Count, { value: 3 }))).toBe('<span class="count count--pill">3</span>');
+    expect(renderToString(h(Count, { value: 0 }))).toBe('<span class="count count--pill" data-count="0">0</span>');
+    expect(renderToString(h(Count, { value: 12, variant: 'plain', hint: 'entries' }))).toBe('<span class="count count--plain">12<span class="visually-hidden"> entries</span></span>');
+  });
+
   it('renders a count badge after a button’s content, from Preact and from Astro alike, marking a zero count', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     for (const count of [3, 0]) {
       const preact = renderToString(h(Button, { variant: 'primary', count, children: 'Collection' }));
-      expect(preact).toBe(`<button type="button" class="button button--primary">Collection<span class="button__count" data-count="${count}">${count}</span></button>`);
+      expect(preact).toBe(`<button type="button" class="button button--primary">Collection<span class="count count--pill"${count === 0 ? ' data-count="0"' : ''}>${count}</span></button>`);
       expect(await container.renderToString(ButtonAstro, { props: { variant: 'primary', count }, slots: { default: 'Collection' } })).toBe(preact);
     }
   });

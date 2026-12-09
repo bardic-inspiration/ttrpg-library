@@ -47,7 +47,7 @@
 
   .collection__title {
     font-family: var(--font-display);
-    font-size: var(--collection-title-size);
+    font-size: var(--panel-title-size);
     font-variant: normal;
     font-weight: var(--font-weight-display);
     letter-spacing: var(--display-tracking);
@@ -59,7 +59,7 @@
 
   /* A group's eyebrow, "Creatures · 3", in its type's accent. */
   .collection__group-title {
-    --eyebrow-color: var(--accent);
+    --label-color: var(--accent);
 
     margin: 0;
   }

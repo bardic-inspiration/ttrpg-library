@@ -165,7 +165,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     const margin = html.slice(html.indexOf('<aside class="entry-margin"'));
     expect(margin).not.toContain('<details');
     expect(margin).not.toContain('role="tablist"');
-    expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*<span class="entry-margin__count[^"]*"[^>]*> · 1<\/span>\s*<\/h2>/);
+    expect(margin).toMatch(/<h2 id="margin-cast-by" class="entry-margin__label[^"]*"[^>]*>\s*Cast by\s*· <span class="count count--plain"[^>]*>1<\/span>\s*<\/h2>/);
     expect(margin).toContain('class="entry-rows entry-margin__rows');
   });
 

@@ -11,6 +11,7 @@ import { currentLink, sourcePath } from '../../lib/contents';
 import { loadContents } from '../../lib/contents-load';
 import { url } from '../../lib/url';
 import logo from '../../assets/logo.webp';
+import Count from '../shared/Count.tsx';
 
 interface Props {
   registry: Registry;
@@ -42,7 +43,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
             <a class="contents__link" href={url(`${ruleset}/${chapter.type}/`)} aria-current={here(`${ruleset}/${chapter.type}/`)}>
               <span class="contents__swatch" aria-hidden="true"></span>
               <span class="contents__label">{chapter.plural}</span>
-              <span class="contents__count">{chapter.count}<span class="visually-hidden"> {chapter.count === 1 ? 'entry' : 'entries'}</span></span>
+              <Count variant="plain" value={chapter.count} hint={chapter.count === 1 ? 'entry' : 'entries'} />
             </a>
           </li>
         ))}
@@ -60,7 +61,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
               <a class="contents__link" href={link.href} aria-current={here(target)}>
                 <span class="contents__label">{link.title}</span>
                 {link.sections !== undefined && (
-                  <span class="contents__count">{link.sections}<span class="visually-hidden"> {link.sections === 1 ? 'section' : 'sections'}</span></span>
+                  <Count variant="plain" value={link.sections} hint={link.sections === 1 ? 'section' : 'sections'} />
                 )}
               </a>
             </li>
@@ -79,7 +80,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
             <li>
               <a class="contents__link" href={url(target)} aria-current={here(target)}>
                 <span class="contents__label">{source.name}</span>
-                <span class="contents__count">{source.count}<span class="visually-hidden"> {source.count === 1 ? 'entry' : 'entries'}</span></span>
+                <Count variant="plain" value={source.count} hint={source.count === 1 ? 'entry' : 'entries'} />
                 <span class="contents__by">{source.official ? 'Official' : 'Homebrew'} · {source.author}</span>
               </a>
             </li>
@@ -102,6 +103,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
       gap: var(--space-3xs);
       background: var(--contents-bg);
       color: var(--contents-text);
+      --meta-color: var(--contents-muted);
       font-family: var(--font-ui);
       padding: var(--contents-padding);
       scrollbar-color: var(--contents-rule) transparent;
@@ -134,8 +136,8 @@ const here = (link: string) => (link === current ? 'page' : undefined);
     .contents__heading {
       padding: var(--space-xs) var(--space-2xs) var(--space-3xs);
       font-family: var(--font-ui);
-      font-size: var(--text-small);
-      font-weight: var(--font-weight-strong);
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
       letter-spacing: var(--label-tracking);
       line-height: var(--leading-ui);
       text-transform: uppercase;
@@ -192,11 +194,6 @@ const here = (link: string) => (link === current ? 'page' : undefined);
       outline: var(--border-width) solid var(--contents-swatch-ring);
     }
 
-    .contents__count {
-      font-size: var(--text-small);
-      font-variant-numeric: tabular-nums;
-      color: var(--contents-muted);
-    }
 
     .contents__by {
       flex-basis: 100%;

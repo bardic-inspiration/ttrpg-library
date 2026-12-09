@@ -208,7 +208,7 @@ export default function RecentSearches({
           <div class="palette__preview" role="region" aria-label="Preview">
             {selected?.kind === 'entry' && selected.record && (
               <div class="palette__preview-inner" data-type={selected.record.type}>
-                <p class="eyebrow palette__preview-eyebrow">{selected.meta}</p>
+                <p class="label palette__preview-eyebrow">{selected.meta}</p>
                 <h2 class="palette__preview-title">{selected.record.name}</h2>
                 {previewState.subtitle && (
                   <p class="palette__preview-subtitle" dangerouslySetInnerHTML={{ __html: previewState.subtitle }} />

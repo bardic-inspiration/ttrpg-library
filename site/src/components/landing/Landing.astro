@@ -12,6 +12,7 @@ import { url } from '../../lib/url';
 import logo from '../../assets/logo.webp';
 import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
+import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHead from '../shared/SectionHead.astro';
 import StatusTag from '../shared/StatusTag.astro';
@@ -47,7 +48,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       <div class="landing__columns">
         {landing.quickReference.map((group) => (
           <div class="landing__group">
-            <h3 class="eyebrow">{group.label}</h3>
+            <h3 class="label">{group.label}</h3>
             <ul class="landing__chips">
               {group.chips.map((chip) => (
                 <li><TermChip href={url(chip.path)} name={chip.name} /></li>
@@ -63,14 +64,14 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     <SectionHead id="chapters" title="Chapters" description={landing.chaptersLine} />
     {landing.chapters.map((group) => (
       <div class="landing__group">
-        <h3 class="eyebrow">{group.label}</h3>
+        <h3 class="label">{group.label}</h3>
         <ul class="landing__tiles">
           {group.tiles.map((tile) => (
             <li data-type={tile.type}>
               <a class="landing__tile" href={url(typePath(ruleset, tile.type))}>
                 <span class="landing__tile-head">
                   <span class="landing__tile-name">{tile.plural}</span>
-                  <span class="landing__count">{tile.count.toLocaleString('en')}<span class="visually-hidden"> {tile.count === 1 ? 'entry' : 'entries'}</span></span>
+                  <Count variant="plain" value={tile.count.toLocaleString('en')} hint={tile.count === 1 ? 'entry' : 'entries'} />
                 </span>
                 <span class="landing__tile-names">{tile.names.join(', ')}{tile.count > tile.names.length && '…'}</span>
               </a>
@@ -231,12 +232,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       color: var(--accent);
     }
 
-    .landing__count {
-      font-family: var(--font-ui);
-      font-size: var(--text-small);
-      font-variant-numeric: tabular-nums;
-      color: var(--color-text-muted);
-    }
 
     .landing__tile-names {
       font-size: var(--text-small);
@@ -310,7 +305,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     .book__name {
       margin: 0;
       font-family: var(--font-display);
-      font-size: var(--source-card-title-size);
+      font-size: var(--card-title-size);
       font-weight: var(--font-weight-display);
       letter-spacing: var(--display-tracking);
       overflow-wrap: anywhere;

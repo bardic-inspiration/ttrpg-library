@@ -106,23 +106,32 @@
     padding: 0;
   }
 
-  /* A count badge: white on the accent, tabular; muted at zero. */
-  .button__count {
+  /* Count (Count.tsx): a pill is white on the accent, muted at zero; plain is tabular, at the Meta size. */
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count--pill {
     display: inline-grid;
     place-items: center;
-    min-inline-size: var(--button-count-size);
-    block-size: var(--button-count-size);
+    min-inline-size: var(--count-size);
+    block-size: var(--count-size);
     padding-inline: var(--space-3xs);
     border-radius: var(--chip-radius);
-    background: var(--button-count-bg);
-    color: var(--button-count-text);
-    font-size: var(--button-count-text-size);
-    font-variant-numeric: tabular-nums;
+    background: var(--count-bg);
+    color: var(--count-text);
+    font-size: var(--count-text-size);
 
     &[data-count='0'] {
-      background: var(--button-count-zero-bg);
-      color: var(--button-count-zero-text);
+      background: var(--count-zero-bg);
+      color: var(--count-zero-text);
     }
+  }
+
+  .count--plain {
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
   }
 
   /* Ghost: no border or ground until hovered. */
@@ -312,7 +321,7 @@
   .section-head__title {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--section-head-title-size);
+    font-size: var(--section-title-size);
     font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
   }
@@ -626,11 +635,11 @@
   }
 
   .popover__label {
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
   }
 
   /* A centered modal dialog (Modal.tsx): reset browser defaults and use the shared ink scrim. */
@@ -701,10 +710,10 @@
 
   .callout__title {
     margin: 0 0 var(--space-3xs);
-    font-family: var(--callout-title-font);
-    font-size: var(--callout-title-size);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: var(--callout-title-tracking);
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--callout-title-color);
   }
@@ -810,8 +819,8 @@
   }
 
   .tabs__sublabel {
-    font-size: var(--tabs-sublabel-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--tabs-count-color);
@@ -923,8 +932,8 @@
   .preview-pane__key {
     min-inline-size: 0;
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--accent);
@@ -932,7 +941,7 @@
 
   .preview-pane__name {
     font-family: var(--font-display);
-    font-size: var(--preview-name-size);
+    font-size: var(--panel-title-size);
     line-height: var(--leading-heading);
     overflow-wrap: anywhere;
   }
@@ -954,7 +963,7 @@
     justify-content: space-between;
     gap: var(--space-3xs) var(--space-s);
     font-family: var(--font-ui);
-    font-size: var(--preview-foot-size);
+    font-size: var(--meta-size);
     color: var(--color-text-muted);
   }
 

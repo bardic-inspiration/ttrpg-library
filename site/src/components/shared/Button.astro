@@ -3,6 +3,7 @@
 // variants as Button.tsx, with its count badge, so Astro pages render it without Preact. Its content is the slot, and
 // other attributes (`hidden`, `aria-controls`) pass through to the button, as in Button.tsx.
 import { buttonClass, iconOnly, type ButtonVariant } from './Button';
+import Count from './Count.tsx';
 import './shared.css';
 
 interface Props {
@@ -17,4 +18,4 @@ interface Props {
 
 const { variant = 'secondary', class: extra, label, count, ...rest } = Astro.props;
 ---
-<button type="button" class={buttonClass(variant, extra, label)} aria-label={iconOnly(variant, label) ? label : undefined} {...rest}><slot />{count !== undefined && <span class="button__count" data-count={count}>{count}</span>}</button>
+<button type="button" class={buttonClass(variant, extra, label)} aria-label={iconOnly(variant, label) ? label : undefined} {...rest}><slot />{count !== undefined && <Count value={count} />}</button>

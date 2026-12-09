@@ -129,7 +129,7 @@ export default function CollectionDrawer({
         head={
           <>
             <div class="collection__heading">
-              <p class="eyebrow">Your prep</p>
+              <p class="label">Your prep</p>
               <h2 class="collection__title" id={titleId}>
                 Collection
               </h2>
@@ -149,7 +149,7 @@ export default function CollectionDrawer({
           ) : (
             groups.map((group) => (
               <div class="collection__group" data-type={group.type} key={`${group.ruleset}/${group.type}`}>
-                <h3 class="eyebrow collection__group-title">
+                <h3 class="label collection__group-title">
                   {plural(group.ruleset, group.type)} · {group.entries.length}
                 </h3>
                 <ul class="entry-rows collection__rows">

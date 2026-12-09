@@ -30,7 +30,7 @@ const hasAside = asideHtml !== '';
       </div>
     )}
     <div class="entry-detail__intro">
-      <p class="eyebrow entry-detail__eyebrow">{eyebrow}</p>
+      <p class="label entry-detail__eyebrow">{eyebrow}</p>
       <h1 class="entry-detail__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
       {subtitle && <p class="entry-detail__subtitle" set:html={subtitle} />}
       {present(entry.summary) && <p class="entry-detail__summary">{entry.summary}</p>}
@@ -94,7 +94,7 @@ const hasAside = asideHtml !== '';
     }
 
     .entry-detail__eyebrow {
-      --eyebrow-color: var(--accent);
+      --label-color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 

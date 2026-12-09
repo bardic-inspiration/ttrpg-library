@@ -89,10 +89,7 @@
     --title-page: var(--font-size-title-page);
     --title-detail: var(--font-size-title-detail);
 
-    /* Eyebrows: a small uppercase label above a title. */
-    --text-eyebrow: var(--font-size-eyebrow);
-    /* A section head's title, an entry row's key line, and a status tag. */
-    --text-section-head: var(--font-size-section);
+    /* An entry row's key line and a status tag. */
     --text-key-line: var(--font-size-key);
     --text-tag: var(--font-size-tag);
 
@@ -100,8 +97,28 @@
     --leading-heading: var(--leading-tight);
     --leading-ui: var(--leading-snug);
 
-    /* Uppercase labels (eyebrows, group headings): letter-spaced. The display face: tightened. */
+    /*
+     * Label (docs/styling.md#hierarchy-and-standards): a small uppercase label in the UI face. The
+     * xs size is for the inside of a badge only. The color is muted unless a type key sets the accent.
+     */
+    --label-size: var(--font-size-label);
+    --label-size-sm: var(--font-size-label-sm);
+    --label-size-xs: var(--font-size-label-xs);
+    --label-weight: var(--font-weight-strong);
     --label-tracking: var(--tracking-wide);
+    --label-color: var(--color-text-muted);
+
+    /* Meta: footers, provenance, and lines under a title, in the UI face; summaries use the secondary ink. */
+    --meta-size: var(--text-small);
+    --meta-color: var(--color-text-muted);
+
+    /* Titles: a section's, a card's (and the compact card's), and a panel's. */
+    --section-title-size: var(--font-size-section);
+    --card-title-size: var(--font-size-card);
+    --card-title-size-compact: var(--font-size-card-compact);
+    --panel-title-size: var(--font-size-preview-name);
+
+    /* The display face: tightened. */
     --display-tracking: var(--tracking-tight);
     /* A lede under a title, as the landing page's ruleset line: tracked a little. */
     --lede-tracking: var(--tracking-lede);

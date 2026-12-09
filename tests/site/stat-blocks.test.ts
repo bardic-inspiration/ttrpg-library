@@ -3,7 +3,7 @@
 // renders inside the card on every surface. Summon Dragon is the SRD case.
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from './container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../../scripts/validate/index.ts';
 import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
@@ -107,20 +107,20 @@ describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site
   }
 
   it.each(['screen', 'capture'] as const)('renders the Draconic Spirit on the card in %s mode', async (mode) => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryTemplate, { props: { ...loaded, names, mode } });
     expectDraconicSpirit(html, 3, mode === 'screen');
   });
 
   it('renders it on the detail page, after the spell text', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(EntryDetail, { props: { loaded, names, targets: refTargets(all) } });
     expectDraconicSpirit(html, 2, true);
     expect(html.indexOf('uses the Draconic Spirit stat block')).toBeLessThan(html.indexOf('aria-label="Draconic Spirit stat block"'));
   });
 
   it('renders it in the print view', async () => {
-    const container = await AstroContainer.create();
+    const container = await createContainer();
     const html = await container.renderToString(PrintEntry, { props: { loaded, names } });
     expectDraconicSpirit(html, 3, false);
   });

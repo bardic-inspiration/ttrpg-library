@@ -148,9 +148,18 @@ on one page, and tests catch accessibility regressions.
 - **Title sizes** are tokens: the landing page's title (`--title-landing`), a
   list, source, or rules page's (`--title-page`, which `--text-h1` reads), and
   a detail page's name (`--title-detail`).
-- **Eyebrow:** the `eyebrow` utility, a small label above a title in Alegreya
-  Sans 700 at `--text-eyebrow`, uppercase and letter-spaced, in
-  `--eyebrow-color`: the muted ink unless a caller sets its accent.
+- **Label:** the `label` utility, a small uppercase label (a card's type key, a
+  margin heading, a hero strip's name, a filter popover's title, a sidebar
+  group, a table head) in Alegreya Sans 700, letter-spaced. One recipe, three
+  sizes: `--label-size` (0.8rem), `--label-size-sm` (`.label--sm`, 0.75rem, for
+  the margin, strips, and table heads) and `--label-size-xs` (`.label--xs`,
+  0.625rem, inside a badge). Its color is `--label-color`, the muted ink;
+  `.label--accent` sets the accent for a type key. A table head reads Label
+  `sm` on the raised sheet (muted passes 4.5:1 there).
+- **Meta:** the `meta` utility, a line of detail under or beside a title (a
+  card's footer, a preview's footer, provenance, the pager line) in Alegreya
+  Sans at `--meta-size`, in `--meta-color` (the muted ink); `.meta--secondary`
+  uses the secondary ink for a summary.
 - **Numbers** in counts and key lines are tabular.
 - **Type scale:** a modular scale (ratio 1.2), `--font-size--1` to
   `--font-size-5`, fluid with `clamp()` on screen and fixed point sizes in
@@ -182,6 +191,11 @@ shows.
   | `h5` and `h6` | `--text-h5`, `--text-h6` | Step 0 |
   | Body and rules text | `--text-body` | `1.0625rem` on screen |
   | Labels, counts, badges, notes, the footer | `--text-small` | Step −1 |
+  | Label, uppercase | `--label-size`, `--label-size-sm`, `--label-size-xs` | 0.8, 0.75, and 0.625rem |
+  | Meta | `--meta-size` | `--text-small` |
+  | Section title | `--section-title-size` | 1.35rem |
+  | Card title | `--card-title-size`, `--card-title-size-compact` | 1.3rem, 1.15rem |
+  | Panel title | `--panel-title-size` | 1.65rem |
 
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
@@ -241,7 +255,7 @@ other components build these patterns only through them.
 `tests/site/shared-components.test.ts` renders each component, and scans `site/src/` and fails when a file
 outside that folder renders its own `<details>`, `<summary>`, `aria-expanded`,
 `<button>`, checkbox, `<kbd>`, or `<dialog>`, renders a card without `CardLink` (or with an `<a>` of
-its own), or restyles the chevron, the disclosure, or the card link.
+its own), renders or restyles a count class `Count` replaced, or restyles the chevron, the disclosure, or the card link.
 `/styleguide/` shows each one. A shared component's rules sit in the
 `components` layer, so a page's rule for the same element ties with them on
 layer, and the order the bundled stylesheets land in isn't fixed. Where a page
@@ -288,10 +302,18 @@ caller styles it.
   | Ghost | An action with no border or ground until hovered; with a `label`, an icon alone named by it, shaped as an icon button: the top bar's menu button, a drawer's Close, a card's bookmark | Where its place puts it |
   | Link | A minor action set apart from the buttons beside it, read as a link in running text: ink underlined in the accent (`--button-link-underline`), the underline in ink when hovered, with no border, ground, or inline padding: Clear collection, Show all | Under or after the buttons or list it goes with |
 
-  Any variant takes a **count badge** with `count`: the number after the
-  content, white on the accent red in a pill, tabular, and muted (the inset
-  sheet and the muted ink) at zero, marked by `data-count="0"`. The number is
-  part of the button's text, so it's read with the label.
+  Any variant takes a **count badge** with `count`: a `Count` pill after the
+  content. The number is part of the button's text, so it's read with the
+  label.
+
+- **Count** (`Count.tsx`, rendered statically from Astro too). A number beside
+  a label or on a control: the Collection button, a filter button's chosen
+  count, the sidebar, the landing tiles, the margin headings, a page's
+  Contents box, and a Library group row. `variant` is `pill` (white on the
+  accent red, tabular, muted at zero) or `plain` (tabular, at `--meta-size`
+  in `--meta-color`). Zero is marked by `data-count="0"`. `hint` is a hidden
+  suffix that completes the number for a screen reader ("entries").
+  `--count-*` tokens style the pill.
 
 - **Controls** (`Controls.tsx`):
   - A **checkbox** (`Checkbox`, the box and its label) is one of a list of
@@ -366,7 +388,7 @@ caller styles it.
   than its column, and wraps inside it. A detail page opens with it above the
   sheet and margin ([Detail page](site.md#detail-page)).
 - **Section head** (`SectionHead.astro`). A small-caps `h2` at
-  `--section-head-title-size`, a muted description beside it ("329"), an
+  `--section-title-size`, a muted description beside it ("329"), an
   optional action link at the far end ("Browse in the Library →", with a
   hidden context naming its section), and a strong rule under them all. On a
   narrow screen the action wraps under the title. With `accent`, the title

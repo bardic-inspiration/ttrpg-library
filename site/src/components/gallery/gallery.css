@@ -19,8 +19,8 @@
 
   .type-list__eyebrow {
     font-family: var(--font-ui);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--font-weight-label);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--accent);
@@ -184,14 +184,6 @@
     }
   }
 
-  .filter-button__count {
-    padding: 0 var(--space-2xs);
-    border-radius: var(--chip-radius);
-    background: var(--accent);
-    color: var(--color-on-accent);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-  }
 
   .filter-button__range {
     font-variant-numeric: tabular-nums;
@@ -283,15 +275,10 @@
     list-style: none;
   }
 
-  .menu__count {
-    color: var(--filter-count-text);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
-  }
 
   /* A count reads on a pressed chip's or toggle's fill too. */
-  .chip[aria-pressed='true'] .menu__count,
-  .filter-button[data-active] .menu__count {
+  .chip[aria-pressed='true'] .count--plain,
+  .filter-button[data-active] .count--plain {
     color: inherit;
   }
 
@@ -409,12 +396,12 @@
     background: var(--sheet-bg);
     padding: var(--space-2xs) var(--space-xs);
     border-block-end: var(--list-row-rule);
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-align: start;
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
     white-space: nowrap;
 
     &[data-sorted] {
@@ -503,12 +490,6 @@
     background: var(--list-group-rule);
   }
 
-  .list-table__group-count {
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
 
   .list-table__name {
     inline-size: 40%;
@@ -573,7 +554,7 @@
     border-radius: var(--radius-tag);
     background: var(--hb-tag-bg);
     color: var(--hb-tag-text);
-    font-size: var(--hb-tag-size);
+    font-size: var(--label-size-xs);
     font-weight: var(--font-weight-strong);
     text-transform: uppercase;
   }
@@ -761,11 +742,11 @@
   }
 
   .filter-segmented__label {
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--label-color);
     white-space: nowrap;
   }
 
@@ -816,8 +797,8 @@
     background: var(--class-ability-bg);
     color: var(--class-ability-color);
     font-family: var(--font-ui);
-    font-size: var(--list-head-size);
-    font-weight: var(--font-weight-strong);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
     letter-spacing: var(--label-tracking);
     text-align: center;
 
@@ -852,7 +833,7 @@
     padding-block-start: var(--space-2xs);
     border-block-start: var(--sheet-border);
     font-family: var(--font-ui);
-    font-size: var(--list-card-foot-size);
+    font-size: var(--meta-size);
     color: var(--color-text-secondary);
   }
 

@@ -265,7 +265,10 @@ describe('print sizes (docs/export.md#print-layout)', async () => {
   const printEntry = await readFile(`${site}components/print/PrintEntry.astro`, 'utf8');
   const style = printEntry.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
   const scoped = new Map(readTokens(style).map((d) => [d.name, d.value]));
-  const components = tokensIn(readTokens(await readFile(`${site}styles/tokens/components.css`, 'utf8')), 'base');
+  const components = new Map([
+    ...tokensIn(readTokens(await readFile(`${site}styles/tokens/semantic.css`, 'utf8')), 'base'),
+    ...tokensIn(readTokens(await readFile(`${site}styles/tokens/components.css`, 'utf8')), 'base'),
+  ]);
   const textSized = [...components].filter(([, value]) => /^var\(--text-[a-z0-9-]+\)$/.test(value)).map(([name]) => name);
 
   // Follows var() through the print entry's own declarations to the first value it doesn't set.
@@ -276,7 +279,7 @@ describe('print sizes (docs/export.md#print-layout)', async () => {
   };
 
   it('finds the component size tokens built on text roles', () => {
-    expect(textSized).toEqual(expect.arrayContaining(['--statblock-title-size', '--statblock-heading-size', '--card-title-size']));
+    expect(textSized).toEqual(expect.arrayContaining(['--statblock-title-size', '--statblock-heading-size', '--meta-size']));
   });
 
   it.each(['--text-body', '--text-small', '--text-h3', '--text-h4', '--text-h5', '--text-h6'])('maps the text role %s to a print size', (name) => {
