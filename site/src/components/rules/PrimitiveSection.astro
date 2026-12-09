@@ -13,7 +13,7 @@ import EquipmentBody from '../templates/parts/EquipmentBody.astro';
 import Facts from '../shared/Facts.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import RefLinks from './RefLinks.astro';
-import TextSection from './TextSection.astro';
+import RuleSection from './RuleSection.astro';
 
 interface Props {
   ctx: RulesContext;
@@ -31,7 +31,7 @@ const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const onlyText = textOnly(primitive);
 const title = primitiveTitle(primitive);
 ---
-<TextSection class:list={['rule', template === 'equipment-card' && 'rule--card card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
+<RuleSection kind="text" class:list={['rule', template === 'equipment-card' && 'rule--card card']} id={anchorId(key)} type={primitive.type} level={level} copyTitle={title} top={level === 2}>
   <Fragment slot="title">{title}</Fragment>
   {template === 'condition-card' ? (
     <ConditionEffects name={primitive.name} stats={primitive.stats as unknown as ConditionStats} refs={refs} />
@@ -43,14 +43,14 @@ const title = primitiveTitle(primitive);
     <Facts lines={genericLines(primitive.stats, ctx.names, '', skip)} refs={refs} />
   )}
   <RefLinks ctx={ctx} key={key} />
-</TextSection>
+</RuleSection>
 
 <style>
   @layer components {
     /* A piece of equipment is a card on its page, on the Card's surface (docs/site.md#rules-pages). */
     :global(.rule--card) {
       /* The card's name is one size at any depth, the statblock's title size. */
-      & :global(.rule-heading > :is(h2, h3, h4, h5, h6)) {
+      & :global(.section-heading > :is(h2, h3, h4, h5, h6)) {
         font-family: var(--statblock-heading-font);
         font-size: var(--statblock-title-size);
         color: var(--accent);

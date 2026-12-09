@@ -431,39 +431,154 @@
     overflow-wrap: anywhere;
   }
 
-  /* Section head: a small-caps title and its description, an action at the far end, ruled under. */
-  .section-head {
+  /* Section heading: a small-caps title and its description, an action at the far end, ruled under; or in the margin, a label over a rule. */
+  .section-heading--page {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-3xs) var(--space-s);
     padding-block-end: var(--space-2xs);
-    border-block-end: var(--section-head-rule);
+    border-block-end: var(--section-heading-rule);
   }
 
-  .section-head__title {
+  .section-heading__title {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--section-title-size);
     font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
   }
 
-  .section-head--accent .section-head__title {
+  /* A deeper heading keeps its level's size. */
+  .section-heading__title:is(h1, h2) {
+    font-size: var(--section-title-size);
+  }
+
+  .section-heading--margin {
+    margin: 0;
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--section-heading-rule);
+    line-height: var(--leading-ui);
+  }
+
+  .section-heading--accent .section-heading__title {
     color: var(--accent);
   }
 
-  .section-head__description {
+  .section-heading__description {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
-  .section-head__action {
+  .section-heading__action {
     margin-inline-start: auto;
     font-family: var(--font-ui);
     font-weight: var(--font-weight-label);
+  }
+
+  /* Level badge: the medal on a timeline, a cell in the subclass track, and the number beside a line of text. */
+  .level-badge--medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--feature-medal-size);
+    block-size: var(--feature-medal-size);
+    border-radius: var(--chip-radius);
+    border: var(--border-width-strong) solid var(--accent);
+    background: var(--feature-medal-bg);
+    color: var(--feature-medal-text);
+  }
+
+  .level-badge--repeat {
+    background: var(--feature-medal-repeat-bg);
+    color: var(--feature-medal-repeat-text);
+  }
+
+  /* A timeline's rail is as wide as its widest marker: narrow only when every marker is a dot. */
+  .feature-timeline:not(:has(.level-badge--medal:not(.level-badge--dot))) {
+    --feature-medal-col: var(--feature-dot-col);
+  }
+
+  .level-badge--dot {
+    inline-size: var(--feature-dot-size);
+    block-size: var(--feature-dot-size);
+    border-radius: var(--radius-pill);
+    background: var(--feature-medal-bg);
+  }
+
+  .level-badge__top {
+    font-family: var(--font-ui);
+    font-size: var(--feature-medal-top-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+  }
+
+  .level-badge__num {
+    font-family: var(--font-display);
+    font-size: var(--feature-medal-num-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+  }
+
+  .level-badge--cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--subclass-track-cell-height);
+    border-radius: var(--subclass-track-cell-radius);
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-cell-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  .level-badge--subclass {
+    background: var(--subclass-track-subclass-bg);
+    color: var(--subclass-track-subclass-text);
+
+    &:hover {
+      color: var(--subclass-track-subclass-text);
+    }
+  }
+
+  .level-badge--class {
+    background: var(--subclass-track-class-bg);
+    color: var(--subclass-track-class-text);
+
+    &:hover {
+      color: var(--subclass-track-class-text);
+    }
+  }
+
+  .level-badge--neutral {
+    background: var(--subclass-track-neutral-bg);
+    color: var(--subclass-track-neutral-text);
+  }
+
+  /* The inline badge reads its shape from custom properties, so a container (the Contents box) can round it. */
+  .level-badge--inline {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-inline-size: var(--level-badge-size);
+    padding-inline: var(--level-badge-padding);
+    border: var(--level-badge-border);
+    border-radius: var(--level-badge-radius);
+    background: var(--level-badge-bg);
+    color: var(--level-badge-text);
+    font-family: var(--font-ui);
+    font-size: var(--level-badge-font-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Entry rows: a list that flows in as many columns as fit, each row ruled under. */

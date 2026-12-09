@@ -41,7 +41,10 @@ import SourceBand from '../components/shared/SourceBand.astro';
 import ButtonAstro from '../components/shared/Button.astro';
 import Kbd from '../components/shared/Kbd.astro';
 import Toast from '../components/shared/Toast.astro';
-import SectionHead from '../components/shared/SectionHead.astro';
+import SectionHeading from '../components/shared/SectionHeading.astro';
+import Contents from '../components/shared/Contents.astro';
+import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
+import LevelBadge from '../components/shared/LevelBadge.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
 import Tag from '../components/shared/Tag.tsx';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
@@ -365,10 +368,26 @@ const modes = ['screen', 'capture'] as const;
         </CalloutAstro>
       </div>
 
-      <h3>Section head</h3>
+      <h3>SectionHeading</h3>
       <p class="measure">A small-caps title, a muted description, an optional action at the far end, and a strong rule under them. With <code>accent</code>, the title takes the section's type accent.</p>
-      <SectionHead id="sg-section-head" title="Recently added" description="12 entries" />
-      <div data-type="creature"><SectionHead id="sg-section-head-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+      <SectionHeading id="sg-section-heading" title="Recently added" description="12 entries" />
+      <div data-type="creature"><SectionHeading id="sg-section-heading-accent" title="Creatures" description="329" action={{ href: '#sg-shared', label: 'Browse in the Library', context: 'Creatures' }} accent /></div>
+
+      <p class="measure">The <code>margin</code> variant is a Label over a strong rule, for the detail margin's sections.</p>
+      <SectionHeading variant="margin" id="sg-section-heading-margin" title="Referenced by">{' · '}<Count variant="plain" value="12" /></SectionHeading>
+
+      <h3>Contents</h3>
+      <p class="measure">The in-page table of contents: a <code>box</code> that summarises a page, with level badges and chips, and a <code>rail</code> of links down a rule.</p>
+      <Contents items={[{ id: 'sg-shared', label: 'Progression' }, { label: 'Features', children: [{ label: 'Level 1', children: [{ id: 'sg-shared', label: 'Spellcasting' }] }] }]} />
+      <Contents layout="rail" label="Rail" items={[{ id: 'sg-shared', label: 'Traits', current: true }, { id: 'sg-shared', label: 'Actions', children: [{ id: 'sg-shared', label: 'Multiattack' }] }]} />
+
+      <h3>CopyLinkButton</h3>
+      <p class="measure">The one copy-link control: an icon beside a heading, or a labeled button. Both copy through one helper and confirm in the toast.</p>
+      <p><CopyLinkButton target="sg-shared" title="Shared components" /> <CopyLinkButton variant="labeled" /></p>
+
+      <h3>LevelBadge</h3>
+      <p class="measure">The one level marker: a <code>medal</code> on a timeline, a <code>cell</code> in the subclass track, and an <code>inline</code> number beside text.</p>
+      <div class="cluster"><LevelBadge variant="medal" top="Level" level={3} /> <LevelBadge variant="medal" top="Level" level={3} repeat /> <LevelBadge variant="cell" level={5} kind="subclass" href="#sg-shared" label="Level 5" /> <LevelBadge variant="cell" level={6} kind="class" /> <LevelBadge variant="cell" level={7} /> <LevelBadge variant="inline" level={9} /></div>
 
       <h3>Entry rows</h3>
       <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>

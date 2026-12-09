@@ -14,7 +14,7 @@ import { recentLine } from '../../lib/landing';
 import SearchIcon from '../../icons/Search';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';
-import SectionHead from '../shared/SectionHead.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
 import { Chip } from '../shared/Controls.tsx';
 import Card from '../shared/Card.tsx';
 import CardCollection from '../shared/CardCollection.tsx';
@@ -45,7 +45,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.quickReference.length > 0 && (
     <section class="landing__section" aria-labelledby="quick-reference">
-      <SectionHead id="quick-reference" title="Quick reference" description="Hover or tap a rule to read it without leaving the page." />
+      <SectionHeading id="quick-reference" title="Quick reference" description="Hover or tap a rule to read it without leaving the page." />
       <div class="landing__columns">
         {landing.quickReference.map((group) => (
           <div class="landing__group">
@@ -62,7 +62,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   )}
 
   <section class="landing__section" aria-labelledby="chapters">
-    <SectionHead id="chapters" title="Chapters" description={landing.chaptersLine} />
+    <SectionHeading id="chapters" title="Chapters" description={landing.chaptersLine} />
     {landing.chapters.map((group) => (
       <div class="landing__group">
         <h3 class="label">{group.label}</h3>
@@ -87,7 +87,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.rules.length > 0 && (
     <section class="landing__section" id="rules" aria-labelledby="rules-heading">
-      <SectionHead id="rules-heading" title="Rules" />
+      <SectionHeading id="rules-heading" title="Rules" />
       <ul class="entry-rows landing__rules">
         {landing.rules.map((link) => (
           <EntryRow href={link.href} name={link.title} keyLine={link.sections !== undefined ? count(link.sections, 'section', 'sections') : undefined} />
@@ -98,7 +98,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.sources.length > 0 && (
     <section class="landing__section" id="sources" aria-labelledby="sources-heading">
-      <SectionHead id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+      <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
       <CardCollection class="landing__books">
         {landing.sources.map((source) => (
           <li>
@@ -120,7 +120,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.recent.length > 0 && (
     <section class="landing__section" aria-labelledby="recently-added">
-      <SectionHead id="recently-added" title="Recently added" />
+      <SectionHeading id="recently-added" title="Recently added" />
       <ul class="entry-rows">
         {landing.recent.map((record) => (
           <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />

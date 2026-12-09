@@ -152,7 +152,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
   });
 
   it('opens each section with a section head, in order, with Rules at #rules and Sources at #sources', () => {
-    const headings = [...main.matchAll(/<h2 class="section-head__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
+    const headings = [...main.matchAll(/<h2 class="section-heading__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
     expect(headings).toEqual(['Quick reference', 'Chapters', 'Rules', 'Sources', 'Recently added']);
     expect(main).toMatch(/<section[^>]*id="rules"/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
@@ -163,7 +163,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
     const entries = landing.chapters.flatMap((g) => g.tiles).reduce((n, t) => n + t.count, 0);
     const sections = landing.rules.reduce((n, r) => n + (r.sections ?? 0), 0);
     expect(landing.chaptersLine).toBe(`${entries.toLocaleString('en')} entries and ${sections.toLocaleString('en')} rules`);
-    expect(main).toContain(`id="chapters">Chapters</h2><span class="section-head__description">${landing.chaptersLine}</span>`);
+    expect(main).toContain(`id="chapters">Chapters</h2><span class="section-heading__description">${landing.chaptersLine}</span>`);
   });
 
   it('sets the quick reference’s groups as columns of term chips, each linking to its rule’s section', () => {

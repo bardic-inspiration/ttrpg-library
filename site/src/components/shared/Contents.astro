@@ -1,0 +1,313 @@
+---
+// Contents (docs/styling.md#shared-components "Contents"): the one in-page table of contents, as
+// `items` (links, levels, chips) in a named layout.
+//   box   a page's structured summary (docs/site.md#accordion-pages): a compact `nav` labeled
+//         "Contents" at the top of the page. `tocBlocks` sorts its items by shape: plain sections
+//         are a bulleted list, a group of lines with links of their own (a class's features by
+//         level) is a numbered list with a level badge, and a group of plain links (an option
+//         list) is a run of chips. A group's heading links to its section when it has an id; a
+//         label without an id groups lines and links nowhere; one with an `href` links to that
+//         page. Its columns follow its own width, so it fits any container. Screen only.
+//   rail  the list of links down a rule that the detail margin's "On this page" and a rules
+//         page's side list share: nested items indent, and an item marked `current` carries
+//         `aria-current="location"`.
+import { tocBlocks, type TocItem } from '../../lib/accordion';
+import { Chip } from './Controls.tsx';
+import Count from './Count.tsx';
+import LevelBadge from './LevelBadge.astro';
+import { countOf } from '../../lib/wording';
+
+interface Props {
+  items: TocItem[];
+  layout?: 'box' | 'rail';
+  /** The rail's accessible name, or the id of the heading that names it. */
+  label?: string;
+  labelledby?: string;
+}
+
+const { items, layout = 'box', label, labelledby } = Astro.props;
+/** Where a line links: its own page, or its section here, or nowhere. */
+const href = (item: TocItem): string | undefined => item.href ?? (item.id ? `#${item.id}` : undefined);
+const blocks = layout === 'box' ? tocBlocks(items) : [];
+---
+{items.length > 0 && layout === 'box' && (
+  <div class="page-contents-frame">
+    <nav class="page-contents page-contents--box" aria-label="Contents">
+      <p class="page-contents__head" aria-hidden="true">
+        <span class="label">Contents</span>
+        <Count variant="plain" value={countOf(items.length, 'section')} />
+      </p>
+      {blocks.map((block) => (
+        <div class="page-contents__block">
+          {block.kind === 'links' && (
+            <ul class="page-contents__links">
+              {block.items.map((item) => <li>{href(item) ? <a href={href(item)}>{item.label}</a> : item.label}</li>)}
+            </ul>
+          )}
+          {block.kind !== 'links' && (
+            <p class="page-contents__group">
+              {href(block.heading) ? <a href={href(block.heading)}>{block.heading.label}</a> : block.heading.label}
+            </p>
+          )}
+          {block.kind === 'levels' && (
+            <ul class="page-contents__levels">
+              {block.rows.map((row) => (
+                <li class="page-contents__level">
+                  {row.children?.length ? (
+                    <>
+                      <LevelBadge variant="inline" level={/\d+/.exec(row.label)?.[0] ?? row.label} decorative />
+                      <span class="visually-hidden">{row.label}: </span>
+                      <ul class="page-contents__line">
+                        {row.children.map((child) => <li>{href(child) ? <a href={href(child)}>{child.label}</a> : child.label}</li>)}
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <span class="page-contents__blank" aria-hidden="true"></span>
+                      <ul class="page-contents__line"><li>{href(row) ? <a href={href(row)}>{row.label}</a> : row.label}</li></ul>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {block.kind === 'chips' && (
+            <ul class="page-contents__chips">
+              {block.items.map((item) => <li>{href(item) ? <Chip as="link" class="page-contents__chip" href={href(item)} text={item.label} /> : <Chip as="static" class="page-contents__chip" text={item.label} />}</li>)}
+            </ul>
+          )}
+        </div>
+      ))}
+    </nav>
+  </div>
+)}
+{items.length > 0 && layout === 'rail' && (
+  <nav class="page-contents page-contents--rail" aria-label={label} aria-labelledby={labelledby}>
+    <ul class="page-contents__list">
+      {items.map((item) => (
+        <li data-rules-toc-item data-rules-title={item.label}>
+          {href(item) ? <a href={href(item)} aria-current={item.current ? 'location' : undefined}>{item.label}</a> : <span class="page-contents__label">{item.label}</span>}
+          {item.children && item.children.length > 0 && (
+            <ul class="page-contents__sublist">
+              {item.children.map((child) => (
+                <li>
+                  {href(child) ? <a href={href(child)}>{child.label}</a> : <span>{child.label}</span>}
+                  {child.children && child.children.length > 0 && (
+                    <ul class="page-contents__sublist">
+                      {child.children.map((grand) => <li>{href(grand) ? <a href={href(grand)}>{grand.label}</a> : <span>{grand.label}</span>}</li>)}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  @layer components {
+    .page-contents-frame {
+      container-type: inline-size;
+    }
+
+    .page-contents--box {
+      --contents-pad: var(--contents-pad-narrow);
+      --contents-chip-height: var(--contents-chip-height-narrow);
+      font-family: var(--font-ui);
+    }
+
+    :global(.statblock[data-mode='screen']) .page-contents--box {
+      background: var(--color-sheet-raised);
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--statblock-box-radius);
+      padding: var(--contents-box-padding);
+    }
+
+    .page-contents--box ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .page-contents--box a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: var(--contents-underline-offset);
+      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .page-contents--box a:hover {
+      text-decoration-color: currentColor;
+      text-decoration-thickness: var(--border-width-strong);
+    }
+
+    .page-contents__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-s);
+      margin: 0 0 var(--space-3xs);
+      color: var(--color-text-muted);
+    }
+
+    .page-contents__block {
+      margin-block-start: var(--space-2xs);
+      padding-block-start: var(--space-2xs);
+      border-block-start: var(--border-width) solid var(--color-rule);
+    }
+
+    .page-contents--box ul.page-contents__links {
+      columns: var(--contents-column-width);
+      column-gap: var(--space-m);
+      padding-inline-start: var(--contents-bullet-indent);
+      list-style: disc outside;
+      line-height: var(--contents-line-height);
+    }
+
+    .page-contents__links li {
+      break-inside: avoid;
+      padding-block: calc(var(--contents-pad) - var(--contents-link-trim));
+    }
+
+    .page-contents__links li::marker {
+      color: var(--color-text-muted);
+    }
+
+    .page-contents__group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin: 0 0 var(--space-3xs) 0;
+      font-family: var(--font-heading);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--lede-tracking);
+    }
+
+    .page-contents__group::after {
+      content: '';
+      flex: 1;
+      height: var(--border-width);
+      background: var(--color-rule);
+    }
+
+    .page-contents__group a {
+      color: var(--color-text);
+    }
+
+    .page-contents__level {
+      display: grid;
+      grid-template-columns: var(--contents-mark-size) 1fr;
+      gap: var(--space-xs);
+      break-inside: avoid;
+    }
+
+    /* The level badge in the box is a circle sized to the line beside it; an empty cell keeps the column. */
+    .page-contents--box {
+      --level-badge-size: var(--contents-mark-size);
+      --level-badge-padding: 0;
+      --level-badge-border: var(--border-width) solid var(--color-rule-strong);
+      --level-badge-radius: 50%;
+      --level-badge-bg: var(--color-sheet);
+      --level-badge-text: var(--color-text-secondary);
+      --level-badge-font-size: var(--text-small);
+    }
+
+    .page-contents__level > :global(.level-badge),
+    .page-contents__blank {
+      inline-size: var(--contents-mark-size);
+      block-size: var(--contents-mark-size);
+      margin-block-start: calc(var(--contents-pad) - var(--contents-mark-overhang));
+    }
+
+    .page-contents--box ul.page-contents__line {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-2xs);
+    }
+
+    .page-contents__line li + li::before {
+      content: '·';
+      margin-inline-end: var(--space-2xs);
+      color: var(--color-text-muted);
+    }
+
+    .page-contents__line li {
+      padding-block: var(--contents-pad);
+      line-height: var(--contents-line-height);
+    }
+
+    .page-contents--box ul.page-contents__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-2xs);
+      padding-block-start: var(--space-3xs);
+    }
+
+    .page-contents__chips :global(.chip) {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-block-size: var(--contents-chip-height);
+    }
+
+    .page-contents--rail ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .page-contents__list {
+      font-family: var(--font-ui);
+      font-size: var(--contents-rail-size);
+      line-height: var(--leading-ui);
+
+      & li[hidden] {
+        display: none;
+      }
+
+      & a {
+        display: block;
+        padding: var(--space-3xs) 0 var(--space-3xs) var(--space-xs);
+        border-inline-start: var(--border-width-strong) solid var(--color-rule-strong);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition:
+          border-color var(--duration-quick),
+          color var(--duration-quick);
+
+        &:hover,
+        &:focus-visible {
+          border-inline-start-color: var(--accent-rule);
+          color: var(--accent-rule);
+          text-decoration: none;
+        }
+
+        &[aria-current='location'] {
+          border-inline-start-color: var(--accent-rule);
+          color: var(--color-text);
+          font-weight: var(--font-weight-strong);
+        }
+      }
+    }
+
+    .page-contents__sublist a {
+      padding-inline-start: var(--space-m);
+    }
+
+    @container (min-width: 36rem) {
+      .page-contents--box {
+        --contents-pad: var(--contents-pad-wide);
+        --contents-chip-height: var(--contents-chip-height-wide);
+      }
+
+      .page-contents--box ul.page-contents__levels {
+        columns: 2;
+        column-gap: var(--space-l);
+      }
+    }
+  }
+</style>

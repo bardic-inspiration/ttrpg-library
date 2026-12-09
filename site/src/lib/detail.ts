@@ -6,7 +6,6 @@ import licenses from '../../../config/licenses.json' with { type: 'json' };
 import type { Licenses } from '../../../lib/licenses.ts';
 import { sectionId } from './accordion.ts';
 import type { Entry } from './library.ts';
-import { showToast } from './toast.ts';
 
 export interface Provenance {
   createdAt: string;
@@ -117,26 +116,6 @@ export function initMarginMore(root: ParentNode): void {
       button.hidden = true;
       overflow[0]?.querySelector<HTMLElement>('a[href]')?.focus();
     });
-  }
-}
-
-/** Copies the page's URL to the clipboard and confirms or reports refusal in the toast. */
-export async function copyLink(
-  href: string = typeof location === 'undefined' ? '' : location.href,
-  clipboard: { writeText(text: string): Promise<void> } | undefined = typeof navigator === 'undefined' ? undefined : navigator.clipboard,
-  toast: (message: string) => void = showToast,
-): Promise<boolean> {
-  if (!clipboard?.writeText) {
-    toast("Copying isn't allowed here");
-    return false;
-  }
-  try {
-    await clipboard.writeText(href);
-    toast('Link copied');
-    return true;
-  } catch {
-    toast("Copying isn't allowed here");
-    return false;
   }
 }
 

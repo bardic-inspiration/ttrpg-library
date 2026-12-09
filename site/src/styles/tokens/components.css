@@ -87,19 +87,20 @@
     --filters-gap: var(--space-s);
     --menu-indent: var(--space-s);
 
-    /* Accordion pages: the table of contents. Rows are looser on a narrow container, for touch. */
-    --toc-column-width: 14rem;
-    --toc-box-padding: var(--space-xs) var(--space-s);
-    --toc-bullet-indent: 1.1rem;
-    --toc-line-height: 1.25;
-    --toc-underline-offset: 3px;
-    --toc-mark-size: 1.75rem;
-    --toc-mark-overhang: 0.13rem;
-    --toc-link-trim: 0.1rem;
-    --toc-pad-narrow: 0.4rem;
-    --toc-pad-wide: 0.15rem;
-    --toc-chip-height-narrow: 2.25rem;
-    --toc-chip-height-wide: 1.8rem;
+    /* Contents: the box's rows are looser on a narrow container, for touch; the rail's type size is set by its container. */
+    --contents-rail-size: var(--font-size-chip);
+    --contents-column-width: 14rem;
+    --contents-box-padding: var(--space-xs) var(--space-s);
+    --contents-bullet-indent: 1.1rem;
+    --contents-line-height: 1.25;
+    --contents-underline-offset: 3px;
+    --contents-mark-size: 1.75rem;
+    --contents-mark-overhang: 0.13rem;
+    --contents-link-trim: 0.1rem;
+    --contents-pad-narrow: 0.4rem;
+    --contents-pad-wide: 0.15rem;
+    --contents-chip-height-narrow: 2.25rem;
+    --contents-chip-height-wide: 1.8rem;
 
     /* A character profile's skill list: its column width. */
     --skill-column-width: var(--size-card-min);
@@ -187,10 +188,13 @@
     --class-subclass-min-width: var(--size-card-min);
     --class-subclass-selected-border: var(--amber-700);
     --class-subclass-selected-bg: color-mix(in srgb, var(--amber-50) 45%, var(--sheet-bg));
-    --class-subclass-level-bg: var(--amber-50);
-    --class-subclass-level-text: var(--amber-700);
-    --class-subclass-level-size: var(--size-5);
-    --class-subclass-level-font-size: var(--font-size-tag);
+    --level-badge-bg: var(--amber-50);
+    --level-badge-text: var(--amber-700);
+    --level-badge-size: var(--size-5);
+    --level-badge-font-size: var(--font-size-tag);
+    --level-badge-padding: var(--space-3xs);
+    --level-badge-border: 0;
+    --level-badge-radius: var(--radius-tag);
     --class-equip-option-min-width: var(--size-card-min);
     --class-equip-gp-min-width: var(--size-slider-min-width);
     --class-equip-gp-bg: var(--amber-50);
@@ -377,7 +381,7 @@
     --slider-accent: var(--accent);
 
     /* Section heads, entry rows, and status tags (docs/styling.md#shared-components). */
-    --section-head-rule: var(--border-width) solid var(--color-rule-strong);
+    --section-heading-rule: var(--border-width) solid var(--color-rule-strong);
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
@@ -600,7 +604,6 @@
     --rules-toc-radius: var(--sheet-radius);
     --rules-toc-bg: var(--sheet-bg);
     --rules-toc-padding: var(--space-xs);
-    --rules-toc-size: var(--font-size-chip);
     --rules-flash-bg: color-mix(in srgb, var(--color-gilt) 28%, transparent);
   }
 

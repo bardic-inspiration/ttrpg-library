@@ -1,0 +1,178 @@
+---
+// One section of a rules page (docs/site.md#rules-pages). Its heading is a SectionHeading a level
+// below the section it sits in, with a Copy link button at its end; `kind` sets its body.
+//   text   a plain section under its heading: a primitive's rules, or the page's Extensions. The
+//          heading's words are the `title` slot; the default slot is the body.
+//   group  a group's anchored heading with its note, its opening text, its links, then its members
+//          (a leaf group), each a section of its own, or the groups nested in it. A union group
+//          lists its members as links instead.
+//   prose  SRD chapter text that isn't a primitive, with its nested sections a level down. A
+//          titled section at the top of the page is anchored at `section-<title>`, so the page's
+//          contents link to it, and carries a Copy link button.
+import { anchorId, ruleKey, sortMembers, type GroupTree, type ProseSection } from '../../../../lib/rules';
+import { sectionId } from '../../lib/accordion';
+import { renderMarkdown } from '../../lib/markdown';
+import type { RulesContext } from '../../lib/rules';
+import { url } from '../../lib/url';
+import registry from '@library/config/types.json';
+import CardCollection from '../shared/CardCollection.tsx';
+import CopyLinkButton from '../shared/CopyLinkButton.tsx';
+import SectionHeading from '../shared/SectionHeading.astro';
+import PrimitiveSection from './PrimitiveSection.astro';
+import RefLinks from './RefLinks.astro';
+import RulesTable from './RulesTable.astro';
+
+interface Base {
+  level: number;
+  class?: string;
+}
+interface TextProps extends Base {
+  kind: 'text';
+  id?: string;
+  /** A primitive's type, for its accent. */
+  type?: string;
+  /** Plain title for the Copy link button and Find filtering. */
+  copyTitle?: string;
+  /** Marks a top-level section of the page (for Find filtering and thin-rule separation). */
+  top?: boolean;
+}
+interface GroupProps extends Base {
+  kind: 'group';
+  ctx: RulesContext;
+  tree: GroupTree;
+  id: string;
+  /** The group's members read as one table (the block's `view`). */
+  table?: boolean;
+}
+interface ProseProps extends Base {
+  kind: 'prose';
+  ctx: RulesContext;
+  /** A page's opening prose may have no title. */
+  section: Omit<ProseSection, 'title'> & { title?: string };
+  /** The section is one of the page's own, so a titled one is anchored. */
+  top?: boolean;
+}
+type Props = TextProps | GroupProps | ProseProps;
+
+const props = Astro.props;
+const { level, class: className } = props;
+
+// What the three kinds differ in: the section's element attributes, its heading, and its Copy link.
+let id: string | undefined;
+let type: string | undefined;
+let top = false;
+let title: string | undefined;
+let copyTitle: string | undefined;
+let sectionClass: (string | false | undefined)[] = [];
+if (props.kind === 'text') {
+  ({ id, type, copyTitle } = props);
+  top = props.top ?? false;
+  sectionClass = ['text-section', top && 'rules-section', className];
+} else if (props.kind === 'group') {
+  id = anchorId(ruleKey({ type: props.tree.type, id: props.id }));
+  type = props.tree.type;
+  top = level === 2;
+  copyTitle = props.tree.byId.get(props.id)!.name;
+  sectionClass = ['rule-group', top && 'rules-section'];
+} else {
+  title = props.section.title;
+  id = props.top && title ? sectionId(title) : undefined;
+  top = id !== undefined;
+  copyTitle = id ? title : undefined;
+  sectionClass = ['rule-prose', top && 'rules-section'];
+}
+const refs = props.kind === 'text' ? undefined : { names: props.ctx.names, ruleset: props.ctx.data.ruleset, paths: props.ctx.paths };
+
+// A group's members and nesting.
+const group = props.kind === 'group' ? props.tree.byId.get(props.id)! : undefined;
+const tree = props.kind === 'group' ? props.tree : undefined;
+const key = props.kind === 'group' ? ruleKey({ type: props.tree.type, id: props.id }) : undefined;
+const primitives = tree ? props.kind === 'group' && props.ctx.data.primitives.filter((p) => p.type === tree.type) : [];
+const children = props.kind === 'group' && tree ? tree.children(props.id) : [];
+const members = props.kind === 'group' && tree && primitives && tree.isLeaf(props.id) ? sortMembers(group!, tree.membersOf(props.id, primitives), props.ctx.derive) : [];
+// A type whose primitives read as cards (its registry template is a card) lays its members out as a grid of them.
+const template =
+  props.kind === 'group' && tree
+    ? (registry as Record<string, { types: Record<string, { template?: string }> }>)[props.ctx.data.ruleset]?.types[tree.type]?.template
+    : undefined;
+const cards = template === 'equipment-card';
+const unionMembers = props.kind === 'group' && tree && primitives && group?.union ? tree.allMembers(props.id, primitives) : [];
+---
+<section
+  class:list={sectionClass}
+  id={id}
+  data-type={type}
+  data-rules-section={top ? '' : undefined}
+  data-rules-title={top && copyTitle ? copyTitle : undefined}
+>
+  {props.kind === 'text' && (
+    <>
+      <SectionHeading level={level}>
+        <Fragment slot="title"><slot name="title" /></Fragment>
+        {id && copyTitle && <CopyLinkButton slot="action" class="rule-copy" target={id} title={copyTitle} />}
+      </SectionHeading>
+      <div class="text-section__body"><slot /></div>
+    </>
+  )}
+  {props.kind === 'group' && group && tree && key && refs && (
+    <>
+      <SectionHeading level={level}>
+        <Fragment slot="title">{group.name}{group.note && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
+        <CopyLinkButton slot="action" class="rule-copy" target={id} title={group.name} />
+      </SectionHeading>
+      {group.text && <div class="rule-group__text" set:html={renderMarkdown(group.text, refs)} />}
+      <RefLinks ctx={props.ctx} key={key} />
+      {unionMembers.length > 0 && (
+        <ul class="rule-group__union">
+          {unionMembers.map((p) => <li><a href={url(props.ctx.paths.get(ruleKey(p)) ?? '')}>{p.name}</a></li>)}
+        </ul>
+      )}
+      {props.table ? (
+        <RulesTable ctx={props.ctx} primitives={members.map((primitive) => ({ primitive }))} />
+      ) : cards ? (
+        <CardCollection>
+          {members.map((primitive) => <li><PrimitiveSection ctx={props.ctx} primitive={primitive} level={level + 1} /></li>)}
+        </CardCollection>
+      ) : (
+        members.map((primitive) => <PrimitiveSection ctx={props.ctx} primitive={primitive} level={level + 1} />)
+      )}
+      {children.map((child) => <Astro.self kind="group" ctx={props.ctx} tree={tree} id={child.id} level={level + 1} table={props.table} />)}
+    </>
+  )}
+  {props.kind === 'prose' && refs && (
+    <>
+      {title && (
+        id ? (
+          <SectionHeading level={level}>
+            <Fragment slot="title">{title}</Fragment>
+            <CopyLinkButton slot="action" class="rule-copy" target={id} title={title} />
+          </SectionHeading>
+        ) : (
+          <SectionHeading level={level} title={title} />
+        )
+      )}
+      {props.section.text && <div set:html={renderMarkdown(props.section.text, refs)} />}
+      {(props.section.sections ?? []).map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}
+    </>
+  )}
+</section>
+
+<style>
+  @layer components {
+    .rule-group > :global(* + *) {
+      margin-block-start: var(--flow-block);
+    }
+
+    /* One column as wide as the section: an `auto` track would grow to a wide table's width. */
+    .text-section__body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--flow-text);
+      margin-block-start: var(--flow-line);
+    }
+
+    .rule-group__note {
+      font-weight: normal;
+    }
+  }
+</style>

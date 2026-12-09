@@ -6,6 +6,7 @@ import { subclassWords } from '../../../lib/class';
 import { url } from '../../../lib/url';
 import Card from '../../shared/Card.tsx';
 import CardCollection from '../../shared/CardCollection.tsx';
+import SectionHeading from '../../shared/SectionHeading.astro';
 import Tag from '../../shared/Tag.tsx';
 
 interface Props {
@@ -19,7 +20,7 @@ const words = subclassWords(className);
 ---
 {siblings.length > 0 && (
   <div class="subclass-siblings">
-    <p class="subclass-siblings__heading">{words.otherSubclasses}</p>
+    <SectionHeading variant="margin" title={words.otherSubclasses} />
     <CardCollection>
       {siblings.map((sibling) => (
         <li>
@@ -38,15 +39,6 @@ const words = subclassWords(className);
       display: grid;
       gap: var(--space-2xs);
       min-inline-size: 0;
-    }
-
-    .subclass-siblings__heading {
-      font-family: var(--font-ui);
-      font-size: var(--label-size-sm);
-      font-weight: var(--label-weight);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--label-color);
     }
   }
 </style>

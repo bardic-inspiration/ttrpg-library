@@ -326,7 +326,7 @@ page. Counts read
 desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
 in `site/src/lib/landing.ts`) from the sidebar's data and the same records.
 Each section after the hero opens with a section head
-([Shared components](styling.md#shared-components) "Section head"). Top to
+([Shared components](styling.md#shared-components) "SectionHeading"). Top to
 bottom:
 
 1. **The logo** as the `h1`, `--logo-landing-height` high.
@@ -410,7 +410,7 @@ every source has its own page. Top to bottom, after the breadcrumb:
    `SourceSummary`, the body of the landing page's source card.
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
-   ([Shared components](styling.md#shared-components) "Section head") holds
+   ([Shared components](styling.md#shared-components) "SectionHeading") holds
    its `plural` in the type's accent, its count as the description, and
    **Browse in the Library →**, which opens the type's page with Sources set
    to this source: an official source is the Official box
@@ -522,7 +522,7 @@ logic in `site/src/lib/rules-page.ts`):
 - **Collapsed links:** each section's forward refs, back-refs, and homebrew
   links collapse into one closed disclosure (`RefLinks.astro`), "Links · <n>",
   whose homebrew group labels read "Homebrew: <label>".
-- **Copy link:** each section's heading carries a Ghost icon button at its end
+- **Copy link:** each section's heading (a SectionHeading) carries a CopyLinkButton, a Ghost icon button, at its end
   that shows while the section is hovered or the button is focused, copies the
   section's URL, and confirms in the toast ("Link to Grappled copied").
 - **Arriving at a section**, by anchor on load, hash change, or clicking a
@@ -532,7 +532,7 @@ logic in `site/src/lib/rules-page.ts`):
 
 Each titled prose section, each primitive, and the Extensions list renders as a
 plain section under its own heading, a level below the page's or its group's
-(`TextSection`), with its body under it; a prose section's own subsections show
+(`RuleSection`, `kind` `text`), with its body under it; a prose section's own subsections show
 inside it, a level down. A group's heading, note, text, and links sit over its
 members' sections and the groups nested in it. A cross-listed primitive is a
 heading among the sections, not an anchored section. Titled top-level prose
@@ -600,7 +600,7 @@ structured summary of their sections:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
   any other titled section (`sectionId` in `site/src/lib/accordion.ts`), such
   as "Core Barbarian Traits" at `#section-core-barbarian-traits`.
-- **The structured summary** (`TableOfContents`) is a compact `nav` labeled
+- **The structured summary** (`Contents`, layout `box`) is a compact `nav` labeled
   "Contents" after the page's opening, with its count of sections. Its
   columns follow its own width, not the viewport's. `tocBlocks`
   (`site/src/lib/accordion.ts`) sorts the page's items by shape:
@@ -1306,7 +1306,7 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Shared components](styling.md#shared-components) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/detail.ts`). Below `40rem` they share the
+     (`copyLink` in `site/src/lib/copy-link.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
@@ -1665,7 +1665,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   - **Lines:** Length (the phrase book's `moduleLength` vocabulary), Levels
     ("2–4", or "3" for one level), and the counts it derives, Encounters and
     Maps ([Modules](rulesets.md#modules)).
-  - **The structured summary** (`TableOfContents`,
+  - **The structured summary** (`Contents`,
     [Accordion pages](#accordion-pages)) lists its parts in order, each
     linked to its section: by its heading, a table by its title, and an
     arrangement by its contained entry's name; a `prose` part without a

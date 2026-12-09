@@ -14,7 +14,7 @@ import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
+import Contents from '../shared/Contents.astro';
 
 type Props = TemplateProps;
 
@@ -31,7 +31,7 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
     <p>{speciesIntro(entry.name, s)}</p>
     {mode === 'screen' ? (
       <>
-        <TableOfContents items={contents} />
+        <Contents items={contents} />
         <FeatureTimeline features={traits} level={level + 1} refs={refs} compact size="dot" />
       </>
     ) : (

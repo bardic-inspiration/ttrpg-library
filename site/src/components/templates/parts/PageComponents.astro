@@ -11,7 +11,7 @@ import type { TemplateMode } from '../../../lib/template';
 import Accordion from './Accordion.astro';
 import Facts from '../../shared/Facts.astro';
 import RulesText from './RulesText.astro';
-import TableOfContents from './TableOfContents.astro';
+import Contents from '../../shared/Contents.astro';
 
 interface Props {
   components: { entry: { type: string; id: string; name: string; stats: unknown } }[];
@@ -27,7 +27,7 @@ const onlyText = (stats: unknown): stats is { text: string } =>
   typeof stats === 'object' && stats !== null && Object.keys(stats).length === 1 && typeof (stats as { text?: unknown }).text === 'string';
 ---
 <div class="page-components">
-  {mode === 'screen' && <TableOfContents items={components.map(({ entry }) => ({ id: id(entry), label: entry.name }))} />}
+  {mode === 'screen' && <Contents items={components.map(({ entry }) => ({ id: id(entry), label: entry.name }))} />}
   <div>
   {components.map(({ entry }) => (
     <Accordion class="page-component" id={id(entry)} type={entry.type} level={level} mode={mode}>

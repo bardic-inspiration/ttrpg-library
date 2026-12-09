@@ -614,12 +614,12 @@ describe('the pages', async () => {
   });
 
   it('shows the class page on screen as collapsed sections, with its features by level and its options in its summary', () => {
-    const toc = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)![0];
+    const toc = html.match(/<nav class="page-contents page-contents--box"[\s\S]*?<\/nav>/)![0];
     expect(toc).toMatch(
-      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*<p class="toc__group"><a href="#section-all-features">All Sorcerer features<\/a><\/p><ul class="toc__levels"><li class="toc__level"><span class="toc__mark" aria-hidden="true">1<\/span>[\s\S]*<a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a><\/li><li><a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a>[\s\S]*<p class="toc__group"><a href="#section-metamagic-options">Metamagic Options<\/a><\/p><ul class="toc__chips"><li><a class="chip chip--neutral toc__chip" href="#class-option-sorcerer-careful-spell">Careful Spell</,
+      /href="#section-progression">Progression<[\s\S]*href="#section-subclasses">Subclasses<[\s\S]*href="#section-starting-equipment">Starting equipment<[\s\S]*href="#section-spell-list">Sorcerer Spell List<[\s\S]*href="#section-multiclassing">Multiclassing<[\s\S]*<p class="page-contents__group"><a href="#section-all-features">All Sorcerer features<\/a><\/p><ul class="page-contents__levels"><li class="page-contents__level"><span class="level-badge level-badge--inline" aria-hidden="true">1<\/span>[\s\S]*<a href="#class-feature-sorcerer-spellcasting">Spellcasting<\/a><\/li><li><a href="#class-feature-sorcerer-innate-sorcery">Innate Sorcery<\/a>[\s\S]*<p class="page-contents__group"><a href="#section-metamagic-options">Metamagic Options<\/a><\/p><ul class="page-contents__chips"><li><a class="chip chip--neutral page-contents__chip" href="#class-option-sorcerer-careful-spell">Careful Spell</,
     );
     // One numbered line per level, not one per feature; the number is the level's mark.
-    expect(toc.match(/<span class="toc__mark" aria-hidden="true">1<\/span>/g)).toHaveLength(1);
+    expect(toc.match(/<span class="level-badge level-badge--inline" aria-hidden="true">1<\/span>/g)).toHaveLength(1);
     expect(toc).toContain('Level 1: ');
     // The collapsed "All Sorcerer features" accordion holds open feature cards on a compact level-medal timeline.
     expect(html).toContain('<details class="accordion class-section class-all-features" id="section-all-features"><summary class="disclosure accordion__summary"><span class="chevron" aria-hidden="true"></span><h3 class="statblock-heading">All Sorcerer features</h3></summary>');
@@ -628,7 +628,7 @@ describe('the pages', async () => {
     expect(allFeatures).not.toContain('class="accordion class-feature"');
     expect(allFeatures).toContain('<h4 id="class-feature-sorcerer-spellcasting" class="feature-timeline__title">Spellcasting</h4>');
     // Spellcasting and Innate Sorcery share level 1: the second medal is a repeat.
-    expect(allFeatures).toMatch(/feature-timeline__medal--repeat[\s\S]*?class-feature-sorcerer-innate-sorcery/);
+    expect(allFeatures).toMatch(/level-badge--repeat[\s\S]*?class-feature-sorcerer-innate-sorcery/);
     // Every toc link lands on an id on the page.
     for (const [, id] of toc.matchAll(/href="#([^"]+)"/g)) expect(html).toContain(`id="${id}"`);
   });
@@ -636,7 +636,7 @@ describe('the pages', async () => {
   it('prints the class page with every section open, no table of contents, and no tablist', async () => {
     const printed = (await (await createContainer()).renderToString(EntryTemplate, { props: { ...sorcerer, names, paths, components: sorcerer.components, mode: 'print' } })).replace(/ data-astro-cid-\w+/g, '');
     expect(printed).not.toContain('<details');
-    expect(printed).not.toContain('class="toc"');
+    expect(printed).not.toContain('class="page-contents page-contents--box"');
     expect(printed).not.toContain('role="tablist"');
     expect(printed).toContain('<h3 class="statblock-heading">Core Sorcerer Traits</h3>');
     expect(printed).toContain('<section class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4>');
@@ -652,13 +652,13 @@ describe('the pages', async () => {
     expect(page).toContain('Sorcerer Subclass: Draconic Sorcery</h2>');
     expect(page).toContain('Breathe the Magic of Dragons');
     expect(page).not.toContain('<details');
-    expect(page).not.toContain('class="toc"');
+    expect(page).not.toContain('class="page-contents page-contents--box"');
     expect(page).toContain('feature-timeline');
     expect(page).not.toContain('data-type="class-feature"');
     expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="feature-timeline__title">Dragon Wings</h3>');
     expect(page).toContain('<caption>Draconic Spells</caption>');
-    // Two level-3 features: first is solid, second gets feature-timeline__medal--repeat.
-    expect(page.match(/feature-timeline__medal--repeat/g)).toHaveLength(1);
+    // Two level-3 features: first is solid, second gets level-badge--repeat.
+    expect(page.match(/level-badge--repeat/g)).toHaveLength(1);
     const { forward } = groupPageRefs(loaded, loaded.components!, refTargets(all, [data]), ruleset.refLabels);
     expect(forward[0]).toEqual({ label: 'Subclass of', targets: [{ type: 'class', name: 'Sorcerer', path: 'dnd-5e-2024/class/sorcerer/', official: true }] });
     const back = groupPageRefs(sorcerer, sorcerer.components!, refTargets(all, [data]), ruleset.refLabels).back;

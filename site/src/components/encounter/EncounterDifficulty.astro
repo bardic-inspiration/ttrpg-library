@@ -3,6 +3,7 @@
 // E, which show without JavaScript, then the calculator island, which renders once it hydrates.
 import type { DerivedEncounter, EncounterStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { calculatorProps, difficultyLines } from '../../lib/encounter';
+import SectionHeading from '../shared/SectionHeading.astro';
 import Facts from '../shared/Facts.astro';
 import DifficultyCalculator from './DifficultyCalculator.tsx';
 
@@ -14,7 +15,7 @@ interface Props {
 const { stats, derived } = Astro.props;
 ---
 <section class="encounter-difficulty" aria-labelledby="difficulty-heading">
-  <h2 id="difficulty-heading">Difficulty</h2>
+  <SectionHeading id="difficulty-heading" title="Difficulty" />
   <Facts lines={difficultyLines(stats, derived)} />
   <DifficultyCalculator client:load {...calculatorProps(derived)} />
 </section>
@@ -24,13 +25,6 @@ const { stats, derived } = Astro.props;
     .encounter-difficulty {
       display: grid;
       gap: var(--space-s);
-    }
-
-    .encounter-difficulty h2 {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: var(--section-title-size);
-      font-weight: var(--font-weight-strong);
     }
   }
 </style>

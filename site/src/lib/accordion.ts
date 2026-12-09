@@ -11,6 +11,8 @@ export interface TocItem {
   /** A link to another page, for a line that isn't a section here (a module's contained arrangements). */
   href?: string;
   label: string;
+  /** The rail marks its link as the reader's current section. */
+  current?: boolean;
   children?: TocItem[];
 }
 

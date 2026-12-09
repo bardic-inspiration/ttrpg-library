@@ -11,6 +11,7 @@ import type { RefTarget } from '../../lib/refs';
 import type { SourceBandData } from '../../lib/source-band';
 import { present } from '../../lib/display';
 import { renderMarkdown } from '../../lib/markdown';
+import { sectionHeadingHtml } from '../../lib/section-heading';
 import SourceBand from '../shared/SourceBand.astro';
 import EntryHero from './EntryHero.astro';
 import EntryMargin from './EntryMargin.astro';
@@ -37,7 +38,7 @@ const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astr
 const extraBody = await Astro.slots.render('default');
 const subtitle = heroSubtitle(rawSubtitle, typeLabel, entry.summary);
 const loreHtml = present(entry.description)
-  ? `<section class="entry-detail__lore" aria-labelledby="lore-heading"><h2 id="lore-heading" class="entry-detail__lore-heading">Lore</h2><div class="lore">${renderMarkdown(entry.description!, { names, ruleset: entry.ruleset, paths })}</div></section>`
+  ? `<section class="entry-detail__lore" aria-labelledby="lore-heading">${sectionHeadingHtml(2, 'lore-heading', 'Lore')}<div class="lore">${renderMarkdown(entry.description!, { names, ruleset: entry.ruleset, paths })}</div></section>`
   : '';
 const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
 const heroTopHtml = Astro.slots.has('hero-top') ? (await Astro.slots.render('hero-top')).trim() : '';

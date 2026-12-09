@@ -42,7 +42,8 @@ import RulesText from './parts/RulesText.astro';
 import { Chip } from '../shared/Controls.tsx';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
-import TableOfContents from './parts/TableOfContents.astro';
+import Contents from '../shared/Contents.astro';
+import LevelBadge from '../shared/LevelBadge.astro';
 import DataTable from '../shared/DataTable';
 
 type Props = TemplateProps;
@@ -100,7 +101,7 @@ const contents: TocItem[] = [
   <StatBlockHeader name={entry.name} subtitle="Class" level={level} />
   {mode === 'screen' ? (
     <>
-      <TableOfContents items={contents} />
+      <Contents items={contents} />
       {d.featureRows && (
         <section class="class-card class-progression" id="section-progression">
           <Heading level={level + 1} class="statblock-heading">{progressionTitle}</Heading>
@@ -132,7 +133,7 @@ const contents: TocItem[] = [
                   <ul class="subclass-card__features">
                     {sub.featuresByLevel.map((group) => (
                       <li class="subclass-card__feature-row">
-                        <span class="subclass-card__level">{group.level}</span>
+                        <LevelBadge variant="inline" level={group.level} />
                         <span class="subclass-card__feature-names">
                           {group.features.map((f, i) => (
                             <>{i > 0 && ' · '}{f.name}{f.note ? ` (${f.note})` : ''}</>
@@ -380,22 +381,6 @@ const contents: TocItem[] = [
       display: flex;
       align-items: baseline;
       gap: var(--space-xs);
-    }
-
-    .subclass-card__level {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      min-inline-size: var(--class-subclass-level-size);
-      padding-inline: var(--space-3xs);
-      border-radius: var(--radius-tag);
-      background: var(--class-subclass-level-bg);
-      color: var(--class-subclass-level-text);
-      font-family: var(--font-ui);
-      font-size: var(--class-subclass-level-font-size);
-      font-weight: var(--font-weight-strong);
-      font-variant-numeric: tabular-nums;
     }
 
     .subclass-card__actions {

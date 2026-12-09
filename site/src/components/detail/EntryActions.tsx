@@ -3,10 +3,8 @@
 // in the toast. Both need JavaScript, so the island renders once hydrated; on phones they share
 // the row's width.
 import { useEffect, useState } from 'preact/hooks';
-import { copyLink } from '../../lib/detail.ts';
-import LinkIcon from '../../icons/Link.tsx';
 import EntryCart from '../cart/EntryCart.tsx';
-import Button from '../shared/Button.tsx';
+import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import './detail.css';
 
 export interface EntryActionsProps {
@@ -22,10 +20,7 @@ export default function EntryActions({ entry, ready: initial = false }: EntryAct
   return (
     <div class="entry-detail__actions">
       <EntryCart entry={entry} ready />
-      <Button variant="ghost" onClick={() => void copyLink()}>
-        <LinkIcon />
-        Copy link
-      </Button>
+      <CopyLinkButton variant="labeled" />
     </div>
   );
 }
