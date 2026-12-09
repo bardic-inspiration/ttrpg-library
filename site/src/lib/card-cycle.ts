@@ -1,4 +1,4 @@
-// The rules behind a cycling card gallery (docs/site/components.md#component-reference "CardCollection"):
+// The rules behind a cycling card gallery (docs/site/components.md#component-reference "CardGallery"):
 // how many cards fit a row, which on-screen card a swap replaces, and which card replaces it. Pure
 // functions over an injected `random`, so the component and its tests read the same rules.
 

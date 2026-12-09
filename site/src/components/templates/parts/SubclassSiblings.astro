@@ -5,7 +5,7 @@ import type { LinkedSubclassSibling } from '../../../../../rulesets/dnd-5e-2024/
 import { subclassWords } from '../../../lib/class';
 import { url } from '../../../lib/url';
 import Card from '../../shared/Card.tsx';
-import CardCollection from '../../shared/CardCollection.tsx';
+import CardGallery from '../../shared/CardGallery.tsx';
 import SectionHeading from '../../shared/SectionHeading.astro';
 import Tag from '../../shared/Tag.tsx';
 
@@ -21,7 +21,7 @@ const words = subclassWords(className);
 {siblings.length > 0 && (
   <div class="subclass-siblings">
     <SectionHeading variant="margin" title={words.otherSubclasses} />
-    <CardCollection>
+    <CardGallery>
       {siblings.map((sibling) => (
         <li>
           <Card layout="compact" href={url(`${ruleset}/${sibling.ref}/`)} name={sibling.name} tagline={sibling.tagline}>
@@ -29,7 +29,7 @@ const words = subclassWords(className);
           </Card>
         </li>
       ))}
-    </CardCollection>
+    </CardGallery>
   </div>
 )}
 

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-// The cycling card gallery (docs/site/components.md#component-reference "CardCollection" `cycle`):
+// The cycling card gallery (docs/site/components.md#component-reference "CardGallery" `cycle`):
 // the rules in lib/card-cycle.ts, the component's swaps, and each source page's pool.
 import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '../../config/types.json' with { type: 'json' };
-import CardCollection from '../../site/src/components/shared/CardCollection.tsx';
+import CardGallery from '../../site/src/components/shared/CardGallery.tsx';
 import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '../../site/src/lib/card-cycle.ts';
 import type { EntryCardData } from '../../site/src/lib/entry-card.ts';
 import type { Registry } from '../../site/src/lib/gallery/config.ts';
@@ -93,7 +93,7 @@ const names = (root: Element) => [...root.querySelectorAll('.card__name')].map((
 
 describe('the cycling gallery', () => {
   it('renders the first cards in a labelled list before it runs', () => {
-    const html = renderToString(h(CardCollection, { cycle: true, cards: pool, label: 'A sample' }));
+    const html = renderToString(h(CardGallery, { cycle: true, cards: pool, label: 'A sample' }));
     expect(html).toContain('class="card-cycle"');
     expect(html).toContain('aria-label="A sample"');
     expect(html.match(/class="card__name"/g)).toHaveLength(3);
@@ -121,7 +121,7 @@ describe('the cycling gallery', () => {
     });
 
     const mount = async (props: Record<string, unknown> = {}) => {
-      await act(() => render(h(CardCollection, { cycle: true, cards: pool, label: 'A sample', fade: 100, interval: 500, ...props }), root));
+      await act(() => render(h(CardGallery, { cycle: true, cards: pool, label: 'A sample', fade: 100, interval: 500, ...props }), root));
       return root.querySelector('.card-cycle') as HTMLElement;
     };
 
@@ -129,6 +129,15 @@ describe('the cycling gallery', () => {
       const row = await mount();
       expect(row.querySelectorAll(':scope > li')).toHaveLength(3);
       expect(row.style.minBlockSize).toBe('120px');
+    });
+
+    it('sits where `align` puts it, and centers a phone’s single card', async () => {
+      expect((await mount()).dataset.align).toBe('center');
+      expect((await mount({ align: 'left' })).dataset.align).toBe('left');
+      render(null, root);
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 390 });
+      const row = await mount({ align: 'left' });
+      expect(row.hasAttribute('data-single')).toBe(true);
     });
 
     it('swaps one card on screen for one that was not, after the interval and a fade out and in', async () => {

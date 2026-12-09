@@ -17,7 +17,7 @@ import EntryRow from '../shared/EntryRow.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import { Chip } from '../shared/Controls.tsx';
 import Card from '../shared/Card.tsx';
-import CardCollection from '../shared/CardCollection.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch';
 
@@ -66,7 +66,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     {landing.chapters.map((group) => (
       <div class="landing__group">
         <h3 class="label">{group.label}</h3>
-        <CardCollection class="landing__tiles">
+        <CardGallery class="landing__tiles">
           {group.tiles.map((tile) => (
             <li>
               <Card
@@ -80,7 +80,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
               </Card>
             </li>
           ))}
-        </CardCollection>
+        </CardGallery>
       </div>
     ))}
   </section>
@@ -99,7 +99,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   {landing.sources.length > 0 && (
     <section class="landing__section" id="sources" aria-labelledby="sources-heading">
       <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
-      <CardCollection class="landing__books">
+      <CardGallery class="landing__books">
         {landing.sources.map((source) => (
           <li>
             <Card layout="source" spine={source.official ? 'Official' : 'Homebrew'} status={source.official ? 'official' : 'homebrew'}>
@@ -114,7 +114,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
             </Card>
           </li>
         ))}
-      </CardCollection>
+      </CardGallery>
     </section>
   )}
 

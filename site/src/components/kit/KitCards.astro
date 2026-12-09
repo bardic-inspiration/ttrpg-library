@@ -1,12 +1,12 @@
 ---
 // The cards a kit part shows after it (docs/site.md#kit-parts): each ref shown as a card embeds
 // its target's type template, one heading level below the part's, in the page's mode. Where the
-// part shows the Library's cards, its cards and thumbnails are those instead (CardCollection).
+// part shows the Library's cards, its cards and thumbnails are those instead (CardGallery).
 import { partCards, type KitContext } from '../../lib/kit';
 import type { Part } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import CardCollection from '../shared/CardCollection.tsx';
-import { kitCollection } from '../../lib/entry-card';
+import CardGallery from '../shared/CardGallery.tsx';
+import { kitGallery } from '../../lib/entry-card';
 
 interface Props {
   part: Part;
@@ -17,9 +17,9 @@ const { part, kit } = Astro.props;
 const cards = partCards(part, kit).flatMap((view) => kit.shown.get(view.entry) ?? []);
 ---
 {cards.length > 0 && kit.libraryCards ? (
-  kit.libraryCards.bookmarks ? <CardCollection client:visible {...kitCollection(cards, kit)} bookmarks /> : <CardCollection {...kitCollection(cards, kit)} />
+  kit.libraryCards.bookmarks ? <CardGallery client:visible {...kitGallery(cards, kit)} bookmarks /> : <CardGallery {...kitGallery(cards, kit)} />
 ) : cards.length > 0 && (
-  <CardCollection class="kit-cards">
+  <CardGallery class="kit-cards">
     {cards.map((loaded) => (
       <li class="kit-card">
         <EntryTemplate
@@ -38,7 +38,7 @@ const cards = partCards(part, kit).flatMap((view) => kit.shown.get(view.entry) ?
         />
       </li>
     ))}
-  </CardCollection>
+  </CardGallery>
 )}
 
 <style>

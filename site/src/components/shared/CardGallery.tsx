@@ -4,7 +4,7 @@
 // (the Library's card data) and it renders each as a Library card, its name at heading `level` and
 // its bookmark kept in step with the Collection when `bookmarks` is set; give it children and they
 // are its `<li>` items, so a caller can render its own cards, an embedded template stays a grid
-// item, and the collection owns only the arrangement.
+// item, and the gallery owns only the arrangement.
 import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
 import CardCycle from './CardCycle.tsx';
@@ -15,7 +15,7 @@ import { collect } from '../../lib/collection.ts';
 import type { EntryCardData } from '../../lib/entry-card.ts';
 import './card.css';
 
-export interface CardCollectionProps {
+export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
   /** What the cards are: a carousel's region name, and a grid's list name for assistive technology. */
   label?: string;
@@ -25,6 +25,8 @@ export interface CardCollectionProps {
   cards?: EntryCardData[];
   /** Whether those cards have bookmarks; a static copy, as a preview fragment is, has none. */
   bookmarks?: boolean;
+  /** With `cycle`, where the row sits: `left` (the default is `center`) or `right`; a phone's single card is always centered. */
+  align?: 'left' | 'center' | 'right';
   /** Cycle the cards: one centered row of as many whole cards as fit, with `cards` as the pool they swap from (`layout` doesn't apply). */
   cycle?: boolean;
   /** With `cycle`, how long a card fades out, then in, in milliseconds. */
@@ -32,7 +34,7 @@ export interface CardCollectionProps {
   /** With `cycle`, the wait between swaps, in milliseconds. */
   interval?: number;
   class?: string;
-  /** The collection's `<li>` items, instead of `cards`. */
+  /** The gallery's `<li>` items, instead of `cards`. */
   children?: ComponentChildren;
 }
 
@@ -54,8 +56,8 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardCollection({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, fade, interval, class: extra, children }: CardCollectionProps) {
-  if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} class={extra} />;
+export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, class: extra, children }: CardGalleryProps) {
+  if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} align={align} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
     return (

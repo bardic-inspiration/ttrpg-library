@@ -30,7 +30,7 @@ import { sectionId, type TocItem } from '../../lib/accordion';
 import { sayText } from '../../lib/wording';
 import Button from '../shared/Button.astro';
 import Card from '../shared/Card.tsx';
-import CardCollection from '../shared/CardCollection.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 import Tag from '../shared/Tag.tsx';
 import Tabs from '../shared/Tabs.astro';
 import Accordion from './parts/Accordion.astro';
@@ -118,7 +118,7 @@ const contents: TocItem[] = [
           {s.subclassLevels.length > 0 && (
             <p class="class-subclasses__levels">{subclassLevelsNote(s.subclassLevels)}</p>
           )}
-          <CardCollection>
+          <CardGallery>
             {subclassCards.map((sub) => (
               <li>
                 <Card
@@ -160,7 +160,7 @@ const contents: TocItem[] = [
                 </Card>
               </li>
             ))}
-          </CardCollection>
+          </CardGallery>
         </section>
       )}
       <section class="class-section class-equipment" id={startingEquipmentId}>

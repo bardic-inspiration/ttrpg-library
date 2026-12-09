@@ -406,8 +406,8 @@ every source has its own page. Top to bottom, after the breadcrumb:
    words, as the landing page's source card draws them
    (`components/shell/TypeBar.astro`). Items 1 to 4 are the shared
    `SourceSummary`, the body of the landing page's source card.
-   **The gallery** closes the hero: a cycling `CardCollection`
-   ([Components](site/components.md#component-reference) "CardCollection") of
+   **The gallery** closes the hero: a cycling `CardGallery`
+   ([Components](site/components.md#component-reference) "CardGallery") of
    Library cards drawn from a pool of up to 24 of the source's entries, chosen
    at random each build (`sourcePool` in `lib/landing-load.ts`).
 5. **A section per type** the source has entries of, in chapter order, on the
@@ -928,7 +928,7 @@ type's registry `columns`, then **Source**.
 - **No results:** "No <plural> match", "Try removing a filter.", and a
   **Clear filters** button, which does what Clear all does.
 
-**Cards** (`components/shared/Card.tsx`, in a `CardCollection`). A grid of up to four columns, one
+**Cards** (`components/shared/Card.tsx`, in a `CardGallery`). A grid of up to four columns, one
 on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
 map's diagram; its name in the display face, linking to its page; its subtitle
@@ -1651,7 +1651,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   `site/src/lib/library.ts`).
 - **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
-  ([Gallery](#gallery) "Cards", `kitCollection` and
+  ([Gallery](#gallery) "Cards", `kitGallery` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
   carousel's row ([Components](site/components.md#component-reference)
@@ -1660,7 +1660,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   hook, a map part), such a ref has no line unless the line says more than
   the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
-  (`CardCollection.tsx`), so each bookmark keeps the Collection; a preview
+  (`CardGallery.tsx`), so each bookmark keeps the Collection; a preview
   fragment's have no bookmarks. A contained arrangement shown as a link or a
   thumbnail is its target's Library card in place of its heading, the name at
   the part's heading level, and on a module's timeline it stands in place of

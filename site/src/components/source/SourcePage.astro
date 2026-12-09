@@ -10,7 +10,7 @@ import { url } from '../../lib/url';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import SourceSummary from '../shared/SourceSummary.astro';
-import CardCollection from '../shared/CardCollection.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 
 interface Props {
   page: SourcePage;
@@ -25,7 +25,7 @@ const number = (n: number) => n.toLocaleString('en');
     <div class="source-page__summary">
       <SourceSummary official={source.official} name={source.name} line={sourceLine(source)} parts={parts} level={1} />
     </div>
-    {pool.length > 0 && <CardCollection client:load cycle cards={pool} label={`A sample of ${source.name}`} level={2} bookmarks />}
+    {pool.length > 0 && <CardGallery client:load cycle align="left" cards={pool} label={`A sample of ${source.name}`} level={2} bookmarks />}
   </header>
 
   {sections.map((section) => (

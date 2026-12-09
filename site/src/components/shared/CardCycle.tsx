@@ -1,4 +1,4 @@
-// A cycling row of Library cards (docs/site/components.md#component-reference "CardCollection" `cycle`):
+// A cycling row of Library cards (docs/site/components.md#component-reference "CardGallery" `cycle`):
 // as many whole cards as fit the row, centered, drawn from a pool. Every `interval` ms one card on
 // screen, chosen at random, fades out over `fade` ms and a pool card not on screen fades in. A swipe
 // across the row swaps one at once and restarts the wait; hovering or focusing it pauses, and reduced
@@ -24,6 +24,8 @@ export interface CardCycleProps {
   fade?: number;
   /** The wait between one swap and the next, in milliseconds. */
   interval?: number;
+  /** Where the row sits when it has room to spare; a phone's single card is always centered. */
+  align?: 'left' | 'center' | 'right';
   class?: string;
 }
 
@@ -34,7 +36,7 @@ type Phase = { slot: number; stage: 'out' | 'enter' } | null;
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function CardCycle({ cards, label, level, bookmarks, fade = CYCLE_FADE, interval = CYCLE_INTERVAL, class: extra }: CardCycleProps) {
+export default function CardCycle({ cards, label, level, bookmarks, fade = CYCLE_FADE, interval = CYCLE_INTERVAL, align = 'center', class: extra }: CardCycleProps) {
   const inCart = new Set(useCart());
   const row = useRef<HTMLUListElement>(null);
   const [shown, setShown] = useState(() => cards.slice(0, FIRST_PAINT));
@@ -154,6 +156,7 @@ export default function CardCycle({ cards, label, level, bookmarks, fade = CYCLE
     <ul
       ref={row}
       class={['card-cycle', extra].filter(Boolean).join(' ')}
+      data-align={align}
       data-single={single ? '' : undefined}
       aria-label={label}
       style={{ '--cycle-fade': `${fade}ms`, ...(reserved !== undefined && { minBlockSize: `${reserved}px` }) }}
