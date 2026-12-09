@@ -1,4 +1,4 @@
-// Slider (docs/styling.md#shared-components): native range input with its label and optional ticks.
+// Slider (docs/site/components.md#component-reference): native range input with its label and optional ticks.
 import './shared.css';
 
 export interface SliderProps {

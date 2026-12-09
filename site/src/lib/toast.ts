@@ -1,4 +1,4 @@
-// The toast (docs/styling.md#shared-components "Toast"): one polite status region per page, which
+// The toast (docs/site/components.md#component-reference "Toast"): one polite status region per page, which
 // `showToast` fills with a short confirmation of what the reader did. A message shows for
 // TOAST_MS, and a new one replaces the one showing, restarting the time.
 

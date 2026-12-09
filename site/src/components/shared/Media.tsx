@@ -1,4 +1,4 @@
-// The one frame for art and thumbnails (docs/styling.md#shared-components "Media"): an entry's art
+// The one frame for art and thumbnails (docs/site/components.md#component-reference "Media"): an entry's art
 // on its page and in its PNG export, on a Library card, and beside a link; a map's diagram in a
 // small inset box. Rendered statically, from Astro or inside a card. `art` is the picture at the
 // art ratio, taking the entry name as its alt text; `thumbnail` is a smaller, decorative frame, and

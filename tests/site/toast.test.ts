@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The toast (docs/styling.md#shared-components "Toast"): a message shows in the page's one polite
+// The toast (docs/site/components.md#component-reference "Toast"): a message shows in the page's one polite
 // status region for 2.6 seconds, and a new message replaces the one showing and restarts the time.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { showToast, TOAST_ID, TOAST_MS, TOAST_SHOWN } from '../../site/src/lib/toast.ts';

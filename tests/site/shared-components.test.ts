@@ -1,4 +1,4 @@
-// The shared interaction components (docs/styling.md#shared-components): every page builds its
+// The shared interaction components (docs/site/components.md#component-reference): every page builds its
 // disclosures, buttons, checkboxes, dialogs, and card links through the components in
 // site/src/components/shared/, so each pattern has one look and one behavior. The scan fails when a
 // page or component outside that folder builds one of its own.
@@ -153,7 +153,7 @@ describe('pages build interaction patterns only through the shared components', 
   });
 });
 
-describe('the shared components (docs/styling.md#shared-components)', () => {
+describe('the shared components (docs/site/components.md#component-reference)', () => {
   it('renders a button disclosure with its chevron on the left, naming the panel it opens', () => {
     const html = renderToString(h(DisclosureButton, { id: 't', controls: 'p', open: false, onToggle: () => {}, label: 'More' }));
     expect(html).toBe('<button type="button" class="disclosure" id="t" aria-expanded="false" aria-controls="p"><span class="chevron" aria-hidden="true"></span>More</button>');

@@ -1,4 +1,4 @@
-// DataTable's static and ability-strip layouts (docs/styling.md#shared-components): one head recipe,
+// DataTable's static and ability-strip layouts (docs/site/components.md#component-reference): one head recipe,
 // cells by renderer kind, a row header, and the data hooks a page finds a row by.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';

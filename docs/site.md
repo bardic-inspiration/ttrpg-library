@@ -4,8 +4,9 @@
 
 The static gallery on GitHub Pages: the type registry that configures it, the
 index the build writes, the gallery, the detail pages, and the templates that
-render every entry. Styling and accessibility are in [styling.md](styling.md);
-exports in [export.md](export.md).
+render every entry. The standard UI components are in
+[site/components.md](site/components.md); styling and accessibility in
+[styling.md](styling.md); exports in [export.md](export.md).
 
 ## Behavior
 
@@ -273,7 +274,7 @@ and the page. The page scrolls as a page, the Library included
   `--sheet-shadow`.
 - **The toast** region closes the page, after the frame: the one polite
   status region `showToast` fills
-  ([Shared components](styling.md#shared-components) "Toast"), above every
+  ([Components](site/components.md#component-reference) "Toast"), above every
   other layer (`--toast-z`).
 - **In print** the sidebar and top bar are hidden on every page.
 
@@ -326,7 +327,7 @@ page. Counts read
 desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
 in `site/src/lib/landing.ts`) from the sidebar's data and the same records.
 Each section after the hero opens with a section head
-([Shared components](styling.md#shared-components) "SectionHeading"). Top to
+([Components](site/components.md#component-reference) "SectionHeading"). Top to
 bottom:
 
 1. **The logo** as the `h1`, `--logo-landing-height` high.
@@ -343,7 +344,7 @@ bottom:
    ([Type registry](#type-registry)), side by side as columns, as many as fit
    at `--quick-reference-min-width`, each under its label as a muted eyebrow,
    its rules as rule chips
-   ([Shared components](styling.md#shared-components) "Chip") that open rule
+   ([Components](site/components.md#component-reference) "Chip") that open rule
    previews in place ([Rule and entry previews](#rule-and-entry-previews)) and
    link to their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
@@ -361,7 +362,7 @@ bottom:
    border takes the accent and it rises by a thin rule's width, at once under
    reduced motion.
 5. **Rules**, anchored at `#rules`: the sidebar's rules pages as entry rows
-   ([Shared components](styling.md#shared-components) "Entry row"), each with
+   ([Components](site/components.md#component-reference) "Entry row"), each with
    its count of sections as its key line ("142 sections") in the rules accent,
    then Extensions, with none.
 6. **Sources**, anchored at `#sources`, its head reading "Official rules and
@@ -371,7 +372,7 @@ bottom:
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
    caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
-   ([Shared components](styling.md#shared-components) "Tag"), its name
+   ([Components](site/components.md#component-reference) "Tag"), its name
    in the display face, "by <author> · <n> entries" in the muted ink, a bar of
    its entries by type in their accents (hidden from assistive technology), and
    the same counts in words, "329 creatures · 339 spells", in chapter order. A
@@ -399,7 +400,7 @@ source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
 1. **The status tag**, "Official" in green or "Homebrew" in brown
-   ([Shared components](styling.md#shared-components) "Tag").
+   ([Components](site/components.md#component-reference) "Tag").
 2. **The source's name** as the `h1`, in the display face at the page title
    size.
 3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
@@ -410,7 +411,7 @@ every source has its own page. Top to bottom, after the breadcrumb:
    `SourceSummary`, the body of the landing page's source card.
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
-   ([Shared components](styling.md#shared-components) "SectionHeading") holds
+   ([Components](site/components.md#component-reference) "SectionHeading") holds
    its `plural` in the type's accent, its count as the description, and
    **Browse in the Library →**, which opens the type's page with Sources set
    to this source: an official source is the Official box
@@ -554,7 +555,7 @@ their own box when wider than the column.
 A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
 renders its primitives block as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
-([Shared components](styling.md#shared-components)). The page's prose blocks
+([Components](site/components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
 (`rulesListConfig`, `rulesListItems` in `site/src/lib/rules-list.ts`, with the
 Conditions builder in `site/src/lib/condition.ts`):
@@ -597,7 +598,7 @@ its template) are long pages laid out as accordion sections
 structured summary of their sections:
 
 - **A section** (`Accordion`) is the shared disclosure
-  ([Shared components](styling.md#shared-components)), a `<details>` that
+  ([Components](site/components.md#component-reference)), a `<details>` that
   starts collapsed, its heading inside the `<summary>`, which toggles it. Its id is its anchor:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
   any other titled section (`sectionId` in `site/src/lib/accordion.ts`), such
@@ -851,7 +852,7 @@ Sort, and Collection need JavaScript.
    `site/src/lib/gallery/list.ts`). The total counts every entry of the type,
    from every source, and the sources are counted as the Source column names
    them. At its right, a **Table | Cards** switch, the shared segmented
-   control ([Shared components](styling.md#shared-components)). The list opens
+   control ([Components](site/components.md#component-reference)). The list opens
    in the type's registry `view`; the switch isn't kept in the URL.
 2. **The toolbar**, sticky under the top bar: the name field, a search field
    (`role="search"`, placeholder "Filter creatures by name") with a search
@@ -906,7 +907,7 @@ type's registry `columns`, then **Source**.
   entry's starts with a small "HB" tag, read as "Homebrew".
 - **The header row** sticks under the toolbar. Each column but the bookmark,
   the flags, and a card-only facet's is a sort button
-  ([Shared components](styling.md#shared-components)): it sorts by its
+  ([Components](site/components.md#component-reference)): it sorts by its
   column ascending, and again descending; the sorted column carries
   `aria-sort` and reads in ink with an arrow after its label.
 - **Narrow tables** hide priority 2 columns below a `46rem` results
@@ -930,7 +931,7 @@ inset box: the shapes colored as on its page, without the labels, which are
 too small to read, and hidden from assistive technology, since the card's
 name says what it is. Its name links to its page; a click elsewhere on it
 previews it ("The preview pane"), so a list's card isn't one whole-card link,
-as the style guide's static card is ([Shared components](styling.md#shared-components)). Neither
+as the style guide's static card is ([Components](site/components.md#component-reference)). Neither
 rows nor cards show a type badge or an official star: a list holds one type,
 and the source column, the HB tag, and the Homebrew tag carry whose an entry
 is.
@@ -956,7 +957,7 @@ or Enter on a focused row, opens its entry in the pane:
   row, so ↑ and ↓ keep stepping.
 - **Below `69rem`:** a sheet over the page, the shared Dialog risen from the
   bottom to `10vh` from the top, modal over the ink scrim
-  ([Shared components](styling.md#shared-components) "Dialog"), with the same
+  ([Components](site/components.md#component-reference) "Dialog"), with the same
   head, body, and foot. Opening it moves focus to its Close button.
 - **Below `40rem`:** a row opens the entry's page instead.
 
@@ -964,7 +965,7 @@ The pane's head sticks at its top: the key line ([Key lines](#key-lines)) as
 an eyebrow in the type's accent with a Ghost Close button ("Close preview")
 at its right, the name in the display face at `1.65rem` as an `h2`, the
 subtitle in italics, the source band
-([Shared components](styling.md#shared-components) "Source band"), then
+([Components](site/components.md#component-reference) "Source band"), then
 **Open page**, a link set as a small secondary button with an external-link
 icon, and the Collection button, a detail page's as a small secondary button
 ([The Collection](#the-collection)). Then the summary in italics in the muted
@@ -1045,7 +1046,7 @@ is a pressed button in the toolbar itself (Concentration, Ritual), and a
 segmented filter shows its label beside an inline `SegmentedControl` in the
 toolbar with "Any" plus each value; every other is a button that opens a
 popover under it holding its control, the shared `Popover` and its `Floating` panel
-([Shared components](styling.md#shared-components)), with spell school chips
+([Components](site/components.md#component-reference)), with spell school chips
 adding their circular school glyph (`data-school`) before each school name. A
 button shows its label, then the count of values chosen in a pill, or a range filter's range
 ("5–10", "17…" or "…4" for an open end), then a chevron, and takes the type's
@@ -1222,16 +1223,16 @@ reader sees says "Collection", while code and storage keep `cart`.
 - **A detail page's button** (`components/cart/EntryCart.tsx`) is the primary
   button "Add to collection" with a plus, which reads "In collection" with a
   check, on the confirm green, while pressed
-  ([Shared components](styling.md#shared-components) "Buttons").
+  ([Components](site/components.md#component-reference) "Buttons").
 - Toggling either adds the entry to the end of the Collection or removes it,
-  and the toast says so ([Shared components](styling.md#shared-components)
+  and the toast says so ([Components](site/components.md#component-reference)
   "Toast"): "Added Aboleth to your collection", or "Removed Aboleth".
 - **The Collection button**
   (`components/cart/CollectionDrawer.tsx`), in the top bar, is a secondary
   button (`aria-haspopup="dialog"`, named "Collection,
   3 entries") showing a bookmark, the word Collection from `56rem`, and the
   count as its count badge. It opens **the drawer**, the shared Dialog
-  ([Shared components](styling.md#shared-components) "Dialog"):
+  ([Components](site/components.md#component-reference) "Dialog"):
   - **Head:** "Your prep" as a muted eyebrow over "Collection", an `h2` in the
     display face at `--collection-title-size`, which names the dialog, and a
     Ghost Close button (an ×).
@@ -1270,7 +1271,7 @@ reader sees says "Collection", while code and storage keep `cart`.
 From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
 `components/detail/EntryFrame.astro`, `components/detail/EntrySheet.astro`,
 `components/detail/EntryMargin.astro`) lays out **the source band**
-([Shared components](styling.md#shared-components) "Source band") across the
+([Components](site/components.md#component-reference) "Source band") across the
 top, naming the source the entry counts under in the contents sidebar, with its
 status and who it's by, and linking to the source's page
 ([Source and author](content-model.md#source-and-author),
@@ -1306,7 +1307,7 @@ the margin follows the sheet, its sections flowing in columns.
      renders once hydrated): the Collection button
      ([The Collection](#the-collection)) and **Copy link**, a Ghost button with
      a link icon, which copies the page's URL and confirms in the toast
-     ([Shared components](styling.md#shared-components) "Toast"): "Link
+     ([Components](site/components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
      (`copyLink` in `site/src/lib/copy-link.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
@@ -1401,10 +1402,10 @@ the margin follows the sheet, its sections flowing in columns.
      "References" or "Referenced by"
      ([The ruleset module](rulesets.md#the-ruleset-module)).
      - Links to rules (primitives and groups of the ruleset) render as term
-       chips ([Shared components](styling.md#shared-components) "Chip");
+       chips ([Components](site/components.md#component-reference) "Chip");
        under the generic forward label they sit under **Rules referenced**.
      - Links to entries render as entry rows with their key lines
-       ([Shared components](styling.md#shared-components) "Entry row"), under
+       ([Components](site/components.md#component-reference) "Entry row"), under
        **Mentions** for the generic forward label, with the list's count after
        the label ("Casts · 5"). Component targets (`class-feature`,
        `class-option`, `species-trait`) carry their parent's `type` accent and
@@ -1551,13 +1552,13 @@ through the ruleset's `difficulty.ts`.
   accent at 35%, and nested headings a step smaller (`1.1rem`) with no rule;
   trait and action names read in bold italic ink; ability scores read as the
   six-box strip (`AbilityTable`); markdown tables sit in a thin-ruled box with
-  their header row on the raised sheet, uppercase at `0.78rem`, and alternate
+  their header row on the raised sheet in the table head recipe (Label `sm`), and alternate
   rows faintly tinted; a read-aloud box sits on the raised sheet with a `3px`
   accent bar on its start edge and italic text; and an embedded stat block sits
   in a raised box. Print and capture keep their framed stat-block look, ability
   table, and print table styles.
 - Each template is built from small parts with one job each (`StatBlockHeader`,
-  `AbilityTable`, `PropertyLine`, `ActionList`, …), so refining one
+  `AbilityTable`, `Facts`, `ActionList`, …), so refining one
   part never means editing a large file. Markup is semantic: the entry name is a
   heading, section labels are subheadings, property lines and ability scores are
   definition lists or tables, and action names are inline headings.
@@ -1624,7 +1625,7 @@ Headings and other composed text come from the phrase book's `kit.`
 sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
 
 - **Refs.** Each ref object reads as a line, a ref row
-  ([Shared components](styling.md#shared-components) "Entry row"): its count
+  ([Components](site/components.md#component-reference) "Entry row"): its count
   and its name linked (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when
   it has no count.
   As its `show` says, `link` is the line alone; `thumbnail` puts the target's
@@ -1641,7 +1642,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   ([Gallery](#gallery) "Cards", `kitCollection` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
-  carousel's row ([Shared components](styling.md#shared-components)
+  carousel's row ([Components](site/components.md#component-reference)
   "Carousel") named by their type's plural, as a hook's preset characters
   are. In a list (a roster, a
   hook, a map part), such a ref has no line unless the line says more than

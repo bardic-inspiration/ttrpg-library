@@ -1,4 +1,4 @@
-// The one grid or carousel of cards (docs/styling.md#shared-components "Card"): a type's cards view,
+// The one grid or carousel of cards (docs/site/components.md#component-reference "Card"): a type's cards view,
 // the Library cards a module's parts show, and a rules page's cards. A grid fills as many columns as
 // fit the card's minimum width; a carousel is one scrolling row named by `label`. Give it `cards`
 // (the Library's card data) and it renders each as a Library card, its name at heading `level` and

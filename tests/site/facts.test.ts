@@ -1,4 +1,4 @@
-// Facts (docs/styling.md#shared-components): one source for a trait, wherever it shows. The class
+// Facts (docs/site/components.md#component-reference): one source for a trait, wherever it shows. The class
 // preview's trait tiles read the same data as the class hero strip, and the spell preview's the
 // same lines as the spell sheet.
 import { describe, expect, it } from 'vitest';

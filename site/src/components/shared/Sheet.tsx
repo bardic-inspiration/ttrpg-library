@@ -1,4 +1,4 @@
-// Sheet for Preact pages (docs/styling.md#shared-components "Sheet"): the same surface as Sheet.astro.
+// Sheet for Preact pages (docs/site/components.md#component-reference "Sheet"): the same surface as Sheet.astro.
 import type { ComponentChildren } from 'preact';
 import './shared.css';
 
