@@ -15,7 +15,7 @@ import {
   type LoadedRuleset,
 } from './schema.ts';
 import { ruleNames, type RulesData } from '../../lib/rules.ts';
-import { groupProblem, loadRules } from './rules.ts';
+import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type LinkEnds } from './rules.ts';
 import { termMatcher } from '../../lib/text.ts';
 import { HOMEBREW, isOfficial, PUBLISHER } from '../../rulesets/module.ts';
 import { accepts, checkLicenses, type Licenses } from '../../lib/licenses.ts';
@@ -137,6 +137,8 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
 
   // Every registered ruleset's rules data, whether or not any entry uses it (docs/rulesets.md#rules-data).
   const rules: RulesData[] = [];
+  const rulesLinks: { data: RulesData; linkable: RefEntry[]; rel: string }[] = [];
+  const sources = new Map<string, string | undefined>();
   const rulesValidators = await loadRulesValidators();
   for (const id of Object.keys(registry)) {
     const ruleset = await loadRuleset(id, rulesetsRoot);
@@ -151,6 +153,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     heads.push(...loaded.heads);
     linkable.push(...loaded.linkable);
     rules.push(loaded.data);
+    rulesLinks.push({ data: loaded.data, linkable: loaded.linkable, rel: `rulesets/${id}` });
   }
 
   for (const contentFile of files) {
@@ -200,6 +203,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     const linked: RefEntry = { file, ruleset: entry.ruleset, type: entry.type, id: entry.id };
     if (typeof entry.description === 'string') linked.description = entry.description;
     linkable.push(linked);
+    sources.set(`${entry.ruleset}:${entryKey(entry)}`, typeof entry.source === 'string' ? entry.source : undefined);
     const pathError = checkPath({ ...entry, file: contentFile });
     if (pathError) error(file, pathError);
     issues.push(...(await checkImage({ ...entry, file }, assetsRoot)));
@@ -283,7 +287,31 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
 
   issues.push(...checkUniqueness(heads));
   const { links, issues: refIssues } = linkEntries(linkable);
-  for (const { file, message } of refIssues) error(file, message);
+
+  // Rules data links to the ruleset's official entries, which only the ruleset's own content holds: a
+  // link to a missing one is an error there, and ignored when a small library is checked against it.
+  const rulesTypes = (ruleset: string) => new Set(rules.find((r) => r.ruleset === ruleset)?.types.map((t) => t.type));
+  const ownContent = resolve(root) === join(dirname(resolve(rulesetsRoot)), 'content');
+  const resolvable = (ruleset: string, ref: string) => ownContent || rulesTypes(ruleset).has(ref.slice(0, ref.indexOf('/')));
+  for (const { file, message } of refIssues) {
+    const from = /^rulesets\/([^/]+)\//.exec(file)?.[1];
+    const missing = /ref "([^"#]+)[^"]*" does not resolve: no /.exec(message)?.[1];
+    if (from && missing && !resolvable(from, missing)) continue;
+    error(file, message);
+  }
+
+  // Rules data and extensions link only to what they may (docs/rulesets.md#rules-data).
+  const ends: LinkEnds = new Map(
+    heads.map((h) => {
+      const key = `${h.ruleset}:${h.type}/${h.id}`;
+      return [key, { official: h.official === true, ...(sources.get(key) === undefined ? {} : { source: sources.get(key) }) }] as const;
+    }),
+  );
+  for (const { data, linkable: ruleLinkable, rel } of rulesLinks) issues.push(...checkRulesLinks(data, ruleLinkable, rel, ends, (ref) => resolvable(data.ruleset, ref)));
+  for (const { file, entry } of entries) {
+    const rulesType = rulesets.get(entry.ruleset)?.module.definition.rules?.find((r) => r.type === entry.type);
+    if (rulesType) issues.push(...checkExtensionLinks(entry as Parameters<typeof checkExtensionLinks>[0], repoPath(file), ends));
+  }
 
   // Checks that read a ref's target (docs/rulesets.md#consistency-checks), once every ref resolves.
   const targets = new Map(linkable.map((l) => [entryKey(l), l]));

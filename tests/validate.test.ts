@@ -507,7 +507,13 @@ describe('references (docs/content-model.md#references)', () => {
       ],
       refBy: [{ path: 'stats.spells[0].spell', key: 'item/wand-of-frost-lances' }],
     });
-    expect(byId['sorcerer']).toMatchObject({ refBy: [{ path: 'stats.classes[0]', key: 'spell/frost-lance' }] });
+    // The Arcane Focus's rules text links the class too (docs/rulesets.md#rules-data).
+    expect(byId['sorcerer']).toMatchObject({
+      refBy: [
+        { path: 'stats.text', key: 'equipment/arcane-focus' },
+        { path: 'stats.classes[0]', key: 'spell/frost-lance' },
+      ],
+    });
     expect(byId['cinder-hound']).toMatchObject({ refs: [], refBy: [] });
   });
 
