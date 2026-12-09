@@ -1044,6 +1044,16 @@
     }
   }
 
+  /* Sheet: the raised surface under a page's content. */
+  .sheet {
+    min-inline-size: 0;
+    padding: var(--detail-sheet-padding-top) var(--detail-sheet-padding-inline) var(--detail-sheet-padding-bottom);
+    border: var(--sheet-border);
+    border-radius: var(--sheet-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--sheet-shadow);
+  }
+
   /* Callout: tinted inset note box, title in the entry's accent. */
   .callout {
     background: var(--callout-bg);

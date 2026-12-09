@@ -5,6 +5,9 @@
 import licenses from '../../../config/licenses.json' with { type: 'json' };
 import type { Licenses } from '../../../lib/licenses.ts';
 import { sectionId } from './accordion.ts';
+import { present } from './display.ts';
+import { renderMarkdown, type TextRefs } from './markdown.ts';
+import { sectionHeadingHtml } from './section-heading.ts';
 import type { Entry } from './library.ts';
 
 export interface Provenance {
@@ -119,3 +122,9 @@ export function initMarginMore(root: ParentNode): void {
   }
 }
 
+
+/** The lore section of a detail page's body, as HTML; empty when the entry has no description. */
+export function loreHtml(entry: Pick<Entry, 'description' | 'ruleset'>, refs: TextRefs): string {
+  if (!present(entry.description)) return '';
+  return `<section class="entry-detail__lore" aria-labelledby="lore-heading">${sectionHeadingHtml(2, 'lore-heading', 'Lore')}<div class="lore">${renderMarkdown(entry.description, refs)}</div></section>`;
+}

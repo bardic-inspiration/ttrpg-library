@@ -5,15 +5,13 @@
 // beside the sticky margin.
 import type { LoadedEntry } from '../../lib/library';
 import type { Provenance } from '../../lib/detail';
-import { bodyHeadings, heroSubtitle, splitNameHeader } from '../../lib/detail';
+import { bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '../../lib/detail';
 import type { MarginSection, PageSource } from '../../lib/margin';
 import type { RefTarget } from '../../lib/refs';
 import type { SourceBandData } from '../../lib/source-band';
-import { present } from '../../lib/display';
-import { renderMarkdown } from '../../lib/markdown';
-import { sectionHeadingHtml } from '../../lib/section-heading';
+import { url } from '../../lib/url';
+import PageHero from '../shared/PageHero.astro';
 import SourceBand from '../shared/SourceBand.astro';
-import EntryHero from './EntryHero.astro';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -37,10 +35,7 @@ const { entry } = loaded;
 const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
 const extraBody = await Astro.slots.render('default');
 const subtitle = heroSubtitle(rawSubtitle, typeLabel, entry.summary);
-const loreHtml = present(entry.description)
-  ? `<section class="entry-detail__lore" aria-labelledby="lore-heading">${sectionHeadingHtml(2, 'lore-heading', 'Lore')}<div class="lore">${renderMarkdown(entry.description!, { names, ruleset: entry.ruleset, paths })}</div></section>`
-  : '';
-const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml}`);
+const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml(entry, { names, ruleset: entry.ruleset, paths })}`);
 const heroTopHtml = Astro.slots.has('hero-top') ? (await Astro.slots.render('hero-top')).trim() : '';
 const heroIntroHtml = Astro.slots.has('hero-intro') ? (await Astro.slots.render('hero-intro')).trim() : '';
 const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
@@ -51,26 +46,16 @@ const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || he
   {band && <div class="entry-detail__source"><SourceBand band={band} /></div>}
   {hasWideHero && (
     <section class="entry-detail__hero" aria-label={entry.name}>
-      <EntryHero wide entry={entry} eyebrow={eyebrow} subtitle={subtitle}>
+      <PageHero wide name={entry.name} eyebrow={eyebrow} subtitle={subtitle} summary={entry.summary} image={entry.image && url(entry.image)}>
         {heroTopHtml && <Fragment slot="top" set:html={heroTopHtml} />}
         {heroIntroHtml && <Fragment slot="intro" set:html={heroIntroHtml} />}
         {heroAsideHtml && <Fragment slot="aside" set:html={heroAsideHtml} />}
         <slot name="actions" slot="actions" />
         {heroFooterHtml && <Fragment slot="footer" set:html={heroFooterHtml} />}
-      </EntryHero>
+      </PageHero>
     </section>
   )}
-  <EntrySheet
-    loaded={loaded}
-    typeLabel={typeLabel}
-    eyebrow={eyebrow}
-    provenance={provenance}
-    names={names}
-    paths={paths}
-    bodyHtml={bodyHtml}
-    subtitleHtml={subtitle}
-    hideHero={hasWideHero}
-  >
+  <EntrySheet loaded={loaded} eyebrow={eyebrow} provenance={provenance} bodyHtml={bodyHtml} subtitleHtml={subtitle} hideHero={hasWideHero}>
     {!hasWideHero && <slot name="actions" slot="actions" />}
   </EntrySheet>
 

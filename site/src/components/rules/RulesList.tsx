@@ -4,6 +4,7 @@
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
+import Sheet from '../shared/Sheet.tsx';
 import { fold } from '../../lib/fold.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
@@ -261,7 +262,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
 
   return (
     <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
-      <section class="rules-list__sheet rules-sheet" aria-label={`${config.nouns} list`}>
+      <Sheet as="section" class="rules-list__sheet" label={`${config.nouns} list`}>
         <div class="rules-list__toolbar" role="search">
           <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
@@ -368,7 +369,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
             </ul>
           </div>
         )}
-      </section>
+      </Sheet>
 
       {glide && railOn && (
         <div class="rules-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
