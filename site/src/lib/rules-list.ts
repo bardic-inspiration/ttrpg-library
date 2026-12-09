@@ -2,11 +2,12 @@
 // show for a primitive, by type. A condition has effects and the entries that cause it; a weapon
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 
-import type { PageBlock, Primitive } from '../../../lib/rules.ts';
+import { byName, groupHeading, type PageBlock, type Primitive } from '../../../lib/rules.ts';
 import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { conditionListItems } from './condition.ts';
 import { renderInlineMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import { blockPrimitives, tagLabel, type RulesContext } from './rules.ts';
+import { weaponListItems } from './weapon.ts';
 import { article, name, nounFor, phrases, pluralOf, sayText } from './wording.ts';
 
 /** One entry in a preview's related group: a link to an entry or a rule that refers to the item. */
@@ -17,6 +18,8 @@ export interface RulesListEntry {
   type: string;
   official: boolean;
   keyLine?: string;
+  /** An item's rarity, for the color its row reads in. */
+  rarity?: string;
   sourceName?: string;
 }
 
@@ -47,6 +50,8 @@ export interface RulesListItem {
   count?: string;
   /** The line under the name. */
   summary?: string;
+  /** The summary as markup, when it draws something (the dice of a weapon's damage); `summary` stays its text, for search. */
+  summaryHtml?: string;
   /** Other items of the list this one explicitly includes, as chips in its row and preview. */
   includes: { id: string; name: string }[];
   /** A plain sentence opening the preview. */
@@ -71,8 +76,8 @@ export interface RulesListConfig {
 }
 
 /** A list's settings for a rules type, its nouns from the phrase book's `rulesType` vocabulary. */
-export function rulesListConfig(type: string, rail: boolean, heading?: RulesListConfig['heading']): RulesListConfig {
-  const noun = name('rulesType', type);
+export function rulesListConfig(type: string, rail: boolean, heading?: RulesListConfig['heading'], nounOverride?: string): RulesListConfig {
+  const noun = nounOverride ?? name('rulesType', type);
   return { type, noun, nouns: pluralOf(noun), a: `${article(noun, phrases.articles)} ${noun}`, rail, ...(heading && { heading }) };
 }
 
@@ -139,16 +144,47 @@ function builtItems(ctx: RulesContext, type: string, primitives: Primitive[]): R
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   if (type === 'condition') return conditionListItems(ctx, primitives);
   if (type === 'mastery-property') return masteryItems(ctx, primitives, refs);
+  if (type === 'equipment') return weaponListItems(ctx, primitives);
   return textItems(primitives, refs);
 }
 
+/** A block shown as a list: a rules type's primitives, or a group's members (`"view": "list"`). */
+export type ListBlock = Extract<PageBlock, { kind: 'primitives' | 'group' }>;
+
+/** The rules type a list block holds: the block's own, or its group's. */
+export const listBlockType = (block: ListBlock): string => (block.kind === 'primitives' ? block.type : block.group.slice(0, block.group.indexOf('/')));
+
+/** A group block's members, by name: every primitive of its type in the group, at any depth or through a union. */
+function groupMembers(ctx: RulesContext, block: Extract<ListBlock, { kind: 'group' }>): Primitive[] {
+  const tree = ctx.data.groups.get(listBlockType(block));
+  const id = block.group.slice(block.group.indexOf('/') + 1);
+  return ctx.data.primitives.filter((p) => p.type === tree?.type && tree.contains(id, p)).sort(byName);
+}
+
+/** What a list block shows, by name: its members, and any cross-listed type's marked `cross`, which link to their own page. */
+export function listBlockMembers(ctx: RulesContext, block: ListBlock): { primitive: Primitive; cross: boolean }[] {
+  return block.kind === 'primitives' ? blockPrimitives(ctx.data, block) : groupMembers(ctx, block).map((primitive) => ({ primitive, cross: false }));
+}
+
 /**
- * The items of a primitives block's list, by name: the block's own primitives, and any cross-listed
- * type's as rows that link to their own page.
+ * A list block's settings: a primitives block's `title` and `text` head its list, a group's name does,
+ * and a group's noun ("Weapon") names what it holds.
  */
-export function rulesListItems(ctx: RulesContext, block: Extract<PageBlock, { kind: 'primitives' }>): RulesListItem[] {
-  const members = blockPrimitives(ctx.data, block);
-  const own = new Map(builtItems(ctx, block.type, members.filter((m) => !m.cross).map((m) => m.primitive)).map((item) => [item.id, item]));
+export function listBlockConfig(ctx: RulesContext, block: ListBlock): RulesListConfig {
+  const type = listBlockType(block);
+  const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
+  if (block.kind === 'primitives') {
+    const heading = block.title ? { title: block.title, html: block.text ? renderMarkdown(block.text, refs) : '' } : undefined;
+    return rulesListConfig(type, block.rail === 'alpha', heading);
+  }
+  const group = ctx.data.groups.get(type)?.byId.get(block.group.slice(block.group.indexOf('/') + 1));
+  return rulesListConfig(type, false, group && { title: groupHeading(group), html: '' }, group?.noun?.toLowerCase());
+}
+
+/** The items of a list block, in the order of its members. */
+export function rulesListItems(ctx: RulesContext, block: ListBlock): RulesListItem[] {
+  const members = listBlockMembers(ctx, block);
+  const own = new Map(builtItems(ctx, listBlockType(block), members.filter((m) => !m.cross).map((m) => m.primitive)).map((item) => [item.id, item]));
   return members.map(({ primitive, cross }) =>
     cross
       ? {

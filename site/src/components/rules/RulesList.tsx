@@ -364,7 +364,12 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                         <span class="rules-list__summary">
                           {c.count && <span class="rules-list__count">{c.count}</span>}
                           {c.count && c.summary && ' · '}
-                          {c.summary && <span class="rules-list__effects-line">{c.summary}</span>}
+                          {c.summary &&
+                            (c.summaryHtml !== undefined ? (
+                              <span class="rules-list__effects-line" dangerouslySetInnerHTML={{ __html: c.summaryHtml }} />
+                            ) : (
+                              <span class="rules-list__effects-line">{c.summary}</span>
+                            ))}
                         </span>
                       )}
                     </Button>
@@ -457,6 +462,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                         name={entry.name}
                         keyLine={entry.keyLine}
                         type={entry.type}
+                        rarity={entry.rarity}
                         source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
                       />
                     ))}
@@ -485,6 +491,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                               name={entry.name}
                               keyLine={entry.keyLine}
                               type={entry.type}
+                              rarity={entry.rarity}
                               source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
                             />
                           ))}

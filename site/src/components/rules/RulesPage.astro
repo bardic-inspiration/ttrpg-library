@@ -8,6 +8,7 @@
 import { entryPath } from '../../lib/library';
 import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
+import type { ListBlock } from '../../lib/rules-list';
 import type { RulesPage } from '../../../../lib/rules';
 import Contents from '../shared/Contents.astro';
 import PageHero from '../shared/PageHero.astro';
@@ -30,11 +31,13 @@ const { ctx, page } = Astro.props;
 const [first, ...rest] = page.blocks;
 const intro = first?.kind === 'prose' && !first.title ? first : undefined;
 const blocks = intro ? rest : page.blocks;
-// A list page reads its blocks in order: runs of prose and groups on a sheet, each primitives block as a list.
+// A list page reads its blocks in order: runs of prose and groups on a sheet, each primitives block (and each group
+// shown as a list) as a list of its own.
 type Block = (typeof page.blocks)[number];
+const isListBlock = (block: Block): block is ListBlock => block.kind === 'primitives' || (block.kind === 'group' && block.view === 'list');
 const runs = blocks.reduce<Block[][]>((acc, block) => {
   const last = acc.at(-1);
-  if (block.kind !== 'primitives' && last && last[0]!.kind !== 'primitives') last.push(block);
+  if (!isListBlock(block) && last && !isListBlock(last[0]!)) last.push(block);
   else acc.push([block]);
   return acc;
 }, []);
@@ -65,8 +68,8 @@ const isList = page.layout === 'list';
       )}
 
       {runs.map((run) =>
-        run[0]!.kind === 'primitives' ? (
-          <RulesListSection ctx={ctx} block={run[0] as Extract<Block, { kind: 'primitives' }>} />
+        isListBlock(run[0]!) ? (
+          <RulesListSection ctx={ctx} block={run[0]} />
         ) : (
           <Sheet class="rules-page">
             {run.map((block) => {

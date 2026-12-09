@@ -248,6 +248,7 @@ function checkPages(pages: RulesPage[], types: { type: string }[], groups: Map<s
         const slash = block.group.indexOf('/');
         const tree = groups.get(block.group.slice(0, slash));
         if (!tree?.byId.has(block.group.slice(slash + 1))) error(`${page.id}: "${block.group}" is not a group`);
+        if (block.view === 'list' && page.layout !== 'list') error(`${page.id}: "${block.group}" is shown as a list, which needs a list-layout page`);
       }
     }
   }

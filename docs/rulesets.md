@@ -186,7 +186,9 @@ read as one table, a row each, rather than a section each. A group block's
 `"combined"` reads every leaf group in the tree as one table, a delineator
 row naming each group. A page with
 `layout: "list"` shows its primitives block as a selectable list; the block's
-`rail: "alpha"` adds an A–Z rail.
+`rail: "alpha"` adds an A–Z rail. A group block's `"list"` view (list-layout
+pages only) shows the group's members as that list: the Weapons page lists its
+weapons so.
 
 A prose section's `display` is `"collapsible"` (closed under its title),
 `"timeline"` (its nested sections on a timeline of dots), or `"steps"` (on a

@@ -212,11 +212,12 @@
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
             },
             "view": {
-              "description": "How the members read: as sections (default), or as one table, a row each, anchored at its key.",
+              "description": "How the members read: as sections (default), as one table, a row each, anchored at its key, or, on a list-layout page, as a selectable list with a preview.",
               "enum": [
                 "sections",
                 "table",
-                "combined"
+                "combined",
+                "list"
               ]
             }
           }
