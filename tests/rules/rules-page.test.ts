@@ -5,6 +5,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { anchorId, extensionPage, placeRules, rulePath } from '../../lib/rules.ts';
+import SearchableList from '../../site/src/components/rules/SearchableList.astro';
 import ExtensionsPage from '../../site/src/components/rules/ExtensionsPage.astro';
 import RulesPage from '../../site/src/components/rules/RulesPage.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
@@ -129,7 +130,7 @@ describe('a rules page', () => {
 
   it('lists its extensions at the bottom, searchable, linked to their cards', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    expect(html).toMatch(/<section class="text-section rules-section rules-page__extensions" id="section-extensions"[^>]*>[\s\S]*<h2[^>]*>Extensions<\/h2>[\s\S]*<input type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
+    expect(html).toMatch(/<section class="text-section rules-section rules-page__extensions" id="section-extensions"[^>]*>[\s\S]*<h2[^>]*>Extensions<\/h2>[\s\S]*type="search"[\s\S]*href="\/fixture-rules\/gear\/mallet\/">Mallet<\/a>/);
   });
 });
 
@@ -208,5 +209,10 @@ describe('the Extensions page', () => {
     expect(text).toContain('Extensions Gear');
     expect(text).not.toContain('term');
     expect(html).toContain('href="/fixture-rules/gear/mallet/">Mallet</a>');
+  });
+
+  it('folds accents in the search text, as the rules list does', async () => {
+    const html = await render(SearchableList, { label: 'Search extensions', items: [{ name: 'Café Mallet', path: 'gear/cafe/' }] });
+    expect(html).toContain('data-search="cafe mallet "');
   });
 });

@@ -1,6 +1,7 @@
 // Filtering, search, sort, and value counts (docs/site.md#gallery). Pure functions
 // over library.json records, so the island stays a thin view.
 
+import { fold } from '../fold.ts';
 import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
 import { AUTHOR, NAME, RULESET, SOURCE, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
@@ -89,9 +90,6 @@ function scopeMatcher(scope: Map<string, MatchedValue>): (record: LibraryRecord)
     (ruleset !== undefined && matches(record, RULESET, ruleset)) ||
     (isOfficial(record) ? chosen.includes(PUBLISHER) : homebrew && nested.every(([path, value]) => matches(record, path, value)));
 }
-
-/** Text folded for matching: lowercase, with accents stripped, so "é" matches "e". */
-export const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /**
  * Records whose name contains the query (docs/site.md#gallery "Search"), ignoring case and

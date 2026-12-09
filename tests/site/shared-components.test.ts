@@ -68,6 +68,9 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a table', /<table\b/],
   ['a copy-link button', /\bdata-copy-(?:id|href)\b/],
   ['a level badge', /\blevel-badge\b/],
+  // A filter field. A form field that submits, with a `name`, is the search form the header and
+  // landing page show until their script loads.
+  ['a search field', /<input\b(?![^>]*\bname=)[^>]*\btype=["']search["']/],
 ];
 
 /** The pattern a stylesheet outside the shared folder may not restyle, as the components own it. */
@@ -103,6 +106,12 @@ describe('pages build interaction patterns only through the shared components', 
 
   it.each(files.map((file) => [relative(SRC, file), file]))('%s', (_, file) => {
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
+  });
+
+  it('fails a page that builds its own search field', () => {
+    expect(violations('x.tsx', '<input type="search" />')).toEqual(['builds a search field']);
+    expect(violations('x.astro', '<input id="q" type="search" placeholder="Find" />')).toEqual(['builds a search field']);
+    expect(violations('x.astro', '<input id="q" name="q" type="search" />')).toEqual([]);
   });
 
   it('fails a page that builds its own disclosure, button, checkbox, keyboard hint, dialog, table, count, pill, status tag, card link, card surface, or card grid', () => {

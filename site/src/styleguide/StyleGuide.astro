@@ -9,6 +9,7 @@
 // its populated (with export controls) and empty states (docs/export.md#controls).
 import Base from '../layouts/Base.astro';
 import Count from '../components/shared/Count.tsx';
+import SearchField from '../components/shared/SearchField.tsx';
 import Media from '../components/shared/Media.tsx';
 import SourceSummary from '../components/shared/SourceSummary.astro';
 import EntryTemplate from '../components/templates/EntryTemplate.astro';
@@ -449,7 +450,7 @@ const modes = ['screen', 'capture'] as const;
 
       <h3>Inputs</h3>
       <div class="cluster">
-        <label>Search <input type="search" placeholder="Name" /></label>
+        <SearchField id="sg-search" label="Search" placeholder="Name" />
       </div>
       <h3>The Collection</h3>
       <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>

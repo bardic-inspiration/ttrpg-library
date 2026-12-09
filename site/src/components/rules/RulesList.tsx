@@ -3,8 +3,8 @@
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import SearchIcon from '../../icons/Search.tsx';
-import { fold } from '../../lib/gallery/view.ts';
+import SearchField from '../shared/SearchField.tsx';
+import { fold } from '../../lib/fold.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
 import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
@@ -263,13 +263,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
     <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
       <section class="rules-list__sheet rules-sheet" aria-label={`${config.nouns} list`}>
         <div class="rules-list__toolbar" role="search">
-          <div class="rules-list__search">
-            <SearchIcon />
-            <label for={searchId} class="visually-hidden">
-              Find {config.a}
-            </label>
-            <input id={searchId} type="search" placeholder={`Find ${config.a}…`} value={query} onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)} />
-          </div>
+          <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
 
         {filtered.length === 0 ? (

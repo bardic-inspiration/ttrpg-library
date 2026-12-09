@@ -10,6 +10,7 @@ import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
 import type { RulesPage } from '../../../../lib/rules';
 import Contents from '../shared/Contents.astro';
+import SearchField from '../shared/SearchField.tsx';
 import CrossListed from './CrossListed.astro';
 import RuleSection from './RuleSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -45,10 +46,7 @@ const isList = page.layout === 'list';
   {!isList && contents.length > 0 && (
     <aside class="rules-toc" aria-label="On this page">
       {showFind && (
-        <div class="rules-toc__find">
-          <label for="rules-find" class="visually-hidden">Find in {page.title}</label>
-          <input id="rules-find" type="search" placeholder={`Find in ${page.title}…`} data-rules-find />
-        </div>
+        <SearchField id="rules-find" label={`Find in ${page.title}`} placeholder={`Find in ${page.title}…`} attrs={{ 'data-rules-find': '' }} />
       )}
       <Contents layout="rail" items={contents} label="Contents" />
     </aside>
@@ -175,12 +173,6 @@ const isList = page.layout === 'list';
       background: var(--rules-toc-bg);
       padding: var(--rules-toc-padding);
       min-inline-size: 0;
-    }
-
-    .rules-toc__find input {
-      inline-size: 100%;
-      box-sizing: border-box;
-      font-size: var(--text-small);
     }
 
     .rules-sheet {
