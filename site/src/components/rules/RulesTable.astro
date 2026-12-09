@@ -1,0 +1,132 @@
+---
+// A block's members as one table on a rules page (docs/site.md#rules-pages): a row each, anchored
+// at its key so a link to it lands on the row, with its name first. Rows follow the site's one
+// table style; the box scrolls on its own when the table is wider than its column.
+import { anchorId, ruleKey, type Primitive } from '../../../../lib/rules';
+import { renderInlineMarkdown } from '../../lib/markdown';
+import { isProseColumn, rulesTable } from '../../lib/rules-table';
+import { primitiveTitle, tagLabel, type RulesContext } from '../../lib/rules';
+import { url } from '../../lib/url';
+
+interface Props {
+  ctx: RulesContext;
+  primitives: { primitive: Primitive; cross?: boolean }[];
+}
+
+const { ctx, primitives } = Astro.props;
+const { headers, rows } = rulesTable(primitives);
+const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
+const [nameHeader, ...columns] = headers;
+---
+{rows.length > 0 && (
+  <div class="md-table rules-table" data-type={rows.find((row) => !row.cross)?.primitive.type}>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{nameHeader}</th>
+          {columns.map((header) => <th scope="col">{header}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ primitive, cross, cells, variant }) => (
+          <tr class={variant !== undefined ? 'rules-table__variant' : undefined} id={cross || variant !== undefined ? undefined : anchorId(ruleKey(primitive))} data-rules-row data-rules-title={primitiveTitle(primitive)}>
+            <th scope="row" class="rules-table__name">
+              {variant !== undefined ? variant : cross ? (
+                ctx.paths.get(ruleKey(primitive)) ? <a href={url(ctx.paths.get(ruleKey(primitive))!)}>{primitive.name} [{tagLabel(primitive.type)}]</a> : `${primitive.name} [${tagLabel(primitive.type)}]`
+              ) : primitiveTitle(primitive)}
+            </th>
+            {columns.map((header) => (
+              <td class={isProseColumn(header) ? 'rules-table__prose' : 'md-table__cell--nowrap'}>
+                {cross ? '' : cells.has(header) ? <Fragment set:html={renderInlineMarkdown(cells.get(header)!, refs)} /> : '—'}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+<style>
+  @layer components {
+    .rules-table {
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--statblock-box-radius);
+      background: var(--sheet-bg);
+    }
+
+    .rules-table table {
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rules-table thead th {
+      background: var(--color-sheet-raised);
+      font-family: var(--font-ui);
+      font-size: var(--table-screen-head-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--table-head-tracking);
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+    }
+
+    .rules-table tbody tr {
+      border-block-end: var(--list-row-rule);
+      transition: background-color var(--duration-quick);
+
+      &:hover {
+        background: var(--list-row-hover);
+      }
+
+      &:last-child {
+        border-block-end: 0;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[data-flash='true'] {
+        animation: rules-table-flash var(--duration-highlight) ease-out;
+      }
+    }
+
+    .rules-table thead + tbody th {
+      border-block-end: 0;
+    }
+
+    /* A variant sits under its item, its name set in the body face and indented. */
+    .rules-table__variant .rules-table__name {
+      padding-inline-start: var(--space-s);
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-body);
+      color: var(--color-text);
+    }
+
+    .rules-table__name {
+      font-family: var(--font-heading);
+      font-size: var(--list-name-size);
+      font-weight: var(--font-weight-label);
+      text-align: start;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    @keyframes rules-table-flash {
+      0% {
+        background-color: var(--rules-flash-bg);
+      }
+
+      100% {
+        background-color: transparent;
+      }
+    }
+
+    .rules-table__prose {
+      min-inline-size: var(--rules-table-prose-min);
+      line-height: var(--leading-ui);
+    }
+  }
+</style>

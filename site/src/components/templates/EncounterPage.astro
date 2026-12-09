@@ -17,7 +17,7 @@ import StatBlockHeader from './parts/StatBlockHeader.astro';
 
 type Props = TemplateProps;
 
-const { entry, names, paths, shown = [], diagrams, mode = 'screen', level = 2 } = Astro.props;
+const { entry, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded = false } = Astro.props;
 const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
 const s = entry.stats as EncounterStats;
 const sub = level + 1;
@@ -29,6 +29,8 @@ const kit: KitContext = {
   level: sub,
   diagram: (key) => diagrams?.get(key) ?? diagramSource(byKey.get(key)!.entry),
   ...(diagrams && { diagrams }),
+  // A preview fragment runs no islands, so its cards have no bookmarks.
+  ...(mode === 'screen' && { libraryCards: { bookmarks: !embedded } }),
 };
 ---
 <StatBlock name={entry.name} type="encounter" mode={mode}>

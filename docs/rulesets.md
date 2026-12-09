@@ -173,8 +173,11 @@ and `blocks` in order:
 | Block | Shows |
 |---|---|
 | `{ "kind": "prose", "title", "text", "sections" }` | SRD chapter text that isn't a primitive, transcribed faithfully, with nested sections; text that opens a page has no title |
-| `{ "kind": "primitives", "type", "crossList" }` | Every primitive of a type that has no groups, by name; with `crossList`, other rules types' primitives sit among them as "Name [Type]", linked to their own page, without being placed here |
-| `{ "kind": "group", "group": "<type>/<id>" }` | A group's tree: its section, then its members (a leaf) or the groups nested in it, with union groups last |
+| `{ "kind": "primitives", "type", "crossList", "view" }` | Every primitive of a type that has no groups, by name; with `crossList`, other rules types' primitives sit among them as "Name [Type]", linked to their own page, without being placed here |
+| `{ "kind": "group", "group": "<type>/<id>", "view" }` | A group's tree: its section, then its members (a leaf) or the groups nested in it, with union groups last |
+
+`view` is `"sections"` (default) or `"table"`: with `"table"`, a block's members
+read as one table, a row each, rather than a section each.
 
 Every primitive and group appears on exactly one page, and the validator
 names any that appear on none or on several. `extensions` is not a page id;

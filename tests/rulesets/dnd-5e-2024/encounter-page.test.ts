@@ -4,6 +4,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
@@ -41,8 +43,18 @@ const { all, names, paths } = library();
 
 const strip = (html: string) => html.replace(/ data-astro-cid-\w+/g, '');
 const find = (lib: LoadedEntry[], type: string, id: string) => lib.find(({ entry }) => entry.type === type && entry.id === id)!;
-const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', lib = { names, paths }) =>
-  strip(await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams } }));
+const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', lib = { names, paths }) => {
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: '@astrojs/preact',
+    renderer: {
+      name: '@astrojs/preact',
+      check: async (Component) => typeof Component === 'function' && !('isAstroComponentFactory' in Component),
+      renderToStaticMarkup: async (Component, p) => ({ html: renderToString(h(Component as never, p as never)) }),
+    },
+  });
+  return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams } }));
+};
 /** The text of one part's section. */
 const section = (html: string, part: string) => {
   const start = html.indexOf(`<section class="kit-part" data-part="${part}">`);
@@ -68,12 +80,9 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(html).toContain('<h3 class="statblock-heading">Sequence</h3>');
   });
 
-  it('shows the map part as a thumbnail of the diagram with its zone marked, beside the zone linked', () => {
+  it("shows the map part as the map's Library card, with no line the card already says", () => {
     const map = section(html, 'map');
-    expect(map).toContain('class="diagram card__diagram" aria-hidden="true"');
-    expect(map.match(/data-target=""/g)).toHaveLength(1);
-    expect(map).toMatch(/<rect class="zone"[^>]*data-target=""/);
-    expect(map).toContain('<a class="ref-link" href="/dnd-5e-2024/map/sunken-cistern/#zone-drowned-shrine">Sunken Cistern › Drowned Shrine</a>');
+    expect(map).toContain('class="card linked-card" data-type="map"');
     expect(map).not.toContain('id="zone-');
   });
 
@@ -85,10 +94,10 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     const roster = section(html, 'roster');
     expect(textOf(roster)).toContain('1 × Goblin Warren-King');
     expect(roster).toContain('1 × <a class="ref-link" href="/dnd-5e-2024/creature/goblin-boss/">Goblin Boss</a>');
-    const cards = [...roster.matchAll(/<section class="statblock" data-type="([a-z]+)" data-mode="screen" aria-label="([^"]+)"/g)].map((m) => `${m[1]}: ${m[2]}`);
-    expect(cards).toEqual(['creature: Goblin Warren-King stat block', 'creature: Goblin Hexer stat block']);
-    // A card's name sits one level below the part's heading.
-    expect(roster).toContain('<h4 class="statblock-header__name">Goblin Warren-King</h4>');
+    // The cards are the Library's, not the stat blocks, and a card's name sits one level below the part's heading.
+    expect(roster).not.toContain('class="statblock"');
+    const cards = [...roster.matchAll(/<h4 class="card__name"[^>]*><a [^>]*>([^<]+)<\/a><\/h4>/g)].map((m) => m[1]);
+    expect(cards).toEqual(['Goblin Warren-King', 'Goblin Hexer']);
   });
 
   it('runs the structured sequence: the trigger, each stage with its loop and transition, then victory', () => {
@@ -112,6 +121,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(text).not.toContain('Lore');
     const printed = await render(court, 'print');
     expect(printed).toContain('<section class="statblock" data-type="creature" data-mode="print" aria-label="Goblin Warren-King stat block"');
+    expect(printed).not.toContain('class="card linked-card"');
     expect(printed).toContain('data-type="encounter" data-mode="print"');
   });
 });
@@ -131,8 +141,8 @@ describe('the bandit attack, a spawn table with a roll', async () => {
 
   it("shows the captain's card once, after the table", () => {
     const table = section(html, 'spawn-table');
-    expect(table.match(/data-type="creature"/g)).toHaveLength(1);
-    expect(table.indexOf('aria-label="Bandit Captain stat block"')).toBeGreaterThan(table.indexOf('</table>'));
+    expect(table.match(/class="card linked-card" data-type="creature"/g)).toHaveLength(1);
+    expect(table.indexOf('>Bandit Captain</a></h4>')).toBeGreaterThan(table.indexOf('</table>'));
   });
 
   it('plays its example sequence as one prose text', () => {
@@ -146,7 +156,7 @@ describe('the bandit attack, a spawn table with a roll', async () => {
     expect(textOf(loot)).toContain('Low 3d6 SP');
     expect(textOf(loot)).toContain('Moderate 4d6 × 10 SP, Manacles');
     expect(textOf(loot)).toContain('High 4d6 × 10 GP, 2 × Dagger, Potion of Climbing');
-    expect(loot).toContain('aria-label="Potion of Climbing magic item"');
+    expect(loot).toContain('class="card linked-card" data-type="item"');
   });
 });
 
@@ -157,10 +167,10 @@ describe('a map part shown as a card', async () => {
   const lib = library([variant]);
   const html = await render(find(lib.all, 'encounter', 'court-card'), 'screen', lib);
 
-  it("embeds the map's own card after the zone's line", () => {
+  it("shows the map's own Library card after the zone's line", () => {
     const map = section(html, 'map');
-    expect(map).toContain('<section class="statblock" data-type="map" data-mode="screen" aria-label="Sunken Cistern map"');
-    expect(map).not.toContain('card__diagram');
+    expect(map).toContain('class="card linked-card" data-type="map"');
+    expect(map).not.toContain('class="statblock"');
   });
 });
 
