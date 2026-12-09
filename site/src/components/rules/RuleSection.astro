@@ -19,7 +19,7 @@ import Accordion from '../templates/parts/Accordion.astro';
 import Heading from '../templates/parts/Heading.astro';
 import Timeline from '../templates/parts/Timeline.astro';
 import TimelineItem from '../templates/parts/TimelineItem.astro';
-import CardCollection from '../shared/CardCollection.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -152,9 +152,9 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
       ) : props.table ? (
         <RulesTable ctx={props.ctx} primitives={members.map((primitive) => ({ primitive }))} />
       ) : cards ? (
-        <CardCollection>
+        <CardGallery>
           {members.map((primitive) => <li><PrimitiveSection ctx={props.ctx} primitive={primitive} level={level + 1} /></li>)}
-        </CardCollection>
+        </CardGallery>
       ) : (
         members.map((primitive) => <PrimitiveSection ctx={props.ctx} primitive={primitive} level={level + 1} />)
       )}

@@ -95,8 +95,8 @@ export function entryCard({ entry, derived }: LoadedEntry, names: Map<string, st
   };
 }
 
-/** What a kit part's Library cards need to show as a CardCollection (docs/site.md#kit-parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
-export function kitCollection(
+/** What a kit part's Library cards need to show as a CardGallery (docs/site.md#kit-parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
+export function kitGallery(
   entries: LoadedEntry[],
   kit: Pick<KitContext, 'level' | 'refs' | 'diagram'>,
   level = Math.min(kit.level + 1, 6),

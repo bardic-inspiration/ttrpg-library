@@ -9,9 +9,9 @@ import { arrangementCard, refView, type KitContext } from '../../lib/kit';
 import type { Show } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import Heading from '../templates/parts/Heading.astro';
-import CardCollection from '../shared/CardCollection.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 import Media from '../shared/Media.tsx';
-import { kitCollection } from '../../lib/entry-card';
+import { kitGallery } from '../../lib/entry-card';
 import { thumbnail } from './thumbnail';
 
 interface Props {
@@ -25,7 +25,7 @@ const target = kit.shown.get(view.entry);
 const thumb = target && thumbnail(target, kit);
 ---
 {arrangementCard({ part: 'arrangement', arrangement }, kit) && target ? (
-  kit.libraryCards?.bookmarks ? <CardCollection client:visible {...kitCollection([target], kit, kit.level)} bookmarks /> : <CardCollection {...kitCollection([target], kit, kit.level)} />
+  kit.libraryCards?.bookmarks ? <CardGallery client:visible {...kitGallery([target], kit, kit.level)} bookmarks /> : <CardGallery {...kitGallery([target], kit, kit.level)} />
 ) : view.show === 'card' && target ? (
   <div class="kit-card">
     <EntryTemplate

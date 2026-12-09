@@ -77,6 +77,9 @@
     --grid-gap: var(--space-m);
     --carousel-item-width: var(--size-card-min);
     --carousel-gap: var(--space-m);
+    /* A cycling card gallery's card width (docs/site/components.md#component-reference "CardGallery"). */
+    --card-cycle-width: 15rem;
+    --card-cycle-single-width: 20rem;
     --card-bg: var(--color-surface);
     --card-border-color: var(--color-border);
     --card-radius: var(--radius-card);
