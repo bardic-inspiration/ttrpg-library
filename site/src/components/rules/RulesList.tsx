@@ -252,7 +252,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const chips = (item: RulesListItem) =>
     item.includes.length > 0 && (
       <div class="rules-list__includes">
-        <span class="rules-list__includes-label">Includes</span>
+        <span class="rules-list__includes-label">{sayText('list.includes')}</span>
         {item.includes.map((inc) => (
           <Chip key={inc.id} tone="type" class="rules-list__chip" onPress={() => select(inc.id, { scroll: true })}>
             {inc.name}
@@ -272,7 +272,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
           <div class="rules-list__empty">
             <p class="rules-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
             <Button variant="secondary" onClick={() => setQuery('')}>
-              Clear search
+              {sayText('list.clearSearch')}
             </Button>
           </div>
         ) : (
