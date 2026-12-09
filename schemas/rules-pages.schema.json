@@ -30,6 +30,10 @@
           "list"
         ]
       },
+      "collapsible": {
+        "description": "On a list-layout page, whether each titled section closes under its title (open at first), under a Contents box at the top.",
+        "type": "boolean"
+      },
       "blocks": {
         "description": "What the page shows, in order.",
         "type": "array",

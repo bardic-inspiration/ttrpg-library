@@ -55,6 +55,8 @@ export interface RulesPage {
   id: string;
   title: string;
   layout?: 'sections' | 'list';
+  /** On a list-layout page, each titled section closes under its title (open at first). */
+  collapsible?: boolean;
   blocks: PageBlock[];
 }
 

@@ -562,7 +562,10 @@ lists are throughline lists ([Components](site/components.md#component-reference
 Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
-A rules page with `"layout": "list"` (Weapons, Weapon Masteries, Conditions,
+A list page with `"collapsible": true` (Weapons) opens with a Contents box of its
+titled sections, and each closes under its title, open at first.
+
+A rules page with `"layout": "list"` (Weapons, Conditions,
 Glossary) renders its primitives block, or a group block with `"view": "list"`
 (the weapons), as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
@@ -586,7 +589,7 @@ Conditions builder in `site/src/lib/condition.ts`):
   **Caused by**, non-rule back-references (excluding immunity lists and
   rule-to-rule links) grouped by display category with proportional count bars
   and official-first entry links, plus a link to the creatures immune to it;
-  Weapon Masteries has **Used by**, the weapons with it as one plain list of
+  the Weapons page's Mastery Properties list has **Used by**, the weapons with it as one plain list of
   entry links, with no categories; a weapon has **Magic <Weapons>:**, up to five
   SRD magic items that name it, or a group it belongs to, as their base item
   (its own first, then the rarest), each link in its rarity's color; a type
