@@ -50,9 +50,7 @@ export interface RulesListItem {
   count?: string;
   /** The line under the name. */
   summary?: string;
-  /** Markup in a column ahead of the name, so it aligns down the list: a weapon's damage dice. */
-  lead?: string;
-  /** The summary as markup, when it reads differently from its text, which stays what search reads. */
+  /** The summary as markup, when it draws something (the dice of a weapon's damage); `summary` stays its text, for search. */
   summaryHtml?: string;
   /** Other items of the list this one explicitly includes, as chips in its row and preview. */
   includes: { id: string; name: string }[];

@@ -304,11 +304,9 @@ describe('the weapons list', async () => {
     expect(weapon('blowgun').summary).toBe('Martial · Ranged · 1 Piercing');
   });
 
-  it('leads a row with its damage dice, each die of a roll its own icon, and names the damage type after', () => {
-    expect(weapon('greatsword').lead!.match(/class="die"/g)).toHaveLength(2);
-    expect(weapon('greatsword').lead).not.toContain('2d6');
-    expect(weapon('blowgun').lead).toBe('1');
-    expect(weapon('greatsword').summaryHtml).toBe('Martial · Melee · Two-Handed · Slashing');
+  it('draws each die of a roll as its own icon in the row', () => {
+    expect(weapon('greatsword').summaryHtml!.match(/class="die"/g)).toHaveLength(2);
+    expect(weapon('greatsword').summaryHtml).not.toContain('2d6');
   });
 
   it('gives the preview its facts, each property’s rules with its detail, and its mastery', () => {

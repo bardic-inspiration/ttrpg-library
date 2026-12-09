@@ -345,7 +345,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     ) : (
                     <Button
                       variant="ghost"
-                      class={c.lead !== undefined ? 'rules-list__pick rules-list__pick--lead' : 'rules-list__pick'}
+                      class="rules-list__pick"
                       aria-pressed={isSelected}
                       tabIndex={c.id === tabTarget ? 0 : -1}
                       ref={(el: HTMLButtonElement | null) => {
@@ -356,7 +356,6 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       onFocus={() => setFocusedId(c.id)}
                       onKeyDown={(e) => onRowKeyDown(c.id, e)}
                     >
-                      {c.lead !== undefined && <span class="rules-list__lead" dangerouslySetInnerHTML={{ __html: c.lead }} />}
                       <span class="rules-list__name">
                         {c.name}
                         {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}

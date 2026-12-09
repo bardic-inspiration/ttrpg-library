@@ -7,7 +7,7 @@ import { costText, damageText, propertyDetail, weightText } from './equipment.ts
 import { escapeHtml, escapeMarkdown, renderMarkdown, withDice, type TextRefs } from './markdown.ts';
 import type { RulesContext } from './rules.ts';
 import type { RulesListEntry, RulesListItem } from './rules-list.ts';
-import { name, nounFor, pluralOf, sayText } from './wording.ts';
+import { nounFor, pluralOf, sayText } from './wording.ts';
 
 /** The most magic items a weapon's preview lists. */
 const MAGIC_LIMIT = 5;
@@ -78,7 +78,6 @@ export function weaponListItems(ctx: RulesContext, primitives: Primitive[]): Rul
     const stats = primitive.stats as unknown as EquipmentStats;
     const weapon = stats.weapon!;
     const hands = (weapon.properties ?? []).filter((p) => HANDS.includes(p.ref)).map((p) => nameOf(p.ref));
-    const shown = [...weaponCategory(tree, stats.group), ...hands, name('damageType', weapon.damage.type)].join(' · ');
     const summary = [...weaponCategory(tree, stats.group), ...hands, damageText(weapon.damage)].join(' · ');
     const facts = [
       `***Category.*** ${weaponCategory(tree, stats.group).join(' ')}`,
@@ -96,8 +95,7 @@ export function weaponListItems(ctx: RulesContext, primitives: Primitive[]): Rul
       id: primitive.id,
       name: primitive.name,
       summary,
-      lead: withDice(escapeHtml(String(weapon.damage.dice ?? weapon.damage.flat))),
-      summaryHtml: escapeHtml(shown),
+      summaryHtml: withDice(escapeHtml(summary)),
       includes: [],
       bodyHtml: [facts, ...properties, mastery].map((text) => renderMarkdown(text, refs)),
       ...(magic.length > 0 && {
