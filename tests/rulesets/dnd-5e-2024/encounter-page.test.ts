@@ -149,7 +149,7 @@ describe('the bandit attack, a spawn table with a roll', async () => {
   it('plays its example sequence as one prose text', () => {
     const sequence = section(html, 'sequence');
     expect(textOf(sequence)).toContain('The lookout whistles');
-    expect(sequence).not.toContain('kit-stages');
+    expect(sequence).not.toContain('feature-timeline');
   });
 
   it('lists loot by difficulty, with coins and counted items, then its card', () => {
