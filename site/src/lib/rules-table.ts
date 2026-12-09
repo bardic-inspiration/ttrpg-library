@@ -6,6 +6,15 @@ import type { Primitive } from '../../../lib/rules.ts';
 import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { costText, equipmentLines, weightText } from './equipment.ts';
 
+/** What a table's rows are made from: a member, or a delineator naming the members after it. */
+export type RulesTableMember = { primitive: Primitive; cross?: boolean } | RulesTableDivider;
+
+/** A delineator row: one cell across the table, naming the rows after it. */
+export interface RulesTableDivider {
+  divider: string;
+  key: string;
+}
+
 export interface RulesTableRow {
   primitive: Primitive;
   /** A cross-listed primitive: its name links to its own page, and it has no other cells. */
@@ -18,7 +27,7 @@ export interface RulesTableRow {
 
 export interface RulesTableData {
   headers: string[];
-  rows: RulesTableRow[];
+  rows: (RulesTableRow | RulesTableDivider)[];
 }
 
 const NAME = 'Name';
@@ -31,8 +40,10 @@ const PROSE = ['Utilize', 'Craft', 'Variants', DESCRIPTION, RULE];
 const LABEL_ORDER = ['Carrying Capacity', 'Speed', 'Crew', 'Passengers', 'Cargo', 'AC', 'HP', 'Damage Threshold', 'Weight', 'Cost'];
 
 /** The table of a block's members: the name column, then each label any member has, in order. */
-export function rulesTable(members: { primitive: Primitive; cross?: boolean }[]): RulesTableData {
-  const rows = members.flatMap(({ primitive, cross = false }): RulesTableRow[] => {
+export function rulesTable(members: RulesTableMember[]): RulesTableData {
+  const rows = members.flatMap((member): (RulesTableRow | RulesTableDivider)[] => {
+    if ('divider' in member) return [member];
+    const { primitive, cross = false } = member;
     const cells = new Map<string, string>();
     const text = primitive.stats.text;
     if (cross) return [{ primitive, cross, cells }];
@@ -62,12 +73,15 @@ export function rulesTable(members: { primitive: Primitive; cross?: boolean }[])
       }),
     ];
   });
-  const seen = new Set(rows.flatMap((row) => [...row.cells.keys()]));
+  const seen = new Set(rows.flatMap((row) => ('divider' in row ? [] : [...row.cells.keys()])));
   const known = LABEL_ORDER.filter((label) => seen.has(label));
   const extra = [...seen].filter((label) => !LABEL_ORDER.includes(label) && !PROSE.includes(label));
   const tail = [...PROSE.filter((label) => label !== DESCRIPTION && label !== RULE && seen.has(label)), DESCRIPTION, RULE].filter((label) => seen.has(label));
   return { headers: [NAME, ...extra, ...known, ...tail], rows };
 }
+
+/** A table's member rows, without its delineators. */
+export const memberRows = (table: RulesTableData): RulesTableRow[] => table.rows.filter((row): row is RulesTableRow => !('divider' in row));
 
 /** Whether a column holds sentences, which wrap, rather than short values. */
 export const isProseColumn = (header: string): boolean => PROSE.includes(header);

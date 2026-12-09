@@ -5,7 +5,7 @@
 import { nameWithTag } from './name-tag.ts';
 import { titleCase } from '../../../lib/wording/grammar.ts';
 import type { RefLabels, RulesetDefinition, RulesetModule } from '../../../rulesets/module.ts';
-import { GroupTree, anchorId, byName, cardedPrimitives, extensionPage, rulePaths, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '../../../lib/rules.ts';
+import { GroupTree, anchorId, byName, cardedPrimitives, extensionPage, groupHeading, rulePaths, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '../../../lib/rules.ts';
 import type { Links } from '../../../scripts/validate/refs.ts';
 import { PUBLISHER } from '../../../rulesets/module.ts';
 import registry from '@library/config/types.json' with { type: 'json' };
@@ -146,8 +146,8 @@ export const EXTENSIONS_SECTION = sectionId('Extensions');
  */
 export function pageContents(ctx: { data: RulesData; extensions: Pick<LoadedEntry, 'entry'>[] }, page: RulesPage): TocItem[] {
   const groupItem = (tree: GroupTree, id: string): TocItem => {
-    const children = tree.children(id).map((child) => groupItem(tree, child.id));
-    return { id: anchorId(ruleKey({ type: tree.type, id })), label: tree.byId.get(id)!.name, ...(children.length > 0 && { children }) };
+    const children = tree.sections(id).map((child) => groupItem(tree, child.id));
+    return { id: anchorId(ruleKey({ type: tree.type, id })), label: groupHeading(tree.byId.get(id)!), ...(children.length > 0 && { children }) };
   };
   const items = page.blocks.flatMap((block): TocItem[] => {
     if (block.kind === 'prose') return block.title ? [{ id: sectionId(block.title), label: block.title }] : [];

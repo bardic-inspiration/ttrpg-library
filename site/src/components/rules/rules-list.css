@@ -24,6 +24,22 @@
     overflow: hidden;
   }
 
+  /* The list's own heading, set as a rules page's section titles are. */
+  .rules-list__heading {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-s) var(--space-s) var(--space-xs);
+    border-block-end: var(--list-row-rule);
+  }
+
+  .rules-list__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--section-title-size);
+    font-weight: var(--font-weight-strong);
+    color: var(--accent-rule);
+  }
+
   .rules-list__toolbar {
     padding: var(--space-xs) var(--space-s);
     border-block-end: var(--list-row-rule);

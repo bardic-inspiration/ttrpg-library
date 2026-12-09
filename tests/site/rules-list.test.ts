@@ -394,3 +394,35 @@ describe('the A–Z rail', () => {
     expect(rows().map((r) => r.getAttribute('data-letter'))).toEqual(['A', 'A', 'B', 'C']);
   });
 });
+
+describe('RulesList heading and a flat related group', () => {
+  const entry = (name: string) => ({ key: `equipment/${name.toLowerCase()}`, name, path: `dnd-5e-2024/equipment/${name.toLowerCase()}/`, type: 'equipment', official: true });
+  const masteries: RulesListItem[] = [
+    {
+      id: 'cleave',
+      name: 'Cleave',
+      includes: [],
+      bodyHtml: ['<p>Hit a second creature.</p>'],
+      related: { title: 'Used by', totalLabel: '2 weapons', emptyLabel: 'No weapons.', buckets: [{ label: '', type: 'equipment', entries: [entry('Greataxe'), entry('Halberd')] }], flat: true },
+    },
+  ];
+
+  it('opens the list sheet with its own heading and sentence, above the search field', async () => {
+    const heading = { title: 'Rules Definitions', html: '<p>Here are definitions.</p>' };
+    await act(() => {
+      render(h(RulesList, { items: masteries, config: rulesListConfig('mastery-property', false, heading), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+    const sheet = root.querySelector('.rules-list__sheet')!;
+    expect(sheet.querySelector('.rules-list__title')?.textContent).toBe('Rules Definitions');
+    expect(sheet.querySelector('.rules-list__heading')?.nextElementSibling?.classList.contains('rules-list__toolbar')).toBe(true);
+  });
+
+  it('lists a flat group’s entries with no category rows or bars', async () => {
+    await act(() => {
+      render(h(RulesList, { items: masteries, config: rulesListConfig('mastery-property', false), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+    });
+    const related = pane()!.querySelector('.rules-preview__caused-by')!;
+    expect(related.querySelectorAll('details')).toHaveLength(0);
+    expect([...related.querySelectorAll('.entry-row__name')].map((n) => n.textContent)).toEqual(['Greataxe', 'Halberd']);
+  });
+});

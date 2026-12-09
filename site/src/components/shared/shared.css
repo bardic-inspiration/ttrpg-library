@@ -1390,6 +1390,61 @@
 }
 
 /*
+ * The throughline list (docs/styling.md#shared-components "Throughline list"): a bullet list as dots
+ * on a thin line, with a lead-in term (bold, or bold italic) over its item's text. A rules page's
+ * markdown lists render as one (`renderMarkdown`'s `throughline` option).
+ */
+@layer components {
+  .throughline {
+    display: grid;
+    gap: var(--throughline-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      position: relative;
+      padding-inline-start: var(--throughline-col);
+
+      /* The dot, centered on the item's first line. */
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset-inline-start: calc((var(--throughline-col) - var(--throughline-dot-size)) / 2);
+        inset-block-start: calc(var(--throughline-center) - var(--throughline-dot-size) / 2);
+        inline-size: var(--throughline-dot-size);
+        block-size: var(--throughline-dot-size);
+        border-radius: var(--radius-pill);
+        background: var(--throughline-dot);
+      }
+
+      /* The line from this dot to the next. */
+      &:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: calc((var(--throughline-col) - var(--border-width)) / 2);
+        inset-block: var(--throughline-center) calc(var(--throughline-gap) * -1);
+        inline-size: var(--border-width);
+        background: var(--throughline-line);
+      }
+
+      & > :is(strong, em):first-child {
+        display: block;
+        font-style: normal;
+        font-weight: var(--font-weight-label);
+        color: var(--throughline-term);
+
+        & > :is(strong, em) {
+          font-style: normal;
+          color: inherit;
+        }
+      }
+    }
+  }
+}
+
+/*
  * DataTable's static layout (components/shared/DataTable.tsx): a read-only table in the markdown
  * tables' box with the same head (base.css), plus the layout's own row styles, density, and scroll.
  */
@@ -1416,6 +1471,18 @@
 
     &[data-density='compact'] :is(th, td) {
       padding-block: calc(var(--table-cell-padding-block) / 2);
+    }
+
+    /* A delineator row names the rows after it, on a background of its own. */
+    & tbody tr.data-table__divider th {
+      background: var(--table-divider-bg);
+      border-block-end: var(--border-width) solid var(--color-rule);
+      font-family: var(--font-heading);
+      font-size: var(--list-name-size);
+      font-weight: var(--font-weight-label);
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--accent);
     }
 
     &[data-hover] tbody tr {

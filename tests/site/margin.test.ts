@@ -146,7 +146,7 @@ describe('marginLinkSections (docs/site.md#detail-page)', () => {
     expect(refBy.entries).toEqual([]);
     expect(refBy.tabs?.map((t) => ({ id: t.id, label: t.label, names: t.entries.map((e) => e.name) }))).toEqual([
       { id: 'creatures', label: 'Creatures', names: ['Adult Red Dragon', 'Ash Mage'] },
-      { id: 'items', label: 'Items', names: ['Wand of Fire'] },
+      { id: 'magic-items', label: 'Magic Items', names: ['Wand of Fire'] },
       { id: 'character', label: 'Character', names: ['Fiend Patron › Fiend Spells', 'Aldric'] },
       { id: 'adventures', label: 'Adventures', names: ['Forge Ambush'] },
     ]);

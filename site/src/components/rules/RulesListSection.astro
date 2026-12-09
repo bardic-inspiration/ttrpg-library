@@ -5,6 +5,7 @@
 import { entrySource } from '../../lib/contents-load';
 import type { Registry } from '../../lib/gallery/config';
 import { blockPrimitives, rulesetPublishers, type RulesContext } from '../../lib/rules';
+import { renderMarkdown } from '../../lib/markdown';
 import { rulesListConfig, rulesListItems } from '../../lib/rules-list';
 import { url } from '../../lib/url';
 import type { PageBlock } from '../../../../lib/rules';
@@ -22,7 +23,10 @@ interface Props {
 
 const { ctx, block, paneQuery } = Astro.props;
 const items = rulesListItems(ctx, block);
-const config = rulesListConfig(block.type, block.rail === 'alpha');
+const heading = block.title
+  ? { title: block.title, html: block.text ? renderMarkdown(block.text, { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths }) : '' }
+  : undefined;
+const config = rulesListConfig(block.type, block.rail === 'alpha', heading);
 const sourceLabel =
   entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type: block.type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
 ---

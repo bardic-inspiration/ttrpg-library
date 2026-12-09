@@ -10,7 +10,7 @@ import { url } from './url.ts';
 export interface RulesLink {
   title: string;
   href: string;
-  /** Its count of sections; none for the Extensions page. */
+  /** Its count of sections. */
   sections?: number;
 }
 
@@ -46,7 +46,7 @@ export function counted<T extends Pick<ContentsRecord, 'ruleset' | 'source' | 'a
   return countedRecord(record, official);
 }
 
-/** A ruleset's rules pages, in its `rules/pages.json` order, each with its count of sections, then its Extensions page when it has one. */
+/** A ruleset's rules pages, in its `rules/pages.json` order, each with its count of sections. */
 function rulesLinks(ruleset: string): RulesLink[] {
   const data = loadRules().find((d) => d.ruleset === ruleset);
   if (!data) return [];
@@ -56,7 +56,6 @@ function rulesLinks(ruleset: string): RulesLink[] {
     .map((entry) => ({ entry }));
   return [
     ...data.pages.map((page) => ({ title: page.title, href: url(`${ruleset}/rules/${page.id}/`), sections: pageContents({ data, extensions }, page).length })),
-    ...(data.types.some((t) => t.extensions) ? [{ title: 'Extensions', href: url(`${ruleset}/rules/extensions/`) }] : []),
   ];
 }
 

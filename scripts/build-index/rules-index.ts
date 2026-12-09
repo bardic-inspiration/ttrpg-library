@@ -5,8 +5,8 @@
 import {
   anchorId,
   byName,
+  groupHeading,
   ruleKey,
-  rulePaths,
   sortMembers,
   type GroupTree,
   type Primitive,
@@ -22,7 +22,7 @@ import { sectionId } from '../../site/src/lib/accordion.ts';
 import { conditionIntro } from '../../site/src/lib/condition.ts';
 import { equipmentLines, variantsTable } from '../../site/src/lib/equipment.ts';
 import { genericLines } from '../../site/src/lib/generic.ts';
-import { escapeMarkdown, parseRulePath, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../../site/src/lib/markdown.ts';
+import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../../site/src/lib/markdown.ts';
 import type { RulesIndexItem } from '../../site/src/lib/palette.ts';
 import type { PropertyLine } from '../../site/src/lib/template.ts';
 import type { Registry } from './index.ts';
@@ -93,25 +93,8 @@ function renderPrimitive(
   return renderPropertyList(genericLines(primitive.stats, names, '', skip), refs);
 }
 
-function renderGroup(group: RulesGroup, tree: GroupTree, data: RulesData, paths: Map<string, string>, refs: TextRefs, base: string): string {
-  const parts: string[] = [];
-  if (group.text) parts.push(`<div class="rule-group__text">${renderMarkdown(group.text, refs)}</div>`);
-  if (group.union) {
-    const primitives = data.primitives.filter((p) => p.type === tree.type);
-    const members = tree.allMembers(group.id, primitives);
-    if (members.length > 0) {
-      const items = members
-        .map((p) => {
-          const path = paths.get(ruleKey(p)) ?? '';
-          const rule = parseRulePath(path);
-          const attrs = rule ? ` data-rule-page="${escapeHtml(rule.page)}" data-rule-id="${escapeHtml(rule.id)}"` : '';
-          return `<li><a href="${escapeHtml(`${base}${path.replace(/^\//, '')}`)}"${attrs}>${escapeHtml(p.name)}</a></li>`;
-        })
-        .join('');
-      parts.push(`<ul class="rule-group__union">${items}</ul>`);
-    }
-  }
-  return parts.join('');
+function renderGroup(group: RulesGroup, refs: TextRefs): string {
+  return group.text ? `<div class="rule-group__text">${renderMarkdown(group.text, refs)}</div>` : '';
 }
 
 function renderProse(section: Omit<ProseSection, 'title'> & { title?: string }, refs: TextRefs, level: number): string {
@@ -141,7 +124,6 @@ export function buildRulesIndex(
   const refs: TextRefs = { names, ruleset: data.ruleset, paths, base };
   const types = registry[data.ruleset]?.types ?? {};
   const derive = (p: { type: string; stats: unknown }) => module?.derive(p.type, p.stats, data) ?? {};
-  const ownPaths = rulePaths(data);
 
   const pushGroup = (tree: GroupTree, id: string, pageId: string, pageTitle: string) => {
     const group = tree.byId.get(id);
@@ -151,8 +133,8 @@ export function buildRulesIndex(
       id: anchorId(key),
       page: pageId,
       pageTitle,
-      title: group.name,
-      html: renderGroup(group, tree, data, ownPaths, refs, base),
+      title: groupHeading(group),
+      html: renderGroup(group, refs),
     });
     const primitives = data.primitives.filter((p) => p.type === tree.type);
     if (tree.isLeaf(id)) {
@@ -167,7 +149,7 @@ export function buildRulesIndex(
         });
       }
     }
-    for (const child of tree.children(id)) pushGroup(tree, child.id, pageId, pageTitle);
+    for (const child of tree.sections(id)) pushGroup(tree, child.id, pageId, pageTitle);
   };
 
   for (const page of data.pages) {

@@ -247,6 +247,8 @@ export interface StaticRow {
   /** The row header (`th[scope=row]`): the column `rowHeader` names. */
   header?: DataCell | ComponentChildren;
   cells: Record<string, DataCell | ComponentChildren>;
+  /** A delineator: one cell across every column, naming the rows that follow it, on its own background. `cells` stay empty. */
+  divider?: ComponentChildren;
   id?: string;
   class?: string;
   /** Extra attributes, such as the data hooks a page script finds the row by. */
@@ -306,23 +308,31 @@ function StaticTable({ columns, rows, rowHeader = false, density = 'regular', ze
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.key} id={row.id} class={row.class} {...row.attrs}>
-              {columns.map((column, i) => {
-                const value = i === 0 && rowHeader ? row.header : row.cells[column.key];
-                const body = content(value);
-                return i === 0 && rowHeader ? (
-                  <th key={column.key} scope="row" class={alignClass(column, true)}>
-                    {body}
-                  </th>
-                ) : (
-                  <td key={column.key} class={alignClass(column, true)}>
-                    {body}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
+          {rows.map((row) =>
+            row.divider !== undefined ? (
+              <tr key={row.key} id={row.id} class={`data-table__divider${row.class ? ` ${row.class}` : ''}`} {...row.attrs}>
+                <th scope="colgroup" colSpan={columns.length}>
+                  {row.divider}
+                </th>
+              </tr>
+            ) : (
+              <tr key={row.key} id={row.id} class={row.class} {...row.attrs}>
+                {columns.map((column, i) => {
+                  const value = i === 0 && rowHeader ? row.header : row.cells[column.key];
+                  const body = content(value);
+                  return i === 0 && rowHeader ? (
+                    <th key={column.key} scope="row" class={alignClass(column, true)}>
+                      {body}
+                    </th>
+                  ) : (
+                    <td key={column.key} class={alignClass(column, true)}>
+                      {body}
+                    </td>
+                  );
+                })}
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>

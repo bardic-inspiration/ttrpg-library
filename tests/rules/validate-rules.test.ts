@@ -220,10 +220,7 @@ describe('rules pages', () => {
     expect(await errorsWith({ [PAGES]: twice })).toContain(`${PAGES}: gear/hand-tools appears on more than one page: tools, tools`);
   });
 
-  it('name known types and groups, and leave the Extensions page’s id free', async () => {
-    const pages = await fixtureJson(PAGES);
-    pages.push({ id: 'extensions', title: 'Mine', blocks: [{ kind: 'prose', title: 'Hi', text: 'Hello.' }] });
-    expect((await errorsWith({ [PAGES]: pages })).some((e) => e.startsWith(`${PAGES}: [6]`) || e.startsWith(`${PAGES}: [2].id`))).toBe(true);
+  it('name known types and groups', async () => {
     const bad = await fixtureJson(PAGES);
     bad[1].blocks.push({ kind: 'group', group: 'gear/saws' }, { kind: 'primitives', type: 'spell' }, { kind: 'primitives', type: 'gear' });
     const errors = await errorsWith({ [PAGES]: bad });

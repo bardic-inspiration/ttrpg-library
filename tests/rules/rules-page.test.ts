@@ -6,7 +6,6 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { anchorId, extensionPage, placeRules, rulePath } from '../../lib/rules.ts';
 import SearchableList from '../../site/src/components/rules/SearchableList.astro';
-import ExtensionsPage from '../../site/src/components/rules/ExtensionsPage.astro';
 import RulesPage from '../../site/src/components/rules/RulesPage.astro';
 import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, refPaths, refTargets } from '../../site/src/lib/library.ts';
@@ -107,15 +106,15 @@ describe('a rules page', () => {
     expect(html).not.toContain('id="gear-hammer"');
   });
 
-  it('renders a group tree: anchored groups with notes and text, members under their leaf, a union’s members as links', async () => {
+  it('renders a group tree: anchored groups with notes and text, members under their leaf, and no section for a union', async () => {
     const html = await render(RulesPage, { ctx, page: page('tools') });
-    for (const id of ['gear-tools', 'gear-hand-tools', 'gear-big-tools', 'gear-any-tools', 'gear-hammer', 'gear-ladder']) expect(html).toContain(`id="${id}"`);
+    for (const id of ['gear-tools', 'gear-hand-tools', 'gear-big-tools', 'gear-hammer', 'gear-ladder']) expect(html).toContain(`id="${id}"`);
     expect(textOf(html)).toContain('Hand Tools (1 Hand)');
-    expect(html).toMatch(/id="gear-hand-tools"[\s\S]*id="gear-hammer"[\s\S]*id="gear-big-tools"[\s\S]*id="gear-ladder"[\s\S]*id="gear-any-tools"/);
+    expect(html).toMatch(/id="gear-hand-tools"[\s\S]*id="gear-hammer"[\s\S]*id="gear-big-tools"[\s\S]*id="gear-ladder"/);
     // The Tools group's text links Advantage.
     expect(html).toMatch(/id="gear-tools"[\s\S]*href="\/fixture-rules\/rules\/glossary\/#term-advantage"[^>]*>Advantage/);
-    // The union lists its members as links.
-    expect(html).toMatch(/id="gear-any-tools"[\s\S]*href="\/fixture-rules\/rules\/tools\/#gear-hammer">Hammer[\s\S]*#gear-ladder">Ladder/);
+    // A union names a group of groups for filters; the page gives it no section.
+    expect(html).not.toContain('id="gear-any-tools"');
     // Back-references: the note links the Hammer, the Hand Tools group, and the Ladder.
     expect(html).toMatch(/id="gear-hand-tools"[\s\S]*Homebrew: Referenced by[\s\S]*Field Notes/);
     expect(html).toMatch(/id="gear-ladder"[\s\S]*Homebrew: Used by[\s\S]*Field Notes/);
@@ -148,7 +147,6 @@ describe('a rules page as a reference chapter', () => {
         children: [
           { id: 'gear-hand-tools', label: 'Hand Tools' },
           { id: 'gear-big-tools', label: 'Big Tools' },
-          { id: 'gear-any-tools', label: 'Any Tools' },
         ],
       },
       { id: 'section-extensions', label: 'Extensions' },
@@ -176,7 +174,7 @@ describe('a rules page as a reference chapter', () => {
     expect(toc).toContain('<a href="#gear-tools">Tools</a>');
     expect(toc).toContain('<a href="#gear-hand-tools">Hand Tools</a>');
     expect(toc).toContain('<a href="#gear-big-tools">Big Tools</a>');
-    expect(toc).toContain('<a href="#gear-any-tools">Any Tools</a>');
+    expect(toc).not.toContain('Any Tools');
   });
 });
 
@@ -202,15 +200,7 @@ describe('the anchors of accordion pages', () => {
   });
 });
 
-describe('the Extensions page', () => {
-  it('lists each rules type that takes extensions, with its extensions linked to their cards', async () => {
-    const html = await render(ExtensionsPage, { ctx, plurals: { gear: 'Gear' } });
-    const text = textOf(html);
-    expect(text).toContain('Extensions Gear');
-    expect(text).not.toContain('term');
-    expect(html).toContain('href="/fixture-rules/gear/mallet/">Mallet</a>');
-  });
-
+describe('the extensions list', () => {
   it('folds accents in the search text, as the rules list does', async () => {
     const html = await render(SearchableList, { label: 'Search extensions', items: [{ name: 'Café Mallet', path: 'gear/cafe/' }] });
     expect(html).toContain('data-search="cafe mallet "');

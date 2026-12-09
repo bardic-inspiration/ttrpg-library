@@ -1,7 +1,7 @@
 // A rules page's table view (docs/site.md#rules-pages): its columns follow what the members hold.
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../../lib/rules.ts';
-import { rulesTable } from '../../site/src/lib/rules-table.ts';
+import { memberRows, rulesTable } from '../../site/src/lib/rules-table.ts';
 
 const gear = (id: string, name: string, stats: Record<string, unknown>): Primitive => ({ type: 'equipment', id, name, stats: { group: 'adventuring-gear', ...stats } }) as Primitive;
 
@@ -12,8 +12,8 @@ describe('rulesTable', () => {
       { primitive: gear('bell', 'Bell', { cost: { amount: 1, unit: 'gp' }, text: 'Rings.' }) },
     ]);
     expect(table.headers).toEqual(['Name', 'Weight', 'Cost', 'Description']);
-    expect(table.rows[0]!.cells.get('Weight')).toBe('5 lb.');
-    expect(table.rows[0]!.cells.get('Cost')).toBe('2 GP');
+    expect(memberRows(table)[0]!.cells.get('Weight')).toBe('5 lb.');
+    expect(memberRows(table)[0]!.cells.get('Cost')).toBe('2 GP');
   });
 
   it('reads vehicles as their statistics, speed through damage threshold', () => {
@@ -26,7 +26,7 @@ describe('rulesTable', () => {
   it('reads a text-only primitive as a rule column', () => {
     const table = rulesTable([{ primitive: { type: 'mastery-property', id: 'cleave', name: 'Cleave', stats: { text: 'Hit a second creature.' } } as Primitive }]);
     expect(table.headers).toEqual(['Name', 'Rule']);
-    expect(table.rows[0]!.cells.get('Rule')).toBe('Hit a second creature.');
+    expect(memberRows(table)[0]!.cells.get('Rule')).toBe('Hit a second creature.');
   });
 });
 
@@ -37,8 +37,8 @@ describe('rulesTable cross-listed rows', () => {
       { primitive: { type: 'condition', id: 'blinded', name: 'Blinded', stats: {} } as Primitive, cross: true },
     ]);
     expect(table.headers).toEqual(['Name', 'Rule']);
-    expect(table.rows[1]!.cross).toBe(true);
-    expect(table.rows[1]!.cells.size).toBe(0);
+    expect(memberRows(table)[1]!.cross).toBe(true);
+    expect(memberRows(table)[1]!.cells.size).toBe(0);
   });
 });
 
@@ -47,8 +47,20 @@ describe('rulesTable variants', () => {
     const table = rulesTable([
       { primitive: gear('ammunition', 'Ammunition', { text: 'Needed.', variants: [{ name: 'Arrows', cost: { amount: 1, unit: 'gp' }, weight: 1, amount: 20, storage: 'Quiver' }] }) },
     ]);
-    expect(table.rows.map((row) => row.variant)).toEqual([undefined, 'Arrows']);
-    expect(table.rows[1]!.cells.get('Description')).toBe('20, Quiver');
-    expect(table.rows[1]!.cells.get('Cost')).toBe('1 GP');
+    expect(memberRows(table).map((row) => row.variant)).toEqual([undefined, 'Arrows']);
+    expect(memberRows(table)[1]!.cells.get('Description')).toBe('20, Quiver');
+    expect(memberRows(table)[1]!.cells.get('Cost')).toBe('1 GP');
+  });
+});
+
+describe('rulesTable delineators', () => {
+  it('passes a delineator through between members, and reads columns from the members alone', () => {
+    const table = rulesTable([
+      { divider: 'Light Armor', key: 'light' },
+      { primitive: gear('padded', 'Padded', { cost: { amount: 5, unit: 'gp' }, weight: 8 }) },
+      { divider: 'Heavy Armor', key: 'heavy' },
+    ]);
+    expect(table.headers).toEqual(['Name', 'Weight', 'Cost']);
+    expect(table.rows.map((row) => ('divider' in row ? row.divider : row.primitive.name))).toEqual(['Light Armor', 'Padded', 'Heavy Armor']);
   });
 });

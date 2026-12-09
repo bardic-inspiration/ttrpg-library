@@ -149,8 +149,10 @@ proves the rules data complete ([SRD manifest and coverage](content-model.md#srd
 A rules type may group its primitives in `rules/<type>-groups.json`
 (`schemas/rules-groups.schema.json`): a list, in page order, of groups with
 an `id`, a `name`, and optionally a `qualifier` (a short form), a `noun` (a
-category's singular noun), a `parent`, a `note` printed in parentheses after
-the heading, `text`, prose that opens the group's section, and `sortBy`,
+category's singular noun), a `parent`, a `heading` (its heading on its page
+when that reads shorter than its name under its parent: "Melee" under Simple
+Weapons), a `note` printed in parentheses after the heading, `text`, prose
+that opens the group's section, and `sortBy`,
 paths into each member's stats and derived values that order its members
 (by name otherwise). A group's key is `<type>/<id>`, a link target
 like a primitive's.
@@ -160,8 +162,10 @@ like a primitive's.
   with no groups in it, in `stats.group`, and belongs to that group and every
   ancestor.
 - A **union** group lists other groups in `union` and has no members or
-  groups of its own. Its members are theirs, and its section lists them as
-  links. It may have a `parent`, which places it in that tree.
+  groups of its own. Its members are theirs. It names a group of groups, for
+  filters and for an item's base ("Any Melee Weapon"), and has no section on
+  its page: a link to it lands on its `parent`'s section. It may have a
+  `parent`, which places it in that tree.
 - Groups are closed: extensions add members, not groups.
 
 ### Rules pages
@@ -173,18 +177,25 @@ and `blocks` in order:
 
 | Block | Shows |
 |---|---|
-| `{ "kind": "prose", "title", "text", "sections" }` | SRD chapter text that isn't a primitive, transcribed faithfully, with nested sections; text that opens a page has no title |
-| `{ "kind": "primitives", "type", "crossList", "view" }` | Every primitive of a type that has no groups, by name; with `crossList`, other rules types' primitives sit among them as "Name [Type]", linked to their own page, without being placed here |
-| `{ "kind": "group", "group": "<type>/<id>", "view" }` | A group's tree: its section, then its members (a leaf) or the groups nested in it, with union groups last |
+| `{ "kind": "prose", "title", "text", "sections", "display" }` | SRD chapter text that isn't a primitive, transcribed faithfully, with nested sections; text that opens a page has no title |
+| `{ "kind": "primitives", "type", "title", "text", "crossList", "view" }` | Every primitive of a type that has no groups, by name; with `crossList`, other rules types' primitives sit among them as "Name [Type]", linked to their own page, without being placed here; a `title` and `text` head the list |
+| `{ "kind": "group", "group": "<type>/<id>", "view" }` | A group's tree: its section, then its members (a leaf) or the groups nested in it; a union group has no section |
 
 `view` is `"sections"` (default) or `"table"`: with `"table"`, a block's members
-read as one table, a row each, rather than a section each. A page with
+read as one table, a row each, rather than a section each. A group block's
+`"combined"` reads every leaf group in the tree as one table, a delineator
+row naming each group. A page with
 `layout: "list"` shows its primitives block as a selectable list; the block's
 `rail: "alpha"` adds an A–Z rail.
 
+A prose section's `display` is `"collapsible"` (closed under its title),
+`"timeline"` (its nested sections on a timeline of dots), or `"steps"` (on a
+timeline of numbered steps). A markdown bullet list in a rules page's text
+reads as a throughline list, so the lead-in terms of a list ("***Category.***
+…") are list items.
+
 Every primitive and group appears on exactly one page, and the validator
-names any that appear on none or on several. `extensions` is not a page id;
-it is the Extensions page's ([site.md](site.md#rules-pages)).
+names any that appear on none or on several.
 
 ### dnd-5e-2024 derivations
 
@@ -455,7 +466,7 @@ lists every term by name, with the conditions cross-listed among them as
 with a Library card that opens its section ([Gallery](site.md#gallery)), and
 there is no condition enum or table. A custom condition is an entry under
 `content/dnd-5e-2024/condition/`, authored from a request like any content,
-shown as a card, and listed on the Conditions page and the Extensions page.
+shown as a card, and listed at the bottom of the Conditions page.
 
 `schemas/condition.schema.json` stores only `effects`, each a `name` and its
 rules `text`. The template opens with the sentence every SRD condition
