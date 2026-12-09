@@ -36,6 +36,7 @@ import Tabs from '../shared/Tabs.astro';
 import Accordion from './parts/Accordion.astro';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
 import ClassProgression from './parts/ClassProgression.tsx';
+import Callout from '../shared/Callout.astro';
 import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
@@ -231,10 +232,12 @@ const contents: TocItem[] = [
           </Tabs>
         </section>
       )}
-      <section class="class-section class-multiclass" id={multiclassId}>
-        <Heading level={level + 1} class="statblock-heading">{words.multiclassSection}</Heading>
-        <RulesText text={s.multiclass} refs={refs} />
-      </section>
+      <Callout>
+        <section class="class-section" id={multiclassId}>
+          <Heading level={level + 1} class="statblock-heading">{words.multiclassSection}</Heading>
+          <RulesText text={s.multiclass} refs={refs} />
+        </section>
+      </Callout>
       <Accordion class="class-section class-all-features" id={allFeaturesId} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.allFeatures}</Fragment>
         <p>{words.featuresIntro}</p>
@@ -476,14 +479,6 @@ const contents: TocItem[] = [
       font-family: var(--font-ui);
       font-size: var(--meta-size);
       font-weight: var(--font-weight-label);
-    }
-
-    /* Multiclassing */
-    .class-multiclass {
-      padding: var(--class-multiclass-padding);
-      border: var(--border-width) solid var(--color-rule);
-      border-radius: var(--class-multiclass-radius);
-      background: var(--class-multiclass-bg);
     }
 
     @media print {

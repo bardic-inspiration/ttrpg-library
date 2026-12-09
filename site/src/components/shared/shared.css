@@ -1063,6 +1063,21 @@
     color: var(--callout-title-color);
   }
 
+  /* Read-aloud: text a part reads out, set off with an accent bar; italic and softened on screen. */
+  .callout--read-aloud {
+    border-radius: 0;
+    border-inline-start: var(--border-width-strong) solid var(--accent);
+    background: var(--kit-read-aloud-bg);
+    padding: var(--space-2xs) var(--space-s);
+  }
+
+  :where(.statblock[data-mode='screen']) .callout--read-aloud {
+    border-inline-start-width: var(--kit-read-aloud-bar-width);
+    border-radius: var(--kit-read-aloud-radius);
+    background: var(--kit-read-aloud-screen-bg);
+    font-style: italic;
+  }
+
   .callout__body {
     & > :first-child {
       margin-block-start: 0;

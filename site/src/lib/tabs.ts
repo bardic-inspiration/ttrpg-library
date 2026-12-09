@@ -1,5 +1,5 @@
 // Tablist keyboard navigation and progressive enhancement (docs/styling.md#shared-components).
-// Pure navigation math is shared by Tabs.tsx and the Astro progressive enhancer initTabs().
+// Pure navigation math is used by the Astro progressive enhancer initTabs().
 
 export interface TabItem {
   id: string;

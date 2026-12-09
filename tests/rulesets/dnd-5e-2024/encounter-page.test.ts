@@ -88,7 +88,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('sets the description off as read-aloud text', () => {
-    expect(section(html, 'description')).toContain('kit-text kit-text--read-aloud');
+    expect(section(html, 'description')).toContain('callout callout--read-aloud');
   });
 
   it("lists the roster's lines with their counts, then the cards it shows, once each", () => {

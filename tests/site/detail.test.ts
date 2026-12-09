@@ -366,7 +366,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     expect(html.indexOf('data-subclass-id="evoker"')).toBeLessThan(html.indexOf('data-subclass-id="chronicler"'));
     expect(html).toMatch(/<section class="class-section class-equipment[^"]*" id="section-starting-equipment"/);
     expect(html).toMatch(/<section class="class-section class-spells[^"]*" id="section-spell-list"/);
-    expect(html).toMatch(/<section class="class-section class-multiclass[^"]*" id="section-multiclassing"/);
+    expect(html).toMatch(/<div class="callout[^"]*"[^>]*><div class="callout__body"[^>]*><section class="class-section[^"]*" id="section-multiclassing"/);
     expect(html).toMatch(/<details class="accordion class-section class-all-features"[^>]*id="section-all-features"/);
     expect(html).toMatch(/<h2 class="statblock-heading"[^>]*>All Wizard features<\/h2>/);
     expect(html).toMatch(/<h3 id="class-feature-wizard-spellcasting" class="feature-timeline__title"[^>]*>Spellcasting<\/h3>/);
