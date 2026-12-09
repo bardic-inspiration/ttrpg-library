@@ -48,6 +48,11 @@ import Contents from '../components/shared/Contents.astro';
 import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
 import LevelBadge from '../components/shared/LevelBadge.astro';
 import EntryRow from '../components/shared/EntryRow.astro';
+import EntryRowPreact, { RowList } from '../components/shared/EntryRow.tsx';
+import PageHero from '../components/shared/PageHero.astro';
+import Sheet from '../components/shared/Sheet.astro';
+import Timeline from '../components/templates/parts/Timeline.astro';
+import TimelineItem from '../components/templates/parts/TimelineItem.astro';
 import Tag from '../components/shared/Tag.tsx';
 import { Details, DisclosureButton } from '../components/shared/Disclosure';
 import Disclosure from '../components/shared/Disclosure.astro';
@@ -369,6 +374,19 @@ const modes = ['screen', 'capture'] as const;
           <p>The damage increases by 1d6 for each spell slot level above 3.</p>
         </CalloutAstro>
       </div>
+      <p class="measure"><code>read-aloud</code> is the italic boxed text a part reads out, with an accent bar.</p>
+      <div data-type="encounter">
+        <CalloutAstro variant="read-aloud">
+          <p>Torchlight gutters on the cistern's green water. Something below shifts.</p>
+        </CalloutAstro>
+      </div>
+
+      <h3>Sheet and PageHero</h3>
+      <p class="measure">Sheet is the raised surface under a page's content. PageHero is its head: an eyebrow, the title, a summary, and the accent bar under them; a detail page's hero adds art, a subtitle, and actions.</p>
+      <Sheet as="div">
+        <PageHero eyebrow="Rules" name="Adventuring" summary="12 sections" />
+        <p>A sheet's body follows its hero.</p>
+      </Sheet>
 
       <h3>SectionHeading</h3>
       <p class="measure">A small-caps title, a muted description, an optional action at the far end, and a strong rule under them. With <code>accent</code>, the title takes the section's type accent.</p>
@@ -391,6 +409,13 @@ const modes = ['screen', 'capture'] as const;
       <p class="measure">The one level marker: a <code>medal</code> on a timeline, a <code>cell</code> in the subclass track, and an <code>inline</code> number beside text.</p>
       <div class="cluster"><LevelBadge variant="medal" top="Level" level={3} /> <LevelBadge variant="medal" top="Level" level={3} repeat /> <LevelBadge variant="cell" level={5} kind="subclass" href="#sg-shared" label="Level 5" /> <LevelBadge variant="cell" level={6} kind="class" /> <LevelBadge variant="cell" level={7} /> <LevelBadge variant="inline" level={9} /></div>
 
+      <h3>Timeline steps</h3>
+      <p class="measure">A Timeline with numbered step markers, as an encounter's stages read.</p>
+      <Timeline compact>
+        <TimelineItem as="div" medal={{ num: 1 }} bare><p>The lookout whistles; the camp wakes.</p></TimelineItem>
+        <TimelineItem as="div" medal={{ num: 2 }} bare><p>Reinforcements arrive from the east.</p></TimelineItem>
+      </Timeline>
+
       <h3>Entry rows</h3>
       <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>
       <ul class="entry-rows">
@@ -399,6 +424,15 @@ const modes = ['screen', 'capture'] as const;
         <EntryRow href="#sg-shared" name="Aldric Marrowquill" keyLine="Wizard 6" line="Uncollected homebrew · bardic-inspiration" type="character" />
         <EntryRow href="#sg-shared" name="The Exceedingly Long-Named Gargantuan Clockwork Leviathan of the Sunken Archive" keyLine="CR 23 · Construct" type="creature" />
       </ul>
+      <p class="measure">A <code>ref</code> row is an object a part refers to, a line of inline Markdown after an optional thumbnail; an <code>option</code> row is a listbox option, the active one inverted, its match underlined.</p>
+      <RowList variant="ref">
+        <EntryRowPreact variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
+        <EntryRowPreact variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
+      </RowList>
+      <div role="listbox" aria-label="Sample options">
+        <EntryRowPreact variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
+        <EntryRowPreact variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
+      </div>
 
       <h3>Tag</h3>
       <p class="measure">A small uppercase mark. <code>status</code> is the status word in its color on its tint, or with <code>solid</code>, as a source band's, in white on its color; <code>short</code> is "HB" or "SRD" with the word as its name; <code>badge</code> is a short value, outlined or, with <code>solid</code>, filled in the accent.</p>
@@ -449,7 +483,8 @@ const modes = ['screen', 'capture'] as const;
     <div class="sg-samples">
       <p>Body text with a <a href="#sg-samples">link</a> and <span class="sg-muted">muted text</span>.</p>
 
-      <h3>Inputs</h3>
+      <h3>Search field</h3>
+      <p class="measure">One boxed input with an icon, matching case and accents the same way everywhere.</p>
       <div class="cluster">
         <SearchField id="sg-search" label="Search" placeholder="Name" />
       </div>
