@@ -67,7 +67,6 @@ export function durationLine(s: SpellStats): string {
   return present(upTo) ? sayText('spell.upTo', { span }) : span;
 }
 
-/** Callout title for a spell's higher-level slot scaling. */
 /** The four casting properties, as the spell card and the spell preview show them. */
 export function spellLines(s: SpellStats): PropertyLine[] {
   return [
@@ -78,6 +77,7 @@ export function spellLines(s: SpellStats): PropertyLine[] {
   ];
 }
 
+/** Callout title for a spell's higher-level slot scaling. */
 export const higherLevelsLabel = (): string => sayText('spell.higherLevels');
 
 /** Callout title for a cantrip's level scaling. */

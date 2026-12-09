@@ -11,8 +11,8 @@ export function sectionHeadingClasses(variant: SectionHeadingVariant = 'page', a
 }
 
 /** A page-variant heading as HTML, for a section assembled as a string: `title` must already be safe. */
-export function sectionHeadingHtml(level: number, id: string, title: string): string {
-  const { wrapper, title: titleClass } = sectionHeadingClasses('page');
+export function sectionHeadingHtml(level: number, id: string, title: string, accent = false): string {
+  const { wrapper, title: titleClass } = sectionHeadingClasses('page', accent);
   const tag = `h${Math.min(Math.max(level, 1), 6)}`;
   return `<div class="${wrapper}"><${tag} id="${id}" class="${titleClass}">${title}</${tag}></div>`;
 }

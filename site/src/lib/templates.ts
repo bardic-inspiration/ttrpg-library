@@ -321,7 +321,7 @@ export const embeddedParts = (block: StatBlock, derived: DerivedStatBlock, level
 };
 
 /** The config of each simple template, by the registry's `template` name (config/types.json). */
-export const STAT_BLOCK_CONFIGS: Record<string, StatBlockConfig> = {
+export const STAT_BLOCK_CONFIGS = {
   'background-card': background,
   'condition-card': condition,
   'creature-stat-block': creature,
@@ -330,4 +330,7 @@ export const STAT_BLOCK_CONFIGS: Record<string, StatBlockConfig> = {
   'item-card': item,
   'spell-card': spell,
   generic,
-};
+} satisfies Record<string, StatBlockConfig>;
+
+/** A simple template's name: a key of STAT_BLOCK_CONFIGS. */
+export type StatBlockName = keyof typeof STAT_BLOCK_CONFIGS;

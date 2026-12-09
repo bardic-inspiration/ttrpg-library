@@ -126,5 +126,5 @@ export function initMarginMore(root: ParentNode): void {
 /** The lore section of a detail page's body, as HTML; empty when the entry has no description. */
 export function loreHtml(entry: Pick<Entry, 'description' | 'ruleset'>, refs: TextRefs): string {
   if (!present(entry.description)) return '';
-  return `<section class="entry-detail__lore" aria-labelledby="lore-heading">${sectionHeadingHtml(2, 'lore-heading', 'Lore')}<div class="lore">${renderMarkdown(entry.description, refs)}</div></section>`;
+  return `<section class="entry-detail__lore" aria-labelledby="lore-heading">${sectionHeadingHtml(2, 'lore-heading', 'Lore', true)}<div class="lore">${renderMarkdown(entry.description, refs)}</div></section>`;
 }

@@ -3,6 +3,7 @@
 // or the generic fallback when the registry names none this site has, then a page type's
 // components (docs/content-model.md#components).
 import { PLACES_COMPONENTS, templateFor, type TemplateProps } from '../../lib/template';
+import type { StatBlockName } from '../../lib/templates';
 import registry from '@library/config/types.json';
 import CharacterProfile from './CharacterProfile.astro';
 import ClassPage from './ClassPage.astro';
@@ -30,5 +31,5 @@ const pages = {
 const name = templateFor(types?.[entry.type]?.template);
 const Page = name in pages ? pages[name as keyof typeof pages] : undefined;
 ---
-{Page ? <Page {...Astro.props} /> : <StatBlockTemplate {...Astro.props} template={name} />}
+{Page ? <Page {...Astro.props} /> : <StatBlockTemplate {...Astro.props} template={name as StatBlockName} />}
 {parts.length > 0 && !PLACES_COMPONENTS.includes(name) && <PageComponents components={parts} refs={{ names, ruleset: entry.ruleset, paths }} level={level + 1} mode={Astro.props.mode} />}

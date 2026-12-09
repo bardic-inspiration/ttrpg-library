@@ -73,9 +73,14 @@ export default function Floating({ id, anchor: given, open, sample = false, onCl
     place();
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
+    // Its content can change while it stays open (a rule preview's links and Back), so it re-places
+    // as its own size changes.
+    const resized = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
+    resized?.observe(el);
     return () => {
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
+      resized?.disconnect();
     };
   }, [open, sample, trigger, anchor.current]);
 

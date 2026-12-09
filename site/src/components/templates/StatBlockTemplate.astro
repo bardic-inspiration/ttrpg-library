@@ -1,7 +1,7 @@
 ---
 // The sheet of a simple entry type (docs/site.md#templates): the stat block, its header, then the
 // parts its config in lib/templates.ts lists, in order.
-import { STAT_BLOCK_CONFIGS, type PartContext, type PartName } from '../../lib/templates';
+import { STAT_BLOCK_CONFIGS, type PartContext, type PartName, type StatBlockName } from '../../lib/templates';
 import { rulesetModule } from '../../lib/library';
 import type { TemplateProps } from '../../lib/template';
 import StatBlock from './parts/StatBlock.astro';
@@ -10,12 +10,12 @@ import StatBlockParts from './parts/StatBlockParts.astro';
 
 interface Props extends TemplateProps {
   /** The registry's `template` name, a key of STAT_BLOCK_CONFIGS. */
-  template: string;
+  template: StatBlockName;
 }
 
 const { template, entry, derived, names, paths, mode = 'screen', level = 2 } = Astro.props;
 const module = Astro.props.module ?? rulesetModule(entry.ruleset);
-const config = STAT_BLOCK_CONFIGS[template]!;
+const config = STAT_BLOCK_CONFIGS[template];
 const ctx: PartContext = { entry, derived, names, paths, refs: { names, ruleset: entry.ruleset, paths }, mode, level, module };
 const block = config.block(ctx);
 const parts = config.parts.flatMap((spec) =>

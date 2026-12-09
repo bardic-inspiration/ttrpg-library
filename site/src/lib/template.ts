@@ -59,7 +59,7 @@ export const PAGE_TEMPLATES = [
 ] as const;
 
 /** Templates that place a page type's components themselves; any other gets them after it (docs/site.md#templates). */
-export const PLACES_COMPONENTS: readonly string[] = ['class-page', 'species-page', 'subclass-page'];
+export const PLACES_COMPONENTS: readonly TemplateName[] = ['class-page', 'species-page', 'subclass-page'];
 
 export type TemplateName = (typeof PAGE_TEMPLATES)[number] | keyof typeof STAT_BLOCK_CONFIGS;
 
