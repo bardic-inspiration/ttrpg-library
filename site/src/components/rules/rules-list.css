@@ -127,6 +127,27 @@
     color: var(--accent);
   }
 
+  /* A row with a lead (a weapon's damage dice) sets it in a column of its own, so the leads align down the list. */
+  .button.rules-list__pick--lead {
+    grid-template-columns: var(--list-lead-size) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    align-items: center;
+
+    & > .rules-list__lead {
+      grid-row: 1 / span 2;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-label);
+      color: var(--color-text);
+    }
+
+    & > .rules-list__name,
+    & > .rules-list__summary {
+      grid-column: 2;
+    }
+  }
+
   .rules-list__summary {
     font-family: var(--font-ui);
     font-size: var(--text-small);

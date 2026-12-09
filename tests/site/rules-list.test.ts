@@ -433,7 +433,8 @@ describe('RulesList rows with markup and rarity-colored entries', () => {
       id: 'greatsword',
       name: 'Greatsword',
       summary: 'Martial · Melee · Two-Handed · 2d6 Slashing',
-      summaryHtml: 'Martial · Melee · Two-Handed · <span class="die"></span><span class="die"></span> Slashing',
+      lead: '<span class="die"></span><span class="die"></span>',
+      summaryHtml: 'Martial · Melee · Two-Handed · Slashing',
       includes: [],
       bodyHtml: ['<p>Damage.</p>'],
       related: {
@@ -446,11 +447,12 @@ describe('RulesList rows with markup and rarity-colored entries', () => {
     },
   ];
 
-  it('draws a row’s summary as markup', async () => {
+  it('sets a row’s lead in a column ahead of its name', async () => {
     await act(() => {
       render(h(RulesList, { items: weapons, config: rulesListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
-    expect(root.querySelectorAll('.rules-list__row .die')).toHaveLength(2);
+    expect(root.querySelector('.rules-list__pick--lead > .rules-list__lead')?.querySelectorAll('.die')).toHaveLength(2);
+    expect(root.querySelector('.rules-list__summary')?.textContent).toBe('Martial · Melee · Two-Handed · Slashing');
   });
 
   it('marks a magic item’s row with its rarity and titles the group as configured', async () => {

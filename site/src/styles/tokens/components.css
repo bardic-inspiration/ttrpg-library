@@ -497,6 +497,8 @@
     --list-row-rule: var(--border-width) solid var(--color-rule);
     --list-row-hover: var(--color-sheet-raised);
     --list-bar-width: var(--stroke-thick);
+    /* The column ahead of a row's name that holds a roll's dice: room for two. */
+    --list-lead-size: calc(var(--size-die) * 2);
     /* Priority columns show until their container narrows (below). */
     --list-p1-display: table-cell;
     --list-p2-display: table-cell;
