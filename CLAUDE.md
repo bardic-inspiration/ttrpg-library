@@ -65,6 +65,9 @@ subagent, so only its conclusion enters the session's context
 - [`ask-me`](.claude/skills/ask-me/SKILL.md) interviews the user when a goal
   is still fuzzy. [`grill-me`](.claude/skills/grill-me/SKILL.md)
   stress-tests a plan before it's built.
+- [`next-subissue`](.claude/skills/next-subissue/SKILL.md) implements the next
+  open sub-issue of a parent issue, in its listed order, as a PR into the
+  integration branch, and watches CI to green.
 - [`ui-review`](.claude/skills/ui-review/SKILL.md) audits page types on the
   built site, scores each component against five criteria, and files one
   `ui` issue per page type for the owner to direct
