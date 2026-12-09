@@ -1,13 +1,13 @@
 ---
-// 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page), a `GlanceStrip`:
+// 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page), `Facts` tiles:
 // primary ability, saving throws, hit die (its die drawn), training (with inline ref links), and skills.
 import type { ClassStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import Die from '../../../icons/Die.tsx';
 import { classGlanceData } from '../../../lib/class';
 import type { Entry } from '../../../lib/library';
+import Facts from '../../shared/Facts.astro';
+import FactsCell from '../../shared/FactsCell.astro';
 import Tag from '../../shared/Tag.tsx';
-import GlanceCell from './GlanceCell.astro';
-import GlanceStrip from './GlanceStrip.astro';
 
 interface Props {
   entry: Entry;
@@ -22,28 +22,28 @@ const glance = classGlanceData(entry.stats as ClassStats, {
   paths,
 });
 ---
-<GlanceStrip type={entry.type} class="class-glance">
-  <GlanceCell label={glance.primaryAbility.label}>
+<Facts layout="tiles" type={entry.type} class="class-glance">
+  <FactsCell label={glance.primaryAbility.label}>
     <div class="class-glance__abilities">
       {glance.primaryAbility.badges.map((badge) => (
         <Tag variant="badge" solid text={badge} />
       ))}
       <span class="class-glance__ability-name">{glance.primaryAbility.text}</span>
     </div>
-  </GlanceCell>
-  <GlanceCell label={glance.savingThrows.label}>
+  </FactsCell>
+  <FactsCell label={glance.savingThrows.label}>
     <div class="class-glance__saves">
       {glance.savingThrows.badges.map((badge) => (
         <Tag variant="badge" text={badge} />
       ))}
     </div>
-  </GlanceCell>
-  <GlanceCell label={glance.hitDie.label}>
+  </FactsCell>
+  <FactsCell label={glance.hitDie.label}>
     <div class="class-glance__hit-die">
       <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
     </div>
-  </GlanceCell>
-  <GlanceCell label={glance.training.label}>
+  </FactsCell>
+  <FactsCell label={glance.training.label}>
     <div class="class-glance__training">
       {glance.training.rows.map((row) => (
         <p class="class-glance__training-row">
@@ -51,11 +51,11 @@ const glance = classGlanceData(entry.stats as ClassStats, {
         </p>
       ))}
     </div>
-  </GlanceCell>
-  <GlanceCell label={glance.skills.label}>
+  </FactsCell>
+  <FactsCell label={glance.skills.label}>
     <p class="class-glance__skills">{glance.skills.text}</p>
-  </GlanceCell>
-</GlanceStrip>
+  </FactsCell>
+</Facts>
 
 <style>
   @layer components {

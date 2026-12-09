@@ -1,0 +1,40 @@
+---
+// One tile of `Facts` (layout `tiles`): its label, then its value set large, or its own content
+// where a value needs more than text (a class's badges and drawn die).
+interface Props {
+  label: string;
+  /** A short value set large in the display face, in place of content. */
+  value?: string;
+  /** The value is HTML (inline markdown already rendered). */
+  html?: string;
+}
+
+const { label, value, html } = Astro.props;
+---
+<div class="facts__cell">
+  <dt class="label label--sm">{label}</dt>
+  {html !== undefined ? <dd class="facts__value" set:html={html} /> : value !== undefined ? <dd class="facts__value">{value}</dd> : <dd class="facts__body"><slot /></dd>}
+</div>
+
+<style>
+  @layer components {
+    .facts__cell {
+      background: var(--sheet-bg);
+      padding: var(--glance-cell-padding);
+      min-inline-size: 0;
+    }
+
+    .facts__cell > dd {
+      margin: 0;
+    }
+
+    .facts__value {
+      margin-block-start: var(--space-3xs);
+      font-family: var(--font-display);
+      font-size: var(--glance-value-size);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--leading-tight);
+      color: var(--accent);
+    }
+  }
+</style>

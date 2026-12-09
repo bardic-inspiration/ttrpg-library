@@ -205,8 +205,8 @@ describe('detail page (docs/site.md#detail-page)', () => {
   // so at 320px the values column couldn't fit its longest word. The label column now starts at
   // its min-content width and grows to max-content only while the values still fit.
   it('lets property-line labels wrap before the values overflow', () => {
-    const source = readFileSync(new URL('../../site/src/components/templates/parts/PropertyList.astro', import.meta.url), 'utf8');
-    const rule = source.match(/\.property-list \{([^}]*)/)?.[1] ?? '';
+    const source = readFileSync(new URL('../../site/src/components/shared/Facts.astro', import.meta.url), 'utf8');
+    const rule = source.match(/\.facts\[data-layout='lines'\] \{([^}]*)/)?.[1] ?? '';
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(min-content,\s*max-content\)\s+minmax\(min-content,\s*1fr\);/);
   });
 
@@ -323,7 +323,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
     const sheetAt = html.indexOf('<article class="entry-sheet"');
     const hero = html.slice(html.indexOf('entry-detail__hero'), sheetAt);
     const glance = hero.slice(hero.indexOf('module-glance'));
-    expect([...glance.matchAll(/<div class="glance__cell"[\s\S]*?<\/p>[\s\S]*?<\/p>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
+    expect([...glance.matchAll(/<div class="facts__cell"[\s\S]*?<\/dd>/g)].map((m) => textOf(m[0]).replace(/\s+/g, ' ').trim())).toEqual([
       'Length Multi-session',
       'Levels 5–7',
       'Encounters 12',

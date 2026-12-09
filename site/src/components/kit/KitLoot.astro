@@ -3,6 +3,7 @@
 // coins ("4d6 × 10 GP") and its items with their counts; then the cards it shows.
 import { byDifficulty, coinsText, difficultyName, refView, type KitContext } from '../../lib/kit';
 import type { Difficulty, LootRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import Facts from '../shared/Facts.astro';
 import KitCards from './KitCards.astro';
 import KitRef from './KitRef.tsx';
 
@@ -13,9 +14,9 @@ interface Props {
 
 const { rows, kit } = Astro.props;
 ---
-<dl class="kit-loot">
+<Facts separator=":">
   {byDifficulty(rows).map(({ difficulty, row }) => (
-    <div class="kit-loot__row">
+    <>
       <dt>{difficultyName(difficulty)}</dt>
       <dd>
         {row.coins && coinsText(row.coins)}
@@ -23,32 +24,7 @@ const { rows, kit } = Astro.props;
           <>{(i > 0 || row.coins) && ', '}<KitRef view={refView(item)} kit={kit} /></>
         ))}
       </dd>
-    </div>
+    </>
   ))}
-</dl>
+</Facts>
 <KitCards part={{ part: 'loot', rows }} kit={kit} />
-
-<style>
-  @layer components {
-    .kit-loot {
-      display: grid;
-      gap: var(--space-3xs);
-    }
-
-    .kit-loot__row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 var(--space-2xs);
-      break-inside: avoid;
-
-      & dt {
-        font-family: var(--statblock-label-font);
-        font-weight: var(--font-weight-strong);
-
-        &::after {
-          content: ':';
-        }
-      }
-    }
-  }
-</style>

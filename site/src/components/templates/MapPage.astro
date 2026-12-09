@@ -15,7 +15,7 @@ import { refObjectKey } from '../../../../scripts/validate/refs';
 import type { PropertyLine, TemplateProps } from '../../lib/template';
 import { url } from '../../lib/url';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -35,7 +35,7 @@ const anchors = mode === 'screen';
 ---
 <StatBlock name={`${entry.name} map`} type="map" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={`${formatTitle(s.scale)} map`} level={level} />
-  <PropertyList lines={lines} refs={refs} />
+  <Facts lines={lines} refs={refs} />
   <figure class="map-diagram" set:html={diagram} />
   <section class="map-zones">
     <Heading level={sub} class="statblock-heading">Zones</Heading>
@@ -44,14 +44,20 @@ const anchors = mode === 'screen';
         <li class="map-zone" id={anchors ? `zone-${zone.id}` : undefined}>
           <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">{zone.name}</Heading>
           {present(zone.note) && <div class="map-zone__note" set:html={renderMarkdown(zone.note!, refs)} />}
-          {zone.groups.map((group) => (
-            <p class="map-zone__refs">
-              <span class="map-zone__label">{group.label}:</span>{' '}
-              {group.targets.map((target, i) => (
-                <>{i > 0 && ', '}<a class="ref-link" href={url(target.path)}>{target.name}</a></>
+          {zone.groups.length > 0 && (
+            <Facts separator=":">
+              {zone.groups.map((group) => (
+                <>
+                  <dt>{group.label}</dt>
+                  <dd>
+                    {group.targets.map((target, i) => (
+                      <>{i > 0 && ', '}<a class="ref-link" href={url(target.path)}>{target.name}</a></>
+                    ))}
+                  </dd>
+                </>
               ))}
-            </p>
-          ))}
+            </Facts>
+          )}
         </li>
       ))}
     </ol>
@@ -120,11 +126,6 @@ const anchors = mode === 'screen';
       & > :global(* + *) {
         margin-block-start: var(--space-3xs);
       }
-    }
-
-    .map-zone__label {
-      font-family: var(--statblock-label-font);
-      font-weight: var(--font-weight-strong);
     }
 
     .map-lore {

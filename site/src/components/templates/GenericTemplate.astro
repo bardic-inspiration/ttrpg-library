@@ -10,7 +10,7 @@ import { present } from '../../lib/display';
 import { genericLines } from '../../lib/generic';
 import { rulesetModule } from '../../lib/library';
 import type { TemplateProps } from '../../lib/template';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 
@@ -24,5 +24,5 @@ const tokens = (text: string) => renderTokens?.(entry.type, text, derived) ?? te
 <StatBlock name={entry.name} type={entry.type} mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
   {present(entry.description) && <div class="generic__description" set:html={renderMarkdown(entry.description, refs)} />}
-  <PropertyList lines={[...genericLines(entry.stats, names, '', [], tokens), ...genericLines(derived, names)]} refs={refs} />
+  <Facts lines={[...genericLines(entry.stats, names, '', [], tokens), ...genericLines(derived, names)]} refs={refs} />
 </StatBlock>

@@ -20,7 +20,7 @@ import { entryKey } from '../../../../scripts/validate/refs';
 import KitPart from '../kit/KitPart.astro';
 import KitParts from '../kit/KitParts.astro';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 import TableOfContents from './parts/TableOfContents.astro';
@@ -57,7 +57,7 @@ const medals = partMedals(timeline);
 ---
 <StatBlock name={entry.name} type="module" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
-  {!(mode === 'screen' && omitIntro) && <PropertyList lines={moduleLines(s, d)} />}
+  {!(mode === 'screen' && omitIntro) && <Facts lines={moduleLines(s, d)} />}
   <TableOfContents items={summary} />
   {mode === 'screen' ? (
     <>

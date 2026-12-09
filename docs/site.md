@@ -966,7 +966,9 @@ subtitle in italics, the source band
 **Open page**, a link set as a small secondary button with an external-link
 icon, and the Collection button, a detail page's as a small secondary button
 ([The Collection](#the-collection)). Then the summary in italics in the muted
-ink, the entry's stat block from its preview fragment, and a foot on the
+ink, the entry's stat block from its preview fragment (a class's and a spell's
+are built from the same parts as their pages: Facts `tiles` for the traits, read
+from the data the hero strip and the spell sheet read), and a foot on the
 raised sheet in Alegreya Sans at `0.78rem`: its source as the Source column
 names it, "· by <author>" for homebrew, and "Esc closes". Beside the results
 it's `22rem` to `34rem` wide, on the sheet with a thin-rule border, a `10px`
@@ -1312,9 +1314,8 @@ the margin follows the sheet, its sections flowing in columns.
   9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
      when other subclasses share its parent class): linked cards with
      `Tag` and italic tagline.
-  10. **At-a-glance strip** (`GlanceStrip.astro` with a `GlanceCell` per
-      column, in `hero-footer`), cells across the hero's foot, each a small
-      caps label over its content. On a class page (`ClassGlanceStrip.astro`),
+  10. **At-a-glance strip** (`Facts` `tiles`, in `hero-footer`), cells across
+      the hero's foot, each a small caps label over its content. On a class page (`ClassGlanceStrip.astro`),
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
       skills. On a module page (`ModuleGlanceStrip.astro`), the module's

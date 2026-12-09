@@ -1,16 +1,16 @@
 ---
 // Spell preview fragment for the Library's preview pane (docs/site.md#gallery "The preview pane"):
-// 72px school seal with level/school/concentration/ritual line, 4 trait tiles in a 2x2 grid,
+// 72px school seal with level/school/concentration/ritual line, 4 trait tiles (Facts),
 // effect prose, Higher-Level / Cantrip Upgrade Callout, linked class chips, and any embedded stat
 // block. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
 import type { DerivedStatBlock, SpellStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { present } from '../../lib/display';
 import type { LoadedEntry } from '../../lib/library';
-import { renderInlineMarkdown } from '../../lib/markdown';
-import { castingTimeLine, componentsLine, durationLine, previewMetaLine, rangeLine } from '../../lib/spell';
+import { previewMetaLine, spellLines } from '../../lib/spell';
 import { url } from '../../lib/url';
 import { sayText } from '../../lib/wording';
 import Callout from '../shared/Callout.astro';
+import Facts from '../shared/Facts.astro';
 import { Chip } from '../shared/Controls.tsx';
 import EmbeddedStatBlock from '../templates/parts/EmbeddedStatBlock.astro';
 import RulesText from '../templates/parts/RulesText.astro';
@@ -28,7 +28,6 @@ const { entry, derived } = loaded;
 const s = entry.stats as SpellStats;
 const blocks = (derived as { statBlocks?: DerivedStatBlock[] }).statBlocks ?? [];
 const refs = { names, ruleset: entry.ruleset, paths };
-const castingHtml = renderInlineMarkdown(castingTimeLine(s), refs);
 const classChips = s.classes.map((c) => ({
   href: url(paths?.get(c.ref) ?? `${entry.ruleset}/${c.ref}/`),
   name: names.get(c.ref) ?? c.ref,
@@ -43,24 +42,7 @@ const classChips = s.classes.map((c) => ({
     <p class="spell-preview__meta">{previewMetaLine(s)}</p>
   </div>
 
-  <dl class="spell-preview__traits">
-    <div class="spell-preview__trait">
-      <dt>Casting time</dt>
-      <dd set:html={castingHtml} />
-    </div>
-    <div class="spell-preview__trait">
-      <dt>Range</dt>
-      <dd>{rangeLine(s)}</dd>
-    </div>
-    <div class="spell-preview__trait">
-      <dt>Components</dt>
-      <dd>{componentsLine(s)}</dd>
-    </div>
-    <div class="spell-preview__trait">
-      <dt>Duration</dt>
-      <dd>{durationLine(s)}</dd>
-    </div>
-  </dl>
+  <Facts layout="tiles" type="spell" class="spell-preview__traits" lines={spellLines(s)} refs={refs} />
 
   <RulesText text={s.effect} refs={refs} />
 
@@ -140,39 +122,6 @@ const classChips = s.classes.map((c) => ({
       margin: 0;
       font-style: italic;
       color: var(--color-text-secondary);
-    }
-
-    .spell-preview__traits {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2xs);
-      margin: 0;
-    }
-
-    .spell-preview__trait {
-      display: grid;
-      align-content: start;
-      gap: var(--space-3xs);
-      padding: var(--spell-trait-padding);
-      border-radius: var(--spell-trait-radius);
-      background: var(--spell-trait-bg);
-
-      & dt {
-        font-family: var(--font-ui);
-        font-size: var(--label-size-sm);
-        font-weight: var(--label-weight);
-        letter-spacing: var(--label-tracking);
-        text-transform: uppercase;
-        color: var(--label-color);
-      }
-
-      & dd {
-        margin: 0;
-        font-family: var(--font-ui);
-        font-size: var(--text-small);
-        line-height: var(--leading-snug);
-        color: var(--color-text);
-      }
     }
 
     .spell-preview__classes {

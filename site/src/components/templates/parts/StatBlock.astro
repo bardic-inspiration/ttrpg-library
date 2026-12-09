@@ -64,10 +64,10 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
         border-block-start: 0;
       }
 
-      & > :global(* + .property-list),
-      & > :global(.property-list + .ability-strip),
-      & > :global(.property-list + .rules-text),
-      & > :global(.property-list + .spell-card__text) {
+      & > :global(* + .facts),
+      & > :global(.facts + .ability-strip),
+      & > :global(.facts + .rules-text),
+      & > :global(.facts + .spell-card__text) {
         padding-block-start: var(--statblock-gap);
         border-block-start: var(--border-width) solid var(--color-rule);
       }
@@ -91,7 +91,7 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
         padding-block-end: 0;
       }
 
-      & :global(.property-list),
+      & :global(.facts),
       & :global(.ability-strip),
       & :global(.action-list__item) {
         break-inside: avoid;

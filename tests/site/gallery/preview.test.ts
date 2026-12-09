@@ -70,7 +70,7 @@ describe('preview fragments', () => {
     expect(withoutNameHeader(html)).toBe('<section><p>body</p><header class="statblock-header"><h3>B</h3></header></section>');
   });
 
-  it('renders a dedicated class preview with 7 trait tiles, 20-row features table, and subclass links', async () => {
+  it('renders a dedicated class preview with trait tiles, 20-row features table, and subclass links', async () => {
     const { createContainer } = await import('../container.ts');
     const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
     const { entryNames, loadEntries, refPaths } = await import('../../../site/src/lib/library.ts');
@@ -87,7 +87,7 @@ describe('preview fragments', () => {
     expect(wizardHtml).not.toContain('class-progression__mount');
     expect(wizardHtml).not.toContain('statblock-header');
     expect(wizardHtml).not.toContain('source-band');
-    expect(wizardHtml.match(/<div class="class-preview__trait/g)).toHaveLength(7);
+    expect(wizardHtml.match(/<div class="facts__cell"/g)).toHaveLength(7);
     expect(wizardHtml).toContain('Primary ability');
     expect(wizardHtml).toContain('INT');
     expect(wizardHtml).toContain('INT · WIS');
@@ -106,9 +106,10 @@ describe('preview fragments', () => {
 
     const bard = all.find(({ entry }) => entry.type === 'class' && entry.id === 'bard')!;
     const bardHtml = (await container.renderToString(PreviewEntry, { props: { loaded: bard, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
-    expect(bardHtml.match(/<div class="class-preview__trait/g)).toHaveLength(7);
+    // Bard trains tools, which the hero strip shows and so does the preview: one source.
+    expect(bardHtml.match(/<div class="facts__cell"/g)).toHaveLength(8);
     expect(bardHtml).toContain('Skills · choose 3');
-    expect(bardHtml).toContain('Any skills');
+    expect(bardHtml).toContain('Any 3 skills');
   });
 
   it('renders a dedicated spell preview for leveled spells and cantrips with seal, 4 tiles, Callout, class chips, and embedded stat blocks', async () => {
@@ -131,11 +132,11 @@ describe('preview fragments', () => {
     expect(fireballHtml).toContain('<div class="spell-preview__seal" data-school="evocation" aria-hidden="true">');
     expect(fireballHtml).toContain('<span class="spell-preview__seal-label">Level</span><span class="spell-preview__seal-value">3</span>');
     expect(fireballHtml).toContain('<p class="spell-preview__meta">Level 3 Evocation</p>');
-    expect(fireballHtml.match(/<div class="spell-preview__trait/g)).toHaveLength(4);
-    expect(fireballHtml).toContain('<dt>Casting time</dt><dd>Action</dd>');
-    expect(fireballHtml).toContain('<dt>Range</dt><dd>150 feet</dd>');
-    expect(fireballHtml).toContain('<dt>Components</dt><dd>V, S, M (a ball of bat guano and sulfur)</dd>');
-    expect(fireballHtml).toContain('<dt>Duration</dt><dd>Instantaneous</dd>');
+    expect(fireballHtml.match(/<div class="facts__cell"/g)).toHaveLength(4);
+    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Casting Time<\/dt>\s*<dd class="facts__value"[^>]*>Action<\/dd>/);
+    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Range<\/dt>\s*<dd class="facts__value"[^>]*>150\ feet<\/dd>/);
+    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Components<\/dt>\s*<dd class="facts__value"[^>]*>V,\ S,\ M\ \(a\ ball\ of\ bat\ guano\ and\ sulfur\)<\/dd>/);
+    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Duration<\/dt>\s*<dd class="facts__value"[^>]*>Instantaneous<\/dd>/);
     expect(fireballHtml).toContain('<div class="callout"><p class="callout__title">Using a Higher-Level Spell Slot</p>');
     expect(fireballHtml).toContain(`href="${url('dnd-5e-2024/class/sorcerer/')}"`);
     expect(fireballHtml).toContain(`href="${url('dnd-5e-2024/class/wizard/')}"`);

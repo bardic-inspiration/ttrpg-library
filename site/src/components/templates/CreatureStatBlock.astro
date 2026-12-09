@@ -26,7 +26,7 @@ import { present, whenPresent } from '../../lib/display';
 import type { PropertyLine, TemplateProps } from '../../lib/template';
 import AbilityTable from './parts/AbilityTable.astro';
 import ActionList from './parts/ActionList.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
@@ -70,9 +70,9 @@ const details: PropertyLine[] = [
 ---
 <StatBlock name={`${entry.name} stat block`} type="creature" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={sizeTypeLine(s)} level={level} />
-  <PropertyList lines={core} refs={refs} />
+  <Facts lines={core} refs={refs} />
   <AbilityTable rows={abilityRows(s, d)} mode={mode} />
-  <PropertyList lines={details} refs={refs} />
+  <Facts lines={details} refs={refs} />
   {sections.map((section) => <ActionList title={section.title} items={section.items} level={level + 1} refs={refs} />)}
   {legendary && (
     <ActionList title="Legendary Actions" items={legendaryItems} level={level + 1} refs={refs}>

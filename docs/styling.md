@@ -272,6 +272,10 @@ caller styles it.
   `buttonRef` so a caller can return focus when its panel closes. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
+- **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
+  `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
+  auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
+  rows of its own content.
 - **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
   `layout` picks one of three: `list` is the Library's table (sortable,
   selectable rows, bookmarks, grouping; columns are the registry's

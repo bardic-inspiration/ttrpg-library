@@ -207,6 +207,26 @@ export function classGlanceData(s: ClassStats, refs: TextRefs): ClassGlanceData 
   };
 }
 
+/**
+ * The class preview's trait tiles, from the same `classGlanceData` the hero strip reads, so a
+ * trait's label and value are the same in both. Training lines carry the markdown the hero renders.
+ */
+export function classTraitLines(s: ClassStats, casterType: string, glance: ClassGlanceData): PropertyLine[] {
+  const training = [
+    { label: glance.training.rows[0]!.key, value: s.armor },
+    { label: glance.training.rows[1]!.key, value: s.weapons },
+    ...(s.tools === undefined ? [] : [{ label: glance.training.rows[2]!.key, value: s.tools }]),
+  ].map((row) => ({ label: row.label.replace(/:$/, ''), value: row.value, markdown: true }));
+  return [
+    { label: glance.primaryAbility.label, value: glance.primaryAbility.text },
+    { label: glance.savingThrows.label, value: glance.savingThrows.badges.join(' · ') },
+    { label: sayText('class.glanceHpAtLevel1'), value: sayText('class.hpAtLevel1', { die: s.hitDie.slice(1) }) },
+    { label: sayText('class.glanceSpellcasting'), value: sayText(`class.casterLabel.${casterType}`) },
+    ...training,
+    { label: glance.skills.label, value: glance.skills.text },
+  ];
+}
+
 export interface ProgressionFeature {
   id: string;
   name: string;

@@ -10,7 +10,7 @@ import { primitiveTitle, textOnly, type RulesContext } from '../../lib/rules';
 import registry from '@library/config/types.json';
 import ConditionEffects from '../templates/parts/ConditionEffects.astro';
 import EquipmentBody from '../templates/parts/EquipmentBody.astro';
-import PropertyList from '../templates/parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import RefLinks from './RefLinks.astro';
 import TextSection from './TextSection.astro';
@@ -40,7 +40,7 @@ const title = primitiveTitle(primitive);
   ) : onlyText ? (
     <RulesText text={primitive.stats.text as string} refs={refs} />
   ) : (
-    <PropertyList lines={genericLines(primitive.stats, ctx.names, '', skip)} refs={refs} />
+    <Facts lines={genericLines(primitive.stats, ctx.names, '', skip)} refs={refs} />
   )}
   <RefLinks ctx={ctx} key={key} />
 </TextSection>
@@ -57,13 +57,13 @@ const title = primitiveTitle(primitive);
       }
 
       /* A die sits in the line's text, a little larger than its letters. */
-      & :global(.property-list .die) {
+      & :global(.facts .die) {
         --die-size: var(--table-die-size);
         margin-inline: var(--space-3xs);
       }
 
       /* The dice of one roll sit together; each drawing has its own margin inside its box. */
-      & :global(.property-list .die + .die) {
+      & :global(.facts .die + .die) {
         margin-inline-start: calc(-1 * var(--space-2xs));
       }
     }

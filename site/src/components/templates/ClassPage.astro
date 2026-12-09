@@ -37,7 +37,7 @@ import Accordion from './parts/Accordion.astro';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
 import ClassProgression from './parts/ClassProgression.tsx';
 import Heading from './parts/Heading.astro';
-import PropertyList from './parts/PropertyList.astro';
+import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';
 import { Chip } from '../shared/Controls.tsx';
 import StatBlock from './parts/StatBlock.astro';
@@ -263,7 +263,7 @@ const contents: TocItem[] = [
     <>
       <Accordion class="class-section" id={sectionId(words.coreTraits)} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.coreTraits}</Fragment>
-        <PropertyList lines={classLines(entry.name, s, names)} refs={refs} />
+        <Facts lines={classLines(entry.name, s, names)} refs={refs} />
       </Accordion>
       <Accordion class="class-section" id={sectionId(words.becoming)} level={level + 1} mode={mode} headingClass="statblock-heading">
         <Fragment slot="title">{words.becoming}</Fragment>
