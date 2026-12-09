@@ -297,11 +297,11 @@ describe('the weapons list', async () => {
   });
 
   it('sums a weapon up as its category, melee or ranged, the SRD’s hand property, and its damage', () => {
-    expect(weapon('longsword').summary).toBe('Martial · Melee · Versatile · 1d8 Slashing');
-    expect(weapon('greatsword').summary).toBe('Martial · Melee · Two-Handed · 2d6 Slashing');
-    expect(weapon('mace').summary).toBe('Simple · Melee · 1d6 Bludgeoning');
-    expect(weapon('shortbow').summary).toBe('Simple · Ranged · Two-Handed · 1d6 Piercing');
-    expect(weapon('blowgun').summary).toBe('Martial · Ranged · 1 Piercing');
+    expect(weapon('longsword').summary).toBe('1d8 Slashing · Martial · Melee · Versatile');
+    expect(weapon('greatsword').summary).toBe('2d6 Slashing · Martial · Melee · Two-Handed');
+    expect(weapon('mace').summary).toBe('1d6 Bludgeoning · Simple · Melee');
+    expect(weapon('shortbow').summary).toBe('1d6 Piercing · Simple · Ranged · Two-Handed');
+    expect(weapon('blowgun').summary).toBe('1 Piercing · Martial · Ranged');
   });
 
   it('draws each die of a roll as its own icon in the row', () => {

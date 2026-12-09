@@ -78,7 +78,7 @@ export function weaponListItems(ctx: RulesContext, primitives: Primitive[]): Rul
     const stats = primitive.stats as unknown as EquipmentStats;
     const weapon = stats.weapon!;
     const hands = (weapon.properties ?? []).filter((p) => HANDS.includes(p.ref)).map((p) => nameOf(p.ref));
-    const summary = [...weaponCategory(tree, stats.group), ...hands, damageText(weapon.damage)].join(' · ');
+    const summary = [damageText(weapon.damage), ...weaponCategory(tree, stats.group), ...hands].join(' · ');
     const facts = [
       `***Category.*** ${weaponCategory(tree, stats.group).join(' ')}`,
       `***Damage.*** ${damageText(weapon.damage)}`,

@@ -575,9 +575,8 @@ Conditions builder in `site/src/lib/condition.ts`):
   A block's `title` and `text` head the list sheet above its search field.
 - **The list sheet** holds a search field ("Find a condition…", matching names
   and summaries ignoring case and accents) and a row per primitive: its name
-  (a term's tag in brackets), a one-line summary (a weapon's: its category,
-  Melee or Ranged, the SRD's hand property, and its damage with a die icon for
-  each die), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
+  (a term's tag in brackets), a one-line summary (a weapon's: its damage with a die icon for
+  each die, its category, Melee or Ranged, and the SRD's hand property), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
   first row selected on load, or opens as a bottom modal `Dialog` below it. It
