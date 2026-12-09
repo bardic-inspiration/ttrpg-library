@@ -660,6 +660,69 @@
     color: var(--color-text-muted);
   }
 
+  /* A ref row: an object a part refers to, a thumbnail and its line, stacked in a short list. */
+  .entry-rows--ref {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .entry-row--ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    border-block-end: 0;
+  }
+
+  /* An option in a listbox, a link or a plain row: its name, and its key line at the right. */
+  .entry-row--option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs) var(--space-s);
+    border-block-end: 0;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    --entry-row-key-color: var(--accent-rule);
+
+    &[data-type] {
+      --entry-row-key-color: var(--accent);
+    }
+
+    &:hover {
+      background: var(--color-sheet-raised);
+      color: var(--color-text);
+    }
+
+    &[aria-selected='true'],
+    &[aria-selected='true']:hover {
+      background: var(--palette-selected-bg);
+      color: var(--palette-selected-text);
+      --entry-row-key-color: var(--palette-selected-text);
+    }
+
+    & .entry-row__name {
+      font-family: var(--font-body);
+      font-weight: var(--font-weight-body);
+    }
+
+    & .entry-row__key {
+      flex-shrink: 0;
+      color: var(--entry-row-key-color);
+    }
+  }
+
+  .entry-row__match {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gilt);
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-3xs);
+  }
+
   .entry-row__source {
     display: flex;
     flex-wrap: wrap;

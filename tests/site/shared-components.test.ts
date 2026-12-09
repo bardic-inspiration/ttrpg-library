@@ -70,6 +70,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a level badge', /\blevel-badge\b/],
   // A filter field. A form field that submits, with a `name`, is the search form the header and
   // landing page show until their script loads.
+  ['a listbox option', /role=["']option["']/],
   ['a search field', /<input\b(?![^>]*\bname=)[^>]*\btype=["']search["']/],
 ];
 
@@ -106,6 +107,21 @@ describe('pages build interaction patterns only through the shared components', 
 
   it.each(files.map((file) => [relative(SRC, file), file]))('%s', (_, file) => {
     expect(violations(file, readFileSync(file, 'utf8'))).toEqual([]);
+  });
+
+  it('renders a ref row and an option row', () => {
+    const ref = renderToString(h(EntryRowPreact, { variant: 'ref', html: '2 <a href="/x/">Ogre</a>' }));
+    expect(ref).toBe('<li class="entry-row entry-row--ref"><span><!--$-->2 <a href="/x/">Ogre</a></span></li>'.replace('<!--$-->', ''));
+    const option = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o1', href: '/x/', name: 'Ogre', query: 'og', keyLine: 'Creature', type: 'creature', active: true }));
+    expect(option).toContain('role="option"');
+    expect(option).toContain('aria-selected="true"');
+    expect(option).toContain('<mark class="entry-row__match">Og</mark>re');
+    const plain = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o2', name: 'Recent Searches', active: false }));
+    expect(plain).toMatch(/^<div[^>]*role="option"/);
+  });
+
+  it('fails a page that builds its own listbox option', () => {
+    expect(violations('x.tsx', '<a role="option" href="/x/">X</a>')).toEqual(['builds a listbox option']);
   });
 
   it('fails a page that builds its own search field', () => {

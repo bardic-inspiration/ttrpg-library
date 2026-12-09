@@ -5,7 +5,7 @@ import { byDifficulty, coinsText, difficultyName, refView, type KitContext } fro
 import type { Difficulty, LootRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import Facts from '../shared/Facts.astro';
 import KitCards from './KitCards.astro';
-import KitRef from './KitRef.tsx';
+import { RefInline } from './KitRefs.tsx';
 
 interface Props {
   rows: Partial<Record<Difficulty, LootRow>>;
@@ -21,7 +21,7 @@ const { rows, kit } = Astro.props;
       <dd>
         {row.coins && coinsText(row.coins)}
         {(row.items ?? []).map((item, i) => (
-          <>{(i > 0 || row.coins) && ', '}<KitRef view={refView(item)} kit={kit} /></>
+          <>{(i > 0 || row.coins) && ', '}<RefInline view={refView(item)} kit={kit} /></>
         ))}
       </dd>
     </>
