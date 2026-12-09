@@ -357,21 +357,26 @@ caller styles it.
   shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
   list (`RulesList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
   sticky pane beside the list with a sticky head, scrolling body, and optional
-  foot, closing on Escape; below `69rem`, it renders the shared `Drawer` risen
-  from the bottom as a modal sheet. It restores focus via `returnFocus` and
+  foot, closing on Escape; below `69rem`, it renders the shared `Dialog` risen
+  from the bottom as a modal sheet. Its head is a `PanelHead`. It restores focus via `returnFocus` and
   resets body scroll when `scrollKey` changes.
+- **Floating** (`Floating.tsx`). The one non-modal panel placed against an
+  anchor, with `trigger` `click` or `hover`. It sits fixed under its anchor,
+  `--floating-viewport-margin` inside the viewport and `--floating-gap` from
+  the anchor, on `--z-floating`, and follows the anchor as the page scrolls
+  or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
+  `click` (a popover) keeps to the room below its anchor, scrolling on its own up
+  to `--popover-width` wide and `--popover-height` high, and takes focus
+  itself, never a field in it, so a phone's keyboard stays down until the
+  reader touches one. `hover` (a preview in place) flips above the anchor when
+  there is more room there. One `.floating` surface (the sheet with a
+  strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
+  and the header search's dropdown.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
-  `data-active` while its setting is in force) that opens a non-modal dialog
-  (`role="dialog"`, named by its `label`, which heads it as a small uppercase
-  label). The dialog is placed fixed under its button, never above it,
-  `12px` inside the viewport and `6px` from its button, its height capped to
-  the room below, and follows its button as the page scrolls or resizes.
-  Opening it moves focus to the dialog itself, never to a field in it, so a
-  phone's keyboard stays down until the reader touches one; Escape closes it and returns focus to its button, and a
-  click outside closes it. Changing a value inside keeps it open. Its look,
-  `.popover`, is up to `--popover-width` wide and `--popover-height` high,
-  scrolling on its own, on the sheet with a strong-rule border,
-  `--popover-radius`, and the float shadow. A type list's filter buttons use
+  `data-active` while its setting is in force) that opens a `Floating` panel
+  named by its `label`, which heads it as a small uppercase label. Escape
+  returns focus to its button, and a click outside closes it. Changing a
+  value inside keeps it open. A type list's filter buttons use
   it ([Gallery](site.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
@@ -405,8 +410,12 @@ caller styles it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](site.md#the-collection)).
-- **Drawer** (`Drawer.tsx`). A modal `<dialog>` from the page's right edge,
-  named by its heading (`labelledBy`), `--modal-drawer-width` wide and the
+- **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
+  scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
+  `center` (the caller's own markup, as Recent Searches draws it
+  ([Recent Searches](site.md#recent-searches)), with `ComboboxInput` for ARIA
+  combobox fields), `right` (the sheet below), or `bottom`. `right` is a
+  drawer from the page's right edge, `--modal-drawer-width` wide and the
   full width on phones: the sheet with the float shadow, padded to the safe
   areas, over the ink scrim with `--modal-drawer-blur` behind it. Its `head` is fixed with a thin rule under it, its
   body scrolls, and its optional `foot` is fixed on the raised sheet over a
@@ -419,6 +428,12 @@ caller styles it.
   `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
   export ([The Collection](site.md#the-collection)), and `PreviewShell` uses
   the bottom placement below `69rem`.
+- **PanelHead** (`PanelHead.tsx`). The head of every preview and panel:
+  an eyebrow in the accent, the title at `--panel-title-size` in the display
+  face, an optional subtitle, an actions slot, a ghost Close button, and a slot
+  below for a source band or buttons. The preview pane, the rules list's
+  preview, the hover preview, the Recent Searches preview, and the Collection
+  use it. `PreviewBody` is the status text and fragment wrapper under it.
 - **Tag** (`Tag.tsx`, rendered statically from Astro). A small uppercase mark in
   Alegreya Sans 700, with `variant`: `status` is "Official" or "Homebrew" in its
   status color on its tint at `--tag-size` and `--tag-radius`, or with `solid`
@@ -454,11 +469,6 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
-- **Modal** (`Modal.tsx`). A centered modal `<dialog>` over the ink scrim
-  (with `ComboboxInput` for ARIA combobox fields that keep `aria-expanded` in
-  `components/shared/`). Escape and clicking the scrim close it and return
-  focus to the opener. The Recent Searches modal uses it
-  ([Recent Searches](site.md#recent-searches)).
 - **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
   same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a

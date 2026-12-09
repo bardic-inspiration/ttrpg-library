@@ -42,7 +42,7 @@ const mount = (initialQuery = '', type = 'creature') =>
 const names = () => [...root.querySelectorAll('.list-table__name a')].map((n) => n.textContent?.trim());
 const button = (text: string, scope: ParentNode = root) =>
   [...scope.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.replace(/\s+/g, ' ').trim().startsWith(text))!;
-const popover = () => root.querySelector<HTMLElement>('.popover');
+const popover = () => root.querySelector<HTMLElement>('.floating--popover');
 const chipLabels = () => [...root.querySelectorAll('.chip')].map((c) => c.textContent?.replace(' ×', '').trim());
 const open = (label: string) => act(() => button(label, root.querySelector('.toolbar__filters')!).click());
 

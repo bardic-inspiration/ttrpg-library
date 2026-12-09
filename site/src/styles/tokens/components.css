@@ -533,6 +533,10 @@
     --class-chip-padding: var(--size-cast-pill-block) var(--space-xs);
     --filter-button-height: var(--size-filter-button);
     --filter-button-radius: var(--radius-control);
+    /* Floating surfaces (docs/styling.md#shared-components "Floating"): their layer, and the room kept from the viewport's edge and from the anchor. */
+    --z-floating: 9;
+    --floating-viewport-margin: 12px;
+    --floating-gap: 6px;
     --popover-width: var(--size-popover-width);
     --popover-height: var(--size-popover-height);
     --popover-radius: var(--radius-filter-popover);
@@ -608,7 +612,6 @@
     --hover-preview-width: var(--size-hover-preview-width);
     --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
     --hover-preview-radius: var(--radius-filter-popover);
-    --hover-preview-z: 9;
 
     /* Rules pages as reference chapters (docs/site.md#rules-pages). */
     --rules-columns: minmax(0, 1fr);

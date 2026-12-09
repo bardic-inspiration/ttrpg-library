@@ -563,7 +563,7 @@ Conditions builder in `site/src/lib/condition.ts`):
   other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
-  first row selected on load, or opens as a bottom modal `Drawer` below it. It
+  first row selected on load, or opens as a bottom modal `Dialog` below it. It
   shows the name, `Includes` chips (selecting and scrolling to the included
   row), **Copy link** (`#<type>-<id>`), and the rule's text. The type's
   related group is optional and labeled by the config: Conditions has
@@ -768,7 +768,7 @@ again when it has focus. It opens no modal.
 The search field's Recent Searches opens a modal dialog
 (`components/header/RecentSearches.tsx`, hosted by `HeaderActions.tsx` and opened
 through a window event, `OPEN_RECENT_EVENT`), labeled "Recent Searches", over
-the scrim (`Modal.tsx`), with a field that narrows the list, a listbox, and from
+the scrim (the shared `Dialog`, centered), with a field that narrows the list, a listbox, and from
 `56rem` a live preview beside it. Below `35rem`, it fills the screen.
 
 - **Items:** the recently viewed entries alone: the last eight detail pages in
@@ -951,9 +951,9 @@ or Enter on a focused row, opens its entry in the pane:
   sticky under the top bar and scrolling on its own. The results narrow
   beside it, hiding columns by priority ("The table"). Focus stays on the
   row, so ↑ and ↓ keep stepping.
-- **Below `69rem`:** a sheet over the page, the shared Drawer risen from the
+- **Below `69rem`:** a sheet over the page, the shared Dialog risen from the
   bottom to `10vh` from the top, modal over the ink scrim
-  ([Shared components](styling.md#shared-components) "Drawer"), with the same
+  ([Shared components](styling.md#shared-components) "Dialog"), with the same
   head, body, and foot. Opening it moves focus to its Close button.
 - **Below `40rem`:** a row opens the entry's page instead.
 
@@ -1039,7 +1039,7 @@ are buttons in the toolbar: the Type dropdown, off a type's page, then
 is a pressed button in the toolbar itself (Concentration, Ritual), and a
 segmented filter shows its label beside an inline `SegmentedControl` in the
 toolbar with "Any" plus each value; every other is a button that opens a
-popover under it holding its control, the shared `Popover`
+popover under it holding its control, the shared `Popover` and its `Floating` panel
 ([Shared components](styling.md#shared-components)), with spell school chips
 adding their circular school glyph (`data-school`) before each school name. A
 button shows its label, then the count of values chosen in a pill, or a range filter's range
@@ -1225,8 +1225,8 @@ reader sees says "Collection", while code and storage keep `cart`.
   (`components/cart/CollectionDrawer.tsx`), in the top bar, is a secondary
   button (`aria-haspopup="dialog"`, named "Collection,
   3 entries") showing a bookmark, the word Collection from `56rem`, and the
-  count as its count badge. It opens **the drawer**, the shared Drawer
-  ([Shared components](styling.md#shared-components) "Drawer"):
+  count as its count badge. It opens **the drawer**, the shared Dialog
+  ([Shared components](styling.md#shared-components) "Dialog"):
   - **Head:** "Your prep" as a muted eyebrow over "Collection", an `h2` in the
     display face at `--collection-title-size`, which names the dialog, and a
     Ghost Close button (an ×).

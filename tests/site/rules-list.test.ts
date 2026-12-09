@@ -150,7 +150,7 @@ const rows = () => [...root.querySelectorAll<HTMLLIElement>('.rules-list__row')]
 const row = (id: string) => root.querySelector<HTMLLIElement>(`#condition-${id}`)!;
 const rowBtn = (id: string) => row(id).querySelector<HTMLButtonElement>('.rules-list__pick')!;
 const pane = () => root.querySelector<HTMLElement>('.preview-pane');
-const paneName = () => pane()?.querySelector('.preview-pane__name')?.textContent;
+const paneName = () => pane()?.querySelector('.panel-head__title')?.textContent;
 const searchInput = () => root.querySelector<HTMLInputElement>('#condition-find')!;
 
 const key = (target: HTMLElement, k: string) =>
@@ -320,7 +320,7 @@ describe('RulesList', () => {
     const dialog = pane();
     expect(dialog).not.toBeNull();
     expect(dialog!.tagName).toBe('DIALOG');
-    expect(dialog!.classList.contains('drawer--bottom')).toBe(true);
+    expect(dialog!.classList.contains('dialog--bottom')).toBe(true);
     expect(paneName()).toBe('Blinded');
 
     // Escape closes Drawer and restores focus to row button
@@ -331,7 +331,7 @@ describe('RulesList', () => {
     // Close button closes Drawer and restores focus to row button
     await click(rowBtn('petrified'));
     expect(paneName()).toBe('Petrified');
-    await click(pane()!.querySelector<HTMLButtonElement>('.preview-pane__close')!);
+    await click(pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!);
     expect(pane()).toBeNull();
     expect(document.activeElement).toBe(rowBtn('petrified'));
 

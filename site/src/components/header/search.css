@@ -65,12 +65,7 @@
     position: absolute;
     inset-block-start: calc(100% + var(--space-3xs));
     inset-inline: 0;
-    z-index: var(--hover-preview-z);
     padding-block: var(--space-3xs);
-    border: var(--popover-border);
-    border-radius: var(--control-radius);
-    background: var(--sheet-bg);
-    box-shadow: var(--preview-shadow);
 
     &[hidden] {
       display: none;

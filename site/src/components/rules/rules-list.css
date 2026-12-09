@@ -168,7 +168,7 @@
     color: var(--color-text-muted);
   }
 
-  .preview-pane__intro .rules-list__includes {
+  .panel-head .rules-list__includes {
     padding: 0;
     margin-block-start: var(--space-3xs);
   }

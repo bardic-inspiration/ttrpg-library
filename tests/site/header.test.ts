@@ -158,10 +158,10 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
 
   it('acts on the Collection alone on the Library, whatever the filters show, and shows only while it holds entries', async () => {
     await act(() => library());
-    expect(root.querySelector('.drawer__foot')).toBeNull();
+    expect(root.querySelector('.dialog__foot')).toBeNull();
     await act(() => void writeCart([key('Cinder Hound'), key('Frost Lance')]));
     expect(title()).toBe('Export 2 entries');
-    expect(root.querySelector('.drawer__foot .set-actions')).not.toBeNull();
+    expect(root.querySelector('.dialog__foot .set-actions')).not.toBeNull();
     expect(formats().every((b) => !b.disabled)).toBe(true);
   });
 
@@ -200,9 +200,9 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
     await act(async () => root.querySelector<HTMLButtonElement>('.set-actions__clear')!.click());
     expect(readCart()).toEqual([]);
     expect(root.querySelector<HTMLDialogElement>('dialog.collection')!.open).toBe(true);
-    expect(root.querySelector('.drawer__foot')).toBeNull();
+    expect(root.querySelector('.dialog__foot')).toBeNull();
     expect(root.querySelector('.collection__empty')).not.toBeNull();
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     expect(collectionButton().textContent).toBe('Collection, 0 entries');
   });
 
@@ -331,9 +331,9 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     // With Wizard gone, Frost Lance is the first added, so Spells lead; the last row has no next one, and focus moves to Close.
     expect(groups()).toEqual([['Spells · 1', ['Frost Lance']], ['Classes · 1', ['Sorcerer']]]);
     await act(async () => remove('Sorcerer').click());
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     await act(async () => remove('Frost Lance').click());
-    expect(document.activeElement).toBe(root.querySelector('.collection__close'));
+    expect(document.activeElement).toBe(root.querySelector('.panel-head__close'));
     expect(root.querySelector('.collection__empty')).not.toBeNull();
   });
 
@@ -342,7 +342,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     await act(() => library());
     const closers: [string, () => void][] = [
       ['Escape', () => void drawer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
-      ['Close', () => root.querySelector<HTMLButtonElement>('.collection__close')!.click()],
+      ['Close', () => root.querySelector<HTMLButtonElement>('.panel-head__close')!.click()],
       ['the scrim', () => void drawer().dispatchEvent(new MouseEvent('click', { bubbles: true }))],
     ];
     for (const [, close] of closers) {
@@ -373,7 +373,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     expect(toast.textContent).toContain('Cinder Hound');
     await act(async () => collectionButton().click());
     await vi.waitFor(() => expect(groups()).toEqual([['Creatures · 1', ['Cinder Hound']]]));
-    await act(async () => root.querySelector<HTMLButtonElement>('.collection__close')!.click());
+    await act(async () => root.querySelector<HTMLButtonElement>('.panel-head__close')!.click());
     await act(async () => bookmark('Cinder Hound').click());
     expect(toast.textContent).toContain('Cinder Hound');
     expect(readCart()).toEqual([]);

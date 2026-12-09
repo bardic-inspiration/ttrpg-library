@@ -18,7 +18,8 @@ import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
 import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
 import EntryRow from '../../site/src/components/shared/EntryRow.astro';
 import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
-import Drawer from '../../site/src/components/shared/Drawer.tsx';
+import Dialog from '../../site/src/components/shared/Dialog.tsx';
+import PanelHead from '../../site/src/components/shared/PanelHead.tsx';
 import SectionHead from '../../site/src/components/shared/SectionHead.astro';
 import Tag from '../../site/src/components/shared/Tag.tsx';
 import Kbd from '../../site/src/components/shared/Kbd.tsx';
@@ -60,6 +61,8 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a checkbox', /type=["']checkbox["']/],
   ['a keyboard hint', /<kbd\b/],
   ['a dialog', /<dialog\b/],
+  ['a floating panel', /role=["']dialog["']/],
+  ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|palette__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
   ['a count', COUNT],
 ];
 
@@ -102,6 +105,8 @@ describe('pages build interaction patterns only through the shared components', 
     expect(violations('x.tsx', '<input type="checkbox" />')).toEqual(['builds a checkbox']);
     expect(violations('x.tsx', '<kbd>Esc</kbd>')).toEqual(['builds a keyboard hint']);
     expect(violations('x.tsx', '<dialog open>Hi</dialog>')).toEqual(['builds a dialog']);
+    expect(violations('x.tsx', '<div role="dialog">Hi</div>')).toEqual(['builds a floating panel']);
+    expect(violations('x.tsx', '<h2 class="preview-pane__name">Hi</h2>')).toEqual(['builds a preview head']);
     expect(violations('x.tsx', '<span class="menu__count">3</span>')).toEqual(['builds a count']);
     expect(violations('x.css', '.contents__count { font-size: 1rem; }')).toEqual(['restyles a count']);
     expect(violations('x.css', '.pill { border-radius: var(--chip-radius); padding: 0 1px; }')).toEqual(['restyles a pill']);
@@ -242,22 +247,37 @@ describe('the shared components (docs/styling.md#shared-components)', () => {
     );
   });
 
-  it('renders a drawer as a dialog named by its heading, with a head, a body, and a foot when given', () => {
+  it('renders a sheet dialog named by its heading, with a head, a body, and a foot when given', () => {
     const html = renderToString(
-      h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
+      h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
     );
     expect(html).toBe(
-      '<dialog id="d" class="drawer" aria-labelledby="d-title"><div class="drawer__sheet"><header class="drawer__head"><h2 id="d-title">Collection</h2></header><div class="drawer__body">Body</div><footer class="drawer__foot">Foot</footer></div></dialog>',
+      '<dialog id="d" class="dialog dialog--right" aria-labelledby="d-title"><div class="dialog__sheet"><header class="dialog__head"><h2 id="d-title">Collection</h2></header><div class="dialog__body">Body</div><footer class="dialog__foot">Foot</footer></div></dialog>',
     );
-    const sample = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
-    expect(sample).toContain('<dialog id="d" class="drawer drawer--sample" aria-labelledby="d-title" open>');
-    expect(sample).not.toContain('drawer__foot');
+    const sample = renderToString(h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(sample).toContain('<dialog id="d" class="dialog dialog--right dialog--sample" aria-labelledby="d-title" open>');
+    expect(sample).not.toContain('dialog__foot');
   });
 
-  it('renders a drawer risen from the bottom with `placement="bottom"`', async () => {
-    const html = renderToString(h(Drawer, { id: 'd', labelledBy: 'd-title', open: false, placement: 'bottom', onClose: () => {}, head: 'Head', children: 'Body' }));
-    expect(html).toContain('<dialog id="d" class="drawer drawer--bottom" aria-labelledby="d-title">');
+  it('renders a dialog risen from the bottom with `placement="bottom"`', async () => {
+    const html = renderToString(h(Dialog, { id: 'd', placement: 'bottom', labelledBy: 'd-title', open: false, onClose: () => {}, head: 'Head', children: 'Body' }));
+    expect(html).toContain('<dialog id="d" class="dialog dialog--bottom" aria-labelledby="d-title">');
   });
+
+  it('renders a centered dialog as its caller’s markup, named by its label', () => {
+    const html = renderToString(h(Dialog, { id: 'd', label: 'Recent Searches', open: false, onClose: () => {}, children: h('p', null, 'Body') }));
+    expect(html).toBe('<dialog id="d" class="dialog dialog--center" aria-label="Recent Searches"><p>Body</p></dialog>');
+  });
+
+  it('renders a panel head with its eyebrow, title, subtitle, and Close button', () => {
+    const html = renderToString(h(PanelHead, { eyebrow: 'Spell', title: 'Fireball', titleId: 't', subtitle: 'Level 3', onClose: () => {}, closeLabel: 'Close preview' }));
+    expect(html).toContain('<p class="label panel-head__eyebrow">Spell</p>');
+    expect(html).toContain('<h2 class="panel-head__title" id="t">Fireball</h2>');
+    expect(html).toContain('<p class="meta panel-head__subtitle">Level 3</p>');
+    expect(html).toContain('aria-label="Close preview"');
+    expect(renderToString(h(PanelHead, { eyebrow: 'Spell', title: 'Fireball' }))).not.toContain('<button');
+  });
+
 
   it('covers the card with the card link only in a card with `linked-card`', () => {
     const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
