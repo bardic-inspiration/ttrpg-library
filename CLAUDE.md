@@ -37,9 +37,9 @@ Every subscribed event is a turn, so watch only what may need work:
 
 Keep tool output small: filter test runs to their failures, read GitHub
 items with field filters or `minimal_output`, and tail CI logs to the
-failing lines. Send broad searches across many files to an `Explore`
-subagent, so only its conclusion enters the session's context
-([`AGENTS.md`](AGENTS.md) "Dev workflow").
+failing lines. Send broad searches across many files to a `reader`
+subagent, and long failing logs to `ci-triage`, so only their findings enter
+the session's context ([`AGENTS.md`](AGENTS.md) "Dev workflow").
 
 ## Configuration and skills
 
@@ -57,6 +57,10 @@ subagent, so only its conclusion enters the session's context
   (`git -C <dir> push -f`), `--mirror`, or a push run from a script or an
   alias. The block is a backstop: the rule against rewriting pushed
   history ([`AGENTS.md`](AGENTS.md) "Never") holds without it.
+- [`.claude/agents/`](.claude/agents/) holds the subagents, each with its own
+  `model`: `reader` (Haiku) for read-only sweeps, `ci-triage` (Sonnet) for
+  failing logs. Reasoning, spec writing, and content stay on the main model.
+  Content skills (`generate`, `revise`) don't delegate to a cheaper model.
 - [`.claude/hooks/session-start.sh`](.claude/hooks/session-start.sh)
   installs dependencies when a cloud session starts.
 - [`srd-import`](.claude/archive/srd-import/SKILL.md), the SRD import's

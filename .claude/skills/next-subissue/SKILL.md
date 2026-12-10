@@ -47,7 +47,8 @@ sub-issue per run.
    for the owner's eye. Use `gh api repos/{owner}/{repo}/pulls` (porcelain
    `gh pr` is refused).
 8. **Watch it.** `subscribe_pr_activity` and end the turn. On each event: read
-   the failing check's log tail, find the root cause, fix it on the same branch,
+   the failing check's log tail (for a long log, send it to the `ci-triage`
+   subagent), find the root cause, fix it on the same branch,
    show the same check passing, push. Merge the base in for a conflict; never
    rewrite history, skip, or weaken a check. A green event needs no message.
 9. **Finish.** When CI is green and the PR is mergeable, say so in one line and
