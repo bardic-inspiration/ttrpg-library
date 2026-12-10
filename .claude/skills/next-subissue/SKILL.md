@@ -45,13 +45,21 @@ sub-issue per run.
    `<area>: <summary>`, mirroring `.github/PULL_REQUEST_TEMPLATE/dev.md`: what
    and why, `Closes #<sub-issue>`, non-obvious decisions, testing, and anything
    for the owner's eye. Use `gh api repos/{owner}/{repo}/pulls` (porcelain
-   `gh pr` is refused).
-8. **Watch it.** `subscribe_pr_activity` and end the turn. On each event: read
+   `gh pr` is refused). GitHub closes `Closes #<sub-issue>` only when a PR
+   merges into the default branch, so a PR into an integration branch leaves
+   the sub-issue open: whoever merges it closes the sub-issue
+   (`state=closed`, `state_reason=completed`), and the integration branch's
+   final PR to `main` lists `Closes` for every sub-issue.
+8. **Watch it.** If the base isn't `main`, no CI runs: the step 5 results are
+   the check, so say they passed in the PR description. Otherwise
+   `subscribe_pr_activity` and end the turn. On each event: read
    the failing check's log tail (for a long log, send it to the `ci-triage`
    subagent), find the root cause, fix it on the same branch,
    show the same check passing, push. Merge the base in for a conflict; never
    rewrite history, skip, or weaken a check. A green event needs no message.
-9. **Finish.** When CI is green and the PR is mergeable, say so in one line and
+9. **Finish.** If the prompt says an orchestrator merges
+   ([`sentinel`](../sentinel/SKILL.md)), end the turn with the PR open. When CI
+   is green and the PR is mergeable, say so in one line and
    leave it for the owner to merge unless they have asked for self-merge. When
    it is merged or closed, unsubscribe.
 
