@@ -1,0 +1,32 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "hollow-hill-wolves",
+  "name": "Hollow Hill Wolves",
+  "summary": "A hungry pack stalks a campsite on the hollow hill road.",
+  "stats": {
+    "parts": [
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/wolf",
+            "count": 4
+          },
+          {
+            "ref": "creature/dire-wolf",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

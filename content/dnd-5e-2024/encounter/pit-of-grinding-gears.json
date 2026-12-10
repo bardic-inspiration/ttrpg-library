@@ -1,0 +1,60 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "pit-of-grinding-gears",
+  "name": "Pit of Grinding Gears",
+  "summary": "A clockwork pit of grinding gears is crossed by wit and nerve, not by blades.",
+  "stats": {
+    "baseXp": 450,
+    "setIn": {
+      "ref": "map/the-repository",
+      "zone": "test-chambers"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The floor ends at a pit, and in the pit a mass of brass gears turns slowly, each tooth the size of a hand. A narrow ledge circles the wall."
+      },
+      {
+        "part": "dm-guide",
+        "text": "The gears are a puzzle with a clock to it. The party must stop the gears or cross the ledge before the machine reaches the top of its cycle.\n\n:::timeline numbers\n1. A DC 14 Intelligence (Investigation) check finds the locking lever behind a loose plate.\n2. The lever sticks: a DC 13 Strength check, or {ref:equipment/thieves-tools} used on its pin, frees it.\n3. The gears slow for one minute; the ledge is safe while they do.\n4. At the end of the minute the gears resume, and anyone still on the ledge makes a DC 13 Dexterity save or takes 2d10 Bludgeoning damage.\n:::\n\n:::callout title=\"Resetting the pit\"\nThe machine resets after ten minutes. A party that retreats and returns finds the locking lever stuck fast again.\n:::"
+      },
+      {
+        "part": "sequence",
+        "trigger": "A character steps onto the ledge.",
+        "stages": [
+          {
+            "name": "The Cycle Climbs",
+            "loop": "Each round, the gears turn faster and the ledge shakes.",
+            "transition": "The gears reach full speed."
+          },
+          {
+            "name": "Full Speed",
+            "loop": "A character on the ledge makes a Dexterity save each round or is thrown toward the pit."
+          }
+        ],
+        "victory": "The locking lever is thrown, or every character is across the ledge."
+      },
+      {
+        "part": "loot",
+        "rows": {
+          "low": {
+            "items": [
+              {
+                "ref": "item/potions-of-healing"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

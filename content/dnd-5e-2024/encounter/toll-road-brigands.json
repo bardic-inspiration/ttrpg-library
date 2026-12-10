@@ -1,0 +1,69 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "toll-road-brigands",
+  "name": "Toll Road Brigands",
+  "summary": "Brigands block the toll road in numbers the DM rolls for.",
+  "stats": {
+    "parts": [
+      {
+        "part": "spawn-table",
+        "roll": "1d6",
+        "rows": {
+          "low": {
+            "range": {
+              "min": 1,
+              "max": 2
+            },
+            "creatures": [
+              {
+                "ref": "creature/bandit",
+                "count": "1d4+1"
+              }
+            ]
+          },
+          "moderate": {
+            "range": {
+              "min": 3,
+              "max": 5
+            },
+            "creatures": [
+              {
+                "ref": "creature/bandit",
+                "count": "2d4+2"
+              },
+              {
+                "ref": "creature/scout",
+                "count": 1
+              }
+            ]
+          },
+          "high": {
+            "range": {
+              "min": 6,
+              "max": 6
+            },
+            "creatures": [
+              {
+                "ref": "creature/bandit",
+                "count": "2d4+4"
+              },
+              {
+                "ref": "creature/bandit-captain",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

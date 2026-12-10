@@ -1,0 +1,43 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "parley-at-the-cold-hearth",
+  "name": "Parley at the Cold Hearth",
+  "summary": "A tense parley between a priest and a noble in a tavern's common room, with no fight and no XP.",
+  "stats": {
+    "setIn": {
+      "ref": "map/greencheck-tavern",
+      "zone": "common-room"
+    },
+    "parts": [
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/greencheck-tavern",
+          "zone": "common-room",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "description",
+        "text": "The hearth is cold, though the innkeeper swears it was lit an hour ago. Two figures sit on opposite sides of it, and neither has touched the wine."
+      },
+      {
+        "part": "dm-guide",
+        "text": "The {ref:creature/noble} wants the church's silence; the {ref:creature/priest} wants the noble's confession. Neither wants a fight.\n\n- The noble will lie once, and badly.\n\nRun the parley in three rounds of talk, as a skill challenge or simply by role-play."
+      },
+      {
+        "part": "dm-guide",
+        "text": "How each side responds:\n\n- The priest softens to honest appeals.\n- The noble responds to bribes and to threats.\n- Both stiffen if the party takes a side too early.\n\n:::callout\nThere is no right answer here. The scene ends when both have said what they came to say.\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

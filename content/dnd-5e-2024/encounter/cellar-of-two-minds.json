@@ -1,0 +1,99 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "cellar-of-two-minds",
+  "name": "Cellar of Two Minds",
+  "summary": "Guards, a restless brood, and a rolled-for reinforcement fill a smugglers' cellar.",
+  "stats": {
+    "setIn": {
+      "ref": "map/greencheck-tavern-basement",
+      "zone": "ale-cellar"
+    },
+    "parts": [
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/greencheck-tavern-basement",
+          "zone": "ale-cellar",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "description",
+        "text": "Casks line the walls in leaning ranks. Somewhere between them a candle gutters, and a chain clinks against stone."
+      },
+      {
+        "part": "roster",
+        "title": "The Sentries",
+        "creatures": [
+          {
+            "ref": "creature/guard",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "part": "prose",
+        "text": "A door at the back of the cellar opens on a larder where something has been feeding on the stores."
+      },
+      {
+        "part": "spawn-table",
+        "rows": {
+          "low": {
+            "creatures": [
+              {
+                "ref": "creature/giant-rat",
+                "count": "2d4"
+              }
+            ]
+          },
+          "moderate": {
+            "creatures": [
+              {
+                "ref": "creature/giant-rat",
+                "count": "3d4"
+              },
+              {
+                "ref": "creature/giant-spider",
+                "count": 1
+              }
+            ]
+          },
+          "high": {
+            "creatures": [
+              {
+                "ref": "creature/giant-spider",
+                "count": "1d4+1"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "part": "dm-guide",
+        "text": "Run the cellar as three beats:\n\n1. The sentries notice light first. They shout for help rather than fight alone.\n2. The larder's brood answers the shouting. Choose a row of the table, or let the party's noise decide.\n   - A party that moved quietly faces the low row.\n   - A party that fought loudly faces the high row.\n3. Anyone left alive by the third round surrenders, bargains, or flees up the stairs.\n\n:::callout title=\"If the party splits\"\nThe sentries guard the way to the larder. A party that goes around them through the vents meets the brood alone, and the sentries arrive after two rounds.\n:::"
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/cultist",
+            "count": 3
+          },
+          {
+            "ref": "creature/cultist-fanatic",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

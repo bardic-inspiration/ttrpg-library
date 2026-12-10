@@ -1,0 +1,56 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "fen-road-haunting",
+  "name": "Fen Road Haunting",
+  "summary": "The dead rise from a drowned road at dusk, drawn by the party's lantern light.",
+  "stats": {
+    "parts": [
+      {
+        "part": "description",
+        "text": "Mist climbs off the fen, and every lantern on the road burns a little lower. Something shifts in the reeds, and then everything in the reeds is shifting."
+      },
+      {
+        "part": "dm-guide",
+        "text": "The dead are drawn to light. Each of the first three rounds, a creature that holds a lit lantern is the first target of the nearest zombie.\n\n- Round one: three zombies shamble from the reeds.\n- Round two: the ghoul pulls itself from the water and goes for anyone prone or grappled.\n\nA cleric turning the dead, or snuffing every lantern, breaks the haunting."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/zombie",
+            "count": 6
+          },
+          {
+            "ref": "creature/ghoul",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "part": "sequence",
+        "example": "The zombies close on the lanterns. By the third round the ghoul has crept around behind the party's wagon, and the mist swallows the road behind them."
+      },
+      {
+        "part": "loot",
+        "rows": {
+          "low": {
+            "coins": {
+              "dice": "2d6",
+              "times": 10,
+              "unit": "gp"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}
