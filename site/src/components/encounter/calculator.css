@@ -58,42 +58,87 @@
     }
   }
 
-  /* A spawn table's rows: three large averages side by side, wrapping on a narrow screen. */
-  .calculator__rows {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--calculator-row-min-width), 1fr));
-    gap: var(--space-s);
-    margin: 0 0 var(--space-xs);
+  /* The breakdown: a closed disclosure under the total, holding a small numbered timeline of each part's XP. */
+  .calculator__breakdown {
+    margin-block-start: var(--space-xs);
+    font-size: var(--font-size-detail);
+  }
+
+  .calculator__steps,
+  .calculator__step-rows {
+    margin: 0;
     padding: 0;
     list-style: none;
+  }
 
-    & > li {
-      display: grid;
-      gap: var(--space-3xs);
-      align-content: start;
+  .calculator__steps {
+    display: grid;
+    margin-block-start: var(--space-xs);
+  }
+
+  .calculator__step {
+    display: grid;
+    grid-template-columns: var(--feature-dot-col) minmax(0, 1fr);
+    gap: var(--space-xs);
+    position: relative;
+    padding-block-end: var(--space-xs);
+
+    /* The rail: a thin line down the numbers' column, masked behind each number. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--feature-dot-col) / 2);
+      inline-size: var(--border-width-strong);
+      background: var(--feature-rail-color);
     }
 
-    & .calculator__xp {
-      display: block;
-      font-size: var(--font-size-4);
+    &:first-child::before {
+      inset-block-start: var(--space-xs);
     }
 
-    & > li > strong.calculator__verdict {
-      margin: 0;
-      font-size: var(--font-size-0);
-      color: var(--color-accent);
+    &:last-child::before {
+      inset-block-end: auto;
+      block-size: var(--space-xs);
+    }
+
+    &:only-child::before {
+      display: none;
     }
   }
 
-  /* A creature part that holds spawn table rows takes the full width; the total sits apart, unrated. */
-  .calculator__rows > .calculator__part:has(.calculator__rows),
-  .calculator__rows > .calculator__total {
-    grid-column: 1 / -1;
+  .calculator__step-number {
+    position: relative;
+    align-self: start;
+    justify-self: center;
+    padding-block: var(--space-3xs);
+    background: var(--color-bg);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
   }
 
-  .calculator__total {
-    padding-block-start: var(--space-xs);
-    border-block-start: var(--border-width) solid var(--color-border);
+  .calculator__step-line,
+  .calculator__step-rows > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-xs);
+    margin: 0;
+  }
+
+  .calculator__step-rows {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .calculator__step .calculator__verdict {
+    margin: 0;
+    font-size: inherit;
+    color: var(--color-accent);
   }
 
   .calculator__budgets {

@@ -1512,13 +1512,15 @@ through the ruleset's `difficulty.ts`.
   when it has an `environment`, composed in `site/src/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
   renders once it hydrates, as one container with three parts, top to bottom:
-  - **The result,** in a polite live region and featured: one line for each
-    creature part, labeled as its heading is (`creaturePartLabels`), with its
-    XP large and what it reads for the party; a spawn table's line lists its
-    rows, low to high, each with its average XP large, its minimum to maximum
-    small, and what the average reads. Then a **Total XP** line, which isn't
-    rated, and E below. With no creature parts, a single rated line holds the
-    total, base XP or 0.
+  - **The result,** in a polite live region and featured: the encounter's
+    total XP large (a span when a spawn table's rows differ), E beside it, and
+    what the total reads for the party. An encounter with several creature
+    parts, or a spawn table, adds a closed disclosure below ("Total XP by
+    part") holding a small numbered timeline of plain numbers: one step for
+    each creature part, labeled as its heading is (`creaturePartLabels`), with
+    its XP and what it reads; a spawn table's step lists its rows, low to
+    high, each with its average XP, its minimum to maximum, and what the
+    average reads. With one part and no spawn table there is no disclosure.
   - **Party budget:** the party's Low, Moderate, and High budgets, g(Party).
   - **Your party:** a Party size number field (1–10), then one number field
     for each member's level (1–20), labeled "Character N". A value below the
