@@ -1,8 +1,8 @@
 ---
 // A `sequence` part (docs/site.md#parts): structured, its trigger, then each stage's name, turn
 // loop, and transition, then its victory condition; or its example, as one prose text. Every node
-// is markdown-subset text with its refs linked. On screen the stages are the steps of a Timeline;
-// printed, they run on down the page.
+// is markdown-subset text with its refs linked. On screen the stages are the steps of a Timeline,
+// medals on its own page and plain numbers when nested in a card; printed, they run on down the page.
 import type { ArrangementContext } from '../../lib/arrangement';
 import type { Part } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { sayText } from '../../lib/wording';
@@ -27,7 +27,7 @@ const { trigger, stages = [], victory, example } = sequence;
     {context.mode === 'screen' && stages.length > 0 ? (
       <Timeline compact>
         {stages.map((stage, i) => (
-          <TimelineItem as="div" medal={{ num: i + 1 }} bare>
+          <TimelineItem as="div" medal={{ num: i + 1 }} size={context.nested ? 'dot' : 'medal'} bare>
             <SequenceStage stage={stage} context={context} />
           </TimelineItem>
         ))}

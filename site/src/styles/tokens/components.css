@@ -251,6 +251,7 @@
     --feature-timeline-gap-compact: var(--space-xs);
     --feature-dot-size: var(--size-feature-dot);
     --feature-dot-col: var(--size-feature-dot-col);
+    --feature-numeral-size: var(--font-size-body);
     /* The clear space around a marker where it masks the rail's line, and the title's line height the marker centers on. */
     --feature-marker-gap: var(--space-2xs);
     --feature-title-leading: var(--leading-heading);

@@ -153,8 +153,8 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
 
   it('sets its parts down a compact timeline, numbering its encounters and maps on their medals', () => {
     expect(html).toContain('<div class="feature-timeline feature-timeline--compact module-timeline">');
-    // A step is a medal with its number alone, as in an embedded encounter's stages; the others carry a word.
-    const all = [...html.matchAll(/<div class="level-badge level-badge--medal( level-badge--repeat)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] ? 'empty' : textOf(m[2]!).trim()));
+    // A step is a plain number with no medal, as in an embedded encounter's stages; the others carry a word.
+    const all = [...html.matchAll(/<div class="level-badge level-badge--medal( level-badge--repeat| level-badge--numeral)?">([\s\S]*?)<\/div>/g)].map((m) => (m[1] === ' level-badge--repeat' ? 'empty' : textOf(m[2]!).trim()));
     const steps = all.filter((medal) => /^\d+$/.test(medal));
     const medals = all.filter((medal) => !/^\d+$/.test(medal));
     expect(steps.length).toBeGreaterThan(0);

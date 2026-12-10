@@ -55,6 +55,8 @@ const summary = anchored ? moduleSummary(s.parts, d.contents ?? [], ids, labels,
 const start = timelineStart(s.parts);
 const timeline = s.parts.slice(start);
 const medals = partMedals(timeline);
+// The timeline's parts sit in cards, so a sequence there takes the small step marker.
+const cardContext: ArrangementContext = { ...context, nested: true };
 ---
 <StatBlock name={entry.name} type="module" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
@@ -67,7 +69,7 @@ const medals = partMedals(timeline);
         <Timeline compact class="module-timeline">
           {timeline.map((part, i) => (
             <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, context)}>
-              <Part part={part} context={context} id={ids[start + i]} />
+              <Part part={part} context={cardContext} id={ids[start + i]} />
             </TimelineItem>
           ))}
         </Timeline>

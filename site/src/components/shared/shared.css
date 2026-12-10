@@ -497,8 +497,8 @@
     color: var(--feature-medal-repeat-text);
   }
 
-  /* A timeline's rail is as wide as its widest marker: narrow only when every marker is a dot. */
-  .feature-timeline:not(:has(.level-badge--medal:not(.level-badge--dot))) {
+  /* A timeline's rail is as wide as its widest marker: narrow only when every marker is a dot or a numeral. */
+  .feature-timeline:not(:has(.level-badge--medal:not(.level-badge--dot, .level-badge--numeral))) {
     --feature-medal-col: var(--feature-dot-col);
   }
 
@@ -507,6 +507,21 @@
     block-size: var(--feature-dot-size);
     border-radius: var(--radius-pill);
     background: var(--feature-medal-bg);
+  }
+
+  /* A numbered list of text: the number alone, no medal, sized like the text it leads. */
+  .level-badge--numeral {
+    inline-size: auto;
+    block-size: auto;
+    min-inline-size: var(--feature-dot-col);
+    border: 0;
+    background: none;
+    color: var(--accent);
+  }
+
+  .level-badge--numeral .level-badge__num {
+    font-family: var(--font-display);
+    font-size: var(--feature-numeral-size);
   }
 
   .level-badge__top {
