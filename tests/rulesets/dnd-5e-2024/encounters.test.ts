@@ -1,4 +1,4 @@
-// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of the kit's parts
+// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of an arrangement's parts
 // (docs/content-model.md#arrangements): the spec's bandit attack, boss fight, and SRD budget rosters validate,
 // and a malformed part, roster, or spawn table fails. Refs in parts are inventory, labeled apart from rules refs.
 // Difficulty (docs/rulesets.md#encounter-difficulty) gives the spec's budget examples and mixed party.

@@ -41,7 +41,7 @@ export interface TemplateProps {
   refBy?: Link[];
   /** A map's diagram source, when the caller has it to hand, as a test rendering a fixture does; else read from the library. */
   diagram?: string;
-  /** The entries an arrangement's parts show as cards or thumbnails (`encounter-page`, docs/site.md#kit-parts). */
+  /** The entries an arrangement's parts show as cards or thumbnails (`encounter-page`, docs/site.md#parts). */
   shown?: LoadedEntry[];
   /** Diagram sources of the maps it shows, by `map/<id>`, when the caller has them; else read from the library. */
   diagrams?: Map<string, string>;

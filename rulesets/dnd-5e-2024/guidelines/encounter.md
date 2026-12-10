@@ -3,7 +3,7 @@
 How to write an `encounter` entry. The schema is
 `schemas/encounter.schema.json`, and
 [Encounters](../../../docs/rulesets.md#encounters) describes it; its parts are
-the kit's ([Arrangements](../../../docs/content-model.md#arrangements)). This
+the shared arrangement parts ([Arrangements](../../../docs/content-model.md#arrangements)). This
 file covers what the schema and the checks can't: what an encounter is for,
 names, and prose.
 

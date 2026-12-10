@@ -70,14 +70,14 @@ serve. Details of each are in [Component reference](#component-reference).
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
 | Card | `Card.tsx` | `library`, `compact`, `tile`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards |
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
-| Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and kit thumbnails |
+| Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
-| Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, kit loot |
+| Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
 | Contents | `Contents.astro` | `box`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
-| Row / RowList | `EntryRow.tsx`, `EntryRow.astro` | `entry`, `ref`, `option` | Entry lists, kit refs, search suggestions and results |
+| Row / RowList | `EntryRow.tsx`, `EntryRow.astro` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text |
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
@@ -227,7 +227,7 @@ caller styles it.
   wrap around at either end; without script, or while everything fits, it's
   the row alone. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
-  ([Kit parts](../site.md#kit-parts)).
+  ([Parts](../site.md#parts)).
 - **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
   of variants, each with a fixed placement, all of one shape:
   `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
@@ -294,7 +294,7 @@ caller styles it.
   using no heading tags so detail-page outlines stay clean); spell cards and
   previews, and a class's Multiclassing box, use it. `read-aloud` is the boxed
   text a module or encounter reads out, with an accent bar
-  (`--kit-read-aloud-*`), in italics on screen.
+  (`--read-aloud-*`), in italics on screen.
 - **Sheet** (`Sheet.astro`, and `Sheet.tsx` for islands). The raised page
   surface (`--sheet-*`) under a detail page's entry and a rules chapter,
   `as` an `article`, `section`, or `div`.
@@ -401,7 +401,7 @@ caller styles it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](../site.md#the-collection)).
-  `EntryRow.tsx` has two more `variant`s. `ref` is an object a kit part
+  `EntryRow.tsx` has two more `variant`s. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
   map part, and a spawn-table cell show them. `option` is a listbox row

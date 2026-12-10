@@ -697,7 +697,7 @@ export interface MapStats {
   within?: MapZoneRef;
 }
 
-// Encounters (docs/rulesets.md#encounters), modules (docs/rulesets.md#modules), and the kit parts they're built of
+// Encounters (docs/rulesets.md#encounters), modules (docs/rulesets.md#modules), and the parts they're built of
 // (docs/content-model.md#arrangements), mirroring schemas/encounter.schema.json, schemas/module.schema.json, and the
 // `Part…` definitions in common.schema.json. Each type's schema allows its own subset of `Part`.
 
@@ -764,7 +764,7 @@ export type ModulePart =
   | { part: 'hook'; text: string; refs?: HookRef[] }
   | { part: 'arrangement'; arrangement: { ref: string; show?: Show } };
 
-/** Any kit part. */
+/** Any part. */
 export type Part = EncounterPart | ModulePart;
 
 /** E, the environment multiplier: above 0, not 1, and why. */

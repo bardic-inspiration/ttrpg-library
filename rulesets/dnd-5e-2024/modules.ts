@@ -1,5 +1,5 @@
 // Module checks a JSON schema can't express (docs/rulesets.md#modules, docs/rulesets.md#consistency-checks).
-// The kit parts' shapes are the schema's (docs/content-model.md#arrangements); refs resolve by the ref
+// The parts' shapes are the schema's (docs/content-model.md#arrangements); refs resolve by the ref
 // check (docs/content-model.md#references), so an unresolved arrangement adds nothing here.
 
 import type { Issue, LinkedLibrary, LinkTarget } from '../module.ts';

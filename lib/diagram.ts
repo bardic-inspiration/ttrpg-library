@@ -57,7 +57,7 @@ export function pageDiagram(source: string, zones: readonly DiagramZone[], label
 }
 
 /**
- * The diagram as a card's or a kit part's thumbnail: hidden from assistive technology, with no
+ * The diagram as a card's or a part's thumbnail: hidden from assistive technology, with no
  * `<title>`, ids, or links. A `marked` zone's element is marked `data-target`, so the thumbnail
  * shows which zone it means.
  */

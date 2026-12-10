@@ -6,7 +6,7 @@ import tables from '../../../rulesets/dnd-5e-2024/tables.json' with { type: 'jso
 import { DIFFICULTIES } from '../../../rulesets/dnd-5e-2024/difficulty.ts';
 import type { Budget, DerivedEncounter, DifficultyResult, EncounterStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import type { DifficultyCalculatorProps, EncounterXp } from '../components/encounter/DifficultyCalculator.tsx';
-import { byDifficulty } from './kit.ts';
+import { byDifficulty } from './arrangement.ts';
 import type { PartyCharacter } from './party.ts';
 import type { PropertyLine } from './template.ts';
 import { name, sayText } from './wording.ts';

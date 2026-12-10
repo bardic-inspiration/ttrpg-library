@@ -1,40 +1,40 @@
 ---
-// A `sequence` part (docs/site.md#kit-parts): structured, its trigger, then each stage's name, turn
+// A `sequence` part (docs/site.md#parts): structured, its trigger, then each stage's name, turn
 // loop, and transition, then its victory condition; or its example, as one prose text. Every node
 // is markdown-subset text with its refs linked. On screen the stages are the steps of a Timeline;
 // printed, they run on down the page.
-import type { KitContext } from '../../lib/kit';
+import type { ArrangementContext } from '../../lib/arrangement';
 import type { Part } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { sayText } from '../../lib/wording';
 import RulesText from '../templates/parts/RulesText.astro';
 import Timeline from '../templates/parts/Timeline.astro';
 import TimelineItem from '../templates/parts/TimelineItem.astro';
-import KitStage from './KitStage.astro';
+import SequenceStage from './SequenceStage.astro';
 
 interface Props {
   sequence: Extract<Part, { part: 'sequence' }>;
-  kit: KitContext;
+  context: ArrangementContext;
 }
 
-const { sequence, kit } = Astro.props;
+const { sequence, context } = Astro.props;
 const { trigger, stages = [], victory, example } = sequence;
 ---
 {example !== undefined ? (
-  <RulesText text={example} refs={kit.refs} />
+  <RulesText text={example} refs={context.refs} />
 ) : (
   <>
-    {trigger !== undefined && <RulesText label={sayText('kit.trigger')} text={trigger} refs={kit.refs} />}
-    {kit.mode === 'screen' && stages.length > 0 ? (
+    {trigger !== undefined && <RulesText label={sayText('part.trigger')} text={trigger} refs={context.refs} />}
+    {context.mode === 'screen' && stages.length > 0 ? (
       <Timeline compact>
         {stages.map((stage, i) => (
           <TimelineItem as="div" medal={{ num: i + 1 }} bare>
-            <KitStage stage={stage} kit={kit} />
+            <SequenceStage stage={stage} context={context} />
           </TimelineItem>
         ))}
       </Timeline>
     ) : (
-      stages.map((stage) => <KitStage stage={stage} kit={kit} />)
+      stages.map((stage) => <SequenceStage stage={stage} context={context} />)
     )}
-    {victory !== undefined && <RulesText label={sayText('kit.victory')} text={victory} refs={kit.refs} />}
+    {victory !== undefined && <RulesText label={sayText('part.victory')} text={victory} refs={context.refs} />}
   </>
 )}

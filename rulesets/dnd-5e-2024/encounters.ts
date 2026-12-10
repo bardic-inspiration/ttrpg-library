@@ -1,5 +1,5 @@
 // Encounter checks a JSON schema can't express (docs/rulesets.md#encounters, docs/rulesets.md#consistency-checks).
-// The kit parts' shapes are the schema's (docs/content-model.md#arrangements); refs, zones included,
+// The parts' shapes are the schema's (docs/content-model.md#arrangements); refs, zones included,
 // resolve by the ref check (docs/content-model.md#references). Difficulty (docs/rulesets.md#encounter-difficulty)
 // is derived here: the encounter's XP from its creatures; a party's budgets are `difficulty.ts`'s.
 

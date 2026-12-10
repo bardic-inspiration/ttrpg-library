@@ -1,6 +1,6 @@
-// A module's page (docs/site.md#templates "module-page", docs/site.md#kit-parts): the spec's
+// A module's page (docs/site.md#templates "module-page", docs/site.md#parts): the spec's
 // five-room dungeon and the nested module that holds it open with the structured summary, render
-// each kit part in order, each ref as its `show` says, and count what they contain through nested
+// each part in order, each ref as its `show` says, and count what they contain through nested
 // modules, on screen and in print. Contained entries list their modules under "Part of", and a
 // module's card shows its length and levels.
 import { readFile, readdir } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { partHeading, refView } from '../../../site/src/lib/kit.ts';
+import { partHeading, refView } from '../../../site/src/lib/arrangement.ts';
 import { levelsText, partIds, partMedals, timelineStart } from '../../../site/src/lib/module.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import { galleryConfig, sortChoices } from '../../../site/src/lib/gallery/config.ts';
@@ -67,7 +67,7 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
   return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagrams, ...extra } }));
 };
 /** The page's own parts' sections, each kind with its anchor; the cards it embeds have none. */
-const ownSections = (html: string) => [...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
+const ownSections = (html: string) => [...html.matchAll(/<section class="part flow" data-part="([a-z-]+)" id="([a-z0-9-]+)">/g)].map((m) => `${m[1]} #${m[2]}`);
 /** The text of the section at an anchor. */
 const section = (html: string, id: string) => {
   const start = html.indexOf(`id="${id}">`);
@@ -214,7 +214,7 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
 
   it("runs a part's two or more cards in a carousel row named by their type's plural", () => {
     const hook = section(html, 'section-hook');
-    expect(hook).toContain('<section class="carousel kit-library-cards" aria-roledescription="carousel" aria-label="Characters"><ul class="carousel__track">');
+    expect(hook).toContain('<section class="carousel part-library-cards" aria-roledescription="carousel" aria-label="Characters"><ul class="carousel__track">');
     expect(hook).not.toContain('card-grid');
   });
 

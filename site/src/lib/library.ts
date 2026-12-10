@@ -144,7 +144,7 @@ export function loadLibrary(
 /**
  * The keys of the entries an arrangement's parts embed (docs/content-model.md#arrangements): each
  * ref object in `stats.parts` whose `show` is `card` or `thumbnail`, and each `arrangement` part's
- * entry, which a module's page on screen shows as its card (docs/site.md#kit-parts), once each.
+ * entry, which a module's page on screen shows as its card (docs/site.md#parts), once each.
  */
 export function shownKeys(stats: unknown): string[] {
   const found = new Set<string>();
