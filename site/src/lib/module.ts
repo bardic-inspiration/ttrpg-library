@@ -24,11 +24,11 @@ export function moduleLines(stats: ModuleStats, derived: Partial<DerivedModule>)
 }
 
 /**
- * Each part's label in the summary: its heading, a table's title, or a contained arrangement's name.
+ * Each part's label in the summary: its heading, or a contained arrangement's name.
  * A prose part without a title has none, and isn't listed.
  */
 export const partLabel = (part: Part, names: Map<string, string>): string | undefined =>
-  part.part === 'table' ? part.title : part.part === 'arrangement' ? (names.get(part.arrangement.ref) ?? part.arrangement.ref) : partHeading(part, 'module');
+  part.part === 'arrangement' ? (names.get(part.arrangement.ref) ?? part.arrangement.ref) : partHeading(part, 'module');
 
 /** Each labeled part's anchor, `section-<slug>` of its label, with `-2`, `-3`… after a label used before. */
 export function partIds(labels: (string | undefined)[]): (string | undefined)[] {

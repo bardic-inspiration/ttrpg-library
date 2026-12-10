@@ -1080,7 +1080,7 @@ arrangement parts are `Part…` definitions in `schemas/common.schema.json`. Its
 - **`parts`:** the parts, in the order the page renders them, each
   `{ "part": "<kind>", … }`. An encounter takes every
   part but a module's own ([Modules](#modules)): `prose`, `description`,
-  `dm-guide`, `roster`, `spawn-table`, `sequence`, `table`, `loot`, and
+  `dm-guide`, `roster`, `spawn-table`, `sequence`, `loot`, and
   `map`. Exactly one part is a roster or a spawn table (error).
 - **`setIn`:** the map it's set in, or a zone of it, a `MapRef`:
   `{ "ref": "map/<id>", "zone": "<zone-id>" }`, the zone optional. The
@@ -1097,13 +1097,12 @@ The parts:
 
 | Part | Holds |
 |---|---|
-| `prose` | `text`, with an optional `title` |
+| `prose` | `text`, with an optional `title`; a titled random or loot table is a `prose` part whose `text` holds a pipe table |
 | `description` | `text`: player-facing, read aloud or paraphrased |
 | `dm-guide` | `text`: how to run it |
 | `roster` | `creatures`: creature refs, each with a `count` of 1 or more |
 | `spawn-table` | `rows` keyed by difficulty, `low`, `moderate`, or `high`, each at most once: a roster whose counts may be dice (`"1d6+2"`), and, when the table has a `roll`, a `range` on it |
 | `sequence` | Structured: a `trigger`, `stages` (each a `name`, a turn `loop` saying how the DM runs the creatures, and a `transition` to the next, which the last may leave out), and a `victory` condition. Or an `example`: one prose text showing how it might play. Not both |
-| `table` | A `title` and `text` holding one pipe table: a random table, a loot table, or any other |
 | `loot` | `rows` keyed by difficulty, as a spawn table's are, each with `coins` (`dice`, an optional `times`, and a `unit`: `4d6 × 10 GP`), `items` (item or equipment refs, each with an optional `count` of 2 or more), or both |
 | `map` | `map`: a map ref, with an optional `zone` |
 
@@ -1174,7 +1173,7 @@ between an encounter and a module: a dungeon is a module that uses fewer
 parts. Its `stats` hold:
 
 - **`parts`:** the parts, in story order. A module takes the shared
-  parts `prose`, `description`, `dm-guide`, `sequence`, `table`, and `map`
+  parts `prose`, `description`, `dm-guide`, `sequence`, and `map`
   ([Encounters](#encounters)), and two of its own, below; rosters, spawn
   tables, and loot are its encounters'.
 - **`length`:** `one-shot`, `delve`, or `multi-session`.
@@ -1300,10 +1299,8 @@ warnings below on an SRD entry.
 | Encounter | Exactly one part is a `roster` or a `spawn-table` | error |
 | Encounter | A spawn table with a `roll` gives every row a range on its die, and the ranges cover each face once; without one, no row has a range | error |
 | Encounter | A spawn table's dice count can't roll below 1 | error |
-| Encounter | A `table` part's text is one pipe table and nothing else | error |
 | Encounter | `environment.multiplier` isn't 1 | error |
 | Encounter | Any `environment` multiplier | warning |
-| Module | A `table` part's text is one pipe table and nothing else | error |
 | Module | `levels.min` is at most `levels.max` | error |
 | Module | No module contains itself, directly or through others; that each `arrangement` resolves is the ref check's ([References](content-model.md#references)) | error |
 

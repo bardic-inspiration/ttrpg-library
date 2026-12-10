@@ -129,31 +129,31 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
     );
   });
 
-  it("fails a malformed part: an encounter's own part, a hook without text, an arrangement that isn't one, and a table holding more than a table", async () => {
+  it("fails a malformed part: an encounter's own part, a hook without text, and an arrangement that isn't one", async () => {
     const { moduleErrors } = await validateMinimal((entries) => {
       const parts = mod(entries, 'the-stilled-mill').stats.parts;
       parts.push({ part: 'roster', creatures: [{ ref: 'creature/bandit', count: 2 }] });
       parts.push({ part: 'hook', refs: [{ ref: 'creature/bandit' }] });
       parts.push({ part: 'arrangement', arrangement: { ref: 'map/harrowfield' } });
+      parts.push({ part: 'table', title: 'Notes', text: '| a | b |\n|---|---|\n| 1 | 2 |' });
     });
     const at = (i: number) => `the-stilled-mill.json: stats.parts[${i}]`;
     expect(moduleErrors).toEqual(
       expect.arrayContaining([
-        `${at(8)}.part: must be one of "prose", "description", "dm-guide", "hook", "sequence", "table", "map", "arrangement"`,
+        `${at(8)}.part: must be one of "prose", "description", "dm-guide", "hook", "sequence", "map", "arrangement"`,
         `${at(9)}: missing required key "text"`,
         `${at(10)}.arrangement.ref: must match pattern "^(encounter|module)/[a-z0-9]+(-[a-z0-9]+)*$"`,
+        `${at(11)}.part: must be one of "prose", "description", "dm-guide", "hook", "sequence", "map", "arrangement"`,
       ]),
     );
     // A schema error stops the entry's checks and refs, so these run on their own.
     const checked = await validateMinimal((entries) => {
       const parts = mod(entries, 'the-stilled-mill').stats.parts;
       parts.push({ part: 'arrangement', arrangement: { ref: 'module/no-such-module' } });
-      parts.push({ part: 'table', title: 'Notes', text: 'Some words.\n\n| a | b |\n|---|---|\n| 1 | 2 |' });
     });
     expect(checked.moduleErrors).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/^the-stilled-mill\.json: stats\.parts\[8\]\.arrangement: ref "module\/no-such-module" does not resolve/),
-        `${at(9)}.text: a table part holds one pipe table and nothing else; its title is \`title\``,
       ]),
     );
   });
@@ -185,7 +185,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
       court.stats.parts.push({ part: 'hook', text: 'Come along.' });
     });
     expect(errors).toEqual(
-      expect.arrayContaining([expect.stringMatching(/warren-kings-court\.json: stats\.parts\[5\]\.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "table", "loot", "map"$/)]),
+      expect.arrayContaining([expect.stringMatching(/warren-kings-court\.json: stats\.parts\[5\]\.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "loot", "map"$/)]),
     );
   });
 });

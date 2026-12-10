@@ -225,9 +225,11 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     expect(preview).not.toContain(' bookmark"');
   });
 
-  it('heads its DM guide for a module, and its table by its caption', () => {
+  it('heads its DM guide for a module, and a titled prose table under its title', () => {
     expect(html).toContain('<h3 class="statblock-heading">Running the Module</h3>');
-    expect(section(html, 'section-town-rumors')).toContain('<caption>Town Rumors</caption>');
+    const rumors = section(html, 'section-town-rumors');
+    expect(rumors).toContain('>Town Rumors</h3>');
+    expect(rumors).toContain('<table');
   });
 
   it('embeds the nested module as a card, without a summary or anchors of its own', () => {

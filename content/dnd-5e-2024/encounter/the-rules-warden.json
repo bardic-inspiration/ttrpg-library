@@ -37,7 +37,7 @@
         ]
       },
       {
-        "part": "table",
+        "part": "prose",
         "title": "The Master Tables",
         "text": "| Table | What it rules |\n|---|---|\n| Challenge and Experience | Each creature's XP by its challenge rating |\n| Budgets per Character | How much danger a party of each level can face |\n| Character Creation | Point buy, origins, and that every character knows Common and two more languages |\n| The House Style | How every number and sign is printed, including the true minus sign for negatives |\n| The Kinds of Entries | Every type the Library may hold and where each is shelved |\n| Maps and Diagrams | A map's diagram carries no colors of its own; the Library colors every wall, room, and label when it shows or prints one |"
       },

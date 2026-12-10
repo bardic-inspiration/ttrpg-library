@@ -34,7 +34,7 @@
       "type": "object",
       "required": ["part"],
       "properties": {
-        "part": { "enum": ["prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "table", "loot", "map"] }
+        "part": { "enum": ["prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "loot", "map"] }
       },
       "allOf": [
         { "if": { "properties": { "part": { "const": "prose" } } }, "then": { "$ref": "common.schema.json#/$defs/PartProse" } },
@@ -43,7 +43,6 @@
         { "if": { "properties": { "part": { "const": "roster" } } }, "then": { "$ref": "common.schema.json#/$defs/PartRoster" } },
         { "if": { "properties": { "part": { "const": "spawn-table" } } }, "then": { "$ref": "common.schema.json#/$defs/PartSpawnTable" } },
         { "if": { "properties": { "part": { "const": "sequence" } } }, "then": { "$ref": "common.schema.json#/$defs/PartSequence" } },
-        { "if": { "properties": { "part": { "const": "table" } } }, "then": { "$ref": "common.schema.json#/$defs/PartTable" } },
         { "if": { "properties": { "part": { "const": "loot" } } }, "then": { "$ref": "common.schema.json#/$defs/PartLoot" } },
         { "if": { "properties": { "part": { "const": "map" } } }, "then": { "$ref": "common.schema.json#/$defs/PartMap" } }
       ]

@@ -43,7 +43,7 @@ Every module is custom: the SRD prints none
   encounters, one set in each, rising to a climax in the last or the one
   before it. A longer module adds hooks, a town map, its characters, and
   its chapters as contained modules.
-- A `table` part holds what's used across scenes, such as a random
+- A titled `prose` part with a pipe table holds what's used across scenes, such as a random
   encounter or rumor table; a scene's own table belongs to its encounter.
 - A `description` part is player-facing: what the party sees and hears.
 - A `hook` part is one way to draw the party in, in two or three sentences.

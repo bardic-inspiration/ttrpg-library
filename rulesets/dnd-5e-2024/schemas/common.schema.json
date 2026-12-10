@@ -442,30 +442,6 @@
         }
       }
     },
-    "PartTable": {
-      "description": "A titled pipe table: a random table, a loot table, or any other.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "part",
-        "title",
-        "text"
-      ],
-      "properties": {
-        "part": {
-          "const": "table"
-        },
-        "title": {
-          "description": "The table's title.",
-          "type": "string",
-          "minLength": 1
-        },
-        "text": {
-          "description": "One pipe table and nothing else (docs/content-model.md#tables-in-text).",
-          "$ref": "#/$defs/Text"
-        }
-      }
-    },
     "PartLoot": {
       "description": "Coins and items by difficulty.",
       "type": "object",
