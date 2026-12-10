@@ -2,6 +2,7 @@
 // show for a primitive, by type. A condition has effects and the entries that cause it; a weapon
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 
+import { Lexer, type Tokens } from 'marked';
 import { byName, groupHeading, type PageBlock, type Primitive } from '../../../lib/rules.ts';
 import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { conditionListItems } from './condition.ts';
@@ -210,3 +211,35 @@ export function railLetter(name: string): string {
   return /[A-Z]/.test(letter) ? letter : '#';
 }
 
+
+/** The id of a table row's list item: its name as a lowercase slug, `-2`, `-3`… after one used before. */
+function itemId(name: string, used: Set<string>): string {
+  const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+  let id = base;
+  for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+}
+
+/**
+ * The items of a `:::rules-list` directive's pipe table (docs/content-model.md#directives): each row
+ * is one item. Its first cell is the name, its second cell's first sentence the row's summary, and
+ * its preview the other cells, each under its column's header.
+ */
+export function tableListItems(body: string, refs: TextRefs): RulesListItem[] {
+  const table = new Lexer().lex(body).find((t): t is Tokens.Table => t.type === 'table');
+  if (!table) return [];
+  const used = new Set<string>();
+  return table.rows.map((row) => {
+    const plain = (text: string) => firstSentence(text, refs);
+    const name = renderInlineMarkdown(row[0]?.text ?? '', { ...refs, plain: true }).replace(/<[^>]+>/g, '');
+    const summary = row[1] ? plain(row[1].text) : undefined;
+    return {
+      id: itemId(name, used),
+      name,
+      ...(summary && { summary }),
+      includes: [],
+      bodyHtml: row.slice(1).map((cell, i) => renderMarkdown(`**${table.header[i + 1]?.text ?? ''}**\n\n${cell.text}`, refs)),
+    };
+  });
+}

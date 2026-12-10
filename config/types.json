@@ -173,7 +173,7 @@
         "label": "Encounter",
         "plural": "Encounters",
         "template": "encounter-page",
-        "textDirectives": { "allow": ["timeline", "callout"], "lists": ["dm-guide"] },
+        "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/encounter.md",
         "facets": [
           { "path": "derived.xp", "label": "XP", "kind": "range" },
@@ -305,7 +305,7 @@
         "label": "Module",
         "plural": "Modules",
         "template": "module-page",
-        "textDirectives": { "allow": ["timeline", "callout"], "lists": ["dm-guide"] },
+        "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/module.md",
         "facets": [
           { "path": "stats.length", "label": "Length", "kind": "enum", "vocabulary": "moduleLength", "order": ["one-shot", "delve", "multi-session"], "cardOnly": true },

@@ -124,10 +124,16 @@ const isOneList = (body: string): boolean => {
   return tokens.length === 1 && tokens[0]!.type === 'list';
 };
 
+/** Whether `body` is exactly one table: a table token and nothing but blank space around it. */
+const isOneTable = (body: string): boolean => {
+  const tokens = new Lexer().lex(body).filter((t) => t.type !== 'space');
+  return tokens.length === 1 && tokens[0]!.type === 'table';
+};
+
 /**
  * One message per problem in the text at `path` (docs/content-model.md#directives): the parser's
  * problems, then for each directive its name (known, and in `allowed`), options (known, flag or
- * value as the registry says), and body (not empty, and one list for a `list` body). The markdown
+ * value as the registry says), and body (not empty, one list for a `list` body, one table for a `table` body). The markdown
  * check runs on each markdown segment and each directive body. `allowed` is the directives the
  * entry's type allows; it's empty for a field that takes none.
  */
@@ -154,6 +160,7 @@ export function checkMarkdown(path: string, text: string, allowed: ReadonlySet<s
     }
     if (segment.body.trim() === '') messages.push(`${where} has an empty body`);
     else if (def.body === 'list' && !isOneList(segment.body)) messages.push(`${where} needs a body of exactly one list`);
+    else if (def.body === 'table' && !isOneTable(segment.body)) messages.push(`${where} needs a body of exactly one table`);
     else messages.push(...checkMarkdownPart(path, segment.body));
   }
   return messages;
