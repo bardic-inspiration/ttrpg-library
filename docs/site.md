@@ -562,10 +562,10 @@ lists are throughline lists ([Components](site/components.md#component-reference
 Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
-A list page with `"collapsible": true` (Weapons) opens with a Contents box of its
+A list page with `"collapsible": true` (Weapons, Tools, Adventuring Gear) opens with a Contents box of its
 titled sections, and each closes under its title, open at first.
 
-A rules page with `"layout": "list"` (Weapons, Conditions,
+A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
 Glossary) renders its primitives block, or a group block with `"view": "list"`
 (the weapons), as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`

@@ -7,6 +7,7 @@ import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { conditionListItems } from './condition.ts';
 import { renderInlineMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import { blockPrimitives, tagLabel, type RulesContext } from './rules.ts';
+import { gearListItems } from './gear.ts';
 import { weaponListItems } from './weapon.ts';
 import { article, name, nounFor, phrases, pluralOf, sayText } from './wording.ts';
 
@@ -144,7 +145,11 @@ function builtItems(ctx: RulesContext, type: string, primitives: Primitive[]): R
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   if (type === 'condition') return conditionListItems(ctx, primitives);
   if (type === 'mastery-property') return masteryItems(ctx, primitives, refs);
-  if (type === 'equipment') return weaponListItems(ctx, primitives);
+  if (type === 'equipment') {
+    const isWeapon = (p: Primitive) => Boolean((p.stats as unknown as EquipmentStats).weapon);
+    const items = new Map([...weaponListItems(ctx, primitives.filter(isWeapon)), ...gearListItems(ctx, primitives.filter((p) => !isWeapon(p)))].map((item) => [item.id, item]));
+    return primitives.map((p) => items.get(p.id)!);
+  }
   return textItems(primitives, refs);
 }
 
@@ -178,7 +183,7 @@ export function listBlockConfig(ctx: RulesContext, block: ListBlock): RulesListC
     return rulesListConfig(type, block.rail === 'alpha', heading);
   }
   const group = ctx.data.groups.get(type)?.byId.get(block.group.slice(block.group.indexOf('/') + 1));
-  return rulesListConfig(type, false, group && { title: groupHeading(group), html: '' }, group?.noun?.toLowerCase());
+  return rulesListConfig(type, false, group && { title: groupHeading(group), html: '' }, (group?.noun ?? 'item').toLowerCase());
 }
 
 /** The items of a list block, in the order of its members. */
