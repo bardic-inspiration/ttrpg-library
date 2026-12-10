@@ -8,7 +8,7 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RulesList from '../../site/src/components/rules/RulesList.tsx';
-import { rulesListConfig, type RulesListItem } from '../../site/src/lib/rules-list.ts';
+import { rulesListConfig, tableListItems, type RulesListItem } from '../../site/src/lib/rules-list.ts';
 
 const legacy = [
   {
@@ -479,5 +479,21 @@ describe('RulesList rows with markup and rarity-colored entries', () => {
     const related = pane()!.querySelector('.rules-preview__caused-by')!;
     expect(related.querySelector('.rules-preview__caused-title')?.textContent).toBe('Magic Greatswords:');
     expect(related.querySelector('.entry-row')?.getAttribute('data-rarity')).toBe('legendary');
+  });
+});
+
+describe('tableListItems', () => {
+  const refs = { names: new Map(), ruleset: 'dnd-5e-2024' };
+  const body = '| Anomaly | Symptom | Fix |\n|---|---|---|\n| The Dash | A dash prints short. More. | Re-thread it. |\n| The Dash | Another. | Leave it. |';
+
+  it('makes one item per row: the first cell its name, the second its summary, the rest its preview', () => {
+    const [first] = tableListItems(body, refs);
+    expect(first).toMatchObject({ id: 'the-dash', name: 'The Dash', summary: 'A dash prints short.' });
+    expect(first!.bodyHtml.join('')).toContain('Symptom');
+    expect(first!.bodyHtml.join('')).toContain('Re-thread it.');
+  });
+
+  it('keeps ids unique when names repeat', () => {
+    expect(tableListItems(body, refs).map((i) => i.id)).toEqual(['the-dash', 'the-dash-2']);
   });
 });

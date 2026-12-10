@@ -88,4 +88,14 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     const source = readFileSync(new URL('../../site/src/components/templates/parts/RulesText.astro', import.meta.url), 'utf8');
     for (const name of Object.keys(loadRegistry())) expect(source, name).toContain(`segment.name === '${name}'`);
   });
+
+  it('renders :::rules-list as a list on screen and the table in print', async () => {
+    const text = ':::rules-list noun="anomaly"\n| Anomaly | Symptom | Fix |\n|---|---|---|\n| The Short Dash | A dash prints short. | Re-thread it. |\n| The Black Plate | A plate prints black. | Ink it. |\n:::';
+    const on = await render(text, { refs: screen, directives: true });
+    expect(on).toContain('astro-island');
+    expect(on).toContain('<table>');
+    const off = await render(text, { refs: print, directives: true });
+    expect(off).toContain('<table>');
+    expect(off).not.toContain('astro-island');
+  });
 });
