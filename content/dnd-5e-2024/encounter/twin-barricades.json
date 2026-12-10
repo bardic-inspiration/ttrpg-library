@@ -30,7 +30,8 @@
         "creatures": [
           {
             "ref": "creature/bandit",
-            "count": 6
+            "count": 6,
+            "show": "card"
           }
         ]
       },
@@ -43,11 +44,13 @@
         "creatures": [
           {
             "ref": "creature/bandit-captain",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/scout",
-            "count": 2
+            "count": 2,
+            "show": "card"
           }
         ]
       },

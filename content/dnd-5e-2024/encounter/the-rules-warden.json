@@ -32,7 +32,8 @@
         "creatures": [
           {
             "ref": "creature/shield-guardian",
-            "count": 1
+            "count": 1,
+            "show": "card"
           }
         ]
       },

@@ -20,7 +20,8 @@
             "creatures": [
               {
                 "ref": "creature/bandit",
-                "count": "1d4+1"
+                "count": "1d4+1",
+                "show": "card"
               }
             ]
           },
@@ -32,11 +33,13 @@
             "creatures": [
               {
                 "ref": "creature/bandit",
-                "count": "2d4+2"
+                "count": "2d4+2",
+                "show": "card"
               },
               {
                 "ref": "creature/scout",
-                "count": 1
+                "count": 1,
+                "show": "card"
               }
             ]
           },
@@ -48,11 +51,13 @@
             "creatures": [
               {
                 "ref": "creature/bandit",
-                "count": "2d4+4"
+                "count": "2d4+4",
+                "show": "card"
               },
               {
                 "ref": "creature/bandit-captain",
-                "count": 1
+                "count": 1,
+                "show": "card"
               }
             ]
           }

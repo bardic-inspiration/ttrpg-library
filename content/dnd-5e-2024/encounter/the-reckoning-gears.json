@@ -36,7 +36,8 @@
         "creatures": [
           {
             "ref": "creature/reliquary-sentinel",
-            "count": 4
+            "count": 4,
+            "show": "card"
           }
         ]
       },

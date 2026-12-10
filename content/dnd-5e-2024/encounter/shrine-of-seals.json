@@ -40,7 +40,8 @@
             "creatures": [
               {
                 "ref": "creature/swarm-of-insects",
-                "count": "1d4+1"
+                "count": "1d4+1",
+                "show": "card"
               }
             ]
           },
@@ -52,11 +53,13 @@
             "creatures": [
               {
                 "ref": "creature/rockmite-swarm",
-                "count": 1
+                "count": 1,
+                "show": "card"
               },
               {
                 "ref": "creature/giant-centipede",
-                "count": "1d4+3"
+                "count": "1d4+3",
+                "show": "card"
               }
             ]
           },
@@ -73,7 +76,8 @@
               },
               {
                 "ref": "creature/swarm-of-insects",
-                "count": "1d4+1"
+                "count": "1d4+1",
+                "show": "card"
               }
             ]
           }

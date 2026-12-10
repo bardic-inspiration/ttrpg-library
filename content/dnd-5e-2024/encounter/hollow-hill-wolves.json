@@ -13,11 +13,13 @@
         "creatures": [
           {
             "ref": "creature/wolf",
-            "count": 4
+            "count": 4,
+            "show": "card"
           },
           {
             "ref": "creature/dire-wolf",
-            "count": 1
+            "count": 1,
+            "show": "card"
           }
         ]
       }

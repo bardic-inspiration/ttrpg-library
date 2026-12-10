@@ -33,7 +33,8 @@
         "creatures": [
           {
             "ref": "creature/knucklebone-swarm",
-            "count": 2
+            "count": 2,
+            "show": "card"
           }
         ]
       },
