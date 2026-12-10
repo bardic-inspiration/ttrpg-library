@@ -30,7 +30,7 @@ const dot = small && !medal;
 const numeral = small && !!medal;
 const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
 ---
-<div class:list={['feature-timeline__item', bare && 'feature-timeline__item--bare']}>
+<div class:list={['feature-timeline__item', bare && 'feature-timeline__item--bare', small && 'feature-timeline__item--small']}>
   <div class="feature-timeline__rail">
     <div class="feature-timeline__marker">
       <LevelBadge variant="medal" top={medal?.top} level={medal?.num} label={medal?.label} repeat={outlined} dot={dot} numeral={numeral} />
@@ -61,6 +61,18 @@ const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
     /* A bare card has no frame or padding, so its title starts at the item's top. */
     .feature-timeline__item--bare {
       --feature-marker-center: calc(var(--feature-title-size) * var(--feature-title-leading) / 2);
+    }
+
+    /*
+     * The first marker is centered on its title, so a medal taller than the title's line reaches
+     * above the timeline. The timeline reserves that overhang itself, so whatever sits above it
+     * never has to.
+     */
+    .feature-timeline__item:first-child:not(.feature-timeline__item--small) {
+      padding-block-start: max(
+        calc(var(--feature-marker-gap) * 0),
+        calc(var(--feature-medal-size) / 2 + var(--feature-marker-gap) - var(--feature-marker-center))
+      );
     }
 
     /* The rail is as tall as the item, so each item's line meets the next's. */

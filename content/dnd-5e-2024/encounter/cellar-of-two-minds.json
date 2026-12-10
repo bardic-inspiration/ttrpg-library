@@ -30,7 +30,8 @@
         "creatures": [
           {
             "ref": "creature/guard",
-            "count": 2
+            "count": 2,
+            "show": "card"
           }
         ]
       },
@@ -45,7 +46,8 @@
             "creatures": [
               {
                 "ref": "creature/giant-rat",
-                "count": "2d4"
+                "count": "2d4",
+                "show": "card"
               }
             ]
           },
@@ -53,11 +55,13 @@
             "creatures": [
               {
                 "ref": "creature/giant-rat",
-                "count": "3d4"
+                "count": "3d4",
+                "show": "card"
               },
               {
                 "ref": "creature/giant-spider",
-                "count": 1
+                "count": 1,
+                "show": "card"
               }
             ]
           },
@@ -65,7 +69,8 @@
             "creatures": [
               {
                 "ref": "creature/giant-spider",
-                "count": "1d4+1"
+                "count": "1d4+1",
+                "show": "card"
               }
             ]
           }
@@ -80,11 +85,13 @@
         "creatures": [
           {
             "ref": "creature/cultist",
-            "count": 3
+            "count": 3,
+            "show": "card"
           },
           {
             "ref": "creature/cultist-fanatic",
-            "count": 1
+            "count": 1,
+            "show": "card"
           }
         ]
       }

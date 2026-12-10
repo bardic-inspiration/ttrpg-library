@@ -32,11 +32,13 @@
         "creatures": [
           {
             "ref": "creature/flesh-golem",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/animated-armor",
-            "count": 5
+            "count": 5,
+            "show": "card"
           }
         ]
       },

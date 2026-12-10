@@ -32,11 +32,13 @@
         "creatures": [
           {
             "ref": "creature/stone-golem",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/animated-flying-sword",
-            "count": 6
+            "count": 6,
+            "show": "card"
           }
         ]
       },

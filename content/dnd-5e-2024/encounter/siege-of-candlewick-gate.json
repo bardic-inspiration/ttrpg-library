@@ -39,7 +39,8 @@
         "creatures": [
           {
             "ref": "creature/bandit",
-            "count": 8
+            "count": 8,
+            "show": "card"
           }
         ]
       },
@@ -49,11 +50,13 @@
         "creatures": [
           {
             "ref": "creature/ogre",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/bandit",
-            "count": 4
+            "count": 4,
+            "show": "card"
           }
         ]
       },
@@ -63,7 +66,8 @@
         "creatures": [
           {
             "ref": "creature/troll",
-            "count": 1
+            "count": 1,
+            "show": "card"
           }
         ]
       },

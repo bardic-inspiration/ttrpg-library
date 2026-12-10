@@ -32,7 +32,8 @@
         "creatures": [
           {
             "ref": "creature/gargoyle",
-            "count": 5
+            "count": 5,
+            "show": "card"
           }
         ]
       },
