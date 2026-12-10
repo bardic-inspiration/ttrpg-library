@@ -13,8 +13,20 @@ import NumberField from '../shared/NumberField.tsx';
 import Popover from '../shared/Popover.tsx';
 import './calculator.css';
 
-/** The encounter's side: a roster's XP, or each spawn table row's span, in difficulty order. */
-export type EncounterXp = { kind: 'roster'; xp: number } | { kind: 'spawn-table'; rows: { difficulty: Difficulty; xp: XpSpan }[] };
+/** One creature part's side: its label and XP, and a spawn table's rows in difficulty order. */
+export interface CreaturePartXp {
+  label: string;
+  xp: { min: number; max: number };
+  rows?: { difficulty: Difficulty; xp: XpSpan }[];
+}
+
+/** The encounter's side: each creature part, and the total with base XP. */
+export interface EncounterXp {
+  parts: CreaturePartXp[];
+  total: { min: number; max: number };
+  /** The total line's label, "Total XP". */
+  totalLabel: string;
+}
 
 export interface DifficultyCalculatorProps {
   /** The XP Budget per Character table, levels 1–20. */
@@ -36,7 +48,7 @@ export interface DifficultyCalculatorProps {
 export const formatXp = (xp: number): string => `${Math.round(xp).toLocaleString('en-US')} XP`;
 
 /** The same, as a span: "75 – 150 XP". */
-const formatSpan = ({ min, max }: XpSpan): string => `${Math.round(min).toLocaleString('en-US')} – ${formatXp(max)}`;
+const formatSpan = ({ min, max }: { min: number; max: number }): string => `${Math.round(min).toLocaleString('en-US')} – ${formatXp(max)}`;
 
 export default function DifficultyCalculator({ budgets, encounter, environment, labels, characters = [], level = 3, ready = false }: DifficultyCalculatorProps) {
   const [party, setParty] = useState<number[] | null>(ready ? readParty() : null);
@@ -69,29 +81,48 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
     <div class="calculator">
       <section class="calculator__result" aria-label="Encounter XP for your party">
         <div aria-live="polite">
-          {encounter.kind === 'roster' ? (
+          {encounter.parts.length === 0 ? (
             <>
               <p class="calculator__xp">
-                <strong>{formatXp(encounter.xp)}</strong>
+                <strong>{formatXp(encounter.total.min)}</strong>
                 <span class="calculator__environment">Environment {environment}</span>
               </p>
               <p class="calculator__verdict">
-                For your party: <strong>{reads(encounter.xp)}</strong>
+                For your party: <strong>{reads(encounter.total.min)}</strong>
               </p>
             </>
           ) : (
             <>
               <ul class="calculator__rows">
-                {encounter.rows.map((row) => (
-                  <li key={row.difficulty}>
-                    <span class="label">{labels[row.difficulty]} row</span>
-                    <strong class="calculator__xp">{formatXp(row.xp.average)}</strong>
-                    <span class="calculator__span">{formatSpan(row.xp)}</span>
-                    <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
-                  </li>
-                ))}
+                {encounter.parts.map((part, i) =>
+                  part.rows ? (
+                    <li key={i} class="calculator__part">
+                      <span class="label">{part.label}</span>
+                      <ul class="calculator__rows">
+                        {part.rows.map((row) => (
+                          <li key={row.difficulty}>
+                            <span class="label">{labels[row.difficulty]} row</span>
+                            <strong class="calculator__xp">{formatXp(row.xp.average)}</strong>
+                            <span class="calculator__span">{formatSpan(row.xp)}</span>
+                            <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ) : (
+                    <li key={i} class="calculator__part">
+                      <span class="label">{part.label}</span>
+                      <strong class="calculator__xp">{formatXp(part.xp.min)}</strong>
+                      <strong class="calculator__verdict">{reads(part.xp.min)}</strong>
+                    </li>
+                  ),
+                )}
+                <li class="calculator__total">
+                  <span class="label">{encounter.totalLabel}</span>
+                  <strong class="calculator__xp">{encounter.total.min === encounter.total.max ? formatXp(encounter.total.min) : formatSpan(encounter.total)}</strong>
+                </li>
               </ul>
-              <p class="calculator__environment">Average XP per row, then its minimum to maximum. Environment {environment}</p>
+              <p class="calculator__environment">A spawn table shows average XP per row, then its minimum to maximum. Environment {environment}</p>
             </>
           )}
         </div>

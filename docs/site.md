@@ -1506,16 +1506,18 @@ encounter ([Encounter difficulty](rulesets.md#encounter-difficulty)). It
 formats the derived values; it computes none of them but the party's budgets,
 through the ruleset's `difficulty.ts`.
 
-- **Without JavaScript,** it shows the encounter's XP ("1,875 XP", or a spawn
-  table's span, "75 to 675 XP") and E ("×1.25 (note)", or "×1" without an
-  `environment`), composed in `site/src/lib/encounter.ts`.
+- **Without JavaScript,** it shows the encounter's total XP ("1,875 XP", or a
+  span, "75 to 675 XP"), its Base XP when it has one, and E ("×1.25 (note)")
+  when it has an `environment`, composed in `site/src/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
   renders once it hydrates, as one container with three parts, top to bottom:
-  - **The result,** in a polite live region and featured: a roster's XP in
-    large type with E ("Environment ×1.25 (note)") in small type beside it, and
-    what it reads for the party ("For your party: Moderate"); or a spawn
-    table's rows, low to high, each with its average XP large, its minimum to
-    maximum small, and what the average reads, with E below.
+  - **The result,** in a polite live region and featured: one line for each
+    creature part, labeled as its heading is (`creaturePartLabels`), with its
+    XP large and what it reads for the party; a spawn table's line lists its
+    rows, low to high, each with its average XP large, its minimum to maximum
+    small, and what the average reads. Then a **Total XP** line, which isn't
+    rated, and E below. With no creature parts, a single rated line holds the
+    total, base XP or 0.
   - **Party budget:** the party's Low, Moderate, and High budgets, g(Party).
   - **Your party:** a Party size number field (1–10), then one number field
     for each member's level (1–20), labeled "Character N". A value below the
@@ -1643,7 +1645,7 @@ summary, its lines, its structured summary, then its parts (below), on
 screen down a timeline. Each
 part is a section under its heading, one level below the entry's name:
 Description, Running the Encounter or Running the Module (`dm-guide`),
-Creatures (a roster or spawn table), Sequence, Loot, Map, and Hook; a `prose`
+Creatures (a roster or spawn table: its `title`, else "Creatures", numbered when there are several), Sequence, Loot, Map, and Hook; a `prose`
 part under its `title`, or none (a titled table is a `prose` part, its `text`
 a pipe table); and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `part.`

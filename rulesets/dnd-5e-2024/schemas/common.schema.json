@@ -341,6 +341,11 @@
         "part": {
           "const": "roster"
         },
+        "title": {
+          "description": "The part's heading; without one, \"Creatures\", numbered when the encounter has several.",
+          "type": "string",
+          "minLength": 1
+        },
         "creatures": {
           "type": "array",
           "minItems": 1,
@@ -361,6 +366,11 @@
       "properties": {
         "part": {
           "const": "spawn-table"
+        },
+        "title": {
+          "description": "The part's heading; without one, \"Creatures\", numbered when the encounter has several.",
+          "type": "string",
+          "minLength": 1
         },
         "roll": {
           "description": "One die the DM may roll to pick a row: \"1d6\".",

@@ -27,8 +27,9 @@ Every encounter is custom: the SRD prints none
 
 ## Balance targets
 
-- Difficulty is derived from the roster's creatures and counts; never
-  write XP. A spawn table's rows are designed one per difficulty, each
+- Difficulty is derived from the creature parts' creatures and counts, each
+  part rated on its own; never write XP. `baseXp` is for XP apart from
+  creatures, and a `title` names a wave. A spawn table's rows are designed one per difficulty, each
   reading as its name says.
 - `environment` is for a setting that makes the fight harder or easier than
   its creatures: a multiplier (1.25 for a room's hazards) and a note naming

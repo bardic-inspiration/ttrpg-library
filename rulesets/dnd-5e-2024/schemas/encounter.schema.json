@@ -2,16 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/encounter.schema.json",
   "title": "dnd-5e-2024 encounter stats (docs/rulesets.md#encounters)",
-  "description": "An arrangement (docs/content-model.md#arrangements): parts in page order, and the map it's set in. Its one roster or spawn table, a spawn table's ranges, dice counts, and a table part's table, and E are checks in encounters.ts (docs/rulesets.md#consistency-checks).",
+  "description": "An arrangement (docs/content-model.md#arrangements): parts in page order, and the map it's set in. A spawn table's ranges and dice counts, and E are checks in encounters.ts (docs/rulesets.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": ["parts"],
   "properties": {
     "parts": {
-      "description": "The parts, in the order the page renders them. Exactly one is a roster or a spawn table.",
+      "description": "The parts, in the order the page renders them. Any number are rosters or spawn tables, or none.",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/Part" }
+    },
+    "baseXp": {
+      "description": "XP the encounter is worth apart from its creatures.",
+      "type": "integer",
+      "minimum": 1
     },
     "setIn": {
       "description": "The map the encounter is set in, or a zone of it. The map's page lists the encounter there; a map part shows the map on this page.",

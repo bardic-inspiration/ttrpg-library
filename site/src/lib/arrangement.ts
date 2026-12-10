@@ -47,8 +47,11 @@ export function refView(value: PartRef): PartRefView {
  * an arrangement, which its contained entry's name heads. A DM guide names its arrangement's type:
  * "Running the Encounter", "Running the Module".
  */
-export function partHeading(part: Part, arrangement = 'encounter'): string | undefined {
+export function partHeading(part: Part, arrangement = 'encounter', label?: string): string | undefined {
   switch (part.part) {
+    case 'roster':
+    case 'spawn-table':
+      return label ?? part.title ?? sayText('part.heading.roster');
     case 'prose':
       return part.title;
     case 'arrangement':
@@ -58,6 +61,23 @@ export function partHeading(part: Part, arrangement = 'encounter'): string | und
     default:
       return sayText(`part.heading.${part.part}`);
   }
+}
+
+/**
+ * The label of each creature part (a roster or spawn table), keyed by its index in `parts`: its title, else
+ * "Creatures", numbered in page order ("Creatures 1", "Creatures 2") when there are several. Headings and the
+ * difficulty lines both read it.
+ */
+export function creaturePartLabels(parts: Part[]): Map<number, string> {
+  const creature = parts.flatMap((p, i) => (p.part === 'roster' || p.part === 'spawn-table' ? [i] : []));
+  const labels = new Map<number, string>();
+  let n = 0;
+  for (const i of creature) {
+    const part = parts[i] as Extract<Part, { part: 'roster' | 'spawn-table' }>;
+    n += 1;
+    labels.set(i, part.title ?? (creature.length > 1 ? sayText('part.heading.rosterNumbered', { n: String(n) }) : sayText('part.heading.roster')));
+  }
+  return labels;
 }
 
 /** A difficulty's display name: "Low", "Moderate", "High". */
