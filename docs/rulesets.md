@@ -1074,11 +1074,11 @@ plays, and what it yields. It's an arrangement
 ([Arrangements](content-model.md#arrangements)), a content type in
 `dnd-5e-2024` at `content/dnd-5e-2024/encounter/<id>.json`, and every
 encounter is custom. `schemas/encounter.schema.json` describes it, and the
-kit's parts are `Part…` definitions in `schemas/common.schema.json`. Its
+arrangement parts are `Part…` definitions in `schemas/common.schema.json`. Its
 `stats` hold:
 
-- **`parts`:** the kit parts, in the order the page renders them, each
-  `{ "part": "<kind>", … }`. An encounter takes every kit
+- **`parts`:** the parts, in the order the page renders them, each
+  `{ "part": "<kind>", … }`. An encounter takes every
   part but a module's own ([Modules](#modules)): `prose`, `description`,
   `dm-guide`, `roster`, `spawn-table`, `sequence`, `table`, `loot`, and
   `map`. Exactly one part is a roster or a spawn table (error).
@@ -1122,7 +1122,7 @@ add `show` ([Arrangements](content-model.md#arrangements)).
 
 An encounter derives its side of difficulty (below). Encounters come only by
 request; they have no gap buckets. Its page renders its parts in order
-(`encounter-page`, [Kit parts](site.md#kit-parts)), then a Difficulty
+(`encounter-page`, [Parts](site.md#parts)), then a Difficulty
 section ([Difficulty calculator](site.md#difficulty-calculator)). In the
 Library its facets are XP, `derived.xp`, a span
 ([Type registry](site.md#type-registry)) that matches a range filter it
@@ -1173,7 +1173,7 @@ is custom. `schemas/module.schema.json` describes it. There's no tier
 between an encounter and a module: a dungeon is a module that uses fewer
 parts. Its `stats` hold:
 
-- **`parts`:** the kit parts, in story order. A module takes the shared
+- **`parts`:** the parts, in story order. A module takes the shared
   parts `prose`, `description`, `dm-guide`, `sequence`, `table`, and `map`
   ([Encounters](#encounters)), and two of its own, below; rosters, spawn
   tables, and loot are its encounters'.
@@ -1213,7 +1213,7 @@ arrangements it contains in story order, each contained module with its own
 maps its `map` parts show, its own and its contained arrangements', through
 nested modules. Its page is the `module-page` template, and its card shows
 its name, length, levels, and summary
-([Kit parts](site.md#kit-parts)).
+([Parts](site.md#parts)).
 
 ### Embedded stat blocks
 

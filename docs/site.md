@@ -639,7 +639,7 @@ structured summary of their sections:
   A group's heading links to its section when it has an id. An item with no
   id (`TocItem` in `site/src/lib/accordion.ts`) is a label that links
   nowhere, and one with an `href` links to another page, as a module's
-  contained arrangements do ([Kit parts](#kit-parts)).
+  contained arrangements do ([Parts](#parts)).
 - **A link to a section**, or to anything inside one, opens it and every
   section around it, then scrolls to it: on load, on a new hash, and on a
   click on a link to the hash already showing. This includes every link to a
@@ -1341,7 +1341,7 @@ the margin follows the sheet, its sections flowing in columns.
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
       skills. On a module page (`ModuleGlanceStrip.astro`), the module's
-      [lines](#kit-parts), Length, Levels, Encounters, and Maps, each value set
+      [lines](#parts), Length, Levels, Encounters, and Maps, each value set
       large in the display face; the template then leaves its lines out of the
       body (`omitIntro`).
   11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
@@ -1392,10 +1392,10 @@ the margin follows the sheet, its sections flowing in columns.
     entry's page has no sections to collapse.
   - **Lore** (`description`) opens with a drop cap in the type's accent, three
     lines deep in the display face, under a thin rule, in the secondary ink.
-  - An encounter's page renders its kit parts ([Kit parts](#kit-parts)), then
+  - An encounter's page renders its parts ([Parts](#parts)), then
     adds a **Difficulty** section after its template
     ([Difficulty calculator](#difficulty-calculator)). A module's page opens
-    with its structured summary, then renders its kit parts.
+    with its structured summary, then renders its parts.
 - **The provenance line** sits at the foot of the sheet, under a thin rule:
   created and updated dates, without naming the entry's source issues (an entry
   page links nothing on GitHub outside the contents sidebar's foot). An
@@ -1631,14 +1631,14 @@ through the ruleset's `difficulty.ts`.
   from the derived values.
 - Template tests render components with Astro's container API.
 
-### Kit parts
+### Parts
 
-An arrangement's page renders its kit parts
+An arrangement's page renders its parts
 ([Arrangements](content-model.md#arrangements)) in the order its
 `stats.parts` lists them, each by its shared component in
-`site/src/components/kit/`, so every arrangement reads alike. The
+`site/src/components/arrangement/`, so every arrangement reads alike. The
 `encounter-page` template is the encounter's name and summary, then its
-parts (`KitParts`). The `module-page` template is the module's name and
+parts (`Parts`). The `module-page` template is the module's name and
 summary, its lines, its structured summary, then its parts (below), on
 screen down a timeline. Each
 part is a section under its heading, one level below the entry's name:
@@ -1646,8 +1646,8 @@ Description, Running the Encounter or Running the Module (`dm-guide`),
 Creatures (a roster or spawn table), Sequence, Loot, Map, and Hook; a `prose`
 part under its `title`, or none; a `table` under none, since its title is
 its caption; and an `arrangement` under its contained entry's name.
-Headings and other composed text come from the phrase book's `kit.`
-sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
+Headings and other composed text come from the phrase book's `part.`
+sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 
 - **Refs.** Each ref object reads as a line, a ref row
   ([Components](site/components.md#component-reference) "Entry row"): its count
@@ -1664,14 +1664,14 @@ sentences and its `coin` vocabulary, through `site/src/lib/kit.ts`.
   `site/src/lib/library.ts`).
 - **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
-  ([Gallery](#gallery) "Cards", `kitGallery` and
+  ([Gallery](#gallery) "Cards", `partGallery` and
   `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
   carousel's row ([Components](site/components.md#component-reference)
   "Carousel") named by their type's plural, as a hook's preset characters
   are. In a list (a roster, a
   hook, a map part), such a ref has no line unless the line says more than
-  the card, a count or a note (`listedRef` in `site/src/lib/kit.ts`); a
+  the card, a count or a note (`listedRef` in `site/src/lib/arrangement.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
   (`CardGallery.tsx`), so each bookmark keeps the Collection; a preview
   fragment's have no bookmarks. A contained arrangement shown as a link or a

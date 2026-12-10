@@ -1085,14 +1085,14 @@
   .callout--read-aloud {
     border-radius: 0;
     border-inline-start: var(--border-width-strong) solid var(--accent);
-    background: var(--kit-read-aloud-bg);
+    background: var(--read-aloud-bg);
     padding: var(--space-2xs) var(--space-s);
   }
 
   :where(.statblock[data-mode='screen']) .callout--read-aloud {
-    border-inline-start-width: var(--kit-read-aloud-bar-width);
-    border-radius: var(--kit-read-aloud-radius);
-    background: var(--kit-read-aloud-screen-bg);
+    border-inline-start-width: var(--read-aloud-bar-width);
+    border-radius: var(--read-aloud-radius);
+    background: var(--read-aloud-screen-bg);
     font-style: italic;
   }
 

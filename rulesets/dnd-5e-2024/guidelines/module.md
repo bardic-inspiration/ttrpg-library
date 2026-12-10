@@ -2,7 +2,7 @@
 
 How to write a `module` entry. The schema is `schemas/module.schema.json`,
 and [Modules](../../../docs/rulesets.md#modules) describes it; its parts are
-the kit's ([Arrangements](../../../docs/content-model.md#arrangements)). This
+the shared arrangement parts ([Arrangements](../../../docs/content-model.md#arrangements)). This
 file covers what the schema and the checks can't: what a module is for,
 names, and prose.
 

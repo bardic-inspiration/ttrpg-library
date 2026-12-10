@@ -1,7 +1,7 @@
 ---
-// A module's page (registry template `module-page`, docs/site.md#templates, docs/site.md#kit-parts):
+// A module's page (registry template `module-page`, docs/site.md#templates, docs/site.md#parts):
 // its name and summary, its length, levels, and the encounters and maps it contains (which a detail
-// page's hero shows instead), then on screen the structured summary of its parts, then its kit parts
+// page's hero shows instead), then on screen the structured summary of its parts, then its parts
 // in order, each ref as its `show` says. On screen its front matter (the parts before its first map or
 // contained arrangement) comes first, then the rest of its parts are cards down a compact timeline whose medals
 // number its encounters and maps; a contained encounter, and a ref shown as a card or thumbnail, is
@@ -10,13 +10,13 @@
 // the detail page shows itself as lore, follows the parts. A module embedded as a card has no summary
 // or anchors of its own.
 import type { DerivedModule, ModuleStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { arrangementCard, type KitContext } from '../../lib/kit';
+import { arrangementCard, type ArrangementContext } from '../../lib/arrangement';
 import { diagramSource } from '../../lib/map';
 import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../../lib/module';
 import type { TemplateProps } from '../../lib/template';
 import { entryKey } from '../../../../scripts/validate/refs';
-import KitPart from '../kit/KitPart.astro';
-import KitParts from '../kit/KitParts.astro';
+import Part from '../arrangement/Part.astro';
+import Parts from '../arrangement/Parts.astro';
 import Facts from '../shared/Facts.astro';
 import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
@@ -33,7 +33,7 @@ const s = entry.stats as ModuleStats;
 const d = derived as Partial<DerivedModule>;
 const sub = level + 1;
 const byKey = new Map(shown.map((loaded) => [entryKey(loaded.entry), loaded]));
-const kit: KitContext = {
+const context: ArrangementContext = {
   refs,
   shown: byKey,
   mode,
@@ -59,19 +59,19 @@ const medals = partMedals(timeline);
   <Contents items={summary} />
   {mode === 'screen' ? (
     <>
-      {s.parts.slice(0, start).map((part, index) => <KitPart part={part} kit={kit} id={ids[index]} />)}
+      {s.parts.slice(0, start).map((part, index) => <Part part={part} context={context} id={ids[index]} />)}
       {timeline.length > 0 && (
         <Timeline compact class="module-timeline">
           {timeline.map((part, i) => (
-            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, kit)}>
-              <KitPart part={part} kit={kit} id={ids[start + i]} />
+            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, context)}>
+              <Part part={part} context={context} id={ids[start + i]} />
             </TimelineItem>
           ))}
         </Timeline>
       )}
     </>
   ) : (
-    <KitParts parts={s.parts} kit={kit} ids={ids} />
+    <Parts parts={s.parts} context={context} ids={ids} />
   )}
   <LoreBlock title="Lore" text={entry.description} mode={mode} level={sub} refs={refs} />
 </StatBlock>
@@ -79,14 +79,14 @@ const medals = partMedals(timeline);
 <style>
   @layer components {
     /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */
-    :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .kit-part > .statblock-heading) {
+    :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .part > .statblock-heading) {
       font-size: var(--feature-title-size);
       padding-block-end: 0;
       border-block-end: 0;
     }
 
     /* A contained arrangement's Library card stands on the timeline in place of the item's card, as wide. */
-    :global(.module-timeline .feature-timeline__card--bare .kit-library-cards) {
+    :global(.module-timeline .feature-timeline__card--bare .part-library-cards) {
       grid-template-columns: minmax(0, 1fr);
     }
   }

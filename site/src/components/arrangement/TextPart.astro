@@ -1,0 +1,17 @@
+---
+// A part that is one text (docs/site.md#parts): `prose`, `description`, which reads aloud
+// and so is a read-aloud Callout, or `dm-guide`.
+import type { ArrangementContext } from '../../lib/arrangement';
+import Callout from '../shared/Callout.astro';
+import RulesText from '../templates/parts/RulesText.astro';
+
+interface Props {
+  text: string;
+  /** Player-facing text, read aloud or paraphrased. */
+  readAloud?: boolean;
+  context: ArrangementContext;
+}
+
+const { text, readAloud = false, context } = Astro.props;
+---
+{readAloud ? <Callout variant="read-aloud"><RulesText text={text} refs={context.refs} /></Callout> : <RulesText text={text} refs={context.refs} />}

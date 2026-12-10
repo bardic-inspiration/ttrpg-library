@@ -1,5 +1,5 @@
 // An entry's key line, read as its type's list reads it, and the Library's card for an entry a page
-// shows outside a list (docs/site.md#kit-parts), both from the entry loaded at build time.
+// shows outside a list (docs/site.md#parts), both from the entry loaded at build time.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { entryKey } from '../../../scripts/validate/refs.ts';
@@ -14,7 +14,7 @@ import { entryPath, type Entry, type LoadedEntry } from './library.ts';
 import { phraseBook } from './phrases.ts';
 import { loadRules } from './rules.ts';
 import { cardSubtitle, entrySubtitle } from './subtitle.ts';
-import type { KitContext } from './kit.ts';
+import type { ArrangementContext } from './arrangement.ts';
 import { typeKey } from './type-key.ts';
 import { url } from './url.ts';
 
@@ -95,15 +95,15 @@ export function entryCard({ entry, derived }: LoadedEntry, names: Map<string, st
   };
 }
 
-/** What a kit part's Library cards need to show as a CardGallery (docs/site.md#kit-parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
-export function kitGallery(
+/** What a part's Library cards need to show as a CardGallery (docs/site.md#parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
+export function partGallery(
   entries: LoadedEntry[],
-  kit: Pick<KitContext, 'level' | 'refs' | 'diagram'>,
-  level = Math.min(kit.level + 1, 6),
+  context: Pick<ArrangementContext, 'level' | 'refs' | 'diagram'>,
+  level = Math.min(context.level + 1, 6),
 ): { cards: EntryCardData[]; level: number; layout: 'grid' | 'carousel'; label?: string; class: string } {
-  const cards = entries.map((loaded) => entryCard(loaded, kit.refs.names, loaded.entry.type === 'map' ? kit.diagram(entryKey(loaded.entry)) : undefined));
+  const cards = entries.map((loaded) => entryCard(loaded, context.refs.names, loaded.entry.type === 'map' ? context.diagram(entryKey(loaded.entry)) : undefined));
   const types = [...new Set(entries.map(({ entry }) => entry.type))];
   const typeName = types.length === 1 ? registry[entries[0]!.entry.ruleset]?.types[types[0]!]?.plural : undefined;
   const row = entries.length > 1;
-  return { cards, level, layout: row ? 'carousel' : 'grid', label: row ? (typeName ?? 'Entries') : undefined, class: 'kit-library-cards' };
+  return { cards, level, layout: row ? 'carousel' : 'grid', label: row ? (typeName ?? 'Entries') : undefined, class: 'part-library-cards' };
 }

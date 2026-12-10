@@ -353,7 +353,7 @@ out and adapt.
 | **Content** | Typed entries: creatures, items, spells, characters… | Rules: "casts", "grants", "requires" |
 | **Arrangements** | Encounters, modules | Inventory: what's included, where it is, how it shows |
 
-- **The kit.** An arrangement's `stats.parts` is an ordered list of kit
+- **Parts.** An arrangement's `stats.parts` is an ordered list of
   parts, each `{ "part": "<kind>", … }`, rendered in order, so every
   arrangement reads alike. The parts are a ruleset's shared definitions,
   and each arrangement type's schema allows its own subset.
