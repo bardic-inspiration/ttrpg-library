@@ -12,7 +12,8 @@ import EncounterDifficulty from '../../../components/encounter/EncounterDifficul
 import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../lib/library';
 import { buildMarginIndex } from '../../../lib/margin';
 import { loadRules } from '../../../lib/rules';
-import { hasCalculator } from '../../../lib/encounter';
+import { hasCalculator, partyCharacters } from '../../../lib/encounter';
+import type { PartyCharacter } from '../../../lib/party';
 import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
 import { formerTypes } from '../../../lib/redirects';
 import type { RefTarget } from '../../../lib/refs';
@@ -22,7 +23,7 @@ import { typeFacetData } from '../../../lib/gallery/facet-data';
 import registry from '@library/config/types.json';
 
 type Props =
-  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; similar: RefTarget[]; facetData: FacetData; moved?: undefined }
+  | { loaded: LoadedEntry; names: Map<string, string>; paths: Map<string, string>; targets: Map<string, RefTarget>; similar: RefTarget[]; facetData: FacetData; characters: PartyCharacter[]; moved?: undefined }
   | { moved: { name: string; to: string } };
 
 export const getStaticPaths = (() => {
@@ -42,10 +43,11 @@ export const getStaticPaths = (() => {
     }
     return cached;
   };
+  const characters = partyCharacters(all);
   const built = sampleEntries(all);
   const pages = built.map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
-    props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded), facetData: facetDataFor(loaded.entry.ruleset, loaded.entry.type) } as Props,
+    props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded), facetData: facetDataFor(loaded.entry.ruleset, loaded.entry.type), characters } as Props,
   }));
   const moved = formerTypes(reg).flatMap((former) =>
     built
@@ -96,7 +98,7 @@ const props = Astro.props;
         entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
       />
       {hasCalculator(props.loaded.entry) && (
-        <EncounterDifficulty stats={props.loaded.entry.stats as EncounterStats} derived={props.loaded.derived as unknown as DerivedEncounter} />
+        <EncounterDifficulty stats={props.loaded.entry.stats as EncounterStats} derived={props.loaded.derived as unknown as DerivedEncounter} characters={props.characters} />
       )}
     </EntryDetail>
   </Base>

@@ -1,15 +1,16 @@
-// The difficulty calculator (docs/site.md#difficulty-calculator), an island on the encounter page. The
-// reader enters the party, each character's level, added and removed; it starts at four characters of
-// level 1 and is kept in local storage (`site/src/lib/party.ts`), so it carries to the next encounter.
-// It shows the party's three budgets, the encounter's XP, and the result: one line for a roster, or
-// one row per spawn table row with its minimum, average, and maximum. It renders nothing until it
-// mounts, so without JavaScript the page shows only the encounter's XP and E.
-import { useEffect, useRef, useState } from 'preact/hooks';
+// The difficulty calculator (docs/site.md#difficulty-calculator), an island on the encounter page. It is
+// one container: the encounter's XP first, large, with E beside it and what it reads for the party; the
+// party's three budgets; then the party, entered as a size and a level for each member, each member
+// optionally taken from the library's characters. The party starts at four characters of level 1 and is
+// kept in local storage (`site/src/lib/party.ts`), so it carries to the next encounter. It renders
+// nothing until it mounts, so without JavaScript the page shows only the encounter's XP and E.
+import { useEffect, useState } from 'preact/hooks';
 import { DIFFICULTIES, difficultyOf, partyBudget } from '../../../../rulesets/dnd-5e-2024/difficulty.ts';
 import type { Budget, Difficulty, DifficultyResult, XpSpan } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { MAX_LEVEL, onPartyChange, readParty, writeParty } from '../../lib/party.ts';
-import Button from '../shared/Button.tsx';
-import DataTable from '../shared/DataTable.tsx';
+import { clampLevel, MAX_LEVEL, MAX_PARTY, onPartyChange, readParty, writeParty, type PartyCharacter } from '../../lib/party.ts';
+import Button, { buttonClass } from '../shared/Button.tsx';
+import NumberField from '../shared/NumberField.tsx';
+import Popover from '../shared/Popover.tsx';
 import './calculator.css';
 
 /** The encounter's side: a roster's XP, or each spawn table row's span, in difficulty order. */
@@ -19,8 +20,12 @@ export interface DifficultyCalculatorProps {
   /** The XP Budget per Character table, levels 1–20. */
   budgets: Budget[];
   encounter: EncounterXp;
+  /** The encounter's environment multiplier as the page says it, "×1.25 (note)". */
+  environment: string;
   /** Each difficulty's display name, from the ruleset's vocabulary. */
   labels: Record<DifficultyResult, string>;
+  /** The library's characters, each offered to fill a party member. */
+  characters?: PartyCharacter[];
   /** The heading level of the calculator's own headings. */
   level?: 3 | 4;
   /** Set in tests: render as mounted, without waiting for the effect. */
@@ -30,68 +35,70 @@ export interface DifficultyCalculatorProps {
 /** XP as the page shows it: whole, with thousands separators. The comparison uses the unrounded value. */
 export const formatXp = (xp: number): string => `${Math.round(xp).toLocaleString('en-US')} XP`;
 
-const LEVELS = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1);
+/** The same, as a span: "75 – 150 XP". */
+const formatSpan = ({ min, max }: XpSpan): string => `${Math.round(min).toLocaleString('en-US')} – ${formatXp(max)}`;
 
-export default function DifficultyCalculator({ budgets, encounter, labels, level = 3, ready = false }: DifficultyCalculatorProps) {
+export default function DifficultyCalculator({ budgets, encounter, environment, labels, characters = [], level = 3, ready = false }: DifficultyCalculatorProps) {
   const [party, setParty] = useState<number[] | null>(ready ? readParty() : null);
-  const root = useRef<HTMLDivElement>(null);
-  // After an add or a remove, the level select to move focus to.
-  const focusNext = useRef<number | null>(null);
+  // The library character each member was taken from, by position. It names the member only while the
+  // member's level is still that character's.
+  const [picks, setPicks] = useState<Record<number, PartyCharacter>>({});
 
   useEffect(() => {
     setParty(readParty());
     return onPartyChange(() => setParty(readParty()));
   }, []);
 
-  useEffect(() => {
-    if (focusNext.current === null) return;
-    root.current?.querySelectorAll<HTMLSelectElement>('select')[focusNext.current]?.focus();
-    focusNext.current = null;
-  }, [party]);
-
   if (!party) return null;
 
   const Heading = `h${level}` as 'h3' | 'h4';
   const budget = partyBudget(party, { xpBudgetPerCharacter: budgets });
   const reads = (xp: number) => labels[difficultyOf(xp, budget)];
-  const change = (next: number[], focus: number | null) => {
-    focusNext.current = focus;
-    writeParty(next);
+  const setSize = (size: number) => writeParty(Array.from({ length: size }, (_, i) => party[i] ?? party[party.length - 1] ?? 1));
+  const setLevel = (i: number, value: number) => writeParty(party.map((l, j) => (j === i ? value : l)));
+  const pick = (i: number, character: PartyCharacter) => {
+    setPicks({ ...picks, [i]: character });
+    setLevel(i, clampLevel(character.level));
+  };
+  const clear = (i: number) => {
+    const { [i]: _dropped, ...rest } = picks;
+    setPicks(rest);
   };
 
   return (
-    <div class="calculator" ref={root}>
-      <section class="calculator__party" aria-labelledby="calculator-party">
-        <Heading id="calculator-party">Your party</Heading>
-        <ol class="calculator__characters">
-          {party.map((characterLevel, i) => (
-            <li key={i} class="calculator__character">
-              <label for={`calculator-level-${i}`}>Character {i + 1}</label>
-              <select
-                id={`calculator-level-${i}`}
-                value={String(characterLevel)}
-                onChange={(e) => change(party.map((l, j) => (j === i ? Number((e.currentTarget as HTMLSelectElement).value) : l)), null)}
-              >
-                {LEVELS.map((l) => (
-                  <option key={l} value={String(l)}>
-                    Level {l}
-                  </option>
+    <div class="calculator">
+      <section class="calculator__result" aria-label="Encounter XP for your party">
+        <div aria-live="polite">
+          {encounter.kind === 'roster' ? (
+            <>
+              <p class="calculator__xp">
+                <strong>{formatXp(encounter.xp)}</strong>
+                <span class="calculator__environment">Environment {environment}</span>
+              </p>
+              <p class="calculator__verdict">
+                For your party: <strong>{reads(encounter.xp)}</strong>
+              </p>
+            </>
+          ) : (
+            <>
+              <ul class="calculator__rows">
+                {encounter.rows.map((row) => (
+                  <li key={row.difficulty}>
+                    <span class="label">{labels[row.difficulty]} row</span>
+                    <strong class="calculator__xp">{formatXp(row.xp.average)}</strong>
+                    <span class="calculator__span">{formatSpan(row.xp)}</span>
+                    <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
+                  </li>
                 ))}
-              </select>
-              <Button
-                disabled={party.length === 1}
-                onClick={() => change(party.filter((_, j) => j !== i), Math.min(i, party.length - 2))}
-              >
-                Remove<span class="visually-hidden"> character {i + 1}</span>
-              </Button>
-            </li>
-          ))}
-        </ol>
-        <Button onClick={() => change([...party, party[party.length - 1] ?? 1], party.length)}>Add character</Button>
+              </ul>
+              <p class="calculator__environment">Average XP per row, then its minimum to maximum. Environment {environment}</p>
+            </>
+          )}
+        </div>
       </section>
 
       <section aria-labelledby="calculator-budgets">
-        <Heading id="calculator-budgets">Budgets</Heading>
+        <Heading id="calculator-budgets">Party budget</Heading>
         <dl class="calculator__budgets">
           {DIFFICULTIES.map((d) => (
             <div key={d}>
@@ -102,40 +109,63 @@ export default function DifficultyCalculator({ budgets, encounter, labels, level
         </dl>
       </section>
 
-      <section aria-labelledby="calculator-result">
-        <Heading id="calculator-result">For your party</Heading>
-        <div aria-live="polite">
-          {encounter.kind === 'roster' ? (
-            <p class="calculator__line">
-              {formatXp(encounter.xp)}: <strong>{reads(encounter.xp)}</strong>
-            </p>
-          ) : (
-            <DataTable
-              layout="static"
-              class="calculator__rows"
-              rowHeader
-              label="Row, Minimum, Average, Maximum"
-              columns={[
-                { key: 'row', label: 'Row' },
-                { key: 'min', label: 'Minimum' },
-                { key: 'average', label: 'Average' },
-                { key: 'max', label: 'Maximum' },
-              ]}
-              rows={encounter.rows.map((row) => ({
-                key: row.difficulty,
-                header: labels[row.difficulty],
-                cells: Object.fromEntries(
-                  (['min', 'average', 'max'] as const).map((at) => [
-                    at,
-                    <>
-                      {formatXp(row.xp[at])}: <strong>{reads(row.xp[at])}</strong>
-                    </>,
-                  ]),
-                ),
-              }))}
-            />
-          )}
-        </div>
+      <section aria-labelledby="calculator-party">
+        <Heading id="calculator-party">Your party</Heading>
+        <NumberField id="calculator-size" label="Party size" value={party.length} min={1} max={MAX_PARTY} onChange={setSize} />
+        <ol class="calculator__characters">
+          {party.map((characterLevel, i) => {
+            const picked = picks[i]?.level === characterLevel ? picks[i] : undefined;
+            return (
+              <li key={i} class="calculator__character">
+                <NumberField
+                  id={`calculator-level-${i}`}
+                  label={picked ? picked.name : `Character ${i + 1}`}
+                  value={characterLevel}
+                  min={1}
+                  max={MAX_LEVEL}
+                  onChange={(value) => setLevel(i, value)}
+                />
+                {characters.length > 0 && (
+                  <>
+                    <Popover
+                      id={`calculator-library-${i}`}
+                      label="Characters library"
+                      class="calculator__library"
+                      buttonClass={buttonClass('secondary')}
+                      active={picked !== undefined}
+                      trigger={picked ? 'Change character' : 'Pick from library'}
+                    >
+                      {(close) => (
+                        <ul class="calculator__options">
+                          {characters.map((c) => (
+                            <li key={c.id}>
+                              <Button
+                                variant="ghost"
+                                class="calculator__option"
+                                onClick={() => {
+                                  pick(i, c);
+                                  close();
+                                }}
+                              >
+                                <span>{c.name}</span>
+                                <span class="meta">Level {c.level}</span>
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </Popover>
+                    {picked && (
+                      <Button variant="ghost" onClick={() => clear(i)}>
+                        Clear<span class="visually-hidden"> character for member {i + 1}</span>
+                      </Button>
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       </section>
     </div>
   );

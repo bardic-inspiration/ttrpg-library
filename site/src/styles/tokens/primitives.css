@@ -204,6 +204,9 @@
     --size-bookmark: 2rem;
     /* Type lists: a filter button's height, a filter popover's largest size, and a card's diagram's height. */
     --size-filter-button: 2.3rem;
+    --size-number-field: 5rem;
+    --size-calculator-row: 10rem;
+    --size-calculator-label: 10rem;
     --size-popover-width: 20rem;
     --size-popover-height: 26rem;
     --size-card-diagram: 9rem;
