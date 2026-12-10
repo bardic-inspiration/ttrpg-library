@@ -8,6 +8,8 @@ import type { ArrangementContext } from '../../lib/arrangement';
 import { diagramSource } from '../../lib/map';
 import type { TemplateProps } from '../../lib/template';
 import { entryKey } from '../../../../scripts/validate/refs';
+import registry from '@library/config/types.json';
+import { typeDirectives } from '../../../../lib/directives/registry';
 import Parts from '../arrangement/Parts.astro';
 import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';
@@ -25,6 +27,7 @@ const context: ArrangementContext = {
   shown: byKey,
   mode,
   level: sub,
+  directives: typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type),
   diagram: (key) => diagrams?.get(key) ?? diagramSource(byKey.get(key)!.entry),
   ...(diagrams && { diagrams }),
   // A preview fragment runs no islands, so its cards have no bookmarks.

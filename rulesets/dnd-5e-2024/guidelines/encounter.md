@@ -42,6 +42,11 @@ Every encounter is custom: the SRD prints none
   two to four sentences, read aloud or paraphrased.
 - A `dm-guide` part says how to run it: what the creatures want, and when
   they flee or surrender.
+- In a guide, write ordered steps with no trigger or victory (turn order, a
+  puzzle's steps) as a numbered list, or `:::timeline numbers` to number the
+  markers. Use a `sequence` part for a fight's stages, and
+  `:::callout title="…"` for a DM-only aside. Never a callout for read-aloud
+  text: that is the `description` part.
 - A sequence's stages each say what the creatures do on their turns, then
   what moves play on.
 

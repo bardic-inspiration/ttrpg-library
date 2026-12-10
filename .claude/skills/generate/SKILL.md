@@ -539,7 +539,10 @@ For each module, innermost first:
    roster, spawn table, or loot: those are its encounters'. Every text is
    markdown-subset text with `{ref:…}` tokens (**Text** in the Entries
    procedure); a character or creature is a token in a part's text or a
-   hook's ref, never a part of its own. Add `show` only where the page
+   hook's ref, never a part of its own. In a `dm-guide`, ordered steps with no
+   trigger or victory are a numbered list or `:::timeline numbers`, a fight's
+   stages a `sequence`, and a DM-only aside `:::callout title="…"`; never a
+   callout for read-aloud text (the `description` part). Add `show` only where the page
    should show a ref otherwise than its default
    ([Arrangements](../../../docs/content-model.md#arrangements)).
 5. **Write the entry.** Write it to `content/<ruleset>/<type>/<id>.json`

@@ -51,6 +51,7 @@ import EntryRow from '../components/shared/EntryRow.astro';
 import EntryRowPreact, { RowList } from '../components/shared/EntryRow.tsx';
 import PageHero from '../components/shared/PageHero.astro';
 import Sheet from '../components/shared/Sheet.astro';
+import RulesText from '../components/templates/parts/RulesText.astro';
 import Timeline from '../components/templates/parts/Timeline.astro';
 import TimelineItem from '../components/templates/parts/TimelineItem.astro';
 import Tag from '../components/shared/Tag.tsx';
@@ -415,6 +416,15 @@ const modes = ['screen', 'capture'] as const;
         <TimelineItem as="div" medal={{ num: 1 }} bare><p>The lookout whistles; the camp wakes.</p></TimelineItem>
         <TimelineItem as="div" medal={{ num: 2 }} bare><p>Reinforcements arrive from the east.</p></TimelineItem>
       </Timeline>
+
+      <h3>Text directives</h3>
+      <p class="measure">In an encounter's or module's text, a guide's list of two or more items is a dot timeline, <code>:::timeline numbers</code> numbers it, and <code>:::callout</code> is a note box.</p>
+      <RulesText
+        refs={{ names: new Map(), ruleset: 'dnd-5e-2024' }}
+        directives
+        lists
+        text={'Turn order:\n\n- Everyone rolls initiative.\n- The lookout acts first.\n\n:::timeline numbers\n1. The bell rings.\n2. Each player bids.\n:::\n\n:::callout title="Aside"\nIf the party skips the bell, the guards arrive early.\n:::'}
+      />
 
       <h3>Entry rows</h3>
       <p class="measure">One link per entry: its name, ellipsized; its key line in its type's accent; an optional second line. Rows flow in as many columns as fit.</p>

@@ -79,11 +79,11 @@ serve. Details of each are in [Component reference](#component-reference).
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
 | Row / RowList | `EntryRow.tsx`, `EntryRow.astro` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
-| Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text |
+| Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
-| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps |
+| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
 | Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
 
 The set also holds the interaction primitives the patterns above build on:

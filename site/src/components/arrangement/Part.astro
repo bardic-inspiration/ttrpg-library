@@ -29,9 +29,9 @@ const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context)
 <section class="part flow" data-part={part.part} id={id}>
   {heading !== undefined && <Heading level={context.level} class="statblock-heading">{heading}</Heading>}
   {part.part === 'prose' || part.part === 'dm-guide' ? (
-    <TextPart text={part.text} context={context} />
+    <TextPart text={part.text} kind={part.part} context={context} />
   ) : part.part === 'description' ? (
-    <TextPart text={part.text} readAloud context={context} />
+    <TextPart text={part.text} kind={part.part} readAloud context={context} />
   ) : part.part === 'roster' ? (
     <>
       {listed(part.creatures).length > 0 && <PartRefs views={listed(part.creatures).map(refView)} context={context} />}
@@ -45,7 +45,7 @@ const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context)
     <LootPart rows={part.rows} context={context} />
   ) : part.part === 'hook' ? (
     <>
-      <TextPart text={part.text} context={context} />
+      <TextPart text={part.text} kind={part.part} context={context} />
       {listed(part.refs ?? []).length > 0 && <PartRefs views={listed(part.refs ?? []).map(refView)} context={context} />}
       <PartCards part={part} context={context} />
     </>

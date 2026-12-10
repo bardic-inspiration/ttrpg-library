@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import RulesText from '../../site/src/components/templates/parts/RulesText.astro';
+import { loadRegistry } from '../../lib/directives/registry.ts';
+import { createContainer } from './container.ts';
+
+const screen = { names: new Map(), ruleset: 'dnd-5e-2024' };
+const print = { ...screen, plain: true };
+const render = async (text: string, props: Record<string, unknown>) =>
+  (await (await createContainer()).renderToString(RulesText, { props: { text, ...props } })).replace(/ data-astro-cid-\w+/g, '');
+
+const guide = 'Intro line.\n\n- First\n- Second\n\nOutro line.';
+
+describe('RulesText directives and the list default (docs/content-model.md#directives)', () => {
+  it('shows a two-item list on a dot timeline on screen, keeping the text around it', async () => {
+    const html = await render(guide, { refs: screen, directives: true, lists: true });
+    expect(html).toContain('feature-timeline');
+    expect(html).not.toContain('<ul>');
+    expect(html).toContain('Intro line.');
+    expect(html).toContain('Outro line.');
+    expect(html.match(/class="feature-timeline__item[ "]/g)).toHaveLength(2);
+  });
+
+  it('keeps the list as a list in print and capture', async () => {
+    const html = await render(guide, { refs: print, directives: true, lists: true });
+    expect(html).toContain('<ul>');
+    expect(html).not.toContain('feature-timeline');
+  });
+
+  it('leaves a one-item list, a list-free guide, and a part without the list default as they are', async () => {
+    const one = 'Intro.\n\n- Only';
+    expect(await render(one, { refs: screen, directives: true, lists: true })).toContain('<ul>');
+    expect(await render('Plain.', { refs: screen, directives: true, lists: true })).not.toContain('feature-timeline');
+    const prose = await render(guide, { refs: screen, directives: true });
+    expect(prose).toContain('<ul>');
+    expect(prose).not.toContain('feature-timeline');
+  });
+
+  it('renders text unchanged without directives or lists', async () => {
+    const html = await render(`${guide}\n\n:::callout title="X"\nBody\n:::`, { refs: screen });
+    expect(html).toContain('<ul>');
+    expect(html).not.toContain('feature-timeline');
+  });
+
+  it('renders :::timeline numbers as medals on screen and an ordered list in print', async () => {
+    const text = ':::timeline numbers\n- Bell rings.\n- Everyone bids.\n:::';
+    const on = await render(text, { refs: screen, directives: true });
+    expect(on).toContain('feature-timeline');
+    expect(on).toContain('Bell rings.');
+    expect(on).toContain('>1<');
+    expect(on).toContain('>2<');
+    const off = await render(text, { refs: print, directives: true });
+    expect(off).toContain('<ol>');
+    expect(off).not.toContain('feature-timeline');
+  });
+
+  it('keeps nested lists inside their timeline item', async () => {
+    const html = await render(':::timeline\n1. One\n   - inner\n2. Two\n:::', { refs: screen, directives: true });
+    expect(html.match(/class="feature-timeline__item[ "]/g)).toHaveLength(2);
+    expect(html).toContain('inner');
+  });
+
+  it('renders :::callout as a note on screen, and a bold title then the body in print', async () => {
+    const text = ':::callout title="Careful"\nThe floor is trapped.\n:::';
+    const on = await render(text, { refs: screen, directives: true });
+    expect(on).toContain('callout__title');
+    expect(on).toContain('Careful');
+    expect(on).toContain('The floor is trapped.');
+    const off = await render(text, { refs: print, directives: true });
+    expect(off).toContain('<strong>Careful</strong>');
+    expect(off).toContain('The floor is trapped.');
+    expect(off).not.toContain('callout');
+  });
+
+  it('has a renderer for every directive in the registry', () => {
+    const source = readFileSync(new URL('../../site/src/components/templates/parts/RulesText.astro', import.meta.url), 'utf8');
+    for (const name of Object.keys(loadRegistry())) expect(source, name).toContain(`segment.name === '${name}'`);
+  });
+});

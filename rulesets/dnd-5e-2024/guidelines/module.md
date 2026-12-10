@@ -51,6 +51,11 @@ Every module is custom: the SRD prints none
   are its `refs`, each with the `show` the page should give it.
 - A `dm-guide` part says how to run the whole: the order the parts can
   play in, and what changes when the party skips one.
+- In a guide, write ordered steps with no trigger or victory (turn order, a
+  puzzle's steps) as a numbered list, or `:::timeline numbers` to number the
+  markers. Use a `sequence` part for a fight's stages, and
+  `:::callout title="…"` for a DM-only aside. Never a callout for read-aloud
+  text: that is the `description` part.
 
 ## Dependencies and SRD references
 

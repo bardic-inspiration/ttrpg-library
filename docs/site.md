@@ -1652,6 +1652,14 @@ a pipe table); and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `part.`
 sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 
+Text parts render through `RulesText`. Where the arrangement's type allows
+directives (`textDirectives`, [Directives](content-model.md#directives)), a
+`:::timeline` is a compact `Timeline` of dots, or of numbered medals with
+`numbers`, and a `:::callout` is a note `Callout` with its title. A `dm-guide`
+also shows each list of two or more items as a dot timeline. In print and
+capture, a timeline is its list (an ordered one with `numbers`) and a callout
+is its bold title then its body. A `description` never takes directives.
+
 - **Refs.** Each ref object reads as a line, a ref row
   ([Components](site/components.md#component-reference) "Entry row"): its count
   and its name linked (`2 × Bandit`, `1d4+1 × Bandit`), or its name alone when

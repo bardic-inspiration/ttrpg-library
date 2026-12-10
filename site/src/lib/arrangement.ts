@@ -175,4 +175,6 @@ export interface ArrangementContext {
    * bookmarks when the page runs islands: a module's page on screen.
    */
   libraryCards?: { bookmarks: boolean };
+  /** The arrangement type's text directives (`typeDirectives`): what its text parts may use, and the part types with the list default. */
+  directives?: { allow: Set<string>; lists: Set<string> };
 }
