@@ -10,6 +10,9 @@
 import { Lexer, type Tokens } from 'marked';
 import { listTimelines, splitDirectives, type Segment } from '../../../../../lib/directives/parse';
 import { escapeMarkdown, renderMarkdown, type TextRefs } from '../../../lib/markdown';
+import { rulesListConfig, tableListItems, type RulesListItem } from '../../../lib/rules-list';
+import { url } from '../../../lib/url';
+import RulesList from '../../rules/RulesList';
 import Callout from '../../shared/Callout.astro';
 import Timeline from './Timeline.astro';
 import TimelineItem from './TimelineItem.astro';
@@ -33,7 +36,8 @@ const html = directives || lists ? '' : renderMarkdown(source, refs);
 type View =
   | { kind: 'html'; html: string }
   | { kind: 'timeline'; numbers: boolean; items: string[] }
-  | { kind: 'callout'; title: string | undefined; html: string };
+  | { kind: 'callout'; title: string | undefined; html: string }
+  | { kind: 'rules-list'; items: RulesListItem[]; noun: string; html: string };
 
 const views: View[] = [];
 if (directives || lists) {
@@ -51,6 +55,11 @@ if (directives || lists) {
         const list = new Lexer().lex(segment.body).find((t): t is Tokens.List => t.type === 'list');
         views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs)) });
       }
+    } else if (segment.name === 'rules-list') {
+      const noun = typeof segment.options.noun === 'string' ? segment.options.noun : 'item';
+      const html = renderMarkdown(segment.body, refs);
+      if (plain) views.push({ kind: 'html', html });
+      else views.push({ kind: 'rules-list', items: tableListItems(segment.body, refs ?? { names: new Map(), ruleset: '' }), noun, html });
     } else if (segment.name === 'callout') {
       const title = typeof segment.options.title === 'string' ? segment.options.title : undefined;
       if (plain) {
@@ -74,6 +83,11 @@ if (directives || lists) {
             </TimelineItem>
           ))}
         </Timeline>
+      ) : view.kind === 'rules-list' ? (
+        <>
+          <RulesList client:load items={view.items} config={rulesListConfig(view.noun, false, undefined, view.noun)} base={url()} sourceLabel="" />
+          <noscript><Fragment set:html={view.html} /></noscript>
+        </>
       ) : (
         <Callout variant="note" title={view.title}>
           <Fragment set:html={view.html} />
