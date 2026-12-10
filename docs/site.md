@@ -1526,12 +1526,13 @@ through the ruleset's `difficulty.ts`.
     range counts as its minimum and one above it as its maximum; the box keeps
     what was typed until focus leaves it, then shows the value in force. A
     larger party adds members at the last member's level; a smaller one drops
-    members from the end. Where the library has characters, each member also
-    has a "Pick from library" popover, titled "Characters library", listing
-    them by name with their total level. Choosing one sets the member's level
-    to the character's, labels the member with the name, and closes the popover
-    with focus back on its button; Clear, or changing the level to another
-    number, drops the name. The names are not stored.
+    members from the end. Where the library has characters, each member's line
+    leads with a button named "Character N" that opens a popover, titled
+    "Characters library", listing them by name with their total level; the
+    level box follows it. Choosing one sets the member's level to the
+    character's and puts its name on the button, closing the popover with
+    focus back on the button; Clear, in the popover, or changing the level to
+    another number, drops the name. The names are not stored.
 - **XP shows whole,** rounded, with thousands separators; it's compared
   unrounded, so 112.5 XP reads above a Low budget of 112. Difficulties show
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and

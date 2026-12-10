@@ -61,10 +61,7 @@
   /* The breakdown: a closed disclosure under the total, holding a small numbered timeline of each part's XP. */
   .calculator__breakdown {
     margin-block-start: var(--space-xs);
-  }
-
-  /* The toggle reads at the verdict's size; the steps under it stay small. */
-  .calculator__breakdown > summary {
+    /* The toggle reads at the verdict's size; the steps under it stay small. */
     font-size: var(--font-size-lede);
   }
 
@@ -187,10 +184,10 @@
     }
   }
 
-  /* Each member's level field, library button, and Clear sit on one line, wrapping on a narrow screen. */
+  /* Each member is one line: the library button, named for the member or its character, then the level box. */
   .calculator__characters {
     display: grid;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -198,11 +195,28 @@
 
   .calculator__character {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2xs) var(--space-xs);
+    gap: var(--space-xs);
 
-    & > .number-field > label {
+    & > .calculator__library {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    & > .calculator__library > button {
+      inline-size: 100%;
+      display: flex;
+      justify-content: space-between;
+      text-align: start;
+    }
+
+    & > .calculator__library > button > .calculator__caret {
+      flex: none;
+      margin-inline-start: var(--space-xs);
+    }
+
+    /* Without a library, the label stays beside its box at a fixed width. */
+    &:not(:has(.calculator__library)) > .number-field > label {
       min-inline-size: var(--calculator-label-width);
     }
   }

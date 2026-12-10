@@ -211,29 +211,30 @@ describe('the calculator', () => {
 
   it('offers no library button without characters, and a Characters library popover for each member with them', async () => {
     await mount(BUGBEAR);
-    expect([...root.querySelectorAll('button')].some((b) => b.textContent === 'Pick from library')).toBe(false);
+    expect(root.querySelector('.calculator__library')).toBeNull();
     render(null, root);
     await mount(BUGBEAR, undefined, LIBRARY);
-    expect([...root.querySelectorAll('button')].filter((b) => b.textContent === 'Pick from library')).toHaveLength(4);
+    expect([...root.querySelectorAll('.calculator__library > button')].map((b) => b.textContent)).toEqual(['Character 1▾', 'Character 2▾', 'Character 3▾', 'Character 4▾']);
   });
 
   it('takes a member from the library: the character\'s level and name, until the level is changed or the character cleared', async () => {
     await mount(BUGBEAR, undefined, LIBRARY);
-    await act(() => button('Pick from library').click());
+    await act(() => button('Character 1▾').click());
     expect(root.querySelector('.floating')?.textContent).toContain('Characters library');
     await act(() => button('Aldric MarrowquillLevel 6').click());
     expect(levels()).toEqual([6, 1, 1, 1]);
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Aldric Marrowquill');
-    expect(button('Change character')).toBeTruthy();
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Aldric Marrowquill levelLevel');
+    expect(button('Aldric Marrowquill▾')).toBeTruthy();
     expect(root.querySelector('.floating')).toBeNull();
     await choose(0, 5);
     await leave(input('calculator-level-0'));
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
-    await act(() => button('Pick from library').click());
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1 levelLevel');
+    await act(() => button('Character 1▾').click());
     await act(() => button('Garrow StonebraceLevel 3').click());
     expect(levels()[0]).toBe(3);
+    await act(() => button('Garrow Stonebrace▾').click());
     await act(() => [...root.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Clear'))!.click());
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1 levelLevel');
     expect(levels()[0]).toBe(3);
   });
 

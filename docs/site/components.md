@@ -332,7 +332,7 @@ caller styles it.
   there is more room there. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
   and the header search's dropdown.
-- **Number field** (`NumberField.tsx`). A label and a boxed whole-number
+- **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.
   Text that holds no number reports nothing. The box shows what was typed until

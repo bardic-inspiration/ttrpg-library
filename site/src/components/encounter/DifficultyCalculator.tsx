@@ -157,51 +157,66 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
             const picked = picks[i]?.level === characterLevel ? picks[i] : undefined;
             return (
               <li key={i} class="calculator__character">
+                {characters.length > 0 && (
+                  <Popover
+                    id={`calculator-library-${i}`}
+                    label="Characters library"
+                    class="calculator__library"
+                    buttonClass={buttonClass('secondary')}
+                    active={picked !== undefined}
+                    trigger={
+                      <>
+                        <span>{picked ? picked.name : `Character ${i + 1}`}</span>
+                        <span class="calculator__caret" aria-hidden="true">
+                          ▾
+                        </span>
+                      </>
+                    }
+                  >
+                    {(close) => (
+                      <ul class="calculator__options">
+                        {picked && (
+                          <li>
+                            <Button
+                              variant="ghost"
+                              class="calculator__option"
+                              onClick={() => {
+                                clear(i);
+                                close();
+                              }}
+                            >
+                              Clear<span class="visually-hidden"> character for member {i + 1}</span>
+                            </Button>
+                          </li>
+                        )}
+                        {characters.map((c) => (
+                          <li key={c.id}>
+                            <Button
+                              variant="ghost"
+                              class="calculator__option"
+                              onClick={() => {
+                                pick(i, c);
+                                close();
+                              }}
+                            >
+                              <span>{c.name}</span>
+                              <span class="meta">Level {c.level}</span>
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Popover>
+                )}
                 <NumberField
                   id={`calculator-level-${i}`}
-                  label={picked ? picked.name : `Character ${i + 1}`}
+                  label={characters.length > 0 ? `${picked ? picked.name : `Character ${i + 1}`} level` : `Character ${i + 1}`}
+                  {...(characters.length > 0 && { shortLabel: 'Level' })}
                   value={characterLevel}
                   min={1}
                   max={MAX_LEVEL}
                   onChange={(value) => setLevel(i, value)}
                 />
-                {characters.length > 0 && (
-                  <>
-                    <Popover
-                      id={`calculator-library-${i}`}
-                      label="Characters library"
-                      class="calculator__library"
-                      buttonClass={buttonClass('secondary')}
-                      active={picked !== undefined}
-                      trigger={picked ? 'Change character' : 'Pick from library'}
-                    >
-                      {(close) => (
-                        <ul class="calculator__options">
-                          {characters.map((c) => (
-                            <li key={c.id}>
-                              <Button
-                                variant="ghost"
-                                class="calculator__option"
-                                onClick={() => {
-                                  pick(i, c);
-                                  close();
-                                }}
-                              >
-                                <span>{c.name}</span>
-                                <span class="meta">Level {c.level}</span>
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </Popover>
-                    {picked && (
-                      <Button variant="ghost" onClick={() => clear(i)}>
-                        Clear<span class="visually-hidden"> character for member {i + 1}</span>
-                      </Button>
-                    )}
-                  </>
-                )}
               </li>
             );
           })}
