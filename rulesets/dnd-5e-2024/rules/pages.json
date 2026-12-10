@@ -244,6 +244,8 @@
   {
     "id": "tools",
     "title": "Tools",
+    "layout": "list",
+    "collapsible": true,
     "blocks": [
       {
         "kind": "prose",
@@ -257,13 +259,15 @@
       {
         "kind": "group",
         "group": "equipment/tools",
-        "view": "table"
+        "view": "list"
       }
     ]
   },
   {
     "id": "adventuring-gear",
     "title": "Adventuring Gear",
+    "layout": "list",
+    "collapsible": true,
     "blocks": [
       {
         "kind": "prose",
@@ -272,7 +276,7 @@
       {
         "kind": "group",
         "group": "equipment/adventuring-gear",
-        "view": "table"
+        "view": "list"
       }
     ]
   },
