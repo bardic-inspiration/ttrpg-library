@@ -337,7 +337,9 @@ caller styles it.
   at once, held to the range: below it is the minimum, above it the maximum.
   Text that holds no number reports nothing. The box shows what was typed until
   focus leaves it, then the value in force. Dragging the label or the box up or
-  down scrubs the value (a press that doesn't move still focuses the box). A
+  down scrubs the value (a press that doesn't move still focuses the box); on touch
+  the box must be tapped first, and only then does dragging it scrub, so the
+  page scrolls freely past an unfocused field. A
   short range moves a step per fixed distance, scaled to the range; a wide range
   takes bigger steps (1, 10, 100, 1000) the longer a stroke runs, and a fall
   slows as the value nears zero. `lib/int.ts` holds the parsing and the clamp,
