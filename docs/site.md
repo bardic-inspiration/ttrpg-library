@@ -1700,7 +1700,7 @@ sequence's fields never do.
   or "6"); then the difficulty and the row's creature lines; then its cards.
 - **Sequence:** structured, the trigger, then each stage (its name as a
   heading, its turn loop, and its transition; on screen, a numbered step of a
-  `Timeline`), then the victory condition,
+  `Timeline`: a medal on an encounter's own page, a plain number when nested in a card), then the victory condition,
   each label an inline heading ("***Trigger.***"); or its example, as one
   prose text. Every node renders its `{ref:…}` tokens as links.
 - **Table:** its text as a table in text renders, with its `title` as the
