@@ -398,6 +398,9 @@
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
+    --number-field-width: var(--size-number-field);
+    --calculator-row-min-width: var(--size-calculator-row);
+    --calculator-label-width: var(--size-calculator-label);
     --entry-rows-gap: var(--space-l);
     --tag-size: var(--text-tag);
     --tag-radius: var(--radius-tag);

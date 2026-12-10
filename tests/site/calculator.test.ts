@@ -8,8 +8,8 @@ import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DifficultyCalculator from '../../site/src/components/encounter/DifficultyCalculator.tsx';
-import { calculatorProps, difficultyLines, hasCalculator } from '../../site/src/lib/encounter.ts';
-import { DEFAULT_PARTY, PARTY_STORAGE_KEY, readParty, resetPageParty, writeParty, type PartyStore } from '../../site/src/lib/party.ts';
+import { calculatorProps, difficultyLines, hasCalculator, partyCharacters } from '../../site/src/lib/encounter.ts';
+import { clampLevel, DEFAULT_PARTY, MAX_PARTY, PARTY_STORAGE_KEY, readParty, resetPageParty, writeParty, type PartyCharacter, type PartyStore } from '../../site/src/lib/party.ts';
 import type { DerivedEncounter, EncounterStats } from '../../rulesets/dnd-5e-2024/types.ts';
 
 // The encounters' derived values, as tests/rulesets/dnd-5e-2024/encounters.test.ts derives them.
@@ -52,21 +52,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const mount = async (derived: DerivedEncounter) => {
-  await act(() => render(h(DifficultyCalculator, calculatorProps(derived)), root));
+const mount = async (derived: DerivedEncounter, stats?: EncounterStats, characters: PartyCharacter[] = []) => {
+  await act(() => render(h(DifficultyCalculator, calculatorProps(derived, stats, characters)), root));
 };
 const text = (selector: string) => root.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 const budgets = () => [...root.querySelectorAll('.calculator__budgets > div')].map((d) => `${d.querySelector('dt')?.textContent} ${d.querySelector('dd')?.textContent}`).join(', ');
-const levels = () => [...root.querySelectorAll('select')].map((s) => Number(s.value));
+const input = (id: string) => root.querySelector<HTMLInputElement>(`#${id}`)!;
+const levels = () => [...root.querySelectorAll<HTMLInputElement>('input[id^="calculator-level-"]')].map((i) => Number(i.value));
 const button = (name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent === name)!;
-const choose = async (index: number, level: number) => {
-  const select = root.querySelectorAll('select')[index]!;
-  select.value = String(level);
-  await act(() => void select.dispatchEvent(new Event('change', { bubbles: true })));
+const type = async (field: HTMLInputElement, value: string) => {
+  field.value = value;
+  await act(() => void field.dispatchEvent(new Event('input', { bubbles: true })));
 };
-const press = async (name: string) => {
-  await act(() => button(name).click());
-};
+const leave = async (field: HTMLInputElement) => act(() => void field.dispatchEvent(new Event('blur')));
+const choose = async (index: number, level: number) => type(input(`calculator-level-${index}`), String(level));
+const LIBRARY: PartyCharacter[] = [
+  { id: 'aldric-marrowquill', name: 'Aldric Marrowquill', level: 6 },
+  { id: 'garrow-stonebrace', name: 'Garrow Stonebrace', level: 3 },
+];
 
 describe('the party', () => {
   it('starts at four characters of level 1', () => {
@@ -90,8 +93,9 @@ describe('the party', () => {
     expect(readParty()).toEqual([1, 1, 1, 1]);
   });
 
-  it('keeps at least one character', () => {
+  it('keeps at least one character and at most ten', () => {
     expect(writeParty([])).toEqual([1, 1, 1, 1]);
+    expect(writeParty(Array.from({ length: 14 }, () => 2))).toHaveLength(10);
   });
 
   it('lasts only for the page when storage is blocked', () => {
@@ -106,81 +110,130 @@ describe('the calculator', () => {
     expect(renderToString(h(DifficultyCalculator, calculatorProps(BUGBEAR)))).toBe('');
   });
 
+  it('features the encounter XP first, large, with E in smaller text and what it reads for the party', async () => {
+    await mount(COURT, COURT_STATS);
+    const result = root.querySelector('.calculator')!.firstElementChild!;
+    expect(result.classList.contains('calculator__result')).toBe(true);
+    expect(text('.calculator__xp strong')).toBe('1,875 XP');
+    expect(text('.calculator__environment')).toBe('Environment ×1.25 (Waist-deep water)');
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
+  });
+
   it('gives the SRD examples: a lone bugbear warrior is Low for four level 1 characters', async () => {
     await mount(BUGBEAR);
     expect(levels()).toEqual([1, 1, 1, 1]);
     expect(budgets()).toBe('Low 200 XP, Moderate 300 XP, High 400 XP');
-    expect(text('.calculator__line')).toBe('200 XP: Low');
+    expect(text('.calculator__verdict')).toBe('For your party: Low');
   });
 
   it('and two druids and nine stirges are Moderate for five level 3 characters', async () => {
     writeParty([3, 3, 3, 3, 3]);
     await mount(GROVE);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 2,000 XP');
-    expect(text('.calculator__line')).toBe('1,125 XP: Moderate');
+    expect(text('.calculator__verdict')).toBe('For your party: Moderate');
   });
 
   it("sums a mixed party's budgets per character", async () => {
     writeParty([2, 3, 5]);
     await mount(COURT);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 1,700 XP');
-    expect(text('.calculator__line')).toBe('1,875 XP: Beyond High');
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
   });
 
-  it("gives a spawn table's rows, each with its minimum, average, and maximum", async () => {
+  it("features a spawn table's rows, each with its average, its span, and what the average reads", async () => {
     await mount(AMBUSH);
-    const rows = [...root.querySelectorAll('.calculator__rows tr')].map((tr) => tr.textContent?.replace(/\s+/g, ' ').trim());
+    const rows = [...root.querySelectorAll('.calculator__rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
     expect(rows).toEqual([
-      'RowMinimumAverageMaximum',
-      'Low75 XP: Low113 XP: Low150 XP: Low',
-      'Moderate75 XP: Low150 XP: Low225 XP: Moderate',
-      'High550 XP: Beyond High613 XP: Beyond High675 XP: Beyond High',
+      'Low row113 XP75 – 150 XPLow',
+      'Moderate row150 XP75 – 225 XPLow',
+      'High row613 XP550 – 675 XPBeyond High',
     ]);
   });
 
   it('compares unrounded XP: 112.5 XP is Moderate against a Low budget of 112', async () => {
-    const { encounter, labels } = calculatorProps(AMBUSH);
+    const { encounter, labels, environment } = calculatorProps(AMBUSH);
     const budgets = calculatorProps(AMBUSH).budgets.map(() => ({ low: 28, moderate: 1000, high: 2000 }));
-    await act(() => render(h(DifficultyCalculator, { budgets, encounter, labels }), root));
-    expect(root.querySelectorAll('.calculator__rows tbody tr')[0]?.textContent).toContain('113 XP: Moderate');
+    await act(() => render(h(DifficultyCalculator, { budgets, encounter, labels, environment }), root));
+    expect(root.querySelector('.calculator__rows > li')?.textContent).toContain('Moderate');
   });
 
-  it('changes a level, adds a character at the last one\'s level, and removes one, updating the result', async () => {
+  it('sets the party size, keeping the levels and adding members at the last one\'s level', async () => {
     await mount(BUGBEAR);
-    await choose(0, 3);
-    expect(levels()).toEqual([3, 1, 1, 1]);
-    expect(budgets()).toBe('Low 300 XP, Moderate 450 XP, High 700 XP');
     await choose(3, 2);
-    await press('Add character');
-    expect(levels()).toEqual([3, 1, 1, 2, 2]);
-    await press('Remove character 2');
-    expect(levels()).toEqual([3, 1, 2, 2]);
-    expect(readParty()).toEqual([3, 1, 2, 2]);
+    await type(input('calculator-size'), '6');
+    expect(levels()).toEqual([1, 1, 1, 2, 2, 2]);
+    await type(input('calculator-size'), '2');
+    expect(levels()).toEqual([1, 1]);
+    expect(readParty()).toEqual([1, 1]);
   });
 
-  it("can't remove the last character", async () => {
-    writeParty([5]);
+  it('holds the party size to 1 and 10: below is 1, above is 10', async () => {
     await mount(BUGBEAR);
-    expect(button('Remove character 1').disabled).toBe(true);
+    await type(input('calculator-size'), '25');
+    expect(levels()).toHaveLength(MAX_PARTY);
+    await type(input('calculator-size'), '-3');
+    expect(levels()).toHaveLength(1);
+    await type(input('calculator-size'), '');
+    expect(levels()).toHaveLength(1);
+    await leave(input('calculator-size'));
+    expect(input('calculator-size').value).toBe('1');
   });
 
-  it('works by keyboard: native controls in order, each labeled, and focus kept on the party after an add or a remove', async () => {
+  it('holds each level to 1 through 20: below is 1, above is 20, and the box shows the level once focus leaves', async () => {
     await mount(BUGBEAR);
-    const controls = [...root.querySelectorAll('select, button')];
-    expect(controls.map((c) => c.tagName)).toEqual(['SELECT', 'BUTTON', 'SELECT', 'BUTTON', 'SELECT', 'BUTTON', 'SELECT', 'BUTTON', 'BUTTON']);
+    await choose(0, 7);
+    expect(levels()[0]).toBe(7);
+    expect(budgets()).toBe('Low 900 XP, Moderate 1,525 XP, High 2,000 XP');
+    await choose(0, 99);
+    expect(readParty()[0]).toBe(20);
+    expect(input('calculator-level-0').value).toBe('99');
+    await leave(input('calculator-level-0'));
+    expect(input('calculator-level-0').value).toBe('20');
+    await choose(0, -4);
+    expect(readParty()[0]).toBe(1);
+    expect(readParty()[0]).toBe(1);
+    expect([clampLevel(0), clampLevel(21), clampLevel(Number.NaN)]).toEqual([1, 20, 1]);
+  });
+
+  it('offers no library button without characters, and a Characters library popover for each member with them', async () => {
+    await mount(BUGBEAR);
+    expect([...root.querySelectorAll('button')].some((b) => b.textContent === 'Pick from library')).toBe(false);
+    render(null, root);
+    await mount(BUGBEAR, undefined, LIBRARY);
+    expect([...root.querySelectorAll('button')].filter((b) => b.textContent === 'Pick from library')).toHaveLength(4);
+  });
+
+  it('takes a member from the library: the character\'s level and name, until the level is changed or the character cleared', async () => {
+    await mount(BUGBEAR, undefined, LIBRARY);
+    await act(() => button('Pick from library').click());
+    expect(root.querySelector('.floating')?.textContent).toContain('Characters library');
+    await act(() => button('Aldric MarrowquillLevel 6').click());
+    expect(levels()).toEqual([6, 1, 1, 1]);
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Aldric Marrowquill');
+    expect(button('Change character')).toBeTruthy();
+    expect(root.querySelector('.floating')).toBeNull();
+    await choose(0, 5);
+    await leave(input('calculator-level-0'));
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
+    await act(() => button('Pick from library').click());
+    await act(() => button('Garrow StonebraceLevel 3').click());
+    expect(levels()[0]).toBe(3);
+    await act(() => [...root.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Clear'))!.click());
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
+    expect(levels()[0]).toBe(3);
+  });
+
+  it('works by keyboard: native inputs and buttons, each labeled, none with a tabindex', async () => {
+    await mount(BUGBEAR, undefined, LIBRARY);
+    const controls = [...root.querySelectorAll('input, button')];
     expect(controls.every((c) => !c.hasAttribute('tabindex'))).toBe(true);
-    for (const select of root.querySelectorAll('select')) expect(root.querySelector(`label[for="${select.id}"]`)?.textContent).toMatch(/^Character \d$/);
-    await press('Add character');
-    expect(document.activeElement).toBe(root.querySelectorAll('select')[4]);
-    await press('Remove character 5');
-    expect(document.activeElement).toBe(root.querySelectorAll('select')[3]);
-    await press('Remove character 1');
-    expect(document.activeElement).toBe(root.querySelectorAll('select')[0]);
+    for (const field of root.querySelectorAll('input')) expect(root.querySelector(`label[for="${field.id}"]`)?.textContent).toBeTruthy();
+    expect(input('calculator-size').type).toBe('number');
   });
 
   it('announces the result politely as the party changes', async () => {
     await mount(BUGBEAR);
-    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('200 XP: Low');
+    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('For your party: Low');
   });
 
   it('carries the party to the next encounter, and follows a change from another tab', async () => {
@@ -204,9 +257,24 @@ describe('the calculator', () => {
     });
     await mount(BUGBEAR);
     expect(levels()).toEqual([1, 1, 1, 1]);
-    await press('Add character');
+    await type(input('calculator-size'), '5');
     expect(levels()).toEqual([1, 1, 1, 1, 1]);
-    expect(text('.calculator__line')).toBe('200 XP: Low');
+    expect(text('.calculator__verdict')).toBe('For your party: Low');
+  });
+});
+
+describe('the library characters', () => {
+  it('are the ruleset\'s characters by name, each at its total level', () => {
+    const loaded = [
+      { entry: { ruleset: 'dnd-5e-2024', type: 'character', id: 'b', name: 'Brannock' }, derived: { level: 7 } },
+      { entry: { ruleset: 'dnd-5e-2024', type: 'character', id: 'a', name: 'Aldric' }, derived: { level: 6 } },
+      { entry: { ruleset: 'dnd-5e-2024', type: 'creature', id: 'c', name: 'Bugbear' }, derived: {} },
+      { entry: { ruleset: 'elementals', type: 'character', id: 'd', name: 'Other' }, derived: { level: 2 } },
+    ];
+    expect(partyCharacters(loaded)).toEqual([
+      { id: 'a', name: 'Aldric', level: 6 },
+      { id: 'b', name: 'Brannock', level: 7 },
+    ]);
   });
 });
 

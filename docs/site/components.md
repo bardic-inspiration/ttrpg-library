@@ -65,7 +65,8 @@ serve. Details of each are in [Component reference](#component-reference).
 | Tag | `Tag.tsx` | `status` (optional `solid`), `short`, `badge` | Official/Homebrew tags, "HB", class and type badges |
 | Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral` | Filter chips, rule chips, Includes and Contents chips, active filters |
 | Dialog | `Dialog.tsx` | `center`, `right`, `bottom` | Recent Searches, the Collection, the phone preview sheet |
-| Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown |
+| Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
+| NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
 | Card | `Card.tsx` | `library`, `compact`, `tile`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards |
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
@@ -331,11 +332,19 @@ caller styles it.
   there is more room there. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
   and the header search's dropdown.
+- **Number field** (`NumberField.tsx`). A label and a boxed whole-number
+  input (`type="number"`) held to a `min` and `max`, reporting each valid entry
+  at once, held to the range: below it is the minimum, above it the maximum.
+  Text that holds no number reports nothing. The box shows what was typed until
+  focus leaves it, then the value in force. `lib/int.ts` holds the parsing and
+  the clamp.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
   named by its `label`, which heads it as a small uppercase label. Escape
   returns focus to its button, and a click outside closes it. Changing a
-  value inside keeps it open. A type list's filter buttons use
+  value inside keeps it open, unless its content takes `children` as a
+  function and calls the `close` it's given, which closes it and returns
+  focus to its button. A type list's filter buttons use
   it ([Gallery](../site.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
