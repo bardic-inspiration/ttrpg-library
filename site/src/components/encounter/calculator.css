@@ -129,6 +129,19 @@
     margin: 0;
   }
 
+  /* Each line is its label, then its figures on the next line, wrapping the same way at any width. */
+  .calculator__step-line > .label,
+  .calculator__step-rows > li > .label {
+    flex-basis: 100%;
+  }
+
+  .calculator__step-line > strong:not(.calculator__verdict),
+  .calculator__step-rows > li > strong:not(.calculator__verdict) {
+    font-family: var(--font-display);
+    font-size: var(--font-size-1);
+    line-height: var(--leading-tight);
+  }
+
   .calculator__step-rows {
     display: grid;
     gap: var(--space-3xs);
@@ -137,7 +150,7 @@
 
   .calculator__step .calculator__verdict {
     margin: 0;
-    font-size: inherit;
+    font-size: var(--font-size-0);
     color: var(--color-accent);
   }
 
