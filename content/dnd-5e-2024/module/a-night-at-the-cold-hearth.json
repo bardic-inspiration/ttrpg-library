@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "a-night-at-the-cold-hearth",
+  "name": "A Night at the Cold Hearth",
+  "summary": "A one-session tavern drama: a parley, a rumor hunt, and wolves at the door.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 2,
+      "max": 3
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "Snow is coming down hard on the Greencheck Tavern. The fire is cold, the door is barred, and every stranger in the common room looks like they have somewhere else to be."
+      },
+      {
+        "part": "prose",
+        "title": "The Night",
+        "text": "The tavern's keeper sent for the party because three travelers have arrived in the same storm, and none of them will say why.\n\n:::timeline numbers\n1. The storm closes the road, and the travelers gather in the common room.\n2. The priest and the noble begin their parley by the cold hearth.\n3. Wolves come down from the hollow hill, drawn by the fire's absence.\n4. At dawn the storm breaks and the road reopens.\n:::\n\n:::callout title=\"A note for the DM\"\nEvery scene here can be played out of order. The wolves arrive when the party leaves the tavern, or when the parley goes badly.\n:::"
+      },
+      {
+        "part": "hook",
+        "text": "The tavern keeper, desperate to keep the peace, hires the party to stay the night and keep an eye on three guests.",
+        "refs": [
+          {
+            "ref": "creature/noble",
+            "note": "a nervous guest",
+            "show": "link"
+          },
+          {
+            "ref": "creature/priest",
+            "note": "a stern guest"
+          }
+        ]
+      },
+      {
+        "part": "hook",
+        "text": "A character with a past at the tavern hears that an old rival is among the guests.\n\n:::callout title=\"Optional\"\nSkip this hook if the party already knows the keeper.\n:::",
+        "refs": [
+          {
+            "ref": "character/odda-fenwick",
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/greencheck-tavern",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/parley-at-the-cold-hearth"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/salt-market-rumors"
+        }
+      },
+      {
+        "part": "dm-guide",
+        "text": "The module runs in one session of three scenes.\n\n- The parley is a social scene with no XP.\n- The rumors are a skill scene with base XP only.\n- The wolves are a fight, and the only combat of the night.\n\nWolves, parley, and rumors can be played in any order."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/hollow-hill-wolves"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

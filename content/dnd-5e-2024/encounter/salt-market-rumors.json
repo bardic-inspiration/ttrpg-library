@@ -1,0 +1,25 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "salt-market-rumors",
+  "name": "Salt Market Rumors",
+  "summary": "A morning among the stalls of the salt market, worth XP for every lead the party follows up.",
+  "stats": {
+    "baseXp": 50,
+    "parts": [
+      {
+        "part": "prose",
+        "title": "Market Rumors",
+        "text": "Roll once for each lead the party chases through the market, or choose the rumor that suits the scene.\n\n| d6 | Rumor | Truth |\n|---|---|---|\n| 1 | A cart of salt was never delivered to the inn | True: it was stolen by the inn's own cook |\n| 2 | The harbor bell rings by itself at night | True, and it is a warning |\n| 3 | A scholar is paying double for old maps | True, but she is not a scholar |\n| 4 | The toll collector is a ghost | False: only the toll collector's coat is haunted |\n| 5 | Something large sleeps beneath the fish stalls | False: it is only the cistern |\n| 6 | The market closes at dusk forever | True: the guild votes tomorrow |\n\n:::callout title=\"Awarding the XP\"\nThe encounter's XP is a reward for engaging: award it once the party has followed up at least two leads.\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "candlewick-gate-delve",
+  "name": "Candlewick Gate Delve",
+  "summary": "A short delve through a besieged gate and the bell tower above it.",
+  "stats": {
+    "length": "delve",
+    "levels": {
+      "min": 4,
+      "max": 6
+    },
+    "parts": [
+      {
+        "part": "prose",
+        "title": "The Siege",
+        "text": "Candlewick Gate has stood for three hundred years, and has been under siege for three of them. The garrison sent a runner to find anyone willing to hold it until relief arrives."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/siege-of-candlewick-gate"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/bell-tower-reckoning"
+        }
+      },
+      {
+        "part": "dm-guide",
+        "text": "Run the gate first, then the tower. The party earns a short rest between the two."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "twin-barricades",
+  "name": "Twin Barricades",
+  "summary": "Two barricades of overturned carts hold bandits at both ends of the market square.",
+  "stats": {
+    "setIn": {
+      "ref": "map/ruins-of-prod",
+      "zone": "market-square"
+    },
+    "baseXp": 200,
+    "parts": [
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/ruins-of-prod",
+          "zone": "market-square",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "description",
+        "text": "Overturned carts and sacks of grain are heaped into two crude walls, one at each end of the square. Arrows glint between the slats, and a lantern swings from a flagpole in the middle."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bandit",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "part": "prose",
+        "text": "The north barricade is the lesser of the two: it holds the rank and file, shouting insults and hiding behind sacks of flour."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bandit-captain",
+            "count": 1
+          },
+          {
+            "ref": "creature/scout",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The captain and scouts hold the south barricade and fire only when the party commits to the square.\n\n- The bandits at the north barricade rush the party if the captain is dropped.\n- The scouts retreat across the roofs when reduced to half {ref:glossary/hit-points}.\n- Either barricade can be cleared by a DC 13 Strength check in place of a fight.\n\nAward the base XP for clearing the square, however the party does it."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}
