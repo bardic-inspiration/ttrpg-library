@@ -1,18 +1,18 @@
 ---
-// A `loot` part (docs/site.md#kit-parts): its rows, low to high, each its difficulty and then its
+// A `loot` part (docs/site.md#parts): its rows, low to high, each its difficulty and then its
 // coins ("4d6 × 10 GP") and its items with their counts; then the cards it shows.
-import { byDifficulty, coinsText, difficultyName, refView, type KitContext } from '../../lib/kit';
+import { byDifficulty, coinsText, difficultyName, refView, type ArrangementContext } from '../../lib/arrangement';
 import type { Difficulty, LootRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import Facts from '../shared/Facts.astro';
-import KitCards from './KitCards.astro';
-import { RefInline } from './KitRefs.tsx';
+import PartCards from './PartCards.astro';
+import { RefInline } from './PartRefs.tsx';
 
 interface Props {
   rows: Partial<Record<Difficulty, LootRow>>;
-  kit: KitContext;
+  context: ArrangementContext;
 }
 
-const { rows, kit } = Astro.props;
+const { rows, context } = Astro.props;
 ---
 <Facts separator=":">
   {byDifficulty(rows).map(({ difficulty, row }) => (
@@ -21,10 +21,10 @@ const { rows, kit } = Astro.props;
       <dd>
         {row.coins && coinsText(row.coins)}
         {(row.items ?? []).map((item, i) => (
-          <>{(i > 0 || row.coins) && ', '}<RefInline view={refView(item)} kit={kit} /></>
+          <>{(i > 0 || row.coins) && ', '}<RefInline view={refView(item)} context={context} /></>
         ))}
       </dd>
     </>
   ))}
 </Facts>
-<KitCards part={{ part: 'loot', rows }} kit={kit} />
+<PartCards part={{ part: 'loot', rows }} context={context} />

@@ -1,0 +1,104 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "bell-tower-reckoning",
+  "name": "Bell Tower Reckoning",
+  "summary": "A bell tower holds a rolled-for garrison and a reinforcement the DM chooses.",
+  "stats": {
+    "setIn": {
+      "ref": "map/ruins-of-prod",
+      "zone": "collapsed-chapel"
+    },
+    "environment": {
+      "multiplier": 0.75,
+      "note": "the party fights from the stairs and holds the high ground"
+    },
+    "parts": [
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/ruins-of-prod",
+          "zone": "collapsed-chapel",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "description",
+        "text": "The tower's bell hangs cracked and unrung, and a rope dangles from its frame. Footsteps echo on the stairs."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Roll for the garrison when the party reaches the first landing. The reinforcement is the DM's choice: bring it in when the fight turns too easy, or when the party rings the bell."
+      },
+      {
+        "part": "spawn-table",
+        "title": "The Garrison",
+        "roll": "1d4",
+        "rows": {
+          "low": {
+            "range": {
+              "min": 1,
+              "max": 2
+            },
+            "creatures": [
+              {
+                "ref": "creature/skeleton",
+                "count": "2d4"
+              }
+            ]
+          },
+          "moderate": {
+            "range": {
+              "min": 3,
+              "max": 4
+            },
+            "creatures": [
+              {
+                "ref": "creature/skeleton",
+                "count": "3d4"
+              },
+              {
+                "ref": "creature/specter",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "part": "spawn-table",
+        "title": "Reinforcement",
+        "rows": {
+          "low": {
+            "creatures": [
+              {
+                "ref": "creature/gargoyle",
+                "count": 1
+              }
+            ]
+          },
+          "high": {
+            "creatures": [
+              {
+                "ref": "creature/gargoyle",
+                "count": 2
+              },
+              {
+                "ref": "creature/wight",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

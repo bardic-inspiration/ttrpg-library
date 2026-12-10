@@ -3,7 +3,7 @@
 How to write an `encounter` entry. The schema is
 `schemas/encounter.schema.json`, and
 [Encounters](../../../docs/rulesets.md#encounters) describes it; its parts are
-the kit's ([Arrangements](../../../docs/content-model.md#arrangements)). This
+the shared arrangement parts ([Arrangements](../../../docs/content-model.md#arrangements)). This
 file covers what the schema and the checks can't: what an encounter is for,
 names, and prose.
 
@@ -27,8 +27,9 @@ Every encounter is custom: the SRD prints none
 
 ## Balance targets
 
-- Difficulty is derived from the roster's creatures and counts; never
-  write XP. A spawn table's rows are designed one per difficulty, each
+- Difficulty is derived from the creature parts' creatures and counts, each
+  part rated on its own; never write XP. `baseXp` is for XP apart from
+  creatures, and a `title` names a wave. A spawn table's rows are designed one per difficulty, each
   reading as its name says.
 - `environment` is for a setting that makes the fight harder or easier than
   its creatures: a multiplier (1.25 for a room's hazards) and a note naming
@@ -41,6 +42,11 @@ Every encounter is custom: the SRD prints none
   two to four sentences, read aloud or paraphrased.
 - A `dm-guide` part says how to run it: what the creatures want, and when
   they flee or surrender.
+- In a guide, write ordered steps with no trigger or victory (turn order, a
+  puzzle's steps) as a numbered list, or `:::timeline numbers` to number the
+  markers. Use a `sequence` part for a fight's stages, and
+  `:::callout title="…"` for a DM-only aside. Never a callout for read-aloud
+  text: that is the `description` part.
 - A sequence's stages each say what the creatures do on their turns, then
   what moves play on.
 

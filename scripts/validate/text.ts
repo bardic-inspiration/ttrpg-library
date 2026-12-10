@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Lexer, type Token, type Tokens } from 'marked';
 import { tableTitleAt } from '../../lib/table-title.ts';
+import { splitDirectives } from '../../lib/directives/parse.ts';
+import { directive } from '../../lib/directives/registry.ts';
 import type { TermMatcher } from '../../lib/text.ts';
 
 /**
@@ -105,8 +107,8 @@ export function tableViolations(text: string): string[] {
   return found;
 }
 
-/** One message per disallowed construct or malformed table in the text at `path`. */
-export function checkMarkdown(path: string, text: string): string[] {
+/** One message per disallowed construct or malformed table in the markdown at `path`. */
+function checkMarkdownPart(path: string, text: string): string[] {
   return [
     ...markdownViolations(text).map(
       (name) =>
@@ -114,6 +116,47 @@ export function checkMarkdown(path: string, text: string): string[] {
     ),
     ...tableViolations(text).map((problem) => `${path}: ${problem}`),
   ];
+}
+
+/** Whether `body` is exactly one list: a list token and nothing but blank space around it. */
+const isOneList = (body: string): boolean => {
+  const tokens = new Lexer().lex(body).filter((t) => t.type !== 'space');
+  return tokens.length === 1 && tokens[0]!.type === 'list';
+};
+
+/**
+ * One message per problem in the text at `path` (docs/content-model.md#directives): the parser's
+ * problems, then for each directive its name (known, and in `allowed`), options (known, flag or
+ * value as the registry says), and body (not empty, and one list for a `list` body). The markdown
+ * check runs on each markdown segment and each directive body. `allowed` is the directives the
+ * entry's type allows; it's empty for a field that takes none.
+ */
+export function checkMarkdown(path: string, text: string, allowed: ReadonlySet<string> = new Set()): string[] {
+  const { segments, problems } = splitDirectives(text);
+  const messages = problems.map((problem) => `${path}: ${problem}`);
+  for (const segment of segments) {
+    if (segment.kind === 'markdown') {
+      messages.push(...checkMarkdownPart(path, segment.text));
+      continue;
+    }
+    const where = `${path}: directive "${segment.name}" (line ${segment.line})`;
+    const def = directive(segment.name);
+    if (!def) {
+      messages.push(`${where} is not a known directive`);
+      continue;
+    }
+    if (!allowed.has(segment.name)) messages.push(`${where} is not allowed in this field; only some types allow it in their stats text`);
+    for (const [option, value] of Object.entries(segment.options)) {
+      const kind = def.options[option];
+      if (!kind) messages.push(`${where} has an unknown option "${option}"`);
+      else if (kind === 'flag' && value !== true) messages.push(`${where}: the option "${option}" is a flag and takes no value`);
+      else if (kind === 'text' && value === true) messages.push(`${where}: the option "${option}" needs a value, as ${option}="…"`);
+    }
+    if (segment.body.trim() === '') messages.push(`${where} has an empty body`);
+    else if (def.body === 'list' && !isOneList(segment.body)) messages.push(`${where} needs a body of exactly one list`);
+    else messages.push(...checkMarkdownPart(path, segment.body));
+  }
+  return messages;
 }
 
 export const BLOCKLIST_FILE = 'config/blocklist.json';

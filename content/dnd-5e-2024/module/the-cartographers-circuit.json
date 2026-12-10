@@ -1,0 +1,145 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-cartographers-circuit",
+  "name": "The Cartographer's Circuit",
+  "summary": "A long road through fen, market, cellar, and keep that connects every fixture in the compendium.",
+  "stats": {
+    "length": "multi-session",
+    "levels": {
+      "min": 1,
+      "max": 6
+    },
+    "parts": [
+      {
+        "part": "prose",
+        "title": "The Cartographer's Commission",
+        "text": "The Circuit is a map-maker's walking tour of six places. The cartographer wants every place charted, and she pays by the sheet.\n\n:::timeline\n- The road begins in the fen, where the dead walk at dusk.\n- It crosses the market, where two barricades block the square.\n- It turns down into a smugglers' cellar.\n- It climbs to a clockwork pit, a tavern, and a gate.\n:::"
+      },
+      {
+        "part": "description",
+        "text": "The cartographer unrolls a sheet of blank vellum across the table and weighs its corners with four inkpots. \"Six places,\" she says. \"All of them lie. Draw them true.\""
+      },
+      {
+        "part": "hook",
+        "text": "The cartographer hires the party outright, paying by the sheet.",
+        "refs": [
+          {
+            "ref": "character/wren-ashdown",
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "hook",
+        "text": "A rival map-maker offers a better price for the same charts.\n\n:::timeline numbers\n1. She hires a second party.\n2. The two parties meet in the market.\n:::",
+        "refs": [
+          {
+            "ref": "character/tamsin-hollowell",
+            "note": "the rival's agent"
+          }
+        ]
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/ruins-of-prod",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/fen-road-haunting"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/twin-barricades"
+        }
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/greencheck-tavern-basement",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/cellar-of-two-minds"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The Two Chapters",
+        "text": "Chapters:\n\n:::timeline\n- **First chapter**, a night at the Greencheck Tavern.\n- **Second chapter**, the Candlewick Gate delve.\n:::"
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "module/a-night-at-the-cold-hearth"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/pit-of-grinding-gears"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "module/candlewick-gate-delve"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/smugglers-lantern-chase"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/toll-road-brigands"
+        }
+      },
+      {
+        "part": "sequence",
+        "trigger": "The party accepts the commission.",
+        "stages": [
+          {
+            "name": "The Fen and the Market",
+            "loop": "The party charts the fen road and the market square.",
+            "transition": "The party reaches the cellar."
+          },
+          {
+            "name": "The Cellar and the Pit",
+            "loop": "The party charts the cellar and the clockwork pit beneath the tavern.",
+            "transition": "The party climbs toward the gate."
+          },
+          {
+            "name": "The Gate",
+            "loop": "The party holds the gate while the cartographer finishes the last sheet."
+          }
+        ],
+        "victory": "Every sheet is drawn, or the cartographer is carried out alive."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Run the chapters in the order the cartographer lists them, or let the party choose. A party that skips a place earns fewer sheets and less pay.\n\n1. The fen is a fight at dusk.\n2. The market is a standoff at two barricades.\n3. The cellar and the tavern are two sides of the same night.\n\n:::callout title=\"Level range\"\nThe Circuit spans levels 1 to 6. The first three scenes are for levels 1 to 3, the Candlewick Gate delve for 4 to 6.\n:::\n\n:::timeline numbers\n1. Fen road haunting.\n2. Market barricades.\n3. The cellar.\n4. The tavern night.\n5. The gate delve.\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

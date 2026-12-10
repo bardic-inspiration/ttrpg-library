@@ -1,0 +1,124 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "siege-of-candlewick-gate",
+  "name": "Siege of Candlewick Gate",
+  "summary": "Three waves assault a burning gatehouse, each rated on its own.",
+  "stats": {
+    "setIn": {
+      "ref": "map/testmore-keep",
+      "zone": "gatehouse"
+    },
+    "baseXp": 300,
+    "environment": {
+      "multiplier": 1.25,
+      "note": "burning timbers and falling embers on the walls"
+    },
+    "parts": [
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/testmore-keep",
+          "zone": "gatehouse",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "description",
+        "text": "Fire climbs the gate's timbers and the drawbridge groans under a ram. Beyond the smoke, banners are coming up the road in long, ordered lines."
+      },
+      {
+        "part": "dm-guide",
+        "text": "The attackers come in three waves, a round or two apart. Each wave is its own fight; the base XP is the reward for holding the gate until the horn sounds at dawn."
+      },
+      {
+        "part": "roster",
+        "title": "First wave",
+        "creatures": [
+          {
+            "ref": "creature/bandit",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "part": "roster",
+        "title": "Second wave",
+        "creatures": [
+          {
+            "ref": "creature/ogre",
+            "count": 1
+          },
+          {
+            "ref": "creature/bandit",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "part": "roster",
+        "title": "The Breaker",
+        "creatures": [
+          {
+            "ref": "creature/troll",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "part": "sequence",
+        "trigger": "The first ram strikes the gate.",
+        "stages": [
+          {
+            "name": "The Walls",
+            "loop": "The bandits climb ladders and loose arrows; the ogre swings at the gate from outside.",
+            "transition": "The ogre breaks the outer door."
+          },
+          {
+            "name": "The Breach",
+            "loop": "The ogre and the survivors pour through the breach; embers drop on anyone who lingers under the gate.",
+            "transition": "The troll lumbers to the breach."
+          },
+          {
+            "name": "The Breaker",
+            "loop": "The troll fights in the doorway, regenerating until the embers reach it."
+          }
+        ],
+        "victory": "The horn sounds at dawn, or the troll falls and the road is quiet."
+      },
+      {
+        "part": "loot",
+        "rows": {
+          "low": {
+            "coins": {
+              "dice": "4d6",
+              "times": 10,
+              "unit": "gp"
+            }
+          },
+          "high": {
+            "coins": {
+              "dice": "4d6",
+              "times": 10,
+              "unit": "gp"
+            },
+            "items": [
+              {
+                "ref": "item/potions-of-healing",
+                "count": 2
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

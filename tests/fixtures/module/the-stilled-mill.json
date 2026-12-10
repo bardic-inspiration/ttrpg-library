@@ -46,7 +46,7 @@
         }
       },
       {
-        "part": "table",
+        "part": "prose",
         "title": "Town Rumors",
         "text": "| d4 | Rumor |\n|---|---|\n| 1 | The miller owed money to the wrong people. |\n| 2 | Green lights move under the mill at night. |\n| 3 | The bandits on the road sell the grain back to the town. |\n| 4 | The cistern was sealed for a reason. |"
       },

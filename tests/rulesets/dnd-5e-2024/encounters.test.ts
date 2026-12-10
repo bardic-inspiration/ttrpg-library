@@ -1,4 +1,4 @@
-// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of the kit's parts
+// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of an arrangement's parts
 // (docs/content-model.md#arrangements): the spec's bandit attack, boss fight, and SRD budget rosters validate,
 // and a malformed part, roster, or spawn table fails. Refs in parts are inventory, labeled apart from rules refs.
 // Difficulty (docs/rulesets.md#encounter-difficulty) gives the spec's budget examples and mixed party.
@@ -110,19 +110,32 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
     );
   });
 
-  it('fails an encounter with no roster or spawn table, or with two', async () => {
-    const { encounterErrors } = await validateMinimal((entries) => {
+  it('validates an encounter with no creature parts, one, and four', async () => {
+    const { errors, encounterErrors } = await validate((entries) => {
       const ambush = encounter(entries, 'bandit-ambush');
       ambush.stats.parts = ambush.stats.parts.filter((p: { part: string }) => p.part !== 'spawn-table');
       const court = encounter(entries, 'warren-kings-court');
-      court.stats.parts.push({ part: 'roster', creatures: [{ ref: 'creature/goblin-boss', count: 2 }] });
+      for (const title of ['Second wave', 'Third wave', 'Fourth wave']) {
+        court.stats.parts.push({ part: 'roster', title, creatures: [{ ref: 'creature/goblin-boss', count: 2 }] });
+      }
     });
-    expect(encounterErrors).toEqual(
-      expect.arrayContaining([
-        'bandit-ambush.json: stats.parts: an encounter has exactly one roster or spawn-table part; found none',
-        'warren-kings-court.json: stats.parts: an encounter has exactly one roster or spawn-table part; found 2, at stats.parts[2], stats.parts[5]',
-      ]),
-    );
+    expect(encounterErrors).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  it('accepts a title on a roster and a spawn table, and a base XP; rejects an empty title and a base XP of 0', async () => {
+    const good = await validateMinimal((entries) => {
+      part(entries, 'bandit-ambush', 'spawn-table').title = 'Ambush';
+      part(entries, 'warren-kings-court', 'roster').title = 'The court';
+      encounter(entries, 'bandit-ambush').stats.baseXp = 100;
+    });
+    expect(good.encounterErrors).toEqual([]);
+    const bad = await validateMinimal((entries) => {
+      part(entries, 'warren-kings-court', 'roster').title = '';
+      encounter(entries, 'bandit-ambush').stats.baseXp = 0;
+    });
+    expect(bad.encounterErrors.join('\n')).toMatch(/baseXp/);
+    expect(bad.encounterErrors.join('\n')).toMatch(/title/);
   });
 
   it('fails a malformed part: an unknown kind, a missing or unknown key, and a module part', async () => {
@@ -140,7 +153,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
     const at = (i: number) => `warren-kings-court.json: stats.parts[${i}]`;
     expect(encounterErrors).toEqual(
       expect.arrayContaining([
-        `${at(5)}.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "table", "loot", "map"`,
+        `${at(5)}.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "loot", "map"`,
         `${at(6)}: missing required key "text"`,
         `${at(7)}.title: unknown key`,
         `${at(8)}.trigger: not allowed here`,
@@ -150,13 +163,6 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
         `${at(12)}: must match exactly one schema in oneOf`,
       ]),
     );
-  });
-
-  it('fails a table part that holds more than a table', async () => {
-    const { encounterErrors } = await validateMinimal((entries) => {
-      part(entries, 'warren-kings-court', 'table').text = 'The king keeps it all in a crate.\n\n| d4 | Treasure |\n|---|---|\n| 1 | A sack of 300 CP |';
-    });
-    expect(encounterErrors).toEqual(['warren-kings-court.json: stats.parts[4].text: a table part holds one pipe table and nothing else; its title is `title`']);
   });
 
   it("fails a malformed roster: no count, a count of 0, dice, a creature that isn't, and one not in the library", async () => {
@@ -269,7 +275,8 @@ describe('difficulty', () => {
 
   it('gives the SRD budget examples: 200 XP is Low for four level 1 characters, 1,125 XP Moderate for five level 3', async () => {
     const bugbear = await derived('bugbear-warrior-alone');
-    expect(bugbear).toEqual({ multiplier: 1, xp: { min: 200, max: 200 }, creatureTypes: ['fey'] });
+    expect(bugbear.xp).toEqual({ min: 200, max: 200 });
+    expect(bugbear.creatureTypes).toEqual(['fey']);
     expect(partyBudget([1, 1, 1, 1], tables)).toEqual({ low: 200, moderate: 300, high: 400 });
     expect(difficultyOf(200, partyBudget([1, 1, 1, 1], tables))).toBe('low');
 
@@ -281,7 +288,7 @@ describe('difficulty', () => {
 
   it("multiplies the boss fight's XP by its E", async () => {
     // The Warren King (CR 4, 1,100 XP), a hexer and a boss (CR 1, 200 XP each), times 1.25.
-    expect(await derived('warren-kings-court')).toEqual({ multiplier: 1.25, xp: { min: 1875, max: 1875 }, creatureTypes: ['fey'] });
+    expect(await derived('warren-kings-court')).toMatchObject({ multiplier: 1.25, xp: { min: 1875, max: 1875 }, parts: [{ xp: { min: 1875, max: 1875 } }], creatureTypes: ['fey'] });
   }, VALIDATION_TIMEOUT);
 
   it("gives a spawn table each row's minimum, average, and maximum, and the span of its rows", async () => {
@@ -289,13 +296,47 @@ describe('difficulty', () => {
     expect(await derived('bandit-ambush')).toEqual({
       multiplier: 1,
       xp: { min: 75, max: 675 },
-      rows: {
-        low: { min: 75, average: 112.5, max: 150 },
-        moderate: { min: 75, average: 150, max: 225 },
-        high: { min: 550, average: 612.5, max: 675 },
-      },
+      parts: [
+        {
+          at: 2,
+          xp: { min: 75, max: 675 },
+          rows: {
+            low: { min: 75, average: 112.5, max: 150 },
+            moderate: { min: 75, average: 150, max: 225 },
+            high: { min: 550, average: 612.5, max: 675 },
+          },
+        },
+      ],
       creatureTypes: ['humanoid'],
     });
+  }, VALIDATION_TIMEOUT);
+
+  it('sums base XP and every creature part, each part with its own E applied, and lists creature types once', async () => {
+    const entries = (await all()).filter((e) => e.ruleset === 'dnd-5e-2024') as unknown as LinkedEntry[];
+    const stats = structuredClone(entries.find((e) => e.type === 'encounter' && e.id === 'warren-kings-court')!.stats) as any;
+    const ambush = entries.find((e) => e.type === 'encounter' && e.id === 'bandit-ambush')!.stats as any;
+    stats.baseXp = 100;
+    stats.parts.push(ambush.parts.find((p: any) => p.part === 'spawn-table'), { part: 'roster', creatures: [{ ref: 'creature/bandit-captain', count: 1 }] });
+    const result = ruleset.deriveLinked!('encounter', 'encounter/x', stats, linkedLibrary(entries)) as any;
+    // The court is 1,875 with E 1.25; the spawn table 75 to 675 and the captain 450, both times 1.25.
+    expect(result.parts.map((p: any) => [p.at, p.xp.min, p.xp.max])).toEqual([
+      [2, 1875, 1875],
+      [5, 93.75, 843.75],
+      [6, 562.5, 562.5],
+    ]);
+    expect(result.parts[1].rows.low.min).toBe(93.75);
+    expect(result.xp).toEqual({ min: 100 + 1875 + 93.75 + 562.5, max: 100 + 1875 + 843.75 + 562.5 });
+    expect(result.creatureTypes).toEqual(['fey', 'humanoid']);
+    expect(result).not.toHaveProperty('rows');
+  }, VALIDATION_TIMEOUT);
+
+  it('is worth 0 XP with neither creatures nor base XP, and base XP alone otherwise', async () => {
+    const entries = (await all()).filter((e) => e.ruleset === 'dnd-5e-2024') as unknown as LinkedEntry[];
+    const library = linkedLibrary(entries);
+    const none = ruleset.deriveLinked!('encounter', 'encounter/x', { parts: [{ part: 'prose', text: 'A quiet room.' }] }, library) as any;
+    expect(none).toEqual({ multiplier: 1, xp: { min: 0, max: 0 }, parts: [], creatureTypes: [] });
+    const base = ruleset.deriveLinked!('encounter', 'encounter/x', { baseXp: 300, parts: [{ part: 'prose', text: 'A trap.' }] }, library) as any;
+    expect(base.xp).toEqual({ min: 300, max: 300 });
   }, VALIDATION_TIMEOUT);
 
   it("sums a mixed party's budgets per character, and equals the SRD's budget times the size at one level", () => {

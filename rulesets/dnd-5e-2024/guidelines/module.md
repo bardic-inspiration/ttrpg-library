@@ -2,7 +2,7 @@
 
 How to write a `module` entry. The schema is `schemas/module.schema.json`,
 and [Modules](../../../docs/rulesets.md#modules) describes it; its parts are
-the kit's ([Arrangements](../../../docs/content-model.md#arrangements)). This
+the shared arrangement parts ([Arrangements](../../../docs/content-model.md#arrangements)). This
 file covers what the schema and the checks can't: what a module is for,
 names, and prose.
 
@@ -43,7 +43,7 @@ Every module is custom: the SRD prints none
   encounters, one set in each, rising to a climax in the last or the one
   before it. A longer module adds hooks, a town map, its characters, and
   its chapters as contained modules.
-- A `table` part holds what's used across scenes, such as a random
+- A titled `prose` part with a pipe table holds what's used across scenes, such as a random
   encounter or rumor table; a scene's own table belongs to its encounter.
 - A `description` part is player-facing: what the party sees and hears.
 - A `hook` part is one way to draw the party in, in two or three sentences.
@@ -51,6 +51,11 @@ Every module is custom: the SRD prints none
   are its `refs`, each with the `show` the page should give it.
 - A `dm-guide` part says how to run the whole: the order the parts can
   play in, and what changes when the party skips one.
+- In a guide, write ordered steps with no trigger or victory (turn order, a
+  puzzle's steps) as a numbered list, or `:::timeline numbers` to number the
+  markers. Use a `sequence` part for a fight's stages, and
+  `:::callout title="…"` for a DM-only aside. Never a callout for read-aloud
+  text: that is the `description` part.
 
 ## Dependencies and SRD references
 

@@ -4,19 +4,86 @@
 // action's name, as SRD 5.2 prints them (docs/site.md#templates). The
 // label is plain text, so it is escaped before it joins the markdown.
 // `refs` turns `{ref:…}` tokens into links (docs/content-model.md#references).
+// With `directives`, `:::name` blocks render as their components on screen and their plain
+// fallbacks in print and capture (`refs.plain`), and with `lists`, a list of two or more items
+// is a dot timeline (docs/content-model.md#directives). Without either, the output is the markdown alone.
+import { Lexer, type Tokens } from 'marked';
+import { listTimelines, splitDirectives, type Segment } from '../../../../../lib/directives/parse';
 import { escapeMarkdown, renderMarkdown, type TextRefs } from '../../../lib/markdown';
+import Callout from '../../shared/Callout.astro';
+import Timeline from './Timeline.astro';
+import TimelineItem from './TimelineItem.astro';
 
 interface Props {
   text: string;
   label?: string;
   class?: string;
   refs?: TextRefs;
+  /** Render `:::` directives (a type that allows them). */
+  directives?: boolean;
+  /** Render lists of two or more items as a timeline (a part type that takes the list default). */
+  lists?: boolean;
 }
 
-const { text, label, class: className, refs } = Astro.props;
-const html = renderMarkdown(label ? `***${escapeMarkdown(label)}.*** ${text}` : text, refs);
+const { text, label, class: className, refs, directives = false, lists = false } = Astro.props;
+const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
+const plain = refs?.plain === true;
+const html = directives || lists ? '' : renderMarkdown(source, refs);
+
+type View =
+  | { kind: 'html'; html: string }
+  | { kind: 'timeline'; numbers: boolean; items: string[] }
+  | { kind: 'callout'; title: string | undefined; html: string };
+
+const views: View[] = [];
+if (directives || lists) {
+  const base: Segment[] = directives ? splitDirectives(source).segments : [{ kind: 'markdown', text: source }];
+  const segments = lists ? base.flatMap((segment) => (segment.kind === 'markdown' ? listTimelines(segment.text) : [segment])) : base;
+  for (const segment of segments) {
+    if (segment.kind === 'markdown') {
+      views.push({ kind: 'html', html: renderMarkdown(segment.text, refs) });
+    } else if (segment.name === 'timeline') {
+      const numbers = segment.options.numbers === true;
+      if (plain) {
+        // The list as a list: an <ol> with `numbers`, else a <ul>, however it's written.
+        views.push({ kind: 'html', html: renderMarkdown(segment.body, refs, { ordered: numbers }) });
+      } else {
+        const list = new Lexer().lex(segment.body).find((t): t is Tokens.List => t.type === 'list');
+        views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs)) });
+      }
+    } else if (segment.name === 'callout') {
+      const title = typeof segment.options.title === 'string' ? segment.options.title : undefined;
+      if (plain) {
+        const bold = title ? `**${escapeMarkdown(title)}**\n\n` : '';
+        views.push({ kind: 'html', html: renderMarkdown(bold + segment.body, refs) });
+      } else views.push({ kind: 'callout', title, html: renderMarkdown(segment.body, refs) });
+    }
+  }
+}
 ---
-<div class:list={['rules-text', className]} set:html={html} />
+{directives || lists ? (
+  <div class:list={['rules-text', className]}>
+    {views.map((view) =>
+      view.kind === 'html' ? (
+        <Fragment set:html={view.html} />
+      ) : view.kind === 'timeline' ? (
+        <Timeline compact>
+          {view.items.map((item, i) => (
+            <TimelineItem as="div" size="dot" bare {...(view.numbers && { medal: { num: i + 1 } })}>
+              <div class="rules-text" set:html={item} />
+            </TimelineItem>
+          ))}
+        </Timeline>
+      ) : (
+        <Callout variant="note" title={view.title}>
+          <Fragment set:html={view.html} />
+        </Callout>
+      ),
+    )}
+  </div>
+) : (
+  <div class:list={['rules-text', className]} set:html={html} />
+)}
 
 <style>
   @layer components {

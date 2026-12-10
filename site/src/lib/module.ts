@@ -1,17 +1,17 @@
-// A module's page (docs/site.md#kit-parts, docs/rulesets.md#modules): its lines (length, levels, and
+// A module's page (docs/site.md#parts, docs/rulesets.md#modules): its lines (length, levels, and
 // the counts it derives), each part's label and anchor, and the structured summary that opens it.
 // Composed text goes through the wording layer (docs/site.md#wording).
 
 import type { DerivedModule, ModuleContent, ModuleStats, Part } from '../../../rulesets/dnd-5e-2024/types.ts';
 import { sectionId, type TocItem } from './accordion.ts';
-import { partHeading } from './kit.ts';
+import { partHeading } from './arrangement.ts';
 import type { PropertyLine } from './template.ts';
 import { url } from './url.ts';
 import { name, sayText } from './wording.ts';
 
 /** The party levels a module is written for: "2–4", or "3" for one level. */
 export const levelsText = ({ min, max }: ModuleStats['levels']): string =>
-  min === max ? String(min) : sayText('kit.range', { min: String(min), max: String(max) });
+  min === max ? String(min) : sayText('part.range', { min: String(min), max: String(max) });
 
 /** A module's lines: its length and levels, then the encounters and maps it contains, through its contained arrangements. */
 export function moduleLines(stats: ModuleStats, derived: Partial<DerivedModule>): PropertyLine[] {
@@ -24,11 +24,11 @@ export function moduleLines(stats: ModuleStats, derived: Partial<DerivedModule>)
 }
 
 /**
- * Each part's label in the summary: its heading, a table's title, or a contained arrangement's name.
+ * Each part's label in the summary: its heading, or a contained arrangement's name.
  * A prose part without a title has none, and isn't listed.
  */
 export const partLabel = (part: Part, names: Map<string, string>): string | undefined =>
-  part.part === 'table' ? part.title : part.part === 'arrangement' ? (names.get(part.arrangement.ref) ?? part.arrangement.ref) : partHeading(part, 'module');
+  part.part === 'arrangement' ? (names.get(part.arrangement.ref) ?? part.arrangement.ref) : partHeading(part, 'module');
 
 /** Each labeled part's anchor, `section-<slug>` of its label, with `-2`, `-3`… after a label used before. */
 export function partIds(labels: (string | undefined)[]): (string | undefined)[] {
@@ -80,7 +80,7 @@ export interface PartMedal {
 }
 
 /**
- * Each part's medal on a module's timeline (docs/site.md#kit-parts): a contained encounter's
+ * Each part's medal on a module's timeline (docs/site.md#parts): a contained encounter's
  * number among the module's encounters, and a map part's among its maps, each counted in story
  * order; any other part has none.
  */
@@ -95,7 +95,7 @@ export function partMedals(parts: Part[]): (PartMedal | undefined)[] {
 }
 
 /**
- * Where a module's timeline starts among its parts (docs/site.md#kit-parts): at its first map or
+ * Where a module's timeline starts among its parts (docs/site.md#parts): at its first map or
  * contained arrangement, where its sequence of events begins. The parts before it (its background,
  * description, hooks, and DM guide) are its front matter.
  */

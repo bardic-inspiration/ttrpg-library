@@ -85,6 +85,17 @@
     }
   }
 
+  /* A creature part that holds spawn table rows takes the full width; the total sits apart, unrated. */
+  .calculator__rows > .calculator__part:has(.calculator__rows),
+  .calculator__rows > .calculator__total {
+    grid-column: 1 / -1;
+  }
+
+  .calculator__total {
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
   .calculator__budgets {
     display: flex;
     flex-wrap: wrap;

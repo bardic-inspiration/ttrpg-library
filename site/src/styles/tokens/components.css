@@ -126,12 +126,12 @@
     --map-zone-target-fill: color-mix(in srgb, var(--accent) 25%, var(--color-surface));
     --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
 
-    /* An arrangement's kit parts (docs/site.md#kit-parts): a ref's thumbnail, and boxed read-aloud text. */
+    /* An arrangement's parts (docs/site.md#parts): a ref's thumbnail, and boxed read-aloud text. */
     --media-thumbnail-size: 4rem;
-    --kit-read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
-    --kit-read-aloud-screen-bg: var(--color-sheet-raised);
-    --kit-read-aloud-bar-width: var(--stroke-thick);
-    --kit-read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
+    --read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
+    --read-aloud-screen-bg: var(--color-sheet-raised);
+    --read-aloud-bar-width: var(--stroke-thick);
+    --read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
 
     /* Detail page (docs/site.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
     --detail-margin-width: var(--size-detail-margin);

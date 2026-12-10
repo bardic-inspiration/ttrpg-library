@@ -1,0 +1,4 @@
+{
+  "timeline": { "options": { "numbers": "flag" }, "body": "list" },
+  "callout": { "options": { "title": "text" }, "body": "markdown" }
+}

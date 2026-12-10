@@ -80,7 +80,7 @@
         }
       },
       {
-        "part": "table",
+        "part": "prose",
         "title": "The Seals",
         "text": "| Seal | Sigil | Result |\n|---|---|---|\n| 1 | A closed hand | Bugs |\n| 2 | A broken chain | Bugs |\n| 3 | An open eye | The door opens |\n| 4 | A crossed-out line | Bugs |\n| 5 | A candle | Bugs |"
       }

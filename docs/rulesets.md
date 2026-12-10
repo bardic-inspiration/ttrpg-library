@@ -1074,14 +1074,18 @@ plays, and what it yields. It's an arrangement
 ([Arrangements](content-model.md#arrangements)), a content type in
 `dnd-5e-2024` at `content/dnd-5e-2024/encounter/<id>.json`, and every
 encounter is custom. `schemas/encounter.schema.json` describes it, and the
-kit's parts are `Part…` definitions in `schemas/common.schema.json`. Its
+arrangement parts are `Part…` definitions in `schemas/common.schema.json`. Its
 `stats` hold:
 
-- **`parts`:** the kit parts, in the order the page renders them, each
-  `{ "part": "<kind>", … }`. An encounter takes every kit
+- **`parts`:** the parts, in the order the page renders them, each
+  `{ "part": "<kind>", … }`. An encounter takes every
   part but a module's own ([Modules](#modules)): `prose`, `description`,
-  `dm-guide`, `roster`, `spawn-table`, `sequence`, `table`, `loot`, and
-  `map`. Exactly one part is a roster or a spawn table (error).
+  `dm-guide`, `roster`, `spawn-table`, `sequence`, `loot`, and
+  `map`. Any number of them may be rosters or spawn tables, or none. The text
+  of its `prose` and `dm-guide` parts may use directives
+  ([Directives](content-model.md#directives)).
+- **`baseXp`:** an optional integer of 1 or more, the XP the encounter is
+  worth apart from its creatures (a trap, a hazard, a goal).
 - **`setIn`:** the map it's set in, or a zone of it, a `MapRef`:
   `{ "ref": "map/<id>", "zone": "<zone-id>" }`, the zone optional. The
   map's page lists the encounter under the zone
@@ -1097,13 +1101,12 @@ The parts:
 
 | Part | Holds |
 |---|---|
-| `prose` | `text`, with an optional `title` |
+| `prose` | `text`, with an optional `title`; a titled random or loot table is a `prose` part whose `text` holds a pipe table |
 | `description` | `text`: player-facing, read aloud or paraphrased |
 | `dm-guide` | `text`: how to run it |
-| `roster` | `creatures`: creature refs, each with a `count` of 1 or more |
-| `spawn-table` | `rows` keyed by difficulty, `low`, `moderate`, or `high`, each at most once: a roster whose counts may be dice (`"1d6+2"`), and, when the table has a `roll`, a `range` on it |
+| `roster` | `creatures`: creature refs, each with a `count` of 1 or more, and an optional `title` |
+| `spawn-table` | an optional `title`, and `rows` keyed by difficulty, `low`, `moderate`, or `high`, each at most once: a roster whose counts may be dice (`"1d6+2"`), and, when the table has a `roll`, a `range` on it |
 | `sequence` | Structured: a `trigger`, `stages` (each a `name`, a turn `loop` saying how the DM runs the creatures, and a `transition` to the next, which the last may leave out), and a `victory` condition. Or an `example`: one prose text showing how it might play. Not both |
-| `table` | A `title` and `text` holding one pipe table: a random table, a loot table, or any other |
 | `loot` | `rows` keyed by difficulty, as a spawn table's are, each with `coins` (`dice`, an optional `times`, and a `unit`: `4d6 × 10 GP`), `items` (item or equipment refs, each with an optional `count` of 2 or more), or both |
 | `map` | `map`: a map ref, with an optional `zone` |
 
@@ -1111,7 +1114,9 @@ Every text in a part is markdown-subset text with `{ref:…}` tokens. Each ref
 object in a part (a roster's creatures, loot's items, a map part's map) may
 add `show` ([Arrangements](content-model.md#arrangements)).
 
-- **Rosters and spawn tables.** A roster's counts are fixed. A spawn table's
+- **Rosters and spawn tables.** An encounter has any number of them, in any
+  order, such as a roster for each wave, each with an optional `title`
+  ("First wave"). A roster's counts are fixed. A spawn table's
   rows are designed by the author, one per difficulty; the DM chooses one,
   or rolls for it when the table has a `roll`, one die (`"1d6"`), and each
   row a `range` of its faces (`{ "min": 1, "max": 2 }`): 1–2 low, 3–5
@@ -1122,7 +1127,7 @@ add `show` ([Arrangements](content-model.md#arrangements)).
 
 An encounter derives its side of difficulty (below). Encounters come only by
 request; they have no gap buckets. Its page renders its parts in order
-(`encounter-page`, [Kit parts](site.md#kit-parts)), then a Difficulty
+(`encounter-page`, [Parts](site.md#parts)), then a Difficulty
 section ([Difficulty calculator](site.md#difficulty-calculator)). In the
 Library its facets are XP, `derived.xp`, a span
 ([Type registry](site.md#type-registry)) that matches a range filter it
@@ -1136,16 +1141,26 @@ summary.
 Difficulty compares the party against the encounter. `encounters.ts`
 derives both sides, and no XP is ever written.
 
-- **The encounter's side** is f(Roster) × E: the sum of each creature's XP
-  by its CR ([Creatures](#creatures)) times its count, times E. It reads
-  other entries, so it's a linked derivation
-  ([The ruleset module](#the-ruleset-module)): `multiplier`, E; and `xp`,
-  `{ min, max }`, equal for a roster. A spawn table derives `rows`, each row
+- **The encounter's side** is `baseXp` + E × the sum of f(part) over its
+  creature parts, its rosters and spawn tables, with no limit on their
+  number. A part's f is the sum of each creature's XP by its CR
+  ([Creatures](#creatures)) times its count. An encounter with no creature
+  parts and no `baseXp` is worth 0 XP. It reads other entries, so it's a
+  linked derivation ([The ruleset module](#the-ruleset-module)):
+  `multiplier`, E; `parts`, one entry per creature part in page order,
+  `{ at, xp }` with `at` the part's index in `stats.parts` and `xp`
+  `{ min, max }` (equal for a roster), and for a spawn table `rows`, each row
   `{ min, average, max }` from its dice counts' lowest, average, and highest
-  rolls, and `xp` spans the rows, the lowest minimum to the highest maximum.
-  The values aren't rounded. It also derives `creatureTypes`: its
-  creatures' types, each once, in roster order, or a spawn table's rows in
+  rolls, with the part's `xp` spanning the rows, the lowest minimum to the
+  highest maximum; and `xp`, the total, `{ min, max }`. The values aren't
+  rounded. It also derives `creatureTypes`: its creatures' types, each once,
+  across the creature parts in page order, a spawn table's rows in
   difficulty order.
+- **Each creature part is rated on its own,** and the total is shown
+  unrated. The 2024 rules have no rule for waves; the 2014 rules rate each
+  wave as its own encounter and sum their XP for the award, and difficulty
+  here follows that. Loot keyed by difficulty is an authored label, not
+  checked against the ratings.
 - **E** is `stats.environment.multiplier`, or 1. A multiplier of 1 is an
   error, since it changes nothing; any other is a warning in the job summary
   for the reviewer to confirm, as an `adjust` is
@@ -1173,10 +1188,12 @@ is custom. `schemas/module.schema.json` describes it. There's no tier
 between an encounter and a module: a dungeon is a module that uses fewer
 parts. Its `stats` hold:
 
-- **`parts`:** the kit parts, in story order. A module takes the shared
-  parts `prose`, `description`, `dm-guide`, `sequence`, `table`, and `map`
+- **`parts`:** the parts, in story order. A module takes the shared
+  parts `prose`, `description`, `dm-guide`, `sequence`, and `map`
   ([Encounters](#encounters)), and two of its own, below; rosters, spawn
-  tables, and loot are its encounters'.
+  tables, and loot are its encounters'. The text of its `prose`, `dm-guide`,
+  and `hook` parts may use directives
+  ([Directives](content-model.md#directives)).
 - **`length`:** `one-shot`, `delve`, or `multi-session`.
 - **`levels`:** the party levels it's written for, `{ "min": 2, "max": 4 }`,
   each 1–20, `min` at most `max` (error). They're authored, since nothing
@@ -1213,7 +1230,7 @@ arrangements it contains in story order, each contained module with its own
 maps its `map` parts show, its own and its contained arrangements', through
 nested modules. Its page is the `module-page` template, and its card shows
 its name, length, levels, and summary
-([Kit parts](site.md#kit-parts)).
+([Parts](site.md#parts)).
 
 ### Embedded stat blocks
 
@@ -1297,13 +1314,10 @@ warnings below on an SRD entry.
 | Character | Equipped armor without training, or a weapon without proficiency, from the starting class's `training` or a later class's `multiclass` training, when every class has `training` | warning |
 | Map | Zone ids are unique within the map | error |
 | Map | No map is within itself, directly or through others; that `within` names a zone of its parent is the ref check's ([References](content-model.md#references)) | error |
-| Encounter | Exactly one part is a `roster` or a `spawn-table` | error |
 | Encounter | A spawn table with a `roll` gives every row a range on its die, and the ranges cover each face once; without one, no row has a range | error |
 | Encounter | A spawn table's dice count can't roll below 1 | error |
-| Encounter | A `table` part's text is one pipe table and nothing else | error |
 | Encounter | `environment.multiplier` isn't 1 | error |
 | Encounter | Any `environment` multiplier | warning |
-| Module | A `table` part's text is one pipe table and nothing else | error |
 | Module | `levels.min` is at most `levels.max` | error |
 | Module | No module contains itself, directly or through others; that each `arrangement` resolves is the ref check's ([References](content-model.md#references)) | error |
 

@@ -1,5 +1,5 @@
-// An encounter's page (docs/site.md#templates "encounter-page", docs/site.md#kit-parts): the spec's
-// boss fight and bandit attack render each kit part in order by its shared component, each ref as
+// An encounter's page (docs/site.md#templates "encounter-page", docs/site.md#parts): the spec's
+// boss fight and bandit attack render each part in order by its shared component, each ref as
 // its `show` says, on screen and in print.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { byDifficulty, coinsText, partHeading, rangeText, refView } from '../../../site/src/lib/kit.ts';
+import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '../../../site/src/lib/arrangement.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { Part } from '../../../rulesets/dnd-5e-2024/types.ts';
@@ -58,9 +58,9 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
 };
 /** The text of one part's section. */
 const section = (html: string, part: string) => {
-  const start = html.indexOf(`<section class="kit-part flow" data-part="${part}">`);
+  const start = html.indexOf(`<section class="part flow" data-part="${part}">`);
   expect(start).toBeGreaterThan(-1);
-  const next = html.indexOf('<section class="kit-part flow"', start + 1);
+  const next = html.indexOf('<section class="part flow"', start + 1);
   return html.slice(start, next === -1 ? undefined : next);
 };
 
@@ -75,7 +75,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('renders its parts in order, each under its heading', () => {
-    expect([...html.matchAll(/<section class="kit-part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
+    expect([...html.matchAll(/<section class="part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'prose']);
     expect(html).toContain('<h3 class="statblock-heading">Map</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Creatures</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Sequence</h3>');
@@ -111,9 +111,10 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(sequence.slice(sequence.indexOf('The Flight'))).not.toContain('Transition.');
   });
 
-  it('renders the table under its title, its refs linked', () => {
-    const table = section(html, 'table');
-    expect(table).toContain('<caption>The King&#39;s Hoard</caption>');
+  it('renders a titled prose part with a pipe table under its heading, its refs linked', () => {
+    const table = section(html, 'prose');
+    expect(table).toContain('<h3 class="statblock-heading">The King&#39;s Hoard</h3>');
+    expect(table).toContain('<table');
     expect(table).toContain('href="/dnd-5e-2024/item/potion-of-climbing/"');
     expect(text).toContain('The King');
   });
@@ -175,7 +176,7 @@ describe('a map part shown as a card', async () => {
   });
 });
 
-describe('the kit helpers', () => {
+describe('the part helpers', () => {
   it('compose lines, ranges, and coins through the wording layer', () => {
     expect(refView({ ref: 'creature/bandit', count: '2d4' }).line).toBe('2d4 × {ref:creature/bandit}');
     expect(refView({ ref: 'item/potion-of-climbing', show: 'card' })).toMatchObject({ line: '{ref:item/potion-of-climbing}', show: 'card' });
@@ -191,6 +192,30 @@ describe('the kit helpers', () => {
     expect(partHeading({ part: 'prose', text: 'x' })).toBeUndefined();
     expect(partHeading({ part: 'prose', title: 'Aftermath', text: 'x' })).toBe('Aftermath');
     expect(partHeading({ part: 'dm-guide', text: 'x' })).toBe('Running the Encounter');
-    expect(partHeading({ part: 'table', title: 'T', text: 'x' })).toBeUndefined();
+  });
+});
+
+describe('creature part labels', () => {
+  const roster = (title?: string) => ({ part: 'roster' as const, ...(title ? { title } : {}), creatures: [{ ref: 'creature/x', count: 1 }] });
+  const table = (title?: string) => ({ part: 'spawn-table' as const, ...(title ? { title } : {}), rows: {} });
+
+  it('reads a single untitled part as "Creatures", and its title when it has one', () => {
+    expect([...creaturePartLabels([{ part: 'prose', text: 'x' }, roster()])]).toEqual([[1, 'Creatures']]);
+    expect([...creaturePartLabels([roster('The court')])]).toEqual([[0, 'The court']]);
+  });
+
+  it('numbers untitled parts in page order when there are several, counting titled ones', () => {
+    const parts = [roster(), { part: 'prose' as const, text: 'x' }, table('Reinforcements'), table(), roster()];
+    expect([...creaturePartLabels(parts)]).toEqual([
+      [0, 'Creatures 1'],
+      [2, 'Reinforcements'],
+      [3, 'Creatures 3'],
+      [4, 'Creatures 4'],
+    ]);
+  });
+
+  it('heads a creature part with its label', () => {
+    expect(partHeading(roster('Wave one'), 'encounter', 'Wave one')).toBe('Wave one');
+    expect(partHeading(table(), 'encounter')).toBe('Creatures');
   });
 });

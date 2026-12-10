@@ -1,0 +1,23 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-hush-before-noon",
+  "name": "The Hush Before Noon",
+  "summary": "A silent vigil in a clock room, run entirely from one guide with no creatures.",
+  "stats": {
+    "parts": [
+      {
+        "part": "dm-guide",
+        "text": "The clock room keeps its own law: nobody may speak while the great pendulum swings. The party can talk only through gestures, written notes, or magic that makes no sound. Run the vigil in rounds of one minute.\n\n:::timeline numbers\n1. The pendulum begins its swing; every player writes down what their character does without speaking.\n2. Read the notes aloud together, then describe what the clock room does in answer.\n3. A character who speaks, or whose spell makes noise, rings the bell above the door: roll once on the Dust column.\n4. When the pendulum has swung twelve times, the door unlatches and the vigil ends.\n:::\n\n:::callout title=\"If someone must speak\"\nA scream, a shout of warning, or an ally in danger is allowed once. The bell rings, the pendulum stops, and the vigil starts over from the first swing.\n:::\n\nThe vigil is a test of patience, not of rules. A party that works out the notes system early should finish without a die rolled; reward it."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

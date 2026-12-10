@@ -80,7 +80,7 @@ PR description. Stop and ask only when the choice would:
 | P3 | One source per fact | Each value, rule, or decision is held in one place. Derived values are computed, never stored. Shared logic is one helper used by every consumer. Copies drift. |
 | P4 | Configuration over code | A new type, page size, exporter, theme, or filter is a data or file addition, not a code change. |
 | P5 | SRD fidelity, custom originality | SRD entries keep SRD 5.2's rules and meaning; the site's house style may adapt their form (#273). Custom entries borrow no SRD entry name and no non-SRD intellectual property. |
-| P6 | Templates own presentation | Entries hold content; templates hold wording, order, and typography. One streamlined rule beats per-entry formatting. The data models the gameplay meaning, not every printed variation. |
+| P6 | Templates own presentation | Entries hold content; templates hold wording, order, and typography. One streamlined rule beats per-entry formatting. The data models the gameplay meaning, not every printed variation. Exception: a type that allows directives holds component names in its text ([docs/content-model.md#directives](docs/content-model.md#directives)). |
 | P7 | Automated dev, reviewed content | Dev PRs self-merge on green CI to `/next/`; the owner reviews content PRs and tags releases to production. Review needs no arithmetic. |
 | P8 | Enforced, not by convention | Content-branch isolation, validation, tests, and links are checked by CI; `pr-summary` surfaces content changes on every PR that makes them. |
 | P9 | Shareable later | A private tool now, but licensing, attribution, stable URLs, and an original look are right from day one. |

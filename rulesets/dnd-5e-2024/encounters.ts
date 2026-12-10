@@ -1,13 +1,12 @@
 // Encounter checks a JSON schema can't express (docs/rulesets.md#encounters, docs/rulesets.md#consistency-checks).
-// The kit parts' shapes are the schema's (docs/content-model.md#arrangements); refs, zones included,
+// The parts' shapes are the schema's (docs/content-model.md#arrangements); refs, zones included,
 // resolve by the ref check (docs/content-model.md#references). Difficulty (docs/rulesets.md#encounter-difficulty)
 // is derived here: the encounter's XP from its creatures; a party's budgets are `difficulty.ts`'s.
 
-import { Lexer } from 'marked';
 import type { Issue, LinkedLibrary } from '../module.ts';
 import { deriveCreature } from './derive.ts';
 import { DIFFICULTIES } from './difficulty.ts';
-import type { CreatureStats, DerivedEncounter, Difficulty, EncounterStats, Part, SpawnRow, Tables, XpSpan } from './types.ts';
+import type { CreatureStats, DerivedCreaturePart, DerivedEncounter, Difficulty, EncounterStats, Part, SpawnRow, Tables, XpSpan } from './types.ts';
 
 /** A count's lowest, average, and highest roll; a fixed count is all three. */
 export function countSpan(count: number | string): XpSpan {
@@ -37,10 +36,10 @@ function rosterXp(lines: { ref: string; count: number | string }[], multiplier: 
 }
 
 /**
- * The encounter's side of difficulty: E, and f(Roster) × E for its roster, or for each spawn table row
- * with the span of the rows. A creature's XP is the one its own derivation gives for its CR. Its creature
- * types are its creatures', each once, in roster order (a spawn table's rows in difficulty order), for the
- * Library's facet (docs/site.md#type-registry).
+ * The encounter's side of difficulty: E, and for each roster or spawn table in page order f(part) × E, a
+ * spawn table's by row with the span of the rows. The encounter's XP is `baseXp` plus those. A creature's
+ * XP is the one its own derivation gives for its CR. Its creature types are its creatures', each once, in
+ * page order (a spawn table's rows in difficulty order), for the Library's facet (docs/site.md#type-registry).
  */
 export function deriveEncounterLinked(stats: EncounterStats, library: LinkedLibrary, tables: Tables): DerivedEncounter {
   const multiplier = stats.environment?.multiplier ?? 1;
@@ -50,33 +49,35 @@ export function deriveEncounterLinked(stats: EncounterStats, library: LinkedLibr
     return found.stats as CreatureStats;
   };
   const xpOf = (ref: string) => deriveCreature(creature(ref), tables).xp;
-  const typesOf = (lines: { ref: string }[]) => [...new Set(lines.map((line) => creature(line.ref).creatureType))];
-  const arranged = stats.parts.find((p) => p.part === 'roster' || p.part === 'spawn-table');
-  if (arranged?.part === 'roster') {
-    const { min, max } = rosterXp(arranged.creatures, multiplier, xpOf);
-    return { multiplier, xp: { min, max }, creatureTypes: typesOf(arranged.creatures) };
-  }
-  const rows: Partial<Record<Difficulty, XpSpan>> = {};
-  if (arranged?.part === 'spawn-table') {
-    for (const d of DIFFICULTIES) {
-      const row = arranged.rows[d];
-      if (row) rows[d] = rosterXp(row.creatures, multiplier, xpOf);
+  const parts: DerivedCreaturePart[] = [];
+  const types: string[] = [];
+  stats.parts.forEach((part, at) => {
+    if (part.part === 'roster') {
+      const { min, max } = rosterXp(part.creatures, multiplier, xpOf);
+      parts.push({ at, xp: { min, max } });
+      types.push(...part.creatures.map((line) => creature(line.ref).creatureType));
+    } else if (part.part === 'spawn-table') {
+      const rows: Partial<Record<Difficulty, XpSpan>> = {};
+      for (const d of DIFFICULTIES) {
+        const row = part.rows[d];
+        if (row) {
+          rows[d] = rosterXp(row.creatures, multiplier, xpOf);
+          types.push(...row.creatures.map((line) => creature(line.ref).creatureType));
+        }
+      }
+      const spans = Object.values(rows);
+      const xp = spans.length === 0 ? { min: 0, max: 0 } : { min: Math.min(...spans.map((s) => s.min)), max: Math.max(...spans.map((s) => s.max)) };
+      parts.push({ at, xp, rows });
     }
-  }
-  const spans = Object.values(rows);
-  const xp = spans.length === 0 ? { min: 0, max: 0 } : { min: Math.min(...spans.map((s) => s.min)), max: Math.max(...spans.map((s) => s.max)) };
-  const lines = arranged?.part === 'spawn-table' ? DIFFICULTIES.flatMap((d) => arranged.rows[d]?.creatures ?? []) : [];
-  return { multiplier, xp, rows, creatureTypes: typesOf(lines) };
+  });
+  const base = stats.baseXp ?? 0;
+  const xp = { min: base + parts.reduce((sum, p) => sum + p.xp.min, 0), max: base + parts.reduce((sum, p) => sum + p.xp.max, 0) };
+  return { multiplier, xp, parts, creatureTypes: [...new Set(types)] };
 }
 
-/** An encounter has one roster or spawn table, a spawn table's ranges fit its roll, dice counts roll at least 1, a table part holds one table, and E isn't 1 (a warning otherwise). */
+/** A spawn table's ranges fit its roll, dice counts roll at least 1, and E isn't 1 (a warning otherwise). */
 export function checkEncounter(stats: EncounterStats): Issue[] {
   const issues: Issue[] = [];
-  const arranged = stats.parts.flatMap((p, i) => (p.part === 'roster' || p.part === 'spawn-table' ? [i] : []));
-  if (arranged.length !== 1) {
-    const found = arranged.length === 0 ? 'none' : `${arranged.length}, at ${arranged.map((i) => `stats.parts[${i}]`).join(', ')}`;
-    issues.push({ level: 'error', path: 'stats.parts', message: `an encounter has exactly one roster or spawn-table part; found ${found}` });
-  }
   if (stats.environment) {
     const { multiplier } = stats.environment;
     if (multiplier === 1) {
@@ -88,17 +89,7 @@ export function checkEncounter(stats: EncounterStats): Issue[] {
   stats.parts.forEach((part, i) => {
     if (part.part === 'spawn-table') issues.push(...checkSpawnTable(`stats.parts[${i}]`, part.roll, part.rows));
   });
-  issues.push(...checkTableParts(stats.parts));
   return issues;
-}
-
-/** Each `table` part holds one pipe table and nothing else, in any arrangement's parts. */
-export function checkTableParts(parts: Part[]): Issue[] {
-  return parts.flatMap((part, i) =>
-    part.part === 'table' && !isOneTable(part.text)
-      ? [{ level: 'error' as const, path: `stats.parts[${i}].text`, message: 'a table part holds one pipe table and nothing else; its title is `title`' }]
-      : [],
-  );
 }
 
 function checkSpawnTable(at: string, roll: string | undefined, rows: Partial<Record<Difficulty, SpawnRow>>): Issue[] {
@@ -142,10 +133,4 @@ function checkSpawnTable(at: string, roll: string | undefined, rows: Partial<Rec
     if (missing.length > 0) issues.push({ level: 'error', path: `${at}.rows`, message: `no row's range covers ${missing.join(', ')} on ${roll}; the ranges cover every face` });
   }
   return issues;
-}
-
-/** Text that lexes to one pipe table, with nothing else around it. */
-function isOneTable(text: string): boolean {
-  const blocks = Lexer.lex(text).filter((t) => t.type !== 'space');
-  return blocks.length === 1 && blocks[0]?.type === 'table';
 }

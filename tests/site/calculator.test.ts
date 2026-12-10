@@ -13,21 +13,33 @@ import { clampLevel, DEFAULT_PARTY, MAX_PARTY, PARTY_STORAGE_KEY, readParty, res
 import type { DerivedEncounter, EncounterStats } from '../../rulesets/dnd-5e-2024/types.ts';
 
 // The encounters' derived values, as tests/rulesets/dnd-5e-2024/encounters.test.ts derives them.
-const BUGBEAR: DerivedEncounter = { multiplier: 1, xp: { min: 200, max: 200 }, creatureTypes: ['fey'] };
-const GROVE: DerivedEncounter = { multiplier: 1, xp: { min: 1125, max: 1125 }, creatureTypes: ['humanoid', 'monstrosity'] };
-const COURT: DerivedEncounter = { multiplier: 1.25, xp: { min: 1875, max: 1875 }, creatureTypes: ['fey'] };
+const part = (at: number, min: number, max = min) => ({ at, xp: { min, max } });
+const BUGBEAR: DerivedEncounter = { multiplier: 1, xp: { min: 200, max: 200 }, parts: [part(1, 200)], creatureTypes: ['fey'] };
+const GROVE: DerivedEncounter = { multiplier: 1, xp: { min: 1125, max: 1125 }, parts: [part(1, 1125)], creatureTypes: ['humanoid', 'monstrosity'] };
+const COURT: DerivedEncounter = { multiplier: 1.25, xp: { min: 1875, max: 1875 }, parts: [part(2, 1875)], creatureTypes: ['fey'] };
 const AMBUSH: DerivedEncounter = {
   multiplier: 1,
   xp: { min: 75, max: 675 },
-  rows: {
-    low: { min: 75, average: 112.5, max: 150 },
-    moderate: { min: 75, average: 150, max: 225 },
-    high: { min: 550, average: 612.5, max: 675 },
-  },
+  parts: [
+    {
+      at: 2,
+      xp: { min: 75, max: 675 },
+      rows: {
+        low: { min: 75, average: 112.5, max: 150 },
+        moderate: { min: 75, average: 150, max: 225 },
+        high: { min: 550, average: 612.5, max: 675 },
+      },
+    },
+  ],
   creatureTypes: ['humanoid'],
 };
 const NO_ENVIRONMENT: EncounterStats = { parts: [] };
 const COURT_STATS: EncounterStats = { parts: [], environment: { multiplier: 1.25, note: 'Waist-deep water' } };
+const roster = (title?: string) => ({ part: 'roster' as const, ...(title ? { title } : {}), creatures: [{ ref: 'creature/x', count: 1 }] });
+/** A waves encounter: two titled rosters and an untitled one, 100, 450, and 1,000 XP, and 50 base XP. */
+const WAVES_STATS: EncounterStats = { baseXp: 50, parts: [roster('First wave'), { part: 'prose', text: 'x' }, roster('Second wave'), roster()] };
+const WAVES: DerivedEncounter = { multiplier: 1, xp: { min: 1600, max: 1600 }, parts: [part(0, 100), part(2, 450), part(3, 1000)], creatureTypes: ['fey'] };
+const EMPTY: DerivedEncounter = { multiplier: 1, xp: { min: 0, max: 0 }, parts: [], creatureTypes: [] };
 
 /** A store that throws on every read and write, as blocked storage does. */
 const blocked: PartyStore = {
@@ -114,35 +126,34 @@ describe('the calculator', () => {
     await mount(COURT, COURT_STATS);
     const result = root.querySelector('.calculator')!.firstElementChild!;
     expect(result.classList.contains('calculator__result')).toBe(true);
-    expect(text('.calculator__xp strong')).toBe('1,875 XP');
-    expect(text('.calculator__environment')).toBe('Environment ×1.25 (Waist-deep water)');
-    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
+    expect(text('.calculator__part')).toBe('Creatures1,875 XPBeyond High');
+    expect(text('.calculator__environment')).toBe('A spawn table shows average XP per row, then its minimum to maximum. Environment ×1.25 (Waist-deep water)');
   });
 
   it('gives the SRD examples: a lone bugbear warrior is Low for four level 1 characters', async () => {
     await mount(BUGBEAR);
     expect(levels()).toEqual([1, 1, 1, 1]);
     expect(budgets()).toBe('Low 200 XP, Moderate 300 XP, High 400 XP');
-    expect(text('.calculator__verdict')).toBe('For your party: Low');
+    expect(text('.calculator__part')).toBe('Creatures200 XPLow');
   });
 
   it('and two druids and nine stirges are Moderate for five level 3 characters', async () => {
     writeParty([3, 3, 3, 3, 3]);
     await mount(GROVE);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 2,000 XP');
-    expect(text('.calculator__verdict')).toBe('For your party: Moderate');
+    expect(text('.calculator__part')).toBe('Creatures1,125 XPModerate');
   });
 
   it("sums a mixed party's budgets per character", async () => {
     writeParty([2, 3, 5]);
     await mount(COURT);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 1,700 XP');
-    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
+    expect(text('.calculator__part')).toBe('Creatures1,875 XPBeyond High');
   });
 
   it("features a spawn table's rows, each with its average, its span, and what the average reads", async () => {
     await mount(AMBUSH);
-    const rows = [...root.querySelectorAll('.calculator__rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    const rows = [...root.querySelectorAll('.calculator__part .calculator__rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
     expect(rows).toEqual([
       'Low row113 XP75 – 150 XPLow',
       'Moderate row150 XP75 – 225 XPLow',
@@ -154,7 +165,7 @@ describe('the calculator', () => {
     const { encounter, labels, environment } = calculatorProps(AMBUSH);
     const budgets = calculatorProps(AMBUSH).budgets.map(() => ({ low: 28, moderate: 1000, high: 2000 }));
     await act(() => render(h(DifficultyCalculator, { budgets, encounter, labels, environment }), root));
-    expect(root.querySelector('.calculator__rows > li')?.textContent).toContain('Moderate');
+    expect(root.querySelector('.calculator__part .calculator__rows > li')?.textContent).toContain('Moderate');
   });
 
   it('sets the party size, keeping the levels and adding members at the last one\'s level', async () => {
@@ -233,7 +244,7 @@ describe('the calculator', () => {
 
   it('announces the result politely as the party changes', async () => {
     await mount(BUGBEAR);
-    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('For your party: Low');
+    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('Creatures200 XPLow');
   });
 
   it('carries the party to the next encounter, and follows a change from another tab', async () => {
@@ -259,7 +270,7 @@ describe('the calculator', () => {
     expect(levels()).toEqual([1, 1, 1, 1]);
     await type(input('calculator-size'), '5');
     expect(levels()).toEqual([1, 1, 1, 1, 1]);
-    expect(text('.calculator__verdict')).toBe('For your party: Low');
+    expect(text('.calculator__part')).toBe('Creatures200 XPLow');
   });
 });
 
@@ -290,13 +301,42 @@ describe('the Difficulty section without JavaScript', () => {
       { label: 'XP', value: '1,875 XP' },
       { label: 'Environment', value: '×1.25 (Waist-deep water)' },
     ]);
-    expect(difficultyLines(NO_ENVIRONMENT, GROVE)).toEqual([
-      { label: 'XP', value: '1,125 XP' },
-      { label: 'Environment', value: '×1' },
-    ]);
+    expect(difficultyLines(NO_ENVIRONMENT, GROVE)).toEqual([{ label: 'XP', value: '1,125 XP' }]);
   });
 
   it("shows a spawn table's XP as the span of its rows", () => {
     expect(difficultyLines(NO_ENVIRONMENT, AMBUSH)[0]).toEqual({ label: 'XP', value: '75 to 675 XP' });
+  });
+
+  it('shows the total, and base XP when set', () => {
+    expect(difficultyLines(WAVES_STATS, WAVES)).toEqual([
+      { label: 'XP', value: '1,600 XP' },
+      { label: 'Base XP', value: '50 XP' },
+    ]);
+  });
+});
+
+describe('creature parts in the calculator', () => {
+  it('rates each part on its own, labeled, then shows the total unrated', async () => {
+    await mount(WAVES, WAVES_STATS);
+    expect([...root.querySelectorAll('.calculator__part')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'First wave100 XPLow',
+      'Second wave450 XPBeyond High',
+      'Creatures 31,000 XPBeyond High',
+    ]);
+    expect(text('.calculator__total')).toBe('Total XP1,600 XP');
+    expect(root.querySelector('.calculator__total .calculator__verdict')).toBeNull();
+  });
+
+  it('rates a single line for the total when there are no creature parts', async () => {
+    await mount(EMPTY, { parts: [] });
+    expect(root.querySelector('.calculator__part')).toBeNull();
+    expect(text('.calculator__xp strong')).toBe('0 XP');
+    expect(text('.calculator__verdict')).toBe('For your party: Low');
+  });
+
+  it("rates base XP alone when it's all there is", async () => {
+    await mount({ ...EMPTY, xp: { min: 500, max: 500 } }, { baseXp: 500, parts: [] });
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
   });
 });

@@ -1,0 +1,53 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "smugglers-lantern-chase",
+  "name": "Smugglers' Lantern Chase",
+  "summary": "A rooftop chase after a smuggler with a lantern, worth XP for the catch and nothing for creatures.",
+  "stats": {
+    "baseXp": 150,
+    "setIn": {
+      "ref": "map/greencheck-tavern",
+      "zone": "kitchen"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The smuggler bolts from the kitchen with a shuttered lantern, and the whole street seems to go dark behind him."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Run the chase over six rounds. The smuggler moves first. Each round the pursuers can attempt a shortcut, a trick, or a plain sprint.\n\n:::timeline\n- The kitchen yard: a DC 12 Athletics check clears the wall.\n- The alley: a DC 13 Acrobatics check keeps pace over the market stalls.\n- The rooftops: a DC 14 Dexterity save avoids a slipping tile.\n:::\n\nRoll on the Complications table below at the start of each round after the first."
+      },
+      {
+        "part": "prose",
+        "title": "Complications",
+        "text": "| d6 | Complication |\n|---|---|\n| 1 | A cart of barrels rolls across the alley |\n| 2 | A shutter slams open at head height |\n| 3 | A crowd gathers and will not part |\n| 4 | The smuggler drops a coin purse; picking it up costs a turn |\n| 5 | A guard blows a whistle and joins the chase |\n| 6 | The smuggler's lantern flares and blinds the nearest pursuer |\n"
+      },
+      {
+        "part": "sequence",
+        "example": "The smuggler clears the kitchen wall, the party splits to flank him, and the chase ends on the roof of the tavern with a lantern shattered between them."
+      },
+      {
+        "part": "loot",
+        "rows": {
+          "low": {
+            "items": [
+              {
+                "ref": "item/spell-scroll"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-10",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

@@ -1,60 +1,51 @@
 ---
-// An `arrangement` part (docs/site.md#kit-parts): a contained encounter or module, headed by its
+import './arrangement.css';
+// An `arrangement` part (docs/site.md#parts): a contained encounter or module, headed by its
 // name. Shown as a link, the heading is its name linked, after its art as a thumbnail when it has
 // some; shown as a card, it embeds the target's type template at the part's heading level. Where
 // the page shows the Library's cards, a link or thumbnail is the target's Library card instead, its
 // name at the part's heading level.
 import { renderInlineMarkdown } from '../../lib/markdown';
-import { arrangementCard, refView, type KitContext } from '../../lib/kit';
+import { arrangementCard, refView, type ArrangementContext } from '../../lib/arrangement';
 import type { Show } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import Heading from '../templates/parts/Heading.astro';
 import CardGallery from '../shared/CardGallery.tsx';
 import Media from '../shared/Media.tsx';
-import { kitGallery } from '../../lib/entry-card';
+import { partGallery } from '../../lib/entry-card';
 import { thumbnail } from './thumbnail';
 
 interface Props {
   arrangement: { ref: string; show?: Show };
-  kit: KitContext;
+  context: ArrangementContext;
 }
 
-const { arrangement, kit } = Astro.props;
+const { arrangement, context } = Astro.props;
 const view = refView(arrangement);
-const target = kit.shown.get(view.entry);
-const thumb = target && thumbnail(target, kit);
+const target = context.shown.get(view.entry);
+const thumb = target && thumbnail(target, context);
 ---
-{arrangementCard({ part: 'arrangement', arrangement }, kit) && target ? (
-  kit.libraryCards?.bookmarks ? <CardGallery client:visible {...kitGallery([target], kit, kit.level)} bookmarks /> : <CardGallery {...kitGallery([target], kit, kit.level)} />
+{arrangementCard({ part: 'arrangement', arrangement }, context) && target ? (
+  context.libraryCards?.bookmarks ? <CardGallery client:visible {...partGallery([target], context, context.level)} bookmarks /> : <CardGallery {...partGallery([target], context, context.level)} />
 ) : view.show === 'card' && target ? (
-  <div class="kit-card">
+  <div class="part-card">
     <EntryTemplate
       entry={target.entry}
       derived={target.derived}
-      names={kit.refs.names}
-      paths={kit.refs.paths}
+      names={context.refs.names}
+      paths={context.refs.paths}
       components={target.components}
       refBy={target.refBy}
       shown={target.shown}
-      diagrams={kit.diagrams}
-      mode={kit.mode}
-      level={kit.level}
+      diagrams={context.diagrams}
+      mode={context.mode}
+      level={context.level}
       embedded
     />
   </div>
 ) : (
   <>
     {view.show === 'thumbnail' && target && thumb && <Media variant="thumbnail" decorative name={target.entry.name} {...thumb} />}
-    <Heading level={kit.level} class="statblock-heading"><span set:html={renderInlineMarkdown(view.line, kit.refs)} /></Heading>
+    <Heading level={context.level} class="statblock-heading"><span set:html={renderInlineMarkdown(view.line, context.refs)} /></Heading>
   </>
 )}
-
-<style>
-  @layer components {
-    /* A contained arrangement's card is its own stat block, framed apart from the module around it. */
-    .kit-card :global(.statblock) {
-      max-inline-size: none;
-      border-inline: var(--border-width) solid var(--statblock-rule-color);
-    }
-  }
-</style>

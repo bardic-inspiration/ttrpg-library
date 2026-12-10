@@ -341,6 +341,11 @@
         "part": {
           "const": "roster"
         },
+        "title": {
+          "description": "The part's heading; without one, \"Creatures\", numbered when the encounter has several.",
+          "type": "string",
+          "minLength": 1
+        },
         "creatures": {
           "type": "array",
           "minItems": 1,
@@ -361,6 +366,11 @@
       "properties": {
         "part": {
           "const": "spawn-table"
+        },
+        "title": {
+          "description": "The part's heading; without one, \"Creatures\", numbered when the encounter has several.",
+          "type": "string",
+          "minLength": 1
         },
         "roll": {
           "description": "One die the DM may roll to pick a row: \"1d6\".",
@@ -438,30 +448,6 @@
         },
         "example": {
           "description": "How it might play, as one prose text, in place of the structured form.",
-          "$ref": "#/$defs/Text"
-        }
-      }
-    },
-    "PartTable": {
-      "description": "A titled pipe table: a random table, a loot table, or any other.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "part",
-        "title",
-        "text"
-      ],
-      "properties": {
-        "part": {
-          "const": "table"
-        },
-        "title": {
-          "description": "The table's title.",
-          "type": "string",
-          "minLength": 1
-        },
-        "text": {
-          "description": "One pipe table and nothing else (docs/content-model.md#tables-in-text).",
           "$ref": "#/$defs/Text"
         }
       }

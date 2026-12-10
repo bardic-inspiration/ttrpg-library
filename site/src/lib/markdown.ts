@@ -183,10 +183,21 @@ function attachTableTitles(tokens: Token[]): Token[] {
 export interface MarkdownOptions {
   /** Draw each bullet list as the site's throughline list (`.throughline`, docs/styling.md#shared-components), as a rules page does. */
   throughline?: boolean;
+  /** Render each top-level list as numbered (`true`) or bulleted (`false`), whichever way it's written; nested lists stay as written. */
+  ordered?: boolean;
 }
 
 /** HTML for a markdown-subset text field. `refs` turns `{ref:…}` tokens into links. */
 export const renderMarkdown = (text: string, refs?: TextRefs, options: MarkdownOptions = {}): string => {
-  const html = withRefs(refs, () => marked.parser(attachTableTitles(marked.lexer(text))));
+  const tokens = marked.lexer(text);
+  if (options.ordered !== undefined) {
+    for (const token of tokens) {
+      if (token.type === 'list') {
+        token.ordered = options.ordered;
+        token.start = options.ordered ? 1 : '';
+      }
+    }
+  }
+  const html = withRefs(refs, () => marked.parser(attachTableTitles(tokens)));
   return options.throughline ? html.replaceAll('<ul>', '<ul class="throughline">') : html;
 };

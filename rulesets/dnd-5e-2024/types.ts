@@ -697,7 +697,7 @@ export interface MapStats {
   within?: MapZoneRef;
 }
 
-// Encounters (docs/rulesets.md#encounters), modules (docs/rulesets.md#modules), and the kit parts they're built of
+// Encounters (docs/rulesets.md#encounters), modules (docs/rulesets.md#modules), and the parts they're built of
 // (docs/content-model.md#arrangements), mirroring schemas/encounter.schema.json, schemas/module.schema.json, and the
 // `Part…` definitions in common.schema.json. Each type's schema allows its own subset of `Part`.
 
@@ -741,14 +741,13 @@ export type SharedPart =
   | { part: 'description'; text: string }
   | { part: 'dm-guide'; text: string }
   | { part: 'sequence'; trigger?: string; stages?: { name: string; loop: string; transition?: string }[]; victory?: string; example?: string }
-  | { part: 'table'; title: string; text: string }
   | { part: 'map'; map: MapRef & { show?: Show } };
 
 /** An encounter's parts: the shared ones, and its roster or spawn table and loot. */
 export type EncounterPart =
   | SharedPart
-  | { part: 'roster'; creatures: RosterLine[] }
-  | { part: 'spawn-table'; roll?: string; rows: Partial<Record<Difficulty, SpawnRow>> }
+  | { part: 'roster'; title?: string; creatures: RosterLine[] }
+  | { part: 'spawn-table'; title?: string; roll?: string; rows: Partial<Record<Difficulty, SpawnRow>> }
   | { part: 'loot'; rows: Partial<Record<Difficulty, LootRow>> };
 
 /** An entry a hook brings in: any library entry, with who or what it is to the hook. */
@@ -764,7 +763,7 @@ export type ModulePart =
   | { part: 'hook'; text: string; refs?: HookRef[] }
   | { part: 'arrangement'; arrangement: { ref: string; show?: Show } };
 
-/** Any kit part. */
+/** Any part. */
 export type Part = EncounterPart | ModulePart;
 
 /** E, the environment multiplier: above 0, not 1, and why. */
@@ -775,6 +774,8 @@ export interface Environment {
 
 export interface EncounterStats {
   parts: EncounterPart[];
+  /** XP the encounter is worth apart from its creatures. */
+  baseXp?: number;
   setIn?: MapRef;
   environment?: Environment;
 }
@@ -792,15 +793,25 @@ export interface XpSpan {
   max: number;
 }
 
-/** An encounter's derived difficulty side: f(Roster) × E, for its roster or each spawn table row. */
-export interface DerivedEncounter {
-  /** E; 1 without an authored `environment`. */
-  multiplier: number;
-  /** The roster's XP (`min` and `max` equal), or the span of the spawn table's rows, lowest minimum to highest maximum. */
+/** One creature part's derived XP: f(part) × E. */
+export interface DerivedCreaturePart {
+  /** The part's index in `stats.parts`. */
+  at: number;
+  /** A roster's XP (`min` and `max` equal), or the span of a spawn table's rows. */
   xp: { min: number; max: number };
   /** A spawn table's XP by row. */
   rows?: Partial<Record<Difficulty, XpSpan>>;
-  /** Its creatures' types, each once, in roster order (a spawn table's rows in difficulty order). */
+}
+
+/** An encounter's derived difficulty side: base XP plus f(part) × E for each roster and spawn table. */
+export interface DerivedEncounter {
+  /** E; 1 without an authored `environment`. */
+  multiplier: number;
+  /** The total: `baseXp` plus each creature part's XP, lowest minimum to highest maximum. */
+  xp: { min: number; max: number };
+  /** Each creature part, in page order. */
+  parts: DerivedCreaturePart[];
+  /** Its creatures' types, each once, across the creature parts in page order (a spawn table's rows in difficulty order). */
   creatureTypes: string[];
 }
 
