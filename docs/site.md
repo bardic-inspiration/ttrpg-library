@@ -1515,8 +1515,7 @@ through the ruleset's `difficulty.ts`.
   - **The result,** in a polite live region and featured: the encounter's
     total XP large (a span when a spawn table's rows differ), E beside it, and
     what the total reads for the party. An encounter with several creature
-    parts, or a spawn table, adds a closed disclosure below ("Total XP by
-    part") holding a small numbered timeline of plain numbers: one step for
+    parts, or a spawn table, adds a closed disclosure below ("Breakdown") holding a small numbered timeline of plain numbers: one step for
     each creature part, labeled as its heading is (`creaturePartLabels`), with
     its XP and what it reads; a spawn table's step lists its rows, low to
     high, each with its average XP, its minimum to maximum, and what the

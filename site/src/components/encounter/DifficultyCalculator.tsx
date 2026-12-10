@@ -96,7 +96,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
             </p>
           )}
           {detailed && (
-            <Details class="calculator__breakdown" summary={`${encounter.totalLabel} by part`}>
+            <Details class="calculator__breakdown" summary="Breakdown">
               <ol class="calculator__steps">
                 {encounter.parts.map((part, i) => (
                   <li key={i} class="calculator__step">

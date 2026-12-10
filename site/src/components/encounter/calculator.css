@@ -61,6 +61,15 @@
   /* The breakdown: a closed disclosure under the total, holding a small numbered timeline of each part's XP. */
   .calculator__breakdown {
     margin-block-start: var(--space-xs);
+  }
+
+  /* The toggle reads at the verdict's size; the steps under it stay small. */
+  .calculator__breakdown > summary {
+    font-size: var(--font-size-lede);
+  }
+
+  .calculator__breakdown > .calculator__steps,
+  .calculator__breakdown > .calculator__environment {
     font-size: var(--font-size-detail);
   }
 
