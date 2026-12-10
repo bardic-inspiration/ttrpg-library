@@ -81,3 +81,21 @@ export function typeDirectives(
   const strings = (v: unknown): Set<string> => new Set(Array.isArray(v) ? v.filter((n): n is string => typeof n === 'string') : []);
   return { allow: strings(entry?.allow), lists: strings(entry?.lists) };
 }
+
+/** The part types whose `text` renders directives on the site. A `description` reads aloud and holds none. */
+export const DIRECTIVE_PARTS: ReadonlySet<string> = new Set(['prose', 'dm-guide', 'hook']);
+
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * The directives the `stats` text at `path` may use: the type's `allow`, except inside an
+ * arrangement's parts, where only a directive part's `text` takes them (a sequence's fields and a
+ * description render none).
+ */
+export function directivesAt(path: string, stats: unknown, allow: ReadonlySet<string>): ReadonlySet<string> {
+  if (!path.startsWith('stats.parts[')) return allow;
+  const at = /^stats\.parts\[(\d+)\]\.text$/.exec(path);
+  const parts = (stats as { parts?: unknown } | undefined)?.parts;
+  const part = at && Array.isArray(parts) ? (parts[Number(at[1])] as { part?: unknown } | undefined)?.part : undefined;
+  return typeof part === 'string' && DIRECTIVE_PARTS.has(part) ? allow : NONE;
+}

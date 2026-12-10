@@ -1657,8 +1657,10 @@ directives (`textDirectives`, [Directives](content-model.md#directives)), a
 `:::timeline` is a compact `Timeline` of dots, or of numbered medals with
 `numbers`, and a `:::callout` is a note `Callout` with its title. A `dm-guide`
 also shows each list of two or more items as a dot timeline. In print and
-capture, a timeline is its list (an ordered one with `numbers`) and a callout
-is its bold title then its body. A `description` never takes directives.
+capture, a timeline is its list (an ordered one with `numbers`, else a
+bulleted one) and a callout is its bold title then its body. Only `prose`,
+`dm-guide`, and `hook` text takes directives; a `description` and a
+sequence's fields never do.
 
 - **Refs.** Each ref object reads as a line, a ref row
   ([Components](site/components.md#component-reference) "Entry row"): its count

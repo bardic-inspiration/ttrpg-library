@@ -1082,7 +1082,8 @@ arrangement parts are `Part…` definitions in `schemas/common.schema.json`. Its
   part but a module's own ([Modules](#modules)): `prose`, `description`,
   `dm-guide`, `roster`, `spawn-table`, `sequence`, `loot`, and
   `map`. Any number of them may be rosters or spawn tables, or none. The text
-  in its parts may use directives ([Directives](content-model.md#directives)).
+  of its `prose` and `dm-guide` parts may use directives
+  ([Directives](content-model.md#directives)).
 - **`baseXp`:** an optional integer of 1 or more, the XP the encounter is
   worth apart from its creatures (a trap, a hazard, a goal).
 - **`setIn`:** the map it's set in, or a zone of it, a `MapRef`:
@@ -1190,8 +1191,9 @@ parts. Its `stats` hold:
 - **`parts`:** the parts, in story order. A module takes the shared
   parts `prose`, `description`, `dm-guide`, `sequence`, and `map`
   ([Encounters](#encounters)), and two of its own, below; rosters, spawn
-  tables, and loot are its encounters'. The text in its parts may use
-  directives ([Directives](content-model.md#directives)).
+  tables, and loot are its encounters'. The text of its `prose`, `dm-guide`,
+  and `hook` parts may use directives
+  ([Directives](content-model.md#directives)).
 - **`length`:** `one-shot`, `delve`, or `multi-session`.
 - **`levels`:** the party levels it's written for, `{ "min": 2, "max": 4 }`,
   each 1–20, `min` at most `max` (error). They're authored, since nothing

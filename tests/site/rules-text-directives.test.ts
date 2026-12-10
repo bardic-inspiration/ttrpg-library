@@ -54,6 +54,18 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     expect(off).not.toContain('feature-timeline');
   });
 
+  it('prints a timeline without numbers as a bulleted list, even when written numbered', async () => {
+    const html = await render(':::timeline\n1. One\n2. Two\n:::', { refs: print, directives: true });
+    expect(html).toContain('<ul>');
+    expect(html).not.toContain('<ol>');
+  });
+
+  it('keeps nested lists inside their item when a bulleted timeline prints numbered', async () => {
+    const html = await render(':::timeline numbers\n- One\n  - inner\n- Two\n:::', { refs: print, directives: true });
+    expect(html.match(/<ol>/g)).toHaveLength(1);
+    expect(html).toMatch(/<li>One\s*<ul>\s*<li>inner<\/li>\s*<\/ul>\s*<\/li>\s*<li>Two<\/li>/);
+  });
+
   it('keeps nested lists inside their timeline item', async () => {
     const html = await render(':::timeline\n1. One\n   - inner\n2. Two\n:::', { refs: screen, directives: true });
     expect(html.match(/class="feature-timeline__item[ "]/g)).toHaveLength(2);
