@@ -1651,8 +1651,6 @@
     align-items: center;
     gap: var(--space-xs);
 
-    /* Dragging the label or the box scrubs the value, so neither scrolls the page on touch. */
-    touch-action: none;
     cursor: ns-resize;
 
     & > label {
@@ -1669,6 +1667,11 @@
     }
 
     & input {
+      /* On touch the page scrolls past the field until the box itself is tapped; a focused box scrubs. */
+      &:focus {
+        touch-action: none;
+      }
+
       box-sizing: border-box;
       inline-size: var(--number-field-width);
       appearance: textfield;
