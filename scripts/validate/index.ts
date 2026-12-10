@@ -19,6 +19,7 @@ import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type Lin
 import { termMatcher } from '../../lib/text.ts';
 import { HOMEBREW, isOfficial, PUBLISHER } from '../../rulesets/module.ts';
 import { accepts, checkLicenses, type Licenses } from '../../lib/licenses.ts';
+import { textDirectivesProblems, typeDirectives } from '../../lib/directives/registry.ts';
 import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, stringsIn } from './text.ts';
 import { listEntryFiles } from './walk.ts';
 
@@ -147,6 +148,17 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     // Every ruleset names its publisher, whose entries are official (docs/rulesets.md#the-ruleset-module).
     const publisher: unknown = ruleset?.module.definition.publisher;
     if (ruleset && (typeof publisher !== 'string' || publisher.trim() === '')) error(`rulesets/${id}/ruleset.json`, 'publisher: missing; name who publishes the ruleset');
+    // A type's `textDirectives` names known directives and, in `lists`, part types its schema has (docs/content-model.md#directives).
+    for (const [type, config] of Object.entries(registry[id]?.types ?? {})) {
+      const textDirectives = (config as { textDirectives?: Parameters<typeof textDirectivesProblems>[1] } | undefined)?.textDirectives;
+      if (!textDirectives) continue;
+      for (const message of textDirectivesProblems(`${id}.types.${type}`, textDirectives)) error('config/types.json', message);
+      const parts = (ruleset?.stats.get(type)?.schema as { $defs?: { Part?: { properties?: { part?: { enum?: string[] } } } } } | undefined)?.$defs?.Part?.properties?.part?.enum;
+      if (!parts || !Array.isArray(textDirectives.lists)) continue;
+      for (const name of textDirectives.lists) {
+        if (!parts.includes(name)) error('config/types.json', `${id}.types.${type}.textDirectives.lists: "${name}" isn't a part type of ${type}`);
+      }
+    }
     if (!ruleset?.module.definition.rules?.length) continue;
     const loaded = await loadRepoRules(id, rulesetsRoot, ruleset, rulesValidators, blocklist);
     issues.push(...loaded.issues);
@@ -247,7 +259,8 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       for (const message of formatErrors(validateStats.errors, 'stats')) error(file, message);
       continue;
     }
-    for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text)) error(file, message);
+    const { allow } = typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type);
+    for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text, allow)) error(file, message);
     // A {ref:…} token renders only in text fields (docs/content-model.md#references); anywhere else it would show as typed.
     const textPaths = new Set(statsResult.texts.map((t) => t.path));
     const plain = [

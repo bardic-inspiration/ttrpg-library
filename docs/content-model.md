@@ -103,7 +103,8 @@ source, and the license by name, linked to its legal code.
 `description` and the rules-text fields inside `stats` take a markdown subset:
 paragraphs, `**bold**`, `*italic*`, bulleted and numbered lists, line breaks,
 and pipe tables ([Tables in text](#tables-in-text)). No headings, links
-(including bare URLs, which render as links), HTML, or images.
+(including bare URLs, which render as links), HTML, or images. In a type that
+allows them, `stats` text may also hold directives ([Directives](#directives)).
 
 - The validator lexes text with the same `marked` lexer the site renders with,
   so the check and the site read the same structure.
@@ -158,6 +159,45 @@ table: a row with a different number of cells than the header, an empty header
 cell, no body rows, a line that starts with `|` but doesn't parse as a table
 (usually a missing or mismatched delimiter row), and a title with anything but
 plain text.
+
+### Directives
+
+A directive is a block inside a text field for a component markdown has no
+element for:
+
+```
+:::timeline numbers
+1. The bell rings; everyone draws.
+2. Each player bids.
+:::
+```
+
+- **Syntax.** An opening line `:::<name>` at the start of a line, then zero or
+  more options separated by spaces: a bare flag (`numbers`) or `key="value"`.
+  The closing line is exactly `:::`. The body between them is the markdown
+  subset ([Text fields](#text-fields)); `{ref:…}` and other tokens work in it.
+  Directives don't nest. Text outside directives is ordinary markdown.
+- **Registry.** `config/directives.json` names each directive, its options (a
+  `flag` or `text`), and its body (`list`: exactly one list, or `markdown`).
+  `timeline` (`numbers`) is a list shown as a timeline; `callout` (`title`) is
+  a note box. `lib/directives/parse.ts` is the one parser, used by the
+  validator and the site.
+- **Per-type permission.** A type entry in `config/types.json` may have
+  `"textDirectives": { "allow": [...], "lists": [...] }`. `allow` names the
+  directives the type's `stats` text may use, and `lists` the part types whose
+  text gets the list default: a top-level list of two or more items shows as a
+  timeline, as if written `:::timeline`. Encounters and modules have it.
+  Directives are never allowed in `name`, `summary`, or `description`, nor in
+  a type without `textDirectives`.
+- **Fallbacks.** Print and image capture show a timeline as a plain list (an
+  `<ol>` with `numbers`) and a callout as its bold title, then its body.
+- **Validation.** An unknown directive, a directive the type doesn't allow, an
+  unknown option, a flag given a value (or the reverse), an unclosed or nested
+  `:::`, an empty body, and a `timeline` body that isn't one list are errors,
+  each naming the field. An unknown name in `textDirectives` fails too.
+- **Exception to P6.** A type that allows directives holds component names
+  (`timeline`, `callout`) in its text, since a text field has no other way to
+  place them.
 
 ### Images
 
