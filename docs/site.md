@@ -47,6 +47,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `similar` | `{ "match"?: [paths], "prefer"?: [paths], "near"?: path }`: how a detail page ranks similar entries of the type ([Detail page](#detail-page)); each path names one of the type's `facets` (`near` a `range` facet). A type without it falls back to entries from the same source, by name |
+| `textDirectives` | Optional `{ "allow": [names], "lists": [part types] }`: the directives the type's `stats` text may use, and the part types whose lists show as a timeline ([content-model.md](content-model.md#directives)). Names are checked against `config/directives.json` |
 | `card` | Optional card layout: `abilityStrip` (`primary` and `saves` facet paths for a 6-cell ability strip) and `footer` (facet paths shown in the card's metadata footer) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
 
