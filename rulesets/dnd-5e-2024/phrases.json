@@ -429,7 +429,8 @@
     "rulesType": {
       "glossary": "term",
       "condition": "condition",
-      "mastery-property": "weapon mastery"
+      "mastery-property": "weapon mastery",
+      "weapon-property": "weapon property"
     }
   },
   "plurals": {

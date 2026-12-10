@@ -16,12 +16,14 @@ interface Props {
   class?: string;
   /** Classes on the heading, such as a stat block's section heading. */
   headingClass?: string;
+  /** Whether it starts open. */
+  open?: boolean;
 }
 
-const { id, level, mode = 'screen', type, class: className, headingClass } = Astro.props;
+const { id, level, mode = 'screen', type, class: className, headingClass, open } = Astro.props;
 ---
 {mode === 'screen' ? (
-  <Disclosure class={['accordion', className].filter(Boolean).join(' ')} id={id} data-type={type} summaryClass="accordion__summary">
+  <Disclosure class={['accordion', className].filter(Boolean).join(' ')} id={id} data-type={type} summaryClass="accordion__summary" open={open}>
     <Heading slot="summary" level={level} class={headingClass}><slot name="title" /></Heading>
     <div class="accordion__body"><slot /></div>
   </Disclosure>

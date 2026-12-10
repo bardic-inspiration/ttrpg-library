@@ -562,8 +562,12 @@ lists are throughline lists ([Components](site/components.md#component-reference
 Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
-A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
-renders its primitives block as a single-column selectable list
+A list page with `"collapsible": true` (Weapons, Tools, Adventuring Gear) opens with a Contents box of its
+titled sections, and each closes under its title, open at first.
+
+A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
+Glossary) renders its primitives block, or a group block with `"view": "list"`
+(the weapons), as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
 ([Components](site/components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
@@ -574,8 +578,8 @@ Conditions builder in `site/src/lib/condition.ts`):
   A block's `title` and `text` head the list sheet above its search field.
 - **The list sheet** holds a search field ("Find a condition…", matching names
   and summaries ignoring case and accents) and a row per primitive: its name
-  (a term's tag in brackets), a one-line summary, and `Includes` chips for
-  other entries its text grants. A cross-listed primitive is a link row to its
+  (a term's tag in brackets), a one-line summary (a weapon's: its damage with a die icon for
+  each die, its category, Melee or Ranged, and the SRD's hand property), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
   first row selected on load, or opens as a bottom modal `Dialog` below it. It
@@ -585,8 +589,11 @@ Conditions builder in `site/src/lib/condition.ts`):
   **Caused by**, non-rule back-references (excluding immunity lists and
   rule-to-rule links) grouped by display category with proportional count bars
   and official-first entry links, plus a link to the creatures immune to it;
-  Weapon Masteries has **Used by**, the weapons with it as one plain list of
-  entry links, with no categories; a type with none shows no group.
+  the Weapons page's Mastery Properties list has **Used by**, the weapons with it as one plain list of
+  entry links, with no categories; a weapon has **Magic <Weapons>:**, up to five
+  SRD magic items that name it, or a group it belongs to, as their base item
+  (its own first, then the rarest), each link in its rarity's color; a type
+  with none shows no group.
 - **The A–Z rail** (a block's `"rail": "alpha"`, the Glossary) is a timeline
   along the list's left: a throughline with a medal for each letter that has a
   term, aligned with that letter's first row. The list has no scroll box of its
@@ -1503,25 +1510,31 @@ through the ruleset's `difficulty.ts`.
   table's span, "75 to 675 XP") and E ("×1.25 (note)", or "×1" without an
   `environment`), composed in `site/src/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
-  renders once it hydrates:
-  - **Your party:** one line per character, "Character N" labeling a level
-    select (1–20) and a Remove button. Add character adds one at the last
-    character's level. The party keeps at least one character, so Remove is
-    disabled on the last. After an add or a remove, focus moves to the new
-    or the next character's level, or the previous one's when the last
-    character is removed.
-  - **Budgets:** the party's Low, Moderate, and High budgets, g(Party).
-  - **For your party,** in a polite live region: a roster's XP and what it
-    reads ("1,125 XP: Moderate"), or a spawn table's rows, low to high, as a
-    table with each row's minimum, average, and maximum XP and what each
-    reads.
+  renders once it hydrates, as one container with three parts, top to bottom:
+  - **The result,** in a polite live region and featured: a roster's XP in
+    large type with E ("Environment ×1.25 (note)") in small type beside it, and
+    what it reads for the party ("For your party: Moderate"); or a spawn
+    table's rows, low to high, each with its average XP large, its minimum to
+    maximum small, and what the average reads, with E below.
+  - **Party budget:** the party's Low, Moderate, and High budgets, g(Party).
+  - **Your party:** a Party size number field (1–10), then one number field
+    for each member's level (1–20), labeled "Character N". A value below the
+    range counts as its minimum and one above it as its maximum; the box keeps
+    what was typed until focus leaves it, then shows the value in force. A
+    larger party adds members at the last member's level; a smaller one drops
+    members from the end. Where the library has characters, each member also
+    has a "Pick from library" popover, titled "Characters library", listing
+    them by name with their total level. Choosing one sets the member's level
+    to the character's, labels the member with the name, and closes the popover
+    with focus back on its button; Clear, or changing the level to another
+    number, drops the name. The names are not stored.
 - **XP shows whole,** rounded, with thousands separators; it's compared
   unrounded, so 112.5 XP reads above a Low budget of 112. Difficulties show
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and
   Beyond High.
 - **The party** (`site/src/lib/party.ts`) is kept in local storage under
   `ttrpg-library:party` as a list of levels, wrapped as the Collection is
-  ([The Collection](#the-collection)): with storage blocked it lasts
+  ([The Collection](#the-collection)), at most ten of them: with storage blocked it lasts
   only for the page. A stored value that isn't a level is dropped, a party
   with none left falls back to four characters of level 1, and an
   unreadable one keeps the page's copy. It carries

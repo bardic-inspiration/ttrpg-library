@@ -1,34 +1,88 @@
-/* The difficulty calculator (docs/site.md#difficulty-calculator). */
+/* The difficulty calculator (docs/site.md#difficulty-calculator): one container, its result first. */
 @layer components {
   .calculator {
     display: grid;
-    gap: var(--space-m);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-6);
+    background: var(--color-surface);
+    overflow: clip;
   }
 
   .calculator > section {
     display: grid;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
     justify-items: start;
+    padding: var(--space-s) var(--space-m);
+    border-block-start: var(--border-width) solid var(--color-border);
   }
 
-  /* Each character's label, level, and Remove line up in columns. */
-  .calculator__characters {
+  .calculator > section > div {
+    justify-self: stretch;
+  }
+
+  /* The result: XP large, the environment multiplier small beside it. */
+  .calculator > .calculator__result {
+    gap: var(--space-2xs);
+    padding-block: var(--space-m);
+    border-block-start: 0;
+    background: var(--color-bg);
+  }
+
+  .calculator__xp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-s);
+    margin: 0;
+
+    & > strong {
+      font-family: var(--font-display);
+      font-size: var(--font-size-5);
+      line-height: var(--leading-tight);
+    }
+  }
+
+  .calculator__environment,
+  .calculator__span {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-detail);
+  }
+
+  .calculator__verdict {
+    margin: var(--space-2xs) 0 0;
+    font-size: var(--font-size-lede);
+
+    & strong {
+      color: var(--color-accent);
+    }
+  }
+
+  /* A spawn table's rows: three large averages side by side, wrapping on a narrow screen. */
+  .calculator__rows {
     display: grid;
-    grid-template-columns: repeat(3, max-content);
-    gap: var(--space-2xs) var(--space-xs);
+    grid-template-columns: repeat(auto-fit, minmax(var(--calculator-row-min-width), 1fr));
+    gap: var(--space-s);
+    margin: 0 0 var(--space-xs);
     padding: 0;
     list-style: none;
-  }
 
-  .calculator__character {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-  }
+    & > li {
+      display: grid;
+      gap: var(--space-3xs);
+      align-content: start;
+    }
 
-  .calculator__character > label {
-    font-weight: var(--font-weight-strong);
+    & .calculator__xp {
+      display: block;
+      font-size: var(--font-size-4);
+    }
+
+    & > li > strong.calculator__verdict {
+      margin: 0;
+      font-size: var(--font-size-0);
+      color: var(--color-accent);
+    }
   }
 
   .calculator__budgets {
@@ -55,7 +109,36 @@
     }
   }
 
-  .calculator > section > div {
-    justify-self: stretch;
+  /* Each member's level field, library button, and Clear sit on one line, wrapping on a narrow screen. */
+  .calculator__characters {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .calculator__character {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+
+    & > .number-field > label {
+      min-inline-size: var(--calculator-label-width);
+    }
+  }
+
+  .calculator__options {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .calculator__option {
+    inline-size: 100%;
+    justify-content: space-between;
+    text-align: start;
   }
 }

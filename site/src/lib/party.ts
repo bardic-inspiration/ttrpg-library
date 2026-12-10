@@ -2,6 +2,7 @@
 // were added, for the encounter page's difficulty calculator. It lives in local storage, wrapped as the
 // cart is (docs/site.md#gallery "Cart and set actions"), so it carries from one encounter to the next.
 // Every read and write is wrapped: with storage blocked, the party lasts only for the page.
+import { clampInt } from './int.ts';
 
 /** The local storage key the party is kept under. */
 export const PARTY_STORAGE_KEY = 'ttrpg-library:party';
@@ -9,14 +10,26 @@ export const PARTY_STORAGE_KEY = 'ttrpg-library:party';
 export const PARTY_EVENT = 'ttrpg-library:party';
 /** The highest character level. */
 export const MAX_LEVEL = 20;
+/** The most characters in a party. */
+export const MAX_PARTY = 10;
 /** The party before the reader enters one: four characters of level 1. */
 export const DEFAULT_PARTY: readonly number[] = [1, 1, 1, 1];
+
+/** A character from the library, offered to fill a party member: its total level is what the party takes. */
+export interface PartyCharacter {
+  id: string;
+  name: string;
+  level: number;
+}
 
 /** The part of storage the party uses; `window.localStorage` in the browser. */
 export interface PartyStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
+
+/** A level held to 1..MAX_LEVEL: below the range is 1, above it is MAX_LEVEL. */
+export const clampLevel = (value: number): number => clampInt(value, 1, MAX_LEVEL);
 
 const isLevel = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_LEVEL;
 
@@ -36,7 +49,7 @@ function parse(raw: string | null): number[] {
   if (raw === null) return [...DEFAULT_PARTY];
   const value: unknown = JSON.parse(raw);
   const levels = Array.isArray(value) ? value.filter(isLevel) : [];
-  return levels.length > 0 ? levels : [...DEFAULT_PARTY];
+  return levels.length > 0 ? levels.slice(0, MAX_PARTY) : [...DEFAULT_PARTY];
 }
 
 /** The party's levels, in the order the characters were added. */
@@ -51,9 +64,9 @@ export function readParty(store: PartyStore | null = browserStore()): number[] {
   return [...pageParty];
 }
 
-/** Replaces the party, and tells this page's listeners. A party keeps at least one character. */
+/** Replaces the party, and tells this page's listeners. A party keeps at least one character and at most MAX_PARTY. */
 export function writeParty(levels: readonly number[], store: PartyStore | null = browserStore()): number[] {
-  const kept = levels.filter(isLevel);
+  const kept = levels.filter(isLevel).slice(0, MAX_PARTY);
   pageParty = kept.length > 0 ? kept : [...DEFAULT_PARTY];
   try {
     store?.setItem(PARTY_STORAGE_KEY, JSON.stringify(pageParty));

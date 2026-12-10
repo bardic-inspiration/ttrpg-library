@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
+import { sectionId } from '../../lib/accordion.ts';
 import { fold } from '../../lib/fold.ts';
 import { bracketed } from '../../lib/name-tag.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
@@ -12,7 +13,7 @@ import { capitalize, sayText } from '../../lib/wording.ts';
 import Button from '../shared/Button.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import { Chip } from '../shared/Controls.tsx';
-import { Details } from '../shared/Disclosure.tsx';
+import { Details, DisclosureButton } from '../shared/Disclosure.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
@@ -30,6 +31,8 @@ export interface RulesListProps {
   paneQuery?: string;
   /** Explicit modal override for tests; defaults to `!usePaneQuery()`. */
   modal?: boolean;
+  /** Accordion mode: a chevron beside the heading closes the list under it (open at first). Needs a heading. */
+  accordion?: boolean;
   /** Render immediately without waiting for mount; for SSR tests. */
   ready?: boolean;
 }
@@ -44,7 +47,7 @@ export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string
 const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 const matches = (item: RulesListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
 
-export default function RulesList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, ready: initialReady = false }: RulesListProps) {
+export default function RulesList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, accordion = false, ready: initialReady = false }: RulesListProps) {
   const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
   const modal = modalOverride ?? !wide;
   const prefix = `${config.type}-`;
@@ -52,6 +55,9 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const initialHash = typeof window === 'undefined' ? undefined : itemFromHash(window.location.hash, config.type, ids);
 
   const [ready, setReady] = useState(initialReady);
+  const [listOpen, setListOpen] = useState(true);
+  const collapsible = accordion && config.heading !== undefined;
+  const shut = collapsible && !listOpen;
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | undefined>(() => initialHash ?? (modal ? undefined : items.find((c) => !c.href)?.id));
   const [focusedId, setFocusedId] = useState<string | undefined>(() => initialHash ?? items[0]?.id);
@@ -98,6 +104,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
       setFocusedId(id);
       setPaneOpen(true);
       setDrawerOpen(true);
+      setListOpen(true);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -265,24 +272,30 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
     <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
       <Sheet as="section" class="rules-list__sheet" label={`${config.nouns} list`}>
         {config.heading && (
-          <header class="rules-list__heading">
-            <h2 class="rules-list__title">{config.heading.title}</h2>
-            {config.heading.html && <div class="rules-text" dangerouslySetInnerHTML={{ __html: config.heading.html }} />}
+          <header class="rules-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
+            <h2 class="rules-list__title">
+              {collapsible ? (
+                <DisclosureButton class="rules-list__toggle" controls={`${prefix}toolbar`} open={listOpen} onToggle={setListOpen} label={config.heading.title} />
+              ) : (
+                config.heading.title
+              )}
+            </h2>
+            {config.heading.html && !shut && <div class="rules-text" dangerouslySetInnerHTML={{ __html: config.heading.html }} />}
           </header>
         )}
-        <div class="rules-list__toolbar" role="search">
+        <div class="rules-list__toolbar" id={`${prefix}toolbar`} role="search" hidden={shut}>
           <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
 
         {filtered.length === 0 ? (
-          <div class="rules-list__empty">
+          <div class="rules-list__empty" hidden={shut}>
             <p class="rules-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
             <Button variant="secondary" onClick={() => setQuery('')}>
               {sayText('list.clearSearch')}
             </Button>
           </div>
         ) : (
-          <div class="rules-list__body">
+          <div class="rules-list__body" hidden={shut}>
             {railOn && (
               <nav
                 class="rules-list__rail"
@@ -364,7 +377,12 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                         <span class="rules-list__summary">
                           {c.count && <span class="rules-list__count">{c.count}</span>}
                           {c.count && c.summary && ' · '}
-                          {c.summary && <span class="rules-list__effects-line">{c.summary}</span>}
+                          {c.summary &&
+                            (c.summaryHtml !== undefined ? (
+                              <span class="rules-list__effects-line" dangerouslySetInnerHTML={{ __html: c.summaryHtml }} />
+                            ) : (
+                              <span class="rules-list__effects-line">{c.summary}</span>
+                            ))}
                         </span>
                       )}
                     </Button>
@@ -387,7 +405,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
       <PreviewShell
         id={`${prefix}preview`}
         labelledBy={nameId}
-        open={previewOpen && selected !== undefined}
+        open={previewOpen && selected !== undefined && !shut}
         modal={modal}
         paneQuery={paneQuery}
         onClose={closePreview}
@@ -457,6 +475,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                         name={entry.name}
                         keyLine={entry.keyLine}
                         type={entry.type}
+                        rarity={entry.rarity}
                         source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
                       />
                     ))}
@@ -485,6 +504,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                               name={entry.name}
                               keyLine={entry.keyLine}
                               type={entry.type}
+                              rarity={entry.rarity}
                               source={!entry.official ? { official: false, ...(entry.sourceName && { name: entry.sourceName }) } : undefined}
                             />
                           ))}

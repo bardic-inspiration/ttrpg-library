@@ -5,10 +5,13 @@
 // Each section has its Copy link button and collapses its refs into one closed "Links · <n>"
 // disclosure. Arriving at a section scrolls it under the top bar with a gilt flash and marks its
 // contents item current.
+import { sectionId } from '../../lib/accordion';
 import { entryPath } from '../../lib/library';
 import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
 import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
+import type { ListBlock } from '../../lib/rules-list';
 import type { RulesPage } from '../../../../lib/rules';
+import { groupHeading } from '../../../../lib/rules';
 import Contents from '../shared/Contents.astro';
 import PageHero from '../shared/PageHero.astro';
 import SearchField from '../shared/SearchField.tsx';
@@ -30,11 +33,13 @@ const { ctx, page } = Astro.props;
 const [first, ...rest] = page.blocks;
 const intro = first?.kind === 'prose' && !first.title ? first : undefined;
 const blocks = intro ? rest : page.blocks;
-// A list page reads its blocks in order: runs of prose and groups on a sheet, each primitives block as a list.
+// A list page reads its blocks in order: runs of prose and groups on a sheet, each primitives block (and each group
+// shown as a list) as a list of its own.
 type Block = (typeof page.blocks)[number];
+const isListBlock = (block: Block): block is ListBlock => block.kind === 'primitives' || (block.kind === 'group' && block.view === 'list');
 const runs = blocks.reduce<Block[][]>((acc, block) => {
   const last = acc.at(-1);
-  if (block.kind !== 'primitives' && last && last[0]!.kind !== 'primitives') last.push(block);
+  if (!isListBlock(block) && last && !isListBlock(last[0]!)) last.push(block);
   else acc.push([block]);
   return acc;
 }, []);
@@ -43,6 +48,17 @@ const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entr
 const showFind = contents.length > RULES_FIND_THRESHOLD;
 const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length === 1 ? 'section' : 'sections'}`;
 const isList = page.layout === 'list';
+// A collapsible list page closes each titled section under its title, and heads the page with a box of those titles.
+const collapsible = isList && page.collapsible === true;
+const titleOf = (block: Block): string | undefined => {
+  if (block.kind === 'group') {
+    const slash = block.group.indexOf('/');
+    const group = ctx.data.groups.get(block.group.slice(0, slash))?.byId.get(block.group.slice(slash + 1));
+    return group && groupHeading(group);
+  }
+  return block.title;
+};
+const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map((label) => ({ id: sectionId(label), label })) : [];
 ---
 <div class:list={['rules-layout', isList && 'rules-layout--list']} data-rules-page>
   {!isList && contents.length > 0 && (
@@ -58,6 +74,8 @@ const isList = page.layout === 'list';
     <div class="rules-list-page">
       <PageHero eyebrow="Rules" name={page.title} summary={sectionCount} />
 
+      {collapsible && <Contents layout="box" items={guide} />}
+
       {intro && (
         <Sheet class="rules-page">
           <RuleSection kind="prose" ctx={ctx} section={intro} level={2} />
@@ -65,12 +83,12 @@ const isList = page.layout === 'list';
       )}
 
       {runs.map((run) =>
-        run[0]!.kind === 'primitives' ? (
-          <RulesListSection ctx={ctx} block={run[0] as Extract<Block, { kind: 'primitives' }>} />
+        isListBlock(run[0]!) ? (
+          <RulesListSection ctx={ctx} block={run[0]} collapsible={collapsible} />
         ) : (
           <Sheet class="rules-page">
             {run.map((block) => {
-              if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={block} level={2} top />;
+              if (block.kind === 'prose') return <RuleSection kind="prose" ctx={ctx} section={collapsible && block.title ? { ...block, display: 'collapsible' } : block} level={2} top open={collapsible} />;
               if (block.kind === 'group') {
                 const slash = block.group.indexOf('/');
                 const tree = ctx.data.groups.get(block.group.slice(0, slash));

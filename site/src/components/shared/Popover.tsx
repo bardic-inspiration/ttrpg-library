@@ -16,14 +16,19 @@ export interface PopoverProps {
   active?: boolean;
   /** The button's content. */
   trigger: ComponentChildren;
-  children: ComponentChildren;
+  /** The panel's content; a function gets `close`, which closes the panel and returns focus to its button. */
+  children: ComponentChildren | ((close: () => void) => ComponentChildren);
 }
 
-/** A button and its popover. Changing a value inside keeps it open. */
+/** A button and its popover. Changing a value inside keeps it open, unless the content closes it. */
 export default function Popover({ id, label, class: wrapper, buttonClass, active, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
   const popoverId = `${id}-popover`;
   return (
     <div class={wrapper} data-open={open || undefined}>
@@ -52,7 +57,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, active
         <p class="floating__label" aria-hidden="true">
           {label}
         </p>
-        {children}
+        {typeof children === 'function' ? children(close) : children}
       </Floating>
     </div>
   );
