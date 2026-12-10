@@ -32,11 +32,13 @@
         "creatures": [
           {
             "ref": "creature/chasmweaver-spider",
-            "count": 2
+            "count": 2,
+            "show": "card"
           },
           {
             "ref": "creature/phase-spider",
-            "count": 3
+            "count": 3,
+            "show": "card"
           }
         ]
       },
