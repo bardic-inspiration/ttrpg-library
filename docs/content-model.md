@@ -187,10 +187,13 @@ element for:
   directives the type's `stats` text may use, and `lists` the part types whose
   text gets the list default: a top-level list of two or more items shows as a
   timeline, as if written `:::timeline`. Encounters and modules have it.
-  Directives are never allowed in `name`, `summary`, or `description`, nor in
-  a type without `textDirectives`.
+  In an arrangement's parts, only the `text` of a `prose`, `dm-guide`, or
+  `hook` part takes them (`DIRECTIVE_PARTS` in `lib/directives/registry.ts`),
+  not a `description` part or a sequence's fields. Directives are never
+  allowed in `name`, `summary`, or `description`, nor in a type without
+  `textDirectives`.
 - **Fallbacks.** Print and image capture show a timeline as a plain list (an
-  `<ol>` with `numbers`) and a callout as its bold title, then its body.
+  `<ol>` with `numbers`, else a `<ul>`) and a callout as its bold title, then its body.
 - **Validation.** An unknown directive, a directive the type doesn't allow, an
   unknown option, a flag given a value (or the reverse), an unclosed or nested
   `:::`, an empty body, and a `timeline` body that isn't one list are errors,

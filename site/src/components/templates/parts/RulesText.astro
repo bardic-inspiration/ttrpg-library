@@ -45,9 +45,8 @@ if (directives || lists) {
     } else if (segment.name === 'timeline') {
       const numbers = segment.options.numbers === true;
       if (plain) {
-        // The list as a list: an <ol> with `numbers`, else as written.
-        const body = numbers ? segment.body.replace(/^[-*+] /gm, '1. ') : segment.body;
-        views.push({ kind: 'html', html: renderMarkdown(body, refs) });
+        // The list as a list: an <ol> with `numbers`, else a <ul>, however it's written.
+        views.push({ kind: 'html', html: renderMarkdown(segment.body, refs, { ordered: numbers }) });
       } else {
         const list = new Lexer().lex(segment.body).find((t): t is Tokens.List => t.type === 'list');
         views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs)) });

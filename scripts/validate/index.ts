@@ -19,7 +19,7 @@ import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type Lin
 import { termMatcher } from '../../lib/text.ts';
 import { HOMEBREW, isOfficial, PUBLISHER } from '../../rulesets/module.ts';
 import { accepts, checkLicenses, type Licenses } from '../../lib/licenses.ts';
-import { textDirectivesProblems, typeDirectives } from '../../lib/directives/registry.ts';
+import { directivesAt, textDirectivesProblems, typeDirectives } from '../../lib/directives/registry.ts';
 import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, stringsIn } from './text.ts';
 import { listEntryFiles } from './walk.ts';
 
@@ -260,7 +260,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       continue;
     }
     const { allow } = typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type);
-    for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text, allow)) error(file, message);
+    for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text, directivesAt(path, entry.stats, allow))) error(file, message);
     // A {ref:…} token renders only in text fields (docs/content-model.md#references); anywhere else it would show as typed.
     const textPaths = new Set(statsResult.texts.map((t) => t.path));
     const plain = [

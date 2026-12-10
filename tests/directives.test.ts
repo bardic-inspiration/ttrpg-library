@@ -157,6 +157,17 @@ describe('directives in entries', () => {
     expect(messages).toContainEqual(expect.stringMatching(/^description: directive "callout".*not allowed/));
   });
 
+  it('fails a directive in a description part or a sequence field, which render no directives', async () => {
+    const messages = await errorsOf([
+      encounter([
+        { part: 'description', text: ':::callout\nx\n:::' },
+        { part: 'sequence', example: ':::timeline\n- a\n- b\n:::' },
+      ]),
+    ]);
+    expect(messages).toContainEqual(expect.stringMatching(/^stats\.parts\[0\]\.text: directive "callout".*not allowed/));
+    expect(messages).toContainEqual(expect.stringMatching(/^stats\.parts\[1\]\.example: directive "timeline".*not allowed/));
+  });
+
   it("fails a directive in a creature's text", async () => {
     const hound = await cinderHound();
     hound.stats.traits[0].text = ':::callout\nx\n:::';
