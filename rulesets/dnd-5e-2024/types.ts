@@ -741,7 +741,6 @@ export type SharedPart =
   | { part: 'description'; text: string }
   | { part: 'dm-guide'; text: string }
   | { part: 'sequence'; trigger?: string; stages?: { name: string; loop: string; transition?: string }[]; victory?: string; example?: string }
-  | { part: 'table'; title: string; text: string }
   | { part: 'map'; map: MapRef & { show?: Show } };
 
 /** An encounter's parts: the shared ones, and its roster or spawn table and loot. */

@@ -75,7 +75,7 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
   });
 
   it('renders its parts in order, each under its heading', () => {
-    expect([...html.matchAll(/<section class="part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'table']);
+    expect([...html.matchAll(/<section class="part flow" data-part="([a-z-]+)">/g)].map((m) => m[1])).toEqual(['map', 'description', 'roster', 'sequence', 'prose']);
     expect(html).toContain('<h3 class="statblock-heading">Map</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Creatures</h3>');
     expect(html).toContain('<h3 class="statblock-heading">Sequence</h3>');
@@ -111,9 +111,10 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(sequence.slice(sequence.indexOf('The Flight'))).not.toContain('Transition.');
   });
 
-  it('renders the table under its title, its refs linked', () => {
-    const table = section(html, 'table');
-    expect(table).toContain('<caption>The King&#39;s Hoard</caption>');
+  it('renders a titled prose part with a pipe table under its heading, its refs linked', () => {
+    const table = section(html, 'prose');
+    expect(table).toContain('<h3 class="statblock-heading">The King&#39;s Hoard</h3>');
+    expect(table).toContain('<table');
     expect(table).toContain('href="/dnd-5e-2024/item/potion-of-climbing/"');
     expect(text).toContain('The King');
   });
@@ -191,6 +192,5 @@ describe('the part helpers', () => {
     expect(partHeading({ part: 'prose', text: 'x' })).toBeUndefined();
     expect(partHeading({ part: 'prose', title: 'Aftermath', text: 'x' })).toBe('Aftermath');
     expect(partHeading({ part: 'dm-guide', text: 'x' })).toBe('Running the Encounter');
-    expect(partHeading({ part: 'table', title: 'T', text: 'x' })).toBeUndefined();
   });
 });

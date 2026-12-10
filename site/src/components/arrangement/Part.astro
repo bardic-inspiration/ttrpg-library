@@ -11,7 +11,6 @@ import PartRefs from './PartRefs.tsx';
 import LootPart from './LootPart.astro';
 import SequencePart from './SequencePart.astro';
 import SpawnTablePart from './SpawnTablePart.astro';
-import TablePart from './TablePart.astro';
 import TextPart from './TextPart.astro';
 
 interface Props {
@@ -40,8 +39,6 @@ const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context)
     <SpawnTablePart roll={part.roll} rows={part.rows} context={context} />
   ) : part.part === 'sequence' ? (
     <SequencePart sequence={part} context={context} />
-  ) : part.part === 'table' ? (
-    <TablePart title={part.title} text={part.text} context={context} />
   ) : part.part === 'loot' ? (
     <LootPart rows={part.rows} context={context} />
   ) : part.part === 'hook' ? (

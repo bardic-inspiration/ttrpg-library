@@ -3,16 +3,15 @@
 // check (docs/content-model.md#references), so an unresolved arrangement adds nothing here.
 
 import type { Issue, LinkedLibrary, LinkTarget } from '../module.ts';
-import { checkTableParts } from './encounters.ts';
 import type { DerivedModule, ModuleContent, ModuleStats, Part } from './types.ts';
 
 /** The modules a module's `arrangement` parts contain, with each part's index. */
 const containedModules = (stats: ModuleStats): { index: number; ref: string }[] =>
   stats.parts.flatMap((part, index) => (part.part === 'arrangement' && part.arrangement.ref.startsWith('module/') ? [{ index, ref: part.arrangement.ref }] : []));
 
-/** A table part holds one table, and the levels run from `min` up to `max`. */
+/** The levels run from `min` up to `max`. */
 export function checkModule(stats: ModuleStats): Issue[] {
-  const issues = checkTableParts(stats.parts);
+  const issues: Issue[] = [];
   const { min, max } = stats.levels;
   if (min > max) issues.push({ level: 'error', path: 'stats.levels', message: `levels ${min}–${max} run backward; \`min\` is at most \`max\`` });
   return issues;

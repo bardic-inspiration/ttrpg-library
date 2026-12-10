@@ -3,7 +3,6 @@
 // resolve by the ref check (docs/content-model.md#references). Difficulty (docs/rulesets.md#encounter-difficulty)
 // is derived here: the encounter's XP from its creatures; a party's budgets are `difficulty.ts`'s.
 
-import { Lexer } from 'marked';
 import type { Issue, LinkedLibrary } from '../module.ts';
 import { deriveCreature } from './derive.ts';
 import { DIFFICULTIES } from './difficulty.ts';
@@ -88,17 +87,7 @@ export function checkEncounter(stats: EncounterStats): Issue[] {
   stats.parts.forEach((part, i) => {
     if (part.part === 'spawn-table') issues.push(...checkSpawnTable(`stats.parts[${i}]`, part.roll, part.rows));
   });
-  issues.push(...checkTableParts(stats.parts));
   return issues;
-}
-
-/** Each `table` part holds one pipe table and nothing else, in any arrangement's parts. */
-export function checkTableParts(parts: Part[]): Issue[] {
-  return parts.flatMap((part, i) =>
-    part.part === 'table' && !isOneTable(part.text)
-      ? [{ level: 'error' as const, path: `stats.parts[${i}].text`, message: 'a table part holds one pipe table and nothing else; its title is `title`' }]
-      : [],
-  );
 }
 
 function checkSpawnTable(at: string, roll: string | undefined, rows: Partial<Record<Difficulty, SpawnRow>>): Issue[] {
@@ -142,10 +131,4 @@ function checkSpawnTable(at: string, roll: string | undefined, rows: Partial<Rec
     if (missing.length > 0) issues.push({ level: 'error', path: `${at}.rows`, message: `no row's range covers ${missing.join(', ')} on ${roll}; the ranges cover every face` });
   }
   return issues;
-}
-
-/** Text that lexes to one pipe table, with nothing else around it. */
-function isOneTable(text: string): boolean {
-  const blocks = Lexer.lex(text).filter((t) => t.type !== 'space');
-  return blocks.length === 1 && blocks[0]?.type === 'table';
 }

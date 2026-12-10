@@ -140,7 +140,7 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
     const at = (i: number) => `warren-kings-court.json: stats.parts[${i}]`;
     expect(encounterErrors).toEqual(
       expect.arrayContaining([
-        `${at(5)}.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "table", "loot", "map"`,
+        `${at(5)}.part: must be one of "prose", "description", "dm-guide", "roster", "spawn-table", "sequence", "loot", "map"`,
         `${at(6)}: missing required key "text"`,
         `${at(7)}.title: unknown key`,
         `${at(8)}.trigger: not allowed here`,
@@ -150,13 +150,6 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
         `${at(12)}: must match exactly one schema in oneOf`,
       ]),
     );
-  });
-
-  it('fails a table part that holds more than a table', async () => {
-    const { encounterErrors } = await validateMinimal((entries) => {
-      part(entries, 'warren-kings-court', 'table').text = 'The king keeps it all in a crate.\n\n| d4 | Treasure |\n|---|---|\n| 1 | A sack of 300 CP |';
-    });
-    expect(encounterErrors).toEqual(['warren-kings-court.json: stats.parts[4].text: a table part holds one pipe table and nothing else; its title is `title`']);
   });
 
   it("fails a malformed roster: no count, a count of 0, dice, a creature that isn't, and one not in the library", async () => {

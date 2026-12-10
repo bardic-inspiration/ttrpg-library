@@ -1644,8 +1644,8 @@ screen down a timeline. Each
 part is a section under its heading, one level below the entry's name:
 Description, Running the Encounter or Running the Module (`dm-guide`),
 Creatures (a roster or spawn table), Sequence, Loot, Map, and Hook; a `prose`
-part under its `title`, or none; a `table` under none, since its title is
-its caption; and an `arrangement` under its contained entry's name.
+part under its `title`, or none (a titled table is a `prose` part, its `text`
+a pipe table); and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `part.`
 sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 

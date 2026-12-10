@@ -43,7 +43,7 @@ export function refView(value: PartRef): PartRefView {
 }
 
 /**
- * A part's heading, or none: a prose part without a title, a table, whose title is its caption, and
+ * A part's heading, or none: a prose part without a title, and
  * an arrangement, which its contained entry's name heads. A DM guide names its arrangement's type:
  * "Running the Encounter", "Running the Module".
  */
@@ -51,7 +51,6 @@ export function partHeading(part: Part, arrangement = 'encounter'): string | und
   switch (part.part) {
     case 'prose':
       return part.title;
-    case 'table':
     case 'arrangement':
       return undefined;
     case 'dm-guide':

@@ -30,11 +30,11 @@
   },
   "$defs": {
     "Part": {
-      "description": "One part, by its `part`. A module allows the shared text, sequence, table, and map parts, and its own hook and arrangement parts; rosters, spawn tables, and loot are its encounters'.",
+      "description": "One part, by its `part`. A module allows the shared text, sequence, and map parts, and its own hook and arrangement parts; rosters, spawn tables, and loot are its encounters'.",
       "type": "object",
       "required": ["part"],
       "properties": {
-        "part": { "enum": ["prose", "description", "dm-guide", "hook", "sequence", "table", "map", "arrangement"] }
+        "part": { "enum": ["prose", "description", "dm-guide", "hook", "sequence", "map", "arrangement"] }
       },
       "allOf": [
         { "if": { "properties": { "part": { "const": "prose" } } }, "then": { "$ref": "common.schema.json#/$defs/PartProse" } },
@@ -42,7 +42,6 @@
         { "if": { "properties": { "part": { "const": "dm-guide" } } }, "then": { "$ref": "common.schema.json#/$defs/PartDmGuide" } },
         { "if": { "properties": { "part": { "const": "hook" } } }, "then": { "$ref": "common.schema.json#/$defs/PartHook" } },
         { "if": { "properties": { "part": { "const": "sequence" } } }, "then": { "$ref": "common.schema.json#/$defs/PartSequence" } },
-        { "if": { "properties": { "part": { "const": "table" } } }, "then": { "$ref": "common.schema.json#/$defs/PartTable" } },
         { "if": { "properties": { "part": { "const": "map" } } }, "then": { "$ref": "common.schema.json#/$defs/PartMap" } },
         { "if": { "properties": { "part": { "const": "arrangement" } } }, "then": { "$ref": "common.schema.json#/$defs/PartArrangement" } }
       ]

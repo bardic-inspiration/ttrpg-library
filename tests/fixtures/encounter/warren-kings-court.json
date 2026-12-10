@@ -68,7 +68,7 @@
         "victory": "The king is caught or slain before he reaches the Overflow."
       },
       {
-        "part": "table",
+        "part": "prose",
         "title": "The King's Hoard",
         "text": "| d4 | Treasure |\n|---|---|\n| 1 | A sack of 300 CP |\n| 2 | A tin crown set with river glass |\n| 3 | A {ref:item/potion-of-climbing} |\n| 4 | All of the above |"
       }

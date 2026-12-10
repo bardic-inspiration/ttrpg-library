@@ -437,8 +437,8 @@ For each encounter:
    or spawn table, a `sequence` (a structured `trigger`, `stages` each with
    its `name`, `loop`, and `transition` but the last, and `victory`; or one
    prose `example`, not both), `loot` (rows keyed by difficulty as the
-   spawn table's are, each with `coins`, `items`, or both), a `table` (a
-   `title` and one pipe table), `prose`, and a `map` part to show a map on
+   spawn table's are, each with `coins`, `items`, or both), a titled
+   `prose` (a pipe table in its `text` for a random or loot table), and a `map` part to show a map on
    the page. Every text is markdown-subset text with `{ref:…}` tokens
    (**Text** in the Entries procedure). Add `show` to a ref object only
    where the page should show it otherwise than its default
@@ -529,7 +529,7 @@ For each module, innermost first:
    with an optional `zone` and `show`), one `arrangement` part per
    contained encounter or module (`{ "ref": "encounter/<id>" }` or
    `{ "ref": "module/<id>" }`, with an optional `show`), in story order,
-   a `table` (a `title` and one pipe table) for a cross-cutting random
+   a titled `prose` part with a pipe table for a cross-cutting random
    table, and a `sequence` where the whole module runs in stages. No
    roster, spawn table, or loot: those are its encounters'. Every text is
    markdown-subset text with `{ref:…}` tokens (**Text** in the Entries
