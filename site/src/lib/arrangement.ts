@@ -175,6 +175,8 @@ export interface ArrangementContext {
    * bookmarks when the page runs islands: a module's page on screen.
    */
   libraryCards?: { bookmarks: boolean };
+  /** The parts sit inside a card (an embedded encounter, a module's timeline card), so a sequence's steps take the small marker. */
+  nested?: boolean;
   /** The arrangement type's text directives (`typeDirectives`): what its text parts may use, and the part types with the list default. */
   directives?: { allow: Set<string>; lists: Set<string> };
 }

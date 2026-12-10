@@ -12,8 +12,8 @@ interface Props {
    */
   medal?: { top?: string; num: string | number; label?: string };
   /**
-   * The medal's size: `dot` shrinks an empty medal to a bullet-sized dot on a narrow rail. It
-   * applies only to an item with no `medal`; a numbered medal is always full size.
+   * The medal's size: `dot` shrinks an empty medal to a bullet-sized dot on a narrow rail, and a
+   * step's number to the number alone, with no medal. A medal with a word (`top`) is always full size.
    */
   size?: 'medal' | 'dot';
   /** An outlined medal, as for a repeat level or an item with no number. */
@@ -25,13 +25,15 @@ interface Props {
 }
 
 const { medal, size = 'medal', outlined = false, as = 'section', bare = false } = Astro.props;
-const dot = size === 'dot' && !medal;
+const small = size === 'dot' && medal?.top === undefined;
+const dot = small && !medal;
+const numeral = small && !!medal;
 const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
 ---
 <div class:list={['feature-timeline__item', bare && 'feature-timeline__item--bare']}>
   <div class="feature-timeline__rail">
     <div class="feature-timeline__marker">
-      <LevelBadge variant="medal" top={medal?.top} level={medal?.num} label={medal?.label} repeat={outlined} dot={dot} />
+      <LevelBadge variant="medal" top={medal?.top} level={medal?.num} label={medal?.label} repeat={outlined} dot={dot} numeral={numeral} />
     </div>
   </div>
   {as === 'div' ? (

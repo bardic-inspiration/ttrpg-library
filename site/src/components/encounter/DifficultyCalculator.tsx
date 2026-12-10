@@ -1,5 +1,6 @@
 // The difficulty calculator (docs/site.md#difficulty-calculator), an island on the encounter page. It is
-// one container: the encounter's XP first, large, with E beside it and what it reads for the party; the
+// one container: the encounter's total XP first, large, with E beside it and what it reads for the party,
+// and, when it has several creature parts or a spawn table, an expandable list of each part's XP below; the
 // party's three budgets; then the party, entered as a size and a level for each member, each member
 // optionally taken from the library's characters. The party starts at four characters of level 1 and is
 // kept in local storage (`site/src/lib/party.ts`), so it carries to the next encounter. It renders
@@ -9,6 +10,7 @@ import { DIFFICULTIES, difficultyOf, partyBudget } from '../../../../rulesets/dn
 import type { Budget, Difficulty, DifficultyResult, XpSpan } from '../../../../rulesets/dnd-5e-2024/types.ts';
 import { clampLevel, MAX_LEVEL, MAX_PARTY, onPartyChange, readParty, writeParty, type PartyCharacter } from '../../lib/party.ts';
 import Button, { buttonClass } from '../shared/Button.tsx';
+import { Details } from '../shared/Disclosure.tsx';
 import NumberField from '../shared/NumberField.tsx';
 import Popover from '../shared/Popover.tsx';
 import './calculator.css';
@@ -64,6 +66,9 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
   if (!party) return null;
 
   const Heading = `h${level}` as 'h3' | 'h4';
+  const { total } = encounter;
+  // One creature part with no spawn rows is the total itself; more, or a spawn table's rows, fold under it.
+  const detailed = encounter.parts.length > 1 || encounter.parts.some((part) => part.rows);
   const budget = partyBudget(party, { xpBudgetPerCharacter: budgets });
   const reads = (xp: number) => labels[difficultyOf(xp, budget)];
   const setSize = (size: number) => writeParty(Array.from({ length: size }, (_, i) => party[i] ?? party[party.length - 1] ?? 1));
@@ -81,49 +86,53 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
     <div class="calculator">
       <section class="calculator__result" aria-label="Encounter XP for your party">
         <div aria-live="polite">
-          {encounter.parts.length === 0 ? (
-            <>
-              <p class="calculator__xp">
-                <strong>{formatXp(encounter.total.min)}</strong>
-                <span class="calculator__environment">Environment {environment}</span>
-              </p>
-              <p class="calculator__verdict">
-                For your party: <strong>{reads(encounter.total.min)}</strong>
-              </p>
-            </>
-          ) : (
-            <>
-              <ul class="calculator__rows">
-                {encounter.parts.map((part, i) =>
-                  part.rows ? (
-                    <li key={i} class="calculator__part">
-                      <span class="label">{part.label}</span>
-                      <ul class="calculator__rows">
-                        {part.rows.map((row) => (
-                          <li key={row.difficulty}>
-                            <span class="label">{labels[row.difficulty]} row</span>
-                            <strong class="calculator__xp">{formatXp(row.xp.average)}</strong>
-                            <span class="calculator__span">{formatSpan(row.xp)}</span>
-                            <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  ) : (
-                    <li key={i} class="calculator__part">
-                      <span class="label">{part.label}</span>
-                      <strong class="calculator__xp">{formatXp(part.xp.min)}</strong>
-                      <strong class="calculator__verdict">{reads(part.xp.min)}</strong>
-                    </li>
-                  ),
-                )}
-                <li class="calculator__total">
-                  <span class="label">{encounter.totalLabel}</span>
-                  <strong class="calculator__xp">{encounter.total.min === encounter.total.max ? formatXp(encounter.total.min) : formatSpan(encounter.total)}</strong>
-                </li>
-              </ul>
-              <p class="calculator__environment">A spawn table shows average XP per row, then its minimum to maximum. Environment {environment}</p>
-            </>
+          <p class="calculator__xp">
+            <strong>{total.min === total.max ? formatXp(total.min) : formatSpan(total)}</strong>
+            {environment && <span class="calculator__environment">Environment {environment}</span>}
+          </p>
+          {total.min === total.max && (
+            <p class="calculator__verdict">
+              For your party: <strong>{reads(total.min)}</strong>
+            </p>
+          )}
+          {detailed && (
+            <Details class="calculator__breakdown" summary="Breakdown">
+              <ol class="calculator__steps">
+                {encounter.parts.map((part, i) => (
+                  <li key={i} class="calculator__step">
+                    <span class="calculator__step-number" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <p class="calculator__step-line">
+                        <span class="label">{part.label}</span>
+                        {!part.rows && (
+                          <>
+                            <strong>{formatXp(part.xp.min)}</strong>
+                            <strong class="calculator__verdict">{reads(part.xp.min)}</strong>
+                          </>
+                        )}
+                      </p>
+                      {part.rows && (
+                        <ul class="calculator__step-rows">
+                          {part.rows.map((row) => (
+                            <li key={row.difficulty}>
+                              <span class="label">{labels[row.difficulty]} row</span>
+                              <strong>{formatXp(row.xp.average)}</strong>
+                              <span class="calculator__span">{formatSpan(row.xp)}</span>
+                              <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {encounter.parts.some((part) => part.rows) && (
+                <p class="calculator__environment">A spawn table shows average XP per row, then its minimum to maximum.</p>
+              )}
+            </Details>
           )}
         </div>
       </section>
@@ -148,51 +157,66 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
             const picked = picks[i]?.level === characterLevel ? picks[i] : undefined;
             return (
               <li key={i} class="calculator__character">
+                {characters.length > 0 && (
+                  <Popover
+                    id={`calculator-library-${i}`}
+                    label="Characters library"
+                    class="calculator__library"
+                    buttonClass={buttonClass('secondary')}
+                    active={picked !== undefined}
+                    trigger={
+                      <>
+                        <span>{picked ? picked.name : `Character ${i + 1}`}</span>
+                        <span class="calculator__caret" aria-hidden="true">
+                          ▾
+                        </span>
+                      </>
+                    }
+                  >
+                    {(close) => (
+                      <ul class="calculator__options">
+                        {picked && (
+                          <li>
+                            <Button
+                              variant="ghost"
+                              class="calculator__option"
+                              onClick={() => {
+                                clear(i);
+                                close();
+                              }}
+                            >
+                              Clear<span class="visually-hidden"> character for member {i + 1}</span>
+                            </Button>
+                          </li>
+                        )}
+                        {characters.map((c) => (
+                          <li key={c.id}>
+                            <Button
+                              variant="ghost"
+                              class="calculator__option"
+                              onClick={() => {
+                                pick(i, c);
+                                close();
+                              }}
+                            >
+                              <span>{c.name}</span>
+                              <span class="meta">Level {c.level}</span>
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Popover>
+                )}
                 <NumberField
                   id={`calculator-level-${i}`}
-                  label={picked ? picked.name : `Character ${i + 1}`}
+                  label={characters.length > 0 ? `${picked ? picked.name : `Character ${i + 1}`} level` : `Character ${i + 1}`}
+                  {...(characters.length > 0 && { shortLabel: 'Level' })}
                   value={characterLevel}
                   min={1}
                   max={MAX_LEVEL}
                   onChange={(value) => setLevel(i, value)}
                 />
-                {characters.length > 0 && (
-                  <>
-                    <Popover
-                      id={`calculator-library-${i}`}
-                      label="Characters library"
-                      class="calculator__library"
-                      buttonClass={buttonClass('secondary')}
-                      active={picked !== undefined}
-                      trigger={picked ? 'Change character' : 'Pick from library'}
-                    >
-                      {(close) => (
-                        <ul class="calculator__options">
-                          {characters.map((c) => (
-                            <li key={c.id}>
-                              <Button
-                                variant="ghost"
-                                class="calculator__option"
-                                onClick={() => {
-                                  pick(i, c);
-                                  close();
-                                }}
-                              >
-                                <span>{c.name}</span>
-                                <span class="meta">Level {c.level}</span>
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </Popover>
-                    {picked && (
-                      <Button variant="ghost" onClick={() => clear(i)}>
-                        Clear<span class="visually-hidden"> character for member {i + 1}</span>
-                      </Button>
-                    )}
-                  </>
-                )}
               </li>
             );
           })}

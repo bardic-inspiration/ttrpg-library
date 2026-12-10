@@ -2,7 +2,8 @@
 // LevelBadge (docs/site/components.md#component-reference "LevelBadge"): the one level marker.
 //   medal   a square-cornered badge on a timeline: a small word (`top`) over the number, solid or
 //           `repeat` (outlined), or with no `level` an empty medal, or a `dot`. With no `top`, the
-//           number alone: a step.
+//           number alone: a step. With `numeral`, no medal at all: the number alone in the accent
+//           color, the marker of a numbered list of text.
 //   cell    one level in the subclass track, a link when it has an `href`; `kind` tints it.
 //   inline  the number alone, beside a line of text (a subclass card's rows, the Contents box).
 // `label` is what the badge reads as when its words are short for more; `decorative` hides it from
@@ -19,6 +20,8 @@ interface Props {
   repeat?: boolean;
   /** A medal with no number, shrunk to a bullet-sized dot. */
   dot?: boolean;
+  /** The number alone, with no medal behind it, in the size of the text beside it. */
+  numeral?: boolean;
   /** A cell's link target. */
   href?: string;
   /** A cell's tint. */
@@ -26,11 +29,11 @@ interface Props {
   decorative?: boolean;
 }
 
-const { level, variant, top, label, repeat = false, dot = false, href, kind = 'neutral', decorative = false } = Astro.props;
+const { level, variant, top, label, repeat = false, dot = false, numeral = false, href, kind = 'neutral', decorative = false } = Astro.props;
 const hide = decorative || label !== undefined ? 'true' : undefined;
 ---
 {variant === 'medal' && (
-  <div class:list={['level-badge', 'level-badge--medal', repeat && 'level-badge--repeat', dot && 'level-badge--dot']}>
+  <div class:list={['level-badge', 'level-badge--medal', repeat && 'level-badge--repeat', dot && 'level-badge--dot', numeral && 'level-badge--numeral']}>
     {level !== undefined && (
       <>
         {top !== undefined && <span class="level-badge__top" aria-hidden={hide}>{top}</span>}

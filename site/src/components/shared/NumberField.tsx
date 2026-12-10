@@ -11,6 +11,8 @@ import './shared.css';
 export interface NumberFieldProps {
   id: string;
   label: string;
+  /** What the label shows when `label` is longer than the field needs beside its neighbors; `label` stays its accessible name. */
+  shortLabel?: string;
   /** The value in force. */
   value: number;
   min: number;
@@ -19,7 +21,7 @@ export interface NumberFieldProps {
   class?: string;
 }
 
-export default function NumberField({ id, label, value, min, max, onChange, class: extra }: NumberFieldProps) {
+export default function NumberField({ id, label, shortLabel, value, min, max, onChange, class: extra }: NumberFieldProps) {
   // What the reader has typed, until focus leaves the box.
   const [draft, setDraft] = useState<string | null>(null);
   // A press that may become a scrub: where it began, and the scrub once it has moved far enough.
@@ -57,7 +59,14 @@ export default function NumberField({ id, label, value, min, max, onChange, clas
       onPointerUp={endPress}
       onPointerCancel={endPress}
     >
-      <label for={id}>{label}</label>
+      {shortLabel === undefined ? (
+        <label for={id}>{label}</label>
+      ) : (
+        <label for={id}>
+          <span class="visually-hidden">{label}</span>
+          <span aria-hidden="true">{shortLabel}</span>
+        </label>
+      )}
       <input
         id={id}
         type="number"

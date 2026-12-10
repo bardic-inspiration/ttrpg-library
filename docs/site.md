@@ -1512,25 +1512,27 @@ through the ruleset's `difficulty.ts`.
   when it has an `environment`, composed in `site/src/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
   renders once it hydrates, as one container with three parts, top to bottom:
-  - **The result,** in a polite live region and featured: one line for each
-    creature part, labeled as its heading is (`creaturePartLabels`), with its
-    XP large and what it reads for the party; a spawn table's line lists its
-    rows, low to high, each with its average XP large, its minimum to maximum
-    small, and what the average reads. Then a **Total XP** line, which isn't
-    rated, and E below. With no creature parts, a single rated line holds the
-    total, base XP or 0.
+  - **The result,** in a polite live region and featured: the encounter's
+    total XP large (a span when a spawn table's rows differ), E beside it, and
+    what the total reads for the party. An encounter with several creature
+    parts, or a spawn table, adds a closed disclosure below ("Breakdown") holding a small numbered timeline of plain numbers: one step for
+    each creature part, labeled as its heading is (`creaturePartLabels`), with
+    its XP and what it reads; a spawn table's step lists its rows, low to
+    high, each with its average XP, its minimum to maximum, and what the
+    average reads. With one part and no spawn table there is no disclosure.
   - **Party budget:** the party's Low, Moderate, and High budgets, g(Party).
   - **Your party:** a Party size number field (1–10), then one number field
     for each member's level (1–20), labeled "Character N". A value below the
     range counts as its minimum and one above it as its maximum; the box keeps
     what was typed until focus leaves it, then shows the value in force. A
     larger party adds members at the last member's level; a smaller one drops
-    members from the end. Where the library has characters, each member also
-    has a "Pick from library" popover, titled "Characters library", listing
-    them by name with their total level. Choosing one sets the member's level
-    to the character's, labels the member with the name, and closes the popover
-    with focus back on its button; Clear, or changing the level to another
-    number, drops the name. The names are not stored.
+    members from the end. Where the library has characters, each member's line
+    leads with a button named "Character N" that opens a popover, titled
+    "Characters library", listing them by name with their total level; the
+    level box follows it. Choosing one sets the member's level to the
+    character's and puts its name on the button, closing the popover with
+    focus back on the button; Clear, in the popover, or changing the level to
+    another number, drops the name. The names are not stored.
 - **XP shows whole,** rounded, with thousands separators; it's compared
   unrounded, so 112.5 XP reads above a Low budget of 112. Difficulties show
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and
@@ -1654,7 +1656,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 
 Text parts render through `RulesText`. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](content-model.md#directives)), a
-`:::timeline` is a compact `Timeline` of dots, or of numbered medals with
+`:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
 `numbers`, and a `:::callout` is a note `Callout` with its title. A `dm-guide`
 also shows each list of two or more items as a dot timeline. In print and
 capture, a timeline is its list (an ordered one with `numbers`, else a
@@ -1700,7 +1702,7 @@ sequence's fields never do.
   or "6"); then the difficulty and the row's creature lines; then its cards.
 - **Sequence:** structured, the trigger, then each stage (its name as a
   heading, its turn loop, and its transition; on screen, a numbered step of a
-  `Timeline`), then the victory condition,
+  `Timeline`: a medal on an encounter's own page, a plain number when nested in a card), then the victory condition,
   each label an inline heading ("***Trigger.***"); or its example, as one
   prose text. Every node renders its `{ref:…}` tokens as links.
 - **Table:** its text as a table in text renders, with its `title` as the
