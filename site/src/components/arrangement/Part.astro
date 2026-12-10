@@ -17,10 +17,12 @@ interface Props {
   part: Part;
   context: ArrangementContext;
   id?: string | undefined;
+  /** A creature part's label, from `creaturePartLabels`. */
+  label?: string | undefined;
 }
 
-const { part, context, id } = Astro.props;
-const heading = partHeading(part, context.arrangement);
+const { part, context, id, label } = Astro.props;
+const heading = partHeading(part, context.arrangement, label);
 /** The refs whose line says more than their Library card would. */
 const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context));
 ---

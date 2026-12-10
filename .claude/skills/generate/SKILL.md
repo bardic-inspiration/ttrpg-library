@@ -376,7 +376,7 @@ In the PR's Entries table, a map's summary field is "—": the type has no
 ### Procedure: Encounters
 
 An encounter is an arrangement of other entries: its parts, in the order
-the page reads, with one roster or spawn table
+the page reads, with any number of rosters and spawn tables
 ([Encounters](../../../docs/rulesets.md#encounters)). The ruleset derives
 its XP from the creatures and counts; this procedure writes the counts,
 dice, and E, never XP
@@ -411,7 +411,9 @@ For each encounter:
    `site/public/library.json`; a new creature's is the `xp` of its `cr` in
    the rules tables' `challengeRatings` (`xpWithDamage` at CR 0 when it
    deals damage).
-3. **Assemble the roster or spawn table.** Exactly one part is either:
+3. **Assemble the creature parts.** Write each roster or spawn table the
+   fight needs, one or several (a `title` names a wave: "First wave"), or
+   none for a fight with no creatures. Each is either:
    - a **roster**, for a fixed fight: each creature's ref with a whole
      `count` of 1 or more, chosen so the sum of XP times count, times E,
      falls in the band the brief asks for (Moderate if it names none):
@@ -426,6 +428,9 @@ For each encounter:
      that band. For a table the DM rolls on, add `roll`, one die
      (`"1d6"`), and give each row a `range` of its faces, covering every
      face once, the lowest row first.
+
+   Each part is rated on its own against the band. XP the encounter is worth
+   apart from creatures goes in `baseXp`, an input; never write the XP.
 4. **Set E, only when the setting changes the fight.** Add `environment`
    with a `multiplier` other than 1 and a `note` naming what does it
    ("difficult terrain and a collapsing floor"), by the guideline's
@@ -445,7 +450,7 @@ For each encounter:
    ([Arrangements](../../../docs/content-model.md#arrangements)).
 6. **Write the entry.** Write it to `content/<ruleset>/<type>/<id>.json`
    with its envelope keys in the order the Entries procedure gives.
-   `stats` holds `parts`, `setIn` when the encounter is set in a map
+   `stats` holds `parts`, `baseXp` when set, `setIn` when the encounter is set in a map
    (`{ "ref": "map/<id>", "zone": "<zone-id>" }`, the zone optional), and
    `environment` when step 4 set it. `summary` follows the guideline;
    `description` is left out, since the parts hold the text. Never write

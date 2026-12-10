@@ -9,7 +9,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { byDifficulty, coinsText, partHeading, rangeText, refView } from '../../../site/src/lib/arrangement.ts';
+import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '../../../site/src/lib/arrangement.ts';
 import { rulesData } from '../../../site/src/lib/rules.ts';
 import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { Part } from '../../../rulesets/dnd-5e-2024/types.ts';
@@ -192,5 +192,30 @@ describe('the part helpers', () => {
     expect(partHeading({ part: 'prose', text: 'x' })).toBeUndefined();
     expect(partHeading({ part: 'prose', title: 'Aftermath', text: 'x' })).toBe('Aftermath');
     expect(partHeading({ part: 'dm-guide', text: 'x' })).toBe('Running the Encounter');
+  });
+});
+
+describe('creature part labels', () => {
+  const roster = (title?: string) => ({ part: 'roster' as const, ...(title ? { title } : {}), creatures: [{ ref: 'creature/x', count: 1 }] });
+  const table = (title?: string) => ({ part: 'spawn-table' as const, ...(title ? { title } : {}), rows: {} });
+
+  it('reads a single untitled part as "Creatures", and its title when it has one', () => {
+    expect([...creaturePartLabels([{ part: 'prose', text: 'x' }, roster()])]).toEqual([[1, 'Creatures']]);
+    expect([...creaturePartLabels([roster('The court')])]).toEqual([[0, 'The court']]);
+  });
+
+  it('numbers untitled parts in page order when there are several, counting titled ones', () => {
+    const parts = [roster(), { part: 'prose' as const, text: 'x' }, table('Reinforcements'), table(), roster()];
+    expect([...creaturePartLabels(parts)]).toEqual([
+      [0, 'Creatures 1'],
+      [2, 'Reinforcements'],
+      [3, 'Creatures 3'],
+      [4, 'Creatures 4'],
+    ]);
+  });
+
+  it('heads a creature part with its label', () => {
+    expect(partHeading(roster('Wave one'), 'encounter', 'Wave one')).toBe('Wave one');
+    expect(partHeading(table(), 'encounter')).toBe('Creatures');
   });
 });
