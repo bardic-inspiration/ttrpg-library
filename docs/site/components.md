@@ -83,7 +83,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
-| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
+| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
 | Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
 
 The set also holds the interaction primitives the patterns above build on:

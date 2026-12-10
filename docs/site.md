@@ -1654,7 +1654,7 @@ sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 
 Text parts render through `RulesText`. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](content-model.md#directives)), a
-`:::timeline` is a compact `Timeline` of dots, or of numbered medals with
+`:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
 `numbers`, and a `:::callout` is a note `Callout` with its title. A `dm-guide`
 also shows each list of two or more items as a dot timeline. In print and
 capture, a timeline is its list (an ordered one with `numbers`, else a
