@@ -2,14 +2,12 @@
 // A primitives block, or a group block with the list view, shown as a selectable list with a preview
 // (docs/site.md#rules-pages "List view"): the page's weapons, weapon masteries, glossary terms, or
 // conditions. Without JavaScript the block's members stand as the page's ordinary sections.
-import { sectionId } from '../../lib/accordion';
 import { entrySource } from '../../lib/contents-load';
 import type { Registry } from '../../lib/gallery/config';
 import { rulesetPublishers, type RulesContext } from '../../lib/rules';
 import { listBlockConfig, listBlockMembers, listBlockType, rulesListItems, type ListBlock } from '../../lib/rules-list';
 import { url } from '../../lib/url';
 import registry from '@library/config/types.json';
-import Accordion from '../templates/parts/Accordion.astro';
 import CrossListed from './CrossListed.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RulesList from './RulesList';
@@ -19,28 +17,18 @@ interface Props {
   block: ListBlock;
   /** The pane's media query, when the list sits in a column narrower than the page. */
   paneQuery?: string;
-  /** The list closes under its heading (open at first), which moves out of the list to the toggle. */
+  /** The list closes under its heading (open at first). */
   collapsible?: boolean;
 }
 
 const { ctx, block, paneQuery, collapsible } = Astro.props;
 const items = rulesListItems(ctx, block);
 const type = listBlockType(block);
-const full = listBlockConfig(ctx, block);
-const heading = collapsible ? full.heading : undefined;
-const config = collapsible ? { ...full, heading: undefined } : full;
+const config = listBlockConfig(ctx, block);
 const sourceLabel =
   entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
 ---
-{heading ? (
-  <Accordion level={2} id={sectionId(heading.title)} open class="rules-list-section" headingClass="rule-prose__collapsible-title">
-    <Fragment slot="title">{heading.title}</Fragment>
-    {heading.html && <div class="rules-text" set:html={heading.html} />}
-    <RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} />
-  </Accordion>
-) : (
-  <RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} />
-)}
+<RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} accordion={collapsible} />
 <noscript>
   {listBlockMembers(ctx, block).map(({ primitive, cross }) =>
     cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,

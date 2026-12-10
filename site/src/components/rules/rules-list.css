@@ -32,12 +32,25 @@
     border-block-end: var(--list-row-rule);
   }
 
+  /* A closed list shows its heading alone, so the rule under it goes. */
+  .rules-list__heading[data-shut] {
+    border-block-end: 0;
+  }
+
   .rules-list__title {
     margin: 0;
     font-family: var(--font-heading);
     font-size: var(--section-title-size);
     font-weight: var(--font-weight-strong);
     color: var(--accent-rule);
+  }
+
+  /* In accordion mode the heading is the toggle: its chevron leads the title, which keeps the title's type. */
+  .rules-list__toggle {
+    inline-size: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
   }
 
   .rules-list__toolbar {
@@ -286,6 +299,11 @@
   }
 
   /* The A–Z rail (docs/site.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
+  /* A closed accordion list hides what sits under its heading, whatever display those carry. */
+  .rules-list__sheet [hidden] {
+    display: none;
+  }
+
   .rules-list__body {
     display: flex;
     align-items: stretch;
