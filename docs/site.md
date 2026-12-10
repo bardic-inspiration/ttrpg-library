@@ -562,8 +562,12 @@ lists are throughline lists ([Components](site/components.md#component-reference
 Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
-A rules page with `"layout": "list"` (Weapon Masteries, Conditions, Glossary)
-renders its primitives block as a single-column selectable list
+A list page with `"collapsible": true` (Weapons, Tools, Adventuring Gear) opens with a Contents box of its
+titled sections, and each closes under its title, open at first.
+
+A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
+Glossary) renders its primitives block, or a group block with `"view": "list"`
+(the weapons), as a single-column selectable list
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
 ([Components](site/components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
@@ -574,8 +578,8 @@ Conditions builder in `site/src/lib/condition.ts`):
   A block's `title` and `text` head the list sheet above its search field.
 - **The list sheet** holds a search field ("Find a condition…", matching names
   and summaries ignoring case and accents) and a row per primitive: its name
-  (a term's tag in brackets), a one-line summary, and `Includes` chips for
-  other entries its text grants. A cross-listed primitive is a link row to its
+  (a term's tag in brackets), a one-line summary (a weapon's: its damage with a die icon for
+  each die, its category, Melee or Ranged, and the SRD's hand property), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
   first row selected on load, or opens as a bottom modal `Dialog` below it. It
@@ -585,8 +589,11 @@ Conditions builder in `site/src/lib/condition.ts`):
   **Caused by**, non-rule back-references (excluding immunity lists and
   rule-to-rule links) grouped by display category with proportional count bars
   and official-first entry links, plus a link to the creatures immune to it;
-  Weapon Masteries has **Used by**, the weapons with it as one plain list of
-  entry links, with no categories; a type with none shows no group.
+  the Weapons page's Mastery Properties list has **Used by**, the weapons with it as one plain list of
+  entry links, with no categories; a weapon has **Magic <Weapons>:**, up to five
+  SRD magic items that name it, or a group it belongs to, as their base item
+  (its own first, then the rarest), each link in its rarity's color; a type
+  with none shows no group.
 - **The A–Z rail** (a block's `"rail": "alpha"`, the Glossary) is a timeline
   along the list's left: a throughline with a medal for each letter that has a
   term, aligned with that letter's first row. The list has no scroll box of its

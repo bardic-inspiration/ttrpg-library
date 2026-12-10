@@ -132,10 +132,11 @@ from `types`, with whether it takes extensions:
 - **Link targets.** A primitive or group is linked like an entry, by a ref
   object or a `{ref:…}` token, and the link renders as its name, linked to
   its anchor on its rules page ([References](content-model.md#references)).
-- **Rules data links only to rules data.** A primitive's, group's, or page's
-  link to a content entry is an error, since the ruleset would depend on the
-  library; a mention of an entry in rules prose stays plain text. A page's
-  links must resolve to a primitive or group.
+- **Links stay inside what ships.** Rules data links only to rules data and
+  official entries, and extension data links only to rules data, official
+  entries, and entries that share its `source`. A link to anything else is an
+  error, since the ruleset would depend on content it doesn't ship; a mention
+  of such an entry stays plain text. A page's links must resolve.
 
 The SRD manifest lists every primitive and group, so `npm run srd-coverage`
 proves the rules data complete ([SRD manifest and coverage](content-model.md#srd-manifest-and-coverage)).
@@ -185,7 +186,9 @@ read as one table, a row each, rather than a section each. A group block's
 `"combined"` reads every leaf group in the tree as one table, a delineator
 row naming each group. A page with
 `layout: "list"` shows its primitives block as a selectable list; the block's
-`rail: "alpha"` adds an A–Z rail.
+`rail: "alpha"` adds an A–Z rail. A group block's `"list"` view (list-layout
+pages only) shows the group's members as that list: the Weapons page lists its
+weapons so.
 
 A prose section's `display` is `"collapsible"` (closed under its title),
 `"timeline"` (its nested sections on a timeline of dots), or `"steps"` (on a

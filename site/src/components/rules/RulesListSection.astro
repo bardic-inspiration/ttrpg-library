@@ -1,14 +1,12 @@
 ---
-// A primitives block shown as a selectable list with a preview (docs/site.md#rules-pages "List view"):
-// the page's weapon masteries, its glossary terms, or its conditions. Without JavaScript the
-// block's primitives stand as the page's ordinary sections.
+// A primitives block, or a group block with the list view, shown as a selectable list with a preview
+// (docs/site.md#rules-pages "List view"): the page's weapons, weapon masteries, glossary terms, or
+// conditions. Without JavaScript the block's members stand as the page's ordinary sections.
 import { entrySource } from '../../lib/contents-load';
 import type { Registry } from '../../lib/gallery/config';
-import { blockPrimitives, rulesetPublishers, type RulesContext } from '../../lib/rules';
-import { renderMarkdown } from '../../lib/markdown';
-import { rulesListConfig, rulesListItems } from '../../lib/rules-list';
+import { rulesetPublishers, type RulesContext } from '../../lib/rules';
+import { listBlockConfig, listBlockMembers, listBlockType, rulesListItems, type ListBlock } from '../../lib/rules-list';
 import { url } from '../../lib/url';
-import type { PageBlock } from '../../../../lib/rules';
 import registry from '@library/config/types.json';
 import CrossListed from './CrossListed.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -16,23 +14,23 @@ import RulesList from './RulesList';
 
 interface Props {
   ctx: RulesContext;
-  block: Extract<PageBlock, { kind: 'primitives' }>;
+  block: ListBlock;
   /** The pane's media query, when the list sits in a column narrower than the page. */
   paneQuery?: string;
+  /** The list closes under its heading (open at first). */
+  collapsible?: boolean;
 }
 
-const { ctx, block, paneQuery } = Astro.props;
+const { ctx, block, paneQuery, collapsible } = Astro.props;
 const items = rulesListItems(ctx, block);
-const heading = block.title
-  ? { title: block.title, html: block.text ? renderMarkdown(block.text, { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths }) : '' }
-  : undefined;
-const config = rulesListConfig(block.type, block.rail === 'alpha', heading);
+const type = listBlockType(block);
+const config = listBlockConfig(ctx, block);
 const sourceLabel =
-  entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type: block.type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
+  entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
 ---
-<RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} />
+<RulesList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} accordion={collapsible} />
 <noscript>
-  {blockPrimitives(ctx.data, block).map(({ primitive, cross }) =>
+  {listBlockMembers(ctx, block).map(({ primitive, cross }) =>
     cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
   )}
 </noscript>

@@ -623,6 +623,10 @@
     white-space: nowrap;
   }
 
+  .entry-row[data-rarity] .entry-row__name {
+    color: var(--accent);
+  }
+
   .entry-row__key {
     font-family: var(--font-ui);
     font-size: var(--entry-row-key-size);

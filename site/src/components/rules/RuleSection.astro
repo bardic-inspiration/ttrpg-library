@@ -57,6 +57,8 @@ interface ProseProps extends Base {
   section: Omit<ProseSection, 'title'> & { title?: string };
   /** The section is one of the page's own, so a titled one is anchored. */
   top?: boolean;
+  /** A collapsible section starts open. */
+  open?: boolean;
 }
 type Props = TextProps | GroupProps | ProseProps;
 
@@ -162,7 +164,7 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
     </>
   )}
   {props.kind === 'prose' && refs && (display === 'collapsible' ? (
-    <Accordion level={level} id={id} class="rule-prose__collapsible" headingClass="rule-prose__collapsible-title">
+    <Accordion level={level} id={id} open={props.open} class="rule-prose__collapsible" headingClass="rule-prose__collapsible-title">
       <Fragment slot="title">{title}</Fragment>
       {props.section.text && <div set:html={html(props.section.text)} />}
       {nested.map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}

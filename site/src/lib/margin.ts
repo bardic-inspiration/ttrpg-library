@@ -262,6 +262,7 @@ export function buildMarginIndex(
       path: entryPath(entry),
       official: isOfficial(entry),
       ...(info && { keyLine: keyLine(books(entry.ruleset), info, facets) }),
+      ...(entry.type === 'item' && typeof facets['stats.rarity'] === 'string' && { rarity: facets['stats.rarity'] }),
       sourceKey: sKey,
       sourceName: sName,
     };
