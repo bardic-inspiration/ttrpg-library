@@ -1651,13 +1651,35 @@
     align-items: center;
     gap: var(--space-xs);
 
+    /* Dragging the label or the box scrubs the value, so neither scrolls the page on touch. */
+    touch-action: none;
+    cursor: ns-resize;
+
     & > label {
       font-weight: var(--font-weight-strong);
+    }
+
+    &[data-scrubbing] {
+      user-select: none;
+
+      & input {
+        outline: var(--focus-ring);
+        outline-offset: var(--focus-ring-offset);
+      }
     }
 
     & input {
       box-sizing: border-box;
       inline-size: var(--number-field-width);
+      appearance: textfield;
+      cursor: inherit;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+
       block-size: var(--filter-button-height);
       padding-inline: var(--space-2xs);
       border: var(--control-border);

@@ -1,9 +1,11 @@
 // The number field (docs/site/components.md#component-reference "Number field"): a labeled whole-number
 // input held to a range. Each valid entry reports at once, held to the range, so what depends on it
 // stays current while the reader types; the box shows what was typed until focus leaves it, and then
-// the value in force. Text that holds no number reports nothing.
-import { useState } from 'preact/hooks';
+// the value in force. Text that holds no number reports nothing. Pressing the label or the box and dragging
+// up or down scrubs the value (lib/scrub.ts); a press that doesn't move still focuses the box to type in.
+import { useRef, useState } from 'preact/hooks';
 import { clampInt, parseInt10 } from '../../lib/int.ts';
+import { SCRUB_THRESHOLD, startScrub, type Scrub } from '../../lib/scrub.ts';
 import './shared.css';
 
 export interface NumberFieldProps {
@@ -22,8 +24,41 @@ export interface NumberFieldProps {
 export default function NumberField({ id, label, shortLabel, value, min, max, onChange, class: extra }: NumberFieldProps) {
   // What the reader has typed, until focus leaves the box.
   const [draft, setDraft] = useState<string | null>(null);
+  // A press that may become a scrub: where it began, and the scrub once it has moved far enough.
+  const press = useRef<{ y: number; scrub: Scrub | null } | null>(null);
+  const [scrubbing, setScrubbing] = useState(false);
+  const endPress = (e: PointerEvent) => {
+    if (press.current?.scrub) (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    press.current = null;
+    setScrubbing(false);
+  };
   return (
-    <div class={['number-field', extra].filter(Boolean).join(' ')}>
+    <div
+      class={['number-field', extra].filter(Boolean).join(' ')}
+      data-scrubbing={scrubbing ? '' : undefined}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        press.current = { y: e.clientY, scrub: null };
+      }}
+      onPointerMove={(e) => {
+        const p = press.current;
+        if (!p) return;
+        if (!p.scrub) {
+          if (Math.abs(e.clientY - p.y) < SCRUB_THRESHOLD) return;
+          p.scrub = startScrub(min, max, value, e.clientY, e.timeStamp);
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          (document.activeElement as HTMLElement | null)?.blur();
+          document.getSelection()?.removeAllRanges();
+          setScrubbing(true);
+          return;
+        }
+        const next = p.scrub.move(e.clientY, e.timeStamp, { fine: e.shiftKey, coarse: e.altKey });
+        setDraft(null);
+        if (next !== value) onChange(next);
+      }}
+      onPointerUp={endPress}
+      onPointerCancel={endPress}
+    >
       {shortLabel === undefined ? (
         <label for={id}>{label}</label>
       ) : (
