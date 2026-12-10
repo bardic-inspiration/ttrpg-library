@@ -27,7 +27,7 @@ it, ask, one plain question per message.
 List everything the goal touches: every component, file, type, or config
 entry in scope.
 
-- Send broad sweeps to `Explore` subagents, one per area, in parallel. Ask
+- Send broad sweeps to `reader` subagents, one per area, in parallel. Ask
   each for a fixed per-item block: purpose, config surface, consumers, the
   structure it builds, its styles or rules, and its overlaps with items
   elsewhere. Facts only.

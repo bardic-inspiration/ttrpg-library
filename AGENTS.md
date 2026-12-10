@@ -20,7 +20,10 @@ before every push. Routines never enable auto-merge or merge content PRs.
 
 1. Start from what the owner gave you: a prompt, a prototype, a spike branch, or
    an issue. An issue is optional.
-2. Branch from `main`. A prototype (a Claude artifact or a `spike/` branch) is a
+2. Start every session on a fresh branch, unless the owner asks to continue
+   one: run `git fetch origin main` and branch from `origin/main`, never from
+   a local `main` or a branch left by an earlier session, which may be stale.
+   A prototype (a Claude artifact or a `spike/` branch) is a
    reference, never merged: `spike/` branches fail CI by design. Port the slice
    into the real site on a `dev/` branch, reusing its components, tokens, and
    schema, and add tests.
