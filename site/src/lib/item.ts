@@ -7,7 +7,7 @@ import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
 import { present, whenPresent } from './display.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
-import { concat, countOf, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
+import { concat, countOf, forField, omitFields, whenOmitted, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 import type { BaseItem, ItemSpell, ItemStats } from '../../../rulesets/dnd-5e-2024/types.ts';
 
 /** The rarity as SRD 5.2 prints it: "Very Rare", "Rarity Varies", or each variant's rarity: "Uncommon (+1), Rare (+2), or Very Rare (+3)". */
@@ -39,20 +39,32 @@ export function baseItemPhrase(base: BaseItem, lookup: BaseLookup): Phrase {
 
 const noLookup: BaseLookup = () => undefined;
 
-/** "Wand, Uncommon (Requires Attunement by a Spellcaster)", "Weapon (Longsword), Rare", with the base item's targets as links. */
-export function subtitlePhrase(s: ItemStats, lookup: BaseLookup = noLookup): Phrase {
+/** The field path the subtitle's rarity stands for: a table column's `path`. */
+const RARITY = 'stats.rarity';
+
+/**
+ * "Wand, Uncommon (Requires Attunement by a Spellcaster)", "Weapon (Longsword), Rare", with the base
+ * item's targets as links. A view that shows a field on its own passes its path in `omit`:
+ * with the rarity omitted, "Wand, Requires Attunement by a Spellcaster" and "Weapon (Longsword)".
+ */
+export function subtitlePhrase(s: ItemStats, lookup: BaseLookup = noLookup, omit: Iterable<string> = []): Phrase {
   const attunement = s.attunement.required
-    ? concat(' (', whenPresent(s.attunement.requirement, (requirement) => say('item.attunementBy', { requirement })) ?? say('item.attunement'), ')')
+    ? concat(
+        whenOmitted(RARITY, ', '),
+        forField(RARITY, ' ('),
+        whenPresent(s.attunement.requirement, (requirement) => say('item.attunementBy', { requirement })) ?? say('item.attunement'),
+        forField(RARITY, ')'),
+      )
     : [];
   const base = s.baseItem ? concat(' (', baseItemPhrase(s.baseItem, lookup), ')') : [];
-  return concat(name('itemCategory', s.category), base, ', ', rarityText(s), attunement);
+  return omitFields(concat(name('itemCategory', s.category), base, forField(RARITY, concat(', ', rarityText(s))), attunement), omit);
 }
 
 /** The subtitle as markdown, its base item's targets as links. */
-export const subtitleMarkdown = (s: ItemStats, lookup: BaseLookup = noLookup): string => toMarkdown(subtitlePhrase(s, lookup));
+export const subtitleMarkdown = (s: ItemStats, lookup: BaseLookup = noLookup, omit: Iterable<string> = []): string => toMarkdown(subtitlePhrase(s, lookup, omit));
 
 /** The subtitle as plain text. */
-export const subtitleLine = (s: ItemStats, lookup: BaseLookup = noLookup): string => toPlain(subtitlePhrase(s, lookup));
+export const subtitleLine = (s: ItemStats, lookup: BaseLookup = noLookup, omit: Iterable<string> = []): string => toPlain(subtitlePhrase(s, lookup, omit));
 
 /**
  * "7; regains 1d6 + 1 daily at dawn", or just "12" for charges that never

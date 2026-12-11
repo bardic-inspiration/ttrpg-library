@@ -36,7 +36,14 @@ const FIXED: Record<string, string> = {
  * An entry's subtitle by its registry `template`, as its stat block's header reads it; a template
  * with no subtitle of its own (the generic layout, an encounter's or module's page) reads its summary.
  */
-export function entrySubtitle(entry: Pick<Entry, 'ruleset' | 'name' | 'summary' | 'stats'>, template: string | undefined, names: Map<string, string>, rules: RulesData[]): string {
+export function entrySubtitle(
+  entry: Pick<Entry, 'ruleset' | 'name' | 'summary' | 'stats'>,
+  template: string | undefined,
+  names: Map<string, string>,
+  rules: RulesData[],
+  /** Field paths the view shows on its own, such as its columns' `path`s, which the subtitle leaves out. */
+  omit: readonly string[] = [],
+): string {
   const name = templateFor(template);
   const fixed = FIXED[name];
   if (fixed !== undefined) return fixed;
@@ -47,7 +54,7 @@ export function entrySubtitle(entry: Pick<Entry, 'ruleset' | 'name' | 'summary' 
     case 'spell-card':
       return plainMarkdown(levelLine(s as SpellStats), names, entry.ruleset);
     case 'item-card':
-      return subtitleLine(s as ItemStats, baseLookup(rules));
+      return subtitleLine(s as ItemStats, baseLookup(rules), omit);
     case 'feat-card':
       return plainMarkdown(featHeading(s as FeatStats), names, entry.ruleset);
     case 'equipment-card': {

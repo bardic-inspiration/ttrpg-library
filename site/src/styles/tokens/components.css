@@ -513,7 +513,6 @@
     --list-flag-size: 1.6em;
     /* The toolbar's height, which the island sets on its sheet, for the sticky header row under it. */
     --toolbar-block-size: 0px;
-    --list-dot-size: 0.6em;
     --flag-border: var(--border-width) solid var(--color-rule-strong);
     --flag-concentration-color: var(--accent-spell);
     --flag-ritual-color: var(--olive-700);

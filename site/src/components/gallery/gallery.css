@@ -535,16 +535,12 @@
   }
 
   .list-table__rarity {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-  }
-
-  .list-table__dot {
-    inline-size: var(--list-dot-size);
-    block-size: var(--list-dot-size);
-    border-radius: 50%;
-    background: var(--accent);
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   /* No results. */

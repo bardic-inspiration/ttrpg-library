@@ -85,7 +85,6 @@ const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) 
   ),
   rarity: (value) => (
     <span class="list-table__rarity" data-rarity={value.rarity}>
-      <span class="list-table__dot" aria-hidden="true" />
       {value.text}
     </span>
   ),

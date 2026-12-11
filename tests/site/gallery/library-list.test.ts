@@ -62,7 +62,7 @@ describe('the library’s type lists (spec cases)', () => {
   it('item/flame-tongue shows its rarity dot', () => {
     const html = list('item');
     const row = html.split('<tr').find((part) => part.includes('>Flame Tongue</a>'))!;
-    expect(row).toMatch(/<span class="list-table__rarity" data-rarity="rare"><span class="list-table__dot" aria-hidden="true"><\/span>Rare<\/span>/);
+    expect(row).toMatch(/<span class="list-table__rarity" data-rarity="rare">Rare<\/span>/);
   });
 
   it('map/greencheck-tavern opens as cards with its diagram', () => {
