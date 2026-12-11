@@ -15,15 +15,14 @@ import type {
   SpellStats,
   StatBlock,
 } from '#rulesets/dnd-5e-2024/types.ts';
+import { acLine, hpLine } from '#rulesets/dnd-5e-2024/lines.ts';
 import { backgroundLines } from './background.ts';
 import {
   abilityRows,
-  acLine,
   actionBlock,
   crLine,
   defenseLines,
   gearLine,
-  hpLine,
   initiativeLine,
   languagesLine,
   legendaryIntro,

@@ -127,13 +127,13 @@ Two flags change what a facet's values are:
    library's own folder for another library; [Library root](#library-root)),
    writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
    [export.md](export.md#exporter-interface); `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`), and writes each
-   ruleset's rules index to `site/public/data/<ruleset>/rules.json`: for every
+   entry and rule the entry links to, by `<type>/<id>`).
+3. Astro builds static pages, reading the full entries and derived values at
+   build time. Its endpoint `site/src/pages/data/[ruleset]/rules.json.ts`
+   writes each ruleset's rules index to `data/<ruleset>/rules.json`: for every
    primitive, group, and titled top-level prose section on a rules page, its
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
-   markup (`html`) without its link lists (`scripts/build-index/rules-index.ts`).
-3. Astro builds static pages, reading the full entries and derived values at
-   build time.
+   markup (`html`) without its link lists (`site/src/lib/rules-index.ts`).
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored
@@ -767,8 +767,8 @@ again when it has focus. It opens no modal.
   list's filters, its own search aside (the gallery publishes them through
   `library-view.ts`), and no rules. On every other page, the page's ruleset
   (the home ruleset off every ruleset's pages): its entries in `library.json`
-  (shared via `loadLibrary`) and its rules index, `data/<ruleset>/rules.json`
-  (`loadRulesIndex`, fetched once per page load through `fetchFresh`). Carded
+  (shared via `loadLibrary`) and its rules index, `data/<ruleset>/rules.json`,
+  which Astro's endpoint writes (`loadRulesIndex`, fetched once per page load through `fetchFresh`). Carded
   primitives (such as SRD conditions and equipment) are deduplicated by URL so
   they appear once, as entries.
 - **Suggestions:** up to six (`MAX_SUGGESTIONS`) matching the field's text,

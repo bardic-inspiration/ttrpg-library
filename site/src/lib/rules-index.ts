@@ -1,4 +1,4 @@
-// The rules index builder (docs/site.md#index-build): emits one record per primitive, group, and
+// The rules index builder (docs/site.md#index-build), run by the `data/<ruleset>/rules.json` endpoint: emits one record per primitive, group, and
 // titled prose section on a ruleset's rules pages, with its anchor id, page id, page title,
 // display title, and rendered rules text as HTML without its link lists.
 
@@ -18,16 +18,27 @@ import { SITE_BASE } from '#lib/site.ts';
 import { titleCase } from '#lib/wording/grammar.ts';
 import type { ConditionStats, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import { sectionId } from '#site/lib/accordion.ts';
-import { conditionIntro } from '#site/lib/condition.ts';
-import { equipmentLines, variantsTable } from '#site/lib/equipment.ts';
-import { genericLines } from '#site/lib/generic.ts';
-import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
-import type { RulesIndexItem } from '#site/lib/palette.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import { sectionId } from './accordion.ts';
+import { conditionIntro } from './condition.ts';
+import { equipmentLines, variantsTable } from './equipment.ts';
+import { genericLines } from './generic.ts';
+import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
+import type { PropertyLine } from './template.ts';
 import type { Registry } from '#lib/registry.ts';
 
-export type { RulesIndexItem };
+/** One entry in `data/<ruleset>/rules.json`. */
+export interface RulesIndexItem {
+  /** The section's anchor id on its rules page (`<type>-<id>` or `section-<slug>`). */
+  id: string;
+  /** The rules page id (e.g. `glossary`, `conditions`). */
+  page: string;
+  /** The rules page's title (e.g. `Glossary`, `Conditions`). */
+  pageTitle: string;
+  /** The section's display title (e.g. `Grappled`, `Attack [Action]`). */
+  title: string;
+  /** The rules text as HTML markup, without link lists. */
+  html: string;
+}
 
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);

@@ -8,7 +8,7 @@ import { vocabularyName } from '#lib/wording/book.ts';
 import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import { acLine, hpLine } from '#site/lib/creature.ts';
+import { acLine, hpLine } from '#rulesets/dnd-5e-2024/lines.ts';
 import { formatValue } from '#lib/format.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { ValidationResult } from '../validate/index.ts';

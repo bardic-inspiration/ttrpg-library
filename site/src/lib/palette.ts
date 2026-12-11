@@ -9,20 +9,9 @@ import { fold } from '#lib/text.ts';
 import { keyLine } from './key-line.ts';
 import { phraseBook } from './phrases.ts';
 import { typeKey } from './type-key.ts';
+import type { RulesIndexItem } from './rules-index.ts';
 
-/** One entry in `data/<ruleset>/rules.json`. */
-export interface RulesIndexItem {
-  /** The section's anchor id on its rules page (`<type>-<id>` or `section-<slug>`). */
-  id: string;
-  /** The rules page id (e.g. `glossary`, `conditions`). */
-  page: string;
-  /** The rules page's title (e.g. `Glossary`, `Conditions`). */
-  pageTitle: string;
-  /** The section's display title (e.g. `Grappled`, `Attack [Action]`). */
-  title: string;
-  /** The rules text as HTML markup, without link lists. */
-  html: string;
-}
+export type { RulesIndexItem };
 
 /** Maximum suggestions in the search field's dropdown. */
 export const MAX_SUGGESTIONS = 6;

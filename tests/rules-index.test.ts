@@ -2,29 +2,31 @@
 // emits every primitive, group, and titled prose section across every rules page, that its HTML
 // holds no link lists, and that rule links carry their page and anchor attributes.
 import { describe, expect, it } from 'vitest';
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { anchorId, ruleKey } from '../lib/rules.ts';
-import { buildIndex, writeIndex } from '../scripts/build-index/index.ts';
+import { anchorId, ruleKey, rulePaths, ruleNames } from '../lib/rules.ts';
+import { loadRegistry, loadRuleset } from '../scripts/validate/schema.ts';
 import { validateLibrary } from '../scripts/validate/index.ts';
+import { GET } from '../site/src/pages/data/[ruleset]/rules.json.ts';
+import { buildRulesIndex } from '../site/src/lib/rules-index.ts';
 import { sectionId } from '../site/src/lib/accordion.ts';
 import { renderMarkdown } from '../site/src/lib/markdown.ts';
 
 describe('rules index (data/<ruleset>/rules.json)', () => {
   it('emits every primitive, group, and titled prose section across every rules page, with no link lists', async () => {
     const validRoot = join(process.cwd(), 'tests/fixtures/valid');
-    const result = await buildIndex(validRoot);
-    expect(result.errors).toEqual([]);
-
-    const items = result.rulesIndex.get('dnd-5e-2024');
-    expect(items).toBeDefined();
-    expect(items!.length).toBeGreaterThan(100);
-
     const validated = await validateLibrary(validRoot);
+    expect(validated.errors).toEqual([]);
     const rulesData = validated.rules.find((r) => r.ruleset === 'dnd-5e-2024');
     expect(rulesData).toBeDefined();
+
+    const names = new Map([
+      ...validated.rules.flatMap((data) => [...ruleNames(data)]),
+      ...[...validated.entries, ...validated.components].map(({ entry }) => [`${entry.type}/${entry.id}`, entry.name] as [string, string]),
+    ]);
+    const paths = new Map(validated.rules.flatMap((data) => [...rulePaths(data)]));
+    const module = (await loadRuleset('dnd-5e-2024'))?.module;
+    const items = buildRulesIndex(rulesData!, await loadRegistry(), names, paths, module);
+    expect(items.length).toBeGreaterThan(100);
 
     const byKey = new Map(items!.map((item) => [`${item.page}#${item.id}`, item]));
 
@@ -72,15 +74,12 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
       expect(item.html).not.toContain('rule-links__homebrew');
     }
 
-    // writeIndex writes data/<ruleset>/rules.json to disk.
-    const out = await mkdtemp(join(tmpdir(), 'rules-index-'));
-    try {
-      await writeIndex(validRoot, out, result);
-      const written = JSON.parse(await readFile(join(out, 'data/dnd-5e-2024/rules.json'), 'utf8'));
-      expect(written).toEqual(items);
-    } finally {
-      await rm(out, { recursive: true, force: true });
-    }
+    // The endpoint serves the same index at data/<ruleset>/rules.json.
+    const response = await GET({ params: { ruleset: 'dnd-5e-2024' } } as unknown as Parameters<typeof GET>[0]);
+    expect(response.headers.get('Content-Type')).toBe('application/json');
+    const body = await response.text();
+    expect(body.endsWith('\n')).toBe(true);
+    expect(JSON.parse(body).length).toBeGreaterThan(100);
   });
 
   it('renders rule links with their page and anchor in href, and entry links to their detail page', () => {

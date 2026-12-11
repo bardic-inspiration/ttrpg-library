@@ -45,11 +45,7 @@ export const sizeTypeLine = (s: CreatureStats): string => {
   return sayText('creature.typeLine', { sizes, kind: withNote(kind, whenPresent(s.descriptors, (d) => d.join(', '))), alignment: titleCase(s.alignment) });
 };
 
-export const acLine = (s: CreatureStats): string => whenPresent(s.ac.note, (note) => `${s.ac.value} (${note})`) ?? String(s.ac.value);
-
 export const initiativeLine = (d: DerivedCreature): string => `${signed(d.initiative.bonus)} (${d.initiative.score})`;
-
-export const hpLine = (d: DerivedCreature): string => `${d.hp.average} (${printMinus(d.hp.formula)})`;
 
 /** Speed modes and senses print in this fixed order, whatever the entry's key order (docs/rulesets.md#creatures). */
 const SPEED_ORDER = ['burrow', 'climb', 'fly', 'swim'] as const;

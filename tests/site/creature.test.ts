@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { hpLine } from '#rulesets/dnd-5e-2024/lines.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import {
   abilityRows,
@@ -9,7 +10,6 @@ import {
   defenseLines,
   gearLine,
   formatCr,
-  hpLine,
   initiativeLine,
   languagesLine,
   sensesLine,
