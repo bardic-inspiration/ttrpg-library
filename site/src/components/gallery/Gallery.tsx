@@ -370,10 +370,12 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                   <Card
                     record={record}
                     keyLine={info.label}
-                    subtitle={
-                      cardSubtitle(subtitles[record.url], info.label, record.summary) ??
-                      (book?.sentences[keyLineKey(info.type, 'cardLine')] !== undefined ? keyLine(book, info, record.facets, 'cardLine') : undefined)
-                    }
+                    subtitle={[
+                      book?.sentences[keyLineKey(info.type, 'cardLine')] !== undefined ? keyLine(book, info, record.facets, 'cardLine') : undefined,
+                      cardSubtitle(subtitles[record.url], info.label, record.summary),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}

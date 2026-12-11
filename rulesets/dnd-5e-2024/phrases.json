@@ -216,6 +216,7 @@
     "keyLine.class": "{hitDie:lower} hit die",
     "cardLine.class": "Hit die: {hitDie:lower}",
     "cardLine.encounter": "{xp} XP",
+    "cardLine.creature": "CR {cr}",
     "keyLine.encounter": "{xp} XP",
     "keyLine.module": "Levels {levels}",
     "keyLine.character": "{class} {level}"
