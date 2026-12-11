@@ -1,7 +1,8 @@
 // What the Library offers (docs/site.md#gallery): the filters and sorts available and the
 // defaults, all read from the registry (docs/site.md#type-registry).
 
-import type { CardConfig, Facet, LibraryRecord, Registry } from '#scripts/build-index/index.ts';
+import type { LibraryRecord } from '#lib/library-index.ts';
+import type { CardConfig, Facet, Registry } from '#lib/registry.ts';
 import { HOMEBREW, PUBLISHER } from '#rulesets/module.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
 import { capitalize } from '#lib/wording/grammar.ts';

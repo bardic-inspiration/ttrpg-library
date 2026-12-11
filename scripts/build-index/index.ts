@@ -1,114 +1,23 @@
 // The index builder (docs/site.md#index-build): validates every entry, then writes
 // library.json, a raw copy of each entry, and each entry's export bundle. Derived values, refs,
 // and back-refs come from the validator, which computes them with the ruleset
-// module and scripts/validate/refs.ts, so nothing here recomputes a rule.
+// module and lib/refs.ts, so nothing here recomputes a rule.
 
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { thumbnailDiagram } from '#lib/diagram.ts';
+import { thumbnailDiagram } from '#lib/diagram/markup.ts';
 import { SITE_BASE } from '#lib/site.ts';
 import { validateLibrary, type ValidationError, type ValidEntry, type ValidateOptions } from '../validate/index.ts';
-import { diagramPath } from '../validate/diagram.ts';
+import { diagramPath } from '#lib/diagram/check.ts';
 import { MAP_TYPE } from '../validate/library.ts';
-import { entryZones, type Link } from '../validate/refs.ts';
+import { entryZones, type Link } from '#lib/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
 import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '#lib/rules.ts';
-import { at, refKeys } from './facet-path.ts';
+import { facetValues, type ExportBundle, type LibraryRecord } from '#lib/library-index.ts';
+import type { Registry } from '#lib/registry.ts';
 import { buildRulesIndex, type RulesIndexItem } from './rules-index.ts';
-import { isFlag, type Schema, type SchemaSet } from './schema-walk.ts';
+import type { Schema, SchemaSet } from '#lib/schema-walk.ts';
 import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
-
-/** One facet in config/types.json (docs/site.md#type-registry). */
-export interface Facet {
-  path: string;
-  label: string;
-  kind: 'range' | 'enum';
-  format?: string;
-  /** A phrase book vocabulary whose display names the values read with (docs/site.md#wording). */
-  vocabulary?: string;
-  order?: string[];
-  /** Its values are refs (docs/content-model.md#references), lifted as keys and read by their targets' names. */
-  ref?: boolean;
-  /** Its values are the type's leaf groups (docs/rulesets.md#rules-groups), offered nested and matched by group. */
-  groups?: boolean;
-  /** Shown on the type's cards only: the Library offers no filter or sort for it (docs/site.md#type-registry). */
-  cardOnly?: boolean;
-}
-
-/** How a type finds similar entries on its detail page (docs/site.md#type-registry). */
-export interface SimilarConfig {
-  match?: string[];
-  prefer?: string[];
-  near?: string;
-}
-
-/** Optional card layout configuration for a type's gallery cards. */
-export interface CardConfig {
-  abilityStrip?: {
-    primary: string;
-    saves: string;
-  };
-  footer?: string[];
-}
-
-export interface TypeConfig {
-  label: string;
-  plural: string;
-  template: string;
-  facets: Facet[];
-  groupBy?: string;
-  similar?: SimilarConfig;
-  card?: CardConfig;
-  [key: string]: unknown;
-}
-
-/** config/types.json (docs/site.md#type-registry). */
-/** A labelled group of a ruleset's types in the contents sidebar (docs/site.md#type-registry). */
-export interface ChapterGroupConfig {
-  label: string;
-  types: string[];
-}
-
-/**
- * A group of rule chips on a ruleset's landing page (docs/site.md#type-registry): every primitive
- * of a rules type, by name, or the rules named by key (`glossary/dash`), in order.
- */
-export type QuickReferenceGroup = { label: string; type: string } | { label: string; refs: string[] };
-
-export type Registry = Record<
-  string,
-  {
-    label: string;
-    edition?: string;
-    defaultType?: string;
-    chapters?: ChapterGroupConfig[];
-    quickReference?: QuickReferenceGroup[];
-    types: Record<string, TypeConfig>;
-  }
->;
-
-/** One record of library.json, in the docs/site.md#index-build shape and key order. */
-export interface LibraryRecord {
-  id: string;
-  ruleset: string;
-  /** The work the entry belongs to, or null (docs/content-model.md#source-and-author). */
-  source: string | null;
-  author: string;
-  type: string;
-  name: string;
-  /** Empty for a ruleset primitive, which has no summary. */
-  summary: string;
-  /** The detail page, or a primitive's section on its rules page, under the site base. */
-  url: string;
-  image: string | null;
-  /** A map's diagram as its card's thumbnail (docs/site.md#gallery "Cards"), checked and rewritten; null for any other type. */
-  diagram: string | null;
-  facets: Record<string, unknown>;
-  /** Null for a ruleset primitive, which has no `meta`. */
-  createdAt: string | null;
-  refs: Link[];
-  refBy: Link[];
-}
 
 export interface BuildResult {
   errors: ValidationError[];
@@ -126,15 +35,6 @@ export interface BuildResult {
   rulesIndex: Map<string, RulesIndexItem[]>;
 }
 
-/** `data/<ruleset>/<type>/<id>.export.json`: the entry and its derived values, as an exporter receives them (docs/export.md#exporter-interface). */
-export interface ExportBundle {
-  /** The entry, or a primitive with its ruleset: `ruleset`, `type`, `id`, `name`, and `stats`. */
-  entry: ValidEntry['entry'] | (Primitive & { ruleset: string });
-  derived: Record<string, unknown>;
-  /** The names of the entries and rules the entry links to, by `<type>/<id>`, for translators that write links as names. */
-  names: Record<string, string>;
-}
-
 export interface BuildOptions extends ValidateOptions {
   registry?: Registry;
 }
@@ -147,22 +47,6 @@ async function loadSchemas(ruleset: string, rulesetsRoot: string): Promise<{ fil
     files.set(file, JSON.parse(await readFile(join(dir, file), 'utf8')) as Schema);
   }
   return { files };
-}
-
-/**
- * The registry's facets for one entry, in registry order (docs/site.md#type-registry). A missing value
- * is left out, except an omitted optional flag, which reads as `false` (docs/content-model.md#situational-fields).
- * A ref facet holds its refs' keys.
- */
-export function facetValues(item: { stats: unknown; derived: Record<string, unknown> }, facets: Facet[], schemas: SchemaSet): Record<string, unknown> {
-  const source = { stats: item.stats, derived: item.derived };
-  const out: Record<string, unknown> = {};
-  for (const { path, ref } of facets) {
-    const value = at(source, path);
-    if (value !== undefined) out[path] = ref ? refKeys(value) : value;
-    else if (path.startsWith('stats.') && isFlag(path.slice('stats.'.length), schemas)) out[path] = false;
-  }
-  return out;
 }
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

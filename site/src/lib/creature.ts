@@ -10,7 +10,7 @@ import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { renderTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 import { present, whenPresent } from './display.ts';
-import { formatCr } from './format.ts';
+import { formatCr } from '#lib/format.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
 import { vocabularyName } from '#lib/wording/book.ts';

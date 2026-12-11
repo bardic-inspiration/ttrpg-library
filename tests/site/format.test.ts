@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSpellLevel, formatTitle, formatValue } from '#site/lib/format.ts';
+import { formatSpellLevel, formatTitle, formatValue } from '#lib/format.ts';
 import { name } from '#site/lib/wording.ts';
 
 describe('display formatters (docs/site.md#type-registry `format`)', () => {

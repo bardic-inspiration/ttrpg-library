@@ -3,20 +3,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { foldDiacritics } from '#lib/text.ts';
-import { checkDiagram, diagramPath } from './diagram.ts';
-
-export interface EntryHead {
-  file: string;
-  ruleset: string;
-  type: string;
-  id: string;
-  name: string;
-  image?: string;
-  /** Official content, by its `author` (docs/content-model.md#source-and-author). */
-  official?: boolean;
-  /** A component, whose name is unique within its parent rather than its type (docs/content-model.md#components). */
-  component?: boolean;
-}
+import { checkDiagram, diagramPath } from '#lib/diagram/check.ts';
+import type { EntryHead } from '#lib/library-index.ts';
 
 export interface FileIssue {
   level: 'error' | 'warning';

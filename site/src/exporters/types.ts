@@ -2,7 +2,7 @@
 // folder, listed by id in config/export.json; the header's Export menu is built from that list,
 // so adding an exporter needs no site code.
 import type { Entry } from '../lib/library.ts';
-import type { Skip } from '../translators/types.ts';
+import type { Skip } from '#lib/translators/types.ts';
 
 export type ExportScope = 'entry' | 'set';
 

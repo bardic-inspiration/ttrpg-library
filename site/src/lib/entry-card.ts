@@ -2,9 +2,9 @@
 // shows outside a list (docs/site.md#parts), both from the entry loaded at build time.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { entryKey } from '#scripts/validate/refs.ts';
-import { thumbnailDiagram } from '#lib/diagram.ts';
-import { at, refKeys } from '#scripts/build-index/facet-path.ts';
+import { entryKey } from '#lib/refs.ts';
+import { thumbnailDiagram } from '#lib/diagram/markup.ts';
+import { at, refKeys } from '#lib/library-index.ts';
 import { counted } from './contents-load.ts';
 import { sourceName } from './contents.ts';
 import { galleryConfig, type CardConfig, type LibraryRecord, type Registry, type TypeInfo } from './gallery/config.ts';

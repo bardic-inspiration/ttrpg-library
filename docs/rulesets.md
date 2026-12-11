@@ -1048,7 +1048,7 @@ A map's page is a **map page** (`map-page`, `site/src/lib/map.ts`):
 - **The diagram,** inline at the page's width, colored by the site
   ([Map diagrams](content-model.md#map-diagrams)). Each zone's shape is a
   link to the zone's entry below, named by the zone's name
-  (`pageDiagram` in `lib/diagram.ts`).
+  (`pageDiagram` in `lib/diagram/markup.ts`).
 - **The zones,** in `stats.zones` order, each anchored at `#zone-<id>`,
   where a zone ref links ([References](content-model.md#references)): its
   name, its note, and what points into it, by label (`zoneRefs` in

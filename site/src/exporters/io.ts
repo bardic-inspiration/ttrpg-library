@@ -3,7 +3,7 @@
 // source (loaded only when a capture runs).
 import { fetchFresh } from '../lib/fetch-fresh.ts';
 import type { EntryKey, ExportFile, ExportIO, ExportItem, ExportOptions, ExportReport, Exporter } from './types.ts';
-import { zoneKey } from '#scripts/validate/refs.ts';
+import { zoneKey } from '#lib/refs.ts';
 
 export function downloadFile(file: ExportFile): void {
   const blob = typeof file.data === 'string' ? new Blob([file.data], { type: file.type }) : file.data;

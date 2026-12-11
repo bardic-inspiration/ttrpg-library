@@ -7,7 +7,7 @@ import type { CharacterStats, CreatureStats, EquipmentStats, FeatStats, ItemStat
 import { classLevels } from './character.ts';
 import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
-import { formatTitle } from './format.ts';
+import { formatTitle } from '#lib/format.ts';
 import { subtitleLine } from './item.ts';
 import type { Entry } from './library.ts';
 import { renderInlineMarkdown } from './markdown.ts';

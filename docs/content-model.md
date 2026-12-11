@@ -253,10 +253,10 @@ error but the size warning.
   instruction, or anything else the validator can't read fails, so nothing
   it skips can reach the page.
 
-The checks are ruleset-independent, in `scripts/validate/diagram.ts`, and run
+The checks are ruleset-independent, in `lib/diagram/check.ts`, and run
 for every entry of type `map` once its `stats` pass their schema, since they
 read its zones. The site checks a diagram again before it shows it, on the
-map's page and its card (`lib/diagram.ts`), and the build fails on one that
+map's page and its card (`lib/diagram/markup.ts`), and the build fails on one that
 doesn't pass.
 
 ### References

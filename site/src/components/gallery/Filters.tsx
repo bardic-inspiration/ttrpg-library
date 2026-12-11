@@ -11,11 +11,11 @@ import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type
 import { presetText, rangeText } from '#site/lib/gallery/list.ts';
 import { parseNumber } from '#site/lib/gallery/values.ts';
 import Count from '../shared/Count.tsx';
-import { formatValue } from '#site/lib/format.ts';
+import { formatValue } from '#lib/format.ts';
 import ChevronDownIcon from '#site/icons/ChevronDown.tsx';
 import SortIcon from '#site/icons/Sort.tsx';
 import SearchField from '../shared/SearchField.tsx';
-import { fold } from '#site/lib/fold.ts';
+import { fold } from '#lib/text.ts';
 import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 

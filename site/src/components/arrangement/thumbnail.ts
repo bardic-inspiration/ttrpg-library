@@ -1,7 +1,7 @@
 // A ref's small form in a part (docs/site.md#parts), as Media takes it: a map's diagram, its
 // zone marked when the ref names one, or an entry's art. A target with neither has no small form.
-import { thumbnailDiagram } from '#lib/diagram.ts';
-import { entryKey } from '#scripts/validate/refs.ts';
+import { thumbnailDiagram } from '#lib/diagram/markup.ts';
+import { entryKey } from '#lib/refs.ts';
 import type { ArrangementContext } from '#site/lib/arrangement.ts';
 import type { LoadedEntry } from '#site/lib/library.ts';
 import { url } from '#site/lib/url.ts';

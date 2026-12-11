@@ -9,10 +9,10 @@ import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
 import { acLine, hpLine } from '#site/lib/creature.ts';
-import { formatValue } from '#site/lib/format.ts';
-import type { Registry } from '../build-index/index.ts';
+import { formatValue } from '#lib/format.ts';
+import type { Registry } from '#lib/registry.ts';
 import type { ValidationResult } from '../validate/index.ts';
-import { collectRefs, entryKey } from '../validate/refs.ts';
+import { collectRefs, entryKey } from '#lib/refs.ts';
 
 export type ChangeStatus = 'added' | 'modified' | 'removed';
 

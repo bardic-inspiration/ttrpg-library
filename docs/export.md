@@ -228,8 +228,8 @@ one breakpoint between them, `@media print and (width < 6.5in)`:
 ### Translators
 
 A translator is one module for one target format, in
-`site/src/translators/<target>/`, with two sides (`Translator` in
-`site/src/translators/types.ts`):
+`lib/translators/<target>/`, with two sides (`Translator` in
+`lib/translators/types.ts`):
 
 - **Export** maps entries, their derived values, and the names of what they
   link to into one file in the target format. It's offered as a `download`
@@ -269,7 +269,7 @@ whole entry), and why.
 
 ### Open5e
 
-The first translator (`site/src/translators/open5e/`) maps `dnd-5e-2024`
+The first translator (`lib/translators/open5e/`) maps `dnd-5e-2024`
 entries to and from records of the [Open5e API](https://api.open5e.com/v2/).
 
 - **Types:** creature to `Creature`, spell to `Spell`, item to `MagicItem`,
@@ -350,7 +350,7 @@ module.
 - `config/export.json`.
 - `site/src/exporters/`: the interface (`types.ts`), registry, IO, and one
   module per exporter.
-- `site/src/translators/`: the translator interface (`types.ts`) and one
+- `lib/translators/`: the translator interface (`types.ts`) and one
   folder per target; `site/src/components/export/ExportReport.tsx`.
 - `site/src/lib/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
   `site/src/components/export/` (Export and the report),
@@ -364,4 +364,4 @@ module.
 |---|---|
 | A print density, margin, or breakpoint | `tokens/print.css` ([Print layout](#print-layout)) |
 | An export format | One `download` exporter module, listed in `config/export.json`; it joins the Collection's export formats when it offers the set scope |
-| A translator | A folder in `site/src/translators/` with its export and import sides, its schema, and fixtures from the target in `tests/fixtures/<target>/`; an exporter that wraps it, with `types` as `<ruleset>/<type>` keys; its round-trip, schema, and field-name tests ([Translators](#translators)) |
+| A translator | A folder in `lib/translators/` with its export and import sides, its schema, and fixtures from the target in `tests/fixtures/<target>/`; an exporter that wraps it, with `types` as `<ruleset>/<type>` keys; its round-trip, schema, and field-name tests ([Translators](#translators)) |

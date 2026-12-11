@@ -75,7 +75,8 @@ schemas/component.schema.json            the envelope of a component (content-mo
 schemas/primitive.schema.json, rules-*.schema.json   rules data files (rulesets.md)
 rulesets/module.ts                       the contract every ruleset module meets
 rulesets/<ruleset>/                      everything ruleset-specific (rulesets.md)
-lib/                                     ruleset-independent helpers for scripts and the site, and the library root (site.md)
+lib/                                     code that scripts and the site share, and the library root (site.md); core, with no imports from `scripts/` or `site/`
+  translators/     the import and export translators (export.md "Translators")
 config/                                  types.json, defaults.json, export.json, blocklist.json, licenses.json
 scripts/
   validate/        the validator CLI and checks

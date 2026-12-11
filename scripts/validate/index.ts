@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type EntryHead, type FileIssue } from './library.ts';
-import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type Links, type RefEntry } from './refs.ts';
+import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type FileIssue } from './library.ts';
+import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type Links, type RefEntry } from '#lib/refs.ts';
 import {
   PROJECT_ROOT,
   RULESETS_ROOT,
@@ -14,6 +14,7 @@ import {
   validateWithText,
   type LoadedRuleset,
 } from './schema.ts';
+import type { EntryBody, EntryHead } from '#lib/library-index.ts';
 import { ruleNames, type RulesData } from '#lib/rules.ts';
 import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type LinkEnds } from './rules.ts';
 import { termMatcher } from '#lib/text.ts';
@@ -36,7 +37,7 @@ export interface ValidationError {
 export interface ValidEntry {
   /** Its file under the content root, such as `dnd-5e-2024/creature/cinder-hound.json`. */
   file: string;
-  entry: EntryHead & { summary: string; stats: unknown; [key: string]: unknown };
+  entry: EntryBody;
   derived: Record<string, unknown>;
   /** Resolved refs out of this entry, in document order (docs/content-model.md#references). */
   refs: Link[];

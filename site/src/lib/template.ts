@@ -2,7 +2,7 @@
 // render modes, and which component the registry's `template` name selects.
 
 import type { RulesetModule } from '#rulesets/module.ts';
-import type { Link } from '#scripts/validate/refs.ts';
+import type { Link } from '#lib/refs.ts';
 import type { Entry, LoadedEntry } from './library.ts';
 import { STAT_BLOCK_CONFIGS } from './templates.ts';
 

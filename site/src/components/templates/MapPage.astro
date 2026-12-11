@@ -5,13 +5,13 @@
 // detail it. A link to a zone lands on its entry and highlights its shape. In print and capture, the
 // diagram spans the page, then the zones, then the description, which the detail page shows itself.
 import type { MapStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { pageDiagram } from '#lib/diagram.ts';
+import { pageDiagram } from '#lib/diagram/markup.ts';
 import { present } from '#site/lib/display.ts';
-import { formatTitle } from '#site/lib/format.ts';
+import { formatTitle } from '#lib/format.ts';
 import { rulesetModule } from '#site/lib/library.ts';
 import { diagramSource, mapZones } from '#site/lib/map.ts';
 import { renderMarkdown } from '#site/lib/markdown.ts';
-import { refObjectKey } from '#scripts/validate/refs.ts';
+import { refObjectKey } from '#lib/refs.ts';
 import type { PropertyLine, TemplateProps } from '#site/lib/template.ts';
 import { url } from '#site/lib/url.ts';
 import Heading from './parts/Heading.astro';

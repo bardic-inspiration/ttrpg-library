@@ -1,5 +1,5 @@
 {
-  "$comment": "Open5e API component schemas for the records the Open5e translator writes, copied unchanged from https://api.open5e.com/schema/?format=json (3.0.3, development (v1)) on 2026-11-17. Corrections live in site/src/translators/open5e/schema.ts, each backed by a fixture under tests/fixtures/open5e/.",
+  "$comment": "Open5e API component schemas for the records the Open5e translator writes, copied unchanged from https://api.open5e.com/schema/?format=json (3.0.3, development (v1)) on 2026-11-17. Corrections live in lib/translators/open5e/schema.ts, each backed by a fixture under tests/fixtures/open5e/.",
   "components": {
     "schemas": {
       "ArmorSummary": {

@@ -5,7 +5,7 @@
 import { abilityMod, diceAverage, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
-import { replaceRefTokens, textRefs as findRefs } from '#scripts/validate/refs.ts';
+import { replaceRefTokens, textRefs as findRefs } from '#lib/refs.ts';
 import type { Skip } from '../types.ts';
 
 
