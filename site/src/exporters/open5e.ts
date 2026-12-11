@@ -4,8 +4,8 @@
 // site shows after the download. When nothing in the scope exports, nothing downloads. The
 // translator loads only when a download runs.
 import { typeKey } from '../lib/type-key.ts';
-import { OPEN5E } from '../translators/open5e/meta.ts';
-import type { TranslatorItem } from '../translators/types.ts';
+import { OPEN5E } from '#lib/translators/open5e/meta.ts';
+import type { TranslatorItem } from '#lib/translators/types.ts';
 import { resolveIO } from './io.ts';
 import { dateStamp } from './json.ts';
 import type { Exporter } from './types.ts';
@@ -18,7 +18,7 @@ export const open5e: Exporter = {
   types: OPEN5E.types.map((type) => typeKey(OPEN5E.ruleset, type)),
   async run(items, options) {
     const io = resolveIO(options);
-    const { open5e: translator } = await import('../translators/open5e/index.ts');
+    const { open5e: translator } = await import('#lib/translators/open5e/index.ts');
     const result = translator.export(items.map((item) => ({ ...item, names: item.names ?? {} }) as TranslatorItem));
     if (result.exported.length > 0) {
       const stem = options.scope === 'entry' ? items[0]!.entry.id : `library-${dateStamp(io.now())}`;

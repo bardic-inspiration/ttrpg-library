@@ -3,7 +3,7 @@
 // presence alone (docs/content-model.md#situational-fields): an omitted key has no line, and a present one
 // always does, even at 0 or false.
 
-import { isRef, refObjectKey } from '#scripts/validate/refs.ts';
+import { isRef, refObjectKey } from '#lib/refs.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
 import type { PropertyLine } from './template.ts';

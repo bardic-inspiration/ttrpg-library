@@ -1,8 +1,8 @@
-// A map's diagram as the site shows it (lib/diagram.ts, docs/site.md#templates "map-page",
+// A map's diagram as the site shows it (lib/diagram/markup.ts, docs/site.md#templates "map-page",
 // docs/site.md#gallery "Cards"): checked first, then each zone linked to its entry on the page, or
 // every id, title, and link left out of a card's thumbnail.
 import { describe, expect, it } from 'vitest';
-import { pageDiagram, thumbnailDiagram } from '../lib/diagram.ts';
+import { pageDiagram, thumbnailDiagram } from '#lib/diagram/markup.ts';
 
 const svg = (body: string, root = '') => `<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"${root}><title>Weir</title><!-- a note -->${body}</svg>`;
 const zones = [

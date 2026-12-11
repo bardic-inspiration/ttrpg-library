@@ -2,7 +2,7 @@
 // `{ref:map/<id>#<zone-id>}` token resolve against the map's zones, link both ways with the zone,
 // and render "Map › Zone" linked to the zone's anchor on the map's page.
 import { describe, expect, it } from 'vitest';
-import { linkEntries, parseRefToken, textRefs, type RefEntry } from '../scripts/validate/refs.ts';
+import { linkEntries, parseRefToken, textRefs, type RefEntry } from '#lib/refs.ts';
 import { linkNames } from '../site/src/exporters/io.ts';
 import { genericLines } from '../site/src/lib/generic.ts';
 import { entryNames, refTargets, type LoadedEntry } from '../site/src/lib/library.ts';

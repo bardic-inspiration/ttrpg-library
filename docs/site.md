@@ -139,7 +139,7 @@ Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored
 path, or `null`), `diagram`, `facets`, `createdAt`, `refs`, and `refBy`. `diagram`
 is a map's diagram as its card's thumbnail, or `null` for any other type
-(`thumbnailDiagram` in `lib/diagram.ts`): the build reads it from its derived
+(`thumbnailDiagram` in `lib/diagram/markup.ts`): the build reads it from its derived
 path, checks it ([Map diagrams](content-model.md#map-diagrams)), and leaves out
 its `<title>`, ids, comments, and declaration, so the card can place it
 inline, where the site's CSS colors it. `facets` holds

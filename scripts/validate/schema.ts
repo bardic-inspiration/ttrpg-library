@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
 import type { RulesetModule } from '#rulesets/module.ts';
-import type { Registry } from '../build-index/index.ts';
-import { displayIssues, type Schema } from '../build-index/schema-walk.ts';
+import type { Registry } from '#lib/registry.ts';
+import { displayIssues, type Schema } from '#lib/schema-walk.ts';
 
 // ajv-formats ships CommonJS; under NodeNext its default import is the module object.
 const addFormats = addFormatsModule as unknown as typeof addFormatsModule.default;

@@ -5,7 +5,7 @@
 import { cartKey } from './cart.ts';
 import { fetchFresh } from './fetch-fresh.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from './gallery/config.ts';
-import { fold } from './fold.ts';
+import { fold } from '#lib/text.ts';
 import { keyLine } from './key-line.ts';
 import { phraseBook } from './phrases.ts';
 import { typeKey } from './type-key.ts';

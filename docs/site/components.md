@@ -308,7 +308,7 @@ caller styles it.
   title block.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
   boxed input with a search icon and a visually hidden `label`, named by `id`.
-  Matching goes through `fold()` in `site/src/lib/fold.ts`, so every list
+  Matching goes through `fold()` in `lib/text.ts`, so every list
   narrows case- and accent-blind. The Library's name search, the rules list's
   search, the filter popovers' Find, the rules page's Find, and the Extensions
   search use it; a form field that submits, with a `name`, is the header's and the

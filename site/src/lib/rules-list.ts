@@ -3,6 +3,7 @@
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 
 import { Lexer, type Tokens } from 'marked';
+import { foldDiacritics } from '#lib/text.ts';
 import { byName, groupHeading, type PageBlock, type Primitive } from '#lib/rules.ts';
 import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { conditionListItems } from './condition.ts';
@@ -207,7 +208,7 @@ export function rulesListItems(ctx: RulesContext, block: ListBlock): RulesListIt
 
 /** The letter a list item sits under in the A–Z rail: its name's first letter, folded to A–Z, or `#`. */
 export function railLetter(name: string): string {
-  const letter = name.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toLocaleUpperCase('en');
+  const letter = foldDiacritics(name).charAt(0).toLocaleUpperCase('en');
   return /[A-Z]/.test(letter) ? letter : '#';
 }
 

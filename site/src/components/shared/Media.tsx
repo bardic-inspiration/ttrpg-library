@@ -10,7 +10,7 @@ export interface MediaProps {
   variant: 'art' | 'thumbnail';
   /** The picture's URL. */
   src?: string;
-  /** A map's diagram, already checked and rewritten by the build (lib/diagram.ts). */
+  /** A map's diagram, already checked and rewritten by the build (lib/diagram/markup.ts). */
   diagram?: string;
   /** The entry's name, the picture's alt text. */
   name: string;

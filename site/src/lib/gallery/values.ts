@@ -1,6 +1,6 @@
 // Reading a filter or sort path off a library.json record (docs/site.md#index-build, docs/site.md#gallery).
 
-import { formatValue } from '../format.ts';
+import { formatValue } from '#lib/format.ts';
 import { AUTHOR, CREATED, NAME, RULESET, SOURCE, TYPE, typeKey, type FilterDef, type LibraryRecord } from './config.ts';
 
 /** The raw value at a path: `name`, `createdAt`, `type` (as `<ruleset>/<type>`), `ruleset`, `source`, `author`, or a facet. */

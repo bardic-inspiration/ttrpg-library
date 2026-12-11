@@ -5,7 +5,7 @@
 
 import { DIFFICULTIES } from '#rulesets/dnd-5e-2024/difficulty.ts';
 import type { Difficulty, LootRow, Part, Show, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
-import { refObjectKey } from '#scripts/validate/refs.ts';
+import { refObjectKey } from '#lib/refs.ts';
 import type { LoadedEntry } from './library.ts';
 import type { TextRefs } from './markdown.ts';
 import type { TemplateMode } from './template.ts';

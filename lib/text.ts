@@ -6,6 +6,9 @@ export function foldDiacritics(text: string): string {
   return text.normalize('NFKD').replace(/\p{M}/gu, '');
 }
 
+/** Text folded for matching: lowercase, with accents stripped, so "É" matches "e". */
+export const fold = (text: string): string => foldDiacritics(text).toLowerCase();
+
 /** Folded text, plus where each folded UTF-16 unit came from in the original. */
 function foldWithMap(text: string): { folded: string; start: number[]; end: number[] } {
   let folded = '';

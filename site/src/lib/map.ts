@@ -2,8 +2,8 @@
 // each with its note and the back-links into it, grouped by label (docs/content-model.md#references).
 
 import type { RefLabels } from '#rulesets/module.ts';
-import type { Link } from '#scripts/validate/refs.ts';
-import { diagramPath } from '#scripts/validate/diagram.ts';
+import type { Link } from '#lib/refs.ts';
+import { diagramPath } from '#lib/diagram/check.ts';
 import { zoneRefs, type RefGroup, type RefTarget } from './refs.ts';
 
 // The library's diagrams, read as text at build time (docs/site.md#library-root). A glob key's form

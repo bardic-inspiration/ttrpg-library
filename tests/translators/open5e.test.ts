@@ -3,15 +3,16 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildIndex, type ExportBundle } from '#scripts/build-index/index.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import type { ExportBundle } from '#lib/library-index.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import { ruleNames } from '#lib/rules.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
-import { open5e, MAPPINGS } from '#site/translators/open5e/index.ts';
-import { checkOpen5e, CORRECTIONS } from '#site/translators/open5e/schema.ts';
-import type { ImportContext, Skip, TranslatorItem } from '#site/translators/types.ts';
+import { open5e, MAPPINGS } from '#lib/translators/open5e/index.ts';
+import { checkOpen5e, CORRECTIONS } from '#lib/translators/open5e/schema.ts';
+import type { ImportContext, Skip, TranslatorItem } from '#lib/translators/types.ts';
 import { FIXTURES, tempLibrary } from '../helpers.ts';
 
 const OPEN5E = join(FIXTURES, 'open5e');
@@ -156,7 +157,7 @@ describe('Open5e schema and field names (docs/export.md#open5e)', () => {
   });
 
   it('writes only field names a live Open5e record has, or its schema names', async () => {
-    const schemas = (await readJson(join(PROJECT_ROOT, 'site/src/translators/open5e/open5e.schema.json'))).components.schemas;
+    const schemas = (await readJson(join(PROJECT_ROOT, 'lib/translators/open5e/open5e.schema.json'))).components.schemas;
     /** The field paths a component schema names, following `$ref` and `allOf`. */
     const named = (node: any, path: string, depth = 0): string[] => {
       if (!node || depth > 12) return [];

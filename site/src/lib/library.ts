@@ -4,7 +4,7 @@
 
 import { isOfficial, linkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 import type { RefTarget } from './refs.ts';
-import { entryKey, entryZones, linkEntries, objectRefs, zoneKey, type Link, type Links, type RefEntry } from '#scripts/validate/refs.ts';
+import { entryKey, entryZones, linkEntries, objectRefs, zoneKey, type Link, type Links, type RefEntry } from '#lib/refs.ts';
 import { anchorId, ruleKey, rulePaths, typedGroups, type RulesData } from '#lib/rules.ts';
 
 export interface Entry {

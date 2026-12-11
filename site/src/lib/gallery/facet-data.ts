@@ -6,7 +6,7 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { GroupTree, RulesData, RulesGroup } from '#lib/rules.ts';
 import { entryNames, loadEntries, type LoadedEntry } from '../library.ts';
 import { loadRules, rulesetPublishers } from '../rules.ts';
-import { isChip, type Schema } from '#scripts/build-index/schema-walk.ts';
+import { isChip, type Schema } from '#lib/schema-walk.ts';
 import type { FacetData, GroupInfo, Registry } from './config.ts';
 
 /** Every ruleset's schema files, by ruleset id and then file name, such as `common.schema.json`. */

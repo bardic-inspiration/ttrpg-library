@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { foldDiacritics, termMatcher } from '#lib/text.ts';
+import { fold, foldDiacritics, termMatcher } from '#lib/text.ts';
 
 describe('foldDiacritics', () => {
   it('strips combining marks', () => {
     expect(foldDiacritics('Faerûn, Élan, naïve')).toBe('Faerun, Elan, naive');
+  });
+});
+
+describe('fold', () => {
+  it('lowercases and strips accents', () => {
+    expect(fold('Élan')).toBe('elan');
+    expect(fold('Faerûn NAÏVE')).toBe('faerun naive');
+    expect(fold('plain')).toBe('plain');
   });
 });
 

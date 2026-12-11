@@ -4,10 +4,10 @@
 // similar entries.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { at, refKeys } from '#scripts/build-index/facet-path.ts';
+import { at, refKeys } from '#lib/library-index.ts';
 import { isOfficial } from '#rulesets/module.ts';
 import type { RulesData } from '#lib/rules.ts';
-import { entryKey } from '#scripts/validate/refs.ts';
+import { entryKey } from '#lib/refs.ts';
 import { countedRecord, officialSources, sourceKey, sourceName } from './contents.ts';
 import { galleryConfig, type PhraseBooks, type Registry } from './gallery/config.ts';
 import { facetData } from './gallery/facet-data.ts';

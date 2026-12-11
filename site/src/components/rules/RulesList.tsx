@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
 import { sectionId } from '#site/lib/accordion.ts';
-import { fold } from '#site/lib/fold.ts';
+import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/name-tag.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '#site/lib/rules-list.ts';
 import { capitalize, sayText } from '#site/lib/wording.ts';

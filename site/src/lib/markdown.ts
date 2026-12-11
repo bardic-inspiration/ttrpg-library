@@ -14,7 +14,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
 import { tableTitleAt } from '#lib/table-title.ts';
-import { leadingRefToken, splitZone } from '#scripts/validate/refs.ts';
+import { leadingRefToken, splitZone } from '#lib/refs.ts';
 import { dieNode, dieOf } from '../icons/die.ts';
 import { url } from './url.ts';
 

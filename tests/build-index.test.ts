@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildIndex, writeIndex } from '../scripts/build-index/index.ts';
 import { loadRegistry } from '../scripts/validate/schema.ts';
 import { CONTROLS } from '../site/src/lib/gallery/config.ts';
-import { displayIssues, isChip, isFlag, type Schema } from '../scripts/build-index/schema-walk.ts';
+import { displayIssues, isChip, isFlag, type Schema } from '#lib/schema-walk.ts';
 import { ruleset } from '../rulesets/dnd-5e-2024/index.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from './helpers.ts';
 

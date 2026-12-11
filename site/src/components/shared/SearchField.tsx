@@ -1,6 +1,6 @@
 // The search field (docs/site/components.md#component-reference "Search field"): one boxed input with a
 // search icon and a visually hidden label. Matching folds case and accents through `fold()`
-// (lib/fold.ts), so every list narrows the same way. A Preact component that needs no behavior of
+// (lib/text.ts), so every list narrows the same way. A Preact component that needs no behavior of
 // its own, so Astro pages render it statically and wire the input by its `attrs`.
 import type { RefObject } from 'preact';
 import SearchIcon from '#site/icons/Search.tsx';

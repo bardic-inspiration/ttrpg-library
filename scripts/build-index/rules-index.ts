@@ -25,7 +25,7 @@ import { genericLines } from '#site/lib/generic.ts';
 import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
 import type { RulesIndexItem } from '#site/lib/palette.ts';
 import type { PropertyLine } from '#site/lib/template.ts';
-import type { Registry } from './index.ts';
+import type { Registry } from '#lib/registry.ts';
 
 export type { RulesIndexItem };
 
