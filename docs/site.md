@@ -939,10 +939,10 @@ type's registry `columns`, then **Source**.
 **Cards** (`components/shared/Card.tsx`, in a `CardGallery`). A grid of up to four columns, one
 on phones. A card shows its type's label as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
-map's diagram; its name in the display face, linking to its page; its subtitle
-when it says more than the type's label and isn't its summary (else the type's
-`cardLine.<type>` sentence in the phrase book, read like a key line, as a class's
-"Hit die: d10"); its summary,
+map's diagram; its name in the display face, linking to its page; its subtext: the type's
+`cardLine.<type>` sentence in the phrase book, read like a key line ("Hit die: d10",
+"CR 10"), then the entry's subtitle when it says more than the type's label and isn't
+its summary, joined with " · "; its summary,
 up to three lines; when configured in `card`, a 6-cell ability strip
 (`STR DEX CON INT WIS CHA`, with primary abilities filled in the accent, saving
 throws dotted, a legend beside the count line, and a screen-reader summary) and

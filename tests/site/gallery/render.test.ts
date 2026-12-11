@@ -246,6 +246,11 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
     expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+<\/p>/);
   });
 
+  it('put the card line before a subtitle that says more than the type', () => {
+    const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'A martial class'])) });
+    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+ · A martial class<\/p>/);
+  });
+
   describe('SRD equipment and conditions', () => {
     let all: LibraryRecord[];
     beforeAll(async () => {
