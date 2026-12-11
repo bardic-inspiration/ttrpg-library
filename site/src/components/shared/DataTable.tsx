@@ -90,7 +90,7 @@ const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) 
     </span>
   ),
   school: (value) => (
-    <span class="school-glyph" data-school={value.school} title={value.text}>
+    <span class={value.small ? 'school-glyph school-glyph--chip' : 'school-glyph'} data-school={value.school} title={value.text}>
       <span aria-hidden="true">{value.letter}</span>
       <span class="visually-hidden">{value.text}</span>
     </span>

@@ -1160,6 +1160,28 @@
     color: var(--slider-tick-color);
   }
 
+  /* School glyph: the round school medal (DataTable school cells, gallery filter chips). */
+  .school-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--school-glyph-size);
+    block-size: var(--school-glyph-size);
+    border-radius: 50%;
+    background: var(--school-color);
+    color: var(--color-on-accent);
+    font-family: var(--font-heading);
+    font-size: var(--school-glyph-font-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .school-glyph--chip {
+    inline-size: var(--school-glyph-chip-size);
+    block-size: var(--school-glyph-chip-size);
+    font-size: var(--school-glyph-chip-font-size);
+  }
+
   /* Tabs: horizontal tab strip with an accent-underlined active tab and print/no-JS fallback. */
   .tabs__list {
     display: flex;
@@ -1223,6 +1245,51 @@
     font-variant-numeric: tabular-nums;
     color: var(--tabs-count-color);
     font-weight: var(--font-weight-body);
+  }
+
+  /* Chips: every tab a bordered chip; the label big and bold, the count small beneath. */
+  .tabs--chips {
+    .tabs__list {
+      gap: var(--space-2xs);
+      border-block-end: 0;
+    }
+
+    .tabs__tab {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      min-inline-size: var(--tabs-chip-min-size);
+      margin-block-end: 0;
+      padding: var(--tabs-chip-padding);
+      border: var(--chip-border);
+      border-radius: var(--tabs-chip-radius);
+      background: var(--sheet-bg);
+      line-height: var(--leading-ui);
+
+      &:hover {
+        border-color: var(--chip-hover);
+      }
+
+      &[aria-selected='true'] {
+        border-color: var(--chip-pressed-bg);
+        background: var(--chip-pressed-bg);
+        color: var(--chip-pressed-text);
+        font-weight: var(--font-weight-body);
+
+        .tabs__count {
+          color: inherit;
+        }
+      }
+    }
+
+    .tabs__label {
+      font-size: var(--tabs-chip-label-size);
+      font-weight: var(--font-weight-strong);
+    }
+
+    .tabs__count {
+      font-size: var(--tabs-chip-count-size);
+    }
   }
 
   .tabs__panel {

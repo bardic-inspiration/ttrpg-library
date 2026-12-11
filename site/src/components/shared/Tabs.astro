@@ -9,10 +9,12 @@ interface Props {
   label: string;
   items: TabItem[];
   activeId?: string;
+  /** `chips`: each tab is a chip, the label large and bold with the count beneath; a sublabel stays for assistive technology and the fallback. */
+  variant?: 'underline' | 'chips';
   class?: string;
 }
 
-const { id, label, items, activeId = items[0]?.id, class: extra } = Astro.props;
+const { id, label, items, activeId = items[0]?.id, variant = 'underline', class: extra } = Astro.props;
 const panels = await Promise.all(
   items.map(async (item) => ({
     item,
@@ -20,7 +22,7 @@ const panels = await Promise.all(
   })),
 );
 ---
-<div class:list={['tabs', extra]} id={id} data-tabs>
+<div class:list={['tabs', variant === 'chips' && 'tabs--chips', extra]} id={id} data-tabs>
   <div class="tabs__list" role="tablist" aria-label={label} hidden>
     {items.map((item) => {
       const selected = item.id === activeId;
@@ -33,7 +35,7 @@ const panels = await Promise.all(
           aria-selected={selected ? 'true' : 'false'}
           aria-controls={tabPanelDomId(id, item.id)}
           tabindex={selected ? 0 : -1}
-        >{item.sublabel !== undefined && <span class="tabs__sublabel">{item.sublabel}</span>}<span class="tabs__label">{item.label}</span>{item.count !== undefined && <span class="tabs__count">{item.count}</span>}</button>
+        >{item.sublabel !== undefined && <span class:list={['tabs__sublabel', variant === 'chips' && 'visually-hidden']}>{item.sublabel}</span>}<span class="tabs__label">{item.label}</span>{item.count !== undefined && <span class="tabs__count">{item.count}</span>}</button>
       );
     })}
   </div>
