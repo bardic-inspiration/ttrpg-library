@@ -198,6 +198,7 @@ const contents: TocItem[] = [
             </a>
           </p>
           <Tabs
+            variant="chips"
             id={`class-spells-${entry.id}`}
             label={words.spellList}
             items={spellTabs.map((tab) => ({ id: tab.id, label: tab.label, sublabel: tab.sublabel, count: tab.count }))}
@@ -220,7 +221,7 @@ const contents: TocItem[] = [
                     key: spell.href,
                     cells: {
                       spell: { kind: 'link', href: spell.href, text: spell.name },
-                      school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school },
+                      school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school, small: true },
                       castingTime: spell.castingTime,
                       range: spell.range,
                       tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : { kind: 'missing' },

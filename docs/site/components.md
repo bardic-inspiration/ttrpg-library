@@ -284,7 +284,7 @@ caller styles it.
   enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
-  and `sublabel`, and an accent underline (`--tabs-*`). `Tabs.astro` renders
+  and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only. `Tabs.astro` renders
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class spell lists and detail margin `Referenced by` sections use it.

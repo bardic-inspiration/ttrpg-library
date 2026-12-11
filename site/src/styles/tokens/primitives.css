@@ -134,6 +134,7 @@
     /* Callout, tabs, and slider. */
     --font-size-callout-title: 0.75rem;
     --font-size-tab: 0.875rem;
+    --font-size-tab-chip: 1.4rem;
     --font-size-slider-tick: 0.75rem;
     /* Subclass hero, track, and level-medal timeline. */
     --font-size-subclass-track-label: 0.78rem;
