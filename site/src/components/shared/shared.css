@@ -1262,7 +1262,7 @@
       margin-block-end: 0;
       padding: var(--tabs-chip-padding);
       border: var(--chip-border);
-      border-radius: var(--chip-radius);
+      border-radius: var(--tabs-chip-radius);
       background: var(--sheet-bg);
       line-height: var(--leading-ui);
 

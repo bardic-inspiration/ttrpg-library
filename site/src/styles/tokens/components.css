@@ -373,6 +373,7 @@
     --tabs-active-border-width: var(--border-width-strong);
     --tabs-count-color: var(--color-text-muted);
     --tabs-chip-min-size: var(--space-xl);
+    --tabs-chip-radius: var(--radius-card);
     --tabs-chip-padding: var(--space-3xs) var(--space-xs);
     --tabs-chip-label-size: var(--font-size-tab-chip);
     --tabs-chip-count-size: var(--font-size-hb-tag);
