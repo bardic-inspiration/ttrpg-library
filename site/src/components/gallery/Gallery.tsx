@@ -14,7 +14,7 @@ import { activeChips, clearAll, countLine, narrowed, sourceNames } from '../../l
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '../../lib/gallery/preview.ts';
 import type { SourceBandData } from '../../lib/source-band.ts';
-import { keyLine } from '../../lib/key-line.ts';
+import { keyLine, keyLineKey } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '../../icons/Table.tsx';
@@ -369,8 +369,11 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 <li key={record.url}>
                   <Card
                     record={record}
-                    keyLine={keyLine(book, info, record.facets)}
-                    subtitle={cardSubtitle(subtitles[record.url], info.label, record.summary)}
+                    keyLine={info.label}
+                    subtitle={
+                      cardSubtitle(subtitles[record.url], info.label, record.summary) ??
+                      (book?.sentences[keyLineKey(info.type, 'cardLine')] !== undefined ? keyLine(book, info, record.facets, 'cardLine') : undefined)
+                    }
                     source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}

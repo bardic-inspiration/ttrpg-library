@@ -214,6 +214,7 @@
     "keyLine.feat": "{category} feat",
     "keyLine.subclass": "{class} subclass",
     "keyLine.class": "{hitDie:lower} hit die",
+    "cardLine.class": "Hit die: {hitDie:lower}",
     "keyLine.encounter": "{xp} XP",
     "keyLine.module": "Levels {levels}",
     "keyLine.character": "{class} {level}"
