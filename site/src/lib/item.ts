@@ -48,6 +48,15 @@ export function subtitlePhrase(s: ItemStats, lookup: BaseLookup = noLookup): Phr
   return concat(name('itemCategory', s.category), base, ', ', rarityText(s), attunement);
 }
 
+/** The subtitle for a view that shows the rarity on its own: "Armor (Shield), Requires Attunement". */
+export function subtitleWithoutRarity(s: ItemStats, lookup: BaseLookup = noLookup): string {
+  const attunement = s.attunement.required
+    ? concat(', ', whenPresent(s.attunement.requirement, (requirement) => say('item.attunementBy', { requirement })) ?? say('item.attunement'))
+    : [];
+  const base = s.baseItem ? concat(' (', baseItemPhrase(s.baseItem, lookup), ')') : [];
+  return toPlain(concat(name('itemCategory', s.category), base, attunement));
+}
+
 /** The subtitle as markdown, its base item's targets as links. */
 export const subtitleMarkdown = (s: ItemStats, lookup: BaseLookup = noLookup): string => toMarkdown(subtitlePhrase(s, lookup));
 

@@ -8,7 +8,7 @@ import { classLevels } from './character.ts';
 import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
 import { formatTitle } from './format.ts';
-import { subtitleLine } from './item.ts';
+import { subtitleLine, subtitleWithoutRarity } from './item.ts';
 import type { Entry } from './library.ts';
 import { renderInlineMarkdown } from './markdown.ts';
 import { baseLookup } from './rules.ts';
@@ -36,7 +36,14 @@ const FIXED: Record<string, string> = {
  * An entry's subtitle by its registry `template`, as its stat block's header reads it; a template
  * with no subtitle of its own (the generic layout, an encounter's or module's page) reads its summary.
  */
-export function entrySubtitle(entry: Pick<Entry, 'ruleset' | 'name' | 'summary' | 'stats'>, template: string | undefined, names: Map<string, string>, rules: RulesData[]): string {
+export function entrySubtitle(
+  entry: Pick<Entry, 'ruleset' | 'name' | 'summary' | 'stats'>,
+  template: string | undefined,
+  names: Map<string, string>,
+  rules: RulesData[],
+  /** Leave an item's rarity out, for a table that shows it in its own column. */
+  withoutRarity = false,
+): string {
   const name = templateFor(template);
   const fixed = FIXED[name];
   if (fixed !== undefined) return fixed;
@@ -47,7 +54,7 @@ export function entrySubtitle(entry: Pick<Entry, 'ruleset' | 'name' | 'summary' 
     case 'spell-card':
       return plainMarkdown(levelLine(s as SpellStats), names, entry.ruleset);
     case 'item-card':
-      return subtitleLine(s as ItemStats, baseLookup(rules));
+      return (withoutRarity ? subtitleWithoutRarity : subtitleLine)(s as ItemStats, baseLookup(rules));
     case 'feat-card':
       return plainMarkdown(featHeading(s as FeatStats), names, entry.ruleset);
     case 'equipment-card': {

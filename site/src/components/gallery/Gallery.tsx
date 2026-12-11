@@ -51,6 +51,8 @@ export interface GalleryProps {
   type?: string;
   /** Each entry's subtitle by URL, from the build (docs/site.md#gallery "The table"). */
   subtitles?: Record<string, string>;
+  /** Subtitles for the table view, when they differ from the cards'. */
+  tableSubtitles?: Record<string, string>;
   /** Each entry's source band by URL, from the build, for the preview pane's head. */
   bands?: Record<string, SourceBandData>;
   /** The screen's width as the preview reads it, for tests; else read from the browser. */
@@ -81,7 +83,7 @@ function useMatches(query: string, given: boolean | undefined): boolean {
 
 const registry = registryJson as unknown as Registry;
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, bands = {}, media }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -351,7 +353,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               layout="list"
               records={shown}
               columns={info.columns}
-              subtitles={subtitles}
+              subtitles={tableSubtitles}
               sources={sources}
               sort={state.sort}
               groupBy={info.groupBy}

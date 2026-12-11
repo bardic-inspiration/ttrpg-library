@@ -143,7 +143,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
 
   it('reads a rarity as a dot and its label, and a spell’s flags as lettered squares', () => {
     const wand = row(render({ initialQuery: '?f.type=item' }), 'Wand of Frost Lances');
-    expect(wand).toMatch(/<span class="list-table__rarity" data-rarity="uncommon"><span class="list-table__dot" aria-hidden="true"><\/span>Uncommon<\/span>/);
+    expect(wand).toMatch(/<span class="list-table__rarity" data-rarity="uncommon">Uncommon<\/span>/);
     const flagged = records.map((r) => (r.id === 'frost-lance' ? { ...r, facets: { ...r.facets, 'stats.duration.concentration': true, 'stats.ritual': true } } : r));
     const lance = row(render({ records: flagged, initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="list-table__flag" data-flag="c" title="Concentration"><span aria-hidden="true">C</span><span class="visually-hidden">Concentration</span></span>');

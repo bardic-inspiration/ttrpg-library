@@ -46,6 +46,8 @@ const entries = [
 void PreviewEntry;
 
 const subtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules)]));
+// The table's subtitles leave an item's rarity out: its column shows it.
+const tableSubtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules, true)]));
 // Each entry's source band, which the preview pane's head shows.
 const bands: Record<string, SourceBandData> = Object.fromEntries(
   entries.flatMap(({ entry, path }) => {
@@ -74,14 +76,14 @@ const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt 
 const info = galleryConfig(rulesetRegistry(registry, ruleset), data).types.get(`${ruleset}/${type}`)!;
 const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegistry(registry, ruleset), data));
 ---
-<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} bands={bands} />
+<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} tableSubtitles={tableSubtitles} bands={bands} />
 <noscript>
   {sorted.length === 0 ? (
     <p>No entries yet.</p>
   ) : (
     <div class="type-list__sheet type-list__sheet--static">
       <section class="type-list__results" aria-label="Results">
-        <DataTable layout="list" records={sorted} columns={info.columns} subtitles={subtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} groupBy={info.groupBy} groupNoun={{ label: info.label, plural: info.plural }} />
+        <DataTable layout="list" records={sorted} columns={info.columns} subtitles={tableSubtitles} sources={sourceNames(sorted, registry)} sort={info.defaultSort} groupBy={info.groupBy} groupNoun={{ label: info.label, plural: info.plural }} />
       </section>
     </div>
   )}

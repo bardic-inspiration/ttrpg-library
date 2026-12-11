@@ -14,7 +14,7 @@ import { validateLibrary } from '../../../scripts/validate/index.ts';
 import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
 import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
 import { equipmentLines, numberText, propertiesText, variantsTable } from '../../../site/src/lib/equipment.ts';
-import { baseItemPhrase, subtitleLine } from '../../../site/src/lib/item.ts';
+import { baseItemPhrase, subtitleLine, subtitleWithoutRarity } from '../../../site/src/lib/item.ts';
 import { toPlain } from '../../../lib/wording/phrase.ts';
 import { loadLibrary, type Entry } from '../../../site/src/lib/library.ts';
 import { baseLookup, rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
@@ -234,6 +234,7 @@ describe('base items (docs/rulesets.md#items)', () => {
       { ref: 'equipment/hide-armor', text: 'Hide Armor' },
     ]);
     expect(subtitleLine(s, lookup)).toBe('Armor (Any Medium or Heavy, Except Hide Armor), Uncommon');
+    expect(subtitleWithoutRarity(s, lookup)).toBe('Armor (Any Medium or Heavy, Except Hide Armor)');
   });
 
   it('render as links on the item card (item/dragon-slayer)', async () => {
