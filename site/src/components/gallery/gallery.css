@@ -517,27 +517,6 @@
     }
   }
 
-  .school-glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    inline-size: var(--school-glyph-size);
-    block-size: var(--school-glyph-size);
-    border-radius: 50%;
-    background: var(--school-color);
-    color: var(--color-on-accent);
-    font-family: var(--font-heading);
-    font-size: var(--school-glyph-font-size);
-    font-weight: var(--font-weight-strong);
-  }
-
-  .school-glyph--chip {
-    inline-size: var(--school-glyph-chip-size);
-    block-size: var(--school-glyph-chip-size);
-    font-size: var(--school-glyph-chip-font-size);
-  }
-
   .chip:has(.school-glyph) {
     display: inline-flex;
     align-items: center;
