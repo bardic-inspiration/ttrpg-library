@@ -32,6 +32,7 @@ const context: ArrangementContext = {
   ...(diagrams && { diagrams }),
   // A preview fragment runs no islands, so its cards have no bookmarks.
   ...(mode === 'screen' && { libraryCards: { bookmarks: !embedded } }),
+  ...(embedded && { nested: true }),
 };
 ---
 <StatBlock name={entry.name} type="encounter" mode={mode}>

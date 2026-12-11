@@ -32,11 +32,13 @@
         "creatures": [
           {
             "ref": "creature/wraith",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/specter",
-            "count": 5
+            "count": 5,
+            "show": "card"
           }
         ]
       },

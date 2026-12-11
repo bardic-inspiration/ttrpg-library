@@ -6,8 +6,8 @@ import directivesJson from '../../config/directives.json' with { type: 'json' };
 export interface DirectiveDef {
   /** Each option's kind: a bare `flag` or a `text` value (`key="value"`). */
   options: Record<string, 'flag' | 'text'>;
-  /** `list` is exactly one list; `markdown` is any markdown-subset text. */
-  body: 'list' | 'markdown';
+  /** `list` is exactly one list; `table` is exactly one pipe table; `markdown` is any markdown-subset text. */
+  body: 'list' | 'table' | 'markdown';
 }
 
 export type DirectiveRegistry = Record<string, DirectiveDef>;
@@ -20,7 +20,7 @@ export function parseRegistry(data: unknown): DirectiveRegistry {
   for (const [name, def] of Object.entries(data)) {
     if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`config/directives.json: "${name}" isn't a valid directive name`);
     if (!isRecord(def)) throw new Error(`config/directives.json: "${name}" must be an object`);
-    if (def.body !== 'list' && def.body !== 'markdown') throw new Error(`config/directives.json: "${name}".body must be "list" or "markdown"`);
+    if (def.body !== 'list' && def.body !== 'table' && def.body !== 'markdown') throw new Error(`config/directives.json: "${name}".body must be "list", "table", or "markdown"`);
     if (!isRecord(def.options)) throw new Error(`config/directives.json: "${name}".options must be an object`);
     for (const [option, kind] of Object.entries(def.options)) {
       if (!/^[a-z][a-z0-9-]*$/.test(option)) throw new Error(`config/directives.json: "${name}" option "${option}" isn't a valid name`);

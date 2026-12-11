@@ -64,6 +64,12 @@ describe('magic item card lines (docs/rulesets.md#items)', async () => {
   const lookup = baseLookup(loadRules());
   const names = new Map([['spell/frost-lance', 'Frost Lance']]);
 
+  it('leaves the rarity out, keeping the base item and attunement', () => {
+    expect(subtitleLine(wand, undefined, ['stats.rarity'])).toBe('Wand, Requires Attunement by a spellcaster');
+    expect(subtitleLine({ ...wand, attunement: { required: false } }, undefined, ['stats.rarity'])).toBe('Wand');
+    expect(subtitleLine(wand, undefined, ['stats.other'])).toBe('Wand, Uncommon (Requires Attunement by a spellcaster)');
+  });
+
   it('formats category, base item, rarity, and attunement', () => {
     expect(subtitleLine(wand)).toBe('Wand, Uncommon (Requires Attunement by a spellcaster)');
     expect(

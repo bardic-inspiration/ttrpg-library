@@ -83,7 +83,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
-| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal, dot, steps; `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
+| Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
 | Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
 
 The set also holds the interaction primitives the patterns above build on:
@@ -284,7 +284,7 @@ caller styles it.
   enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
-  and `sublabel`, and an accent underline (`--tabs-*`). `Tabs.astro` renders
+  and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only. `Tabs.astro` renders
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class spell lists and detail margin `Referenced by` sections use it.
@@ -332,12 +332,18 @@ caller styles it.
   there is more room there. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
   and the header search's dropdown.
-- **Number field** (`NumberField.tsx`). A label and a boxed whole-number
+- **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.
   Text that holds no number reports nothing. The box shows what was typed until
-  focus leaves it, then the value in force. `lib/int.ts` holds the parsing and
-  the clamp.
+  focus leaves it, then the value in force. Dragging the label or the box up or
+  down scrubs the value (a press that doesn't move still focuses the box); on touch
+  the box must be tapped first, and only then does dragging it scrub, so the
+  page scrolls freely past an unfocused field. A
+  short range moves a step per fixed distance, scaled to the range; a wide range
+  takes bigger steps (1, 10, 100, 1000) the longer a stroke runs, and a fall
+  slows as the value nears zero. `lib/int.ts` holds the parsing and the clamp,
+  and `lib/scrub.ts` the scrubbing.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
   named by its `label`, which heads it as a small uppercase label. Escape

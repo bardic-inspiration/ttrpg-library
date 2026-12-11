@@ -4,6 +4,9 @@ import {
   article,
   capitalize,
   concat,
+  forField,
+  omitFields,
+  whenOmitted,
   counted,
   label,
   link,
@@ -104,5 +107,19 @@ describe('the phrase book', () => {
     expect(Object.keys(phrases.vocabulary.size!)).toEqual(Object.keys(tables.sizes));
     expect(Object.keys(phrases.vocabulary.creatureType!)).toEqual(tables.creatureTypes);
     expect(Object.keys(phrases.vocabulary.damageType!)).toEqual(tables.damageTypes);
+  });
+});
+
+describe('omitFields', () => {
+  const phrase = concat('Wand', forField('a', ', Rare'), whenOmitted('a', ', '), 'Attuned');
+
+  it('keeps every field and drops the stand-ins when nothing is omitted', () => {
+    expect(toPlain(omitFields(phrase))).toBe('Wand, RareAttuned');
+  });
+
+  it('drops an omitted field and brings in its stand-ins, leaving no tags', () => {
+    const out = omitFields(phrase, ['a']);
+    expect(toPlain(out)).toBe('Wand, Attuned');
+    expect(out.every((part) => !('field' in part) && !('whenOmitted' in part))).toBe(true);
   });
 });

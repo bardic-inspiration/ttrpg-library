@@ -126,34 +126,37 @@ describe('the calculator', () => {
     await mount(COURT, COURT_STATS);
     const result = root.querySelector('.calculator')!.firstElementChild!;
     expect(result.classList.contains('calculator__result')).toBe(true);
-    expect(text('.calculator__part')).toBe('Creatures1,875 XPBeyond High');
-    expect(text('.calculator__environment')).toBe('A spawn table shows average XP per row, then its minimum to maximum. Environment ×1.25 (Waist-deep water)');
+    expect(text('.calculator__xp')).toBe('1,875 XPEnvironment ×1.25 (Waist-deep water)');
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
+    expect(root.querySelector('.calculator__breakdown')).toBeNull();
   });
 
   it('gives the SRD examples: a lone bugbear warrior is Low for four level 1 characters', async () => {
     await mount(BUGBEAR);
     expect(levels()).toEqual([1, 1, 1, 1]);
     expect(budgets()).toBe('Low 200 XP, Moderate 300 XP, High 400 XP');
-    expect(text('.calculator__part')).toBe('Creatures200 XPLow');
+    expect(text('.calculator__xp strong')).toBe('200 XP');
+    expect(text('.calculator__verdict')).toBe('For your party: Low');
   });
 
   it('and two druids and nine stirges are Moderate for five level 3 characters', async () => {
     writeParty([3, 3, 3, 3, 3]);
     await mount(GROVE);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 2,000 XP');
-    expect(text('.calculator__part')).toBe('Creatures1,125 XPModerate');
+    expect(text('.calculator__verdict')).toBe('For your party: Moderate');
   });
 
   it("sums a mixed party's budgets per character", async () => {
     writeParty([2, 3, 5]);
     await mount(COURT);
     expect(budgets()).toBe('Low 750 XP, Moderate 1,125 XP, High 1,700 XP');
-    expect(text('.calculator__part')).toBe('Creatures1,875 XPBeyond High');
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
   });
 
-  it("features a spawn table's rows, each with its average, its span, and what the average reads", async () => {
+  it("folds a spawn table's rows under the total, each with its average, its span, and what the average reads", async () => {
     await mount(AMBUSH);
-    const rows = [...root.querySelectorAll('.calculator__part .calculator__rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(root.querySelector('details.calculator__breakdown')?.hasAttribute('open')).toBe(false);
+    const rows = [...root.querySelectorAll('.calculator__breakdown .calculator__step-rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
     expect(rows).toEqual([
       'Low row113 XP75 – 150 XPLow',
       'Moderate row150 XP75 – 225 XPLow',
@@ -165,7 +168,7 @@ describe('the calculator', () => {
     const { encounter, labels, environment } = calculatorProps(AMBUSH);
     const budgets = calculatorProps(AMBUSH).budgets.map(() => ({ low: 28, moderate: 1000, high: 2000 }));
     await act(() => render(h(DifficultyCalculator, { budgets, encounter, labels, environment }), root));
-    expect(root.querySelector('.calculator__part .calculator__rows > li')?.textContent).toContain('Moderate');
+    expect(root.querySelector('.calculator__step-rows > li')?.textContent).toContain('Moderate');
   });
 
   it('sets the party size, keeping the levels and adding members at the last one\'s level', async () => {
@@ -208,29 +211,30 @@ describe('the calculator', () => {
 
   it('offers no library button without characters, and a Characters library popover for each member with them', async () => {
     await mount(BUGBEAR);
-    expect([...root.querySelectorAll('button')].some((b) => b.textContent === 'Pick from library')).toBe(false);
+    expect(root.querySelector('.calculator__library')).toBeNull();
     render(null, root);
     await mount(BUGBEAR, undefined, LIBRARY);
-    expect([...root.querySelectorAll('button')].filter((b) => b.textContent === 'Pick from library')).toHaveLength(4);
+    expect([...root.querySelectorAll('.calculator__library > button')].map((b) => b.textContent)).toEqual(['Character 1▾', 'Character 2▾', 'Character 3▾', 'Character 4▾']);
   });
 
   it('takes a member from the library: the character\'s level and name, until the level is changed or the character cleared', async () => {
     await mount(BUGBEAR, undefined, LIBRARY);
-    await act(() => button('Pick from library').click());
+    await act(() => button('Character 1▾').click());
     expect(root.querySelector('.floating')?.textContent).toContain('Characters library');
     await act(() => button('Aldric MarrowquillLevel 6').click());
     expect(levels()).toEqual([6, 1, 1, 1]);
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Aldric Marrowquill');
-    expect(button('Change character')).toBeTruthy();
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Aldric Marrowquill levelLevel');
+    expect(button('Aldric Marrowquill▾')).toBeTruthy();
     expect(root.querySelector('.floating')).toBeNull();
     await choose(0, 5);
     await leave(input('calculator-level-0'));
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
-    await act(() => button('Pick from library').click());
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1 levelLevel');
+    await act(() => button('Character 1▾').click());
     await act(() => button('Garrow StonebraceLevel 3').click());
     expect(levels()[0]).toBe(3);
+    await act(() => button('Garrow Stonebrace▾').click());
     await act(() => [...root.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Clear'))!.click());
-    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1');
+    expect(root.querySelector('label[for="calculator-level-0"]')?.textContent).toBe('Character 1 levelLevel');
     expect(levels()[0]).toBe(3);
   });
 
@@ -244,7 +248,7 @@ describe('the calculator', () => {
 
   it('announces the result politely as the party changes', async () => {
     await mount(BUGBEAR);
-    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('Creatures200 XPLow');
+    expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('200 XP');
   });
 
   it('carries the party to the next encounter, and follows a change from another tab', async () => {
@@ -270,7 +274,8 @@ describe('the calculator', () => {
     expect(levels()).toEqual([1, 1, 1, 1]);
     await type(input('calculator-size'), '5');
     expect(levels()).toEqual([1, 1, 1, 1, 1]);
-    expect(text('.calculator__part')).toBe('Creatures200 XPLow');
+    expect(text('.calculator__xp strong')).toBe('200 XP');
+    expect(text('.calculator__verdict')).toBe('For your party: Low');
   });
 });
 
@@ -317,20 +322,21 @@ describe('the Difficulty section without JavaScript', () => {
 });
 
 describe('creature parts in the calculator', () => {
-  it('rates each part on its own, labeled, then shows the total unrated', async () => {
+  it('features the total, rated, and folds each part, labeled and rated on its own, under it', async () => {
     await mount(WAVES, WAVES_STATS);
-    expect([...root.querySelectorAll('.calculator__part')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'First wave100 XPLow',
-      'Second wave450 XPBeyond High',
-      'Creatures 31,000 XPBeyond High',
+    expect(text('.calculator__xp strong')).toBe('1,600 XP');
+    expect(text('.calculator__verdict')).toBe('For your party: Beyond High');
+    expect(root.querySelector('.calculator__breakdown')?.hasAttribute('open')).toBe(false);
+    expect([...root.querySelectorAll('.calculator__step')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      '1First wave100 XPLow',
+      '2Second wave450 XPBeyond High',
+      '3Creatures 31,000 XPBeyond High',
     ]);
-    expect(text('.calculator__total')).toBe('Total XP1,600 XP');
-    expect(root.querySelector('.calculator__total .calculator__verdict')).toBeNull();
   });
 
   it('rates a single line for the total when there are no creature parts', async () => {
     await mount(EMPTY, { parts: [] });
-    expect(root.querySelector('.calculator__part')).toBeNull();
+    expect(root.querySelector('.calculator__breakdown')).toBeNull();
     expect(text('.calculator__xp strong')).toBe('0 XP');
     expect(text('.calculator__verdict')).toBe('For your party: Low');
   });

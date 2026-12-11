@@ -38,11 +38,13 @@
           },
           {
             "ref": "creature/cultist-fanatic",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/gravebound-acolyte",
-            "count": 2
+            "count": 2,
+            "show": "card"
           }
         ]
       },

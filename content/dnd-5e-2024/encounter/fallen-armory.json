@@ -37,15 +37,18 @@
         "creatures": [
           {
             "ref": "creature/marrow-slinger",
-            "count": 1
+            "count": 1,
+            "show": "card"
           },
           {
             "ref": "creature/bloatrot-carrier",
-            "count": 2
+            "count": 2,
+            "show": "card"
           },
           {
             "ref": "creature/zombie",
-            "count": 4
+            "count": 4,
+            "show": "card"
           }
         ]
       }

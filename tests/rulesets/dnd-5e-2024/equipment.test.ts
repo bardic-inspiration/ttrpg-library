@@ -234,6 +234,7 @@ describe('base items (docs/rulesets.md#items)', () => {
       { ref: 'equipment/hide-armor', text: 'Hide Armor' },
     ]);
     expect(subtitleLine(s, lookup)).toBe('Armor (Any Medium or Heavy, Except Hide Armor), Uncommon');
+    expect(subtitleLine(s, lookup, ['stats.rarity'])).toBe('Armor (Any Medium or Heavy, Except Hide Armor)');
   });
 
   it('render as links on the item card (item/dragon-slayer)', async () => {

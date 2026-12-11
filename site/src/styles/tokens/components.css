@@ -251,6 +251,7 @@
     --feature-timeline-gap-compact: var(--space-xs);
     --feature-dot-size: var(--size-feature-dot);
     --feature-dot-col: var(--size-feature-dot-col);
+    --feature-numeral-size: var(--font-size-body);
     /* The clear space around a marker where it masks the rail's line, and the title's line height the marker centers on. */
     --feature-marker-gap: var(--space-2xs);
     --feature-title-leading: var(--leading-heading);
@@ -371,6 +372,11 @@
     --tabs-active-border: var(--accent);
     --tabs-active-border-width: var(--border-width-strong);
     --tabs-count-color: var(--color-text-muted);
+    --tabs-chip-min-size: var(--space-xl);
+    --tabs-chip-radius: var(--radius-card);
+    --tabs-chip-padding: var(--space-3xs) var(--space-xs);
+    --tabs-chip-label-size: var(--font-size-tab-chip);
+    --tabs-chip-count-size: var(--font-size-hb-tag);
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -507,7 +513,6 @@
     --list-flag-size: 1.6em;
     /* The toolbar's height, which the island sets on its sheet, for the sticky header row under it. */
     --toolbar-block-size: 0px;
-    --list-dot-size: 0.6em;
     --flag-border: var(--border-width) solid var(--color-rule-strong);
     --flag-concentration-color: var(--accent-spell);
     --flag-ritual-color: var(--olive-700);

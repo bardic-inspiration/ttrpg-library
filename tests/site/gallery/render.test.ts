@@ -143,7 +143,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
 
   it('reads a rarity as a dot and its label, and a spell’s flags as lettered squares', () => {
     const wand = row(render({ initialQuery: '?f.type=item' }), 'Wand of Frost Lances');
-    expect(wand).toMatch(/<span class="list-table__rarity" data-rarity="uncommon"><span class="list-table__dot" aria-hidden="true"><\/span>Uncommon<\/span>/);
+    expect(wand).toMatch(/<span class="list-table__rarity" data-rarity="uncommon">Uncommon<\/span>/);
     const flagged = records.map((r) => (r.id === 'frost-lance' ? { ...r, facets: { ...r.facets, 'stats.duration.concentration': true, 'stats.ritual': true } } : r));
     const lance = row(render({ records: flagged, initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="list-table__flag" data-flag="c" title="Concentration"><span aria-hidden="true">C</span><span class="visually-hidden">Concentration</span></span>');
@@ -240,9 +240,15 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
     expect(html).not.toContain('media--art');
   });
 
-  it('leave out a subtitle that only names the type', () => {
+  it('name the type in the eyebrow and read a subtitle that only names the type as the card line', () => {
     const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'Class'])) });
-    expect(html).not.toContain('card__subtitle');
+    expect(html).toContain('<p class="card__key">Class</p>');
+    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+<\/p>/);
+  });
+
+  it('put the card line before a subtitle that says more than the type', () => {
+    const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'A martial class'])) });
+    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+ · A martial class<\/p>/);
   });
 
   describe('SRD equipment and conditions', () => {

@@ -937,10 +937,12 @@ type's registry `columns`, then **Source**.
   **Clear filters** button, which does what Clear all does.
 
 **Cards** (`components/shared/Card.tsx`, in a `CardGallery`). A grid of up to four columns, one
-on phones. A card shows its key line ([Key lines](#key-lines)) as an eyebrow
+on phones. A card shows its type's label as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
-map's diagram; its name in the display face, linking to its page; its subtitle
-when it says more than the type's label and isn't its summary; its summary,
+map's diagram; its name in the display face, linking to its page; its subtext: the type's
+`cardLine.<type>` sentence in the phrase book, read like a key line ("Hit die: d10",
+"CR 10"), then the entry's subtitle when it says more than the type's label and isn't
+its summary, joined with " · "; its summary,
 up to three lines; when configured in `card`, a 6-cell ability strip
 (`STR DEX CON INT WIS CHA`, with primary abilities filled in the accent, saving
 throws dotted, a legend beside the count line, and a screen-reader summary) and
@@ -1512,25 +1514,27 @@ through the ruleset's `difficulty.ts`.
   when it has an `environment`, composed in `site/src/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
   renders once it hydrates, as one container with three parts, top to bottom:
-  - **The result,** in a polite live region and featured: one line for each
-    creature part, labeled as its heading is (`creaturePartLabels`), with its
-    XP large and what it reads for the party; a spawn table's line lists its
-    rows, low to high, each with its average XP large, its minimum to maximum
-    small, and what the average reads. Then a **Total XP** line, which isn't
-    rated, and E below. With no creature parts, a single rated line holds the
-    total, base XP or 0.
+  - **The result,** in a polite live region and featured: the encounter's
+    total XP large (a span when a spawn table's rows differ), E beside it, and
+    what the total reads for the party. An encounter with several creature
+    parts, or a spawn table, adds a closed disclosure below ("Breakdown") holding a small numbered timeline of plain numbers: one step for
+    each creature part, labeled as its heading is (`creaturePartLabels`), with
+    its XP and what it reads; a spawn table's step lists its rows, low to
+    high, each with its average XP, its minimum to maximum, and what the
+    average reads. With one part and no spawn table there is no disclosure.
   - **Party budget:** the party's Low, Moderate, and High budgets, g(Party).
   - **Your party:** a Party size number field (1–10), then one number field
     for each member's level (1–20), labeled "Character N". A value below the
     range counts as its minimum and one above it as its maximum; the box keeps
     what was typed until focus leaves it, then shows the value in force. A
     larger party adds members at the last member's level; a smaller one drops
-    members from the end. Where the library has characters, each member also
-    has a "Pick from library" popover, titled "Characters library", listing
-    them by name with their total level. Choosing one sets the member's level
-    to the character's, labels the member with the name, and closes the popover
-    with focus back on its button; Clear, or changing the level to another
-    number, drops the name. The names are not stored.
+    members from the end. Where the library has characters, each member's line
+    leads with a button named "Character N" that opens a popover, titled
+    "Characters library", listing them by name with their total level; the
+    level box follows it. Choosing one sets the member's level to the
+    character's and puts its name on the button, closing the popover with
+    focus back on the button; Clear, in the popover, or changing the level to
+    another number, drops the name. The names are not stored.
 - **XP shows whole,** rounded, with thousands separators; it's compared
   unrounded, so 112.5 XP reads above a Low budget of 112. Difficulties show
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and
@@ -1654,8 +1658,10 @@ sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
 
 Text parts render through `RulesText`. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](content-model.md#directives)), a
-`:::timeline` is a compact `Timeline` of dots, or of numbered medals with
-`numbers`, and a `:::callout` is a note `Callout` with its title. A `dm-guide`
+`:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
+`numbers`, a `:::callout` is a note `Callout` with its title, and a `:::rules-list`
+is a `RulesList` ([Rules pages](#rules-pages) "List view") of its table's rows,
+without the A–Z rail, in print and capture the table itself. A `dm-guide`
 also shows each list of two or more items as a dot timeline. In print and
 capture, a timeline is its list (an ordered one with `numbers`, else a
 bulleted one) and a callout is its bold title then its body. Only `prose`,
@@ -1700,7 +1706,7 @@ sequence's fields never do.
   or "6"); then the difficulty and the row's creature lines; then its cards.
 - **Sequence:** structured, the trigger, then each stage (its name as a
   heading, its turn loop, and its transition; on screen, a numbered step of a
-  `Timeline`), then the victory condition,
+  `Timeline`: a medal on an encounter's own page, a plain number when nested in a card), then the victory condition,
   each label an inline heading ("***Trigger.***"); or its example, as one
   prose text. Every node renders its `{ref:…}` tokens as links.
 - **Table:** its text as a table in text renders, with its `title` as the
@@ -1802,7 +1808,9 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   exporters, and the build:
   - a **phrase** is composed text as a list of parts: plain text, markdown
     already written (a `Text` field placed in a line), or a link by key with
-    optional display text. `toMarkdown` renders it for templates, links as
+    optional display text. A part can be
+    tagged with the field it states, so a view that shows that field on its
+    own (a table column) drops it from the line with `omitFields`. `toMarkdown` renders it for templates, links as
     `{ref:…}` tokens; `toPlain` reads it as plain text for subtitles and exports.
   - **grammar:** one `titleCase` (minor words lowercase but first),
     `capitalize`, `label` (a key as a sentence-case label), `list` ("A, B, and

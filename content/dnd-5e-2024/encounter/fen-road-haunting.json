@@ -21,11 +21,13 @@
         "creatures": [
           {
             "ref": "creature/zombie",
-            "count": 6
+            "count": 6,
+            "show": "card"
           },
           {
             "ref": "creature/ghoul",
-            "count": 1
+            "count": 1,
+            "show": "card"
           }
         ]
       },

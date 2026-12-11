@@ -36,7 +36,7 @@ export type Cell =
   | { kind: 'missing' }
   | { kind: 'flags'; flags: { letter: string; label: string }[] }
   | { kind: 'rarity'; rarity: string; text: string }
-  | { kind: 'school'; school: string; letter: string; text: string }
+  | { kind: 'school'; school: string; letter: string; text: string; small?: boolean }
   | { kind: 'cast'; unit: string; text: string }
   | { kind: 'die'; die: string; text: string }
   | { kind: 'abbrs'; items: { abbr: string; name: string }[] }

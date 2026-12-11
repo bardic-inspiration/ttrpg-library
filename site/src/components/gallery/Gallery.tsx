@@ -14,7 +14,7 @@ import { activeChips, clearAll, countLine, narrowed, sourceNames } from '../../l
 import { rulesetRegistry } from '../../lib/gallery/library-url.ts';
 import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '../../lib/gallery/preview.ts';
 import type { SourceBandData } from '../../lib/source-band.ts';
-import { keyLine } from '../../lib/key-line.ts';
+import { keyLine, keyLineKey } from '../../lib/key-line.ts';
 import { phraseBook } from '../../lib/phrases.ts';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '../../icons/Table.tsx';
@@ -51,6 +51,8 @@ export interface GalleryProps {
   type?: string;
   /** Each entry's subtitle by URL, from the build (docs/site.md#gallery "The table"). */
   subtitles?: Record<string, string>;
+  /** Subtitles for the table view, when they differ from the cards'. */
+  tableSubtitles?: Record<string, string>;
   /** Each entry's source band by URL, from the build, for the preview pane's head. */
   bands?: Record<string, SourceBandData>;
   /** The screen's width as the preview reads it, for tests; else read from the browser. */
@@ -81,7 +83,7 @@ function useMatches(query: string, given: boolean | undefined): boolean {
 
 const registry = registryJson as unknown as Registry;
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, bands = {}, media }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -351,7 +353,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               layout="list"
               records={shown}
               columns={info.columns}
-              subtitles={subtitles}
+              subtitles={tableSubtitles}
               sources={sources}
               sort={state.sort}
               groupBy={info.groupBy}
@@ -367,8 +369,13 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 <li key={record.url}>
                   <Card
                     record={record}
-                    keyLine={keyLine(book, info, record.facets)}
-                    subtitle={cardSubtitle(subtitles[record.url], info.label, record.summary)}
+                    keyLine={info.label}
+                    subtitle={[
+                      book?.sentences[keyLineKey(info.type, 'cardLine')] !== undefined ? keyLine(book, info, record.facets, 'cardLine') : undefined,
+                      cardSubtitle(subtitles[record.url], info.label, record.summary),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     inCart={inCart.has(cartKey(record))}
