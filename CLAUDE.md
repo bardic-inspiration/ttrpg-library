@@ -75,6 +75,10 @@ the session's context ([`AGENTS.md`](AGENTS.md) "Dev workflow").
 - [`next-subissue`](.claude/skills/next-subissue/SKILL.md) implements the next
   open sub-issue of a parent issue, in its listed order, as a PR into the
   integration branch, and watches CI to green.
+- [`sentinel`](.claude/skills/sentinel/SKILL.md) runs a parent issue end to
+  end (`/sentinel #<issue> /next-subissue`): one worker per sub-issue, each PR
+  merged into an integration branch after local checks, an Opus review, then
+  the final PR to `main`.
 - [`ui-review`](.claude/skills/ui-review/SKILL.md) audits page types on the
   built site, scores each component against five criteria, and files one
   `ui` issue per page type for the owner to direct
