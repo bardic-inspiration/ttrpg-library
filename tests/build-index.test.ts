@@ -290,7 +290,7 @@ describe('the build', () => {
     await writeIndex(valid, out, await buildIndex(valid));
     const lib = await temp([await cinderHound()]);
     await writeIndex(lib.content, out, await buildIndex(lib.content, { assetsRoot: lib.repo }));
-    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['condition', 'creature', 'equipment', 'rules.json']);
+    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['condition', 'creature', 'equipment']);
     expect(await readdir(join(out, 'data/dnd-5e-2024/creature'))).toEqual(['cinder-hound.export.json', 'cinder-hound.json']);
   });
 

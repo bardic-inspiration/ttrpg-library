@@ -15,7 +15,6 @@ import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts'
 import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '#lib/rules.ts';
 import { facetValues, type ExportBundle, type LibraryRecord } from '#lib/library-index.ts';
 import type { Registry } from '#lib/registry.ts';
-import { buildRulesIndex, type RulesIndexItem } from './rules-index.ts';
 import type { Schema, SchemaSet } from '#lib/schema-walk.ts';
 import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 
@@ -31,8 +30,6 @@ export interface BuildResult {
   files: string[];
   /** Each entry's export bundle (docs/site.md#index-build step 2), in record order. */
   bundles: ExportBundle[];
-  /** Each ruleset's rules index (`data/<ruleset>/rules.json`), keyed by ruleset id. */
-  rulesIndex: Map<string, RulesIndexItem[]>;
 }
 
 export interface BuildOptions extends ValidateOptions {
@@ -57,7 +54,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  */
 export async function buildIndex(root: string, options: BuildOptions = {}): Promise<BuildResult> {
   const { errors, warnings, entries, components, rules, ruleLinks } = await validateLibrary(root, options);
-  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [], rulesIndex: new Map() };
+  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [] };
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
   const assetsRoot = options.assetsRoot ?? dirname(resolve(root));
@@ -163,22 +160,6 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     }
   }
 
-  // Build each ruleset's rules index (`data/<ruleset>/rules.json`).
-  const allPaths = new Map<string, string>();
-  for (const data of rules) {
-    for (const [key, path] of rulePaths(data)) allPaths.set(key, path);
-  }
-  for (const { entry } of components) {
-    const parent = entry.parent as string | undefined;
-    if (parent) allPaths.set(`${entry.type}/${entry.id}`, `${entry.ruleset}/${parent}/#${anchorId(`${entry.type}/${entry.id}`)}`);
-  }
-  const rulesIndex = new Map<string, RulesIndexItem[]>();
-  for (const data of rules) {
-    if (data.pages.length === 0) continue;
-    const module = (await loadRuleset(data.ruleset, rulesetsRoot))?.module;
-    rulesIndex.set(data.ruleset, buildRulesIndex(data, registry, nameOf, allPaths, module));
-  }
-
   rows.sort(
     (a, b) => compare(a.record.ruleset, b.record.ruleset) || compare(a.record.type, b.record.type) || compare(a.record.id, b.record.id),
   );
@@ -188,15 +169,13 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     records: rows.map((row) => row.record),
     files: rows.map((row) => row.file),
     bundles: rows.map((row) => row.bundle),
-    rulesIndex,
   };
 }
 
 /**
  * Writes `<out>/library.json`, copies each entry's raw file to
  * `<out>/data/<ruleset>/<type>/<id>.json`, writes its export bundle beside
- * it as `<id>.export.json`, and writes `<out>/data/<ruleset>/rules.json`
- * (docs/site.md#index-build step 2). `data/` is cleared first, so a
+ * it as `<id>.export.json` (docs/site.md#index-build step 2). `data/` is cleared first, so a
  * deleted entry leaves no stale file behind.
  */
 export async function writeIndex(root: string, out: string, result: BuildResult): Promise<void> {
@@ -207,11 +186,6 @@ export async function writeIndex(root: string, out: string, result: BuildResult)
     await mkdir(dirname(target), { recursive: true });
     await copyFile(resolve(root, result.files[i] ?? ''), target);
     await writeFile(join(dirname(target), `${record.id}.export.json`), `${JSON.stringify(result.bundles[i])}\n`);
-  }
-  for (const [ruleset, items] of result.rulesIndex) {
-    const target = join(out, 'data', ruleset, 'rules.json');
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, `${JSON.stringify(items)}\n`);
   }
   await writeFile(join(out, 'library.json'), `${JSON.stringify(result.records)}\n`);
 }

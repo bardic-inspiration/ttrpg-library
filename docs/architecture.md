@@ -102,6 +102,14 @@ CHANGELOG.md                             what each release changed (workflow.md 
 LICENSE, LICENSE-CONTENT, ATTRIBUTION.md licensing (licensing.md)
 ```
 
+**Layers.** `config/`, `schemas/`, `rulesets/`, and `lib/` are the core: they import neither `scripts/` nor `site/`. `scripts/` and `site/` never import each other, with one exception: `site/src/styleguide/StyleGuide.astro` may import `#scripts/build-index/index.ts` and `#scripts/validate/schema.ts`, because it renders the repo's fixtures through the index builder (a dev-only page). `tests/layers.test.ts` checks these rules.
+
+```
+config/  schemas/  rulesets/  lib/      core: no imports from scripts/ or site/
+            ↓                 ↓
+       scripts/            site/        never import each other
+```
+
 **Imports.** Six aliases in `package.json` `imports` name the top-level folders: `#lib/*`, `#rulesets/*`, `#scripts/*`, `#tests/*`, `#config/*`, and `#site/*` (for `site/src/*`). A relative import climbs at most one level (`./x.ts`, `../x.ts`); anything higher uses an alias. Every relative or `#` import names its file extension. `@library/*` (the library root, which can be a fixture library) and package imports are unchanged.
 
 npm scripts:
