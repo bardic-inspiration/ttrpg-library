@@ -11,7 +11,7 @@ import { displayValue, isSpan } from './gallery/values.ts';
 export const slotName = (path: string): string => path.slice(path.lastIndexOf('.') + 1);
 
 /** The phrase book key of a type's key line. */
-export const keyLineKey = (type: string): string => `keyLine.${type}`;
+export const keyLineKey = (type: string, prefix = 'keyLine'): string => `${prefix}.${type}`;
 
 const grouped = (n: number): string => n.toLocaleString('en');
 
@@ -45,8 +45,8 @@ export interface KeyLineType {
  * sentence `keyLine.<type>.<slot>.<value>` takes the place of the type's when a facet's stored value
  * matches, as `keyLine.spell.level.0` reads a cantrip.
  */
-export function keyLine(book: PhraseBook | undefined, info: KeyLineType, facets: Record<string, unknown>): string {
-  const key = keyLineKey(info.type);
+export function keyLine(book: PhraseBook | undefined, info: KeyLineType, facets: Record<string, unknown>, prefix = 'keyLine'): string {
+  const key = keyLineKey(info.type, prefix);
   if (book?.sentences[key] === undefined) return info.label;
   const slots = new Map<string, { value: string; stored: unknown }>();
   for (const def of info.fields) {

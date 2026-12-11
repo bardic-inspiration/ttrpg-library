@@ -413,7 +413,8 @@ describe('in the Library (docs/site.md#type-registry)', { timeout: VALIDATION_TI
     expect(html).toContain('data-view="cards"');
     const ambush = records.find((r) => r.id === 'bandit-ambush')!;
     const card = html.slice(html.indexOf(`id="card-encounter-bandit-ambush-name"`) - 600);
-    expect(card).toContain('<p class="card__key">75–675 XP</p>');
+    expect(card).toContain('<p class="card__key">Encounter</p>');
+    expect(card).toContain('<p class="card__subtitle">75–675 XP</p>');
     expect(card).toContain(ambush.name);
     expect(card).toContain(ambush.summary);
     const creatures = galleryConfig(registryJson as unknown as Registry).types.get('dnd-5e-2024/encounter')!.columns.map((c) => c.label);

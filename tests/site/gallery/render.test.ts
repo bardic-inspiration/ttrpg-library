@@ -240,9 +240,10 @@ describe('cards (docs/site.md#gallery "Cards")', () => {
     expect(html).not.toContain('media--art');
   });
 
-  it('leave out a subtitle that only names the type', () => {
+  it('name the type in the eyebrow and read a subtitle that only names the type as the card line', () => {
     const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'Class'])) });
-    expect(html).not.toContain('card__subtitle');
+    expect(html).toContain('<p class="card__key">Class</p>');
+    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+<\/p>/);
   });
 
   describe('SRD equipment and conditions', () => {
