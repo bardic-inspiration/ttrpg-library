@@ -2,7 +2,7 @@
 // and the checks on an item's base item, which read the ruleset's equipment groups.
 
 import type { Issue } from '../module.ts';
-import type { GroupTree, RulesData } from '../../lib/rules.ts';
+import type { GroupTree, RulesData } from '#lib/rules.ts';
 import type { BaseItem, Cost, DerivedEquipment, EquipmentStats } from './types.ts';
 
 /** Gold pieces per unit of each coin (SRD 5.2 "Coin Values"). */

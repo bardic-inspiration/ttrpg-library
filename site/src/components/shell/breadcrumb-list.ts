@@ -1,7 +1,7 @@
 // The breadcrumb's list, rebuilt in the page (docs/site.md#breadcrumbs): the markup of one item in
 // Breadcrumb.astro, built from a resolved trail. A detail page's set navigation rewrites its middle
 // item once the reader's set is known.
-import type { ResolvedCrumb } from '../../lib/detail-set.ts';
+import type { ResolvedCrumb } from '#site/lib/detail-set.ts';
 
 /** Syncs the static `<nav class="breadcrumb">` list to a resolved trail. */
 export function syncBreadcrumb(crumbs: ResolvedCrumb[]): void {

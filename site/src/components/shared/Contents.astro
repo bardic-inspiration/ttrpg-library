@@ -11,11 +11,11 @@
 //   rail  the list of links down a rule that the detail margin's "On this page" and a rules
 //         page's side list share: nested items indent, and an item marked `current` carries
 //         `aria-current="location"`.
-import { tocBlocks, type TocItem } from '../../lib/accordion';
+import { tocBlocks, type TocItem } from '#site/lib/accordion.ts';
 import { Chip } from './Controls.tsx';
 import Count from './Count.tsx';
 import LevelBadge from './LevelBadge.astro';
-import { countOf } from '../../lib/wording';
+import { countOf } from '#site/lib/wording.ts';
 
 interface Props {
   items: TocItem[];

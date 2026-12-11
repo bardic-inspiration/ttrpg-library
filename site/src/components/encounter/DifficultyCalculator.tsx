@@ -6,9 +6,9 @@
 // kept in local storage (`site/src/lib/party.ts`), so it carries to the next encounter. It renders
 // nothing until it mounts, so without JavaScript the page shows only the encounter's XP and E.
 import { useEffect, useState } from 'preact/hooks';
-import { DIFFICULTIES, difficultyOf, partyBudget } from '../../../../rulesets/dnd-5e-2024/difficulty.ts';
-import type { Budget, Difficulty, DifficultyResult, XpSpan } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { clampLevel, MAX_LEVEL, MAX_PARTY, onPartyChange, readParty, writeParty, type PartyCharacter } from '../../lib/party.ts';
+import { DIFFICULTIES, difficultyOf, partyBudget } from '#rulesets/dnd-5e-2024/difficulty.ts';
+import type { Budget, Difficulty, DifficultyResult, XpSpan } from '#rulesets/dnd-5e-2024/types.ts';
+import { clampLevel, MAX_LEVEL, MAX_PARTY, onPartyChange, readParty, writeParty, type PartyCharacter } from '#site/lib/party.ts';
 import Button, { buttonClass } from '../shared/Button.tsx';
 import { Details } from '../shared/Disclosure.tsx';
 import NumberField from '../shared/NumberField.tsx';

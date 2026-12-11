@@ -3,12 +3,12 @@
 // full-screen below 35rem. The search field's dropdown opens it.
 import EntryRow from '../shared/EntryRow.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import type { FacetData, LibraryRecord, Registry } from '../../lib/gallery/config.ts';
-import { previewUrl } from '../../lib/gallery/preview.ts';
-import { splitNameHeader } from '../../lib/detail.ts';
-import { readRecent, recentItems, type PaletteItem } from '../../lib/palette.ts';
-import SearchIcon from '../../icons/Search.tsx';
+import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
+import { previewUrl } from '#site/lib/gallery/preview.ts';
+import { splitNameHeader } from '#site/lib/detail.ts';
+import { readRecent, recentItems, type PaletteItem } from '#site/lib/palette.ts';
+import SearchIcon from '#site/icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
 import Dialog from '../shared/Dialog.tsx';

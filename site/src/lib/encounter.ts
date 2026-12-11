@@ -2,9 +2,9 @@
 // without JavaScript, the encounter's XP and E, and the calculator island's props. It formats the
 // derived values (docs/rulesets.md#encounter-difficulty); it never computes them.
 
-import tables from '../../../rulesets/dnd-5e-2024/tables.json' with { type: 'json' };
-import { DIFFICULTIES } from '../../../rulesets/dnd-5e-2024/difficulty.ts';
-import type { Budget, DerivedEncounter, DifficultyResult, EncounterStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import tables from '#rulesets/dnd-5e-2024/tables.json' with { type: 'json' };
+import { DIFFICULTIES } from '#rulesets/dnd-5e-2024/difficulty.ts';
+import type { Budget, DerivedEncounter, DifficultyResult, EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { DifficultyCalculatorProps, EncounterXp } from '../components/encounter/DifficultyCalculator.tsx';
 import { byDifficulty, creaturePartLabels } from './arrangement.ts';
 import type { PartyCharacter } from './party.ts';

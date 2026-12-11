@@ -4,12 +4,12 @@
 // fragment; this page carries their styles, since a fragment has no shell.
 // In print, only the entries and the full SRD attribution after them show
 // (docs/licensing.md#srd-attribution).
-import Base from '../../layouts/Base.astro';
-import PrintView from '../../components/print/PrintView';
-import { libraryFacetData } from '../../lib/gallery/facet-data';
-import { url } from '../../lib/url';
+import Base from '#site/layouts/Base.astro';
+import PrintView from '#site/components/print/PrintView.tsx';
+import { libraryFacetData } from '#site/lib/gallery/facet-data.ts';
+import { url } from '#site/lib/url.ts';
 // Imported for its styles (and the templates' styles), which the fragments rely on.
-import PrintEntry from '../../components/print/PrintEntry.astro';
+import PrintEntry from '#site/components/print/PrintEntry.astro';
 
 void PrintEntry;
 ---

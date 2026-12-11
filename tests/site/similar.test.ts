@@ -3,13 +3,13 @@
 // same source, by name. Both cap at six.
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { loadLibrary, type Entry } from '../../site/src/lib/library.ts';
-import { buildMarginIndex } from '../../site/src/lib/margin.ts';
-import { SIMILAR_LIMIT, similarEntries, type SimilarCandidate } from '../../site/src/lib/similar.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { loadLibrary, type Entry } from '#site/lib/library.ts';
+import { buildMarginIndex } from '#site/lib/margin.ts';
+import { SIMILAR_LIMIT, similarEntries, type SimilarCandidate } from '#site/lib/similar.ts';
 
 const registry = registryJson as unknown as Registry;
 

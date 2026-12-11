@@ -29,22 +29,22 @@ import '../styles/layout.css';
 import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
-import { isPreview } from '../../../lib/site.ts';
+import { isPreview } from '#lib/site.ts';
 import PreviewNotice from '../components/PreviewNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
-import HeaderActions from '../components/header/HeaderActions';
+import HeaderActions from '../components/header/HeaderActions.tsx';
 import Contents from '../components/shell/Contents.astro';
 import Breadcrumb from '../components/shell/Breadcrumb.astro';
-import MenuIcon from '../icons/Menu';
+import MenuIcon from '../icons/Menu.tsx';
 import Button from '../components/shared/Button.astro';
 import Toast from '../components/shared/Toast.astro';
-import { isPageType } from '../lib/library';
-import { breadcrumbTrail, isDetailPage } from '../lib/breadcrumb';
-import { redirectScript } from '../lib/redirects';
-import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url';
-import type { Registry } from '../lib/gallery/config';
-import { headerFacetData } from '../lib/gallery/facet-data';
-import { url } from '../lib/url';
+import { isPageType } from '../lib/library.ts';
+import { breadcrumbTrail, isDetailPage } from '../lib/breadcrumb.ts';
+import { redirectScript } from '../lib/redirects.ts';
+import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url.ts';
+import type { Registry } from '../lib/gallery/config.ts';
+import { headerFacetData } from '../lib/gallery/facet-data.ts';
+import { url } from '../lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 interface Props {
@@ -149,9 +149,9 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
 </html>
 
 <script>
-  import { initDrawer } from '../lib/drawer';
-  import { clearSet } from '../lib/gallery/preview';
-  import { recordRecent } from '../lib/palette';
+  import { initDrawer } from '../lib/drawer.ts';
+  import { clearSet } from '../lib/gallery/preview.ts';
+  import { recordRecent } from '../lib/palette.ts';
 
   const shell = document.querySelector<HTMLElement>('.shell');
   // Every page that isn't a detail page ends any active set on load (docs/site.md#detail-page).

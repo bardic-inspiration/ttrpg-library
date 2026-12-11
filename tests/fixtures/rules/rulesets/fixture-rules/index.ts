@@ -3,7 +3,7 @@
 // a primitive-only rules type, `term`; and a rules type with groups and
 // extensions, `gear`.
 
-import type { RulesetModule } from '../../../../../rulesets/module.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
 import definition from './ruleset.json' with { type: 'json' };
 
 export const ruleset: RulesetModule = {

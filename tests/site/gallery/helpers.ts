@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { loadRegistry } from '../../../scripts/validate/schema.ts';
-import type { LibraryRecord, Registry } from '../../../site/src/lib/gallery/config.ts';
-import { FIXTURES } from '../../helpers.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { loadRegistry } from '#scripts/validate/schema.ts';
+import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
+import { FIXTURES } from '#tests/helpers.ts';
 
 /**
  * The example fixtures as library.json records: Cinder Hound, Frost Lance, Wand of Frost Lances, and

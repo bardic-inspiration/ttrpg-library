@@ -2,7 +2,7 @@
 
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { foldDiacritics } from '../../lib/text.ts';
+import { foldDiacritics } from '#lib/text.ts';
 import { checkDiagram, diagramPath } from './diagram.ts';
 
 export interface EntryHead {

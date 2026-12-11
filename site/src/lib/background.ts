@@ -1,7 +1,7 @@
 // Lines for a dnd-5e-2024 background (docs/rulesets.md#backgrounds), worded through the phrase book.
 // Each value is markdown, so the feat, tool, and equipment refs render as links.
 
-import type { BackgroundStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { BackgroundStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { startingEquipment } from './starting-equipment.ts';
 import type { PropertyLine } from './template.ts';
 import { joinWith, link, list, name, sayMarkdown, toMarkdown, withNote } from './wording.ts';

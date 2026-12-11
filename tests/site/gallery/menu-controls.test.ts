@@ -5,10 +5,10 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
-import type { FacetData, LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { CART_STORAGE_KEY, readCart, resetPageCart, writeCart } from '../../../site/src/lib/cart.ts';
-import { TOAST_ID } from '../../../site/src/lib/toast.ts';
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import type { FacetData, LibraryRecord } from '#site/lib/gallery/config.ts';
+import { CART_STORAGE_KEY, readCart, resetPageCart, writeCart } from '#site/lib/cart.ts';
+import { TOAST_ID } from '#site/lib/toast.ts';
 import { record } from './helpers.ts';
 
 const records: LibraryRecord[] = [

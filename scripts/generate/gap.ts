@@ -1,7 +1,7 @@
 // The gap-fill picker (docs/generation.md#run-order step 6): chooses the type and gap bucket
 // (docs/generation.md#gap-buckets) a gap-fill run generates for. Counting lives in lib/buckets.ts.
 
-import { countBuckets, type Bucket, type GapAxis, type GapRecord } from '../../lib/buckets.ts';
+import { countBuckets, type Bucket, type GapAxis, type GapRecord } from '#lib/buckets.ts';
 
 /** The parts of config/types.json (docs/site.md#type-registry) the picker reads. */
 export type GapRegistry = Record<string, { types: Record<string, { gapBuckets?: GapAxis[] }> }>;

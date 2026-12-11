@@ -1,7 +1,7 @@
 // What every exported Open5e record shares (docs/export.md#open5e): the library as its document,
 // and keys under that document.
 
-import { SITE_BASE } from '../../../../lib/site.ts';
+import { SITE_BASE } from '#lib/site.ts';
 
 export type Record5e = Record<string, any>;
 

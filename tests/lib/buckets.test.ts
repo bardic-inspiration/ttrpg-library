@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countBuckets, type GapAxis, type GapRecord } from '../../lib/buckets.ts';
+import { countBuckets, type GapAxis, type GapRecord } from '#lib/buckets.ts';
 
 // docs/generation.md#gap-buckets (Gap buckets); issue #72.
 const R = 'dnd-5e-2024';

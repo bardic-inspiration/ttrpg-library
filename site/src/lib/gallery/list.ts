@@ -2,7 +2,7 @@
 // cells and source names, the range a filter button shows, and the active filters bar's chips. Pure,
 // so the island only renders them.
 
-import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { countedRecord, officialSources, sourceName } from '../contents.ts';
 import { formatValue } from '../format.ts';
 import { countOf, nounFor, sayText } from '../wording.ts';

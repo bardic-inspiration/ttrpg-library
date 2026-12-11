@@ -2,7 +2,7 @@
 // over library.json records, so the island stays a thin view.
 
 import { fold } from '../fold.ts';
-import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { AUTHOR, NAME, RULESET, SOURCE, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, spanAt, valueAt } from './values.ts';

@@ -3,11 +3,11 @@
 // part (PartCards), and so does a thumbnail where the part shows the Library's cards. Rendered
 // statically from Astro, and inside a DataTable cell. A loot line, which runs on in a sentence,
 // takes `RefInline`.
-import { renderInlineMarkdown } from '../../lib/markdown';
-import { libraryCard, type ArrangementContext, type PartRefView } from '../../lib/arrangement';
+import { renderInlineMarkdown } from '#site/lib/markdown.ts';
+import { libraryCard, type ArrangementContext, type PartRefView } from '#site/lib/arrangement.ts';
 import EntryRow, { RowList } from '../shared/EntryRow.tsx';
 import Media from '../shared/Media.tsx';
-import { thumbnail } from './thumbnail';
+import { thumbnail } from './thumbnail.ts';
 import './arrangement.css';
 
 function parts(view: PartRefView, context: ArrangementContext) {

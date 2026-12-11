@@ -2,7 +2,7 @@
 // preview's base, so the site is built as the preview, in any shell.
 
 import { spawnSync } from 'node:child_process';
-import { PREVIEW_BASE } from '../../lib/site.ts';
+import { PREVIEW_BASE } from '#lib/site.ts';
 import { npmRuns } from '../with-library/index.ts';
 
 for (const { command, args, env, shell } of npmRuns({ SITE_BASE: PREVIEW_BASE }, ['build'], process.env, process.execPath)) {

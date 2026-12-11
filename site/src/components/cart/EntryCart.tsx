@@ -5,10 +5,10 @@
 // it, and the toast says so. It needs JavaScript, so it renders only once the island hydrates;
 // without it the page shows none.
 import { useEffect, useState } from 'preact/hooks';
-import { cartKey } from '../../lib/cart.ts';
-import { collect } from '../../lib/collection.ts';
-import CheckIcon from '../../icons/Check.tsx';
-import PlusIcon from '../../icons/Plus.tsx';
+import { cartKey } from '#site/lib/cart.ts';
+import { collect } from '#site/lib/collection.ts';
+import CheckIcon from '#site/icons/Check.tsx';
+import PlusIcon from '#site/icons/Plus.tsx';
 import Button from '../shared/Button.tsx';
 import { useCart } from './useCart.ts';
 import './collection.css';

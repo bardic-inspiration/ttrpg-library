@@ -3,7 +3,7 @@
 // a facet read through the facet's format. A type without one, or an entry missing a slot's facet,
 // reads as the type's label.
 
-import { list, sentence, sentenceSlots, toPlain, type PhraseBook } from '../../../lib/wording/index.ts';
+import { list, sentence, sentenceSlots, toPlain, type PhraseBook } from '#lib/wording/index.ts';
 import type { FilterDef } from './gallery/config.ts';
 import { displayValue, isSpan } from './gallery/values.ts';
 

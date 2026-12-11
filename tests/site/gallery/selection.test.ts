@@ -3,12 +3,12 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import SetActions from '../../../site/src/components/export/SetActions.tsx';
-import { configuredChoices, modules } from '../../../site/src/exporters/index.ts';
-import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '../../../site/src/exporters/io.ts';
-import { cartKey } from '../../../site/src/lib/cart.ts';
-import type { LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { setTarget } from '../../../site/src/lib/gallery/selection.ts';
+import SetActions from '#site/components/export/SetActions.tsx';
+import { configuredChoices, modules } from '#site/exporters/index.ts';
+import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '#site/exporters/io.ts';
+import { cartKey } from '#site/lib/cart.ts';
+import type { LibraryRecord } from '#site/lib/gallery/config.ts';
+import { setTarget } from '#site/lib/gallery/selection.ts';
 import { fixtureLibrary } from '../library-fixtures.ts';
 import { record } from './helpers.ts';
 

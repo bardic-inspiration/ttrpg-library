@@ -1,10 +1,10 @@
 import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
-import { deriveCreature } from '../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import type { CreatureStats } from '../../rulesets/dnd-5e-2024/types.ts';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { present, whenPresent } from '../../site/src/lib/display.ts';
+import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { present, whenPresent } from '#site/lib/display.ts';
 import { cinderHound } from '../helpers.ts';
 
 describe('display helpers (docs/content-model.md#situational-fields)', () => {

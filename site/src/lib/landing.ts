@@ -3,7 +3,7 @@
 // source lines. Pure functions over the
 // registry, the rules data, and the library's records, so the page and its tests read the same rules.
 
-import { ruleKey, ruleNames, rulePaths, type RulesData } from '../../../lib/rules.ts';
+import { ruleKey, ruleNames, rulePaths, type RulesData } from '#lib/rules.ts';
 import type { ChapterGroup, SourceItem } from './contents.ts';
 import type { Registry } from './gallery/config.ts';
 

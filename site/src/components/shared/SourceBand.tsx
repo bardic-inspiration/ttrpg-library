@@ -3,7 +3,7 @@
 // status tag, the source's name in bold ink, and "by <author>", linking to the source's page. It
 // sizes to its content and wraps inside its column. SourceBand.astro renders the same markup for
 // Astro pages.
-import type { SourceBandData } from '../../lib/source-band.ts';
+import type { SourceBandData } from '#site/lib/source-band.ts';
 import Tag, { statusLabel } from './Tag.tsx';
 import './shared.css';
 

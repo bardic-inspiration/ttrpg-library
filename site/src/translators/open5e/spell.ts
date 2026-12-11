@@ -1,9 +1,9 @@
 // Spells to and from Open5e's Spell record (docs/export.md#open5e). Spells have no derived values:
 // every number is authored and maps to its Open5e field.
 
-import type { SpellStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { rangeLine } from '../../lib/spell.ts';
-import { countOf, name as word, phrases } from '../../lib/wording.ts';
+import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { rangeLine } from '#site/lib/spell.ts';
+import { countOf, name as word, phrases } from '#site/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import { exportText, resolveName, Skips, slug } from './text.ts';

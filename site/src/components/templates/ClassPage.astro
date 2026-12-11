@@ -5,8 +5,8 @@
 // Multiclassing, a collapsed "All <Class> features" section holding a compact `FeatureTimeline`, and
 // Option lists below. In print and capture modes: every section and feature open in compact print
 // flow without <details> or tablist.
-import { anchorId } from '../../../../lib/rules';
-import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import { anchorId } from '#lib/rules.ts';
+import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
 import {
   OPTION_REPEATABLE,
   classLines,
@@ -22,12 +22,12 @@ import {
   spellListTabsData,
   subclassLevelsNote,
   subclassReadLabel,
-} from '../../lib/class';
-import { renderInlineMarkdown } from '../../lib/markdown';
-import type { TemplateProps } from '../../lib/template';
-import { url } from '../../lib/url';
-import { sectionId, type TocItem } from '../../lib/accordion';
-import { sayText } from '../../lib/wording';
+} from '#site/lib/class.ts';
+import { renderInlineMarkdown } from '#site/lib/markdown.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { url } from '#site/lib/url.ts';
+import { sectionId, type TocItem } from '#site/lib/accordion.ts';
+import { sayText } from '#site/lib/wording.ts';
 import Button from '../shared/Button.astro';
 import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
@@ -45,7 +45,7 @@ import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 import Contents from '../shared/Contents.astro';
 import LevelBadge from '../shared/LevelBadge.astro';
-import DataTable from '../shared/DataTable';
+import DataTable from '../shared/DataTable.tsx';
 
 type Props = TemplateProps;
 
@@ -334,7 +334,7 @@ const contents: TocItem[] = [
 </StatBlock>
 
 <script>
-  import { initSubclassCards } from '../../lib/class';
+  import { initSubclassCards } from '#site/lib/class.ts';
 
   initSubclassCards();
 </script>

@@ -4,13 +4,13 @@
 import { join } from 'node:path';
 import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
-import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
-import PrintEntry from '../../site/src/components/print/PrintEntry.astro';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refTargets, type Entry } from '../../site/src/lib/library.ts';
-import { renderMarkdown } from '../../site/src/lib/markdown.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import EntryDetail from '#site/components/detail/EntryDetail.astro';
+import PrintEntry from '#site/components/print/PrintEntry.astro';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/library.ts';
+import { renderMarkdown } from '#site/lib/markdown.ts';
 import { textOf } from './library-fixtures.ts';
 
 /** The SRD entries that print a table, as `<type>/<id>`, with the header cells and first row of their first table. */

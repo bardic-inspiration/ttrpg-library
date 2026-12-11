@@ -2,7 +2,7 @@
 // Renders an ordered list of parts (docs/site.md#templates): each names a part and the props it takes.
 // Consecutive parts with the same `group` sit in one `.flow` wrapper. The map below is where a new
 // part is added.
-import type { PartName } from '../../../lib/templates';
+import type { PartName } from '#site/lib/templates.ts';
 import AbilityTable from './AbilityTable.astro';
 import ActionList from './ActionList.astro';
 import CalloutText from './CalloutText.astro';
@@ -12,7 +12,7 @@ import EquipmentBody from './EquipmentBody.astro';
 import Paragraph from './Paragraph.astro';
 import RefList from './RefList.astro';
 import RulesText from './RulesText.astro';
-import Facts from '../../shared/Facts.astro';
+import Facts from '#site/components/shared/Facts.astro';
 
 interface Props {
   parts: { part: PartName; props: object; group?: string }[];

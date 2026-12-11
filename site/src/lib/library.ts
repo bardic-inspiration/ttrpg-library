@@ -2,10 +2,10 @@
 // ruleset module, and links its refs (docs/content-model.md#references, docs/site.md#index-build step 3). Validation
 // has already run in build:index, so entries here are known good.
 
-import { isOfficial, linkedLibrary, type RulesetModule } from '../../../rulesets/module.ts';
+import { isOfficial, linkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 import type { RefTarget } from './refs.ts';
-import { entryKey, entryZones, linkEntries, objectRefs, zoneKey, type Link, type Links, type RefEntry } from '../../../scripts/validate/refs.ts';
-import { anchorId, ruleKey, rulePaths, typedGroups, type RulesData } from '../../../lib/rules.ts';
+import { entryKey, entryZones, linkEntries, objectRefs, zoneKey, type Link, type Links, type RefEntry } from '#scripts/validate/refs.ts';
+import { anchorId, ruleKey, rulePaths, typedGroups, type RulesData } from '#lib/rules.ts';
 
 export interface Entry {
   ruleset: string;

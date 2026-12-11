@@ -6,11 +6,11 @@
 // loaded fails the run with a message and no dialog.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import type { FacetData, Registry } from '../../lib/gallery/config.ts';
-import { pageRules } from '../../lib/print.ts';
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { loadPrintRun, type PrintRun } from '../../lib/print-run.ts';
-import PrintIcon from '../../icons/Print.tsx';
+import type { FacetData, Registry } from '#site/lib/gallery/config.ts';
+import { pageRules } from '#site/lib/print.ts';
+import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import { loadPrintRun, type PrintRun } from '#site/lib/print-run.ts';
+import PrintIcon from '#site/icons/Print.tsx';
 import Button from '../shared/Button.tsx';
 import './print-view.css';
 

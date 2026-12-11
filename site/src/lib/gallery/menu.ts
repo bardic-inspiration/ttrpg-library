@@ -2,7 +2,7 @@
 // Official and Homebrew and the homebrew sources and authors, and the active type's filters, flat,
 // each in its registry control. Pure, so the island only renders it.
 
-import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { AUTHOR, SOURCE, activeType, filterDef, isScopePath, type FilterDef, type GalleryConfig, type LibraryRecord, type TypeInfo, typeKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, valueAt } from './values.ts';

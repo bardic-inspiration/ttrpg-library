@@ -4,9 +4,9 @@
 // a section head with Browse in the Library, its first twelve entries as entry rows with their key
 // lines, and See all when it has more. Its data comes from lib/landing-load.ts; type accents come
 // from each section's data-type.
-import type { SourcePage } from '../../lib/landing-load';
-import { SECTION_ENTRIES, sourceLine } from '../../lib/source-page';
-import { url } from '../../lib/url';
+import type { SourcePage } from '#site/lib/landing-load.ts';
+import { SECTION_ENTRIES, sourceLine } from '#site/lib/source-page.ts';
+import { url } from '#site/lib/url.ts';
 import EntryRow from '../shared/EntryRow.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import SourceSummary from '../shared/SourceSummary.astro';
@@ -48,7 +48,7 @@ const number = (n: number) => n.toLocaleString('en');
 </div>
 
 <script>
-  import { saveSet, sourceSet } from '../../lib/gallery/preview';
+  import { saveSet, sourceSet } from '#site/lib/gallery/preview.ts';
 
   const page = document.querySelector<HTMLElement>('.source-page');
   const label = page?.dataset.sourceName;

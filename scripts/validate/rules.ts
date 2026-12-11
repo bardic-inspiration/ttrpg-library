@@ -5,8 +5,8 @@
 
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { TermMatcher } from '../../lib/text.ts';
-import { GroupTree, placeRules, ruleKey, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '../../lib/rules.ts';
+import type { TermMatcher } from '#lib/text.ts';
+import { GroupTree, placeRules, ruleKey, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '#lib/rules.ts';
 import type { EntryHead, FileIssue } from './library.ts';
 import { REF_TOKEN, collectRefs, textRefs, type RefEntry } from './refs.ts';
 import { formatErrors, validateWithText, type LoadedRuleset, type RulesValidators } from './schema.ts';

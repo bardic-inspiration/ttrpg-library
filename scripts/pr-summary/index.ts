@@ -3,13 +3,13 @@
 // change adds. Everything but a removed entry comes from the validator's result for the PR, so
 // nothing here recomputes a rule.
 
-import { ruleNames } from '../../lib/rules.ts';
-import { vocabularyName } from '../../lib/wording/book.ts';
-import { printMinus, signed } from '../../rulesets/dnd-5e-2024/derive.ts';
-import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '../../rulesets/dnd-5e-2024/types.ts';
-import type { RulesetModule } from '../../rulesets/module.ts';
-import { acLine, hpLine } from '../../site/src/lib/creature.ts';
-import { formatValue } from '../../site/src/lib/format.ts';
+import { ruleNames } from '#lib/rules.ts';
+import { vocabularyName } from '#lib/wording/book.ts';
+import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import { acLine, hpLine } from '#site/lib/creature.ts';
+import { formatValue } from '#site/lib/format.ts';
 import type { Registry } from '../build-index/index.ts';
 import type { ValidationResult } from '../validate/index.ts';
 import { collectRefs, entryKey } from '../validate/refs.ts';

@@ -5,8 +5,8 @@
 // box and dragging up or down scrubs the value (lib/scrub.ts); a press that doesn't move still focuses the box
 // to type in. On touch the box must be tapped first, and then it scrubs; the rest of the field scrolls the page.
 import { useRef, useState } from 'preact/hooks';
-import { clampInt, parseInt10 } from '../../lib/int.ts';
-import { SCRUB_THRESHOLD, startScrub, type Scrub } from '../../lib/scrub.ts';
+import { clampInt, parseInt10 } from '#site/lib/int.ts';
+import { SCRUB_THRESHOLD, startScrub, type Scrub } from '#site/lib/scrub.ts';
 import './shared.css';
 
 export interface NumberFieldProps {

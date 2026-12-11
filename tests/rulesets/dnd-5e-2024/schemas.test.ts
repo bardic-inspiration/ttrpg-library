@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tables } from '../../../rulesets/dnd-5e-2024/index.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 
 const dir = join(import.meta.dirname, '../../../rulesets/dnd-5e-2024/schemas');
 const read = async (file: string) => JSON.parse(await readFile(join(dir, file), 'utf8'));
@@ -23,7 +23,7 @@ describe('dnd-5e-2024 schemas match tables.json', () => {
     expect(properties.size.items.enum).toEqual(Object.keys(tables.sizes));
     expect(properties.creatureType.enum).toEqual(tables.creatureTypes);
     expect(properties.skills.propertyNames.enum).toEqual(Object.keys(tables.skills));
-    const species = (await import('../../../rulesets/dnd-5e-2024/schemas/species.schema.json', { with: { type: 'json' } })).default as any;
+    const species = (await import('#rulesets/dnd-5e-2024/schemas/species.schema.json', { with: { type: 'json' } })).default as any;
     expect(species.properties.creatureType.enum).toEqual(tables.creatureTypes);
     expect(species.properties.sizes.items.properties.size.enum).toEqual(Object.keys(tables.sizes));
     expect(properties.cr.enum).toEqual(tables.challengeRatings.map((row) => row.cr));

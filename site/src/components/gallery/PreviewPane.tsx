@@ -5,11 +5,11 @@
 // source and "Esc closes". Beside the results it's a region the reader keeps stepping the list
 // beside; below the pane breakpoint, it's the shared Dialog risen from the bottom, modal over a scrim.
 import { useEffect, useState } from 'preact/hooks';
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import type { LibraryRecord } from '../../lib/gallery/config.ts';
-import { footSource, previewUrl } from '../../lib/gallery/preview.ts';
-import type { SourceBandData } from '../../lib/source-band.ts';
-import ExternalIcon from '../../icons/External.tsx';
+import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import type { LibraryRecord } from '#site/lib/gallery/config.ts';
+import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
+import type { SourceBandData } from '#site/lib/source-band.ts';
+import ExternalIcon from '#site/icons/External.tsx';
 import EntryCart from '../cart/EntryCart.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';

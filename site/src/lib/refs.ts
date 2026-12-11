@@ -1,8 +1,8 @@
 // Groups an entry's forward refs and back-refs under the labels its ruleset
 // gives them, for the detail page (docs/content-model.md#references, docs/site.md#detail-page).
 
-import { refObjectKey, zoneKey, type Link } from '../../../scripts/validate/refs.ts';
-import type { RefLabels } from '../../../rulesets/module.ts';
+import { refObjectKey, zoneKey, type Link } from '#scripts/validate/refs.ts';
+import type { RefLabels } from '#rulesets/module.ts';
 
 /**
  * How a stored `RefOrText` value reads (docs/content-model.md#references): a plain string as

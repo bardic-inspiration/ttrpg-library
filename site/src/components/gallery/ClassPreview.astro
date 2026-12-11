@@ -2,19 +2,19 @@
 // Class preview fragment for the Library's preview pane (docs/site.md#gallery "The preview pane"):
 // trait tiles (Facts), a plain 3-column Features by level table (rows 1–20), and linked
 // subclass cards. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
-import { anchorId } from '../../../../lib/rules';
-import { signed } from '../../../../rulesets/dnd-5e-2024/derive.ts';
-import type { ClassStats, DerivedClass, LinkedClass } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { entryPath, type LoadedEntry } from '../../lib/library';
-import { url } from '../../lib/url';
-import { sayText } from '../../lib/wording';
-import { classGlanceData, classTraitLines } from '../../lib/class';
+import { anchorId } from '#lib/rules.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import type { ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
+import { entryPath, type LoadedEntry } from '#site/lib/library.ts';
+import { url } from '#site/lib/url.ts';
+import { sayText } from '#site/lib/wording.ts';
+import { classGlanceData, classTraitLines } from '#site/lib/class.ts';
 import Facts from '../shared/Facts.astro';
 import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
 import Tag from '../shared/Tag.tsx';
-import DataTable from '../shared/DataTable';
-import { escapeHtml } from '../../lib/markdown';
+import DataTable from '../shared/DataTable.tsx';
+import { escapeHtml } from '#site/lib/markdown.ts';
 
 interface Props {
   loaded: LoadedEntry;

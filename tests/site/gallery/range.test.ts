@@ -6,10 +6,10 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FilterControl, idFor } from '../../../site/src/components/gallery/Filters.tsx';
-import type { FilterDef } from '../../../site/src/lib/gallery/config.ts';
-import type { FilterNode, LibraryMenu } from '../../../site/src/lib/gallery/menu.ts';
-import type { FilterValue } from '../../../site/src/lib/gallery/state.ts';
+import { FilterControl, idFor } from '#site/components/gallery/Filters.tsx';
+import type { FilterDef } from '#site/lib/gallery/config.ts';
+import type { FilterNode, LibraryMenu } from '#site/lib/gallery/menu.ts';
+import type { FilterValue } from '#site/lib/gallery/state.ts';
 
 const CR: FilterDef = { path: 'stats.cr', label: 'CR', kind: 'range', format: 'cr', control: 'range' };
 const HP: FilterDef = { path: 'derived.hp.average', label: 'HP', kind: 'range', control: 'range' };

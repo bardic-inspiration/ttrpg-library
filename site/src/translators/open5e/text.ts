@@ -2,10 +2,10 @@
 // target's plain name, and each one is reported. On import, prose stays as written, except that a
 // creature's damage and DC numbers become tokens where they match what the ruleset derives.
 
-import { abilityMod, diceAverage, saveDc } from '../../../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../../../rulesets/dnd-5e-2024/index.ts';
-import type { Ability } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { replaceRefTokens, textRefs as findRefs } from '../../../../scripts/validate/refs.ts';
+import { abilityMod, diceAverage, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
+import { replaceRefTokens, textRefs as findRefs } from '#scripts/validate/refs.ts';
 import type { Skip } from '../types.ts';
 
 

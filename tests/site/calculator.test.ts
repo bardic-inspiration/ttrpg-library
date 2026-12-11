@@ -7,10 +7,10 @@ import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import DifficultyCalculator from '../../site/src/components/encounter/DifficultyCalculator.tsx';
-import { calculatorProps, difficultyLines, hasCalculator, partyCharacters } from '../../site/src/lib/encounter.ts';
-import { clampLevel, DEFAULT_PARTY, MAX_PARTY, PARTY_STORAGE_KEY, readParty, resetPageParty, writeParty, type PartyCharacter, type PartyStore } from '../../site/src/lib/party.ts';
-import type { DerivedEncounter, EncounterStats } from '../../rulesets/dnd-5e-2024/types.ts';
+import DifficultyCalculator from '#site/components/encounter/DifficultyCalculator.tsx';
+import { calculatorProps, difficultyLines, hasCalculator, partyCharacters } from '#site/lib/encounter.ts';
+import { clampLevel, DEFAULT_PARTY, MAX_PARTY, PARTY_STORAGE_KEY, readParty, resetPageParty, writeParty, type PartyCharacter, type PartyStore } from '#site/lib/party.ts';
+import type { DerivedEncounter, EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
 
 // The encounters' derived values, as tests/rulesets/dnd-5e-2024/encounters.test.ts derives them.
 const part = (at: number, min: number, max = min) => ({ at, xp: { min, max } });

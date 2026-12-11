@@ -2,7 +2,7 @@
 // (docs/rulesets.md#embedded-stat-blocks, docs/site.md#templates). Its lines are authored as printed, so they display as
 // written; only the ability modifiers and saves come from the ruleset module.
 
-import type { StatBlock } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
 import type { ActionBlock } from './creature.ts';
 import { present } from './display.ts';
 import type { PropertyLine } from './template.ts';

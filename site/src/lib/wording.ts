@@ -1,7 +1,7 @@
 // The site's access to the wording layer (docs/site.md#wording) for the dnd-5e-2024 composers: the
 // ruleset's phrase book, bound to the shared grammar. Composers build text only through these.
 
-import { phrases } from '../../../rulesets/dnd-5e-2024/index.ts';
+import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import {
   concat,
   link,
@@ -14,10 +14,10 @@ import {
   word,
   type Phrase,
   type PhraseLike,
-} from '../../../lib/wording/index.ts';
+} from '#lib/wording/index.ts';
 
-export * from '../../../lib/wording/grammar.ts';
-export * from '../../../lib/wording/phrase.ts';
+export * from '#lib/wording/grammar.ts';
+export * from '#lib/wording/phrase.ts';
 export { phrases };
 
 /** The phrase book's sentence `key`, slots filled, as a phrase. */

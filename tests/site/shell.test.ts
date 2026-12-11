@@ -4,8 +4,8 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import Base from '../../site/src/layouts/Base.astro';
-import { redirectScript } from '../../site/src/lib/redirects.ts';
+import Base from '#site/layouts/Base.astro';
+import { redirectScript } from '#site/lib/redirects.ts';
 import { renderPreact } from './container.ts';
 
 const ATTRIBUTION =
@@ -39,7 +39,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     for (const page of pages) {
       const source = await readFile(join(PAGES, page), 'utf8');
       if (/^export const partial = true;$/m.test(source)) partials.push(page);
-      else expect(source, page).toMatch(/import Base from '(\.\.\/)+layouts\/Base\.astro'/);
+      else expect(source, page).toMatch(/import Base from '(#site\/|(\.\.\/)+)layouts\/Base\.astro'/);
     }
     expect(partials.sort()).toEqual([join('capture', '[ruleset]', '[type]', '[id].astro'), join('preview', '[ruleset]', '[type]', '[id].astro'), join('print', '[ruleset]', '[type]', '[id].astro')]);
   });
@@ -142,7 +142,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('sends the old Rulesets page on to the Rules section of the home ruleset’s landing page (docs/site.md#redirects)', async () => {
-    const page = (await import('../../site/src/pages/rulesets.astro')).default;
+    const page = (await import('#site/pages/rulesets.astro')).default;
     const html = await renderBase({}, '/rulesets/', page);
     expect(html).toContain('<meta http-equiv="refresh" content="0; url=/dnd-5e-2024/#rules">');
     expect(html).toContain('location.replace("/dnd-5e-2024/#rules");');
@@ -163,7 +163,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('sends the old About page on to the README’s Attribution section (docs/site.md#redirects)', async () => {
-    const page = (await import('../../site/src/pages/about.astro')).default;
+    const page = (await import('#site/pages/about.astro')).default;
     const html = await renderBase({}, '/about/', page);
     const to = 'https://github.com/bardic-inspiration/ttrpg-library#attribution';
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${to}">`);
@@ -182,7 +182,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site.md#the-frame)', async () => {
-    const { readTokens } = await import('../../site/src/lib/design-tokens.ts');
+    const { readTokens } = await import('#site/lib/design-tokens.ts');
     const layout = await readFile(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
     const tokens = await readFile(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');
     const rulesPage = await readFile(join(import.meta.dirname, '../../site/src/components/rules/RulesPage.astro'), 'utf8');

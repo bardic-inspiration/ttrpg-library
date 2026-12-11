@@ -1,6 +1,6 @@
 // What the Collection's export runs on (docs/site.md#gallery "Cart and set actions",
 // docs/export.md#exporter-interface): the print cart, and only the cart, on every page.
-import type { EntryKey } from '../../exporters/types.ts';
+import type { EntryKey } from '#site/exporters/types.ts';
 import { cartKey } from '../cart.ts';
 import type { LibraryRecord } from './config.ts';
 

@@ -2,13 +2,13 @@
 // type's flat filters, on the spec cases, against the repo's own library.
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { galleryConfig, type FacetData, type GalleryConfig, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { libraryFacetData } from '../../../site/src/lib/gallery/facet-data.ts';
-import { libraryMenu, type FilterNode, type ValueNode } from '../../../site/src/lib/gallery/menu.ts';
-import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
-import { rulesetRegistry } from '../../../site/src/lib/gallery/library-url.ts';
-import { computeView } from '../../../site/src/lib/gallery/view.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { galleryConfig, type FacetData, type GalleryConfig, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { libraryFacetData } from '#site/lib/gallery/facet-data.ts';
+import { libraryMenu, type FilterNode, type ValueNode } from '#site/lib/gallery/menu.ts';
+import { parseQuery } from '#site/lib/gallery/state.ts';
+import { rulesetRegistry } from '#site/lib/gallery/library-url.ts';
+import { computeView } from '#site/lib/gallery/view.ts';
 import { record, registry, whole } from './helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');

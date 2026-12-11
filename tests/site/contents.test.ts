@@ -1,10 +1,10 @@
 // The contents sidebar's data (docs/site.md#contents-sidebar): the registry's `chapters` groups,
 // the "Variant Rules" group for types no group names, the sources and their order, and the current link.
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialSources, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
-import { entrySource, loadContents } from '../../site/src/lib/contents-load.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialSources, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '#site/lib/contents.ts';
+import { entrySource, loadContents } from '#site/lib/contents-load.ts';
 
 const registry = registryJson as unknown as Registry;
 const type = (plural: string) => ({ label: plural, plural, template: 'generic', guideline: '', facets: [], defaultSort: 'name:asc' });

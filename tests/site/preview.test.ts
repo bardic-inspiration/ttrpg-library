@@ -1,8 +1,8 @@
 // The site base and the preview (docs/workflow.md#deploy): the base follows SITE_BASE and defaults to
 // production's, and a preview build's pages carry the notice and noindex while production's don't.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isPreview, PREVIEW_BASE, PRODUCTION_BASE, productionPath, siteBase } from '../../lib/site.ts';
-import { checkPreviewLink } from '../../site/src/lib/preview.ts';
+import { isPreview, PREVIEW_BASE, PRODUCTION_BASE, productionPath, siteBase } from '#lib/site.ts';
+import { checkPreviewLink } from '#site/lib/preview.ts';
 import { createContainer } from './container.ts';
 
 describe('siteBase', () => {
@@ -66,7 +66,7 @@ async function renderBase(base: string | undefined, path: string): Promise<strin
   vi.resetModules();
   if (base === undefined) vi.stubEnv('SITE_BASE', '');
   else vi.stubEnv('SITE_BASE', base);
-  const { default: Base } = await import('../../site/src/layouts/Base.astro');
+  const { default: Base } = await import('#site/layouts/Base.astro');
   const container = await createContainer();
   return container.renderToString(Base, { props: { title: 'Test' }, request: new Request(`https://bardic-inspiration.github.io${path}`) });
 }

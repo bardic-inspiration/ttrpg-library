@@ -7,11 +7,11 @@
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { RulesData } from '../../lib/rules.ts';
-import type { RulesetDefinition, RulesetModule } from '../../rulesets/module.ts';
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { loadLibrary, type Entry } from '../../site/src/lib/library.ts';
-import { rulesContext, rulesData } from '../../site/src/lib/rules.ts';
+import type { RulesData } from '#lib/rules.ts';
+import type { RulesetDefinition, RulesetModule } from '#rulesets/module.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { loadLibrary, type Entry } from '#site/lib/library.ts';
+import { rulesContext, rulesData } from '#site/lib/rules.ts';
 import { FIXTURES } from '../helpers.ts';
 
 export const RULES_FIXTURE = join(FIXTURES, 'rules');
@@ -26,10 +26,6 @@ export async function validateFixture(root = RULES_FIXTURE) {
 export async function brokenFixture(changes: Record<string, unknown | null>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'ttrpg-rules-'));
   await cp(RULES_FIXTURE, root, { recursive: true });
-  // The fixture module imports the repo's module.ts by a relative path; in the copy, point it back.
-  const index = join(root, 'rulesets/fixture-rules/index.ts');
-  const source = await readFile(index, 'utf8');
-  await writeFile(index, source.replace("'../../../../../rulesets/module.ts'", `'${join(import.meta.dirname, '../../rulesets/module.ts')}'`));
   for (const [path, value] of Object.entries(changes)) {
     const file = join(root, path);
     if (value === null) await rm(file);

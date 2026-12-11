@@ -3,7 +3,7 @@
 // lists by Open5e endpoint, `{ "creatures": [...], "spells": [...] }`; import also takes a single
 // record, a list of records, or a page of API results.
 
-import type { ItemStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import type { ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { ImportContext, ImportedEntry, Skip, Translator, TranslatorItem } from '../types.ts';
 import { exportCondition, importCondition } from './condition.ts';
 import { exportCreature, importCreature } from './creature.ts';

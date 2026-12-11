@@ -1,7 +1,7 @@
 // A rules page's table view (docs/site.md#rules-pages): its columns follow what the members hold.
 import { describe, expect, it } from 'vitest';
-import type { Primitive } from '../../lib/rules.ts';
-import { memberRows, rulesTable } from '../../site/src/lib/rules-table.ts';
+import type { Primitive } from '#lib/rules.ts';
+import { memberRows, rulesTable } from '#site/lib/rules-table.ts';
 
 const gear = (id: string, name: string, stats: Record<string, unknown>): Primitive => ({ type: 'equipment', id, name, stats: { group: 'adventuring-gear', ...stats } }) as Primitive;
 

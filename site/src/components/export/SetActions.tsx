@@ -8,13 +8,13 @@
 // nothing runs and the status says so. A page type's entries are skipped by a card-only format
 // and listed in the report, below the status.
 import { useState } from 'preact/hooks';
-import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '../../exporters/index.ts';
-import { runSetExport } from '../../exporters/io.ts';
+import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '#site/exporters/index.ts';
+import { runSetExport } from '#site/exporters/io.ts';
 import './set-actions.css';
-import { writeCart } from '../../lib/cart.ts';
-import { exportTitle } from '../../lib/collection.ts';
-import type { SetTarget, TargetEntry } from '../../lib/gallery/selection.ts';
-import { typeKey } from '../../lib/type-key.ts';
+import { writeCart } from '#site/lib/cart.ts';
+import { exportTitle } from '#site/lib/collection.ts';
+import type { SetTarget, TargetEntry } from '#site/lib/gallery/selection.ts';
+import { typeKey } from '#site/lib/type-key.ts';
 import Button from '../shared/Button.tsx';
 import ExportReport, { reportStatus } from './ExportReport.tsx';
 

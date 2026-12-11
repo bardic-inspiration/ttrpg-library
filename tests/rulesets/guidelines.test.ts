@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { termMatcher } from '../../lib/text.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import { findTokens } from '../../rulesets/dnd-5e-2024/tokens.ts';
+import { termMatcher } from '#lib/text.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { findTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 
 // docs/generation.md#guidelines (Guidelines), docs/rulesets.md#text-tokens, docs/licensing.md; issue #63.
 const ROOT = join(import.meta.dirname, '../..');

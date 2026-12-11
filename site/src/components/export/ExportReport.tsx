@@ -1,7 +1,7 @@
 // What a download left out (docs/export.md#controls): after a format that can't carry everything,
 // such as Open5e, a disclosure lists each skipped field or link by entry. The status line above
 // it, in the caller's polite status region, says how many.
-import type { ExportReport as Report } from '../../exporters/index.ts';
+import type { ExportReport as Report } from '#site/exporters/index.ts';
 import { Details } from '../shared/Disclosure.tsx';
 import './export-report.css';
 

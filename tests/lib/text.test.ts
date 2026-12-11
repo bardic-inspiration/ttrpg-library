@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldDiacritics, termMatcher } from '../../lib/text.ts';
+import { foldDiacritics, termMatcher } from '#lib/text.ts';
 
 describe('foldDiacritics', () => {
   it('strips combining marks', () => {

@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
-import type { RulesetModule } from '../../rulesets/module.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
 import type { Registry } from '../build-index/index.ts';
 import { displayIssues, type Schema } from '../build-index/schema-walk.ts';
 
@@ -184,10 +184,10 @@ async function loadRulesetUncached(id: string, rulesetsRoot: string): Promise<Lo
   } catch {
     return undefined;
   }
-  // The repo's own rulesets import by a relative path the bundler can follow; a fixture ruleset by file URL.
+  // The repo's own rulesets import by an alias the bundler can follow; a fixture ruleset by file URL.
   const { ruleset } = (
     resolve(rulesetsRoot) === resolve(RULESETS_ROOT)
-      ? await import(`../../rulesets/${id}/index.ts`)
+      ? await import(`#rulesets/${id}/index.ts`)
       : await import(pathToFileURL(join(dir, 'index.ts')).href)
   ) as { ruleset: RulesetModule };
   const ajv = newAjv();

@@ -2,12 +2,12 @@
 // filter button's range, presets, the active filters bar's chips, Clear all, and adding many to the
 // Collection.
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../../config/types.json' with { type: 'json' };
-import { galleryConfig, typeKey, type FilterDef, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { activeChips, cell, clearAll, countLine, groupRecords, headerSort, narrowed, presetText, rangeText } from '../../../site/src/lib/gallery/list.ts';
-import { parseQuery, typeConfig } from '../../../site/src/lib/gallery/state.ts';
-import { addAllToCart, type CartStore } from '../../../site/src/lib/cart.ts';
-import { ADD_LIMIT, addAllLabel, addedMessage } from '../../../site/src/lib/collection.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { galleryConfig, typeKey, type FilterDef, type Registry } from '#site/lib/gallery/config.ts';
+import { activeChips, cell, clearAll, countLine, groupRecords, headerSort, narrowed, presetText, rangeText } from '#site/lib/gallery/list.ts';
+import { parseQuery, typeConfig } from '#site/lib/gallery/state.ts';
+import { addAllToCart, type CartStore } from '#site/lib/cart.ts';
+import { ADD_LIMIT, addAllLabel, addedMessage } from '#site/lib/collection.ts';
 import { record } from './helpers.ts';
 
 const registry = registryJson as unknown as Registry;

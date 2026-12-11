@@ -1,13 +1,13 @@
 ---
 // 5-column at-a-glance strip for a class detail hero (docs/site.md#detail-page), `Facts` tiles:
 // primary ability, saving throws, hit die (its die drawn), training (with inline ref links), and skills.
-import type { ClassStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
-import Die from '../../../icons/Die.tsx';
-import { classGlanceData } from '../../../lib/class';
-import type { Entry } from '../../../lib/library';
-import Facts from '../../shared/Facts.astro';
-import FactsCell from '../../shared/FactsCell.astro';
-import Tag from '../../shared/Tag.tsx';
+import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import Die from '#site/icons/Die.tsx';
+import { classGlanceData } from '#site/lib/class.ts';
+import type { Entry } from '#site/lib/library.ts';
+import Facts from '#site/components/shared/Facts.astro';
+import FactsCell from '#site/components/shared/FactsCell.astro';
+import Tag from '#site/components/shared/Tag.tsx';
 
 interface Props {
   entry: Entry;

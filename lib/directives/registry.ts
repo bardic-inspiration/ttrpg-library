@@ -1,7 +1,7 @@
 // The directive registry (config/directives.json) and per-type permission (docs/content-model.md#directives).
 // Fails on a malformed entry, so a typo can't silently disable a directive.
 
-import directivesJson from '../../config/directives.json' with { type: 'json' };
+import directivesJson from '#config/directives.json' with { type: 'json' };
 
 export interface DirectiveDef {
   /** Each option's kind: a bare `flag` or a `text` value (`key="value"`). */

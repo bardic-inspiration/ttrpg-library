@@ -2,10 +2,10 @@
 // Equipment's rules (docs/rulesets.md#equipment): its description, its variants as a table, then
 // its stats as labeled lines in SRD 5.2 form. Shared by equipment's section on its
 // category page and the card of custom equipment.
-import type { EquipmentStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
-import { equipmentLines, variantsTable } from '../../../lib/equipment';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '../../../lib/markdown';
-import Facts from '../../shared/Facts.astro';
+import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { equipmentLines, variantsTable } from '#site/lib/equipment.ts';
+import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
+import Facts from '#site/components/shared/Facts.astro';
 import RulesText from './RulesText.astro';
 
 interface Props {

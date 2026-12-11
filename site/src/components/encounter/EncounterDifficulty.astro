@@ -1,9 +1,9 @@
 ---
 // The encounter page's Difficulty section (docs/site.md#difficulty-calculator): the encounter's XP and
 // E, which show without JavaScript, then the calculator island, which renders once it hydrates.
-import type { DerivedEncounter, EncounterStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import type { PartyCharacter } from '../../lib/party';
-import { calculatorProps, difficultyLines } from '../../lib/encounter';
+import type { DerivedEncounter, EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { PartyCharacter } from '#site/lib/party.ts';
+import { calculatorProps, difficultyLines } from '#site/lib/encounter.ts';
 import SectionHeading from '../shared/SectionHeading.astro';
 import Facts from '../shared/Facts.astro';
 import DifficultyCalculator from './DifficultyCalculator.tsx';

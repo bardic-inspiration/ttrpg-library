@@ -10,7 +10,7 @@ import {
   PREVIEW_GAP,
   PREVIEW_MARGIN,
   previewTargetFor,
-} from '../../site/src/lib/preview-popover.ts';
+} from '#site/lib/preview-popover.ts';
 
 function dom(html: string): Document {
   const win = new Window();

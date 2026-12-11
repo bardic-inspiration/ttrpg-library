@@ -9,14 +9,14 @@
 // print and capture there's no summary or timeline, links read as names, and the description, which
 // the detail page shows itself as lore, follows the parts. A module embedded as a card has no summary
 // or anchors of its own.
-import type { DerivedModule, ModuleStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { arrangementCard, type ArrangementContext } from '../../lib/arrangement';
-import { diagramSource } from '../../lib/map';
-import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../../lib/module';
-import type { TemplateProps } from '../../lib/template';
-import { entryKey } from '../../../../scripts/validate/refs';
+import type { DerivedModule, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { arrangementCard, type ArrangementContext } from '#site/lib/arrangement.ts';
+import { diagramSource } from '#site/lib/map.ts';
+import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '#site/lib/module.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { entryKey } from '#scripts/validate/refs.ts';
 import registry from '@library/config/types.json';
-import { typeDirectives } from '../../../../lib/directives/registry';
+import { typeDirectives } from '#lib/directives/registry.ts';
 import Part from '../arrangement/Part.astro';
 import Parts from '../arrangement/Parts.astro';
 import Facts from '../shared/Facts.astro';

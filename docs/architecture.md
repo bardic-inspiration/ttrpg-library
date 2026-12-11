@@ -101,6 +101,8 @@ CHANGELOG.md                             what each release changed (workflow.md 
 LICENSE, LICENSE-CONTENT, ATTRIBUTION.md licensing (licensing.md)
 ```
 
+**Imports.** Six aliases in `package.json` `imports` name the top-level folders: `#lib/*`, `#rulesets/*`, `#scripts/*`, `#tests/*`, `#config/*`, and `#site/*` (for `site/src/*`). A relative import climbs at most one level (`./x.ts`, `../x.ts`); anything higher uses an alias. Every relative or `#` import names its file extension. `@library/*` (the library root, which can be a fixture library) and package imports are unchanged.
+
 npm scripts:
 
 | Script | Does |

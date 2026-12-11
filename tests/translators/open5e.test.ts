@@ -3,15 +3,15 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildIndex, type ExportBundle } from '../../scripts/build-index/index.ts';
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
-import { ruleNames } from '../../lib/rules.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import type { Ability } from '../../rulesets/dnd-5e-2024/types.ts';
-import { open5e, MAPPINGS } from '../../site/src/translators/open5e/index.ts';
-import { checkOpen5e, CORRECTIONS } from '../../site/src/translators/open5e/schema.ts';
-import type { ImportContext, Skip, TranslatorItem } from '../../site/src/translators/types.ts';
+import { buildIndex, type ExportBundle } from '#scripts/build-index/index.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import { ruleNames } from '#lib/rules.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
+import { open5e, MAPPINGS } from '#site/translators/open5e/index.ts';
+import { checkOpen5e, CORRECTIONS } from '#site/translators/open5e/schema.ts';
+import type { ImportContext, Skip, TranslatorItem } from '#site/translators/types.ts';
 import { FIXTURES, tempLibrary } from '../helpers.ts';
 
 const OPEN5E = join(FIXTURES, 'open5e');

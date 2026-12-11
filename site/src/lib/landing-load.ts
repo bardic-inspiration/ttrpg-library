@@ -8,7 +8,7 @@ import type { ChapterGroup, SourceItem } from './contents.ts';
 import { sourceKey, sourceName } from './contents.ts';
 import { counted, loadContents, type RulesLink } from './contents-load.ts';
 import { chaptersLine, quickReference, recentlyAdded, sourceParts, suggestionNames, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
-import { at, refKeys } from '../../../scripts/build-index/facet-path.ts';
+import { at, refKeys } from '#scripts/build-index/facet-path.ts';
 import { galleryConfig } from './gallery/config.ts';
 import { libraryFacetData } from './gallery/facet-data.ts';
 import { keyLine } from './key-line.ts';

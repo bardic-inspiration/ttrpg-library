@@ -2,7 +2,7 @@
 // docs/site.md#type-registry): each type may declare `similar` (`match`, `prefer`, `near`) in the
 // registry; a type without it lists entries from the same source, by name. Both cap at six.
 
-import type { SimilarConfig } from '../../../scripts/build-index/index.ts';
+import type { SimilarConfig } from '#scripts/build-index/index.ts';
 import { isSpan } from './gallery/values.ts';
 
 export const SIMILAR_LIMIT = 6;
