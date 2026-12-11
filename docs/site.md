@@ -1806,7 +1806,9 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   exporters, and the build:
   - a **phrase** is composed text as a list of parts: plain text, markdown
     already written (a `Text` field placed in a line), or a link by key with
-    optional display text. `toMarkdown` renders it for templates, links as
+    optional display text. A part can be
+    tagged with the field it states, so a view that shows that field on its
+    own (a table column) drops it from the line with `omitFields`. `toMarkdown` renders it for templates, links as
     `{ref:…}` tokens; `toPlain` reads it as plain text for subtitles and exports.
   - **grammar:** one `titleCase` (minor words lowercase but first),
     `capitalize`, `label` (a key as a sentence-case label), `list` ("A, B, and

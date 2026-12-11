@@ -8,7 +8,7 @@ import { classLevels } from './character.ts';
 import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
 import { formatTitle } from './format.ts';
-import { subtitleLine, subtitleWithoutRarity } from './item.ts';
+import { subtitleLine } from './item.ts';
 import type { Entry } from './library.ts';
 import { renderInlineMarkdown } from './markdown.ts';
 import { baseLookup } from './rules.ts';
@@ -41,8 +41,8 @@ export function entrySubtitle(
   template: string | undefined,
   names: Map<string, string>,
   rules: RulesData[],
-  /** Leave an item's rarity out, for a table that shows it in its own column. */
-  withoutRarity = false,
+  /** Field paths the view shows on its own, such as its columns' `path`s, which the subtitle leaves out. */
+  omit: readonly string[] = [],
 ): string {
   const name = templateFor(template);
   const fixed = FIXED[name];
@@ -54,7 +54,7 @@ export function entrySubtitle(
     case 'spell-card':
       return plainMarkdown(levelLine(s as SpellStats), names, entry.ruleset);
     case 'item-card':
-      return (withoutRarity ? subtitleWithoutRarity : subtitleLine)(s as ItemStats, baseLookup(rules));
+      return subtitleLine(s as ItemStats, baseLookup(rules), omit);
     case 'feat-card':
       return plainMarkdown(featHeading(s as FeatStats), names, entry.ruleset);
     case 'equipment-card': {

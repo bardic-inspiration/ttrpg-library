@@ -46,8 +46,9 @@ const entries = [
 void PreviewEntry;
 
 const subtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules)]));
-// The table's subtitles leave an item's rarity out: its column shows it.
-const tableSubtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules, true)]));
+const info = galleryConfig(rulesetRegistry(registry, ruleset), data).types.get(`${ruleset}/${type}`)!;
+// The table's subtitles leave out what its columns show.
+const tableSubtitles = Object.fromEntries(entries.map(({ entry, path }) => [url(path), entrySubtitle(entry, typeConfig.template, names, rules, info.columns.map((column) => column.path))]));
 // Each entry's source band, which the preview pane's head shows.
 const bands: Record<string, SourceBandData> = Object.fromEntries(
   entries.flatMap(({ entry, path }) => {
@@ -73,7 +74,6 @@ const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt 
   refs: [],
   refBy: [],
 }));
-const info = galleryConfig(rulesetRegistry(registry, ruleset), data).types.get(`${ruleset}/${type}`)!;
 const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegistry(registry, ruleset), data));
 ---
 <Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} tableSubtitles={tableSubtitles} bands={bands} />

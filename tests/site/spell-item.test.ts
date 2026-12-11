@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemStats, SpellStats } from '../../rulesets/dnd-5e-2024/types.ts';
-import { chargesLine, spellLine, subtitleLine, subtitleWithoutRarity } from '../../site/src/lib/item.ts';
+import { chargesLine, spellLine, subtitleLine } from '../../site/src/lib/item.ts';
 import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '../../site/src/lib/spell.ts';
 import { baseLookup, loadRules } from '../../site/src/lib/rules.ts';
 import { frostLance, wandOfFrostLances } from '../helpers.ts';
@@ -65,8 +65,9 @@ describe('magic item card lines (docs/rulesets.md#items)', async () => {
   const names = new Map([['spell/frost-lance', 'Frost Lance']]);
 
   it('leaves the rarity out, keeping the base item and attunement', () => {
-    expect(subtitleWithoutRarity(wand)).toBe('Wand, Requires Attunement by a spellcaster');
-    expect(subtitleWithoutRarity({ ...wand, attunement: { required: false } })).toBe('Wand');
+    expect(subtitleLine(wand, undefined, ['stats.rarity'])).toBe('Wand, Requires Attunement by a spellcaster');
+    expect(subtitleLine({ ...wand, attunement: { required: false } }, undefined, ['stats.rarity'])).toBe('Wand');
+    expect(subtitleLine(wand, undefined, ['stats.other'])).toBe('Wand, Uncommon (Requires Attunement by a spellcaster)');
   });
 
   it('formats category, base item, rarity, and attunement', () => {
