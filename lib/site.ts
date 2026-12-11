@@ -4,8 +4,8 @@
 /** The production site's base: the GitHub Pages project path, with leading and trailing slashes. */
 export const PRODUCTION_BASE = '/ttrpg-library/';
 
-/** The preview's base, where the build of `main` is served beside production. */
-export const PREVIEW_BASE = `${PRODUCTION_BASE}next/`;
+/** The next build's base, where the build of `main` is served beside production. */
+export const NEXT_BASE = `${PRODUCTION_BASE}next/`;
 
 /**
  * The site base a build uses: `SITE_BASE` when set and not empty, or the production base. It must
@@ -23,8 +23,8 @@ export function siteBase(env: Record<string, string | undefined> = process.env):
  */
 export const SITE_BASE = siteBase({ SITE_BASE: process.env.SITE_BASE });
 
-/** Whether a build at `base` is a preview: any base but production's. */
-export const isPreview = (base: string = SITE_BASE): boolean => base !== PRODUCTION_BASE;
+/** Whether a build at `base` is the next build: any base but production's. */
+export const isNext = (base: string = SITE_BASE): boolean => base !== PRODUCTION_BASE;
 
 /**
  * The production path for a page at `pathname` in a build at `base`: the same path under the

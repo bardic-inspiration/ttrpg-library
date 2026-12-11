@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { GapAxis, GapRecord } from '../lib/buckets.ts';
-import { pickGap, type GapRegistry } from '../scripts/generate/gap.ts';
+import { pickGap, type GapRegistry } from '#scripts/gap-fill/index.ts';
 
 // docs/generation.md#run-order step 6 (the gap-fill picker); issue #72. Bucket counting is in tests/lib/buckets.test.ts.
 const ROOT = join(import.meta.dirname, '..');

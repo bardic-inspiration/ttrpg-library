@@ -106,7 +106,7 @@ Tag, LevelBadge, Count) for any text inside them:
 - the rules list A–Z rail
 - `DifficultyCalculator`
 - the sidebar's Contents menu
-- `PreviewNotice`
+- `NextNotice`
 
 ### Component reference
 

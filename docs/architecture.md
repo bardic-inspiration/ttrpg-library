@@ -84,12 +84,12 @@ scripts/
   links/           the link check
   build-index/     content to library.json, data copies, export bundles
   with-library/    runs npm scripts with a variable such as LIBRARY_ROOT set, in any shell (site.md "Library root")
-  build-preview/   `build` at the preview's site base (workflow.md "Deploy")
+  build-next/      `build` at the next build's site base (workflow.md "Deploy")
   pr-summary/      the job summary for changed entries
-  generate/        request defaults and the gap-fill picker
+  generate/        request defaults
+  gap-fill/        the gap-fill picker
   import/          the import script: an import issue's file to entries
   srd-coverage/    SRD manifest records the library lacks
-  srd-extract/     SRD PDF text extraction for import sessions (Python; not run in CI)
   serve/, a11y/, snapshots/, browser/   serving and browser checks of the built site
 site/                                    the Astro project (site.md)
 tests/                                   Vitest suites and fixtures
@@ -119,7 +119,7 @@ npm scripts:
 | `validate` | Validate every entry |
 | `build:index` | Validate, then write `library.json` and the data copies |
 | `build` | `build:index`, then `astro build` |
-| `build:preview` | `build` at the preview's site base, `/ttrpg-library/next/` ([Deploy](workflow.md#deploy)) |
+| `build:next` | `build` at the next build's site base, `/ttrpg-library/next/` ([Deploy](workflow.md#deploy)) |
 | `dev` | Run the site locally |
 | `build:originals` | `build` for the fixture rulesets' library ([Library root](site.md#library-root)) |
 | `dev:originals` | Index the fixture rulesets, then run their site locally |
@@ -137,7 +137,7 @@ Every script runs the same under sh on Linux and cmd.exe on Windows, so none
 uses shell syntax or a Unix-only command; `tests/portable-scripts.test.ts`
 checks them. `build:originals` and `dev:originals` set `LIBRARY_ROOT` through
 `scripts/with-library/`, which runs npm scripts in order with it set, and
-`build:preview` sets `SITE_BASE` the same way.
+`build:next` sets `SITE_BASE` the same way.
 
 ### Terms
 

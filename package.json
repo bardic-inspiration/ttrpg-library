@@ -18,11 +18,11 @@
   "scripts": {
     "validate": "tsx scripts/validate/cli.ts",
     "build:index": "tsx scripts/build-index/cli.ts",
-    "gap-fill": "tsx scripts/generate/gap-cli.ts",
+    "gap-fill": "tsx scripts/gap-fill/cli.ts",
     "import": "tsx scripts/import/cli.ts",
     "srd-coverage": "tsx scripts/srd-coverage/cli.ts",
     "build": "npm run build:index && astro build --root site",
-    "build:preview": "tsx scripts/build-preview/cli.ts",
+    "build:next": "tsx scripts/build-next/cli.ts",
     "dev": "astro dev --root site",
     "build:originals": "tsx scripts/with-library/cli.ts tests/fixtures/originals build",
     "dev:originals": "tsx scripts/with-library/cli.ts tests/fixtures/originals build:index dev",

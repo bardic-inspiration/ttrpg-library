@@ -29,8 +29,8 @@ import '../styles/layout.css';
 import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
-import { isPreview } from '#lib/site.ts';
-import PreviewNotice from '../components/PreviewNotice.astro';
+import { isNext } from '#lib/site.ts';
+import NextNotice from '../components/NextNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions.tsx';
 import Contents from '../components/shell/Contents.astro';
@@ -87,8 +87,8 @@ void CaptureSource;
 const pageTypes = Object.entries(registry).flatMap(([id, config]) =>
   Object.keys(config.types).filter((type) => isPageType(id, type)).map((type) => `${id}/${type}`),
 );
-// A preview build's pages say so and stay out of search indexes (docs/workflow.md#deploy).
-const preview = isPreview();
+// The next build's pages say so and stay out of search indexes (docs/workflow.md#deploy).
+const next = isNext();
 const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
 ---
 <!doctype html>
@@ -96,7 +96,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {(noindex || redirect || preview) && <meta name="robots" content="noindex" />}
+    {(noindex || redirect || next) && <meta name="robots" content="noindex" />}
     {headScript && !redirect && <script is:inline set:html={headScript} />}
     {redirect && (
       <>
@@ -118,7 +118,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
     )}
   </head>
   <body>
-    {preview && <PreviewNotice />}
+    {next && <NextNotice />}
     <div class="shell" data-detail={detail ? '' : undefined} data-entry-key={detailKey}>
       <Contents registry={registry} ruleset={ruleset} path={path} />
       <div class="shell__scrim" hidden></div>
