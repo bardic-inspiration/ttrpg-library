@@ -4,7 +4,7 @@
 // band, a row of buttons). The preview pane, the rules list's preview, the hover preview, the Recent
 // Searches preview, and the Collection all build their heads here.
 import type { ComponentChildren } from 'preact';
-import CloseIcon from '../../icons/Close.tsx';
+import CloseIcon from '#site/icons/Close.tsx';
 import Button from './Button.tsx';
 import './shared.css';
 

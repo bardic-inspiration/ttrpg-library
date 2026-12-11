@@ -5,12 +5,12 @@ import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import CardGallery from '../../site/src/components/shared/CardGallery.tsx';
-import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '../../site/src/lib/card-cycle.ts';
-import type { EntryCardData } from '../../site/src/lib/entry-card.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { loadSourcePages } from '../../site/src/lib/landing-load.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import CardGallery from '#site/components/shared/CardGallery.tsx';
+import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '#site/lib/card-cycle.ts';
+import type { EntryCardData } from '#site/lib/entry-card.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { loadSourcePages } from '#site/lib/landing-load.ts';
 
 /** A random source that walks a fixed sequence, repeating it. */
 const sequence = (...values: number[]) => {

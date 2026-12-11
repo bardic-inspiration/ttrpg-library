@@ -6,11 +6,11 @@
 //  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
 //  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print.
 // Cell kinds render through one map (`CELLS`), so a new kind is an entry there.
-import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '../../lib/gallery/config.ts';
-import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '../../lib/gallery/list.ts';
-import { cartKey } from '../../lib/cart.ts';
+import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '#site/lib/gallery/config.ts';
+import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '#site/lib/gallery/list.ts';
+import { cartKey } from '#site/lib/cart.ts';
 import Bookmark from '../cart/Bookmark.tsx';
-import Die from '../../icons/Die.tsx';
+import Die from '#site/icons/Die.tsx';
 import { Chip, SortButton } from './Controls.tsx';
 import Tag from './Tag.tsx';
 import type { ComponentChildren, JSX } from 'preact';

@@ -4,16 +4,16 @@
 // each at `#zone-<id>` with its note and what points into it: what's set there and the child maps that
 // detail it. A link to a zone lands on its entry and highlights its shape. In print and capture, the
 // diagram spans the page, then the zones, then the description, which the detail page shows itself.
-import type { MapStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { pageDiagram } from '../../../../lib/diagram';
-import { present } from '../../lib/display';
-import { formatTitle } from '../../lib/format';
-import { rulesetModule } from '../../lib/library';
-import { diagramSource, mapZones } from '../../lib/map';
-import { renderMarkdown } from '../../lib/markdown';
-import { refObjectKey } from '../../../../scripts/validate/refs';
-import type { PropertyLine, TemplateProps } from '../../lib/template';
-import { url } from '../../lib/url';
+import type { MapStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { pageDiagram } from '#lib/diagram.ts';
+import { present } from '#site/lib/display.ts';
+import { formatTitle } from '#site/lib/format.ts';
+import { rulesetModule } from '#site/lib/library.ts';
+import { diagramSource, mapZones } from '#site/lib/map.ts';
+import { renderMarkdown } from '#site/lib/markdown.ts';
+import { refObjectKey } from '#scripts/validate/refs.ts';
+import type { PropertyLine, TemplateProps } from '#site/lib/template.ts';
+import { url } from '#site/lib/url.ts';
 import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';
 import LoreBlock from './parts/LoreBlock.astro';
@@ -67,7 +67,7 @@ const anchors = mode === 'screen';
 </StatBlock>
 
 <script>
-  import { onHashTarget } from '../../lib/hash-target';
+  import { onHashTarget } from '#site/lib/hash-target.ts';
 
   // The zone a link lands on is highlighted in the zone list by :target, and in the diagram here:
   // its shape is marked on load and on every new hash.

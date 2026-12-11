@@ -4,8 +4,8 @@
 // The caller's children are the row's `<li>` items.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import ChevronLeftIcon from '../../icons/ChevronLeft.tsx';
-import ChevronRightIcon from '../../icons/ChevronRight.tsx';
+import ChevronLeftIcon from '#site/icons/ChevronLeft.tsx';
+import ChevronRightIcon from '#site/icons/ChevronRight.tsx';
 import Button from './Button.tsx';
 import './shared.css';
 

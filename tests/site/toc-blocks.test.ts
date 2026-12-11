@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tocBlocks, tocMark, type TocItem } from '../../site/src/lib/accordion.ts';
+import { tocBlocks, tocMark, type TocItem } from '#site/lib/accordion.ts';
 
 const leaf = (id: string): TocItem => ({ id, label: id });
 

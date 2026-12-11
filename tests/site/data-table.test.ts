@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import DataTable from '../../site/src/components/shared/DataTable.tsx';
+import DataTable from '#site/components/shared/DataTable.tsx';
 
 const render = (props: Record<string, unknown>) => renderToString(h(DataTable as never, props as never));
 

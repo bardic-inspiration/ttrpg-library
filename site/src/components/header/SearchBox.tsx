@@ -4,15 +4,15 @@
 import EntryRow from '../shared/EntryRow.tsx';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { LibraryRecord, Registry } from '../../lib/gallery/config.ts';
+import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
 import {
   buildSuggestions,
   loadRulesIndex,
   OPEN_RECENT_EVENT,
   SEARCH_FIELD_ATTR,
   type RulesIndexItem,
-} from '../../lib/palette.ts';
-import SearchIcon from '../../icons/Search.tsx';
+} from '#site/lib/palette.ts';
+import SearchIcon from '#site/icons/Search.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
 import './search.css';
 

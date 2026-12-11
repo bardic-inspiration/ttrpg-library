@@ -7,10 +7,10 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import HoverPreview from '../../site/src/components/header/HoverPreview.tsx';
-import { NO_FACET_DATA, type Registry } from '../../site/src/lib/gallery/config.ts';
-import { resetRulesIndexLoader } from '../../site/src/lib/palette.ts';
-import { PREVIEW_GAP, RULE_HOVER_MS } from '../../site/src/lib/preview-popover.ts';
+import HoverPreview from '#site/components/header/HoverPreview.tsx';
+import { NO_FACET_DATA, type Registry } from '#site/lib/gallery/config.ts';
+import { resetRulesIndexLoader } from '#site/lib/palette.ts';
+import { PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/preview-popover.ts';
 
 const BASE = '/ttrpg-library/';
 const HREF = `${BASE}dnd-5e-2024/rules/glossary/#glossary-disadvantage`;

@@ -1,6 +1,6 @@
 // The exporter registry (docs/export.md#exporter-interface, docs/export.md#export-config): config/export.json lists the
 // exporters, in menu order, by id. The header's Export menu lists them (docs/export.md#controls).
-import config from '../../../config/export.json' with { type: 'json' };
+import config from '#config/export.json' with { type: 'json' };
 import { json } from './json.ts';
 import { open5e } from './open5e.ts';
 import { png } from './png.ts';

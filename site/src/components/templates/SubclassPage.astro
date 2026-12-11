@@ -2,10 +2,10 @@
 // The dnd-5e-2024 subclass page (registry template `subclass-page`, docs/rulesets.md#subclasses,
 // docs/site.md#templates): on screen, open feature cards on a level-medal `FeatureTimeline`; in
 // print/capture, compact `Level N: Name` sections preserving anchors and spell tables.
-import { anchorId } from '../../../../lib/rules';
-import type { ClassFeatureStats, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { featureHeading, featureLevel, subclassHeading } from '../../lib/class';
-import type { TemplateProps } from '../../lib/template';
+import { anchorId } from '#lib/rules.ts';
+import type { ClassFeatureStats, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { featureHeading, featureLevel, subclassHeading } from '#site/lib/class.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
 import Heading from './parts/Heading.astro';
 import RulesText from './parts/RulesText.astro';

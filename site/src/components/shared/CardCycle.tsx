@@ -8,10 +8,10 @@ import { render } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import Card from './Card.tsx';
 import { useCart } from '../cart/useCart.ts';
-import { cartKey } from '../../lib/cart.ts';
-import { collect } from '../../lib/collection.ts';
-import { CYCLE_FADE, CYCLE_INTERVAL, SINGLE_CARD_WIDTH, SWIPE_DISTANCE, createDeck, pickSlot, visibleCount } from '../../lib/card-cycle.ts';
-import type { EntryCardData } from '../../lib/entry-card.ts';
+import { cartKey } from '#site/lib/cart.ts';
+import { collect } from '#site/lib/collection.ts';
+import { CYCLE_FADE, CYCLE_INTERVAL, SINGLE_CARD_WIDTH, SWIPE_DISTANCE, createDeck, pickSlot, visibleCount } from '#site/lib/card-cycle.ts';
+import type { EntryCardData } from '#site/lib/entry-card.ts';
 import './card.css';
 
 export interface CardCycleProps {

@@ -2,8 +2,8 @@
 // creatures runs a ship's stations, and travel is a run of d100 checks, the crew member's skill plus the
 // ship system's rating, times 5, against each hazard's difficulty.
 
-import type { Issue, LinkTarget, RulesetModule } from '../../../../../rulesets/module.ts';
-import type { PhraseBook } from '../../../../../lib/wording/book.ts';
+import type { Issue, LinkTarget, RulesetModule } from '#rulesets/module.ts';
+import type { PhraseBook } from '#lib/wording/book.ts';
 import definition from './ruleset.json' with { type: 'json' };
 import phrasesJson from './phrases.json' with { type: 'json' };
 import tablesJson from './tables.json' with { type: 'json' };

@@ -4,22 +4,22 @@
 // source bands from the build. The page carries the templates' styles, which the preview pane's
 // fragments rely on (docs/site.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
 // `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
-import Gallery from './Gallery';
-import DataTable from '../shared/DataTable';
-import { entryNames, entryPath, loadEntries } from '../../lib/library';
-import { libraryFacetData, loadSchemas } from '../../lib/gallery/facet-data';
-import { galleryConfig, type LibraryRecord, type Registry } from '../../lib/gallery/config';
-import { rulesetRegistry } from '../../lib/gallery/library-url';
-import { sourceNames } from '../../lib/gallery/list';
-import { sortRecords } from '../../lib/gallery/view';
-import { loadRules, primitiveCards } from '../../lib/rules';
-import { entrySubtitle } from '../../lib/subtitle';
-import { entrySource } from '../../lib/contents-load';
-import { sourceBand, type SourceBandData } from '../../lib/source-band';
+import Gallery from './Gallery.tsx';
+import DataTable from '../shared/DataTable.tsx';
+import { entryNames, entryPath, loadEntries } from '#site/lib/library.ts';
+import { libraryFacetData, loadSchemas } from '#site/lib/gallery/facet-data.ts';
+import { galleryConfig, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { rulesetRegistry } from '#site/lib/gallery/library-url.ts';
+import { sourceNames } from '#site/lib/gallery/list.ts';
+import { sortRecords } from '#site/lib/gallery/view.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules.ts';
+import { entrySubtitle } from '#site/lib/subtitle.ts';
+import { entrySource } from '#site/lib/contents-load.ts';
+import { sourceBand, type SourceBandData } from '#site/lib/source-band.ts';
 // Imported for the templates' styles, which the preview fragments rely on.
 import PreviewEntry from './PreviewEntry.astro';
-import { facetValues } from '../../../../scripts/build-index/index';
-import { url } from '../../lib/url';
+import { facetValues } from '#scripts/build-index/index.ts';
+import { url } from '#site/lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 interface Props {

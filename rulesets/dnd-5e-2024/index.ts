@@ -1,7 +1,7 @@
 // The dnd-5e-2024 ruleset module (docs/rulesets.md#the-ruleset-module).
 
 import type { RulesetModule } from '../module.ts';
-import type { PhraseBook } from '../../lib/wording/book.ts';
+import type { PhraseBook } from '#lib/wording/book.ts';
 import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell } from './checks.ts';
 import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked, deriveSubclassLinked } from './classes.ts';
 import { deriveCharacter, deriveCharacterLinked } from './characters.ts';

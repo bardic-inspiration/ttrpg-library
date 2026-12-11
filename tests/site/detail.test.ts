@@ -3,18 +3,18 @@ import { join } from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
-import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
-import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
-import EntryMargin from '../../site/src/components/detail/EntryMargin.astro';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { copyLink } from '../../site/src/lib/copy-link.ts';
-import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
-import { buildMarginIndex } from '../../site/src/lib/margin.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import EntryActions from '#site/components/detail/EntryActions.tsx';
+import EntryDetail from '#site/components/detail/EntryDetail.astro';
+import EntryMargin from '#site/components/detail/EntryMargin.astro';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { copyLink } from '#site/lib/copy-link.ts';
+import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/library.ts';
+import { buildMarginIndex } from '#site/lib/margin.ts';
 import { createContainer } from './container.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 
@@ -758,7 +758,7 @@ describe('detail helpers and actions (docs/site.md#detail-page)', () => {
   });
 
   it('passes type-scoped facetData to detail pages instead of the full library facetData', async () => {
-    const route = (await import('../../site/src/pages/[ruleset]/[type]/[id].astro')) as unknown as {
+    const route = (await import('#site/pages/[ruleset]/[type]/[id].astro')) as unknown as {
       getStaticPaths: () => { params: { ruleset: string; type: string; id: string }; props: { facetData?: { names: Record<string, string>; groups: Record<string, unknown> } } }[];
     };
     const creaturePage = route.getStaticPaths().find((p) => p.params.type === 'creature' && p.props.facetData !== undefined);

@@ -5,9 +5,9 @@
 import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import { refLabels } from '../../../rulesets/dnd-5e-2024/refs.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { refLabels } from '#rulesets/dnd-5e-2024/refs.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

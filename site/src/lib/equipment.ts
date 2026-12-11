@@ -2,7 +2,7 @@
 // and the lines for each category. Lines that link (properties, mastery) are markdown with
 // `{ref:…}` tokens. Optional fields display only when present (docs/content-model.md#situational-fields).
 
-import type { Cost, EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { Cost, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { name, pluralOf, sayText } from './wording.ts';
 import type { PropertyLine } from './template.ts';

@@ -5,9 +5,9 @@
 // gallery card has one too; a page type (class, subclass, species) has none. Every page carries
 // the styles (layouts/Base.astro).
 import type { GetStaticPaths } from 'astro';
-import CaptureSource from '../../../../components/detail/CaptureSource.astro';
-import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../../lib/library';
-import { loadRules, primitiveCards } from '../../../../lib/rules';
+import CaptureSource from '#site/components/detail/CaptureSource.astro';
+import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/library.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules.ts';
 
 export const partial = true;
 

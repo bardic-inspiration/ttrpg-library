@@ -3,11 +3,11 @@
 // already run in build:index, so the data here is known good.
 
 import { nameWithTag } from './name-tag.ts';
-import { titleCase } from '../../../lib/wording/grammar.ts';
-import type { RefLabels, RulesetDefinition, RulesetModule } from '../../../rulesets/module.ts';
-import { GroupTree, anchorId, byName, cardedPrimitives, extensionPage, groupHeading, rulePaths, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '../../../lib/rules.ts';
-import type { Links } from '../../../scripts/validate/refs.ts';
-import { PUBLISHER } from '../../../rulesets/module.ts';
+import { titleCase } from '#lib/wording/grammar.ts';
+import type { RefLabels, RulesetDefinition, RulesetModule } from '#rulesets/module.ts';
+import { GroupTree, anchorId, byName, cardedPrimitives, extensionPage, groupHeading, rulePaths, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '#lib/rules.ts';
+import type { Links } from '#scripts/validate/refs.ts';
+import { PUBLISHER } from '#rulesets/module.ts';
 import registry from '@library/config/types.json' with { type: 'json' };
 import { allComponents, entryNames, linkAll, refPaths, refTargets, rulesetModule, type Entry, type LoadedEntry } from './library.ts';
 import type { Registry } from './gallery/config.ts';

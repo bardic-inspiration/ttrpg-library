@@ -3,10 +3,10 @@
 // ruleset's publisher, whom an author of "publisher" reads as, and the facets that read as chips.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import type { GroupTree, RulesData, RulesGroup } from '../../../../lib/rules.ts';
+import type { GroupTree, RulesData, RulesGroup } from '#lib/rules.ts';
 import { entryNames, loadEntries, type LoadedEntry } from '../library.ts';
 import { loadRules, rulesetPublishers } from '../rules.ts';
-import { isChip, type Schema } from '../../../../scripts/build-index/schema-walk.ts';
+import { isChip, type Schema } from '#scripts/build-index/schema-walk.ts';
 import type { FacetData, GroupInfo, Registry } from './config.ts';
 
 /** Every ruleset's schema files, by ruleset id and then file name, such as `common.schema.json`. */

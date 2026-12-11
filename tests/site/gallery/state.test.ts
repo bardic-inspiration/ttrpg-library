@@ -1,7 +1,7 @@
 // Gallery URL state (docs/site.md#gallery "URL state").
 import { beforeAll, describe, expect, it } from 'vitest';
-import { galleryConfig, sortChoices, validSort, type GalleryConfig } from '../../../site/src/lib/gallery/config.ts';
-import { parseQuery, toQuery } from '../../../site/src/lib/gallery/state.ts';
+import { galleryConfig, sortChoices, validSort, type GalleryConfig } from '#site/lib/gallery/config.ts';
+import { parseQuery, toQuery } from '#site/lib/gallery/state.ts';
 import { registry } from './helpers.ts';
 
 let library: GalleryConfig;

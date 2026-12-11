@@ -2,9 +2,9 @@
 // Hides the static 1–20 fallback table on mount, restores it for browser printing, and updates
 // a polite live region as the level slider moves or a subclass card toggles on the timeline.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ClassProgressionLabels, ProgressionLevel, ProgressionSubclass } from '../../../lib/class.ts';
-import Slider from '../../shared/Slider.tsx';
-import Tag from '../../shared/Tag.tsx';
+import type { ClassProgressionLabels, ProgressionLevel, ProgressionSubclass } from '#site/lib/class.ts';
+import Slider from '#site/components/shared/Slider.tsx';
+import Tag from '#site/components/shared/Tag.tsx';
 import './class-progression.css';
 
 export interface ClassProgressionProps {

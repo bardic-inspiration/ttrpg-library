@@ -1,8 +1,8 @@
 // Conditions to and from Open5e's Condition record (docs/export.md#open5e): the effects as one
 // description, in the form Open5e gives the SRD 5.2 conditions.
 
-import type { ConditionStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { nounFor, sayText } from '../../lib/wording.ts';
+import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { nounFor, sayText } from '#site/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, DOCUMENT_KEY, keyOf, type Record5e } from './document.ts';
 import { exportText, Skips, slug } from './text.ts';

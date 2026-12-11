@@ -2,7 +2,7 @@
 // (docs/site.md#detail-page, docs/site.md#breadcrumbs). Pure logic over library records and
 // session storage, so the island only renders and wires events.
 
-import { HOMEBREW, PUBLISHER } from '../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER } from '#rulesets/module.ts';
 import type { Crumb } from './breadcrumb.ts';
 import { cartKey } from './cart.ts';
 import {

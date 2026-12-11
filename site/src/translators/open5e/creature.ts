@@ -3,9 +3,9 @@
 // reads that text back into structured actions where its numbers match what the ruleset derives
 // from the imported inputs.
 
-import { attackBonus, crRow, deriveAction, diceAverage, saveDc, signed } from '../../../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../../../rulesets/dnd-5e-2024/index.ts';
-import { renderTokens } from '../../../../rulesets/dnd-5e-2024/tokens.ts';
+import { attackBonus, crRow, deriveAction, diceAverage, saveDc, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { renderTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type {
   Ability,
   Action,
@@ -18,10 +18,10 @@ import type {
   Ref,
   RefOrText,
   Size,
-} from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { ACTION_LISTS } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { actionBlock, languagesLine, shortName, spellcastingBlock } from '../../lib/creature.ts';
-import { name as word, phrases, titleCase } from '../../lib/wording.ts';
+} from '#rulesets/dnd-5e-2024/types.ts';
+import { ACTION_LISTS } from '#rulesets/dnd-5e-2024/types.ts';
+import { actionBlock, languagesLine, shortName, spellcastingBlock } from '#site/lib/creature.ts';
+import { name as word, phrases, titleCase } from '#site/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import {

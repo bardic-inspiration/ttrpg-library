@@ -4,10 +4,10 @@
 // list, worded through the phrase book. Tables are markdown pipe tables, with each feature and
 // spell a `{ref:…}` token, so they render with the site's table style.
 
-import { anchorId } from '../../../lib/rules.ts';
-import { levelFeatures, levelOf } from '../../../rulesets/dnd-5e-2024/classes.ts';
-import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
+import { anchorId } from '#lib/rules.ts';
+import { levelFeatures, levelOf } from '#rulesets/dnd-5e-2024/classes.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TocItem } from './accordion.ts';
 import { present } from './display.ts';
 import { renderInlineMarkdown, type TextRefs } from './markdown.ts';

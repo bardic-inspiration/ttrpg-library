@@ -5,12 +5,12 @@
 // the Attribution and GitHub links at its foot. Static: the frame (layouts/Base.astro) places it as
 // a column from the breakpoint, and the drawer script opens it over the page below it. The link to
 // the current page carries `aria-current="page"`; on a detail page, its type's.
-import { ATTRIBUTION_URL, REPO_URL } from '../../../../lib/site.ts';
-import type { Registry } from '../../lib/gallery/config';
-import { currentLink, sourcePath } from '../../lib/contents';
-import { loadContents } from '../../lib/contents-load';
-import { url } from '../../lib/url';
-import logo from '../../assets/logo.webp';
+import { ATTRIBUTION_URL, REPO_URL } from '#lib/site.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { currentLink, sourcePath } from '#site/lib/contents.ts';
+import { loadContents } from '#site/lib/contents-load.ts';
+import { url } from '#site/lib/url.ts';
+import logo from '#site/assets/logo.webp';
 import Count from '../shared/Count.tsx';
 
 interface Props {

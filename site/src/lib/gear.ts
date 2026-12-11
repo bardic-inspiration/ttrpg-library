@@ -2,8 +2,8 @@
 // view"): a row's facts line (a tool's ability, then weight and cost) and a preview's description,
 // variants, and labeled lines.
 
-import type { Primitive } from '../../../lib/rules.ts';
-import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { Primitive } from '#lib/rules.ts';
+import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { equipmentLines, variantsTable } from './equipment.ts';
 import { escapeHtml, escapeMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import type { RulesContext } from './rules.ts';

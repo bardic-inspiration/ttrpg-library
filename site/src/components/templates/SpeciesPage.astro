@@ -4,11 +4,11 @@
 // its traits, then each trait, a component, as a bold-italic titled paragraph anchored at
 // `#species-trait-<id>`, in the species' order. On screen: a table of contents, then each trait
 // open as a card on a compact `FeatureTimeline`, its medal a small dot.
-import { anchorId } from '../../../../lib/rules';
-import type { SpeciesStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { speciesIntro, speciesLines } from '../../lib/species';
-import type { TemplateProps } from '../../lib/template';
-import { type TocItem } from '../../lib/accordion';
+import { anchorId } from '#lib/rules.ts';
+import type { SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { speciesIntro, speciesLines } from '#site/lib/species.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { type TocItem } from '#site/lib/accordion.ts';
 import FeatureTimeline from './parts/FeatureTimeline.astro';
 import Facts from '../shared/Facts.astro';
 import RulesText from './parts/RulesText.astro';

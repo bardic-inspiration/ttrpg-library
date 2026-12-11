@@ -5,18 +5,18 @@
 
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { thumbnailDiagram } from '../../lib/diagram.ts';
-import { SITE_BASE } from '../../lib/site.ts';
+import { thumbnailDiagram } from '#lib/diagram.ts';
+import { SITE_BASE } from '#lib/site.ts';
 import { validateLibrary, type ValidationError, type ValidEntry, type ValidateOptions } from '../validate/index.ts';
 import { diagramPath } from '../validate/diagram.ts';
 import { MAP_TYPE } from '../validate/library.ts';
 import { entryZones, type Link } from '../validate/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
-import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '../../lib/rules.ts';
+import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '#lib/rules.ts';
 import { at, refKeys } from './facet-path.ts';
 import { buildRulesIndex, type RulesIndexItem } from './rules-index.ts';
 import { isFlag, type Schema, type SchemaSet } from './schema-walk.ts';
-import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '../../rulesets/module.ts';
+import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 
 /** One facet in config/types.json (docs/site.md#type-registry). */
 export interface Facet {

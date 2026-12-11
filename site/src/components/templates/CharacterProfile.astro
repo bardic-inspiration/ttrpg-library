@@ -4,7 +4,7 @@
 // sheet. Its identity, combat lines, abilities, skills and proficiencies, attacks, spellcasting, features,
 // and equipment, then in print and capture its description, which the detail page shows itself. It has
 // no fill-in boxes and nothing tracked at the table. Every number comes from the derived values.
-import type { CharacterStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
+import type { CharacterStats } from '#rulesets/dnd-5e-2024/types.ts';
 import {
   abilityRows,
   attackText,
@@ -20,9 +20,9 @@ import {
   spellcastingLines,
   spellLines,
   type Character,
-} from '../../lib/character';
-import { renderInlineMarkdown } from '../../lib/markdown';
-import type { TemplateProps } from '../../lib/template';
+} from '#site/lib/character.ts';
+import { renderInlineMarkdown } from '#site/lib/markdown.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
 import AbilityTable from './parts/AbilityTable.astro';
 import Heading from './parts/Heading.astro';
 import Facts from '../shared/Facts.astro';

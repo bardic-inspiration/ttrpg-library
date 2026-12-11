@@ -4,9 +4,9 @@
 // middle item, handles Reset filters when outside the set, and wires swipe and ←/→ navigation.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import ChevronLeftIcon from '../../icons/ChevronLeft.tsx';
-import ChevronRightIcon from '../../icons/ChevronRight.tsx';
-import { breadcrumbTrail } from '../../lib/breadcrumb.ts';
+import ChevronLeftIcon from '#site/icons/ChevronLeft.tsx';
+import ChevronRightIcon from '#site/icons/ChevronRight.tsx';
+import { breadcrumbTrail } from '#site/lib/breadcrumb.ts';
 import { syncBreadcrumb } from '../shell/breadcrumb-list.ts';
 import {
   detailBreadcrumb,
@@ -19,11 +19,11 @@ import {
   swipeDirection,
   type DetailEntry,
   type ResolvedSet,
-} from '../../lib/detail-set.ts';
-import { NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '../../lib/gallery/config.ts';
-import { clearSet } from '../../lib/gallery/preview.ts';
-import { loadLibrary } from '../../lib/library-view.ts';
-import { showToast } from '../../lib/toast.ts';
+} from '#site/lib/detail-set.ts';
+import { NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { clearSet } from '#site/lib/gallery/preview.ts';
+import { loadLibrary } from '#site/lib/library-view.ts';
+import { showToast } from '#site/lib/toast.ts';
 import Button, { LinkButton } from '../shared/Button.tsx';
 import './detail-nav.css';
 

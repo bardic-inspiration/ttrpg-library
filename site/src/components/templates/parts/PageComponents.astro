@@ -4,14 +4,14 @@
 // lands. Rules text alone reads as paragraphs; any other stats as labeled lines. On screen they
 // are an accordion page's sections (docs/site.md#accordion-pages): a table of contents, then each
 // component collapsed.
-import { anchorId } from '../../../../../lib/rules';
-import { genericLines } from '../../../lib/generic';
-import type { TextRefs } from '../../../lib/markdown';
-import type { TemplateMode } from '../../../lib/template';
+import { anchorId } from '#lib/rules.ts';
+import { genericLines } from '#site/lib/generic.ts';
+import type { TextRefs } from '#site/lib/markdown.ts';
+import type { TemplateMode } from '#site/lib/template.ts';
 import Accordion from './Accordion.astro';
-import Facts from '../../shared/Facts.astro';
+import Facts from '#site/components/shared/Facts.astro';
 import RulesText from './RulesText.astro';
-import Contents from '../../shared/Contents.astro';
+import Contents from '#site/components/shared/Contents.astro';
 
 interface Props {
   components: { entry: { type: string; id: string; name: string; stats: unknown } }[];

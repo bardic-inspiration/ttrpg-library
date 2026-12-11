@@ -3,12 +3,12 @@
 // bonuses are authored, and are only formatted here. Optional fields display
 // by presence alone (docs/content-model.md#situational-fields).
 
-import { signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { present, whenPresent } from './display.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
 import { concat, countOf, forField, omitFields, whenOmitted, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
-import type { BaseItem, ItemSpell, ItemStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { BaseItem, ItemSpell, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 
 /** The rarity as SRD 5.2 prints it: "Very Rare", "Rarity Varies", or each variant's rarity: "Uncommon (+1), Rare (+2), or Very Rare (+3)". */
 function rarityText(s: ItemStats): Phrase {

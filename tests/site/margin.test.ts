@@ -3,9 +3,9 @@
 // link section grouping (rules as term chips, "Rules referenced" / "Mentions", page's source first
 // and other sources flagged), and the "Show all <n>" expander.
 import { afterEach, describe, expect, it } from 'vitest';
-import { bodyHeadings, initMarginMore } from '../../site/src/lib/detail.ts';
-import { isDifferentSource, marginLinkSections } from '../../site/src/lib/margin.ts';
-import type { RefGroup, RefTarget } from '../../site/src/lib/refs.ts';
+import { bodyHeadings, initMarginMore } from '#site/lib/detail.ts';
+import { isDifferentSource, marginLinkSections } from '#site/lib/margin.ts';
+import type { RefGroup, RefTarget } from '#site/lib/refs.ts';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -240,9 +240,9 @@ describe('initMarginMore (docs/site.md#detail-page)', () => {
 
 describe('buildMarginIndex component targets (docs/site.md#detail-page)', () => {
   it('records each component target with its parent type so margin rows take the parent accent', async () => {
-    const { buildMarginIndex } = await import('../../site/src/lib/margin.ts');
-    const { loadLibrary } = await import('../../site/src/lib/library.ts');
-    const registryJson = (await import('../../config/types.json', { with: { type: 'json' } })).default;
+    const { buildMarginIndex } = await import('#site/lib/margin.ts');
+    const { loadLibrary } = await import('#site/lib/library.ts');
+    const registryJson = (await import('#config/types.json', { with: { type: 'json' } })).default;
     const { fixtureLibrary } = await import('./library-fixtures.ts');
     const lib = await fixtureLibrary();
     const subclassFeature = {

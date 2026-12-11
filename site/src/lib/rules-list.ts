@@ -3,8 +3,8 @@
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 
 import { Lexer, type Tokens } from 'marked';
-import { byName, groupHeading, type PageBlock, type Primitive } from '../../../lib/rules.ts';
-import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import { byName, groupHeading, type PageBlock, type Primitive } from '#lib/rules.ts';
+import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { conditionListItems } from './condition.ts';
 import { renderInlineMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import { blockPrimitives, tagLabel, type RulesContext } from './rules.ts';

@@ -2,8 +2,8 @@
 // A list of entry links with a search box that narrows it as you type (docs/site.md#rules-pages):
 // the extensions at the bottom of a rules page.
 // Without JavaScript the whole list shows.
-import { fold } from '../../lib/fold';
-import { url } from '../../lib/url';
+import { fold } from '#site/lib/fold.ts';
+import { url } from '#site/lib/url.ts';
 import SearchField from '../shared/SearchField.tsx';
 
 interface Props {
@@ -27,7 +27,7 @@ const id = `searchable-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 </div>
 
 <script>
-  import { fold } from '../../lib/fold';
+  import { fold } from '#site/lib/fold.ts';
 
   for (const list of document.querySelectorAll<HTMLElement>('[data-searchable-list]')) {
     const input = list.querySelector('input');

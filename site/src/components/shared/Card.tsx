@@ -7,11 +7,11 @@
 // and a click outside its links previews it, so only its name opens its page
 // (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
 import type { ComponentChildren } from 'preact';
-import type { CardConfig, LibraryRecord } from '../../lib/gallery/config.ts';
-import { isHomebrew } from '../../lib/gallery/list.ts';
-import { sentence, type PhraseBook } from '../../../../lib/wording/book.ts';
-import { counted, list } from '../../../../lib/wording/grammar.ts';
-import { toPlain } from '../../../../lib/wording/phrase.ts';
+import type { CardConfig, LibraryRecord } from '#site/lib/gallery/config.ts';
+import { isHomebrew } from '#site/lib/gallery/list.ts';
+import { sentence, type PhraseBook } from '#lib/wording/book.ts';
+import { counted, list } from '#lib/wording/grammar.ts';
+import { toPlain } from '#lib/wording/phrase.ts';
 import CardLink, { linkedCard } from './CardLink.tsx';
 import Media from './Media.tsx';
 import Tag from './Tag.tsx';

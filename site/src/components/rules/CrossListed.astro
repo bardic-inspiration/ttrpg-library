@@ -2,10 +2,10 @@
 // A cross-listed primitive on a rules page (docs/site.md#rules-pages): its name and its type in
 // brackets, "Blinded [Condition]", linked to its section on its own page. It has no anchor here,
 // since it's shown only there.
-import { ruleKey, type Primitive } from '../../../../lib/rules';
-import { nameWithTag } from '../../lib/name-tag';
-import { tagLabel, type RulesContext } from '../../lib/rules';
-import { url } from '../../lib/url';
+import { ruleKey, type Primitive } from '#lib/rules.ts';
+import { nameWithTag } from '#site/lib/name-tag.ts';
+import { tagLabel, type RulesContext } from '#site/lib/rules.ts';
+import { url } from '#site/lib/url.ts';
 import Heading from '../templates/parts/Heading.astro';
 
 interface Props {

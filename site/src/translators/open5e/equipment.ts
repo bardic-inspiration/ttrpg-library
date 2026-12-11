@@ -1,8 +1,8 @@
 // Equipment to and from Open5e's Item record (docs/export.md#open5e): weapons and armor through
 // its weapon and armor summaries, other equipment by its category.
 
-import type { DerivedEquipment, EquipmentStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { name as word } from '../../lib/wording.ts';
+import type { DerivedEquipment, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { name as word } from '#site/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import { exportText, resolveName, Skips, slug } from './text.ts';

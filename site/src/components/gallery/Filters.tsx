@@ -5,17 +5,17 @@
 // controls. The values and counts come from lib/gallery/menu.ts.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { FilterDef } from '../../lib/gallery/config.ts';
-import type { FilterValue } from '../../lib/gallery/state.ts';
-import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type TypeOption, type ValueNode } from '../../lib/gallery/menu.ts';
-import { presetText, rangeText } from '../../lib/gallery/list.ts';
-import { parseNumber } from '../../lib/gallery/values.ts';
+import type { FilterDef } from '#site/lib/gallery/config.ts';
+import type { FilterValue } from '#site/lib/gallery/state.ts';
+import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type TypeOption, type ValueNode } from '#site/lib/gallery/menu.ts';
+import { presetText, rangeText } from '#site/lib/gallery/list.ts';
+import { parseNumber } from '#site/lib/gallery/values.ts';
 import Count from '../shared/Count.tsx';
-import { formatValue } from '../../lib/format.ts';
-import ChevronDownIcon from '../../icons/ChevronDown.tsx';
-import SortIcon from '../../icons/Sort.tsx';
+import { formatValue } from '#site/lib/format.ts';
+import ChevronDownIcon from '#site/icons/ChevronDown.tsx';
+import SortIcon from '#site/icons/Sort.tsx';
 import SearchField from '../shared/SearchField.tsx';
-import { fold } from '../../lib/fold.ts';
+import { fold } from '#site/lib/fold.ts';
 import { Checkbox, Chip, Radio, PressButton, SegmentedControl } from '../shared/Controls.tsx';
 import Popover from '../shared/Popover.tsx';
 

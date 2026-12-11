@@ -5,7 +5,7 @@
 // page (docs/site.md#rules-pages) and every source page
 // (docs/site.md#source-pages).
 
-import { SITE_BASE } from '../../lib/site.ts';
+import { SITE_BASE } from '#lib/site.ts';
 
 export interface IndexRecord {
   id: string;

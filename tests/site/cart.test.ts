@@ -5,9 +5,9 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import EntryCart from '../../site/src/components/cart/EntryCart.tsx';
-import Gallery from '../../site/src/components/gallery/Gallery.tsx';
-import HeaderActions from '../../site/src/components/header/HeaderActions.tsx';
+import EntryCart from '#site/components/cart/EntryCart.tsx';
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import HeaderActions from '#site/components/header/HeaderActions.tsx';
 import {
   CART_EVENT,
   CART_STORAGE_KEY,
@@ -18,8 +18,8 @@ import {
   setInCart,
   writeCart,
   type CartStore,
-} from '../../site/src/lib/cart.ts';
-import { resetView } from '../../site/src/lib/library-view.ts';
+} from '#site/lib/cart.ts';
+import { resetView } from '#site/lib/library-view.ts';
 import { fixtureRecords } from './gallery/helpers.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 

@@ -3,9 +3,9 @@
 // shows, a spawn table's and a loot part's rows in difficulty order, and the cards a part embeds.
 // Composed text goes through the wording layer (docs/site.md#wording).
 
-import { DIFFICULTIES } from '../../../rulesets/dnd-5e-2024/difficulty.ts';
-import type { Difficulty, LootRow, Part, Show, SpawnRow } from '../../../rulesets/dnd-5e-2024/types.ts';
-import { refObjectKey } from '../../../scripts/validate/refs.ts';
+import { DIFFICULTIES } from '#rulesets/dnd-5e-2024/difficulty.ts';
+import type { Difficulty, LootRow, Part, Show, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
+import { refObjectKey } from '#scripts/validate/refs.ts';
 import type { LoadedEntry } from './library.ts';
 import type { TextRefs } from './markdown.ts';
 import type { TemplateMode } from './template.ts';

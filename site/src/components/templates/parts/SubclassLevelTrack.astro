@@ -2,9 +2,9 @@
 // 20-cell level track in a subclass detail hero's footer (docs/site.md#detail-page): solid subclass
 // cells jump to `#class-feature-<first>` below, soft class-tint cells link to the parent class,
 // and under-track labels span non-overlapping columns bounded to 21.
-import type { ClassFeatureStats, LinkedSubclassParent } from '../../../../../rulesets/dnd-5e-2024/types.ts';
-import { subclassTrackData } from '../../../lib/class';
-import LevelBadge from '../../shared/LevelBadge.astro';
+import type { ClassFeatureStats, LinkedSubclassParent } from '#rulesets/dnd-5e-2024/types.ts';
+import { subclassTrackData } from '#site/lib/class.ts';
+import LevelBadge from '#site/components/shared/LevelBadge.astro';
 
 interface Props {
   parent: LinkedSubclassParent;

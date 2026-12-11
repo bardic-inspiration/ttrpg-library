@@ -2,8 +2,8 @@
 // subtitle extraction, and Copy link. Source issues aren't shown: an entry page links nothing on
 // GitHub outside the contents sidebar's foot.
 
-import licenses from '../../../config/licenses.json' with { type: 'json' };
-import type { Licenses } from '../../../lib/licenses.ts';
+import licenses from '#config/licenses.json' with { type: 'json' };
+import type { Licenses } from '#lib/licenses.ts';
 import { sectionId } from './accordion.ts';
 import { present } from './display.ts';
 import { renderMarkdown, type TextRefs } from './markdown.ts';

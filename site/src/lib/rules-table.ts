@@ -2,8 +2,8 @@
 // Equipment reads as its labeled lines (cost, weight, capacity, vehicle statistics) and a
 // description column; any other primitive as its rules text.
 
-import type { Primitive } from '../../../lib/rules.ts';
-import type { EquipmentStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { Primitive } from '#lib/rules.ts';
+import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { costText, equipmentLines, weightText } from './equipment.ts';
 
 /** What a table's rows are made from: a member, or a delineator naming the members after it. */

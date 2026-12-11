@@ -1,8 +1,8 @@
 // What every type template shares (docs/site.md#templates): the props it takes, its
 // render modes, and which component the registry's `template` name selects.
 
-import type { RulesetModule } from '../../../rulesets/module.ts';
-import type { Link } from '../../../scripts/validate/refs.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import type { Link } from '#scripts/validate/refs.ts';
 import type { Entry, LoadedEntry } from './library.ts';
 import { STAT_BLOCK_CONFIGS } from './templates.ts';
 

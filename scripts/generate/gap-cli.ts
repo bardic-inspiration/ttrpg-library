@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PROJECT_ROOT } from '../validate/schema.ts';
 import { loadDefaults } from './defaults.ts';
-import type { GapRecord } from '../../lib/buckets.ts';
+import type { GapRecord } from '#lib/buckets.ts';
 import { pickGap, type GapRegistry } from './gap.ts';
 
 const library = await readFile(join(PROJECT_ROOT, 'site/public/library.json'), 'utf8').catch(() => {

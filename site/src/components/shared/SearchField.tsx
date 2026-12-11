@@ -3,7 +3,7 @@
 // (lib/fold.ts), so every list narrows the same way. A Preact component that needs no behavior of
 // its own, so Astro pages render it statically and wire the input by its `attrs`.
 import type { RefObject } from 'preact';
-import SearchIcon from '../../icons/Search.tsx';
+import SearchIcon from '#site/icons/Search.tsx';
 import './shared.css';
 
 export interface SearchFieldProps {

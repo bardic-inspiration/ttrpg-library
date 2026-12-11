@@ -22,10 +22,10 @@ import {
   withNote,
   word,
   type PhraseBook,
-} from '../../lib/wording/index.ts';
-import { phrases } from '../../rulesets/dnd-5e-2024/index.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import registry from '../../config/types.json' with { type: 'json' };
+} from '#lib/wording/index.ts';
+import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import registry from '#config/types.json' with { type: 'json' };
 
 describe('casing', () => {
   it('title-cases with minor words lowercase but first, across hyphens and slashes', () => {

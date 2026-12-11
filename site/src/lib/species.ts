@@ -1,7 +1,7 @@
 // Text for a dnd-5e-2024 species (docs/rulesets.md#species): its Creature Type, Size, and Speed
 // lines, and the sentence that opens its traits, from the phrase book.
 
-import type { SpeciesStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { list, name, sayText, toPlain, withArticle, withNote } from './wording.ts';
 import type { PropertyLine } from './template.ts';
 

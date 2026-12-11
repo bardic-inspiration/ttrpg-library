@@ -1,7 +1,7 @@
 // Former type keys (docs/site.md#type-registry `formerly`, docs/site.md#redirects): a renamed type's old
 // URLs, print keys, and type filters keep working (P9: stable URLs).
 
-import type { Registry } from '../../../scripts/build-index/index.ts';
+import type { Registry } from '#scripts/build-index/index.ts';
 
 /** One former key of a registered type. */
 export interface FormerType {

@@ -14,12 +14,12 @@ import {
   validateWithText,
   type LoadedRuleset,
 } from './schema.ts';
-import { ruleNames, type RulesData } from '../../lib/rules.ts';
+import { ruleNames, type RulesData } from '#lib/rules.ts';
 import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type LinkEnds } from './rules.ts';
-import { termMatcher } from '../../lib/text.ts';
-import { HOMEBREW, isOfficial, PUBLISHER } from '../../rulesets/module.ts';
-import { accepts, checkLicenses, type Licenses } from '../../lib/licenses.ts';
-import { directivesAt, textDirectivesProblems, typeDirectives } from '../../lib/directives/registry.ts';
+import { termMatcher } from '#lib/text.ts';
+import { HOMEBREW, isOfficial, PUBLISHER } from '#rulesets/module.ts';
+import { accepts, checkLicenses, type Licenses } from '#lib/licenses.ts';
+import { directivesAt, textDirectivesProblems, typeDirectives } from '#lib/directives/registry.ts';
 import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, stringsIn } from './text.ts';
 import { listEntryFiles } from './walk.ts';
 

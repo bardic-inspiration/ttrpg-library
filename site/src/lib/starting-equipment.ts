@@ -2,7 +2,7 @@
 // options, each a list of items and coins, worded through the phrase book. The result is markdown,
 // with each ref a `{ref:…}` token, so it renders as the target's name linked to its rules anchor or page.
 
-import type { StartingItem, StartingOption } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import { concat, joinWith, link, list, markdown, pluralLink, say, sayMarkdown, toMarkdown, withNote, type Phrase } from './wording.ts';
 
 /** One item: "Robe", "Parchment (10 sheets)", "2 Daggers", or text as written. */

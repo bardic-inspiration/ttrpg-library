@@ -1,12 +1,12 @@
 // PNG export (docs/export.md#png, docs/export.md#export-config): which entries capture wide, the
 // files one or several entries download as, and a failed capture.
 import { describe, expect, it } from 'vitest';
-import config from '../../config/export.json' with { type: 'json' };
-import { captureUrl, isWide, png } from '../../site/src/exporters/png.ts';
-import { DIAGRAM_STYLES, inlineDiagramStyles } from '../../site/src/lib/capture.ts';
-import { crc32, zip } from '../../site/src/lib/zip.ts';
-import { EntryError, type CaptureRequest, type EntryKey, type ExportFile } from '../../site/src/exporters/types.ts';
-import type { Entry } from '../../site/src/lib/library.ts';
+import config from '#config/export.json' with { type: 'json' };
+import { captureUrl, isWide, png } from '#site/exporters/png.ts';
+import { DIAGRAM_STYLES, inlineDiagramStyles } from '#site/lib/capture.ts';
+import { crc32, zip } from '#site/lib/zip.ts';
+import { EntryError, type CaptureRequest, type EntryKey, type ExportFile } from '#site/exporters/types.ts';
+import type { Entry } from '#site/lib/library.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();
@@ -131,7 +131,7 @@ describe('the zip (site/src/lib/zip.ts)', () => {
 describe('PNG capture source (docs/export.md#png, docs/styling.md#styling-system)', () => {
   async function render(loaded: ReturnType<typeof lib.byId>): Promise<string> {
     const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
-    const { default: CaptureSource } = await import('../../site/src/components/detail/CaptureSource.astro');
+    const { default: CaptureSource } = await import('#site/components/detail/CaptureSource.astro');
     const { createContainer } = await import('./container.ts');
     const container = await createContainer();
     return container.renderToString(CaptureSource, { props: { loaded, names: lib.names } });

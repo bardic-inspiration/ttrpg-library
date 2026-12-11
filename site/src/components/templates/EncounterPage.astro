@@ -3,13 +3,13 @@
 // docs/site.md#parts): its name and summary, then its parts in order, each ref as its `show`
 // says. In print and capture, links read as names, and the description, which the detail page
 // shows itself as lore, follows the parts.
-import type { EncounterStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import type { ArrangementContext } from '../../lib/arrangement';
-import { diagramSource } from '../../lib/map';
-import type { TemplateProps } from '../../lib/template';
-import { entryKey } from '../../../../scripts/validate/refs';
+import type { EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { ArrangementContext } from '#site/lib/arrangement.ts';
+import { diagramSource } from '#site/lib/map.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { entryKey } from '#scripts/validate/refs.ts';
 import registry from '@library/config/types.json';
-import { typeDirectives } from '../../../../lib/directives/registry';
+import { typeDirectives } from '#lib/directives/registry.ts';
 import Parts from '../arrangement/Parts.astro';
 import LoreBlock from './parts/LoreBlock.astro';
 import StatBlock from './parts/StatBlock.astro';

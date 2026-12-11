@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { deriveCreature } from '../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import type { CreatureStats } from '../../rulesets/dnd-5e-2024/types.ts';
+import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import {
   abilityRows,
   actionBlock,
@@ -18,7 +18,7 @@ import {
   speedLine,
   spellcastingBlock,
   type ActionBlock,
-} from '../../site/src/lib/creature.ts';
+} from '#site/lib/creature.ts';
 import { cinderHound } from '../helpers.ts';
 
 const plain = (block: ActionBlock) => `${block.name}. ${block.body}`;

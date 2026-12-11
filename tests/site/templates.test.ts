@@ -1,8 +1,8 @@
 import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import type { Entry } from '../../site/src/lib/library.ts';
-import { templateFor } from '../../site/src/lib/template.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import type { Entry } from '#site/lib/library.ts';
+import { templateFor } from '#site/lib/template.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();
@@ -37,8 +37,8 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     const { entry } = lib.byId('cinder-hound');
     const { actions: _actions, traits: _traits, ...rest } = entry.stats as Record<string, unknown>;
     const stats = { ...rest, reactions: [{ name: 'Shriek', kind: 'other', text: 'The hound shrieks.' }] };
-    const { deriveCreature } = await import('../../rulesets/dnd-5e-2024/derive.ts');
-    const { tables } = await import('../../rulesets/dnd-5e-2024/index.ts');
+    const { deriveCreature } = await import('#rulesets/dnd-5e-2024/derive.ts');
+    const { tables } = await import('#rulesets/dnd-5e-2024/index.ts');
     const derived = deriveCreature(stats as never, tables) as unknown as Record<string, unknown>;
     const html = await render({ ...entry, stats }, derived);
     expect(html).not.toMatch(/>Actions</);
@@ -90,7 +90,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
   });
 
   it('renders AbilityTable with proficient save class on screen and table in print/capture', async () => {
-    const AbilityTable = (await import('../../site/src/components/templates/parts/AbilityTable.astro')).default;
+    const AbilityTable = (await import('#site/components/templates/parts/AbilityTable.astro')).default;
     const rows = [
       { ability: 'STR', score: 16, mod: '+3', save: '+3' },
       { ability: 'DEX', score: 14, mod: '+2', save: '+5' },
@@ -266,9 +266,9 @@ describe('generic template (docs/site.md#templates)', () => {
 
 describe('the registry names a template that resolves (docs/site.md#templates)', () => {
   it('maps every `template` in config/types.json to a page template or a config', async () => {
-    const registry = (await import('../../config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
-    const { PAGE_TEMPLATES } = await import('../../site/src/lib/template.ts');
-    const { STAT_BLOCK_CONFIGS } = await import('../../site/src/lib/templates.ts');
+    const registry = (await import('#config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
+    const { PAGE_TEMPLATES } = await import('#site/lib/template.ts');
+    const { STAT_BLOCK_CONFIGS } = await import('#site/lib/templates.ts');
     const names = Object.values(registry).flatMap(({ types }) => Object.values(types).flatMap(({ template }) => (template === undefined ? [] : [template])));
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {

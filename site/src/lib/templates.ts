@@ -14,7 +14,7 @@ import type {
   ItemStats,
   SpellStats,
   StatBlock,
-} from '../../../rulesets/dnd-5e-2024/types.ts';
+} from '#rulesets/dnd-5e-2024/types.ts';
 import { backgroundLines } from './background.ts';
 import {
   abilityRows,

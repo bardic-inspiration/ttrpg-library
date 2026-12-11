@@ -3,7 +3,7 @@
 // line naming it the next version, linking to the same path on production. Production may not
 // have the page yet, so the link checks it once the page loads and points to production's Library
 // when it isn't there.
-import { PRODUCTION_BASE, productionPath } from '../../../lib/site.ts';
+import { PRODUCTION_BASE, productionPath } from '#lib/site.ts';
 
 const href = productionPath(Astro.url.pathname);
 ---
@@ -19,7 +19,7 @@ const href = productionPath(Astro.url.pathname);
 </aside>
 
 <script>
-  import { checkPreviewLink } from '../lib/preview';
+  import { checkPreviewLink } from '../lib/preview.ts';
 
   const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]');
   if (link) void checkPreviewLink(link);

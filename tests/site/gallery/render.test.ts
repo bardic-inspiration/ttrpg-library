@@ -2,14 +2,14 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
-import { FilterControl } from '../../../site/src/components/gallery/Filters.tsx';
-import DataTable from '../../../site/src/components/shared/DataTable.tsx';
-import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { chipFacets, loadSchemas } from '../../../site/src/lib/gallery/facet-data.ts';
-import { libraryMenu } from '../../../site/src/lib/gallery/menu.ts';
-import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
-import registry from '../../../config/types.json' with { type: 'json' };
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import { FilterControl } from '#site/components/gallery/Filters.tsx';
+import DataTable from '#site/components/shared/DataTable.tsx';
+import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { chipFacets, loadSchemas } from '#site/lib/gallery/facet-data.ts';
+import { libraryMenu } from '#site/lib/gallery/menu.ts';
+import { parseQuery } from '#site/lib/gallery/state.ts';
+import registry from '#config/types.json' with { type: 'json' };
 import { fixtureRecords, record, whole } from './helpers.ts';
 
 let records: LibraryRecord[];

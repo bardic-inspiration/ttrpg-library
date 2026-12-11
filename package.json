@@ -3,6 +3,14 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#config/*": "./config/*",
+    "#lib/*": "./lib/*",
+    "#rulesets/*": "./rulesets/*",
+    "#scripts/*": "./scripts/*",
+    "#site/*": "./site/src/*",
+    "#tests/*": "./tests/*"
+  },
   "license": "MIT",
   "engines": {
     "node": ">=22 <23"

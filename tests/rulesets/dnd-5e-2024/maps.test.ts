@@ -5,12 +5,12 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import { checkDiagram } from '../../../scripts/validate/diagram.ts';
-import { checkMapDiagram } from '../../../scripts/validate/library.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { checkDiagram } from '#scripts/validate/diagram.ts';
+import { checkMapDiagram } from '#scripts/validate/library.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

@@ -3,11 +3,11 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { featuresTable } from '../../../site/src/lib/class.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { ClassStats, DerivedClass, LinkedClass } from '../../../rulesets/dnd-5e-2024/types.ts';
-import { isOfficial, linkedLibrary } from '../../../rulesets/module.ts';
-import { FIXTURES } from '../../helpers.ts';
+import { featuresTable } from '#site/lib/class.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import type { ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
+import { isOfficial, linkedLibrary } from '#rulesets/module.ts';
+import { FIXTURES } from '#tests/helpers.ts';
 
 const CONTENT = join(import.meta.dirname, '../../../content/dnd-5e-2024');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));

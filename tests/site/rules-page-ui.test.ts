@@ -2,8 +2,8 @@
 // contents items, Copy link toast confirmation, and current-section highlighting.
 import { describe, expect, it, vi } from 'vitest';
 import { Window } from 'happy-dom';
-import { copyHref, copyLink } from '../../site/src/lib/copy-link.ts';
-import { filterRulesSections, markCurrentSection } from '../../site/src/lib/rules-page.ts';
+import { copyHref, copyLink } from '#site/lib/copy-link.ts';
+import { filterRulesSections, markCurrentSection } from '#site/lib/rules-page.ts';
 
 function dom(html: string) {
   const win = new Window();

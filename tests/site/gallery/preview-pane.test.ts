@@ -6,10 +6,10 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Gallery, { type Media } from '../../../site/src/components/gallery/Gallery.tsx';
-import type { FacetData, LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { resetPageCart } from '../../../site/src/lib/cart.ts';
-import { SET_STORAGE_KEY, onControl, queryStorageKey } from '../../../site/src/lib/gallery/preview.ts';
+import Gallery, { type Media } from '#site/components/gallery/Gallery.tsx';
+import type { FacetData, LibraryRecord } from '#site/lib/gallery/config.ts';
+import { resetPageCart } from '#site/lib/cart.ts';
+import { SET_STORAGE_KEY, onControl, queryStorageKey } from '#site/lib/gallery/preview.ts';
 import { record } from './helpers.ts';
 
 const records: LibraryRecord[] = [

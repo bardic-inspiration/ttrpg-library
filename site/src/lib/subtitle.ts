@@ -3,7 +3,7 @@
 // template uses, with refs read by name. A list row shows it under the name; a card when it says
 // more than the type's label.
 
-import type { CharacterStats, CreatureStats, EquipmentStats, FeatStats, ItemStats, MapStats, SpellStats, SubclassStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { CharacterStats, CreatureStats, EquipmentStats, FeatStats, ItemStats, MapStats, SpellStats, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { classLevels } from './character.ts';
 import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
@@ -12,7 +12,7 @@ import { subtitleLine } from './item.ts';
 import type { Entry } from './library.ts';
 import { renderInlineMarkdown } from './markdown.ts';
 import { baseLookup } from './rules.ts';
-import type { RulesData } from '../../../lib/rules.ts';
+import type { RulesData } from '#lib/rules.ts';
 import { levelLine } from './spell.ts';
 import { templateFor } from './template.ts';
 

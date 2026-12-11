@@ -3,8 +3,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadExportItems, resolveIO } from '../../site/src/exporters/io.ts';
-import { fetchFresh } from '../../site/src/lib/fetch-fresh.ts';
+import { loadExportItems, resolveIO } from '#site/exporters/io.ts';
+import { fetchFresh } from '#site/lib/fetch-fresh.ts';
 
 const ok = () => new Response('{}', { status: 200 });
 

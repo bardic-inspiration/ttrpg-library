@@ -3,7 +3,7 @@
 // field's label, which the display adds where it needs one (docs/content-model.md#display). Enum values read
 // their names from the phrase book's vocabulary (docs/site.md#wording).
 
-import { titleCase } from '../../../lib/wording/grammar.ts';
+import { titleCase } from '#lib/wording/grammar.ts';
 
 const FRACTIONS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
 

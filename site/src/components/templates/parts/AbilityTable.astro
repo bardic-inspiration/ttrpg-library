@@ -3,8 +3,8 @@
 // Every number arrives formatted from the derived values. On screen they render as a strip of six
 // boxes (three across in two-column creature mode and on narrow sheets), marking proficient saves;
 // print and capture keep the ability table.
-import type { TemplateMode } from '../../../lib/template';
-import DataTable, { type AbilityRow } from '../../shared/DataTable.tsx';
+import type { TemplateMode } from '#site/lib/template.ts';
+import DataTable, { type AbilityRow } from '#site/components/shared/DataTable.tsx';
 
 interface Props {
   rows: AbilityRow[];

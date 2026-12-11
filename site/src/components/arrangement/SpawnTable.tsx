@@ -1,10 +1,10 @@
 // A `spawn-table` part's table (docs/site.md#parts): a row each, low to high, with its range on
 // the roll when the table has one, its difficulty, and its creature lines. The roll's header is the
 // die's icon when it names one.
-import { byDifficulty, difficultyName, rangeText, refView, type ArrangementContext } from '../../lib/arrangement';
-import type { Difficulty, SpawnRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import Die from '../../icons/Die.tsx';
-import { dieOf } from '../../icons/die.ts';
+import { byDifficulty, difficultyName, rangeText, refView, type ArrangementContext } from '#site/lib/arrangement.ts';
+import type { Difficulty, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
+import Die from '#site/icons/Die.tsx';
+import { dieOf } from '#site/icons/die.ts';
 import DataTable from '../shared/DataTable.tsx';
 import PartRefs from './PartRefs.tsx';
 

@@ -6,14 +6,14 @@
 // tokens render, plain fields are escaped, and labels such as "Hit:" are
 // italic. Templates render them through ./markdown.ts.
 
-import { printMinus, signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import { renderTokens } from '../../../rulesets/dnd-5e-2024/tokens.ts';
+import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { renderTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 import { present, whenPresent } from './display.ts';
 import { formatCr } from './format.ts';
 import { escapeMarkdown } from './markdown.ts';
 import { refOrTextName } from './refs.ts';
-import { vocabularyName } from '../../../lib/wording/book.ts';
+import { vocabularyName } from '#lib/wording/book.ts';
 import { capitalize, concat, joinWith, link, list, name, phrases, pluralLink, pluralOf, say, sayMarkdown, sayText, titleCase, toMarkdown, toPlain, withNote } from './wording.ts';
 import type { PropertyLine } from './template.ts';
 import type {
@@ -23,7 +23,7 @@ import type {
   DerivedCreature,
   DerivedStatBlock,
   RefOrText,
-} from '../../../rulesets/dnd-5e-2024/types.ts';
+} from '#rulesets/dnd-5e-2024/types.ts';
 
 export interface ActionBlock {
   /** Plain text. */

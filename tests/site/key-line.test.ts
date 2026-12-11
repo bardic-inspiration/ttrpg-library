@@ -2,12 +2,12 @@
 // its slots read through the facets' formats, and the type's label where a type has none or an
 // entry lacks a slot's facet.
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import { sentenceSlots, type PhraseBook } from '../../lib/wording/index.ts';
-import { phrases } from '../../rulesets/dnd-5e-2024/index.ts';
-import type { FilterDef, Registry } from '../../site/src/lib/gallery/config.ts';
-import { keyLine, keyLineKey, slotName } from '../../site/src/lib/key-line.ts';
-import { landingRecords } from '../../site/src/lib/landing-load.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { sentenceSlots, type PhraseBook } from '#lib/wording/index.ts';
+import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
+import type { FilterDef, Registry } from '#site/lib/gallery/config.ts';
+import { keyLine, keyLineKey, slotName } from '#site/lib/key-line.ts';
+import { landingRecords } from '#site/lib/landing-load.ts';
 
 const registry = registryJson as unknown as Registry;
 const records = landingRecords(registry);

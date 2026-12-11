@@ -2,9 +2,9 @@
 // colors are elements. A card costs chips drawn from a shared pool, and its colors set its element, one
 // of the four or a blend of two. Key numbers are powers of 4.
 
-import type { Issue, RulesetModule } from '../../../../../rulesets/module.ts';
-import type { RulesData } from '../../../../../lib/rules.ts';
-import type { PhraseBook } from '../../../../../lib/wording/book.ts';
+import type { Issue, RulesetModule } from '#rulesets/module.ts';
+import type { RulesData } from '#lib/rules.ts';
+import type { PhraseBook } from '#lib/wording/book.ts';
 import definition from './ruleset.json' with { type: 'json' };
 import phrasesJson from './phrases.json' with { type: 'json' };
 import tablesJson from './tables.json' with { type: 'json' };

@@ -1,13 +1,13 @@
 ---
 // Sibling subclass list in the subclass detail hero's aside slot (docs/site.md#detail-page):
 // linked cards with Tag and italic tagline, omitted when a class has no other subclasses.
-import type { LinkedSubclassSibling } from '../../../../../rulesets/dnd-5e-2024/types.ts';
-import { subclassWords } from '../../../lib/class';
-import { url } from '../../../lib/url';
-import Card from '../../shared/Card.tsx';
-import CardGallery from '../../shared/CardGallery.tsx';
-import SectionHeading from '../../shared/SectionHeading.astro';
-import Tag from '../../shared/Tag.tsx';
+import type { LinkedSubclassSibling } from '#rulesets/dnd-5e-2024/types.ts';
+import { subclassWords } from '#site/lib/class.ts';
+import { url } from '#site/lib/url.ts';
+import Card from '#site/components/shared/Card.tsx';
+import CardGallery from '#site/components/shared/CardGallery.tsx';
+import SectionHeading from '#site/components/shared/SectionHeading.astro';
+import Tag from '#site/components/shared/Tag.tsx';
 
 interface Props {
   className: string;

@@ -7,7 +7,7 @@
 // and its line, from inline Markdown. `option` is a listbox option, a link or a plain row, its name
 // with the query's match underlined.
 import type { ComponentChildren } from 'preact';
-import { highlightMatch } from '../../lib/palette.ts';
+import { highlightMatch } from '#site/lib/palette.ts';
 import Tag from './Tag.tsx';
 import './shared.css';
 

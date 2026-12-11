@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RulesetModule } from '../../rulesets/module.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
 import { validateLibrary } from '../validate/index.ts';
 import { loadRegistry, loadRuleset, PROJECT_ROOT } from '../validate/schema.ts';
 import { parseNameStatus, renderSummary } from './index.ts';

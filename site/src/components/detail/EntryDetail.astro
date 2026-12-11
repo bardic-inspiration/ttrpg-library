@@ -5,23 +5,23 @@
 // and provenance. The margin holds On this page, each label's links (rules as term chips, entries
 // as entry rows with the page's source first), and Similar <plural>. The page passes its hero
 // actions island in the `actions` slot.
-import { anchorId } from '../../../../lib/rules';
-import { isOfficial } from '../../../../rulesets/module';
-import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import type { LoadedEntry } from '../../lib/library';
-import { rulesetModule } from '../../lib/library';
-import { outsideZones } from '../../lib/map';
-import { marginLinkSections } from '../../lib/margin';
-import { groupPageRefs, groupRefs, type RefTarget } from '../../lib/refs';
-import { entryEyebrow, provenance } from '../../lib/detail';
-import { entryKeyLine } from '../../lib/entry-card';
-import type { Registry } from '../../lib/gallery/config';
-import { present } from '../../lib/display';
-import { entrySource } from '../../lib/contents-load';
-import { sourceBand } from '../../lib/source-band';
+import { anchorId } from '#lib/rules.ts';
+import { isOfficial } from '#rulesets/module.ts';
+import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { LoadedEntry } from '#site/lib/library.ts';
+import { rulesetModule } from '#site/lib/library.ts';
+import { outsideZones } from '#site/lib/map.ts';
+import { marginLinkSections } from '#site/lib/margin.ts';
+import { groupPageRefs, groupRefs, type RefTarget } from '#site/lib/refs.ts';
+import { entryEyebrow, provenance } from '#site/lib/detail.ts';
+import { entryKeyLine } from '#site/lib/entry-card.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { present } from '#site/lib/display.ts';
+import { entrySource } from '#site/lib/contents-load.ts';
+import { sourceBand } from '#site/lib/source-band.ts';
 import registry from '@library/config/types.json';
-import { HERO_SLOTS } from '../../lib/hero-slots';
-import { templateFor } from '../../lib/template';
+import { HERO_SLOTS } from '#site/lib/hero-slots.ts';
+import { templateFor } from '#site/lib/template.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
 import ModuleGlanceStrip from '../templates/parts/ModuleGlanceStrip.astro';

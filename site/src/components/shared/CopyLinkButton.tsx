@@ -3,8 +3,8 @@
 // names what is copied in the toast, and `variant` is an icon alone (a section's heading) or a
 // labeled button. An island copies on click; rendered statically from Astro, the button carries
 // `data-copy-id` or `data-copy-href` for `initCopyLinks` to handle.
-import LinkIcon from '../../icons/Link.tsx';
-import { copyHref, copyLink } from '../../lib/copy-link.ts';
+import LinkIcon from '#site/icons/Link.tsx';
+import { copyHref, copyLink } from '#site/lib/copy-link.ts';
 import Button, { type ButtonVariant } from './Button.tsx';
 
 export interface CopyLinkButtonProps {

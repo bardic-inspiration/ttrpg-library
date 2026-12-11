@@ -3,10 +3,10 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import EntryCart from '../../site/src/components/cart/EntryCart.tsx';
-import ExportReport, { reportStatus } from '../../site/src/components/export/ExportReport.tsx';
-import { configuredChoices, menuChoices, modules } from '../../site/src/exporters/index.ts';
-import { isPageType } from '../../site/src/lib/library.ts';
+import EntryCart from '#site/components/cart/EntryCart.tsx';
+import ExportReport, { reportStatus } from '#site/components/export/ExportReport.tsx';
+import { configuredChoices, menuChoices, modules } from '#site/exporters/index.ts';
+import { isPageType } from '#site/lib/library.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();

@@ -5,11 +5,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
-import { sectionId } from '../../lib/accordion.ts';
-import { fold } from '../../lib/fold.ts';
-import { bracketed } from '../../lib/name-tag.ts';
-import { railLetter, type RulesListConfig, type RulesListItem } from '../../lib/rules-list.ts';
-import { capitalize, sayText } from '../../lib/wording.ts';
+import { sectionId } from '#site/lib/accordion.ts';
+import { fold } from '#site/lib/fold.ts';
+import { bracketed } from '#site/lib/name-tag.ts';
+import { railLetter, type RulesListConfig, type RulesListItem } from '#site/lib/rules-list.ts';
+import { capitalize, sayText } from '#site/lib/wording.ts';
 import Button from '../shared/Button.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import { Chip } from '../shared/Controls.tsx';

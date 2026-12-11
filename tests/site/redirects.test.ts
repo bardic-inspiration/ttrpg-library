@@ -1,11 +1,11 @@
 // Former type keys (docs/site.md#redirects): old URLs, print keys, and type filters keep working.
 import { describe, expect, it } from 'vitest';
-import { NO_FACET_DATA, galleryConfig } from '../../site/src/lib/gallery/config.ts';
-import { parseQuery, toQuery, typeConfig, withoutType } from '../../site/src/lib/gallery/state.ts';
-import { selectEntries } from '../../site/src/lib/print-run.ts';
-import { parsePrintQuery } from '../../site/src/lib/print.ts';
-import { defaultType, homeRuleset, homeScript, landingScript, pageRuleset, pageType, rulesetRegistry } from '../../site/src/lib/gallery/library-url.ts';
-import { currentKey, formerTypes, redirectScript, typeAliases } from '../../site/src/lib/redirects.ts';
+import { NO_FACET_DATA, galleryConfig } from '#site/lib/gallery/config.ts';
+import { parseQuery, toQuery, typeConfig, withoutType } from '#site/lib/gallery/state.ts';
+import { selectEntries } from '#site/lib/print-run.ts';
+import { parsePrintQuery } from '#site/lib/print.ts';
+import { defaultType, homeRuleset, homeScript, landingScript, pageRuleset, pageType, rulesetRegistry } from '#site/lib/gallery/library-url.ts';
+import { currentKey, formerTypes, redirectScript, typeAliases } from '#site/lib/redirects.ts';
 import { fixtureRecords, registry, whole } from './gallery/helpers.ts';
 
 const reg = await registry();
@@ -46,7 +46,7 @@ describe('redirect pages', () => {
   const paths = async (page: Promise<unknown>) => ((await ((await page) as Page).getStaticPaths({} as never)) as Paths);
 
   it('cover every old detail URL of a renamed type', async () => {
-    const detailPaths = await paths(import('../../site/src/pages/[ruleset]/[type]/[id].astro'));
+    const detailPaths = await paths(import('#site/pages/[ruleset]/[type]/[id].astro'));
     const items = detailPaths.filter((p) => p.params.type === 'item');
     const moved = detailPaths.filter((p) => p.params.type === 'magic-item');
     expect(items.length).toBeGreaterThan(0);
@@ -56,9 +56,9 @@ describe('redirect pages', () => {
   }, 30_000);
 
   it('give each ruleset its landing page, each type its page, and send a former type’s page to the current type’s', async () => {
-    const rulesetPaths = await paths(import('../../site/src/pages/[ruleset]/index.astro'));
+    const rulesetPaths = await paths(import('#site/pages/[ruleset]/index.astro'));
     expect(rulesetPaths.map((p) => p.params.ruleset)).toEqual(['dnd-5e-2024']);
-    const typePaths = await paths(import('../../site/src/pages/[ruleset]/[type]/index.astro'));
+    const typePaths = await paths(import('#site/pages/[ruleset]/[type]/index.astro'));
     const moved = (type: string) => typePaths.find((p) => p.params.type === type)?.props.moved;
     for (const type of Object.keys(reg['dnd-5e-2024']!.types)) {
       expect(typePaths.map((p) => p.params.type), type).toContain(type);

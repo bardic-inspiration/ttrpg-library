@@ -13,18 +13,18 @@ import {
   type ProseSection,
   type RulesData,
   type RulesGroup,
-} from '../../lib/rules.ts';
-import { SITE_BASE } from '../../lib/site.ts';
-import { titleCase } from '../../lib/wording/grammar.ts';
-import type { ConditionStats, EquipmentStats } from '../../rulesets/dnd-5e-2024/types.ts';
-import type { RulesetModule } from '../../rulesets/module.ts';
-import { sectionId } from '../../site/src/lib/accordion.ts';
-import { conditionIntro } from '../../site/src/lib/condition.ts';
-import { equipmentLines, variantsTable } from '../../site/src/lib/equipment.ts';
-import { genericLines } from '../../site/src/lib/generic.ts';
-import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../../site/src/lib/markdown.ts';
-import type { RulesIndexItem } from '../../site/src/lib/palette.ts';
-import type { PropertyLine } from '../../site/src/lib/template.ts';
+} from '#lib/rules.ts';
+import { SITE_BASE } from '#lib/site.ts';
+import { titleCase } from '#lib/wording/grammar.ts';
+import type { ConditionStats, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import { sectionId } from '#site/lib/accordion.ts';
+import { conditionIntro } from '#site/lib/condition.ts';
+import { equipmentLines, variantsTable } from '#site/lib/equipment.ts';
+import { genericLines } from '#site/lib/generic.ts';
+import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
+import type { RulesIndexItem } from '#site/lib/palette.ts';
+import type { PropertyLine } from '#site/lib/template.ts';
 import type { Registry } from './index.ts';
 
 export type { RulesIndexItem };

@@ -2,9 +2,9 @@
 // A `spawn-table` part (docs/site.md#parts): a table of its rows, low to high, each with its
 // range on the roll when the table has one, its difficulty, and its creature lines; then the cards
 // it shows.
-import type { ArrangementContext } from '../../lib/arrangement';
-import type { Difficulty, SpawnRow } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { sayText } from '../../lib/wording';
+import type { ArrangementContext } from '#site/lib/arrangement.ts';
+import type { Difficulty, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
+import { sayText } from '#site/lib/wording.ts';
 import PartCards from './PartCards.astro';
 import SpawnTable from './SpawnTable.tsx';
 

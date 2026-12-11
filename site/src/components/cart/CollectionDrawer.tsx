@@ -7,11 +7,11 @@
 // export and Clear (components/export/SetActions.tsx); once Clear empties it, focus moves to Close.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { setInCart } from '../../lib/cart.ts';
-import { entriesSuffix, focusAfterRemove, groupByType } from '../../lib/collection.ts';
-import { keyEntry } from '../../lib/gallery/selection.ts';
-import BookmarkIcon from '../../icons/Bookmark.tsx';
-import CloseIcon from '../../icons/Close.tsx';
+import { setInCart } from '#site/lib/cart.ts';
+import { entriesSuffix, focusAfterRemove, groupByType } from '#site/lib/collection.ts';
+import { keyEntry } from '#site/lib/gallery/selection.ts';
+import BookmarkIcon from '#site/icons/Bookmark.tsx';
+import CloseIcon from '#site/icons/Close.tsx';
 import Button, { countBadge } from '../shared/Button.tsx';
 import Dialog from '../shared/Dialog.tsx';
 import EntryRow from '../shared/EntryRow.tsx';

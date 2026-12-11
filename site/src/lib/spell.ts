@@ -5,7 +5,7 @@
 import { present, whenPresent } from './display.ts';
 import { concat, countOf, joinWith, link, markdown, name, pluralOf, say, sayText, text, toMarkdown, type Phrase } from './wording.ts';
 import type { PropertyLine } from './template.ts';
-import type { SpellStats } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 
 /**
  * "Level 1 Evocation (Sorcerer, Wizard)", or "Evocation Cantrip (…)" at level 0, as markdown with

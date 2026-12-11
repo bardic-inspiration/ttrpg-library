@@ -2,7 +2,7 @@
 // the counts it derives), each part's label and anchor, and the structured summary that opens it.
 // Composed text goes through the wording layer (docs/site.md#wording).
 
-import type { DerivedModule, ModuleContent, ModuleStats, Part } from '../../../rulesets/dnd-5e-2024/types.ts';
+import type { DerivedModule, ModuleContent, ModuleStats, Part } from '#rulesets/dnd-5e-2024/types.ts';
 import { sectionId, type TocItem } from './accordion.ts';
 import { partHeading } from './arrangement.ts';
 import type { PropertyLine } from './template.ts';

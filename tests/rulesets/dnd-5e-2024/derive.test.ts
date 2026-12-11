@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { abilityMod, attackBonus, deriveCreature, diceAverage, saveDc } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { CreatureStats } from '../../../rulesets/dnd-5e-2024/types.ts';
-import { cinderHound } from '../../helpers.ts';
+import { abilityMod, attackBonus, deriveCreature, diceAverage, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { cinderHound } from '#tests/helpers.ts';
 
 const stats = async (patch: Partial<CreatureStats> = {}): Promise<CreatureStats> => ({
   ...((await cinderHound()).stats as CreatureStats),

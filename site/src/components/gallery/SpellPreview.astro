@@ -3,12 +3,12 @@
 // 72px school seal with level/school/concentration/ritual line, 4 trait tiles (Facts),
 // effect prose, Higher-Level / Cantrip Upgrade Callout, linked class chips, and any embedded stat
 // block. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
-import type { DerivedStatBlock, SpellStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { present } from '../../lib/display';
-import type { LoadedEntry } from '../../lib/library';
-import { previewMetaLine, spellLines } from '../../lib/spell';
-import { url } from '../../lib/url';
-import { sayText } from '../../lib/wording';
+import type { DerivedStatBlock, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { present } from '#site/lib/display.ts';
+import type { LoadedEntry } from '#site/lib/library.ts';
+import { previewMetaLine, spellLines } from '#site/lib/spell.ts';
+import { url } from '#site/lib/url.ts';
+import { sayText } from '#site/lib/wording.ts';
 import Callout from '../shared/Callout.astro';
 import Facts from '../shared/Facts.astro';
 import { Chip } from '../shared/Controls.tsx';

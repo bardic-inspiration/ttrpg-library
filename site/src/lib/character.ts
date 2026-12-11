@@ -3,9 +3,9 @@
 // from its stats and derived values through the phrase book. Every number arrives from the derived
 // values; nothing here computes a rules value.
 
-import { printMinus, signed } from '../../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { CharacterAttack, CharacterStats, DerivedCharacter, LinkedCharacter } from '../../../rulesets/dnd-5e-2024/types.ts';
+import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { CharacterAttack, CharacterStats, DerivedCharacter, LinkedCharacter } from '#rulesets/dnd-5e-2024/types.ts';
 import { escapeMarkdown } from './markdown.ts';
 import type { PropertyLine } from './template.ts';
 import { concat, countOf, joinWith, link, list, name, say, sayText, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';

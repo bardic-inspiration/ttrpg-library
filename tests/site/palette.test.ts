@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readTokens } from '../../site/src/lib/design-tokens.ts';
+import { readTokens } from '#site/lib/design-tokens.ts';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const files = (readdirSync(SRC, { recursive: true }) as string[])

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemStats, SpellStats } from '../../rulesets/dnd-5e-2024/types.ts';
-import { chargesLine, spellLine, subtitleLine } from '../../site/src/lib/item.ts';
-import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '../../site/src/lib/spell.ts';
-import { baseLookup, loadRules } from '../../site/src/lib/rules.ts';
+import type { ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { chargesLine, spellLine, subtitleLine } from '#site/lib/item.ts';
+import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '#site/lib/spell.ts';
+import { baseLookup, loadRules } from '#site/lib/rules.ts';
 import { frostLance, wandOfFrostLances } from '../helpers.ts';
 
 describe('spell card lines (docs/rulesets.md#spells)', async () => {

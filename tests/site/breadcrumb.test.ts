@@ -6,10 +6,10 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import Base from '../../site/src/layouts/Base.astro';
-import { LIBRARY, breadcrumbTrail } from '../../site/src/lib/breadcrumb.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import Base from '#site/layouts/Base.astro';
+import { LIBRARY, breadcrumbTrail } from '#site/lib/breadcrumb.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
 import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;

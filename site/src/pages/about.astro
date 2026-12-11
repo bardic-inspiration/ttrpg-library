@@ -2,7 +2,7 @@
 // The old About page (docs/site.md#redirects): its content is the README's Attribution section
 // on GitHub, so `/about/` redirects there and old links keep working.
 import Base from '../layouts/Base.astro';
-import { ATTRIBUTION_URL } from '../../../lib/site.ts';
+import { ATTRIBUTION_URL } from '#lib/site.ts';
 ---
 <Base title="About · TTRPG Content Library" redirect={ATTRIBUTION_URL} redirectWith={`location.replace(${JSON.stringify(ATTRIBUTION_URL)});`}>
   <p>What the library is, its SRD attribution, and its licenses are now in the <a href={ATTRIBUTION_URL}>README's Attribution section</a>.</p>

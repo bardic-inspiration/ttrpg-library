@@ -13,8 +13,8 @@
 
 import { renderToString } from 'preact-render-to-string';
 import { Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
-import { tableTitleAt } from '../../../lib/table-title.ts';
-import { leadingRefToken, splitZone } from '../../../scripts/validate/refs.ts';
+import { tableTitleAt } from '#lib/table-title.ts';
+import { leadingRefToken, splitZone } from '#scripts/validate/refs.ts';
 import { dieNode, dieOf } from '../icons/die.ts';
 import { url } from './url.ts';
 
@@ -150,7 +150,7 @@ export function withDice(html: string): string {
     .join('');
 }
 
-export { escapeMarkdown } from '../../../lib/wording/phrase.ts';
+export { escapeMarkdown } from '#lib/wording/phrase.ts';
 
 /** Renders with `refs` as the current link context, restoring the previous one after. */
 function withRefs(refs: TextRefs | undefined, render: () => string): string {
