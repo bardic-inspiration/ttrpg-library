@@ -4,7 +4,7 @@
 import type { RulesetModule } from '#rulesets/module.ts';
 import type { Link } from '#lib/refs.ts';
 import type { Entry, LoadedEntry } from './library.ts';
-import { STAT_BLOCK_CONFIGS } from './templates.ts';
+import { STAT_BLOCK_CONFIGS } from '../rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 
 /** `screen` for gallery detail, `capture` for PNG, `print` for the print view. */
 export type TemplateMode = 'screen' | 'capture' | 'print';
@@ -47,7 +47,7 @@ export interface TemplateProps {
   diagrams?: Map<string, string>;
 }
 
-/** The page templates, each its own component; the others are configs in `STAT_BLOCK_CONFIGS` (lib/templates.ts). */
+/** The page templates, each its own component; the others are configs in `STAT_BLOCK_CONFIGS` (lib/stat-block-configs.ts). */
 export const PAGE_TEMPLATES = [
   'character-profile',
   'class-page',

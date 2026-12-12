@@ -2,7 +2,7 @@
 // description, in the form Open5e gives the SRD 5.2 conditions.
 
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { nounFor, sayText } from '#site/lib/wording.ts';
+import { nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, DOCUMENT_KEY, keyOf, type Record5e } from './document.ts';
 import { exportText, Skips, slug } from './text.ts';

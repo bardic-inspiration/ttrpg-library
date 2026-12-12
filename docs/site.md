@@ -573,7 +573,7 @@ Glossary) renders its primitives block, or a group block with `"view": "list"`
 ([Components](site/components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
 (`rulesListConfig`, `rulesListItems` in `site/src/lib/rules-list.ts`, with the
-Conditions builder in `site/src/lib/condition.ts`):
+Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
 - **The hero** sits above the list sheet, with no left-column contents list.
   A block's `title` and `text` head the list sheet above its search field.
@@ -614,7 +614,7 @@ Conditions builder in `site/src/lib/condition.ts`):
 
 Page types (classes, species, and any page type whose components render after
 its template) are long pages laid out as accordion sections
-(`site/src/components/templates/parts/`). They and rules pages open with a
+(`site/src/components/templates/parts/`, and `site/src/rulesets/<ruleset>/templates/parts/` for a ruleset's own). They and rules pages open with a
 structured summary of their sections:
 
 - **A section** (`Accordion`) is the shared disclosure
@@ -631,7 +631,7 @@ structured summary of their sections:
     wrapping under its own text.
   - **A group whose lines hold links of their own** is a numbered list under
     the group's heading: a class's features by level, one numbered line per
-    level (`featuresByLevel` in `site/src/lib/class.ts`) holding a link to
+    level (`featuresByLevel` in `site/src/rulesets/dnd-5e-2024/lib/class.ts`) holding a link to
     each feature by name. The level's number is a mark, linked nowhere, and
     reads to a screen reader as "Level 1:".
   - **A group of plain links** is a run of chips under its heading: a class's
@@ -852,7 +852,7 @@ Type dropdown. The Collection is one across rulesets
 **Loading.** The island fetches `library.json` once per page load, revalidated
 ([Fresh data](#fresh-data)), and filters it in memory; the Collection reads every
 ruleset's records from it. Each entry's subtitle comes from the build as an
-island prop (`entrySubtitle` in `site/src/lib/subtitle.ts`), and so does its
+island prop (`entrySubtitle` in `site/src/rulesets/dnd-5e-2024/lib/subtitle.ts`), and so does its
 source band for the preview pane (`entrySource` in
 `site/src/lib/contents-load.ts`), since `library.json` holds neither. Without JavaScript, the page shows the table
 of the type's entries from every source, in its `defaultSort`, each name
@@ -1007,9 +1007,9 @@ radius, and the float shadow. The pane's knobs are tokens in
   `components/gallery/PreviewEntry.astro`), as it emits print fragments
   ([Print](export.md#print)); a primitive with a card has one too
   (`fragmentEntries` in `site/src/lib/rules.ts`). Classes (`class-page`) render
-  `components/gallery/ClassPreview.astro` instead (7 trait tiles, a 20-level
+  `site/src/rulesets/dnd-5e-2024/previews/ClassPreview.astro` instead (7 trait tiles, a 20-level
   features table, and linked subclass cards), and spells (`spell-card`) render
-  `components/gallery/SpellPreview.astro` (school seal, 4 trait tiles, effect
+  `site/src/rulesets/dnd-5e-2024/previews/SpellPreview.astro` (school seal, 4 trait tiles, effect
   prose, Higher-Level / Cantrip Upgrade `Callout`, linked class chips, and any
   embedded stat block). The pane fetches only the
   fragment it shows, once per page load, and the type's page carries the
@@ -1419,7 +1419,7 @@ the margin follows the sheet, its sections flowing in columns.
      forward refs and back-refs grouped under the ruleset's labels; a page
      type's include its components'
      ([content-model.md](content-model.md#components)), and a back-link into a
-     map's zone stays under its zone (`outsideZones` in `site/src/lib/map.ts`).
+     map's zone stays under its zone (`outsideZones` in `site/src/rulesets/dnd-5e-2024/lib/map.ts`).
      A target listed under a specific label isn't listed again under the generic
      "References" or "Referenced by"
      ([The ruleset module](rulesets.md#the-ruleset-module)).
@@ -1503,7 +1503,7 @@ the margin follows the sheet, its sections flowing in columns.
 ### Difficulty calculator
 
 An encounter's page has a Difficulty section after its template
-(`EncounterDifficulty.astro` in `site/src/components/encounter/`, passed in
+(`EncounterDifficulty.astro` in `site/src/rulesets/dnd-5e-2024/encounter/`, passed in
 the detail page's default slot), comparing the reader's party against the
 encounter ([Encounter difficulty](rulesets.md#encounter-difficulty)). It
 formats the derived values; it computes none of them but the party's budgets,
@@ -1511,7 +1511,7 @@ through the ruleset's `difficulty.ts`.
 
 - **Without JavaScript,** it shows the encounter's total XP ("1,875 XP", or a
   span, "75 to 675 XP"), its Base XP when it has one, and E ("×1.25 (note)")
-  when it has an `environment`, composed in `site/src/lib/encounter.ts`.
+  when it has an `environment`, composed in `site/src/rulesets/dnd-5e-2024/lib/encounter.ts`.
 - **The calculator** (`DifficultyCalculator.tsx`) is a Preact island that
   renders once it hydrates, as one container with three parts, top to bottom:
   - **The result,** in a polite live region and featured: the encounter's
@@ -1539,7 +1539,7 @@ through the ruleset's `difficulty.ts`.
   unrounded, so 112.5 XP reads above a Low budget of 112. Difficulties show
   by the phrase book's `difficulty` vocabulary: Low, Moderate, High, and
   Beyond High.
-- **The party** (`site/src/lib/party.ts`) is kept in local storage under
+- **The party** (`site/src/rulesets/dnd-5e-2024/lib/party.ts`) is kept in local storage under
   `ttrpg-library:party` as a list of levels, wrapped as the Collection is
   ([The Collection](#the-collection)), at most ten of them: with storage blocked it lasts
   only for the page. A stored value that isn't a level is dropped, a party
@@ -1551,7 +1551,7 @@ through the ruleset's `difficulty.ts`.
 
 - Seven page templates have a component of their own: `character-profile`, `class-page`,
   `encounter-page`, `map-page`, `module-page`, `species-page`, and `subclass-page`. Every other
-  type's sheet is one `StatBlockTemplate`, driven by a config in `site/src/lib/templates.ts` keyed by
+  type's sheet is one `StatBlockTemplate`, driven by a config in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` keyed by
   the registry's `template` name (`background-card`, `condition-card`, `creature-stat-block`,
   `equipment-card`, `feat-card`, `item-card`, `spell-card`), plus a `generic` fallback that renders
   the fixed keys, `stats` and then the ruleset's derived values as one definition list. A derived
@@ -1643,7 +1643,7 @@ through the ruleset's `difficulty.ts`.
 An arrangement's page renders its parts
 ([Arrangements](content-model.md#arrangements)) in the order its
 `stats.parts` lists them, each by its shared component in
-`site/src/components/arrangement/`, so every arrangement reads alike. The
+`site/src/rulesets/dnd-5e-2024/arrangement/`, so every arrangement reads alike. The
 `encounter-page` template is the encounter's name and summary, then its
 parts (`Parts`). The `module-page` template is the module's name and
 summary, its lines, its structured summary, then its parts (below), on
@@ -1654,7 +1654,7 @@ Creatures (a roster or spawn table: its `title`, else "Creatures", numbered when
 part under its `title`, or none (a titled table is a `prose` part, its `text`
 a pipe table); and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `part.`
-sentences and its `coin` vocabulary, through `site/src/lib/arrangement.ts`.
+sentences and its `coin` vocabulary, through `site/src/rulesets/dnd-5e-2024/lib/arrangement.ts`.
 
 Text parts render through `RulesText`. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](content-model.md#directives)), a
@@ -1690,7 +1690,7 @@ sequence's fields never do.
   "Carousel") named by their type's plural, as a hook's preset characters
   are. In a list (a roster, a
   hook, a map part), such a ref has no line unless the line says more than
-  the card, a count or a note (`listedRef` in `site/src/lib/arrangement.ts`); a
+  the card, a count or a note (`listedRef` in `site/src/rulesets/dnd-5e-2024/lib/arrangement.ts`); a
   table's lines stay. The page's own copy runs the cards as an island
   (`CardGallery.tsx`), so each bookmark keeps the Collection; a preview
   fragment's have no bookmarks. A contained arrangement shown as a link or a
@@ -1725,7 +1725,7 @@ sequence's fields never do.
   `show` is `thumbnail` and it has art; shown as a card, it embeds the
   target's type template, the name at the part's heading level, with the
   target's own parts and cards below it.
-- **The module page** (`ModulePage.astro`, `site/src/lib/module.ts`):
+- **The module page** (`ModulePage.astro`, `site/src/rulesets/dnd-5e-2024/lib/module.ts`):
   - **Lines:** Length (the phrase book's `moduleLength` vocabulary), Levels
     ("2–4", or "3" for one level), and the counts it derives, Encounters and
     Maps ([Modules](rulesets.md#modules)).
@@ -1827,7 +1827,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   its callers can't drift. A slot written `{slot:lower}` reads its value in
   lower case: `"{rarity} {category:lower}"` is "Rare armor". The ruleset
   module exports it as `phrases`.
-- **Composers** (`site/src/lib/<type>.ts`, through `site/src/lib/wording.ts`)
+- **Composers** (`site/src/rulesets/<ruleset>/lib/<type>.ts`, through `site/src/rulesets/dnd-5e-2024/lib/wording.ts`)
   only compose: they pick fields, fill sentences, and look up names.
   `tests/wording-layer.test.ts` fails when a module in `site/src/lib/` or a
   template or rules component defines its own casing, list, plural, or
@@ -1841,7 +1841,9 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
 - `lib/wording/` and `rulesets/<ruleset>/phrases.json`: the wording layer.
 - `scripts/build-index/`: the index builder.
 - `site/src/pages/`: routes. `site/src/components/`: the landing page, gallery, detail,
-  print, and template components. `site/src/lib/`: their logic, including
+  print, and generic template components. `site/src/rulesets/<ruleset>/`: a
+  ruleset's presentation (`lib/` composers, `templates/`, `arrangement/`,
+  `encounter/`, `previews/`). `site/src/lib/`: their logic, including
   `gallery/`, `display.ts`, `markdown.ts`, `format.ts`, and `fetch-fresh.ts`.
 
 ## Extending
@@ -1849,7 +1851,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
 | To add | Touch |
 |---|---|
 | A filter or sort on a `stats` field | A facet in the registry |
-| A template for a type | A component in `site/src/components/templates/`, named in the registry, and a composer in `site/src/lib/` |
+| A template for a type | A component in `site/src/rulesets/<ruleset>/templates/`, named in the registry, and a composer in `site/src/rulesets/<ruleset>/lib/` |
 | Wording for a type | Its sentences and vocabulary in `rulesets/<ruleset>/phrases.json` |
 | A filter that reads display names | `vocabulary` on its facet in the registry |
 | Data storage outside the repo | `scripts/build-index/`; the site keeps reading the same `library.json` shape |

@@ -9,7 +9,7 @@ import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/confi
 import { libraryFacetData } from '#site/lib/gallery/facet-data.ts';
 import { entryNames, entryPath, loadEntries } from '#site/lib/library.ts';
 import { loadRules } from '#site/lib/rules.ts';
-import { entrySubtitle } from '#site/lib/subtitle.ts';
+import { entrySubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
 import { buildIndex } from '#scripts/build-index/index.ts';
 import registryJson from '#config/types.json' with { type: 'json' };
 import { textOf } from '../library-fixtures.ts';

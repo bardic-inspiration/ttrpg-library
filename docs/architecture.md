@@ -92,6 +92,7 @@ scripts/
   srd-coverage/    SRD manifest records the library lacks
   serve/, a11y/, snapshots/, browser/   serving and browser checks of the built site
 site/                                    the Astro project (site.md)
+  src/rulesets/<ruleset>/  ruleset-specific presentation: composers, page templates, arrangements, previews
 tests/                                   Vitest suites and fixtures
 .claude/                                 session settings, hooks, skills, and archived skills
 .github/                                 workflows, issue and PR templates, Dependabot

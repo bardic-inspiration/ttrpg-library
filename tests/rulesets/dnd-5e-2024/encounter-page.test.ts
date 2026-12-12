@@ -9,7 +9,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '#site/lib/library.ts';
-import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '#site/lib/arrangement.ts';
+import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '#site/rulesets/dnd-5e-2024/lib/arrangement.ts';
 import { rulesData } from '#site/lib/rules.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { Part } from '#rulesets/dnd-5e-2024/types.ts';

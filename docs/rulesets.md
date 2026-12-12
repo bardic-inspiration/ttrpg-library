@@ -999,7 +999,7 @@ Backgrounds and classes share `StartingEquipment` in
 `common.schema.json`: two or more options, each `items`, `gp`, or both. An
 item is a ref to equipment or an item, with an optional `count` of 2 or more
 and `note`, or text for anything else. The template letters the options and
-words the list (`site/src/lib/starting-equipment.ts`):
+words the list (`site/src/rulesets/dnd-5e-2024/lib/starting-equipment.ts`):
 
 - "Choose A or B: (A) …; or (B) 50 GP", and "Choose A, B, or C" with three.
 - A counted item prints its count first, then its target's name in the
@@ -1041,7 +1041,7 @@ Maps come only by request; they have no gap buckets. In the Library, a map's
 card shows its diagram as a thumbnail, with its name and scale
 ([Gallery](site.md#gallery) "Cards"); `scale` is its one facet.
 
-A map's page is a **map page** (`map-page`, `site/src/lib/map.ts`):
+A map's page is a **map page** (`map-page`, `site/src/rulesets/dnd-5e-2024/lib/map.ts`):
 
 - **Its scale** under its name ("Dungeon map"), then, for a child map, its
   parent's zone, "Within", linked ("Sunken Cistern › Drowned Shrine").
@@ -1394,7 +1394,7 @@ temporary copy with a file changed to break one thing.
 
 - `rulesets/module.ts`: the contract every ruleset module meets.
 - `rulesets/dnd-5e-2024/`: the files in the table above.
-- `site/src/lib/creature.ts`, `spell.ts`, `item.ts`, `stat-block.ts`:
+- `site/src/rulesets/dnd-5e-2024/lib/creature.ts`, `spell.ts`, `item.ts`, `stat-block.ts`:
   how each type's lines are worded.
 - `tests/fixtures/library/valid/dnd-5e-2024/`: example entries, including the
   Cinder Hound, Frost Lance, and Wand of Frost Lances, with their rendered
@@ -1406,7 +1406,7 @@ temporary copy with a file changed to break one thing.
 
 | To add or change | Touch |
 |---|---|
-| A content type | In `rulesets/<ruleset>/`: a schema, its sentences and vocabulary in `phrases.json`, a `derive` function if it has formulas, checks if needed, a guideline, and the type in `ruleset.json`. Plus a registry entry and the request form's dropdown; a template only if the generic layout doesn't fit (a config in `site/src/lib/templates.ts`, [Templates](site.md#templates)) |
+| A content type | In `rulesets/<ruleset>/`: a schema, its sentences and vocabulary in `phrases.json`, a `derive` function if it has formulas, checks if needed, a guideline, and the type in `ruleset.json`. Plus a registry entry and the request form's dropdown; a template only if the generic layout doesn't fit (a config in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts`, [Templates](site.md#templates)) |
 | A component type | In `rulesets/<ruleset>/`: a schema, the type under `components` in `ruleset.json` with its parent types, and a typed ref to it in each parent's schema ([Components](content-model.md#components)) |
 | A rules type | In `rulesets/<ruleset>/`: a schema, the type under `rules` in `ruleset.json`, its primitives under `rules/<type>/`, groups if it has them, and its place in `rules/pages.json`. A type that takes extensions also gets a registry entry and a guideline |
 | A ruleset | A new `rulesets/<ruleset>/` folder, registry entries (its display `label` among them), an attribution statement, and a licensing review ([licensing.md](licensing.md#new-rulesets)) |

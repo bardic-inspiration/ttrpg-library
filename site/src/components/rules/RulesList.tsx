@@ -9,7 +9,7 @@ import { sectionId } from '#site/lib/accordion.ts';
 import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/name-tag.ts';
 import { railLetter, type RulesListConfig, type RulesListItem } from '#site/lib/rules-list.ts';
-import { capitalize, sayText } from '#site/lib/wording.ts';
+import { capitalize, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import Button from '../shared/Button.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import { Chip } from '../shared/Controls.tsx';

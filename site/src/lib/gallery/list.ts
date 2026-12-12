@@ -5,7 +5,7 @@
 import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { countedRecord, officialSources, sourceName } from '../contents.ts';
 import { formatValue } from '#lib/format.ts';
-import { countOf, nounFor, sayText } from '../wording.ts';
+import { countOf, nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { AUTHOR, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
 import { isActive, isDefaultScope, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, valueAt } from './values.ts';

@@ -28,7 +28,7 @@ import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
 import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
-import { cardSubtitle } from '#site/lib/subtitle.ts';
+import { cardSubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
 import { FilterButtons, SortMenu, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
 import DataTable, { type RowHandlers } from '../shared/DataTable.tsx';

@@ -17,9 +17,9 @@ const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? files(join(dir, d.name)) : /\.(ts|tsx|astro)$/.test(d.name) ? [join(dir, d.name)] : [],
   );
-const composers = ['lib', 'components/templates', 'components/rules']
+const composers = ['lib', 'components/templates', 'components/rules', 'rulesets/dnd-5e-2024/lib', 'rulesets/dnd-5e-2024/templates']
   .flatMap((dir) => files(join(SITE, dir)))
-  .filter((f) => relative(SITE, f) !== 'lib/wording.ts');
+  .filter((f) => !['lib/wording.ts', 'rulesets/dnd-5e-2024/lib/wording.ts'].includes(relative(SITE, f)));
 
 /** Source without comments, so prose in doc comments isn't mistaken for a sentence. */
 const code = (file: string): string => stripComments(readFileSync(file, 'utf8'));

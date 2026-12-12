@@ -53,7 +53,7 @@ describe('preview fragments', () => {
 
   it('keeps embedded ClassPage lean without mounting the ClassProgression island', async () => {
     const { createContainer } = await import('../container.ts');
-    const { default: ClassPage } = await import('#site/components/templates/ClassPage.astro');
+    const { default: ClassPage } = await import('#site/rulesets/dnd-5e-2024/templates/ClassPage.astro');
     const wizard = lib.byId('wizard');
     const container = await createContainer();
     const html = await container.renderToString(ClassPage, {

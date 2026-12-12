@@ -20,8 +20,8 @@ import type {
   Size,
 } from '#rulesets/dnd-5e-2024/types.ts';
 import { ACTION_LISTS } from '#rulesets/dnd-5e-2024/types.ts';
-import { actionBlock, languagesLine, shortName, spellcastingBlock } from '#site/lib/creature.ts';
-import { name as word, phrases, titleCase } from '#site/lib/wording.ts';
+import { actionBlock, languagesLine, shortName, spellcastingBlock } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
+import { name as word, phrases, titleCase } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import {
@@ -362,7 +362,7 @@ function readDamage(text: string, actionAbility: Ability | undefined, basis: Cre
   return undefined;
 }
 
-/** The damage list and the prose after it, reversing afterDamage (site/src/lib/creature.ts). */
+/** The damage list and the prose after it, reversing afterDamage (site/src/rulesets/dnd-5e-2024/lib/creature.ts). */
 function readHit(text: string, ability: Ability | undefined, basis: CreatureBasis): { damage?: Damage[]; prose?: string } | 'mismatch' {
   const first = readDamage(text, ability, basis);
   if (first === 'mismatch') return 'mismatch';
@@ -492,7 +492,7 @@ const SPELLCASTING = new RegExp(
   '^The (.+?) casts one of the following spells, (?:requiring no (.+?) components and )?using (\\w+) as the spellcasting ability(?: \\((.+)\\))?:$',
 );
 
-/** The Spellcasting action's text as `stats.spellcasting`, reversing spellcastingBlock (site/src/lib/creature.ts). */
+/** The Spellcasting action's text as `stats.spellcasting`, reversing spellcastingBlock (site/src/rulesets/dnd-5e-2024/lib/creature.ts). */
 function readSpellcasting(
   desc: string,
   basis: CreatureBasis,
@@ -540,7 +540,7 @@ function readSpellcasting(
   return { spellcasting: sc, shortName: match[1] ?? '' };
 }
 
-/** Parses the languages line written by languagesLine (site/src/lib/creature.ts). */
+/** Parses the languages line written by languagesLine (site/src/rulesets/dnd-5e-2024/lib/creature.ts). */
 function readLanguages(text: string): CreatureStats['languages'] {
   const languages: CreatureStats['languages'] = { spoken: [] };
   const noted = /^(.*) \(([^()]+)\)$/.exec(text);

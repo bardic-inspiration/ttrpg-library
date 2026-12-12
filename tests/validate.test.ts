@@ -7,7 +7,7 @@ import { editDistance, normalizeName } from '../scripts/validate/library.ts';
 import { listEntryFiles } from '../scripts/validate/walk.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from './helpers.ts';
 import type { SpellStats } from '../rulesets/dnd-5e-2024/types.ts';
-import { castingTimeLine } from '../site/src/lib/spell.ts';
+import { castingTimeLine } from '../site/src/rulesets/dnd-5e-2024/lib/spell.ts';
 import { isOfficial } from '../rulesets/module.ts';
 import dndDefinition from '../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 

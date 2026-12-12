@@ -14,7 +14,7 @@ import { libraryFacetData } from './gallery/facet-data.ts';
 import { keyLine } from './key-line.ts';
 import { entryPath, loadEntries, type LoadedEntry } from './library.ts';
 import { entryCard, type EntryCardData } from './entry-card.ts';
-import { diagramSource } from './map.ts';
+import { diagramSource } from '../rulesets/dnd-5e-2024/lib/map.ts';
 import { samplePool } from './card-cycle.ts';
 import { phraseBook } from './phrases.ts';
 import { typeKey } from './type-key.ts';

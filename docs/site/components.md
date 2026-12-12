@@ -81,7 +81,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
 | Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
-| StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
+| StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
 | Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
 | Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
@@ -485,7 +485,7 @@ caller styles it.
 
 - `site/src/components/shared/`, with `shared.css`, `card.css`, and
   `media.css`.
-- `site/src/components/templates/` and `site/src/lib/templates.ts`.
+- `site/src/components/templates/`, `site/src/rulesets/dnd-5e-2024/templates/`, and `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts`.
 - `tests/site/shared-components.test.ts` and the component tests beside it in
   `tests/site/`.
 - `site/src/styleguide/StyleGuide.astro`, served at `/styleguide/`.
@@ -498,6 +498,6 @@ caller styles it.
 | Arrange a component differently for one job | Add a named `layout` or `variant` to it, and show it on `/styleguide/` |
 | Render a new kind of table cell | Add an entry to `DataTable`'s cell map |
 | Format a new card footer | Add an entry to `FOOTER_FORMATTERS` in `Card.tsx` |
-| Give a simple type its sheet | Add a config to `lib/templates.ts` ([Templates](../site.md#templates)) |
+| Give a simple type its sheet | Add a config to `site/src/rulesets/<ruleset>/lib/stat-block-configs.ts` ([Templates](../site.md#templates)) |
 | Add a pattern no component covers | Create a general component in `shared/`, add it to [The component set](#the-component-set) and `/styleguide/`, and extend the scan in `tests/site/shared-components.test.ts` |
 | Change a component's look everywhere | Its knobs in `tokens/components.css` ([Extending](../styling.md#extending)) |

@@ -1,0 +1,98 @@
+---
+// A module's page (registry template `module-page`, docs/site.md#templates, docs/site.md#parts):
+// its name and summary, its length, levels, and the encounters and maps it contains (which a detail
+// page's hero shows instead), then on screen the structured summary of its parts, then its parts
+// in order, each ref as its `show` says. On screen its front matter (the parts before its first map or
+// contained arrangement) comes first, then the rest of its parts are cards down a compact timeline whose medals
+// number its encounters and maps; a contained encounter, and a ref shown as a card or thumbnail, is
+// the Library's card. In
+// print and capture there's no summary or timeline, links read as names, and the description, which
+// the detail page shows itself as lore, follows the parts. A module embedded as a card has no summary
+// or anchors of its own.
+import type { DerivedModule, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { arrangementCard, type ArrangementContext } from '../lib/arrangement.ts';
+import { diagramSource } from '../lib/map.ts';
+import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../lib/module.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { entryKey } from '#lib/refs.ts';
+import registry from '@library/config/types.json';
+import { typeDirectives } from '#lib/directives/registry.ts';
+import Part from '../arrangement/Part.astro';
+import Parts from '../arrangement/Parts.astro';
+import Facts from '#site/components/shared/Facts.astro';
+import LoreBlock from '#site/components/templates/parts/LoreBlock.astro';
+import StatBlock from '#site/components/templates/parts/StatBlock.astro';
+import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.astro';
+import Contents from '#site/components/shared/Contents.astro';
+import Timeline from '#site/components/templates/parts/Timeline.astro';
+import TimelineItem from '#site/components/templates/parts/TimelineItem.astro';
+
+type Props = TemplateProps;
+
+const { entry, derived, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded = false, omitIntro = false } = Astro.props;
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
+const s = entry.stats as ModuleStats;
+const d = derived as Partial<DerivedModule>;
+const sub = level + 1;
+const byKey = new Map(shown.map((loaded) => [entryKey(loaded.entry), loaded]));
+const context: ArrangementContext = {
+  refs,
+  shown: byKey,
+  mode,
+  level: sub,
+  directives: typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type),
+  diagram: (key) => diagrams?.get(key) ?? diagramSource(byKey.get(key)!.entry),
+  ...(diagrams && { diagrams }),
+  arrangement: 'module',
+  // A preview fragment runs no islands, so its cards have no bookmarks.
+  ...(mode === 'screen' && { libraryCards: { bookmarks: !embedded } }),
+};
+// Only the page's own copy carries the summary and the anchors it links to.
+const anchored = mode === 'screen' && !embedded;
+const labels = s.parts.map((part) => partLabel(part, names));
+const ids = anchored ? partIds(labels) : [];
+const summary = anchored ? moduleSummary(s.parts, d.contents ?? [], ids, labels, entry.ruleset, names) : [];
+const start = timelineStart(s.parts);
+const timeline = s.parts.slice(start);
+const medals = partMedals(timeline);
+// The timeline's parts sit in cards, so a sequence there takes the small step marker.
+const cardContext: ArrangementContext = { ...context, nested: true };
+---
+<StatBlock name={entry.name} type="module" mode={mode}>
+  <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
+  {!(mode === 'screen' && omitIntro) && <Facts lines={moduleLines(s, d)} />}
+  <Contents items={summary} />
+  {mode === 'screen' ? (
+    <>
+      {s.parts.slice(0, start).map((part, index) => <Part part={part} context={context} id={ids[index]} />)}
+      {timeline.length > 0 && (
+        <Timeline compact class="module-timeline">
+          {timeline.map((part, i) => (
+            <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, context)}>
+              <Part part={part} context={cardContext} id={ids[start + i]} />
+            </TimelineItem>
+          ))}
+        </Timeline>
+      )}
+    </>
+  ) : (
+    <Parts parts={s.parts} context={context} ids={ids} />
+  )}
+  <LoreBlock title="Lore" text={entry.description} mode={mode} level={sub} refs={refs} />
+</StatBlock>
+
+<style>
+  @layer components {
+    /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */
+    :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .part > .statblock-heading) {
+      font-size: var(--feature-title-size);
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+
+    /* A contained arrangement's Library card stands on the timeline in place of the item's card, as wide. */
+    :global(.module-timeline .feature-timeline__card--bare .part-library-cards) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
