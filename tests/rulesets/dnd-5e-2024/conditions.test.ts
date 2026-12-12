@@ -16,9 +16,9 @@ import { rulesContext, rulesData } from '#site/lib/rules/data.ts';
 import { defenseLines } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '#tests/helpers.ts';
-import { textOf } from '#tests/site/library-fixtures.ts';
-import { renderPreact } from '#tests/site/container.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');

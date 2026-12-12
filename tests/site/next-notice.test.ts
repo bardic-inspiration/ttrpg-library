@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isNext, NEXT_BASE, PRODUCTION_BASE, productionPath, siteBase } from '#lib/site.ts';
 import { checkNextLink } from '#site/lib/shell/next-notice.ts';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 
 describe('siteBase', () => {
   it('is /ttrpg-library/ when SITE_BASE is unset or empty', () => {

@@ -15,7 +15,7 @@ import { startingEquipment } from '#site/rulesets/dnd-5e-2024/lib/starting-equip
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { BackgroundStats, FeatStats } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '#tests/helpers.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));

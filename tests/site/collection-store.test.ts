@@ -21,7 +21,7 @@ import {
 } from '#site/lib/collection/store.ts';
 import { resetView } from '#site/lib/data/library-view.ts';
 import { fixtureRecords } from './gallery/helpers.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const BASE = '/ttrpg-library/';
 const lib = await fixtureLibrary();

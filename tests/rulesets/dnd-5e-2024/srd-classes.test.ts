@@ -7,7 +7,7 @@ import { featuresTable } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
 import { isOfficial, linkedLibrary } from '#rulesets/module.ts';
-import { FIXTURES } from '#tests/helpers.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const CONTENT = join(import.meta.dirname, '../../../content/dnd-5e-2024');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));

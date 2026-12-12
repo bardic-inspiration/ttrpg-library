@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Issue } from '#rulesets/module.ts';
-import { FIXTURES } from '#tests/helpers.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

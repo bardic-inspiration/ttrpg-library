@@ -7,7 +7,7 @@ import CollectButton from '#site/components/collection/CollectButton.tsx';
 import ExportReport, { reportStatus } from '#site/components/export/ExportReport.tsx';
 import { configuredChoices, menuChoices, modules } from '#site/exporters/index.ts';
 import { isPageType } from '#site/lib/data/library.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 const ids = (exporters: { id: string }[]) => exporters.map((e) => e.id);

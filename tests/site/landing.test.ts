@@ -11,7 +11,7 @@ import { loadRules } from '#site/lib/rules/data.ts';
 import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing/landing.ts';
 import { landingRecords, loadLanding } from '#site/lib/landing/load.ts';
 import type { SourceItem } from '#site/lib/shell/sidebar.ts';
-import { renderPreact } from './container.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const rules = loadRules();

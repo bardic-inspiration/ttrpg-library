@@ -1,9 +1,9 @@
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import type { Entry } from '#site/lib/data/library.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
-import { fixtureLibrary, textOf } from './library-fixtures.ts';
+import { fixtureLibrary, textOf } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 

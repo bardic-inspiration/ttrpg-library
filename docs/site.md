@@ -94,7 +94,7 @@ A range filter's optional `presets` is a list of `[min, max]` pairs, `null`
 for an open end; each is a chip in its popover that sets the range, pressed
 while the filter holds it, and reads "5–10", or "17+" open at the top.
 `dnd-5e-2024`'s creature CR has 0–1, 2–4, 5–10, 11–16, and 17+.
-`tests/build-index.test.ts` checks every column's path and every preset pair.
+`tests/scripts/build-index.test.ts` checks every column's path and every preset pair.
 
 A range facet under `chips`, such as a spell's level, filters by its numbers
 as values (`f.stats.level=3`) rather than by a range.
@@ -1829,7 +1829,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   module exports it as `phrases`.
 - **Composers** (`site/src/rulesets/<ruleset>/lib/<type>.ts`, through `site/src/rulesets/dnd-5e-2024/lib/wording.ts`)
   only compose: they pick fields, fill sentences, and look up names.
-  `tests/wording-layer.test.ts` fails when a module in `site/src/lib/` or a
+  `tests/repo/wording-layer.test.ts` fails when a module in `site/src/lib/` or a
   template or rules component defines its own casing, list, plural, or
   article helper, or holds a fixed sentence (four lowercase words in a row
   in a string). Static page copy, such as a redirect page's, is written, not

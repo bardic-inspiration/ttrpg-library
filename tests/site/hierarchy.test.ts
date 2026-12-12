@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { readTokens, resolveToken, tokensIn } from '#site/styleguide/design-tokens.ts';
 import { entryNames, loadLibrary } from '#site/lib/data/library.ts';
-import { createContainer } from './container.ts';
-import { fixtureLibrary, withoutContents } from './library-fixtures.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { fixtureLibrary, withoutContents } from '#tests/support/library-fixtures.ts';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const STYLES = `${SRC}styles/`;

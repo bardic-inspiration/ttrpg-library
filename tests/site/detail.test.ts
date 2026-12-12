@@ -15,8 +15,8 @@ import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/l
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
 import { buildMarginIndex } from '#site/lib/detail/margin.ts';
-import { createContainer } from './container.ts';
-import { fixtureLibrary, textOf } from './library-fixtures.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { fixtureLibrary, textOf } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const lib = await fixtureLibrary();

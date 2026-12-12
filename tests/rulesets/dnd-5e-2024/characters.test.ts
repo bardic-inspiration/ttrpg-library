@@ -14,7 +14,7 @@ import { rulesData } from '#site/lib/rules/data.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { DerivedCharacter, LinkedCharacter } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

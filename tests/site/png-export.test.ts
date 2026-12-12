@@ -7,7 +7,7 @@ import { DIAGRAM_STYLES, inlineDiagramStyles } from '#site/exporters/capture.ts'
 import { crc32, zip } from '#site/exporters/zip.ts';
 import { EntryError, type CaptureRequest, type EntryKey, type ExportFile } from '#site/exporters/types.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 const hound = lib.byId('cinder-hound').entry;
@@ -132,7 +132,7 @@ describe('PNG capture source (docs/export.md#png, docs/styling.md#styling-system
   async function render(loaded: ReturnType<typeof lib.byId>): Promise<string> {
     const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
     const { default: CaptureSource } = await import('#site/components/detail/CaptureSource.astro');
-    const { createContainer } = await import('./container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const container = await createContainer();
     return container.renderToString(CaptureSource, { props: { loaded, names: lib.names } });
   }

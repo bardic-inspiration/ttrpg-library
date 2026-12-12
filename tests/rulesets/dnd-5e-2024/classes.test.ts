@@ -15,9 +15,9 @@ import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, DerivedClass, LinkedClass, SpellStats, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { linkedLibrary } from '#rulesets/module.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
-import { createContainer } from '#tests/site/container.ts';
-import { withoutContents } from '#tests/site/library-fixtures.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { withoutContents } from '#tests/support/library-fixtures.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

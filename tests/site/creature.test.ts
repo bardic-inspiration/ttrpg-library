@@ -19,7 +19,7 @@ import {
   spellcastingBlock,
   type ActionBlock,
 } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
-import { cinderHound } from '../helpers.ts';
+import { cinderHound } from '#tests/support/helpers.ts';
 
 const plain = (block: ActionBlock) => `${block.name}. ${block.body}`;
 

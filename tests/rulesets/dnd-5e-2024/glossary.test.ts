@@ -13,9 +13,9 @@ import { loadLibrary } from '#site/lib/data/library.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { rulesContext, rulesData } from '#site/lib/rules/data.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '#tests/helpers.ts';
-import { textOf, withoutContents } from '#tests/site/library-fixtures.ts';
-import { renderPreact } from '#tests/site/container.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf, withoutContents } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');

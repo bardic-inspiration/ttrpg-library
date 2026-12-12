@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import RulesText from '#site/components/templates/parts/RulesText.astro';
 import { loadRegistry } from '#lib/directives/registry.ts';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 
 const screen = { names: new Map(), ruleset: 'dnd-5e-2024' };
 const print = { ...screen, plain: true };
