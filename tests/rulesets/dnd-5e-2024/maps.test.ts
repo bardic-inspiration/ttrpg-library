@@ -10,7 +10,7 @@ import { validateLibrary } from '#scripts/validate/index.ts';
 import { checkDiagram } from '#lib/diagram/check.ts';
 import { checkMapDiagram } from '#scripts/validate/library.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

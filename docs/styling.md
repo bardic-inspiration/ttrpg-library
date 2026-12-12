@@ -54,7 +54,7 @@ on one page, and tests catch accessibility regressions.
   `npm run check`: hex, named, and functional colors, length and time units,
   and literal font families, weights, line heights, and shadows. Percentages,
   viewport units, `0`, `auto`, and keywords are allowed.
-  `tests/stylelint.test.ts` proves each rule fires.
+  `tests/repo/stylelint.test.ts` proves each rule fires.
 - **Accents come from data attributes**, not per-type CSS. Cards and stat
   blocks carry `data-type` (and `data-rarity` for items), and one rule maps each
   to `--accent`. Spell school seals, dots, and chips carry `data-school`, mapped
@@ -373,7 +373,7 @@ Target: WCAG 2.2 AA.
 ## Where the rules live
 
 - `site/src/styles/`: the layers and `tokens/`.
-- `stylelint.config.mjs` and `tests/stylelint.test.ts`.
+- `stylelint.config.mjs` and `tests/repo/stylelint.test.ts`.
 - `site/src/components/shared/` and `tests/site/shared-components.test.ts`.
 - `tests/site/motion.test.ts`, `tests/site/palette.test.ts`, and
   `site/src/styleguide/design-tokens.ts`.

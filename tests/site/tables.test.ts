@@ -2,7 +2,7 @@
 // a table validate with it, and it renders as one site-wide table on the
 // card, the detail page, the print view, and the PNG capture.
 import { join } from 'node:path';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
@@ -11,7 +11,7 @@ import PrintEntry from '#site/components/print/PrintEntry.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/data/library.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
-import { textOf } from './library-fixtures.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
 
 /** The SRD entries that print a table, as `<type>/<id>`, with the header cells and first row of their first table. */
 const cases: [string, string[], string[]][] = [

@@ -2,7 +2,7 @@
 // components, its schema and checks, and its page.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createContainer } from '#tests/site/container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
@@ -13,7 +13,7 @@ import { speciesIntro, speciesSize } from '#site/rulesets/dnd-5e-2024/lib/specie
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '#tests/helpers.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));

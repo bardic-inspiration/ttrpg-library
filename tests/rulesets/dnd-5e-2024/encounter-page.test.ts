@@ -13,9 +13,9 @@ import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, re
 import { rulesData } from '#site/lib/rules/data.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { Part } from '#rulesets/dnd-5e-2024/types.ts';
-import { textOf } from '#tests/site/library-fixtures.ts';
-import { FIXTURES } from '#tests/helpers.ts';
-import { renderPreact } from '#tests/site/container.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

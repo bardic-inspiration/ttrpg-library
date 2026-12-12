@@ -15,7 +15,7 @@ import type { RulesetSchemas } from '#site/lib/gallery/facet-data.ts';
 import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
-import { FIXTURES } from '../helpers.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 export const ORIGINALS = join(FIXTURES, 'originals');
 export const RULESETS = ['starships-and-galaxies', 'elementals'] as const;

@@ -3,7 +3,7 @@ import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
 import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { findTokens, renderTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { cinderHound } from '#tests/helpers.ts';
+import { cinderHound } from '#tests/support/helpers.ts';
 
 const derived = async () => deriveCreature((await cinderHound()).stats as CreatureStats, tables);
 

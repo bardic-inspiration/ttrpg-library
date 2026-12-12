@@ -254,7 +254,7 @@ whole entry), and why.
   matches no entry, and a number that disagrees with what the ruleset derives
   from the imported inputs. The ruleset wins: import writes no `adjust`.
 
-**Tests, in CI** (`tests/translators/`):
+**Tests, in CI** (`tests/lib/translators/`):
 
 - **Round trip.** For every library entry a translator covers, export then
   import returns the same name, text fields, and `stats`, except where the

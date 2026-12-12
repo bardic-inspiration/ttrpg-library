@@ -35,7 +35,7 @@ import {
 } from '#site/lib/gallery/preview.ts';
 import { TOAST_ID, TOAST_SHOWN } from '#site/lib/shared/toast.ts';
 import { record } from './gallery/helpers.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const BASE = '/ttrpg-library/';

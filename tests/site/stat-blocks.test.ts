@@ -3,7 +3,7 @@
 // renders inside the card on every surface. Summon Dragon is the SRD case.
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
@@ -12,8 +12,8 @@ import PrintEntry from '#site/components/print/PrintEntry.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/data/library.ts';
 import { coreLines } from '#site/rulesets/dnd-5e-2024/lib/stat-block.ts';
-import { frostLance, tempLibrary, wandOfFrostLances } from '../helpers.ts';
-import { textOf } from './library-fixtures.ts';
+import { frostLance, tempLibrary, wandOfFrostLances } from '#tests/support/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
 
 const temps: string[] = [];
 afterEach(async () => {

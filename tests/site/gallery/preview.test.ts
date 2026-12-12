@@ -18,8 +18,8 @@ import {
   withoutNameHeader,
 } from '#site/lib/gallery/preview.ts';
 import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
-import { FIXTURES } from '#tests/helpers.ts';
-import { fixtureLibrary } from '../library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 import { record } from './helpers.ts';
 
 const BASE = '/ttrpg-library/';
@@ -39,7 +39,7 @@ describe('preview fragments', () => {
   });
 
   it('render the template on screen, without its name header, the sections under the pane’s h2', async () => {
-    const { createContainer } = await import('../container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
     const container = await createContainer();
     const html = await container.renderToString(PreviewEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
@@ -52,7 +52,7 @@ describe('preview fragments', () => {
   });
 
   it('keeps embedded ClassPage lean without mounting the ClassProgression island', async () => {
-    const { createContainer } = await import('../container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const { default: ClassPage } = await import('#site/rulesets/dnd-5e-2024/templates/ClassPage.astro');
     const wizard = lib.byId('wizard');
     const container = await createContainer();
@@ -71,7 +71,7 @@ describe('preview fragments', () => {
   });
 
   it('renders a dedicated class preview with trait tiles, 20-row features table, and subclass links', async () => {
-    const { createContainer } = await import('../container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
     const { entryNames, loadEntries, refPaths } = await import('#site/lib/data/library.ts');
     const { url } = await import('#site/lib/url.ts');
@@ -121,7 +121,7 @@ describe('preview fragments', () => {
     const all = loadEntries(rules);
     const names = entryNames(all, rules);
     const paths = refPaths(rules, all);
-    const { createContainer } = await import('../container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const container = await createContainer();
 
     const fireball = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'fireball')!;

@@ -93,7 +93,7 @@ scripts/
   serve/, a11y/, snapshots/, browser/   serving and browser checks of the built site
 site/                                    the Astro project (site.md)
   src/rulesets/<ruleset>/  ruleset-specific presentation: composers, page templates, arrangements, previews
-tests/                                   Vitest suites and fixtures
+tests/                                   Vitest suites mirroring the source (lib, rulesets, scripts, site, repo), support/ helpers, fixtures
 .claude/                                 session settings, hooks, skills, and archived skills
 .github/                                 workflows, issue and PR templates, Dependabot
 docs/                                    these docs (README.md is the index)
@@ -103,7 +103,7 @@ CHANGELOG.md                             what each release changed (workflow.md 
 LICENSE, LICENSE-CONTENT, ATTRIBUTION.md licensing (licensing.md)
 ```
 
-**Layers.** `config/`, `schemas/`, `rulesets/`, and `lib/` are the core: they import neither `scripts/` nor `site/`. `scripts/` and `site/` never import each other, with one exception: `site/src/styleguide/StyleGuide.astro` may import `#scripts/build-index/index.ts` and `#scripts/validate/schema.ts`, because it renders the repo's fixtures through the index builder (a dev-only page). `tests/layers.test.ts` checks these rules.
+**Layers.** `config/`, `schemas/`, `rulesets/`, and `lib/` are the core: they import neither `scripts/` nor `site/`. `scripts/` and `site/` never import each other, with one exception: `site/src/styleguide/StyleGuide.astro` may import `#scripts/build-index/index.ts` and `#scripts/validate/schema.ts`, because it renders the repo's fixtures through the index builder (a dev-only page). `tests/repo/layers.test.ts` checks these rules.
 
 ```
 config/  schemas/  rulesets/  lib/      core: no imports from scripts/ or site/
@@ -135,7 +135,7 @@ npm scripts:
 | `srd-coverage` | List the SRD entries the library lacks |
 
 Every script runs the same under sh on Linux and cmd.exe on Windows, so none
-uses shell syntax or a Unix-only command; `tests/portable-scripts.test.ts`
+uses shell syntax or a Unix-only command; `tests/repo/portable-scripts.test.ts`
 checks them. `build:originals` and `dev:originals` set `LIBRARY_ROOT` through
 `scripts/with-library/`, which runs npm scripts in order with it set, and
 `build:next` sets `SITE_BASE` the same way.

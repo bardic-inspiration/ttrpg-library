@@ -3,7 +3,7 @@ import type { ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { chargesLine, spellLine, subtitleLine } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
 import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, higherLevelsLabel, levelLine, rangeLine } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import { baseLookup, loadRules } from '#site/lib/rules/data.ts';
-import { frostLance, wandOfFrostLances } from '../helpers.ts';
+import { frostLance, wandOfFrostLances } from '#tests/support/helpers.ts';
 
 describe('spell card lines (docs/rulesets.md#spells)', async () => {
   const base = (await frostLance()).stats as SpellStats;

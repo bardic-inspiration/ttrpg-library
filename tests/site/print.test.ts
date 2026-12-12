@@ -18,7 +18,7 @@ import {
   printUrl,
 } from '#site/lib/print/urls.ts';
 import { fixtureRecords, record, registry, whole } from './gallery/helpers.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const BASE = '/ttrpg-library/';
 const records = await fixtureRecords();
@@ -197,7 +197,7 @@ describe('loadPrintRun', () => {
 
 describe('print fragment (docs/export.md#print)', () => {
   it('renders the template in print mode, with no page shell', async () => {
-    const { createContainer } = await import('./container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');
     const container = await createContainer();
     const html = await container.renderToString(PrintEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
@@ -208,7 +208,7 @@ describe('print fragment (docs/export.md#print)', () => {
   });
 
   it('renders a primitive with a card in its type\'s template, as a custom one prints', async () => {
-    const { createContainer } = await import('./container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');
     const container = await createContainer();
     const cards = primitiveCards(rules);

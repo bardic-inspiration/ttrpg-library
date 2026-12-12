@@ -7,7 +7,7 @@ import { loadRules } from '#site/lib/rules/data.ts';
 import { classGlanceData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { spellLines } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { ClassStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 
 const rules = loadRules();
 const all = loadEntries(rules);

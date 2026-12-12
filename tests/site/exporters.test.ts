@@ -8,7 +8,7 @@ import { rawFileUrl } from '#site/exporters/io.ts';
 import { dateStamp, json } from '#site/exporters/json.ts';
 import { open5e } from '#site/exporters/open5e.ts';
 import type { ExportFile, ExportItem } from '#site/exporters/types.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 const item = (id: string): ExportItem => {

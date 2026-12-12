@@ -18,7 +18,7 @@ import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { countSpan, lowestCount } from '#rulesets/dnd-5e-2024/encounters.ts';
 import { difficultyOf, partyBudget } from '#rulesets/dnd-5e-2024/difficulty.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/helpers.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

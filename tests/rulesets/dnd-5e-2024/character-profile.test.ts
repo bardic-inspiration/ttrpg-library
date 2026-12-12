@@ -3,15 +3,15 @@
 // on screen and in print, each value from the derived values and each entry it names linked.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createContainer } from '#tests/site/container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { abilityRows, attackText, type Character } from '#site/rulesets/dnd-5e-2024/lib/character.ts';
 import { entryNames, loadLibrary, refPaths, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { textOf } from '#tests/site/library-fixtures.ts';
-import { FIXTURES } from '#tests/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

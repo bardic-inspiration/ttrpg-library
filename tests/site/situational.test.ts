@@ -1,11 +1,11 @@
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
 import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { present, whenPresent } from '#site/lib/entries/display.ts';
-import { cinderHound } from '../helpers.ts';
+import { cinderHound } from '#tests/support/helpers.ts';
 
 describe('display helpers (docs/content-model.md#situational-fields)', () => {
   it('decides from presence alone, so 0, false, and "" are present', () => {

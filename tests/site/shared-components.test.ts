@@ -8,7 +8,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import Button from '#site/components/shared/Button.tsx';
 import CardLink, { linkedCard } from '#site/components/shared/CardLink.tsx';
 import { Details, DisclosureButton } from '#site/components/shared/Disclosure.tsx';

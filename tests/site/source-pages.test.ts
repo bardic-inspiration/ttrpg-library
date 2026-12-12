@@ -12,7 +12,7 @@ import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
 import type { LandingRecord } from '#site/lib/landing/landing.ts';
 import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '#site/lib/landing/source-page.ts';
-import { renderPreact } from './container.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const source = (over: Partial<SourceItem>): SourceItem => ({ key: 'k', name: 'S', slug: 's', official: false, author: 'ann', count: 1, types: {}, ...over });

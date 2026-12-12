@@ -1378,7 +1378,7 @@ tests/fixtures/originals/
 
 Tests run in two places:
 
-- `tests/originals.test.ts`, part of `npm test`, runs the generic behavior
+- `tests/site/originals.test.ts`, part of `npm test`, runs the generic behavior
   against both: validation, rules placement, the index build, the gallery's
   filters and sorts, and loading and rendering every entry and rules page.
 - `tests/originals/`, the rulesets' own derived values, checks, and ref

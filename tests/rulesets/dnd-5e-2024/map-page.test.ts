@@ -12,8 +12,8 @@ import { groupRefs } from '#site/lib/entries/ref-groups.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { textOf } from '#tests/site/library-fixtures.ts';
-import { FIXTURES } from '#tests/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

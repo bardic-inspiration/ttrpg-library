@@ -243,7 +243,7 @@ describe('buildMarginIndex component targets (docs/site.md#detail-page)', () => 
     const { buildMarginIndex } = await import('#site/lib/detail/margin.ts');
     const { loadLibrary } = await import('#site/lib/data/library.ts');
     const registryJson = (await import('#config/types.json', { with: { type: 'json' } })).default;
-    const { fixtureLibrary } = await import('./library-fixtures.ts');
+    const { fixtureLibrary } = await import('#tests/support/library-fixtures.ts');
     const lib = await fixtureLibrary();
     const subclassFeature = {
       ruleset: 'dnd-5e-2024',

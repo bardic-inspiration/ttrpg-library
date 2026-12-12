@@ -12,7 +12,7 @@ import { loadRules } from '#site/lib/rules/data.ts';
 import { entrySubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
 import { buildIndex } from '#scripts/build-index/index.ts';
 import registryJson from '#config/types.json' with { type: 'json' };
-import { textOf } from '../library-fixtures.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const ROOT = join(import.meta.dirname, '../../..');

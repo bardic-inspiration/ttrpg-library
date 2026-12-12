@@ -10,7 +10,7 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import Base from '#site/layouts/Base.astro';
 import { LIBRARY, breadcrumbTrail } from '#site/lib/shell/breadcrumb.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { renderPreact } from './container.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const RULESET_PAGES = join(import.meta.dirname, '../../site/src/pages/[ruleset]');

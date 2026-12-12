@@ -19,9 +19,9 @@ import { toPlain } from '#lib/wording/phrase.ts';
 import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
 import { baseLookup, rulesContext, rulesData } from '#site/lib/rules/data.ts';
 import { listBlockConfig, rulesListItems } from '#site/lib/rules/list.ts';
-import { FIXTURES, tempLibrary } from '#tests/helpers.ts';
-import { textOf } from '#tests/site/library-fixtures.ts';
-import { renderPreact } from '#tests/site/container.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');

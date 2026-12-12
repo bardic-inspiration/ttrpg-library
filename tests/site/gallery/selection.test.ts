@@ -9,7 +9,7 @@ import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '#site/expo
 import { collectionKey } from '#site/lib/collection/store.ts';
 import type { LibraryRecord } from '#site/lib/gallery/config.ts';
 import { setTarget } from '#site/lib/collection/selection.ts';
-import { fixtureLibrary } from '../library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 import { record } from './helpers.ts';
 
 const BASE = '/ttrpg-library/';
