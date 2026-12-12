@@ -1,0 +1,53 @@
+@layer components {
+  /*
+   * The source band: whose an entry is, in the official green or the homebrew brown, bordered all
+   * round in a mid tint, linking to its source's page. It sizes to its content and wraps inside its
+   * column, so a long name never widens the page.
+   */
+  .source-band {
+    --band-color: var(--color-official);
+    --band-bg: var(--color-official-bg);
+    --band-rule: var(--color-official-rule);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-2xs);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding: var(--space-3xs) var(--space-xs) var(--space-3xs) var(--space-3xs);
+    border: var(--border-width) solid var(--band-rule);
+    border-radius: var(--source-band-radius);
+    background: var(--band-bg);
+    color: var(--band-color);
+    font-family: var(--font-ui);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--band-color);
+      background: var(--band-bg);
+    }
+
+    &:hover .source-band__name {
+      text-decoration-line: underline;
+    }
+  }
+
+  .source-band--homebrew {
+    --band-color: var(--color-homebrew);
+    --band-bg: var(--color-homebrew-bg);
+    --band-rule: var(--color-homebrew-rule);
+  }
+
+  .source-band__name {
+    min-inline-size: 0;
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .source-band__by {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}

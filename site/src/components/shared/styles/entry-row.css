@@ -1,0 +1,155 @@
+@layer components {
+  /* Entry rows: a list that flows in as many columns as fit, each row ruled under. */
+  .entry-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--entry-rows-min-width)), 1fr));
+    column-gap: var(--entry-rows-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry-row {
+    min-inline-size: 0;
+    border-block-end: var(--entry-row-rule);
+
+    & > a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      column-gap: var(--space-xs);
+      padding-block: var(--space-2xs);
+    }
+  }
+
+  /* A row with a control after its link, such as the Collection's Remove. */
+  .entry-row--action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+
+    & > a {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .entry-row__name {
+    overflow: hidden;
+    font-weight: var(--font-weight-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .entry-row[data-rarity] .entry-row__name {
+    color: var(--accent);
+  }
+
+  .entry-row__key {
+    font-family: var(--font-ui);
+    font-size: var(--entry-row-key-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .entry-row[hidden] {
+    display: none;
+  }
+
+  .entry-row--official {
+    --entry-row-status: var(--color-official);
+    --link-accent: var(--color-official);
+  }
+
+  .entry-row--homebrew {
+    --entry-row-status: var(--color-homebrew);
+    --link-accent: var(--color-homebrew);
+  }
+
+  .entry-row--official,
+  .entry-row--homebrew {
+    & .entry-row__name,
+    & .entry-row__source {
+      color: var(--entry-row-status);
+    }
+  }
+
+  .entry-row__line {
+    grid-column: 1 / -1;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  /* A ref row: an object a part refers to, a thumbnail and its line, stacked in a short list. */
+  .entry-rows--ref {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .entry-row--ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    border-block-end: 0;
+  }
+
+  /* An option in a listbox, a link or a plain row: its name, and its key line at the right. */
+  .entry-row--option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs) var(--space-s);
+    border-block-end: 0;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    --entry-row-key-color: var(--accent-rule);
+
+    &[data-type] {
+      --entry-row-key-color: var(--accent);
+    }
+
+    &:hover {
+      background: var(--color-sheet-raised);
+      color: var(--color-text);
+    }
+
+    &[aria-selected='true'],
+    &[aria-selected='true']:hover {
+      background: var(--search-selected-bg);
+      color: var(--search-selected-text);
+      --entry-row-key-color: var(--search-selected-text);
+    }
+
+    & .entry-row__name {
+      font-family: var(--font-body);
+      font-weight: var(--font-weight-body);
+    }
+
+    & .entry-row__key {
+      flex-shrink: 0;
+      color: var(--entry-row-key-color);
+    }
+  }
+
+  .entry-row__match {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-gilt);
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-3xs);
+  }
+
+  .entry-row__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+  }
+}

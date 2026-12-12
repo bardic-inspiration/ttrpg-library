@@ -1,0 +1,77 @@
+@layer components {
+  /*
+   * Tag: a small uppercase mark. `status` is the status word in its color on its tint; `solid` is
+   * white on the status color. `badge` is a short value, outlined, or filled in the accent with
+   * `solid`. `short` is "HB" or "SRD".
+   */
+  .tag {
+    display: inline-block;
+    padding-inline: var(--space-2xs);
+    border-radius: var(--tag-radius);
+    font-family: var(--font-ui);
+    font-size: var(--tag-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--leading-ui);
+    text-transform: uppercase;
+  }
+
+  .tag--official {
+    background: var(--color-official-bg);
+    color: var(--color-official);
+  }
+
+  .tag--homebrew {
+    background: var(--color-homebrew-bg);
+    color: var(--color-homebrew);
+  }
+
+  .tag--status.tag--solid {
+    background: var(--color-official);
+    color: var(--color-on-status);
+  }
+
+  .tag--status.tag--solid.tag--homebrew {
+    background: var(--color-homebrew);
+  }
+
+  .tag--short {
+    padding-inline: var(--space-3xs);
+    font-size: var(--tag-short-size);
+    letter-spacing: 0;
+  }
+
+  .tag--badge {
+    padding: var(--tag-badge-padding);
+    border: var(--border-width-strong) solid var(--tag-save-color);
+    border-radius: var(--tag-badge-radius);
+    background: transparent;
+    color: var(--tag-save-color);
+    font-size: var(--tag-badge-size);
+    letter-spacing: 0;
+    line-height: var(--leading-tight);
+    text-transform: none;
+  }
+
+  .tag--badge.tag--solid {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--color-on-accent);
+  }
+
+  .tag--badge.tag--type:not(.tag--solid) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* A subclass's name in the class level slider: amber on its tint, tracked. */
+  .tag--subclass {
+    padding: 0 var(--space-2xs);
+    border-color: transparent;
+    background: var(--tag-subclass-bg);
+    color: var(--tag-subclass-text);
+    font-size: var(--tag-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+}

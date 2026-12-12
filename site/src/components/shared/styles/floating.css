@@ -1,0 +1,54 @@
+@layer components {
+  /*
+   * The floating surface (Floating.tsx): one look for the filter popovers, the hover preview, and
+   * the header search's dropdown. Placed by its script, or by its wrapper for the search menu.
+   */
+  .floating {
+    z-index: var(--z-floating);
+    background: var(--sheet-bg);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+  }
+
+  .floating--popover,
+  .floating--hover {
+    position: fixed;
+  }
+
+  .floating--sample {
+    position: static;
+  }
+
+  /* A button's popover: scrolls on its own, holding a label over its controls. */
+  .floating--popover {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    inline-size: max-content;
+    min-inline-size: calc(var(--popover-width) / 2);
+    max-inline-size: min(var(--popover-width), calc(100vw - var(--space-l)));
+    max-block-size: min(var(--popover-height), 80vh);
+    overflow-y: auto;
+    padding: var(--space-xs);
+    font-family: var(--font-ui);
+  }
+
+  /* A preview in place: a head, a body that scrolls, and a foot. */
+  .floating--hover {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
+    max-block-size: var(--hover-preview-max-height);
+    overflow: hidden;
+  }
+
+  .floating__label {
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+}

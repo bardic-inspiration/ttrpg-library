@@ -1,0 +1,45 @@
+@layer components {
+  /* Callout: tinted inset note box, title in the entry's accent. */
+  .callout {
+    background: var(--callout-bg);
+    border-radius: var(--callout-radius);
+    padding: var(--callout-padding);
+    line-height: var(--callout-leading);
+    break-inside: avoid;
+  }
+
+  .callout__title {
+    margin: 0 0 var(--space-3xs);
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--callout-title-color);
+  }
+
+  /* Read-aloud: text a part reads out, set off with an accent bar; italic and softened on screen. */
+  .callout--read-aloud {
+    border-radius: 0;
+    border-inline-start: var(--border-width-strong) solid var(--accent);
+    background: var(--read-aloud-bg);
+    padding: var(--space-2xs) var(--space-s);
+  }
+
+  :where(.statblock[data-mode='screen']) .callout--read-aloud {
+    border-inline-start-width: var(--read-aloud-bar-width);
+    border-radius: var(--read-aloud-radius);
+    background: var(--read-aloud-screen-bg);
+    font-style: italic;
+  }
+
+  .callout__body {
+    & > :first-child {
+      margin-block-start: 0;
+    }
+
+    & > :last-child {
+      margin-block-end: 0;
+    }
+  }
+}

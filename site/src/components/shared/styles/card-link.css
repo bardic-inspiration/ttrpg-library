@@ -1,0 +1,36 @@
+@layer components {
+  /*
+   * The card link: in a card with `linked-card`, the card's title link covers the whole card, so a
+   * click anywhere on it opens the entry. Every other control on the card sits above the link, and the card shows the link's focus.
+   */
+  .linked-card {
+    position: relative;
+
+    &:has(.card-link:focus-visible) {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    &:hover .card-link {
+      text-decoration-line: underline;
+    }
+
+    & :is(button, input, label, select, textarea, a:not(.card-link)) {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  /* In a card without `linked-card`, as a type list's, the card link is its name's link alone. */
+  .linked-card .card-link {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: 0;
+    }
+  }
+}

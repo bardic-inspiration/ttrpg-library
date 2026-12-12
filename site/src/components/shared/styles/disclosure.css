@@ -1,0 +1,54 @@
+@layer components {
+  /*
+   * Disclosure: a toggle with the chevron on its left, pointing right when closed and turning down
+   * when open. A button toggle reads aria-expanded; a <details> summary reads the open attribute.
+   */
+  .disclosure {
+    display: flex;
+    align-items: baseline;
+    gap: var(--disclosure-gap);
+    cursor: pointer;
+    list-style: none;
+    text-align: start;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  button.disclosure {
+    padding: var(--space-3xs);
+    border-color: transparent;
+    background: transparent;
+    font-weight: var(--font-weight-label);
+  }
+
+  summary.disclosure {
+    padding-block: var(--space-2xs);
+  }
+
+  .chevron {
+    flex: none;
+    inline-size: var(--disclosure-chevron);
+    block-size: var(--disclosure-chevron);
+    border-block-start: var(--border-width-strong) solid currentcolor;
+    border-inline-end: var(--border-width-strong) solid currentcolor;
+    transform: translateY(calc(var(--disclosure-chevron) * -0.2)) rotate(45deg);
+    transition: transform var(--duration-quick);
+  }
+
+  .disclosure[aria-expanded='true'] > .chevron,
+  details[open] > .disclosure > .chevron {
+    transform: translateY(calc(var(--disclosure-chevron) * -0.4)) rotate(135deg);
+  }
+
+  /* An icon-only disclosure is square, so its chevron sits centered in its target. */
+  .disclosure--icon {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--disclosure-icon-size);
+    block-size: var(--disclosure-icon-size);
+    padding: 0;
+  }
+}

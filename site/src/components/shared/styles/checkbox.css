@@ -1,0 +1,9 @@
+@layer components {
+  /* Checkbox: the box and its label, side by side. */
+  .checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    cursor: pointer;
+  }
+}
