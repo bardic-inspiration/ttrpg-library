@@ -107,6 +107,19 @@
     .tabs__count {
       font-size: var(--tabs-chip-count-size);
     }
+
+    .tabs__dots {
+      display: flex;
+      gap: var(--tabs-dot-gap);
+      margin-block-start: var(--space-3xs);
+    }
+
+    .tabs__dot {
+      inline-size: var(--tabs-dot-size);
+      block-size: var(--tabs-dot-size);
+      border-radius: 50%;
+      background: currentColor;
+    }
   }
 
   .tabs__panel {

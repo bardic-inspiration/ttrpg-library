@@ -1,13 +1,23 @@
 // Text for a dnd-5e-2024 character's profile (docs/rulesets/dnd-5e-2024.md#characters, docs/site/templates.md#templates): its
 // identity, combat, skill, proficiency, attack, spellcasting, feature, and equipment lines, composed
-// from its stats and derived values through the phrase book. Every number arrives from the derived
-// values; nothing here computes a rules value.
+// from its stats and derived values through the phrase book, and its screen layout's parts from the
+// entries it names. Every number arrives from the derived values; nothing here computes a rules value.
 
+import { anchorId, ruleKey, type Primitive, type RulesData } from '#lib/rules.ts';
+import { entryKey } from '#lib/refs.ts';
 import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { classSpell } from '#rulesets/dnd-5e-2024/classes.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
-import type { CharacterAttack, CharacterStats, DerivedCharacter, LinkedCharacter } from '#rulesets/dnd-5e-2024/types.ts';
-import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
+import type { CharacterAttack, CharacterStats, ClassFeatureStats, DerivedCharacter, DerivedClass, FeatStats, LinkedCharacter, LinkedClass, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { entryPath, type LoadedEntry } from '#site/lib/data/library.ts';
+import { escapeMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
+import { entryCard, type EntryCardData } from '#site/lib/gallery/entry-card.ts';
+import type { RulesTableMember } from '#site/lib/rules/table.ts';
+import type { TabItem } from '#site/lib/shared/tabs.ts';
+import { url } from '#site/lib/url.ts';
+import type { ClassProgressionProps } from '../templates/parts/ClassProgression.tsx';
+import { classProgressionData, spellListTabsData, type SpellListTab } from './class.ts';
 import { concat, countOf, joinWith, link, list, name, say, sayText, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 
 export type Character = DerivedCharacter & LinkedCharacter;
@@ -74,13 +84,16 @@ export const skillItems = (d: Character): SkillItem[] =>
     .sort((a, b) => a.skill.localeCompare(b.skill));
 
 /**
- * Saving Throws, Armor and Weapons as the starting class prints them, its Tools text, the tool
- * picks, and the languages, each line only when it has something.
+ * Saving Throws (left out with `saves: false`, where the ability boxes mark them), Armor and Weapons
+ * as the starting class prints them, its Tools text, the tool picks, and the languages, each line
+ * only when it has something.
  */
-export function proficiencyLines(d: Character): PropertyLine[] {
+export function proficiencyLines(d: Character, { saves = true }: { saves?: boolean } = {}): PropertyLine[] {
   const p = d.proficiencies;
   const starting = p.training.find((t) => t.multiclass === undefined);
-  const lines: PropertyLine[] = [{ label: 'Saving Throws', value: toPlain(list(tables.abilities.filter((a) => p.saves.some((s) => s.abilities.includes(a))).map((a) => name('ability', a)), 'and')) }];
+  const lines: PropertyLine[] = saves
+    ? [{ label: 'Saving Throws', value: toPlain(list(tables.abilities.filter((a) => p.saves.some((s) => s.abilities.includes(a))).map((a) => name('ability', a)), 'and')) }]
+    : [];
   if (starting?.armor) lines.push({ label: 'Armor', value: starting.armor });
   if (starting?.weapons) lines.push({ label: 'Weapons', value: starting.weapons });
   const tools: Phrase[] = [
@@ -157,13 +170,134 @@ export function featureLines(s: CharacterStats, d: Character, names: Map<string,
     return withNote(link(f.ref), [f.note, from].filter((n): n is string => n !== undefined).join('; '));
   });
   if (feats.length > 0) lines.push({ label: 'Feats', value: toMarkdown(joinWith(feats, ', ')), markdown: true });
-  if (s.options && s.options.length > 0) lines.push({ label: 'Options', value: linked(s.options.map((o) => o.ref)), markdown: true });
-  return lines;
+  return [...lines, ...optionLines(s)];
 }
+
+/** Its class options (Eldritch Invocations and the like), each linked to its section, when it has any. */
+export const optionLines = (s: CharacterStats): PropertyLine[] =>
+  s.options && s.options.length > 0 ? [{ label: 'Options', value: toMarkdown(joinWith(s.options.map((o) => link(o.ref)), ', ')), markdown: true }] : [];
 
 /** Each equipped item, linked, with its base item, variant, and attunement noted: "Armor, +1, +2, or +3 (Chain Mail, +1)". */
 export const equipmentItems = (s: CharacterStats): string[] =>
   (s.equipped ?? []).map((e) => {
     const notes: Phrase[] = [...(e.base ? [link(e.base.ref)] : []), ...(e.variant ? [concat(e.variant)] : []), ...(e.attuned ? [say('character.attuned')] : [])];
     return toMarkdown(withNote(link(e.ref), notes.length > 0 ? joinWith(notes, ', ') : undefined));
+  });
+
+// The screen layout's parts (docs/site/templates.md#templates): each reads the entries the page loads
+// with the character (`shown`, its classes, subclasses, species, background, feats, and spells), and
+// the equipped items from the rules data or those entries.
+
+const shownEntry = (shown: LoadedEntry[], ref: string): LoadedEntry => {
+  const found = shown.find(({ entry }) => entryKey(entry) === ref);
+  if (!found) throw new Error(`The character page didn't load ${ref}`);
+  return found;
+};
+
+/** The ability rows with the skills that use each ability, each with its bonus and proficiency, by name. */
+export const abilitySkillRows = (d: Character) =>
+  abilityRows(d).map((row) => ({
+    ...row,
+    skills: Object.entries(tables.skills)
+      .filter(([, ability]) => ability.toUpperCase() === row.ability)
+      .map(([skill]) => {
+        const { bonus, proficiency } = d.skills[skill] ?? { bonus: 0 };
+        return { name: name('skill', skill), bonus: signed(bonus), ...(proficiency && { proficiency, mark: MARKS[proficiency] }) };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  }));
+
+/** The first word of its name, which marks its level on a Progression slider. */
+export const firstName = (fullName: string): string => fullName.split(/\s+/, 1)[0] ?? fullName;
+
+/**
+ * Each class's Progression island props, as its class page has them, with the character's subclass
+ * on the timeline, its level marked with its first name, the slider starting there, and each
+ * feature linking to its class page.
+ */
+export function progressionProps(entry: { name: string; stats: unknown }, shown: LoadedEntry[], refs: TextRefs): ClassProgressionProps[] {
+  const s = entry.stats as CharacterStats;
+  return s.classes.map((c) => {
+    const loaded = shownEntry(shown, c.class.ref);
+    const cd = loaded.derived as unknown as DerivedClass & LinkedClass;
+    const features = new Map(
+      (loaded.components ?? []).map(({ entry: f }) => [`${f.type}/${f.id}`, { id: anchorId(`${f.type}/${f.id}`), name: f.name, text: (f.stats as ClassFeatureStats).text }]),
+    );
+    const subclass = c.subclass ? cd.subclassCards?.find((card) => card.ref === c.subclass!.ref) : undefined;
+    if (c.subclass && !subclass) throw new Error(`${c.class.ref} lists no ${c.subclass.ref}`);
+    const classPath = url(entryPath(loaded.entry));
+    const data = classProgressionData(
+      `${loaded.entry.id}-${firstName(entry.name).toLowerCase()}`,
+      loaded.entry.name,
+      { ...cd, subclassCards: subclass ? [subclass] : [] },
+      features,
+      refs,
+      subclass ? url(`${loaded.entry.ruleset}/${subclass.ref}/`) : undefined,
+      classPath,
+    );
+    return {
+      ...data,
+      classId: loaded.entry.id,
+      initialLevel: c.level,
+      ...(subclass && { initialSubclassId: subclass.id }),
+      markers: [{ level: c.level, label: firstName(entry.name) }],
+    };
+  });
+}
+
+/**
+ * Its spells as the class page's spell tabs, a tab per spell level in its own order, each level's tab
+ * with a dot per slot it has at that level (spell slots, and Pact Magic's at its slot level).
+ */
+export function spellTabs(d: Character, shown: LoadedEntry[], refs: TextRefs): (SpellListTab & { dots?: TabItem['dots'] })[] {
+  const spellList = d.spells.map(({ level, spells }) => ({ level, spells: spells.map((ref) => classSpell(ref, shownEntry(shown, ref).entry.stats as SpellStats)) }));
+  return spellListTabsData({ spellList } as LinkedClass, refs).map((tab) => {
+    const level = Number(tab.id);
+    const slots = level > 0 ? (d.spellSlots?.[level - 1] ?? 0) : 0;
+    const pact = d.pactSlots && d.pactSlots.slotLevel === level ? d.pactSlots.slots : 0;
+    const count = slots + pact;
+    if (count === 0) return tab;
+    const label = [...(slots > 0 ? [countOf(slots, 'slot')] : []), ...(pact > 0 ? [sayText('character.pactSlots', { slots: countOf(pact, 'slot') })] : [])].join(', ');
+    return { ...tab, dots: { count, label } };
+  });
+}
+
+/**
+ * The equipped items as rules table members, each linking to its page: an equipment primitive or
+ * entry as itself; a magic item as its base item's statistics under its own name, variant, and
+ * attunement. One that resolves nowhere fails the build (docs/site/templates.md#templates).
+ */
+export function equippedMembers(s: CharacterStats, shown: LoadedEntry[], rules: RulesData | undefined, paths: Map<string, string>, ruleset: string): RulesTableMember[] {
+  const primitive = (ref: string): { primitive: Primitive; href: string } | undefined => {
+    const rule = rules?.primitives.find((p) => ruleKey(p) === ref);
+    if (rule) return { primitive: rule, href: url(paths.get(ref) ?? `${ruleset}/${ref}/`) };
+    const loaded = shown.find(({ entry }) => entryKey(entry) === ref);
+    return loaded ? { primitive: { type: loaded.entry.type, id: loaded.entry.id, name: loaded.entry.name, stats: loaded.entry.stats as Record<string, unknown> }, href: url(entryPath(loaded.entry)) } : undefined;
+  };
+  return (s.equipped ?? []).map((e) => {
+    const own = primitive(e.ref);
+    if (!own) throw new Error(`The character page didn't load ${e.ref}`);
+    const base = e.base ? primitive(e.base.ref) : undefined;
+    const notes: Phrase[] = [...(e.variant ? [concat(e.variant)] : []), ...(e.attuned ? [say('character.attuned')] : [])];
+    const label = toPlain(withNote(own.primitive.name, notes.length > 0 ? joinWith(notes, ', ') : undefined));
+    const stats = own.primitive.type === 'equipment' || !base ? own.primitive.stats : base.primitive.stats;
+    return { primitive: { ...own.primitive, type: base && own.primitive.type !== 'equipment' ? base.primitive.type : own.primitive.type, name: label, stats }, href: own.href };
+  });
+}
+
+/** Its species, background, and subclasses as the Library's cards, as their own pages describe them. */
+export const optionCards = (s: CharacterStats, shown: LoadedEntry[], names: Map<string, string>): EntryCardData[] =>
+  [s.species.ref, s.background.ref, ...s.classes.flatMap((c) => (c.subclass ? [c.subclass.ref] : []))].map((ref) => entryCard(shownEntry(shown, ref), names));
+
+/** Its feats as the Library's cards, each named with its note and subtitled with its category and where it came from: "Origin Feat · from Soldier". */
+export const featCards = (s: CharacterStats, shown: LoadedEntry[], names: Map<string, string>): EntryCardData[] =>
+  (s.feats ?? []).map((f) => {
+    const loaded = shownEntry(shown, f.ref);
+    const card = entryCard(loaded, names);
+    const from =
+      f.source.level === undefined
+        ? sayText('character.featFrom', { source: nameOf(f.source.ref, names) })
+        : sayText('character.classLevel', { class: nameOf(f.source.ref, names), level: String(f.source.level) });
+    const category = sayText('feat.heading', { category: name('featCategory', (loaded.entry.stats as FeatStats).category) });
+    return { ...card, record: { ...card.record, name: toPlain(withNote(card.record.name, f.note)) }, subtitle: `${category} · ${from}` };
   });

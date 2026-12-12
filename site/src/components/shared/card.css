@@ -15,6 +15,10 @@
     list-style: none;
   }
 
+  .card-grid--narrow {
+    --card-min-width: var(--card-narrow-min-width);
+  }
+
   .card {
     display: grid;
     align-content: start;

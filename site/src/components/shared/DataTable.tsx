@@ -4,7 +4,8 @@
 //    columns hide as the table's container narrows. Without `onSort` and `onCollect`, it's the table the
 //    page shows without JavaScript: no sort buttons and no bookmarks.
 //  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
-//  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print.
+//  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print; with
+//    `skills`, each box also lists the skills that use its ability, proficiency in bold.
 // Cell kinds render through one map (`CELLS`), so a new kind is an entry there.
 import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '#site/lib/gallery/config.ts';
 import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '#site/lib/gallery/list.ts';
@@ -346,6 +347,17 @@ export interface AbilityRow {
   save: string;
   /** Whether the save is proficient; falls back to save differing from modifier. */
   proficient?: boolean;
+  /** The skills that use the ability, each formatted, for the `skills` strip. */
+  skills?: AbilitySkill[];
+}
+
+/** One skill under its ability: its name, bonus, and proficiency when it has one. */
+export interface AbilitySkill {
+  name: string;
+  bonus: string;
+  proficiency?: 'proficient' | 'expertise';
+  /** What the proficiency reads as for assistive technology ("Proficient"). */
+  mark?: string;
 }
 
 export interface AbilityStripProps {
@@ -353,9 +365,11 @@ export interface AbilityStripProps {
   rows: AbilityRow[];
   /** `screen` is the strip of boxes; any other mode keeps the plain table. */
   mode?: string;
+  /** On screen, each box lists its rows' `skills` under its save. */
+  skills?: boolean;
 }
 
-function AbilityStrip({ rows, mode = 'screen' }: AbilityStripProps) {
+function AbilityStrip({ rows, mode = 'screen', skills = false }: AbilityStripProps) {
   if (mode !== 'screen')
     return (
       <table class="ability-table">
@@ -380,11 +394,11 @@ function AbilityStrip({ rows, mode = 'screen' }: AbilityStripProps) {
       </table>
     );
   return (
-    <div class="ability-strip" role="table" aria-label="Ability scores">
+    <div class={`ability-strip${skills ? ' ability-strip--skills' : ''}`} role="table" aria-label={skills ? 'Ability scores and skills' : 'Ability scores'}>
       {rows.map((row) => {
         const prof = row.proficient ?? row.save !== row.mod;
         return (
-          <div key={row.ability} class="ability-strip__box" role="row">
+          <div key={row.ability} class="ability-strip__box" role="row" data-proficient={skills && prof ? '' : undefined}>
             <span class="ability-strip__ability" role="rowheader">
               {row.ability}
             </span>
@@ -397,6 +411,20 @@ function AbilityStrip({ rows, mode = 'screen' }: AbilityStripProps) {
             <span class={`ability-strip__save${prof ? ' ability-strip__save--proficient' : ''}`} role="cell" data-proficient={prof ? '' : undefined}>
               Save {row.save}
             </span>
+            {skills && (
+              <ul class="ability-strip__skills" role="cell">
+                {(row.skills ?? []).map((skill) => (
+                  <li key={skill.name} class="ability-strip__skill" data-proficiency={skill.proficiency}>
+                    <span class="ability-strip__pip" aria-hidden="true" />
+                    <span class="ability-strip__skill-name">
+                      {skill.name}
+                      {skill.mark && <span class="visually-hidden"> ({skill.mark})</span>}
+                    </span>
+                    <span class="ability-strip__skill-bonus">{skill.bonus}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         );
       })}

@@ -32,10 +32,10 @@ import Button from '#site/components/shared/Button.tsx';
 import Card from '#site/components/shared/Card.tsx';
 import CardGallery from '#site/components/shared/CardGallery.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
-import Tabs from '#site/components/shared/Tabs.astro';
 import Accordion from '#site/components/templates/parts/Accordion.astro';
 import FeatureTimeline from '#site/components/templates/parts/FeatureTimeline.astro';
 import ClassProgression from './parts/ClassProgression.tsx';
+import SpellListTabs from './parts/SpellListTabs.astro';
 import Callout from '#site/components/shared/Callout.astro';
 import Heading from '#site/components/templates/parts/Heading.astro';
 import Facts from '#site/components/shared/Facts.astro';
@@ -45,7 +45,6 @@ import StatBlock from '#site/components/templates/parts/StatBlock.astro';
 import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.astro';
 import Contents from '#site/components/shared/Contents.astro';
 import LevelBadge from '#site/components/shared/LevelBadge.astro';
-import DataTable from '#site/components/shared/DataTable.tsx';
 
 type Props = TemplateProps;
 
@@ -197,40 +196,7 @@ const contents: TocItem[] = [
               {words.spellListAll} <span aria-hidden="true">→</span>
             </a>
           </p>
-          <Tabs
-            variant="chips"
-            id={`class-spells-${entry.id}`}
-            label={words.spellList}
-            items={spellTabs.map((tab) => ({ id: tab.id, label: tab.label, sublabel: tab.sublabel, count: tab.count }))}
-          >
-            {spellTabs.map((tab) => (
-              <Fragment slot={`panel-${tab.id}`}>
-                <DataTable
-                  layout="static"
-                  scroll
-                  zebra
-                  label={tab.tableLabel}
-                  columns={[
-                    { key: 'spell', label: words.spellColumns.spell },
-                    { key: 'school', label: words.spellColumns.school },
-                    { key: 'castingTime', label: words.spellColumns.castingTime },
-                    { key: 'range', label: words.spellColumns.range },
-                    { key: 'tags', label: words.spellColumns.tags },
-                  ]}
-                  rows={tab.spells.map((spell) => ({
-                    key: spell.href,
-                    cells: {
-                      spell: { kind: 'link', href: spell.href, text: spell.name },
-                      school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school, small: true },
-                      castingTime: spell.castingTime,
-                      range: spell.range,
-                      tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : { kind: 'missing' },
-                    },
-                  }))}
-                />
-              </Fragment>
-            ))}
-          </Tabs>
+          <SpellListTabs id={`class-spells-${entry.id}`} label={words.spellList} tabs={spellTabs} />
         </section>
       )}
       <Callout>

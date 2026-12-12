@@ -119,6 +119,12 @@ export interface RulesetModule {
    */
   deriveLinked?(type: string, key: string, stats: unknown, library: LinkedLibrary): Record<string, unknown>;
   /**
+   * The `<type>/<id>` keys of the entries an entry's page shows from other entries, beyond an
+   * arrangement's cards and thumbnails: a character's classes, subclasses, species, background, and
+   * feats. The site loads them onto the entry (`shown`) for its template. Optional.
+   */
+  shownRefs?(type: string, stats: unknown): string[];
+  /**
    * Renders the ruleset's text tokens (docs/rulesets.md#text-tokens) in one text of an entry of `type`,
    * from the entry's derived values, so a token shows only what the module derives. `{ref:…}` is left
    * as written. Throws on a bad token; `check` reports bad tokens first. Optional: without it, or for a

@@ -82,7 +82,11 @@ entries its refs name, as a character reads its classes and species
 ([Characters](rulesets/dnd-5e-2024.md#characters)), or the entries that name it, as a class's spell
 list is the spells that name it ([Classes](rulesets/dnd-5e-2024.md#classes)). An optional `renderTokens` renders the
 ruleset's text tokens in one text of an entry, from the entry's derived
-values ([Text tokens](#text-tokens)).
+values ([Text tokens](#text-tokens)). An optional `shownRefs` names the
+entries an entry's page shows from other entries, beyond an arrangement's
+cards and thumbnails, as a character's page shows its class's progression
+and its feats as cards; the site loads them onto the entry (`shown`) for its
+template.
 
 `dnd-5e-2024` ref labels: spell lists (a creature's `spellcasting`, an
 item's `spells[].spell`) are "Casts" / "Cast by"; a background's `feat` is

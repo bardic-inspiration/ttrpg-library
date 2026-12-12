@@ -37,7 +37,7 @@ export interface LoadedEntry {
   refBy: Link[];
   /** A page type's components, in the order its stats list them (docs/content-model.md#components). */
   components?: LoadedComponent[];
-  /** The entries an arrangement's parts embed as cards or thumbnails, loaded (docs/content-model.md#arrangements). */
+  /** The entries its page shows from other entries, loaded: an arrangement's cards and thumbnails (docs/content-model.md#arrangements), a character's class and options. */
   shown?: LoadedEntry[];
 }
 
@@ -132,10 +132,12 @@ export function loadLibrary(
       return listed.length > 0 ? { ...load(entry), components: listed } : load(entry);
     })
     .sort((a, b) => a.entry.name.localeCompare(b.entry.name));
-  // An arrangement loads the entries its parts show as cards or thumbnails, in its own ruleset.
+  // An arrangement loads the entries its parts show as cards or thumbnails, and any entry those its
+  // module names (`shownRefs`, a character's class), in its own ruleset.
   const byKey = new Map(loaded.map((l) => [`${l.entry.ruleset}:${entryKey(l.entry)}`, l]));
   for (const l of loaded) {
-    const shown = shownKeys(l.entry.stats).flatMap((key) => byKey.get(`${l.entry.ruleset}:${key}`) ?? []);
+    const keys = [...new Set([...shownKeys(l.entry.stats), ...(moduleFor(l.entry.ruleset).shownRefs?.(l.entry.type, l.entry.stats) ?? [])])];
+    const shown = keys.flatMap((key) => byKey.get(`${l.entry.ruleset}:${key}`) ?? []);
     if (shown.length > 0) l.shown = shown;
   }
   return loaded;

@@ -55,13 +55,6 @@ export const classWords = (className: string) => ({
   subclassShownOnTimeline: sayText('class.subclassShownOnTimeline'),
   startingEquipment: sayText('class.startingEquipment'),
   equipmentOr: sayText('class.equipmentOr'),
-  spellColumns: {
-    spell: sayText('class.spellColSpell'),
-    school: sayText('class.spellColSchool'),
-    castingTime: sayText('class.spellColCastingTime'),
-    range: sayText('class.spellColRange'),
-    tags: sayText('class.spellColTags'),
-  },
   multiclassSection: sayText('class.multiclassSection'),
   allFeatures: sayText('class.allFeatures', { class: className }),
 });
@@ -295,7 +288,10 @@ const firstParagraph = (text: string): string => text.split(/\n\s*\n/, 1)[0] ?? 
 const hrefFor = (refs: TextRefs, path: string): string =>
   refs.base !== undefined ? `${refs.base}${path.startsWith('/') ? path.slice(1) : path}` : url(path);
 
-/** Pre-rendered per-level progression data for the ClassProgression island. */
+/**
+ * Pre-rendered per-level progression data for the ClassProgression island. Features link to their
+ * sections at `featuresHref` (the class page's path), on the page itself by default.
+ */
 export function classProgressionData(
   classId: string,
   className: string,
@@ -303,6 +299,7 @@ export function classProgressionData(
   featuresByRef: Map<string, { id: string; name: string; text: string }>,
   refs: TextRefs,
   subclassesHref?: string,
+  featuresHref = '',
 ): ClassProgressionData {
   const byLevel = levelFeatures(derived.featureRows);
   const levels: ProgressionLevel[] = derived.levels.map((lvl, i) => {
@@ -333,7 +330,7 @@ export function classProgressionData(
           {
             id: entry.id,
             name: toPlain(withNote(entry.name, f.note)),
-            href: `#${entry.id}`,
+            href: `${featuresHref}#${entry.id}`,
             summaryHtml: renderInlineMarkdown(firstParagraph(entry.text), refs),
           },
         ];
@@ -341,7 +338,7 @@ export function classProgressionData(
       subclass: row.subclass,
       earlier: row.earlier.flatMap((e) => {
         const entry = featuresByRef.get(e.ref);
-        return entry ? [{ id: entry.id, name: entry.name, href: `#${entry.id}` }] : [];
+        return entry ? [{ id: entry.id, name: entry.name, href: `${featuresHref}#${entry.id}` }] : [];
       }),
     };
   });

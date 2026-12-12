@@ -23,6 +23,7 @@ import registry from '@library/config/types.json';
 import { HERO_SLOTS } from '#site/lib/detail/hero-slots.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
+import CharacterGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/CharacterGlanceStrip.astro';
 import ClassGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro';
 import ModuleGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ModuleGlanceStrip.astro';
 import RulesText from '../templates/parts/RulesText.astro';
@@ -66,7 +67,7 @@ const key = entryKeyLine(entry, derived, names)?.keyLine ?? typeLabel;
 const eyebrow = entryEyebrow(typeLabel, key);
 const template = templateFor(typeConfig?.template);
 const hero = HERO_SLOTS[template] ?? {};
-const wideHero = Object.keys(hero).some((slot) => slot !== 'omitIntro');
+const wideHero = Object.keys(hero).some((slot) => slot !== 'omitIntro' && slot !== 'loreLink');
 const isSubclass = template === 'subclass-page';
 const subclassStats = isSubclass ? (entry.stats as SubclassStats) : undefined;
 const subclassDerived = isSubclass ? (derived as unknown as Partial<LinkedSubclass>) : undefined;
@@ -94,6 +95,7 @@ const subclassFeatures = isSubclass
   similar={similar}
   pageSource={pageSource}
   wideHero={wideHero}
+  loreLink={hero.loreLink ?? false}
 >
   {Astro.slots.has('hero-top') ? (
     <slot name="hero-top" slot="hero-top" />
@@ -114,6 +116,8 @@ const subclassFeatures = isSubclass
     <slot name="hero-footer" slot="hero-footer" />
   ) : hero.footer === 'class-glance' ? (
     <ClassGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
+  ) : hero.footer === 'character-glance' ? (
+    <CharacterGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
   ) : hero.footer === 'module-glance' ? (
     <ModuleGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
   ) : hero.footer === 'subclass-track' && subclassParent ? (

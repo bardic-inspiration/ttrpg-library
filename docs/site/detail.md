@@ -24,7 +24,7 @@ above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 the margin follows the sheet, its sections flowing in columns.
 
 - **The hero**, at the top of the sheet (or spanning full width above the sheet
-  and margin on a class or subclass page or when `hero-top`, `hero-aside`, or
+  and margin on a class, subclass, module, or character page or when `hero-top`, `hero-aside`, or
   `hero-footer` slots are given), ends in a strong rule with a `4.5rem`
   by `3px` bar in the type's accent at its start when inline:
   1. **Parent-class band** (`SubclassParentBand.astro`, in `hero-top` on a
@@ -43,6 +43,9 @@ the margin follows the sheet, its sections flowing in columns.
      reads only the type's label or repeats the summary (`heroSubtitle` in
      `site/src/lib/detail/detail.ts`).
   6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
+     Where the template's hero slots ask for it (`loreLink`, a character's) and
+     the entry has a description, it ends with a "Lore ↓" link to the Lore
+     heading (`LORE_ID`).
   7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
      renders once hydrated): the Collection button
      ([The Collection](collection.md#the-collection)) and **Copy link**, a Ghost button with
@@ -64,7 +67,10 @@ the margin follows the sheet, its sections flowing in columns.
       skills. On a module page (`ModuleGlanceStrip.astro`), the module's
       [lines](templates.md#parts), Length, Levels, Encounters, and Maps, each value set
       large in the display face; the template then leaves its lines out of the
-      body (`omitIntro`).
+      body (`omitIntro`). On a character page (`CharacterGlanceStrip.astro`),
+      its six combat lines (Armor Class, Hit Points, Initiative, Speed,
+      Proficiency Bonus, Passive Perception) in one row, three across below
+      `48rem`.
   11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
       a subclass page when its parent class resolves): 20 cells (`1..20`,
       scrollable on narrow viewports) jumping to `#class-feature-<first>` at

@@ -205,6 +205,8 @@
     "character.slots": "{slots} at level {level}",
     "character.multiclass": "As a Multiclass {class}",
     "character.attuned": "attuned",
+    "character.featFrom": "from {source}",
+    "character.pactSlots": "{slots} (Pact Magic)",
     "keyLine.creature": "CR {cr} · {creatureType}",
     "keyLine.spell": "Level {level} {school}",
     "keyLine.spell.level.0": "{school} cantrip",

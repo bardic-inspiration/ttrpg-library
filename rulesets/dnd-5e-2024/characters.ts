@@ -38,6 +38,21 @@ const totalLevel = (stats: CharacterStats): number => stats.classes.reduce((sum,
 const proficiencyAt = (level: number, tables: Tables): number => tables.proficiencyBonusByLevel[Math.min(Math.max(level, 1), 20) - 1]!;
 
 /** The total level, its proficiency bonus, and the point-buy cost of the base scores. */
+/**
+ * The entries a character's page shows: its classes and subclasses, species, background, feats,
+ * spells, and the equipped items and their base items that are entries rather than rules data, once each.
+ */
+export const characterShownRefs = (stats: CharacterStats): string[] => [
+  ...new Set([
+    ...stats.classes.flatMap((c) => [c.class.ref, ...(c.subclass ? [c.subclass.ref] : [])]),
+    stats.species.ref,
+    stats.background.ref,
+    ...(stats.feats ?? []).map((f) => f.ref),
+    ...(stats.spells ?? []).map((s) => s.ref),
+    ...(stats.equipped ?? []).flatMap((e) => [e.ref, ...(e.base ? [e.base.ref] : [])]),
+  ]),
+];
+
 export function deriveCharacter(stats: CharacterStats, tables: Tables): DerivedCharacter {
   const level = totalLevel(stats);
   const costs = tables.abilities.map((a) => tables.pointBuy.costs[String(stats.abilities.base[a])]);

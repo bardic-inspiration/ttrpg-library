@@ -4,7 +4,7 @@ import type { RulesetModule } from '../module.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
 import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell } from './checks.ts';
 import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked, deriveSubclassLinked } from './classes.ts';
-import { deriveCharacter, deriveCharacterLinked } from './characters.ts';
+import { characterShownRefs, deriveCharacter, deriveCharacterLinked } from './characters.ts';
 import { checkMap, checkMapLinks } from './maps.ts';
 import { checkEncounter, deriveEncounterLinked } from './encounters.ts';
 import { checkModule, checkModuleLinks, deriveModuleLinked } from './modules.ts';
@@ -69,6 +69,9 @@ export const ruleset: RulesetModule = {
     if (type === 'encounter') return { ...deriveEncounterLinked(stats as EncounterStats, library, tables) };
     if (type === 'module') return { ...deriveModuleLinked(stats as ModuleStats, library) };
     return {};
+  },
+  shownRefs(type, stats) {
+    return type === 'character' ? characterShownRefs(stats as CharacterStats) : [];
   },
   renderTokens(type, text, derived) {
     return type === 'creature' ? renderTokens(text, derived as unknown as DerivedCreature, tables) : text;

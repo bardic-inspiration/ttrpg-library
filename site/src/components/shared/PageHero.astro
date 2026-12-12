@@ -14,12 +14,14 @@ interface Props {
   /** Subtitle HTML. */
   subtitle?: string;
   summary?: string;
+  /** A link that ends the summary, such as a character's "Lore ↓" down to its Lore section. */
+  summaryLink?: { href: string; label: string } | undefined;
   /** The art's source URL. */
   image?: string;
   wide?: boolean;
 }
 
-const { name, eyebrow, subtitle, summary, image, wide = false } = Astro.props;
+const { name, eyebrow, subtitle, summary, summaryLink, image, wide = false } = Astro.props;
 // A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
 const nameParts = name.split('/');
 const asideHtml = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
@@ -37,7 +39,11 @@ const hasAside = asideHtml !== '';
       <p class="label page-hero__eyebrow">{eyebrow}</p>
       <h1 class="page-hero__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
       {subtitle && <p class="page-hero__subtitle" set:html={subtitle} />}
-      {present(summary) && <p class="page-hero__summary">{summary}</p>}
+      {present(summary) && (
+        <p class="page-hero__summary">
+          {summary}{summaryLink && <>{' '}<a class="page-hero__summary-link" href={summaryLink.href}>{summaryLink.label}<span aria-hidden="true">{' '}↓</span></a></>}
+        </p>
+      )}
       <slot name="actions" />
       <slot name="intro" />
     </div>
@@ -116,6 +122,12 @@ const hasAside = asideHtml !== '';
       font-size: var(--entry-summary-size);
       color: var(--color-text-secondary);
       max-inline-size: var(--detail-summary-width);
+    }
+
+    .page-hero__summary-link {
+      color: var(--page-hero-accent, var(--accent));
+      font-weight: var(--font-weight-label);
+      white-space: nowrap;
     }
   }
 </style>

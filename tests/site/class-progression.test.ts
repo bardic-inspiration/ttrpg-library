@@ -12,6 +12,7 @@ import { anchorId } from '#lib/rules.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
 import ClassProgression from '#site/rulesets/dnd-5e-2024/templates/parts/ClassProgression.tsx';
+import { markerPosition } from '#site/components/shared/Slider.tsx';
 import { classProgressionData, initSubclassCards, type ClassProgressionData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
@@ -97,6 +98,30 @@ describe('ClassProgression island', () => {
   it('renders an empty mount shell during SSR before hydration so fallback stays visible without JS', () => {
     const html = renderToString(h(ClassProgression, progressionProps('wizard')));
     expect(html).toBe('<div class="class-progression__mount"></div>');
+  });
+
+  it('marks no level above the track by default, as on a class page', () => {
+    const { mountEl: root } = mount(progressionProps('wizard'));
+    expect(root.querySelector('.slider__markers')).toBeNull();
+  });
+
+  it('marks each given level above the track with its label, at the thumb’s position for that level, out of the tick row', () => {
+    section = document.createElement('section');
+    section.className = 'class-progression';
+    mountEl = document.createElement('div');
+    section.append(mountEl);
+    document.body.appendChild(section);
+    act(() => {
+      render(h(ClassProgression, { ...progressionProps('paladin'), initialLevel: 6, markers: [{ level: 6, label: 'Seren' }] }), mountEl!);
+    });
+    const markers = [...mountEl.querySelectorAll<HTMLElement>('.slider__marker')];
+    expect(markers.map((m) => [m.dataset.value, m.textContent])).toEqual([['6', 'Seren']]);
+    expect(markers[0]!.closest('.slider__ticks')).toBeNull();
+    expect(markers[0]!.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(markerPosition(6, 1, 20)).toBe(`calc(var(--slider-thumb-size) / 2 + ${5 / 19} * (100% - var(--slider-thumb-size)))`);
+    expect(markerPosition(1, 1, 20)).toBe('calc(var(--slider-thumb-size) / 2 + 0 * (100% - var(--slider-thumb-size)))');
+    expect(markerPosition(20, 1, 20)).toBe('calc(var(--slider-thumb-size) / 2 + 1 * (100% - var(--slider-thumb-size)))');
+    expect(mountEl.querySelector<HTMLInputElement>('input[type="range"]')!.value).toBe('6');
   });
 
   it('hides the fallback on mount, restores it on beforeprint, re-hides on afterprint, and restores on unmount', () => {
