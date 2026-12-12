@@ -48,9 +48,12 @@ configured for every place that job appears
   any component uses the Label, Meta, Count, and title tokens
   ([Hierarchy and standards](../styling.md#hierarchy-and-standards)), never a
   per-component alias.
-- **One twin at most.** A Preact component that needs no client behavior is
-  rendered statically from Astro rather than given an Astro twin. The existing
-  Astro/Preact pairs keep the same markup.
+- **No twins.** A Preact component that needs no client behavior is rendered
+  statically from Astro, except `Button`, `Disclosure`, `EntryRow`, `Kbd`,
+  `Sheet`, `Slider`, and `SourceBand`, whose static render differs from their
+  Astro twin's built HTML: Preact renumbers the `data-preact-island-id` of later
+  islands on the page, and writes an apostrophe in text as `'` where Astro
+  writes `&#39;`. Each pair keeps the same markup.
 
 ### The component set
 
