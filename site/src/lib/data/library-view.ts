@@ -1,8 +1,8 @@
 // The Library's records, shared with the page header and detail page (docs/site.md#page-header,
-// docs/site.md#detail-page). The header's cart menu and Export live outside the gallery island, so
+// docs/site.md#detail-page). The header's Collection menu and Export live outside the gallery island, so
 // the gallery publishes the records it loaded through a window event, and the header needn't fetch
 // library.json again. Off a type's page, `loadLibrary` shares one fetch across islands.
-import { cartKey, pruneCart } from '../collection/store.ts';
+import { collectionKey, pruneCollection } from '../collection/store.ts';
 import { fetchFresh } from './fetch-fresh.ts';
 import type { LibraryRecord } from '../gallery/config.ts';
 
@@ -49,7 +49,7 @@ export async function loadLibrary(base: string): Promise<LibraryRecord[]> {
   });
   try {
     const all = await loading;
-    pruneCart(new Set(all.map(cartKey)));
+    pruneCollection(new Set(all.map(collectionKey)));
     return all;
   } catch (error) {
     loading = undefined;

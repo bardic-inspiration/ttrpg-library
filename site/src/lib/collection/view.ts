@@ -1,7 +1,6 @@
-// The Collection (docs/site.md#the-collection): the reader-facing name of the cart. What its
-// controls say, how its drawer groups and orders entries, and what follows a removal. Storage and
-// code keep the cart's name (lib/collection/store.ts).
-import { addAllToCart, setInCart } from './store.ts';
+// The Collection (docs/site.md#the-collection): what its controls say, how its drawer groups and
+// orders entries, and what follows a removal. Storage is in lib/collection/store.ts.
+import { collectAll as storeCollectAll, setCollected } from './store.ts';
 import { showToast } from '../shared/toast.ts';
 
 /** What the Collection button's hidden text adds after its count badge, so it's named "Collection, 3 entries". */
@@ -20,7 +19,7 @@ export const toggleMessage = (name: string, inCollection: boolean): string =>
 
 /** Adds an entry to the end of the Collection, or removes it, and confirms it in the toast. */
 export function collect(key: string, name: string, on: boolean): void {
-  setInCart(key, on);
+  setCollected(key, on);
   showToast(toggleMessage(name, on));
 }
 
@@ -35,7 +34,7 @@ export const addedMessage = (count: number): string => `Added ${count}${entriesS
 
 /** Adds every key to the end of the Collection in order, skipping those already in, and confirms it in the toast. */
 export function collectAll(keys: readonly string[]): number {
-  const added = addAllToCart(keys);
+  const added = storeCollectAll(keys);
   showToast(addedMessage(added));
   return added;
 }

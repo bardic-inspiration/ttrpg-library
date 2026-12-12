@@ -2,7 +2,7 @@
 // rules together for the search field's dropdown, match highlighting, and global shortcut checks.
 // Pure functions (plus wrapped storage and fetchFresh caching), so the island stays a thin view.
 
-import { cartKey } from '../collection/store.ts';
+import { collectionKey } from '../collection/store.ts';
 import { fetchFresh } from '../data/fetch-fresh.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '../gallery/config.ts';
 import { fold } from '#lib/text.ts';
@@ -183,7 +183,7 @@ function makeEntryItem(
   const typeCfg = registry[record.ruleset]?.types[record.type];
   const meta = info ? keyLine(phraseBook(record.ruleset), info, record.facets) : (typeCfg?.label ?? record.type);
   return {
-    optionId: `palette-opt-${prefix}-${record.ruleset}-${record.type}-${record.id}`,
+    optionId: `search-opt-${prefix}-${record.ruleset}-${record.type}-${record.id}`,
     kind: 'entry',
     name: record.name,
     meta,
@@ -196,7 +196,7 @@ function makeEntryItem(
 
 function makeRuleItem(rule: RulesIndexItem, base: string, ruleset: string): PaletteItem {
   return {
-    optionId: `palette-opt-rule-${rule.page}-${rule.id}`,
+    optionId: `search-opt-rule-${rule.page}-${rule.id}`,
     kind: 'rule',
     name: rule.title,
     meta: rule.pageTitle,
@@ -304,7 +304,7 @@ export function recentItems(
   options: { ruleset: string; recent: string[] },
 ): PaletteItem[] {
   const config = galleryConfig(registry, facetData);
-  const byKey = new Map(inRuleset(entries, options.ruleset).map((r) => [cartKey(r), r]));
+  const byKey = new Map(inRuleset(entries, options.ruleset).map((r) => [collectionKey(r), r]));
   const q = fold(query.trim());
   return options.recent
     .map((k) => byKey.get(k))

@@ -91,7 +91,7 @@ interface ExporterBase {
    */
   types?: string[];
   /**
-   * It exports card entries only: the Export menu offers it while the cart holds one, and a
+   * It exports card entries only: the Export menu offers it while the Collection holds one, and a
    * page type's entries are skipped and reported before it runs (docs/export.md#png).
    */
   cardsOnly?: boolean;

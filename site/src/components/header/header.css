@@ -47,13 +47,13 @@
     }
   }
 
-  /* The hydrated search field (search.css) at the top bar's height. */
+  /* The hydrated search field (components/search/search.css) at the top bar's height. */
   .header-search.site-search {
     block-size: var(--header-search-height);
   }
 
-  .header-actions__cart {
-    grid-area: cart;
+  .header-actions__collection {
+    grid-area: collection;
     justify-self: end;
     display: flex;
     align-items: start;
@@ -62,25 +62,25 @@
   }
 
   /* The Recent Searches modal dialog (docs/site.md#recent-searches). */
-  .palette {
-    margin: var(--palette-top) auto auto;
-    inline-size: var(--palette-width);
+  .search-dialog {
+    margin: var(--search-top) auto auto;
+    inline-size: var(--search-width);
     max-inline-size: 100vw;
-    max-block-size: var(--palette-max-height);
+    max-block-size: var(--search-max-height);
   }
 
-  .palette__sheet {
+  .search-dialog__sheet {
     display: flex;
     flex-direction: column;
     inline-size: 100%;
-    max-block-size: var(--palette-max-height);
+    max-block-size: var(--search-max-height);
     overflow: hidden;
-    border-radius: var(--palette-radius);
+    border-radius: var(--search-radius);
     background: var(--sheet-bg);
     box-shadow: var(--shadow-float);
   }
 
-  .palette__field {
+  .search-dialog__field {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
@@ -89,18 +89,18 @@
     flex-shrink: 0;
   }
 
-  .palette__icon {
+  .search-dialog__icon {
     color: var(--color-text-muted);
   }
 
-  .palette__input {
+  .search-dialog__input {
     flex: 1;
     min-inline-size: 0;
     padding: 0;
     border: 0;
     background: transparent;
     font-family: var(--font-body);
-    font-size: var(--palette-input-size);
+    font-size: var(--search-input-size);
     color: var(--color-text);
 
     &:focus-visible {
@@ -108,22 +108,22 @@
     }
   }
 
-  .palette__body {
+  .search-dialog__body {
     display: flex;
     flex: 1;
     min-block-size: 0;
     overflow: hidden;
   }
 
-  .palette__results {
-    inline-size: var(--palette-results-width);
+  .search-dialog__results {
+    inline-size: var(--search-results-width);
     flex-shrink: 0;
     overflow-y: auto;
     padding: var(--space-2xs) 0;
     border-inline-end: var(--border-width) solid var(--color-rule);
   }
 
-  .palette__empty {
+  .search-dialog__empty {
     margin: 0;
     padding: var(--space-m) var(--space-s);
     font-family: var(--font-ui);
@@ -131,11 +131,11 @@
     color: var(--color-text-muted);
   }
 
-  .palette__group {
+  .search-dialog__group {
     padding-block: var(--space-3xs);
   }
 
-  .palette__group-label {
+  .search-dialog__group-label {
     margin: 0;
     padding: var(--space-3xs) var(--space-s);
     font-family: var(--font-ui);
@@ -146,15 +146,15 @@
     color: var(--label-color);
   }
 
-  .palette__preview {
-    display: var(--palette-preview-display);
+  .search-dialog__preview {
+    display: var(--search-preview-display);
     flex: 1;
     min-inline-size: 0;
     overflow-y: auto;
     padding: var(--space-m);
   }
 
-  .palette__preview-inner {
+  .search-dialog__preview-inner {
     inline-size: 100%;
     min-inline-size: 0;
     display: grid;
@@ -162,12 +162,12 @@
     gap: var(--space-xs);
   }
 
-  .palette__preview-desc {
+  .search-dialog__preview-desc {
     margin: 0;
     color: var(--color-text-secondary);
   }
 
-  .palette__foot {
+  .search-dialog__foot {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
@@ -233,7 +233,7 @@
 
   @media print {
     .header-actions,
-    .palette,
+    .search-dialog,
     .hover-preview {
       display: none;
     }

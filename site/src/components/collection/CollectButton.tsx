@@ -5,15 +5,15 @@
 // it, and the toast says so. It needs JavaScript, so it renders only once the island hydrates;
 // without it the page shows none.
 import { useEffect, useState } from 'preact/hooks';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
 import CheckIcon from '#site/icons/Check.tsx';
 import PlusIcon from '#site/icons/Plus.tsx';
 import Button from '../shared/Button.tsx';
-import { useCart } from './useCart.ts';
+import { useCollection } from '#site/lib/collection/use-collection.ts';
 import './collection.css';
 
-export interface EntryCartProps {
+export interface CollectButtonProps {
   entry: { ruleset: string; type: string; id: string; name: string };
   /** Primary on a detail page; secondary in the preview pane, beside Open page. */
   variant?: 'primary' | 'secondary';
@@ -22,17 +22,17 @@ export interface EntryCartProps {
   ready?: boolean;
 }
 
-export default function EntryCart({ entry, variant = 'primary', class: extra, ready: initial = false }: EntryCartProps) {
+export default function CollectButton({ entry, variant = 'primary', class: extra, ready: initial = false }: CollectButtonProps) {
   const [ready, setReady] = useState(initial);
-  const cart = useCart();
+  const collection = useCollection();
   useEffect(() => setReady(true), []);
   if (!ready) return null;
-  const key = cartKey(entry);
-  const inCart = cart.includes(key);
+  const key = collectionKey(entry);
+  const collected = collection.includes(key);
   return (
-    <Button variant={variant} class={extra ? `entry-cart ${extra}` : 'entry-cart'} aria-pressed={inCart} onClick={() => collect(key, entry.name, !inCart)}>
-      {inCart ? <CheckIcon /> : <PlusIcon />}
-      {inCart ? 'In collection' : 'Add to collection'}
+    <Button variant={variant} class={extra ? `collect-button ${extra}` : 'collect-button'} aria-pressed={collected} onClick={() => collect(key, entry.name, !collected)}>
+      {collected ? <CheckIcon /> : <PlusIcon />}
+      {collected ? 'In collection' : 'Add to collection'}
     </Button>
   );
 }

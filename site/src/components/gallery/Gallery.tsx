@@ -19,10 +19,10 @@ import { phraseBook } from '#site/lib/data/phrases.ts';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '#site/icons/Table.tsx';
 import CardsIcon from '#site/icons/Cards.tsx';
-import { cartKey, pruneCart } from '#site/lib/collection/store.ts';
+import { collectionKey, pruneCollection } from '#site/lib/collection/store.ts';
 import { collect, collectAll } from '#site/lib/collection/view.ts';
 import { publishView } from '#site/lib/data/library-view.ts';
-import { useCart } from '../cart/useCart.ts';
+import { useCollection } from '#site/lib/collection/use-collection.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
@@ -100,7 +100,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   );
   const info = activeType(config, state.filters);
   const [view, setView] = useState<ListView>(info?.view ?? 'table');
-  const cart = useCart();
+  const collection = useCollection();
   const sheet = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLElement>(null);
@@ -131,7 +131,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
 
   // An entry the library no longer has drops out of the Collection once the library loads.
   useEffect(() => {
-    if (all && !given) pruneCart(new Set(all.map(cartKey)));
+    if (all && !given) pruneCollection(new Set(all.map(collectionKey)));
   }, [all, given]);
 
   // Keep the URL in step with the view, without adding a history entry per keystroke.
@@ -197,19 +197,19 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       next.sort = to?.defaultSort ?? config.defaultSort;
       if (to) setView(to.view);
     });
-  const inCart = new Set(cart);
+  const collected = new Set(collection);
   const choices = sortChoices(config, state.filters);
   const book = phraseBook(info.ruleset);
   const plural = info.plural;
   const isNarrowed = narrowed(state);
   const chips = activeChips(config, info.filters, state, ofType);
-  const onCart = (record: LibraryRecord, on: boolean) => collect(cartKey(record), record.name, on);
+  const onCollect = (record: LibraryRecord, on: boolean) => collect(collectionKey(record), record.name, on);
   const nameId = 'gallery-q';
 
   // The row or card of an entry, to move focus to it.
   const rowOf = (url: string) => {
     const record = shown.find((r) => r.url === url);
-    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${cartKey(record)}"]`) : undefined;
+    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${collectionKey(record)}"]`) : undefined;
   };
   const openPage = (record: LibraryRecord) => {
     handOff();
@@ -217,7 +217,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   };
   const closePreview = () => {
     const record = shown.find((r) => r.url === previewed);
-    if (record) refocus.current = cartKey(record);
+    if (record) refocus.current = collectionKey(record);
     setPreviewed(undefined);
   };
   const rows: RowHandlers = {
@@ -338,7 +338,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
           count={shown.length}
           onRemove={(chip) => update((next) => chip.remove(next))}
           onClear={() => update((next) => clearAll(next))}
-          onAddAll={() => collectAll(shown.map(cartKey))}
+          onAddAll={() => collectAll(shown.map(collectionKey))}
         />
 
         <section ref={results} class="type-list__results" aria-label="Results">
@@ -359,8 +359,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               groupBy={info.groupBy}
               groupNoun={{ label: info.label, plural: info.plural }}
               onSort={(sort) => update((next) => ({ ...next, sort }))}
-              inCart={inCart}
-              onCart={onCart}
+              collected={collected}
+              onCollect={onCollect}
               rows={rows}
             />
           ) : (
@@ -378,8 +378,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                       .join(' · ')}
                     source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
-                    inCart={inCart.has(cartKey(record))}
-                    onCart={(on) => onCart(record, on)}
+                    collected={collected.has(collectionKey(record))}
+                    onCollect={(on) => onCollect(record, on)}
                     rows={rows}
                     first={index === 0}
                     card={info.card}

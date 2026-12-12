@@ -717,9 +717,9 @@
 
     &[aria-selected='true'],
     &[aria-selected='true']:hover {
-      background: var(--palette-selected-bg);
-      color: var(--palette-selected-text);
-      --entry-row-key-color: var(--palette-selected-text);
+      background: var(--search-selected-bg);
+      color: var(--search-selected-text);
+      --entry-row-key-color: var(--search-selected-text);
     }
 
     & .entry-row__name {

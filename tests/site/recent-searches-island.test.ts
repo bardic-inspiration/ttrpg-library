@@ -6,9 +6,9 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import RecentSearches from '#site/components/header/RecentSearches.tsx';
+import RecentSearches from '#site/components/search/RecentSearches.tsx';
 import { NO_FACET_DATA, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { RECENT_STORAGE_KEY } from '#site/lib/search/search.ts';
 import { fixtureRecords } from './gallery/helpers.ts';
 
@@ -59,7 +59,7 @@ describe('the Recent Searches modal', () => {
 
   it('lists only the recently viewed entries, with no other group', async () => {
     const [first, second] = records.filter((r) => r.ruleset === 'dnd-5e-2024' && r.type !== 'condition');
-    window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify([cartKey(second!), cartKey(first!)]));
+    window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify([collectionKey(second!), collectionKey(first!)]));
     await mount(async () => records);
     expect(options()).toEqual([second!.name, first!.name]);
     expect(root.querySelector('[role="group"]')).toBeNull();
@@ -74,7 +74,7 @@ describe('the Recent Searches modal', () => {
 
   it('labels its preview as a region', async () => {
     await mount(async () => []);
-    const preview = root.querySelector('.palette__preview')!;
+    const preview = root.querySelector('.search-dialog__preview')!;
     expect(preview.getAttribute('role')).toBe('region');
     expect(preview.getAttribute('aria-label')).toBe('Preview');
   });

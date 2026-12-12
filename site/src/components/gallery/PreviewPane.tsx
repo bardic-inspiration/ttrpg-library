@@ -10,7 +10,7 @@ import type { LibraryRecord } from '#site/lib/gallery/config.ts';
 import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import ExternalIcon from '#site/icons/External.tsx';
-import EntryCart from '../cart/EntryCart.tsx';
+import CollectButton from '../collection/CollectButton.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
 import PreviewBody, { type PreviewBodyState } from '../shared/PreviewBody.tsx';
@@ -77,7 +77,7 @@ export default function PreviewPane({ record, base, keyLine, subtitle, band, sou
         <a class="button button--secondary preview-pane__open" href={record.url} onClick={onOpen}>
           Open page <ExternalIcon />
         </a>
-        <EntryCart entry={record} variant="secondary" class="preview-pane__cart" />
+        <CollectButton entry={record} variant="secondary" class="preview-pane__collection" />
       </div>
     </PanelHead>
   );

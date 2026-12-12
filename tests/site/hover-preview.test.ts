@@ -1,5 +1,5 @@
 // Rule and entry previews in place (docs/site.md#rule-and-entry-previews): link classification,
-// excluded containers (sidebar, pager, breadcrumb, list rows/cards, drawer, palette), and
+// excluded containers (sidebar, pager, breadcrumb, list rows/cards, drawer, search dialog), and
 // viewport-clamped placement math.
 import { describe, expect, it } from 'vitest';
 import { Window } from 'happy-dom';
@@ -42,7 +42,7 @@ describe('previewTargetFor and exclusions', () => {
     expect(previewTargetFor(ref, '/ttrpg-library/')).toMatchObject({ kind: 'entry', key: 'dnd-5e-2024/spell/fireball' });
   });
 
-  it('suppresses previews inside sidebar, pager, breadcrumb, list rows/cards, dialog, and palette', () => {
+  it('suppresses previews inside sidebar, pager, breadcrumb, list rows/cards, dialog, and search dialog', () => {
     const containers = [
       '<nav id="contents"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></nav>',
       '<nav class="detail-pager"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></nav>',
@@ -50,7 +50,7 @@ describe('previewTargetFor and exclusions', () => {
       '<table class="list-table"><tr><td><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></td></tr></table>',
       '<div class="list-cards"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/" data-entry-key="dnd-5e-2024/spell/fireball">Fireball</a></div>',
       '<div class="dialog"><a class="chip chip--rule" href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-grappled">Grappled</a></div>',
-      '<div class="palette"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></div>',
+      '<div class="search-dialog"><a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-dash" data-rule-page="glossary" data-rule-id="glossary-dash">Dash</a></div>',
     ];
     for (const html of containers) {
       const doc = dom(html);

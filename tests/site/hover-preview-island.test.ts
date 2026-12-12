@@ -7,7 +7,7 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import HoverPreview from '#site/components/header/HoverPreview.tsx';
+import HoverPreview from '#site/components/shell/HoverPreview.tsx';
 import { NO_FACET_DATA, type Registry } from '#site/lib/gallery/config.ts';
 import { resetRulesIndexLoader } from '#site/lib/search/search.ts';
 import { PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';

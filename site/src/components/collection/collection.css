@@ -1,28 +1,10 @@
 /*
  * The Collection (docs/site.md#the-collection; docs/styling.md#styling-system: an island's styles
- * sit in one stylesheet beside its components): the bookmark on cards, a detail page's Collection
+ * sit in one stylesheet beside its components): a detail page's Collection
  * button, the top bar's Collection button, and the drawer's head, body, and foot.
  */
 @layer components {
-  /* The bookmark: a square icon with no border or ground, muted; the accent red when collected; ink on the sheet with a strong-rule border when hovered. */
-  .bookmark.button {
-    justify-self: end;
-    inline-size: var(--bookmark-size);
-    block-size: var(--bookmark-size);
-    color: var(--bookmark-color);
-
-    &[aria-pressed='true'] {
-      color: var(--bookmark-on-color);
-    }
-
-    &:hover:not(:disabled) {
-      border-color: var(--bookmark-hover-border);
-      background: var(--bookmark-hover-bg);
-      color: var(--bookmark-hover-color);
-    }
-  }
-
-  .entry-cart {
+  .collect-button {
     justify-self: start;
   }
 

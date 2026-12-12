@@ -13,13 +13,13 @@ export const PREVIEW_MARGIN = 12;
 export const PREVIEW_GAP = 6;
 
 /** Containers whose links never open hover or click previews. */
-const EXCLUDED_SELECTOR = '#contents, .detail-pager, .breadcrumb, .list-table, .list-cards, .dialog, .palette';
+const EXCLUDED_SELECTOR = '#contents, .detail-pager, .breadcrumb, .list-table, .list-cards, .dialog, .search-dialog';
 
 export type PreviewTarget =
   | { kind: 'rule'; page: string; id: string; href: string; anchor: HTMLAnchorElement }
   | { kind: 'entry'; key: string; href: string; anchor: HTMLAnchorElement };
 
-/** Whether `element` sits inside a container that suppresses previews (sidebar, pager, breadcrumb, lists, drawer, palette). */
+/** Whether `element` sits inside a container that suppresses previews (sidebar, pager, breadcrumb, lists, drawer, search dialog). */
 export function isExcludedLink(element: Element): boolean {
   return element.closest(EXCLUDED_SELECTOR) !== null;
 }

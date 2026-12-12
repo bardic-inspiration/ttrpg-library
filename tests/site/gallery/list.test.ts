@@ -6,7 +6,7 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import { galleryConfig, typeKey, type FilterDef, type Registry } from '#site/lib/gallery/config.ts';
 import { activeChips, cell, clearAll, countLine, groupRecords, headerSort, narrowed, presetText, rangeText } from '#site/lib/gallery/list.ts';
 import { parseQuery, typeConfig } from '#site/lib/gallery/state.ts';
-import { addAllToCart, type CartStore } from '#site/lib/collection/store.ts';
+import { collectAll, type CollectionStore } from '#site/lib/collection/store.ts';
 import { ADD_LIMIT, addAllLabel, addedMessage } from '#site/lib/collection/view.ts';
 import { record } from './helpers.ts';
 
@@ -167,15 +167,15 @@ describe('the active filters bar', () => {
 });
 
 describe('adding many to the Collection', () => {
-  const store = (initial: string[] = []): CartStore & { value: string | null } => {
+  const store = (initial: string[] = []): CollectionStore & { value: string | null } => {
     const s = { value: JSON.stringify(initial) as string | null, getItem: () => s.value, setItem: (_: string, v: string) => void (s.value = v) };
     return s;
   };
   it('adds in the order given, skipping those already in, and counts what it added', () => {
     const s = store(['b']);
-    expect(addAllToCart(['a', 'b', 'c'], s)).toBe(2);
+    expect(collectAll(['a', 'b', 'c'], s)).toBe(2);
     expect(JSON.parse(s.value!)).toEqual(['b', 'a', 'c']);
-    expect(addAllToCart(['a'], s)).toBe(0);
+    expect(collectAll(['a'], s)).toBe(0);
   });
 
   it('says how many it added, and offers itself up to its limit', () => {

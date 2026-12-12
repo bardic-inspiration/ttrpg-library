@@ -29,7 +29,7 @@ export const menuChoices = (exporters: Exporter[]): Exporter[] => [
   ...exporters.filter((exporter) => exporter.kind === 'download'),
 ];
 
-/** The configured Export menu, for the cart's set scope. */
+/** The configured Export menu, for the Collection's set scope. */
 export const configuredChoices = (): Exporter[] => menuChoices(configuredExporters('set'));
 
 export type { CaptureRequest, ExportItem, ExportKind, ExportOptions, ExportReport, ExportScope, Exporter } from './types.ts';

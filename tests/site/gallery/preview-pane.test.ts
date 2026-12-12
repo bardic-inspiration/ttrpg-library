@@ -8,7 +8,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Gallery, { type Media } from '#site/components/gallery/Gallery.tsx';
 import type { FacetData, LibraryRecord } from '#site/lib/gallery/config.ts';
-import { resetPageCart } from '#site/lib/collection/store.ts';
+import { resetPageCollection } from '#site/lib/collection/store.ts';
 import { SET_STORAGE_KEY, onControl, queryStorageKey } from '#site/lib/gallery/preview.ts';
 import { record } from './helpers.ts';
 
@@ -25,7 +25,7 @@ let assign: ReturnType<typeof vi.fn<(url: string | URL) => void>>;
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  resetPageCart();
+  resetPageCollection();
   root = document.body.appendChild(document.createElement('div'));
   vi.stubGlobal('fetch', async (url: string) => ({ ok: true, status: 200, text: async () => `<div class="preview-entry" data-url="${url}">stat block</div>` }));
   assign = vi.fn<(url: string | URL) => void>();

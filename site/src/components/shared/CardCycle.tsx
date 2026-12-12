@@ -7,8 +7,8 @@
 import { render } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import Card from './Card.tsx';
-import { useCart } from '../cart/useCart.ts';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { useCollection } from '#site/lib/collection/use-collection.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
 import { CYCLE_FADE, CYCLE_INTERVAL, SINGLE_CARD_WIDTH, SWIPE_DISTANCE, createDeck, pickSlot, visibleCount } from '#site/lib/shared/card-cycle.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
@@ -37,7 +37,7 @@ type Phase = { slot: number; stage: 'out' | 'enter' } | null;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function CardCycle({ cards, label, level, bookmarks, fade = CYCLE_FADE, interval = CYCLE_INTERVAL, align = 'center', class: extra }: CardCycleProps) {
-  const inCart = new Set(useCart());
+  const collected = new Set(useCollection());
   const row = useRef<HTMLUListElement>(null);
   const [shown, setShown] = useState(() => cards.slice(0, FIRST_PAINT));
   const [phase, setPhase] = useState<Phase>(null);
@@ -51,8 +51,8 @@ export default function CardCycle({ cards, label, level, bookmarks, fade = CYCLE
   const live = useRef(shown);
   live.current = shown;
 
-  const item = (card: EntryCardData, onCart: boolean) => (
-    <Card {...card} level={level} inCart={inCart.has(cartKey(card.record))} onCart={onCart ? (on) => collect(cartKey(card.record), card.record.name, on) : undefined} />
+  const item = (card: EntryCardData, onCollect: boolean) => (
+    <Card {...card} level={level} collected={collected.has(collectionKey(card.record))} onCollect={onCollect ? (on) => collect(collectionKey(card.record), card.record.name, on) : undefined} />
   );
 
   // The card width the stylesheet sets, and how many whole cards that fits the row.

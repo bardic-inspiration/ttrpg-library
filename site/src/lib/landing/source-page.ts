@@ -3,7 +3,7 @@
 // Pure functions over the sidebar's data and the landing page's records, so the page and its tests
 // read the same rules.
 
-import { cartKey } from '../collection/store.ts';
+import { collectionKey } from '../collection/store.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
 import type { Registry } from '../gallery/config.ts';
 import { typePath } from '../gallery/library-url.ts';
@@ -61,7 +61,7 @@ export function sourceSections(registry: Registry, ruleset: string, groups: Chap
         .filter((r) => r.type === type)
         .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
       const entries = sorted.slice(0, SECTION_ENTRIES).map(({ name, path, keyLine }) => ({ name, path, keyLine }));
-      const keys = sorted.map(cartKey);
+      const keys = sorted.map(collectionKey);
       return [{ type, plural: types[type]!.plural, count, entries, keys, browse: `${typePath(ruleset, type)}?${query}` }];
     });
 }

@@ -2,7 +2,7 @@
 // pointers (220ms for rules, 380ms for entries, 260ms leave delay, closes on scroll) and click/tap
 // non-modal dialog for rule links with in-preview navigation and "← Back to <rule>".
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { splitNameHeader } from '#site/lib/detail/detail.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
@@ -92,7 +92,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       return { kind: 'rule', item, href: `${base}${ruleset}/rules/${item.page}/#${item.id}` };
     }
     const records = await loadRecords();
-    const record = records.find((r) => cartKey(r) === target.key);
+    const record = records.find((r) => collectionKey(r) === target.key);
     if (!record) return undefined;
     const config = galleryConfig(registry, facetData);
     const info = config.types.get(typeKey(record.ruleset, record.type));

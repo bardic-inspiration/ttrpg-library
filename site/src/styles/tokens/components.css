@@ -57,9 +57,9 @@
     --contents-swatch-radius: var(--radius-1);
     --contents-swatch-ring: var(--color-binding-muted);
     --contents-current-width: var(--stroke-thick);
-    /* The top bar's grid: below the breakpoint, the menu button and the cart, then search full width on a row of its own when the page has it. */
+    /* The top bar's grid: below the breakpoint, the menu button and the Collection, then search full width on a row of its own when the page has it. */
     --header-columns: auto minmax(0, 1fr);
-    --header-areas: 'menu cart';
+    --header-areas: 'menu collection';
     --header-search-area: 2 / 1 / 3 / -1;
     --header-search-max-width: none;
     /* Rows of controls in a bar with search, each of which gets its own shelf of books. */
@@ -602,15 +602,15 @@
     /* Top bar search field and the Recent Searches modal (docs/site.md#search, docs/site.md#recent-searches). */
     --header-search-height: var(--size-header-search-height);
     --header-search-kbd-display: none;
-    --palette-width: 100%;
-    --palette-max-height: 100dvb;
-    --palette-top: 0;
-    --palette-radius: 0;
-    --palette-results-width: 100%;
-    --palette-preview-display: none;
-    --palette-input-size: var(--font-size-palette-input);
-    --palette-selected-bg: var(--color-text);
-    --palette-selected-text: var(--color-sheet);
+    --search-width: 100%;
+    --search-max-height: 100dvb;
+    --search-top: 0;
+    --search-radius: 0;
+    --search-results-width: 100%;
+    --search-preview-display: none;
+    --search-input-size: var(--font-size-search-input);
+    --search-selected-bg: var(--color-text);
+    --search-selected-text: var(--color-sheet);
 
     /* Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews). */
     --hover-preview-width: var(--size-hover-preview-width);
@@ -702,10 +702,10 @@
   @media (width >= 35rem) {
     :root {
       --header-search-kbd-display: inline-flex;
-      --palette-width: min(var(--size-palette-width), calc(100vw - var(--space-l)));
-      --palette-max-height: min(var(--size-palette-max-height), 80vh);
-      --palette-top: 8vh;
-      --palette-radius: var(--radius-palette);
+      --search-width: min(var(--size-search-width), calc(100vw - var(--space-l)));
+      --search-max-height: min(var(--size-search-max-height), 80vh);
+      --search-top: 8vh;
+      --search-radius: var(--radius-search);
     }
   }
 }
@@ -755,7 +755,7 @@
       --drawer-shadow: none;
       --scrim-display: none;
       --header-columns: minmax(0, 1fr) auto;
-      --header-areas: 'search cart';
+      --header-areas: 'search collection';
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
       --header-search-rows: 1;
@@ -763,8 +763,8 @@
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
-      --palette-results-width: var(--size-palette-results);
-      --palette-preview-display: flex;
+      --search-results-width: var(--size-search-results);
+      --search-preview-display: flex;
       --rules-columns: var(--size-rules-toc) minmax(0, 1fr);
       --rules-toc-position: sticky;
       --rules-toc-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
