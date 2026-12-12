@@ -63,7 +63,7 @@ jobs:
         working-directory: preview
       - run: npm run validate
         working-directory: preview
-      - run: npm run build:preview
+      - run: npm run build:next
         working-directory: preview
 
       - id: combine

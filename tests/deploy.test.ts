@@ -41,7 +41,7 @@ describe('deploy.yml', () => {
 
   it('installs, validates, and builds each checkout with its own Node and lockfile', () => {
     expect(runsIn('production')).toEqual(['npm ci', 'npm run validate', 'npm run build']);
-    expect(runsIn('preview')).toEqual(['npm ci', 'npm run validate', 'npm run build:preview']);
+    expect(runsIn('preview')).toEqual(['npm ci', 'npm run validate', 'npm run build:next']);
     const nodes = steps.filter((s) => s.uses?.startsWith('actions/setup-node@')).map((s) => s.with?.['node-version-file']);
     expect(nodes).toEqual(['production/.nvmrc', 'preview/.nvmrc']);
   });

@@ -237,7 +237,7 @@ small links, **Attribution**, to the Attribution section of the repository's
 repository. The site is
 served under the base `/ttrpg-library/`
 ([architecture.md](architecture.md#technology)); a preview build's pages
-also carry a preview notice above the frame ([Deploy](workflow.md#deploy)).
+also carry a next notice above the frame ([Deploy](workflow.md#deploy)).
 
 ### The frame
 

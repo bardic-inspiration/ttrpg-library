@@ -1,5 +1,5 @@
 ---
-// The preview notice (docs/workflow.md#deploy "The preview"): on every page of a preview build, a
+// The next notice (docs/workflow.md#deploy "The next build"): on every page of the next build, a
 // line naming it the next version, linking to the same path on production. Production may not
 // have the page yet, so the link checks it once the page loads and points to production's Library
 // when it isn't there.
@@ -19,10 +19,10 @@ const href = productionPath(Astro.url.pathname);
 </aside>
 
 <script>
-  import { checkPreviewLink } from '../lib/preview.ts';
+  import { checkNextLink } from '../lib/next-notice.ts';
 
   const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]');
-  if (link) void checkPreviewLink(link);
+  if (link) void checkNextLink(link);
 </script>
 
 <style>

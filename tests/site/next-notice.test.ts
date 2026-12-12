@@ -1,8 +1,8 @@
-// The site base and the preview (docs/workflow.md#deploy): the base follows SITE_BASE and defaults to
-// production's, and a preview build's pages carry the notice and noindex while production's don't.
+// The site base and the next build (docs/workflow.md#deploy): the base follows SITE_BASE and defaults to
+// production's, and the next build's pages carry the notice and noindex while production's don't.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isPreview, PREVIEW_BASE, PRODUCTION_BASE, productionPath, siteBase } from '#lib/site.ts';
-import { checkPreviewLink } from '#site/lib/preview.ts';
+import { isNext, NEXT_BASE, PRODUCTION_BASE, productionPath, siteBase } from '#lib/site.ts';
+import { checkNextLink } from '#site/lib/next-notice.ts';
 import { createContainer } from './container.ts';
 
 describe('siteBase', () => {
@@ -14,7 +14,7 @@ describe('siteBase', () => {
 
   it('follows SITE_BASE', () => {
     expect(siteBase({ SITE_BASE: '/ttrpg-library/next/' })).toBe('/ttrpg-library/next/');
-    expect(PREVIEW_BASE).toBe('/ttrpg-library/next/');
+    expect(NEXT_BASE).toBe('/ttrpg-library/next/');
   });
 
   it('rejects a base without its leading and trailing slashes', () => {
@@ -23,20 +23,20 @@ describe('siteBase', () => {
   });
 });
 
-describe('isPreview and productionPath', () => {
-  it('a build at any base but production’s is a preview', () => {
-    expect(isPreview(PRODUCTION_BASE)).toBe(false);
-    expect(isPreview(PREVIEW_BASE)).toBe(true);
+describe('isNext and productionPath', () => {
+  it('a build at any base but production’s is the next build', () => {
+    expect(isNext(PRODUCTION_BASE)).toBe(false);
+    expect(isNext(NEXT_BASE)).toBe(true);
   });
 
-  it('maps a preview path to the same path on production, and anything else to its Library', () => {
-    expect(productionPath('/ttrpg-library/next/dnd-5e-2024/creature/lich/', PREVIEW_BASE)).toBe('/ttrpg-library/dnd-5e-2024/creature/lich/');
-    expect(productionPath('/ttrpg-library/next/', PREVIEW_BASE)).toBe('/ttrpg-library/');
-    expect(productionPath('/elsewhere/', PREVIEW_BASE)).toBe('/ttrpg-library/');
+  it('maps a next-build path to the same path on production, and anything else to its Library', () => {
+    expect(productionPath('/ttrpg-library/next/dnd-5e-2024/creature/lich/', NEXT_BASE)).toBe('/ttrpg-library/dnd-5e-2024/creature/lich/');
+    expect(productionPath('/ttrpg-library/next/', NEXT_BASE)).toBe('/ttrpg-library/');
+    expect(productionPath('/elsewhere/', NEXT_BASE)).toBe('/ttrpg-library/');
   });
 });
 
-describe('checkPreviewLink', () => {
+describe('checkNextLink', () => {
   /** Checks a stand-in link, with production answering `ok`, or failing to answer when undefined. */
   async function check(ok: boolean | undefined) {
     const link = {
@@ -45,7 +45,7 @@ describe('checkPreviewLink', () => {
       dataset: { fallbackHref: '/ttrpg-library/', fallbackText: 'Go to the released site’s Library' },
     };
     const fetch = vi.fn(async () => (ok === undefined ? Promise.reject(new Error('offline')) : ({ ok } as Response)));
-    await checkPreviewLink(link as unknown as HTMLAnchorElement, fetch);
+    await checkNextLink(link as unknown as HTMLAnchorElement, fetch);
     expect(fetch).toHaveBeenCalledWith('https://bardic-inspiration.github.io/ttrpg-library/new/');
     return { href: link.href, text: link.textContent };
   }
@@ -77,8 +77,8 @@ describe('Base layout in each build', () => {
     vi.resetModules();
   });
 
-  it('a preview page carries the notice, linking to the same path on production, and noindex', async () => {
-    const html = await renderBase(PREVIEW_BASE, '/ttrpg-library/next/about/');
+  it('a next-build page carries the notice, linking to the same path on production, and noindex', async () => {
+    const html = await renderBase(NEXT_BASE, '/ttrpg-library/next/about/');
     expect(html).toContain('<meta name="robots" content="noindex">');
     const notice = html.slice(html.indexOf('<aside class="preview-notice'), html.indexOf('</aside>'));
     expect(notice).toContain('preview of the next version');

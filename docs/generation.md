@@ -432,7 +432,7 @@ for the record at `.claude/archive/srd-import/SKILL.md`.
 - `.claude/skills/generate/` and `revise/`: the skills.
 - `.claude/archive/srd-import/`: the archived SRD import workflow.
 - `rulesets/<ruleset>/guidelines/`: the guidelines.
-- `config/defaults.json` and `scripts/generate/` (defaults, the gap-fill
+- `config/defaults.json` and `scripts/generate/` and `scripts/gap-fill/` (defaults, the gap-fill
   picker); `scripts/import/` (the import script) and `config/licenses.json`; `lib/buckets.ts` counts entries per bucket and builds labels.
 - `docs/routines.md`: the prompts and run order.
 - `.github/ISSUE_TEMPLATE/content-request.yml`, `revise-request.yml`,

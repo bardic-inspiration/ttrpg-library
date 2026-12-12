@@ -79,8 +79,7 @@ defines. List each form the schema or the template can't hold.
 ## Step 4: Transcribe from the PDF
 
 Transcribe from the text layer of `docs/SRD_CC_v5.2.pdf`, never from memory.
-Use `scripts/srd-extract/srd_extract.py`
-([README](../../../scripts/srd-extract/README.md)), so every entry goes through
+Use `scripts/srd-extract/`, removed after the import; see it at the `v1.2.0` tag, so every entry goes through
 the same rules: `paragraphs <first> <last>` gives a page range as headings and
 styled paragraphs, `headings` maps a chapter's entries and features, and
 `link` makes mentions of rules into tokens. A batch's converter, the code that
