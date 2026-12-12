@@ -10,7 +10,7 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import HoverPreview from '#site/components/shell/HoverPreview.tsx';
 import { NO_FACET_DATA, type Registry } from '#site/lib/gallery/config.ts';
 import { resetRulesIndexLoader } from '#site/lib/search/search.ts';
-import { PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';
+import { ENTRY_HOVER_MS, PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';
 
 const BASE = '/ttrpg-library/';
 const HREF = `${BASE}dnd-5e-2024/rules/glossary/#glossary-disadvantage`;
@@ -117,5 +117,88 @@ describe('the click dialog', () => {
     await act(() => void window.dispatchEvent(new Event('scroll')));
     expect(panel()).not.toBeNull();
     expect(panel()!.style.top).toBe(`${50 + PREVIEW_GAP}px`);
+  });
+});
+
+describe('a preview card', () => {
+  const GEAR_HREF = `${BASE}dnd-5e-2024/rules/weapons/#equipment-quarterstaff`;
+  const STAFF = {
+    id: 'equipment-quarterstaff',
+    page: 'weapons',
+    pageTitle: 'Weapons',
+    title: 'Quarterstaff',
+    html: '<p>Facts.</p>',
+    card: { keyLine: 'Weapon', subtitle: 'Simple Melee Weapons', summaryHtml: '1d6 Bludgeoning', meta: ['4 lb.', '2 SP'], source: 'SRD 5.2' },
+  };
+
+  beforeEach(() => {
+    document.body.insertAdjacentHTML('afterbegin', `<p><a class="ref-link" id="gear" href="${GEAR_HREF}">Quarterstaff</a></p>`);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([STAFF]));
+  });
+
+  it('shows equipment as a library card, whose name opens its page rather than another preview', async () => {
+    const gear = document.querySelector<HTMLAnchorElement>('#gear')!;
+    pointer('pointerover', gear);
+    await act(() => wait(RULE_HOVER_MS + 30));
+    await flush();
+    const card = panel()!.querySelector('.card')!;
+    expect(card.querySelector('.card__key')?.textContent).toBe('Weapon');
+    expect(card.querySelector('.card__subtitle')?.textContent).toBe('Simple Melee Weapons');
+    expect(card.querySelector('.card__summary')?.textContent).toBe('1d6 Bludgeoning');
+    expect(card.querySelector('.card__foot')?.textContent).toBe('SRD 5.2');
+    expect(card.querySelector<HTMLAnchorElement>('.card-link')?.getAttribute('href')).toBe(GEAR_HREF);
+
+    const name = card.querySelector<HTMLElement>('.card-link')!;
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    await act(() => void name.dispatchEvent(event));
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('is shown in the top layer, so no ancestor offsets it', async () => {
+    const gear = document.querySelector<HTMLAnchorElement>('#gear')!;
+    pointer('pointerover', gear);
+    await act(() => wait(RULE_HOVER_MS + 30));
+    await flush();
+    expect(panel()!.getAttribute('popover')).toBe('manual');
+  });
+});
+
+describe('an entry preview', () => {
+  const record = {
+    id: 'magic-missile',
+    ruleset: 'dnd-5e-2024',
+    source: 'SRD 5.2',
+    author: 'publisher',
+    type: 'spell',
+    name: 'Magic Missile',
+    summary: 'Three darts of magical force.',
+    url: `${BASE}dnd-5e-2024/spell/magic-missile/`,
+    image: null,
+    diagram: null,
+    facets: {},
+    createdAt: null,
+    refs: [],
+    refBy: [],
+  };
+
+  it("is the type's library card: its label, its name, its summary, and its source", async () => {
+    document.body.insertAdjacentHTML('afterbegin', `<p><a class="ref-link" id="spell" href="${record.url}">Magic Missile</a></p>`);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<p>Fragment.</p>'));
+    render(null, root);
+    act(() =>
+      render(
+        h(HoverPreview, { base: BASE, ruleset: 'dnd-5e-2024', registry: registryJson as unknown as Registry, facetData: NO_FACET_DATA, loadRecords: async () => [record] }),
+        root,
+      ),
+    );
+    pointer('pointerover', document.querySelector('#spell')!);
+    await act(() => wait(ENTRY_HOVER_MS + 30));
+    await flush();
+    const card = panel()!.querySelector('.card')!;
+    expect(card.querySelector('.card__key')?.textContent).toBe('Spell');
+    expect(card.querySelector('.card-link')?.textContent).toBe('Magic Missile');
+    expect(card.querySelector('.card__summary')?.textContent).toBe('Three darts of magical force.');
+    expect(card.querySelector('.card__foot')?.textContent).toBe('SRD 5.2');
+    expect(card.querySelector('.bookmark')).toBeNull();
   });
 });

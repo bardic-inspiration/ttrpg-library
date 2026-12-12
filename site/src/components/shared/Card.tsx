@@ -200,6 +200,54 @@ function TileCard({ href, name, meta, count, type, level }: TileCardProps) {
   );
 }
 
+export interface RuleCardProps {
+  /** The rule's place on its rules page. */
+  href: string;
+  name: string;
+  /** Its key line, as a library card's eyebrow. */
+  keyLine: string;
+  /** Its entry type, for the accent. */
+  type?: string;
+  subtitle?: string;
+  /** Its summary as markup, when it draws something (the dice of a weapon's damage). */
+  summaryHtml?: string;
+  /** Its figures, as a library card's footer items. */
+  meta?: string[];
+  /** The source's name. */
+  source: string;
+  /** What sits above the key line, such as a preview's way back. */
+  lead?: ComponentChildren;
+  level?: number;
+}
+
+/** A rule a page defines, such as a weapon, in a library card's arrangement. */
+function RuleCard({ href, name, keyLine, type, subtitle, summaryHtml, meta = [], source, lead, level = 2 }: RuleCardProps) {
+  const Name = `h${level}` as 'h2';
+  return (
+    <article class={`card ${linkedCard}`} data-type={type}>
+      {lead}
+      <p class="card__key">{keyLine}</p>
+      <Name class="card__name">
+        <CardLink href={href}>{name}</CardLink>
+      </Name>
+      {subtitle && <p class="card__subtitle">{subtitle}</p>}
+      {summaryHtml && <p class="card__summary" dangerouslySetInnerHTML={{ __html: summaryHtml }} />}
+      {meta.length > 0 && (
+        <p class="card__meta">
+          {meta.map((item, index) => (
+            <span key={index} class="card__meta-item">
+              {item}
+            </span>
+          ))}
+        </p>
+      )}
+      <p class="card__foot">
+        <span class="card__source">{source}</span>
+      </p>
+    </article>
+  );
+}
+
 export interface SourceCardProps {
   /** The spine's label, the source's status word. */
   spine: string;
@@ -224,6 +272,7 @@ export type CardProps =
   | ({ layout?: 'library' } & LibraryCardProps)
   | ({ layout: 'compact' } & CompactCardProps)
   | ({ layout: 'tile' } & TileCardProps)
+  | ({ layout: 'rule' } & RuleCardProps)
   | ({ layout: 'source' } & SourceCardProps);
 
 /** The one linked card (docs/site/components.md#component-reference "Card"): a named layout fixes the slots it arranges. */
@@ -233,6 +282,8 @@ export default function Card(props: CardProps) {
       return <CompactCard {...props} />;
     case 'tile':
       return <TileCard {...props} />;
+    case 'rule':
+      return <RuleCard {...props} />;
     case 'source':
       return <SourceCard {...props} />;
     default:

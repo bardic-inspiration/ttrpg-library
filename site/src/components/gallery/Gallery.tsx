@@ -15,7 +15,7 @@ import { activeChips, clearAll, countLine, narrowed, sourceNames } from '#site/l
 import { rulesetRegistry } from '#site/lib/gallery/library-url.ts';
 import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '#site/lib/gallery/preview.ts';
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
-import { keyLine, keyLineKey } from '#site/lib/entries/key-line.ts';
+import { keyLine } from '#site/lib/entries/key-line.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '#site/icons/Table.tsx';
@@ -29,7 +29,7 @@ import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
 import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
-import { cardSubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
+import { libraryCardSubtitle } from '#site/lib/gallery/card-subtitle.ts';
 import { FilterButtons, SortMenu, TypeSelect } from './Filters.tsx';
 import PreviewPane from './PreviewPane.tsx';
 import DataTable, { type RowHandlers } from '../shared/DataTable.tsx';
@@ -381,12 +381,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                   <Card
                     record={record}
                     keyLine={info.label}
-                    subtitle={[
-                      book?.sentences[keyLineKey(info.type, 'cardLine')] !== undefined ? keyLine(book, info, record.facets, 'cardLine') : undefined,
-                      cardSubtitle(subtitles[record.url], info.label, record.summary),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    subtitle={libraryCardSubtitle(book, info, record, subtitles[record.url])}
                     source={sources.get(record.url) ?? ''}
                     imageSrc={record.image ? `${base}${record.image}` : undefined}
                     collected={collected.has(collectionKey(record))}

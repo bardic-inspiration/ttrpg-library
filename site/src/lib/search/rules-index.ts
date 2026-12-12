@@ -21,6 +21,7 @@ import type { RulesetModule } from '#rulesets/module.ts';
 import { sectionId } from '../entries/accordion.ts';
 import { conditionIntro } from '#site/rulesets/dnd-5e-2024/lib/condition.ts';
 import { equipmentLines, variantsTable } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
+import { equipmentPreviewCard, type EquipmentPreviewCard } from '#site/rulesets/dnd-5e-2024/lib/equipment-preview.ts';
 import { genericLines } from '../entries/generic.ts';
 import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../entries/markdown.ts';
 import type { PropertyLine } from '../entries/template.ts';
@@ -38,6 +39,8 @@ export interface RulesIndexItem {
   title: string;
   /** The rules text as HTML markup, without link lists. */
   html: string;
+  /** What a preview shows in a card's arrangement, for equipment, with the name of its source. */
+  card?: EquipmentPreviewCard & { source: string };
 }
 
 const escapeHtml = (text: string): string =>
@@ -130,11 +133,16 @@ export function buildRulesIndex(
   paths: Map<string, string>,
   module?: RulesetModule,
   base: string = SITE_BASE,
+  source = '',
 ): RulesIndexItem[] {
   const items: RulesIndexItem[] = [];
   const refs: TextRefs = { names, ruleset: data.ruleset, paths, base };
   const types = registry[data.ruleset]?.types ?? {};
   const derive = (p: { type: string; stats: unknown }) => module?.derive(p.type, p.stats, data) ?? {};
+  const cardOf = (primitive: Primitive): Pick<RulesIndexItem, 'card'> =>
+    types[primitive.type]?.template === 'equipment-card'
+      ? { card: { ...equipmentPreviewCard(primitive.stats as unknown as EquipmentStats, data.groups.get('equipment'), refs), source } }
+      : {};
 
   const pushGroup = (tree: GroupTree, id: string, pageId: string, pageTitle: string) => {
     const group = tree.byId.get(id);
@@ -157,6 +165,7 @@ export function buildRulesIndex(
           pageTitle,
           title: primitiveTitle(primitive),
           html: renderPrimitive(primitive, data, types[primitive.type]?.template, names, refs),
+          ...cardOf(primitive),
         });
       }
     }
@@ -184,6 +193,7 @@ export function buildRulesIndex(
             pageTitle: page.title,
             title: primitiveTitle(primitive),
             html: renderPrimitive(primitive, data, types[primitive.type]?.template, names, refs),
+            ...cardOf(primitive),
           });
         }
       } else {

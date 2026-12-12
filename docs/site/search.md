@@ -79,10 +79,13 @@ preview (`components/shell/HoverPreview.tsx`, logic in
   link instead. Clicking an entry link follows the link normally.
 - **Content and placement:** up to `26rem` wide and `min(28rem, 60vh)` high,
   placed under the link or flipped above when room is tight, clamped `12px`
-  inside the viewport, and placed again as the page scrolls or resizes. A rule preview shows its page eyebrow, title, rules text
-  from `rules.json` (with no link lists), and "Open in <page> →"; an entry
-  preview shows its key line, name, subtitle, summary, source, and "Open page
-  →".
+  inside the viewport, and placed again as the page scrolls or resizes. An
+  entry preview is the type's library card, without its art (key line, name, subtitle, summary,
+  source), and equipment's rule preview is a card of the same arrangement: its
+  category, name, group, one summary line (a weapon's damage drawn as dice, its
+  properties, and its mastery), weight and cost, and source. Either card's name
+  opens its page. Any other rule preview shows its page eyebrow, title, rules text
+  from `rules.json` (with no link lists), and "Open in <page> →".
 
 
 ## Where the rules live

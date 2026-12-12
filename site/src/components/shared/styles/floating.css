@@ -42,6 +42,26 @@
     inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
     max-block-size: var(--hover-preview-max-height);
     overflow: hidden;
+
+    /* Placed by its script, so the popover's own centering and padding stand down. */
+    &[popover] {
+      inset: auto;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  /* A preview that is one Card: the card is the surface, lifted by the float's shadow. */
+  .floating--card {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    max-block-size: none;
+
+    & > .card {
+      box-shadow: var(--shadow-float);
+    }
   }
 
   .floating__label {

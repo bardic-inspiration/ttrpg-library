@@ -91,6 +91,26 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
     expect(items.some((item) => item.html.includes('/class-feature/'))).toBe(false);
   });
 
+  it('gives equipment a preview card, with a weapon\'s damage drawn as dice, and nothing else one', async () => {
+    const response = await GET({ params: { ruleset: 'dnd-5e-2024' } } as unknown as Parameters<typeof GET>[0]);
+    const items = JSON.parse(await response.text()) as { id: string; card?: { keyLine: string; subtitle?: string; summaryHtml?: string; meta: string[]; source: string } }[];
+    const card = (id: string) => items.find((item) => item.id === id)?.card;
+
+    const staff = card('equipment-quarterstaff')!;
+    expect(staff.keyLine).toBe('Weapon');
+    expect(staff.subtitle).toBe('Simple Melee Weapons');
+    expect(staff.summaryHtml).toContain('data-die="d6"');
+    expect(staff.summaryHtml).toContain('Bludgeoning');
+    expect(staff.summaryHtml).toContain('Mastery: Topple');
+    expect(staff.meta).toEqual(['4 lb.', '2 SP']);
+    expect(staff.source).not.toBe('');
+
+    expect(card('equipment-chain-mail')!.summaryHtml).toContain('AC 16');
+    expect(card('equipment-backpack')!.summaryHtml).toContain('30 pounds');
+    expect(card('glossary-disadvantage')).toBeUndefined();
+    expect(card('condition-grappled')).toBeUndefined();
+  });
+
   it('renders rule links with their page and anchor in href, and entry links to their detail page', () => {
     const names = new Map([
       ['glossary/disadvantage', 'Disadvantage'],

@@ -1,5 +1,5 @@
 /*
- * The Card's layouts (docs/site/components.md#component-reference "Card"): library, compact, tile, and source,
+ * The Card's layouts (docs/site/components.md#component-reference "Card"): library, compact, tile, rule, and source,
  * on one surface. Preact islands can't carry a scoped <style> block, so Card.tsx imports this file.
  * Tokens only; knobs live in tokens/components.css.
  */
@@ -90,6 +90,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
+  }
+
+  /* A die in a summary sits in the line's text, a little larger than its letters. */
+  .card__summary .die {
+    --die-size: var(--table-die-size);
+    margin-inline: var(--space-3xs);
   }
 
   .card__foot {
