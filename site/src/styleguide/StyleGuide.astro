@@ -27,12 +27,12 @@ import SortIcon from '../icons/Sort.tsx';
 import DownloadIcon from '../icons/Download.tsx';
 import PrintIcon from '../icons/Print.tsx';
 import SetActions from '../components/export/SetActions.tsx';
-import CollectionDrawer from '../components/cart/CollectionDrawer.tsx';
+import CollectionDrawer from '../components/collection/CollectionDrawer.tsx';
 import Dialog from '../components/shared/Dialog.tsx';
 import Floating from '../components/shared/Floating.tsx';
 import PanelHead from '../components/shared/PanelHead.tsx';
-import { cartTarget } from '../lib/collection/selection.ts';
-import Bookmark from '../components/cart/Bookmark.tsx';
+import { collectionTarget } from '../lib/collection/selection.ts';
+import Bookmark from '../components/shared/Bookmark.tsx';
 import BookmarkIcon from '../icons/Bookmark.tsx';
 import PlusIcon from '../icons/Plus.tsx';
 import CheckIcon from '../icons/Check.tsx';
@@ -143,7 +143,7 @@ const filterStates = [
 ];
 const noop = () => {};
 // The Collection, as the header shows it, on a sample Collection.
-const sampleCart = [
+const sampleCollection = [
   { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', url: '#sg-samples', keyLine: 'CR 2 · Monstrosity' },
   { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', url: '#sg-samples', keyLine: 'Level 1 Evocation' },
   { key: 'dnd-5e-2024/creature/ash-wraith', name: 'Ash Wraith', url: '#sg-samples', keyLine: 'CR 5 · Undead' },
@@ -501,25 +501,25 @@ const modes = ['screen', 'capture'] as const;
       <h3>The Collection</h3>
       <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>
       <div class="cluster">
-        <Bookmark name="Cinder Hound" inCart={false} />
-        <Bookmark name="Frost Lance" inCart={true} />
+        <Bookmark name="Cinder Hound" collected={false} />
+        <Bookmark name="Frost Lance" collected={true} />
         <Button variant="primary"><PlusIcon /> Add to collection</Button>
         <Button variant="primary" aria-pressed="true"><CheckIcon /> In collection</Button>
       </div>
       <div class="cluster">
-        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-collection-button" />
+        <CollectionDrawer collection={sampleCollection.map((e) => e.key)} describe={async () => sampleCollection} id="sg-collection-button" />
       </div>
       <div class="cluster sg-drawers">
         <CollectionDrawer
-          cart={sampleCart.map((e) => e.key)}
-          describe={async () => sampleCart}
-          entries={sampleCart}
+          collection={sampleCollection.map((e) => e.key)}
+          describe={async () => sampleCollection}
+          entries={sampleCollection}
           plural={samplePlural}
           id="sg-collection"
           sample
-          foot={() => <SetActions target={cartTarget(sampleCart.map((e) => e.key))} base="/" id="sg-collection-export" />}
+          foot={() => <SetActions target={collectionTarget(sampleCollection.map((e) => e.key))} base="/" id="sg-collection-export" />}
         />
-        <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
+        <CollectionDrawer collection={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
       <h3>Dialog, Floating, and PanelHead</h3>
@@ -617,8 +617,8 @@ const modes = ['screen', 'capture'] as const;
               keyLine={keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets)}
               source={cardSources.get(record.url) ?? ''}
               imageSrc={i === 0 ? sampleArt.src : undefined}
-              inCart={i === 1}
-              onCart={noop}
+              collected={i === 1}
+              onCollect={noop}
             />
           </li>
         ))}

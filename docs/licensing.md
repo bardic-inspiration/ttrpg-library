@@ -105,7 +105,7 @@ and printed pages.
 - `LICENSE`, `LICENSE-CONTENT`, `ATTRIBUTION.md`.
 - `config/licenses.json` and `lib/licenses.ts`: the source allowlist.
 - `config/blocklist.json`; the matcher is `termMatcher` in `lib/text.ts`.
-- `README.md` (its Attribution section), `site/src/components/shell/Contents.astro`,
+- `README.md` (its Attribution section), `site/src/components/shell/Sidebar.astro`,
   `site/src/pages/print/index.astro`, and `site/src/pages/about.astro` (the
   redirect).
 

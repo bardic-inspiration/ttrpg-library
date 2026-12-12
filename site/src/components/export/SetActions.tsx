@@ -11,7 +11,7 @@ import { useState } from 'preact/hooks';
 import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '#site/exporters/index.ts';
 import { runSetExport } from '#site/exporters/io.ts';
 import './set-actions.css';
-import { writeCart } from '#site/lib/collection/store.ts';
+import { writeCollection } from '#site/lib/collection/store.ts';
 import { exportTitle } from '#site/lib/collection/view.ts';
 import type { SetTarget, TargetEntry } from '#site/lib/collection/selection.ts';
 import { typeKey } from '#site/lib/data/type-key.ts';
@@ -77,7 +77,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
   };
 
   const clear = () => {
-    writeCart([]);
+    writeCollection([]);
     onClear?.();
   };
 

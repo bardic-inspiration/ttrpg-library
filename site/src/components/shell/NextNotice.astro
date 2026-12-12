@@ -19,7 +19,7 @@ const href = productionPath(Astro.url.pathname);
 </aside>
 
 <script>
-  import { checkNextLink } from '../lib/shell/next-notice.ts';
+  import { checkNextLink } from '#site/lib/shell/next-notice.ts';
 
   const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]');
   if (link) void checkNextLink(link);

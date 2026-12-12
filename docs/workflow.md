@@ -103,7 +103,7 @@ Each build runs from its own checkout (`production/` and `preview/`): install,
 validate, then `npm run build` for production and `npm run build:next`
 (`SITE_BASE=/ttrpg-library/next/`, via `scripts/build-next/`) for the
 next build. Next-build pages carry `<meta name="robots" content="noindex">` and
-`site/src/components/NextNotice.astro`, which links to the matching
+`site/src/components/shell/NextNotice.astro`, which links to the matching
 production page via `fetchFresh` ([Fresh data](site.md#fresh-data)).
 
 **Content waits for the release.** Content merged to `main` appears on `/next/`,

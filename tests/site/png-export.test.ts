@@ -88,7 +88,7 @@ describe('PNG export (docs/export.md#png)', () => {
     expect(fake.downloads.map((f) => [f.name, f.type])).toEqual([['cinder-hound.png', 'image/png']]);
   });
 
-  it('downloads several entries as one zip of <type>-<id>.png, in cart order', async () => {
+  it('downloads several entries as one zip of <type>-<id>.png, in Collection order', async () => {
     const fake = fakeIO();
     await png.run([key('frost-lance'), key('cinder-hound')], { scope: 'set', base: BASE, io: fake.io });
     expect(fake.captures).toEqual([request('frost-lance'), request('cinder-hound')]);

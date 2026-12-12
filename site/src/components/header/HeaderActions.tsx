@@ -6,29 +6,29 @@
 // A landing page has its own search field, so the top bar leaves search out there.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { cartKey } from '#site/lib/collection/store.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { homeRuleset } from '#site/lib/gallery/library-url.ts';
 import { keyLine } from '#site/lib/entries/key-line.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
 import { typeKey } from '#site/lib/data/type-key.ts';
-import { cartTarget, setTarget, type TargetEntry } from '#site/lib/collection/selection.ts';
+import { collectionTarget, setTarget, type TargetEntry } from '#site/lib/collection/selection.ts';
 import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/data/library-view.ts';
 import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/search/search.ts';
 import SearchIcon from '#site/icons/Search.tsx';
-import CollectionDrawer, { type CollectionEntry } from '../cart/CollectionDrawer.tsx';
-import { useCart } from '../cart/useCart.ts';
+import CollectionDrawer, { type CollectionEntry } from '../collection/CollectionDrawer.tsx';
+import { useCollection } from '#site/lib/collection/use-collection.ts';
 import SetActions from '../export/SetActions.tsx';
 import Kbd from '../shared/Kbd.tsx';
-import HoverPreview from './HoverPreview.tsx';
-import RecentSearches from './RecentSearches.tsx';
-import SearchBox from './SearchBox.tsx';
+import HoverPreview from '#site/components/shell/HoverPreview.tsx';
+import RecentSearches from '#site/components/search/RecentSearches.tsx';
+import SearchBox from '#site/components/search/SearchBox.tsx';
 import './header.css';
 
 export interface HeaderActionsProps {
   /** The site base URL, ending in `/`, where library.json is. */
   base: string;
-  /** The current page's ruleset (or the home ruleset off a ruleset's pages), for the rules index and palette. */
+  /** The current page's ruleset (or the home ruleset off a ruleset's pages), for the rules index and search. */
   ruleset?: string;
   /** The type's page search opens without JavaScript: the `defaultType` page of the page's ruleset. Search is left out without it (landing page). */
   search?: string;
@@ -65,7 +65,7 @@ export default function HeaderActions({
   const [view, setView] = useState<LibraryView | undefined>(() => (library ? currentView() : undefined));
   const [recentOpen, setRecentOpen] = useState(false);
   const lastTrigger = useRef<HTMLElement | null>(null);
-  const cart = useCart();
+  const collection = useCollection();
 
   useEffect(() => {
     setReady(true);
@@ -105,7 +105,7 @@ export default function HeaderActions({
   const filtered = library ? view?.filtered : undefined;
   const loadScope = useCallback(async () => filtered ?? loadLibrary(base), [filtered, base]);
   const describe = async (keys: string[]): Promise<CollectionEntry[]> => {
-    const byKey = new Map((await records()).map((r) => [cartKey(r), r]));
+    const byKey = new Map((await records()).map((r) => [collectionKey(r), r]));
     const config = galleryConfig(registry, facetData);
     return keys.flatMap((key) => {
       const r = byKey.get(key);
@@ -113,8 +113,8 @@ export default function HeaderActions({
       return r ? [{ key, name: r.name, url: r.url, keyLine: info ? keyLine(phraseBook(r.ruleset), info, r.facets) : typeLabel(r.ruleset, r.type) }] : [];
     });
   };
-  const target = library && view?.records ? setTarget(view.records, cart) : cartTarget(cart);
-  const resolve = library ? undefined : async (keys: TargetEntry[]) => setTarget(await records(), keys.map(cartKey)).records;
+  const target = library && view?.records ? setTarget(view.records, collection) : collectionTarget(collection);
+  const resolve = library ? undefined : async (keys: TargetEntry[]) => setTarget(await records(), keys.map(collectionKey)).records;
 
   return (
     <div class="header-actions">
@@ -140,9 +140,9 @@ export default function HeaderActions({
           </form>
         ))}
       {ready && (
-        <div class="header-actions__cart">
+        <div class="header-actions__collection">
           <CollectionDrawer
-            cart={cart}
+            collection={collection}
             describe={describe}
             plural={typePlural}
             base={base}

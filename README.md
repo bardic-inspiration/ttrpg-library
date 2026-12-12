@@ -31,7 +31,7 @@ far:
 
 Built on `main` for the next release, v1.3.0: a sourcebook redesign of the
 site, with a contents sidebar, landing and source pages, filterable type
-tables with an inline preview pane, a Collection drawer, and a search palette.
+tables with an inline preview pane, a Collection drawer, and a search field.
 
 Three development tracks carry on ([`spec/tracks/`](spec/tracks/README.md)):
 

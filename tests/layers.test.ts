@@ -52,6 +52,12 @@ const TRANSLATOR_LEAKS: Record<string, string[]> = {
   'lib/translators/open5e/spell.ts': ['site/src/rulesets/dnd-5e-2024/lib/spell.ts', 'site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
 };
 
+// A generic component that still imports D&D wording: a recorded leak for the Rulesets track
+// (#403), deleted when the component stops importing it.
+const SHARED_LEAKS: Record<string, string[]> = {
+  'site/src/components/shared/Contents.astro': ['site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
+};
+
 describe('dependency layers', () => {
   it('keeps site/ from importing scripts/, apart from the style guide', () => {
     const allowed = {
@@ -67,6 +73,18 @@ describe('dependency layers', () => {
   it('keeps lib/ and rulesets/ from importing scripts/ or site/', () => {
     expect(violations('lib', ['scripts', 'site'], TRANSLATOR_LEAKS)).toEqual([]);
     expect(violations('rulesets', ['scripts', 'site'])).toEqual([]);
+  });
+
+  it('keeps components/shared/ to shared, icons, and lib code', () => {
+    const shared = 'site/src/components/shared';
+    const stray = sources(shared).flatMap((file) =>
+      imports(file)
+        .filter((target) => under(target, 'site/src'))
+        .filter((target) => !['site/src/components/shared', 'site/src/icons', 'site/src/lib'].some((folder) => under(target, folder)))
+        .filter((target) => !(SHARED_LEAKS[file] ?? []).includes(target))
+        .map((target) => `${file} → ${target}`),
+    );
+    expect(stray).toEqual([]);
   });
 
   it('finds an import across layers', () => {

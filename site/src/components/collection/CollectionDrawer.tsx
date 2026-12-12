@@ -7,7 +7,7 @@
 // export and Clear (components/export/SetActions.tsx); once Clear empties it, focus moves to Close.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { setInCart } from '#site/lib/collection/store.ts';
+import { setCollected } from '#site/lib/collection/store.ts';
 import { entriesSuffix, focusAfterRemove, groupByType } from '#site/lib/collection/view.ts';
 import { keyEntry } from '#site/lib/collection/selection.ts';
 import BookmarkIcon from '#site/icons/Bookmark.tsx';
@@ -28,7 +28,7 @@ export interface CollectionEntry {
 
 export interface CollectionDrawerProps {
   /** The Collection's keys, in the order they were added. */
-  cart: string[];
+  collection: string[];
   /** Describes the Collection's keys; called when the drawer opens on keys it hasn't described. */
   describe: (keys: string[]) => Promise<CollectionEntry[]>;
   /** A type's plural label, which heads its group. */
@@ -47,7 +47,7 @@ export interface CollectionDrawerProps {
 }
 
 export default function CollectionDrawer({
-  cart,
+  collection,
   describe,
   plural = (_ruleset, type) => type,
   base = '/',
@@ -66,7 +66,7 @@ export default function CollectionDrawer({
   const body = useRef<HTMLDivElement>(null);
   const titleId = `${id}-title`;
 
-  const missing = cart.filter((key) => !entries.has(key));
+  const missing = collection.filter((key) => !entries.has(key));
   useEffect(() => {
     if (!open || missing.length === 0) return;
     let live = true;
@@ -89,7 +89,7 @@ export default function CollectionDrawer({
     setFocusNext(undefined);
   }, [focusNext]);
 
-  const rows = cart.flatMap((key) => {
+  const rows = collection.flatMap((key) => {
     const [where] = keyEntry(key);
     if (!where) return [];
     const entry = entries.get(key);
@@ -101,7 +101,7 @@ export default function CollectionDrawer({
 
   const remove = (key: string) => {
     setFocusNext(focusAfterRemove(order, key) ?? null);
-    setInCart(key, false);
+    setCollected(key, false);
   };
 
   return (
@@ -113,8 +113,8 @@ export default function CollectionDrawer({
             <BookmarkIcon />
             <span class="collection-button__word">Collection</span>
             <span class="visually-hidden">, </span>
-            {countBadge(cart.length)}
-            <span class="visually-hidden">{entriesSuffix(cart.length)}</span>
+            {countBadge(collection.length)}
+            <span class="visually-hidden">{entriesSuffix(collection.length)}</span>
           </Button>
         </span>
       )}
@@ -127,7 +127,7 @@ export default function CollectionDrawer({
         sample={sample}
         onClose={() => setOpen(false)}
         returnFocus={() => button.current?.querySelector('button')}
-        foot={foot && cart.length > 0 ? foot(() => setFocusNext(null)) : undefined}
+        foot={foot && collection.length > 0 ? foot(() => setFocusNext(null)) : undefined}
         head={<PanelHead eyebrow="Your prep" title="Collection" titleId={titleId} onClose={() => setOpen(false)} />}
       >
         <div ref={body}>

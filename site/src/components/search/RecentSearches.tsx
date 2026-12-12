@@ -138,15 +138,15 @@ export default function RecentSearches({
   };
 
   return (
-    <Dialog id="recent-searches" placement="center" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="palette">
-      <div class="palette__sheet">
-        <div class="palette__field">
-          <SearchIcon class="palette__icon" />
+    <Dialog id="recent-searches" placement="center" label="Recent Searches" open={open} onClose={onClose} returnFocus={returnFocus} class="search-dialog">
+      <div class="search-dialog__sheet">
+        <div class="search-dialog__field">
+          <SearchIcon class="search-dialog__icon" />
           <ComboboxInput
             inputRef={inputRef}
-            class="palette__input"
+            class="search-dialog__input"
             label="Filter recent searches"
-            controls="palette-results"
+            controls="search-results"
             activeDescendant={selected?.optionId}
             placeholder="Filter recent searches…"
             value={query}
@@ -156,20 +156,20 @@ export default function RecentSearches({
           <Kbd>Esc</Kbd>
         </div>
 
-        <div class="palette__body">
-          <div class="palette__results">
+        <div class="search-dialog__body">
+          <div class="search-dialog__results">
             {/* Messages stay outside the listbox, which holds only options. */}
             {!loaded && (
-              <p class="palette__empty" role="status">
+              <p class="search-dialog__empty" role="status">
                 Loading…
               </p>
             )}
             {loaded && flat.length === 0 && (
-              <p class="palette__empty" role="status">
+              <p class="search-dialog__empty" role="status">
                 {query.trim() === '' ? 'No recent searches yet. Entries you open show up here.' : `Nothing recent matches “${query.trim()}”.`}
               </p>
             )}
-            <div ref={listRef} id="palette-results" role="listbox" aria-label="Recent Searches">
+            <div ref={listRef} id="search-results" role="listbox" aria-label="Recent Searches">
               {loaded &&
                 flat.map((item, idx) => {
                   const isSelected = idx === activeIndex;
@@ -196,11 +196,11 @@ export default function RecentSearches({
             </div>
           </div>
 
-          <div class="palette__preview" role="region" aria-label="Preview">
+          <div class="search-dialog__preview" role="region" aria-label="Preview">
             {selected?.kind === 'entry' && selected.record && (
-              <div class="palette__preview-inner" data-type={selected.record.type}>
+              <div class="search-dialog__preview-inner" data-type={selected.record.type}>
                 <PanelHead eyebrow={selected.meta} title={selected.record.name} subtitleHtml={previewState.subtitle} />
-                {selected.record.summary && <p class="palette__preview-desc">{selected.record.summary}</p>}
+                {selected.record.summary && <p class="search-dialog__preview-desc">{selected.record.summary}</p>}
                 <PreviewBody
                   {...(previewState.loading
                     ? { state: 'loading' as const }
@@ -213,7 +213,7 @@ export default function RecentSearches({
           </div>
         </div>
 
-        <footer class="palette__foot">
+        <footer class="search-dialog__foot">
           <span>
             <Kbd>↑</Kbd> <Kbd>↓</Kbd> move
           </span>

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { buildIndex } from '#scripts/build-index/index.ts';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import {
   SET_STORAGE_KEY,
   activation,
@@ -28,9 +28,9 @@ const lib = await fixtureLibrary();
 describe('preview fragments', () => {
   it('are emitted for every record library.json holds: each entry and each primitive with a card', async () => {
     const { records } = await buildIndex(join(FIXTURES, 'library/valid'));
-    const fragments = fragmentEntries(lib.all, loadRules()).map(({ entry }) => cartKey(entry));
+    const fragments = fragmentEntries(lib.all, loadRules()).map(({ entry }) => collectionKey(entry));
     expect(new Set(fragments).size).toBe(fragments.length);
-    expect([...fragments].sort()).toEqual(records.map(cartKey).sort());
+    expect([...fragments].sort()).toEqual(records.map(collectionKey).sort());
     expect(records.some((r) => r.type === 'condition' && r.createdAt === null)).toBe(true);
   });
 

@@ -58,7 +58,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a keyboard hint', /<kbd\b/],
   ['a dialog', /<dialog\b/],
   ['a floating panel', /role=["']dialog["']/],
-  ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|palette__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
+  ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|search-dialog__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
   ['a count', COUNT],
   ['a card grid', /\bcard-grid\b/],
   ['a table', /<table\b/],

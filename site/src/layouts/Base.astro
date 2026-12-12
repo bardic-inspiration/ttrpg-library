@@ -30,10 +30,10 @@ import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
 import { isNext } from '#lib/site.ts';
-import NextNotice from '../components/NextNotice.astro';
+import NextNotice from '../components/shell/NextNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions.tsx';
-import Contents from '../components/shell/Contents.astro';
+import Sidebar from '../components/shell/Sidebar.astro';
 import Breadcrumb from '../components/shell/Breadcrumb.astro';
 import MenuIcon from '../icons/Menu.tsx';
 import Button from '../components/shared/Button.astro';
@@ -120,7 +120,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   <body>
     {next && <NextNotice />}
     <div class="shell" data-detail={detail ? '' : undefined} data-entry-key={detailKey}>
-      <Contents registry={registry} ruleset={ruleset} path={path} />
+      <Sidebar registry={registry} ruleset={ruleset} path={path} />
       <div class="shell__scrim" hidden></div>
       <div class="shell__main">
         <header class="site-header">

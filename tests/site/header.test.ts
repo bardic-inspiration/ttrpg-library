@@ -11,18 +11,18 @@ import Gallery from '#site/components/gallery/Gallery.tsx';
 import HeaderActions, { resetHeaderLibrary } from '#site/components/header/HeaderActions.tsx';
 import SetActions from '#site/components/export/SetActions.tsx';
 import { modules, type ExportOptions, type Exporter } from '#site/exporters/index.ts';
-import { cartTarget } from '#site/lib/collection/selection.ts';
-import { cartKey, readCart, resetPageCart, writeCart } from '#site/lib/collection/store.ts';
+import { collectionTarget } from '#site/lib/collection/selection.ts';
+import { collectionKey, readCollection, resetPageCollection, writeCollection } from '#site/lib/collection/store.ts';
 import { resetView } from '#site/lib/data/library-view.ts';
 import { fixtureRecords, whole } from './gallery/helpers.ts';
 
 const BASE = '/ttrpg-library/';
 const records = await fixtureRecords();
-const key = (name: string) => cartKey(records.find((r) => r.name === name)!);
+const key = (name: string) => collectionKey(records.find((r) => r.name === name)!);
 
 let root: HTMLElement;
 beforeEach(() => {
-  resetPageCart();
+  resetPageCollection();
   resetView();
   resetHeaderLibrary();
   window.localStorage.clear();
@@ -159,7 +159,7 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
   it('acts on the Collection alone on the Library, whatever the filters show, and shows only while it holds entries', async () => {
     await act(() => library());
     expect(root.querySelector('.dialog__foot')).toBeNull();
-    await act(() => void writeCart([key('Cinder Hound'), key('Frost Lance')]));
+    await act(() => void writeCollection([key('Cinder Hound'), key('Frost Lance')]));
     expect(title()).toBe('Export 2 entries');
     expect(root.querySelector('.dialog__foot .set-actions')).not.toBeNull();
     expect(formats().every((b) => !b.disabled)).toBe(true);
@@ -168,12 +168,12 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
   it('acts on the Collection on every other page, as on a detail page or a rules page', async () => {
     await act(() => render(h(HeaderActions, { base: BASE }), root));
     expect(root.querySelector('.set-actions')).toBeNull();
-    await act(() => void writeCart([key('Frost Lance')]));
+    await act(() => void writeCollection([key('Frost Lance')]));
     expect(title()).toBe('Export 1 entry');
   });
 
   it('names a group of one button per format: Print first as the primary, then the download formats in config order', async () => {
-    writeCart([key('Cinder Hound')]);
+    writeCollection([key('Cinder Hound')]);
     await act(() => library());
     const group = root.querySelector('.set-actions__formats')!;
     expect(group.getAttribute('role')).toBe('group');
@@ -186,19 +186,19 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
   });
 
   it('shows PNG only while the Collection holds a card entry', async () => {
-    writeCart([key('Wizard')]);
+    writeCollection([key('Wizard')]);
     await act(() => render(h(HeaderActions, { base: BASE, library: true, pageTypes: ['dnd-5e-2024/class'] }), root));
     expect(formats().map((b) => b.textContent)).toEqual(['Print', 'JSON', 'Open5e']);
-    await act(() => void writeCart([key('Wizard'), key('Cinder Hound')]));
+    await act(() => void writeCollection([key('Wizard'), key('Cinder Hound')]));
     expect(formats().map((b) => b.textContent)).toEqual(['Print', 'PNG', 'JSON', 'Open5e']);
   });
 
   it('clears the Collection, then moves focus to Close as the foot leaves', async () => {
-    writeCart([key('Wizard'), key('Frost Lance')]);
+    writeCollection([key('Wizard'), key('Frost Lance')]);
     await act(() => library());
     await act(async () => collectionButton().click());
     await act(async () => root.querySelector<HTMLButtonElement>('.set-actions__clear')!.click());
-    expect(readCart()).toEqual([]);
+    expect(readCollection()).toEqual([]);
     expect(root.querySelector<HTMLDialogElement>('dialog.collection')!.open).toBe(true);
     expect(root.querySelector('.dialog__foot')).toBeNull();
     expect(root.querySelector('.collection__empty')).not.toBeNull();
@@ -208,7 +208,7 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
 
   it('prints the Collection from another page in the order it was added, dropping what the library no longer has', async () => {
     const gone = 'dnd-5e-2024/creature/gone';
-    writeCart([key('Cinder Hound'), gone, key('Frost Lance')]);
+    writeCollection([key('Cinder Hound'), gone, key('Frost Lance')]);
     const fetched: string[] = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       fetched.push(String(url));
@@ -221,16 +221,16 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
     await vi.waitFor(() => expect(open).toHaveBeenCalled());
     expect(fetched).toEqual(['/ttrpg-library/library.json']);
     expect(open.mock.calls[0]![0]).toBe('/ttrpg-library/print/?ids=creature/cinder-hound,spell/frost-lance');
-    expect(readCart()).toEqual([key('Cinder Hound'), key('Frost Lance')]);
+    expect(readCollection()).toEqual([key('Cinder Hound'), key('Frost Lance')]);
   });
 
   it('skips a page type in PNG and lists it in the report', async () => {
-    writeCart([key('Wizard'), key('Cinder Hound')]);
+    writeCollection([key('Wizard'), key('Cinder Hound')]);
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => new Response(String(url).endsWith('library.json') ? JSON.stringify(records) : '<div class="capture"></div>'));
     const capture = vi.fn(async () => new Blob(['png'], { type: 'image/png' }));
     const download = vi.fn();
     const png = { ...modules.png!, run: (items: never, options: ExportOptions) => modules.png!.run(items, { ...options, io: { capture, download } }) } as Exporter;
-    await act(() => render(h(SetActions, { target: cartTarget(readCart()), base: BASE, pageTypes: ['dnd-5e-2024/class'], choices: [png], resolve: async (r) => r.map((e) => ({ ...e, name: records.find((x) => x.id === e.id)?.name })) }), root));
+    await act(() => render(h(SetActions, { target: collectionTarget(readCollection()), base: BASE, pageTypes: ['dnd-5e-2024/class'], choices: [png], resolve: async (r) => r.map((e) => ({ ...e, name: records.find((x) => x.id === e.id)?.name })) }), root));
     await act(async () => format('PNG').click());
     await vi.waitFor(() => expect(download).toHaveBeenCalled());
     expect(capture).toHaveBeenCalledTimes(1);
@@ -241,19 +241,19 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
   });
 
   it('says which entry a failed capture was, and downloads nothing', async () => {
-    writeCart([key('Frost Lance'), key('Cinder Hound')]);
+    writeCollection([key('Frost Lance'), key('Cinder Hound')]);
     const download = vi.fn();
     const capture = vi.fn(async (r: { url: string }) => (r.url.includes('cinder-hound') ? Promise.reject(new Error('404')) : new Blob(['png'])));
     const png = { ...modules.png!, run: (items: never, options: ExportOptions) => modules.png!.run(items, { ...options, io: { capture, download } }) } as Exporter;
     const named = async (r: { ruleset: string; type: string; id: string }[]) => r.map((e) => ({ ...e, name: records.find((x) => x.id === e.id)?.name }));
-    await act(() => render(h(SetActions, { target: cartTarget(readCart()), base: BASE, choices: [png], resolve: named }), root));
+    await act(() => render(h(SetActions, { target: collectionTarget(readCollection()), base: BASE, choices: [png], resolve: named }), root));
     await act(async () => format('PNG').click());
     await vi.waitFor(() => expect(root.querySelector('.set-actions__status')?.textContent).toBe('PNG failed on Cinder Hound. Nothing downloaded.'));
     expect(download).not.toHaveBeenCalled();
   });
 
   it('says so when the library can’t be loaded, and runs nothing', async () => {
-    writeCart([key('Frost Lance')]);
+    writeCollection([key('Frost Lance')]);
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
     const open = vi.spyOn(window, 'open');
     await act(() => render(h(HeaderActions, { base: BASE }), root));
@@ -279,13 +279,13 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
   const remove = (name: string) => root.querySelector<HTMLButtonElement>(`.collection__remove[aria-label="Remove ${name}"]`)!;
 
   it('is a secondary button named for the count, opening a dialog, and the header’s only Collection control', async () => {
-    writeCart([key('Frost Lance'), key('Cinder Hound')]);
+    writeCollection([key('Frost Lance'), key('Cinder Hound')]);
     await act(() => library());
     expect(collectionButton().textContent).toBe('Collection, 2 entries');
     expect(collectionButton().getAttribute('aria-haspopup')).toBe('dialog');
     expect(collectionButton().querySelector('.count')?.textContent).toBe('2');
-    expect(collectionButton().closest('.header-actions__cart')?.querySelectorAll(':scope > *')).toHaveLength(2);
-    expect(root.querySelector('.header-actions__cart > .set-actions')).toBeNull();
+    expect(collectionButton().closest('.header-actions__collection')?.querySelectorAll(':scope > *')).toHaveLength(2);
+    expect(root.querySelector('.header-actions__collection > .set-actions')).toBeNull();
     expect(drawer().open).toBe(false);
     await act(async () => collectionButton().click());
     expect(drawer().open).toBe(true);
@@ -293,7 +293,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
   });
 
   it('groups entries by type in the order the types were first added, each in added order', async () => {
-    writeCart([key('Wizard'), key('Frost Lance'), key('Sorcerer'), key('Cinder Hound')]);
+    writeCollection([key('Wizard'), key('Frost Lance'), key('Sorcerer'), key('Cinder Hound')]);
     await act(() => library());
     await act(async () => collectionButton().click());
     await vi.waitFor(() =>
@@ -307,7 +307,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
   });
 
   it('lists each entry as an entry row linking to its page, with its key line', async () => {
-    writeCart([key('Cinder Hound')]);
+    writeCollection([key('Cinder Hound')]);
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(records)));
     await act(() => render(h(HeaderActions, { base: BASE }), root));
     await act(async () => collectionButton().click());
@@ -317,13 +317,13 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
   });
 
   it('removes an entry at once, keeps the drawer open, and moves focus to the next row’s Remove, else Close', async () => {
-    writeCart([key('Wizard'), key('Frost Lance'), key('Sorcerer')]);
+    writeCollection([key('Wizard'), key('Frost Lance'), key('Sorcerer')]);
     await act(() => library());
     await act(async () => collectionButton().click());
     await vi.waitFor(() => expect(groups()).toEqual([['Classes · 2', ['Wizard', 'Sorcerer']], ['Spells · 1', ['Frost Lance']]]));
     // Wizard's next row in the drawer is Sorcerer, in its group, not Frost Lance, added before it.
     await act(async () => remove('Wizard').click());
-    expect(readCart()).toEqual([key('Frost Lance'), key('Sorcerer')]);
+    expect(readCollection()).toEqual([key('Frost Lance'), key('Sorcerer')]);
     expect(drawer().open).toBe(true);
     expect(document.activeElement).toBe(remove('Sorcerer'));
     expect(bookmark('Wizard').getAttribute('aria-pressed')).toBe('false');
@@ -338,7 +338,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
   });
 
   it('closes on Escape, Close, and the scrim, returning focus to the Collection button', async () => {
-    writeCart([key('Wizard')]);
+    writeCollection([key('Wizard')]);
     await act(() => library());
     const closers: [string, () => void][] = [
       ['Escape', () => void drawer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
@@ -376,7 +376,7 @@ describe('the Collection button and drawer (docs/site.md#the-collection)', () =>
     await act(async () => root.querySelector<HTMLButtonElement>('.panel-head__close')!.click());
     await act(async () => bookmark('Cinder Hound').click());
     expect(toast.textContent).toContain('Cinder Hound');
-    expect(readCart()).toEqual([]);
+    expect(readCollection()).toEqual([]);
     toast.remove();
   });
 });

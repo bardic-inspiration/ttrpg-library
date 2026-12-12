@@ -7,7 +7,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Gallery from '#site/components/gallery/Gallery.tsx';
 import type { FacetData, LibraryRecord } from '#site/lib/gallery/config.ts';
-import { CART_STORAGE_KEY, readCart, resetPageCart, writeCart } from '#site/lib/collection/store.ts';
+import { COLLECTION_STORAGE_KEY, readCollection, resetPageCollection, writeCollection } from '#site/lib/collection/store.ts';
 import { TOAST_ID } from '#site/lib/shared/toast.ts';
 import { record } from './helpers.ts';
 
@@ -26,7 +26,7 @@ const facetData: FacetData = { names: { 'condition/poisoned': 'Poisoned', 'condi
 let root: HTMLElement;
 beforeEach(() => {
   localStorage.clear();
-  resetPageCart();
+  resetPageCollection();
   root = document.body.appendChild(document.createElement('div'));
   const toast = document.body.appendChild(document.createElement('div'));
   toast.id = TOAST_ID;
@@ -176,13 +176,13 @@ describe('the active filters bar', () => {
   });
 
   it('Add <n> to collection adds the list’s entries in its order, skipping those already in, and says so', () => {
-    writeCart(['dnd-5e-2024/creature/troll']);
+    writeCollection(['dnd-5e-2024/creature/troll']);
     mount('?f.stats.creatureType=giant,monstrosity&sort=stats.cr:desc');
     const add = button('Add 3 to collection');
     expect(add).toBeDefined();
     act(() => add.click());
-    expect(readCart()).toEqual(['dnd-5e-2024/creature/troll', 'dnd-5e-2024/creature/chimera', 'dnd-5e-2024/creature/ogre']);
-    expect(JSON.parse(localStorage.getItem(CART_STORAGE_KEY)!)).toHaveLength(3);
+    expect(readCollection()).toEqual(['dnd-5e-2024/creature/troll', 'dnd-5e-2024/creature/chimera', 'dnd-5e-2024/creature/ogre']);
+    expect(JSON.parse(localStorage.getItem(COLLECTION_STORAGE_KEY)!)).toHaveLength(3);
     expect(document.getElementById(TOAST_ID)!.textContent).toBe('Added 2 entries to your collection');
   });
 

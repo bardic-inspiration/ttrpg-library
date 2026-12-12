@@ -284,7 +284,7 @@ and transform, the menu button's display, the top bar's grid) are tokens in
 
 #### Contents sidebar
 
-`site/src/components/shell/Contents.astro`, static, a `nav` labelled
+`site/src/components/shell/Sidebar.astro`, static, a `nav` labelled
 "Contents" on the binding colors. Its data is read once per build
 (`site/src/lib/shell/sidebar-load.ts`, rules in `site/src/lib/shell/sidebar.ts`) from the
 records `library.json` lists: every entry of a registered type and every
@@ -388,7 +388,7 @@ The page's head runs the script that sends an old Library link on
 
 ### Source pages
 
-`/<ruleset>/sources/<source>/` (`site/src/components/source/SourcePage.astro`,
+`/<ruleset>/sources/<source>/` (`site/src/components/landing/SourcePage.astro`,
 data in `site/src/lib/landing/source-page.ts` and `loadSourcePages` in
 `site/src/lib/landing/load.ts`), static, one per source in the contents
 sidebar ([Contents sidebar](#contents-sidebar)). `<source>` is the source's
@@ -405,7 +405,7 @@ every source has its own page. Top to bottom, after the breadcrumb:
    being a type it has entries of.
 4. **The type bar**, up to `--source-type-bar-width` wide, and its counts in
    words, as the landing page's source card draws them
-   (`components/shell/TypeBar.astro`). Items 1 to 4 are the shared
+   (`components/shared/TypeBar.astro`). Items 1 to 4 are the shared
    `SourceSummary`, the body of the landing page's source card.
    **The gallery** closes the hero: a cycling `CardGallery`
    ([Components](site/components.md#component-reference) "CardGallery") of
@@ -758,7 +758,7 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 ### Search
 
 The top bar's and landing page's search field
-(`components/header/SearchBox.tsx`, logic in `site/src/lib/search/search.ts`) is a
+(`components/search/SearchBox.tsx`, logic in `site/src/lib/search/search.ts`) is a
 combobox. Focusing it, by clicking or with `/` (outside an editable field) or
 Ctrl/⌘ K anywhere, opens a dropdown under it; the shortcuts leave the field
 again when it has focus. It opens no modal.
@@ -790,7 +790,7 @@ again when it has focus. It opens no modal.
 ### Recent Searches
 
 The search field's Recent Searches opens a modal dialog
-(`components/header/RecentSearches.tsx`, hosted by `HeaderActions.tsx` and opened
+(`components/search/RecentSearches.tsx`, hosted by `HeaderActions.tsx` and opened
 through a window event, `OPEN_RECENT_EVENT`), labeled "Recent Searches", over
 the scrim (the shared `Dialog`, centered), with a field that narrows the list, a listbox, and from
 `56rem` a live preview beside it. Below `35rem`, it fills the screen.
@@ -810,7 +810,7 @@ the scrim (the shared `Dialog`, centered), with a field that narrows the list, a
 
 A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
 a rule `Chip` in Quick reference or a detail page's margin) opens an in-place
-preview (`components/header/HoverPreview.tsx`, logic in
+preview (`components/shell/HoverPreview.tsx`, logic in
 `site/src/lib/shell/hover-preview.ts`):
 
 - **Hover** (fine pointers) shows a rule preview after 220ms and an entry-link
@@ -1057,7 +1057,7 @@ through.", the arrows as keyboard hints.
 
 **Adding many.** Add to collection adds every entry the list shows at once:
 each goes to the end of the Collection in the list's order, skipping those
-already in (`addAllToCart` in `site/src/lib/collection/store.ts`), and the toast counts
+already in (`collectAll` in `site/src/lib/collection/store.ts`), and the toast counts
 the entries it added: "Added 12 entries to your collection".
 
 **Filters.** The Library shows one type at a time. Its filters
@@ -1222,9 +1222,9 @@ thousand entries. Past about 2,000, revisit the index size.
 ### The Collection
 
 The **Collection** gathers entries to print or download. It's the
-reader-facing name of the print cart (`site/src/lib/collection/store.ts`, with its
-wording, grouping, and toggle in `site/src/lib/collection/view.ts`): every string a
-reader sees says "Collection", while code and storage keep `cart`.
+print and export set (`site/src/lib/collection/store.ts`, with its
+wording, grouping, and toggle in `site/src/lib/collection/view.ts`). Its storage
+key keeps its original value, `ttrpg-library:cart`, so a saved Collection survives.
 
 - **Storage.** The Collection lives in the browser's local storage under
   `ttrpg-library:cart`, as a list of `<ruleset>/<type>/<id>` keys in the order
@@ -1235,14 +1235,14 @@ reader sees says "Collection", while code and storage keep `cart`.
 - When the Library loads `library.json`, or the header loads it on another
   page, entries it no longer has drop out of the Collection. A detail page's
   count can include them until then.
-- **The bookmark** (`components/cart/Bookmark.tsx`) sits on each list row and
+- **The bookmark** (`components/shared/Bookmark.tsx`) sits on each list row and
   card: a
   square Ghost icon button (`aria-pressed`) at `--bookmark-size`, named "Add
   <name> to collection", or "Remove <name> from collection" while pressed. It
   shows an outlined bookmark in the muted ink while the entry is out and a
   filled one in the accent red while it's in; hovered, it reads in ink on the
   sheet with a strong-rule border.
-- **A detail page's button** (`components/cart/EntryCart.tsx`) is the primary
+- **A detail page's button** (`components/collection/CollectButton.tsx`) is the primary
   button "Add to collection" with a plus, which reads "In collection" with a
   check, on the confirm green, while pressed
   ([Components](site/components.md#component-reference) "Buttons").
@@ -1250,7 +1250,7 @@ reader sees says "Collection", while code and storage keep `cart`.
   and the toast says so ([Components](site/components.md#component-reference)
   "Toast"): "Added Aboleth to your collection", or "Removed Aboleth".
 - **The Collection button**
-  (`components/cart/CollectionDrawer.tsx`), in the top bar, is a secondary
+  (`components/collection/CollectionDrawer.tsx`), in the top bar, is a secondary
   button (`aria-haspopup="dialog"`, named "Collection,
   3 entries") showing a bookmark, the word Collection from `56rem`, and the
   count as its count badge. It opens **the drawer**, the shared Dialog

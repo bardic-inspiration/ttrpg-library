@@ -1,6 +1,6 @@
 // The dialog (docs/site/components.md#component-reference "Dialog"): the one modal base, a native `<dialog>`
 // over the ink scrim. `placement` picks its form: `center` holds the caller's own markup, as the
-// Recent Searches palette does; `right` is a drawer from the page's right edge, and `bottom` a sheet
+// Recent Searches dialog does; `right` is a drawer from the page's right edge, and `bottom` a sheet
 // risen from the bottom, each a fixed head with a rule under it, a body that scrolls, and an optional
 // fixed foot on the raised sheet. Escape and the scrim close it, and focus returns to the control
 // that opened it. Its caller holds whether it's open and renders its parts, a Close button in the head.

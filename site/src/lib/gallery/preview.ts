@@ -2,7 +2,7 @@
 // "The preview pane", "Keyboard", "Opening an entry"). Pure, or wrapped storage writes, so the island
 // only renders them.
 
-import { cartKey } from '../collection/store.ts';
+import { collectionKey } from '../collection/store.ts';
 import { splitNameHeader } from '../detail/detail.ts';
 import { isHomebrew } from './list.ts';
 import type { LibraryRecord } from './config.ts';
@@ -59,7 +59,7 @@ export interface EntrySet {
 }
 
 /** A list's results as a set. */
-export const listSet = (records: LibraryRecord[], href: string, label: string): EntrySet => ({ keys: records.map(cartKey), href, label });
+export const listSet = (records: LibraryRecord[], href: string, label: string): EntrySet => ({ keys: records.map(collectionKey), href, label });
 
 /** A source page's entries of one type as a set. */
 export const sourceSet = (keys: string[], href: string, label: string): EntrySet => ({ keys, href, label, kind: 'source' });

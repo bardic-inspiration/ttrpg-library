@@ -3,20 +3,20 @@
 // does: "Add Aboleth to collection", or "Remove Aboleth from collection".
 import { bookmarkLabel } from '#site/lib/collection/view.ts';
 import BookmarkIcon from '#site/icons/Bookmark.tsx';
-import Button from '../shared/Button.tsx';
-import './collection.css';
+import Button from './Button.tsx';
+import './Bookmark.css';
 
 export interface BookmarkProps {
   /** The entry's name, for the accessible name. */
   name: string;
-  inCart: boolean;
-  onChange?: (inCart: boolean) => void;
+  collected: boolean;
+  onChange?: (collected: boolean) => void;
 }
 
-export default function Bookmark({ name, inCart, onChange }: BookmarkProps) {
+export default function Bookmark({ name, collected, onChange }: BookmarkProps) {
   return (
-    <Button variant="ghost" class="bookmark" label={bookmarkLabel(name, inCart)} aria-pressed={inCart} onClick={() => onChange?.(!inCart)}>
-      <BookmarkIcon filled={inCart} />
+    <Button variant="ghost" class="bookmark" label={bookmarkLabel(name, collected)} aria-pressed={collected} onClick={() => onChange?.(!collected)}>
+      <BookmarkIcon filled={collected} />
     </Button>
   );
 }

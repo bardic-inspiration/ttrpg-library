@@ -1,4 +1,4 @@
-// A store-only zip archive (docs/export.md#png): the PNG cart export bundles one image per entry.
+// A store-only zip archive (docs/export.md#png): the PNG Collection export bundles one image per entry.
 // PNGs are already compressed, so each file is stored as is, with its CRC-32, and nothing else
 // (no extra fields, comments, or ZIP64) is written.
 

@@ -1,15 +1,15 @@
 // The site's one table (docs/site/components.md#component-reference), in three layouts:
 //  - `list`: a type's list (docs/site.md#gallery "The table"): a bookmark, Name with its subtitle, the
 //    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
-//    columns hide as the table's container narrows. Without `onSort` and `onCart`, it's the table the
+//    columns hide as the table's container narrows. Without `onSort` and `onCollect`, it's the table the
 //    page shows without JavaScript: no sort buttons and no bookmarks.
 //  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
 //  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print.
 // Cell kinds render through one map (`CELLS`), so a new kind is an entry there.
 import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '#site/lib/gallery/config.ts';
 import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '#site/lib/gallery/list.ts';
-import { cartKey } from '#site/lib/collection/store.ts';
-import Bookmark from '../cart/Bookmark.tsx';
+import { collectionKey } from '#site/lib/collection/store.ts';
+import Bookmark from './Bookmark.tsx';
 import Die from '#site/icons/Die.tsx';
 import { Chip, SortButton } from './Controls.tsx';
 import Tag from './Tag.tsx';
@@ -30,9 +30,9 @@ export interface ListTableProps {
   groupBy?: FilterDef;
   /** Singular/plural item noun for group counts (e.g. `Spell` / `Spells`). */
   groupNoun?: { label: string; plural: string };
-  /** The Collection's keys; with `onCart`, each row has its bookmark. */
-  inCart?: ReadonlySet<string>;
-  onCart?: (record: LibraryRecord, on: boolean) => void;
+  /** The Collection's keys; with `onCollect`, each row has its bookmark. */
+  collected?: ReadonlySet<string>;
+  onCollect?: (record: LibraryRecord, on: boolean) => void;
   /** What a reader does with a row: with it, rows are focusable and preview their entries. */
   rows?: RowHandlers;
 }
@@ -56,7 +56,7 @@ export const rowProps = (rows: RowHandlers | undefined, record: LibraryRecord, f
   rows === undefined
     ? {}
     : {
-        'data-key': cartKey(record),
+        'data-key': collectionKey(record),
         tabIndex: (rows.current === undefined ? first : rows.current === record.url) ? 0 : -1,
         [selectedAttr]: rows.selected === record.url ? 'true' : undefined,
         onClick: (event: MouseEvent) => rows.onClick(record, event),
@@ -139,8 +139,8 @@ function Header({ label, path, sort, onSort, extra }: { label: string; path?: st
   );
 }
 
-function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy, groupNoun, inCart, onCart, rows }: ListTableProps) {
-  const bookmarks = onCart !== undefined;
+function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy, groupNoun, collected, onCollect, rows }: ListTableProps) {
+  const bookmarks = onCollect !== undefined;
   const firstUrl = records[0]?.url;
   const colSpan = (bookmarks ? 1 : 0) + 2 + columns.length;
   const groups = groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined;
@@ -152,7 +152,7 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
       <tr key={record.url} data-type={record.type} {...rowProps(rows, record, record.url === firstUrl, 'aria-selected')}>
         {bookmarks && (
           <td class="list-table__bookmark">
-            <Bookmark name={record.name} inCart={inCart?.has(cartKey(record)) ?? false} onChange={(on) => onCart(record, on)} />
+            <Bookmark name={record.name} collected={collected?.has(collectionKey(record)) ?? false} onChange={(on) => onCollect(record, on)} />
           </td>
         )}
         <th scope="row" class="list-table__name">

@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import EntryCart from '#site/components/cart/EntryCart.tsx';
+import CollectButton from '#site/components/collection/CollectButton.tsx';
 import ExportReport, { reportStatus } from '#site/components/export/ExportReport.tsx';
 import { configuredChoices, menuChoices, modules } from '#site/exporters/index.ts';
 import { isPageType } from '#site/lib/data/library.ts';
@@ -27,14 +27,14 @@ describe('the Export menu (docs/export.md#controls)', () => {
 describe('a detail page’s Collection button (docs/site.md#the-collection)', () => {
   it('is the primary "Add to collection" button alone, with no Print or Download', () => {
     const { entry } = lib.byId('cinder-hound');
-    const html = renderToString(h(EntryCart, { entry, ready: true }));
-    expect(html).toMatch(/^<button type="button" class="button button--primary entry-cart" aria-pressed="false"><svg[^]*<\/svg>Add to collection<\/button>$/);
+    const html = renderToString(h(CollectButton, { entry, ready: true }));
+    expect(html).toMatch(/^<button type="button" class="button button--primary collect-button" aria-pressed="false"><svg[^]*<\/svg>Add to collection<\/button>$/);
     expect(html).not.toContain('Print');
     expect(html).not.toContain('Download');
   });
 
   it('renders nothing before it hydrates', () => {
-    expect(renderToString(h(EntryCart, { entry: lib.byId('cinder-hound').entry }))).toBe('');
+    expect(renderToString(h(CollectButton, { entry: lib.byId('cinder-hound').entry }))).toBe('');
   });
 });
 

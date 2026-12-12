@@ -4,7 +4,7 @@
 
 import { HOMEBREW, PUBLISHER } from '#rulesets/module.ts';
 import type { Crumb } from '../shell/breadcrumb.ts';
-import { cartKey } from '../collection/store.ts';
+import { collectionKey } from '../collection/store.ts';
 import {
   AUTHOR,
   RULESET,
@@ -211,10 +211,10 @@ export function resolveDetailSet(
   const info = activeType(config, initialState(config).filters);
   const typeLabel = info?.label ?? entry.type;
   const typePlural = info?.plural ?? typeLabel;
-  const entryKey = cartKey(entry);
+  const entryKey = collectionKey(entry);
   const rulesetRecords = records.filter((r) => r.ruleset === entry.ruleset);
   const ofType = rulesetRecords.filter((r) => r.type === entry.type);
-  const byKey = new Map(records.map((r) => [cartKey(r), r]));
+  const byKey = new Map(records.map((r) => [collectionKey(r), r]));
 
   const stored = readSet(store);
   if (stored) {
@@ -237,7 +237,7 @@ export function resolveDetailSet(
   const query = withoutType(toQuery(state, config));
   const href = `${base}${typePath(entry.ruleset, entry.type)}${query}`;
   const filters = info ? summarizeFilters(filterLabels(config, info.filters, state, ofType)) : '';
-  const keys = shown.map(cartKey);
+  const keys = shown.map(collectionKey);
 
   if (keys.includes(entryKey)) {
     return inSet(keys, entryKey, byKey, href, typePlural, false, typeLabel, typePlural, filters);
@@ -263,14 +263,14 @@ export function resetDetailFilters(
   const info = activeType(config, state.filters);
   const typeLabel = info?.label ?? entry.type;
   const typePlural = info?.plural ?? typeLabel;
-  const entryKey = cartKey(entry);
+  const entryKey = collectionKey(entry);
   const rulesetRecords = records.filter((r) => r.ruleset === entry.ruleset);
   const ofType = rulesetRecords.filter((r) => r.type === entry.type);
-  const byKey = new Map(records.map((r) => [cartKey(r), r]));
+  const byKey = new Map(records.map((r) => [collectionKey(r), r]));
 
   const shown = computeView(rulesetRecords, config, state).results;
   // An entry missing from the fetched library can't join any set: leave the page outside it.
-  if (!shown.some((r) => cartKey(r) === entryKey)) return undefined;
+  if (!shown.some((r) => collectionKey(r) === entryKey)) return undefined;
 
   const query = withoutType(toQuery(state, config));
   const href = `${base}${typePath(entry.ruleset, entry.type)}${query}`;

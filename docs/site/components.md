@@ -89,7 +89,7 @@ serve. Details of each are in [Component reference](#component-reference).
 The set also holds the interaction primitives the patterns above build on:
 Disclosure, Button, Controls (Checkbox, Toggle, PressButton, Segmented,
 SortButton, Radio), Slider, Tabs, Carousel, CardLink, PreviewShell and
-PreviewBody, SourceBand, Toast, and Kbd.
+PreviewBody, SourceBand, Toast, Bookmark, TypeBar, and Kbd.
 
 ### Intentionally separate
 
@@ -102,10 +102,10 @@ Tag, LevelBadge, Count) for any text inside them:
 - `ClassProgression` (the class level slider) and `SubclassLevelTrack`
 - `ClassGlanceStrip` and `ModuleGlanceStrip`, built on Facts `tiles`
 - the spell school seal
-- `TypeBar`, `Toast`, and `Breadcrumb`
+- `Toast` and `Breadcrumb`
 - the rules list A–Z rail
 - `DifficultyCalculator`
-- the sidebar's Contents menu
+- the Sidebar
 - `NextNotice`
 
 ### Component reference
@@ -380,7 +380,7 @@ caller styles it.
   ([Accordion pages](../site.md#accordion-pages)). `rail`: the list of links
   down a rule that the detail margin's "On this page" and a rules page's side
   list share, marking the current section with `aria-current`. The sidebar's
-  Contents menu is a different component.
+  Sidebar is a different component.
 - **CopyLinkButton** (`CopyLinkButton.tsx`), the one copy-link control, for a
   `target` (a section id on the page, or a full href; none is the page) and a
   `title` that the toast names. `icon` is a ghost icon alone, `labeled` a
@@ -413,7 +413,7 @@ caller styles it.
   map part, and a spawn-table cell show them. `option` is a listbox row
   (`role="option"`, `aria-selected`), a link or a plain row, its name with the
   query's match underlined, its key line at the right, and the active one
-  inverted (`--palette-selected-*`): the header search's suggestions and
+  inverted (`--search-selected-*`): the header search's suggestions and
   Recent Searches' results.
 - **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
   scrim, named by its heading (`labelledBy`) or a `label`. `placement` is

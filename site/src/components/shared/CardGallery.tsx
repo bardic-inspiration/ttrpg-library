@@ -9,8 +9,8 @@ import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
 import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
-import { useCart } from '../cart/useCart.ts';
-import { cartKey } from '#site/lib/collection/store.ts';
+import { useCollection } from '#site/lib/collection/use-collection.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import './card.css';
@@ -39,7 +39,7 @@ export interface CardGalleryProps {
 }
 
 function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; level: number; bookmarks: boolean }) {
-  const inCart = new Set(useCart());
+  const collected = new Set(useCollection());
   return (
     <>
       {cards.map((card) => (
@@ -47,8 +47,8 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
           <Card
             {...card}
             level={level}
-            inCart={inCart.has(cartKey(card.record))}
-            onCart={bookmarks ? (on) => collect(cartKey(card.record), card.record.name, on) : undefined}
+            collected={collected.has(collectionKey(card.record))}
+            onCollect={bookmarks ? (on) => collect(collectionKey(card.record), card.record.name, on) : undefined}
           />
         </li>
       ))}
