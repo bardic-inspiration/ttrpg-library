@@ -7,7 +7,7 @@ import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { costText, equipmentLines, weightText } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
 
 /** What a table's rows are made from: a member, or a delineator naming the members after it. */
-export type RulesTableMember = { primitive: Primitive; cross?: boolean } | RulesTableDivider;
+export type RulesTableMember = { primitive: Primitive; cross?: boolean; href?: string } | RulesTableDivider;
 
 /** A delineator row: one cell across the table, naming the rows after it. */
 export interface RulesTableDivider {
@@ -23,6 +23,8 @@ export interface RulesTableRow {
   cells: Map<string, string>;
   /** A variant of the primitive above it (an ammunition type, a book): named here, not anchored. */
   variant?: string;
+  /** Where its name links, outside its rules page (a character's equipped item); such a row isn't anchored. */
+  href?: string;
 }
 
 export interface RulesTableData {
@@ -43,7 +45,7 @@ const LABEL_ORDER = ['Carrying Capacity', 'Speed', 'Crew', 'Passengers', 'Cargo'
 export function rulesTable(members: RulesTableMember[]): RulesTableData {
   const rows = members.flatMap((member): (RulesTableRow | RulesTableDivider)[] => {
     if ('divider' in member) return [member];
-    const { primitive, cross = false } = member;
+    const { primitive, cross = false, href } = member;
     const cells = new Map<string, string>();
     const text = primitive.stats.text;
     if (cross) return [{ primitive, cross, cells }];
@@ -57,7 +59,7 @@ export function rulesTable(members: RulesTableMember[]): RulesTableData {
     // An item's variants (the SRD's Ammunition table) are rows under it; a tool's are in its Variants column.
     const variants = primitive.type === 'equipment' && !stats.tool ? (stats.variants ?? []) : [];
     return [
-      { primitive, cross, cells },
+      { primitive, cross, cells, ...(href !== undefined && { href }) },
       ...variants.map((variant): RulesTableRow => {
         const detail = [variant.amount !== undefined ? `${variant.amount}` : undefined, variant.storage].filter(Boolean).join(', ');
         return {

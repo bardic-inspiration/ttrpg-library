@@ -74,6 +74,7 @@
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
+    --card-narrow-min-width: 10rem;
     --grid-gap: var(--space-m);
     --carousel-item-width: var(--size-card-min);
     --carousel-gap: var(--space-m);
@@ -176,6 +177,8 @@
     --glance-min-width: var(--size-glance-col);
     --glance-cell-padding: var(--space-s) var(--space-m);
     --glance-value-size: var(--text-h4);
+    --character-glance-columns: 3;
+    --character-glance-cell-padding: var(--space-xs) var(--space-s);
 
     /* Class detail hero strip and progression panel (docs/site/detail.md#detail-page). */
     --class-glance-die-size: var(--size-die-large);
@@ -298,6 +301,16 @@
     --ability-label-tracking: var(--tracking-ability);
     --ability-score-size: var(--font-size-ability-score);
     --ability-mod-size: var(--font-size-ability-mod);
+    /* The ability strip with skills: six boxes across, three on a narrower sheet; dots hidden on a phone. */
+    --ability-skills-columns: 6;
+    --ability-skills-gap: var(--space-xs);
+    --ability-skills-score-size: var(--font-size-ability-skills-score);
+    --ability-skills-text-size: var(--meta-size);
+    --ability-skills-pip-size: 0.5rem;
+    --ability-skills-pip-display: block;
+    --ability-skills-expertise-ring: 0 0 0 var(--border-width-strong) var(--sheet-bg), 0 0 0 calc(2 * var(--border-width-strong)) var(--accent);
+    --ability-skills-list-padding-inline: var(--space-xs);
+    --ability-skills-proficient-border: color-mix(in srgb, var(--accent) 45%, var(--color-rule));
     --ability-save-size: var(--font-size-ability-save);
 
     /* Tables in rules text and lore (pipe tables, docs/content-model.md#tables-in-text). */
@@ -377,6 +390,8 @@
     --tabs-chip-padding: var(--space-3xs) var(--space-xs);
     --tabs-chip-label-size: var(--font-size-tab-chip);
     --tabs-chip-count-size: var(--font-size-hb-tag);
+    --tabs-dot-size: 0.3125rem;
+    --tabs-dot-gap: 0.125rem;
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -397,6 +412,11 @@
     --slider-label-color: var(--color-text-secondary);
     --slider-tick-size: var(--font-size-slider-tick);
     --slider-tick-color: var(--color-text-muted);
+    /* A marker's triangle half-width, its row's height, and the native thumb's width it centers on. */
+    --slider-marker-size: 0.3125rem;
+    --slider-marker-row: 1.75rem;
+    --slider-marker-color: var(--accent);
+    --slider-thumb-size: 1rem;
     --slider-accent: var(--accent);
 
     /* Section heads, entry rows, and status tags (docs/site/components.md#component-reference). */
@@ -691,6 +711,19 @@
     .ability-strip {
       --ability-strip-columns: 3;
     }
+
+    .ability-strip--skills {
+      --ability-skills-gap: var(--space-3xs);
+      --ability-skills-text-size: var(--font-size-ability-save);
+      --ability-skills-pip-display: none;
+      --ability-skills-list-padding-inline: var(--space-3xs);
+    }
+  }
+
+  @container (width < 46rem) {
+    .ability-strip--skills {
+      --ability-skills-columns: 3;
+    }
   }
 }
 
@@ -777,12 +810,15 @@
 }
 
 /*
- * Detail hero aside breakpoint: from 48rem up, the sibling column sits beside the hero intro.
+ * Detail hero aside breakpoint: from 48rem up, the sibling column sits beside the hero intro, and a
+ * character's glance strip puts its six cells in one row.
  */
 @layer tokens {
   @media (width >= 48rem) {
     :root {
       --detail-hero-aside-columns: minmax(0, 1fr) var(--detail-hero-aside-width);
+      --character-glance-columns: 6;
+      --character-glance-cell-padding: var(--glance-cell-padding);
     }
   }
 }

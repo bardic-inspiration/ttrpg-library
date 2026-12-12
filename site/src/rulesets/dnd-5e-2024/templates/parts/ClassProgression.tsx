@@ -16,6 +16,8 @@ export interface ClassProgressionProps {
   subclassesHref?: string;
   initialLevel?: number;
   initialSubclassId?: string | null;
+  /** Levels marked above the slider's track, each with a short label (a character's level and name); none on a class page. */
+  markers?: { level: number; label: string }[];
   /** Set in tests: render as mounted without waiting for the mount effect. */
   ready?: boolean;
 }
@@ -31,6 +33,7 @@ export default function ClassProgression({
   subclassesHref,
   initialLevel = 1,
   initialSubclassId = null,
+  markers = [],
   ready = false,
 }: ClassProgressionProps) {
   const [mounted, setMounted] = useState(ready);
@@ -108,6 +111,7 @@ export default function ClassProgression({
           value={current.level}
           ticks={TICKS}
           valueText={current.levelLabel}
+          markers={markers.map((m) => ({ value: m.level, label: m.label }))}
           onChange={setLevel}
         />
         <div class="class-progression__panel" aria-live="polite">

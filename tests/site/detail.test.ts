@@ -252,6 +252,22 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     });
   };
 
+  it('renders a character’s wide hero with its six combat lines, its summary ending in a link to its Lore, and that Lore', async () => {
+    const html = await renderReal('character/seren-lampwright');
+    const hero = html.slice(html.indexOf('class="entry-detail__hero"'), html.indexOf('class="sheet entry-sheet"'));
+    const glance = hero.slice(hero.indexOf('character-glance'));
+    expect(glance.match(/class="facts__cell/g)).toHaveLength(6);
+    expect(textOf(glance)).toContain('Armor Class 19');
+    const link = hero.match(/<a class="page-hero__summary-link" href="#([^"]+)"/);
+    expect(link).not.toBeNull();
+    expect(html).toContain(`id="${link![1]}"`);
+    expect(hero).not.toContain('statblock-header__subtitle');
+  });
+
+  it('renders no Lore link on a hero whose type asks for none', async () => {
+    expect(await renderReal('class/paladin')).not.toContain('page-hero__summary-link');
+  });
+
   it('renders creature/adult-black-dragon with a two-column stat block, ability strip, and full margin (On this page, Rules referenced, Casts · 5, Similar creatures)', async () => {
     const html = await renderReal('creature/adult-black-dragon');
     expect(html).toContain('Creature · CR 14 · Dragon');

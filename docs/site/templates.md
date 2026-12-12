@@ -30,6 +30,31 @@ The templates that render every entry, their parts, and the difficulty calculato
   `StatBlockParts.astro`. To add a simple type's template, add a config entry and name it in the
   registry; to add a part, add it to that map. An embedded stat block (a spell's or a magic item's)
   renders the creature's part names one level down through `embeddedParts`.
+- **Character profile** (`character-profile`). On its detail page, a character is laid out on
+  the class page's parts; embedded (a preview), in print, and in capture it keeps the framed stat
+  block ([Characters](../rulesets/dnd-5e-2024.md#characters)). The page loads the entries it shows
+  with it (`shown`, from its module's `shownRefs`: its classes, subclasses, species, background,
+  feats, spells, and equipped entries), and its equipped primitives from the rules data. Top to
+  bottom:
+  - the hero's `character-glance` strip, its six combat lines, and a "Lore ↓" link ending the
+    summary ([Detail page](detail.md#detail-page));
+  - **Abilities & skills:** `AbilityTable` in its `skills` layout, each box holding its score,
+    modifier, save, and the skills that use it, with the saving throws line dropped;
+  - **Progression:** a `ClassProgression` per class, 1 to 20, its features linking to the class
+    page, the character's subclass alone on the timeline, and the character's level marked with its
+    first name; without script, its features by source;
+  - **Spellcasting**, only when it casts: its casting lines, then the class page's spell tabs
+    (`SpellListTabs`) of its own spells, a Cantrip tab when it has cantrips and a tab per spell
+    level, each with a dot per slot it has at that level;
+  - **Attacks:** a line per equipped weapon;
+  - **Equipment:** a closed `Accordion` holding a `RulesTable` of the equipped items, each linked, a
+    magic item shown with its base item's statistics;
+  - **Proficiencies:** Armor, Weapons, Tools, and Languages, and any multiclass text;
+  - **Character options:** its species, background, and subclasses as the Library's cards in one
+    row (`CardGallery` `narrow`), then its feats as a carousel of cards, each subtitled with its
+    category and where it came from ("Origin Feat · from Soldier"), its note joining its name, and
+    any class options as a line.
+  The detail page adds the Lore and the "Added" line, as for every type.
 - **`LoreBlock`** is the description a page type shows as italic, muted lore in print and capture
   (characters, encounters, modules, maps); the detail page shows the description itself. `.flow`
   is the utility that spaces a container's children.

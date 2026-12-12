@@ -76,7 +76,8 @@ const hasSlot = Astro.slots.has('default');
 
     .facts[data-layout='tiles'] {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--glance-min-width)), 1fr));
+      /* A strip may set its own columns (a character's six combat lines); else as many as fit. */
+      grid-template-columns: var(--facts-tiles-columns, repeat(auto-fit, minmax(min(100%, var(--glance-min-width)), 1fr)));
       gap: var(--border-width);
       border-block-start: var(--border-width) solid var(--color-rule);
       background: var(--color-rule);

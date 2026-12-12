@@ -6,6 +6,8 @@ export interface TabItem {
   label: string;
   count?: number;
   sublabel?: string;
+  /** Dots under a chip's count (a spell level's slots), with what they count for assistive technology ("4 slots"). */
+  dots?: { count: number; label: string };
 }
 
 /** DOM id for a tab button. */

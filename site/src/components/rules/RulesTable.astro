@@ -1,7 +1,8 @@
 ---
 // A block's members as one table on a rules page (docs/site/rules.md#rules-pages): a row each, anchored
 // at its key so a link to it lands on the row, with its name first. Rows follow the site's one
-// table style; the box scrolls on its own when the table is wider than its column.
+// table style; the box scrolls on its own when the table is wider than its column. A member with an
+// `href`, as a character's equipped item, links its name there and isn't anchored.
 import { anchorId, ruleKey } from '#lib/rules.ts';
 import { renderInlineMarkdown, withDice } from '#site/lib/entries/markdown.ts';
 import { isProseColumn, rulesTable, type RulesTableMember } from '#site/lib/rules/table.ts';
@@ -11,11 +12,13 @@ import { url } from '#site/lib/url.ts';
 import DataTable from '../shared/DataTable.tsx';
 
 interface Props {
-  ctx: RulesContext;
+  ctx: Pick<RulesContext, 'names' | 'paths'> & { data: Pick<RulesContext['data'], 'ruleset'> };
   primitives: RulesTableMember[];
+  /** Names the table for assistive technology; its headers by default. */
+  label?: string;
 }
 
-const { ctx, primitives } = Astro.props;
+const { ctx, primitives, label } = Astro.props;
 const { headers, rows } = rulesTable(primitives);
 const refs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
 const [nameHeader, ...columns] = headers;
@@ -26,7 +29,7 @@ const [nameHeader, ...columns] = headers;
     class="rules-table"
     rowHeader
     hover
-    label={headers.join(', ')}
+    label={label ?? headers.join(', ')}
     attrs={{ 'data-type': rows.find((row): row is Exclude<typeof row, { divider: string }> => !('divider' in row) && !row.cross)?.primitive.type }}
     columns={[
       { key: nameHeader, label: nameHeader, class: 'rules-table__name' },
@@ -34,15 +37,15 @@ const [nameHeader, ...columns] = headers;
     ]}
     rows={rows.map((row) => {
       if ('divider' in row) return { key: row.key, id: row.key, divider: row.divider, cells: {} };
-      const { primitive, cross, cells, variant } = row;
+      const { primitive, cross, cells, variant, href } = row;
       const path = cross ? ctx.paths.get(ruleKey(primitive)) : undefined;
       const label = nameWithTag(primitive.name, tagLabel(primitive.type));
       return {
         key: `${ruleKey(primitive)}:${variant ?? ''}`,
-        id: cross || variant !== undefined ? undefined : anchorId(ruleKey(primitive)),
+        id: cross || variant !== undefined || href !== undefined ? undefined : anchorId(ruleKey(primitive)),
         class: variant !== undefined ? 'rules-table__variant' : undefined,
         attrs: { 'data-rules-row': '', 'data-rules-title': primitiveTitle(primitive) },
-        header: variant !== undefined ? variant : cross ? (path ? { kind: 'link', href: url(path), text: label, class: '' } : label) : primitiveTitle(primitive),
+        header: variant !== undefined ? variant : href !== undefined ? { kind: 'link', href, text: primitiveTitle(primitive), class: '' } : cross ? (path ? { kind: 'link', href: url(path), text: label, class: '' } : label) : primitiveTitle(primitive),
         cells: Object.fromEntries(
           columns.map((header) => [header, cross ? '' : cells.has(header) ? { kind: 'html', html: withDice(renderInlineMarkdown(cells.get(header)!, refs)) } : '—']),
         ),

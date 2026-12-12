@@ -102,8 +102,10 @@ Tag, LevelBadge, Count) for any text inside them:
 - `StatBlock` and `StatBlockHeader`, including stat block section headings and
   property labels
 - `SourceBand` and `SubclassParentBand`
-- `ClassProgression` (the class level slider) and `SubclassLevelTrack`
-- `ClassGlanceStrip` and `ModuleGlanceStrip`, built on Facts `tiles`
+- `ClassProgression` (the class level slider, on a class page and, with
+  `markers`, a character's: each `{ level, label }` drawn above the track by
+  the Slider's markers; none on a class page) and `SubclassLevelTrack`
+- `ClassGlanceStrip`, `ModuleGlanceStrip`, and `CharacterGlanceStrip`, built on Facts `tiles`
 - the spell school seal
 - `Toast` and `Breadcrumb`
 - the rules list A–Z rail
@@ -161,7 +163,11 @@ caller styles it.
   the table, on its own background, naming the rows after it), used by rules, spell, spawn,
   level, and calculator tables; `ability-strip` is a creature's or
   character's six scores as a strip of boxes on screen, keeping the plain
-  table for print. A cell renders by its `kind` through one map in
+  table for print; with `skills` (`AbilityTable`'s `skills` layout, a
+  character's page), each box also lists the skills that use its ability,
+  proficiency in bold with a filled dot and Expertise ringed, under a
+  one-line legend, six across, three on a narrower sheet, the dots hidden on a
+  phone. A cell renders by its `kind` through one map in
   `DataTable.tsx` (`text`, `missing`, `flags`, `school`, `rarity`, `die`,
   `cast`, `abbrs`, `link`, `html`), so a new kind of cell is a map entry. A
   static table renders from Astro with no client code. Every table head,
@@ -187,8 +193,9 @@ caller styles it.
   (a `Carousel` named by `label`). Given `cards` (the Library's card data) it
   renders Library cards with their names at heading `level` and bookmarks
   kept in step with the Collection when `bookmarks` is set; given children,
-  they are its `<li>` items. A page sets `--card-min-width` on a gallery
-  to resize its columns.
+  they are its `<li>` items. `narrow` sets the grid's columns to
+  `--card-narrow-min-width`, so a short set fits one row of a sheet (a
+  character's species, background, and subclass).
   With `cycle` and `cards`, the cards are a pool and the collection is one
   centered row of them (`CardCycle.tsx`, rules in `lib/shared/card-cycle.ts`),
   whatever `layout` says:
@@ -282,16 +289,19 @@ caller styles it.
     descending, hidden from assistive technology, since the header carries
     `aria-sort`).
 - **Slider** (`Slider.tsx`). A native range input (`<input type="range">`) with its label,
-  optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
+  optional `valueText`, optional `ticks` marks, and optional `markers`: each a
+  triangle and a short label in a row above the track, centered on the thumb's
+  position at its value (`markerPosition`, inset half of `--slider-thumb-size`
+  at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
 - **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
-  and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only. `Tabs.astro` renders
+  and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only; a tab's optional `dots` draw a row of dots under its count, with their `label` ("4 slots") for assistive technology. `Tabs.astro` renders
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
-  Class spell lists and detail margin `Referenced by` sections use it.
+  Class and character spell lists (`SpellListTabs`) and detail margin `Referenced by` sections use it.
 - **Callout** (`Callout.astro`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
   an optional uppercase title in `--accent` (`<p class="callout__title">`,
@@ -304,9 +314,10 @@ caller styles it.
   `as` an `article`, `section`, or `div`.
 - **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
   `name` as the page's `h1`, an optional `subtitle` (HTML) and `summary`, and
-  the accent bar under them (`--page-hero-accent` over `--accent`). Its slots
+  the accent bar under them (`--page-hero-accent` over `--accent`). An optional
+  `summaryLink` ends the summary with a link (a character's "Lore ↓"). Its slots
   are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
-  art. A detail page's hero is `wide` for classes, subclasses, and modules, and
+  art. A detail page's hero is `wide` for classes, subclasses, modules, and characters, and
   `site/src/lib/detail/hero-slots.ts` says, by template name, which hero part
   fills each slot. A rules page and the Extensions page use it for their
   title block.

@@ -52,6 +52,115 @@
     font-weight: var(--font-weight-strong);
   }
 
+  /* With skills: each box stacks its score, modifier, and save over the skills that use the ability. */
+  .ability-strip--skills {
+    grid-template-columns: repeat(var(--ability-skills-columns), minmax(0, 1fr));
+    gap: var(--ability-skills-gap);
+
+    & .ability-strip__box {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      text-align: start;
+    }
+
+    & .ability-strip__box[data-proficient] {
+      border-color: var(--ability-skills-proficient-border);
+    }
+
+    & .ability-strip__ability,
+    & .ability-strip__score,
+    & .ability-strip__mod,
+    & .ability-strip__save {
+      display: block;
+      margin: 0;
+      text-align: center;
+    }
+
+    & .ability-strip__ability {
+      padding-block-start: var(--space-2xs);
+    }
+
+    & .ability-strip__score {
+      font-family: var(--font-display);
+      font-size: var(--ability-skills-score-size);
+    }
+
+    & .ability-strip__save {
+      justify-self: center;
+      align-self: center;
+      margin-block: var(--space-3xs) var(--space-2xs);
+      padding-inline: var(--space-2xs);
+      border: var(--border-width) solid var(--color-rule-strong);
+      border-radius: var(--radius-pill);
+      font-size: var(--ability-skills-text-size);
+      white-space: nowrap;
+    }
+
+    & .ability-strip__save--proficient {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--color-on-accent);
+    }
+  }
+
+  .ability-strip__skills {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: var(--space-2xs) var(--ability-skills-list-padding-inline) var(--space-xs);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    background: var(--sheet-bg);
+    list-style: none;
+  }
+
+  .ability-strip__skill {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    font-size: var(--ability-skills-text-size);
+    line-height: var(--leading-tight);
+    color: var(--color-text-muted);
+
+    &[data-proficiency] {
+      color: var(--color-text);
+      font-weight: var(--font-weight-strong);
+    }
+  }
+
+  .ability-strip__skill-name {
+    flex: 1;
+    min-inline-size: 0;
+    hyphens: auto;
+  }
+
+  .ability-strip__skill-bonus {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* An empty dot; filled for proficiency; filled and ringed for Expertise. */
+  .ability-strip__pip {
+    display: var(--ability-skills-pip-display);
+    flex: none;
+    inline-size: var(--ability-skills-pip-size);
+    block-size: var(--ability-skills-pip-size);
+    border: var(--border-width-strong) solid currentColor;
+    border-radius: 50%;
+    translate: 0 calc(-1 * var(--border-width));
+
+    [data-proficiency] > & {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    [data-proficiency='expertise'] > & {
+      box-shadow: var(--ability-skills-expertise-ring);
+    }
+  }
+
   .ability-table {
     inline-size: 100%;
     text-align: center;

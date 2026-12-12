@@ -19,16 +19,18 @@ interface Props {
   bodyHtml: string;
   /** The hero's subtitle HTML. */
   subtitleHtml?: string | undefined;
+  /** A link that ends the hero's summary (the Lore). */
+  summaryLink?: { href: string; label: string } | undefined;
   /** Omit the hero when EntryFrame renders a wide hero above the sheet and margin. */
   hideHero?: boolean;
 }
 
-const { loaded, eyebrow, provenance, bodyHtml, subtitleHtml, hideHero = false } = Astro.props;
+const { loaded, eyebrow, provenance, bodyHtml, subtitleHtml, summaryLink, hideHero = false } = Astro.props;
 const { entry } = loaded;
 ---
 <Sheet class="entry-sheet" data-type={entry.type}>
   {!hideHero && (
-    <PageHero name={entry.name} eyebrow={eyebrow} subtitle={subtitleHtml} summary={entry.summary} image={entry.image && url(entry.image)}>
+    <PageHero name={entry.name} eyebrow={eyebrow} subtitle={subtitleHtml} summary={entry.summary} summaryLink={summaryLink} image={entry.image && url(entry.image)}>
       <slot name="actions" slot="actions" />
     </PageHero>
   )}

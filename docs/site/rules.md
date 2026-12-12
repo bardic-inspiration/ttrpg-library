@@ -99,7 +99,8 @@ lands on its row (and Find hides rows by name), and a group's tables sit under i
 groups' headings; a group's heading is its `heading` when it has one. A dice
 notation in a cell ("1d8", "2d6") draws as die icons, one per die. With
 `"view": "combined"` (armor), one table holds every leaf group under a group,
-a delineator row on its own background naming each, anchored at the group's key.
+a delineator row on its own background naming each, anchored at the group's key. Outside a rules page, a member given an `href` (a character's equipped
+item) links its name there instead and isn't anchored.
 A union group has no section on the page or in its contents. Pipe tables
 follow the site's one table style, scrolling in their own box when wider than
 the column.

@@ -33,6 +33,8 @@ export interface CardGalleryProps {
   fade?: number;
   /** With `cycle`, the wait between swaps, in milliseconds. */
   interval?: number;
+  /** A grid of narrower cards, so a short set (a character's species, background, and subclass) fits one row of a sheet. */
+  narrow?: boolean;
   class?: string;
   /** The gallery's `<li>` items, instead of `cards`. */
   children?: ComponentChildren;
@@ -56,7 +58,7 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, class: extra, children }: CardGalleryProps) {
+export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
   if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} align={align} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
@@ -67,7 +69,7 @@ export default function CardGallery({ layout = 'grid', label, level = 2, cards, 
     );
   }
   return (
-    <ul class={['card-grid', extra].filter(Boolean).join(' ')} aria-label={label}>
+    <ul class={['card-grid', narrow && 'card-grid--narrow', extra].filter(Boolean).join(' ')} aria-label={label}>
       {items}
     </ul>
   );

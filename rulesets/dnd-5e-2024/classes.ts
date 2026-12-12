@@ -72,6 +72,17 @@ export function levelFeatures(featureRows: LinkedClass['featureRows']): LevelFea
   });
 }
 
+/** A spell as a spell list's row reads it: its school, casting time, range, and tags. */
+export const classSpell = (ref: string, s: SpellStats): ClassSpell => ({
+  ref,
+  school: s.school,
+  concentration: s.duration.concentration,
+  ritual: s.ritual,
+  material: s.components.m?.costGp !== undefined,
+  castingTime: s.castingTime,
+  range: s.range,
+});
+
 /**
  * What a class derives from the library: its Features table's Class Features column, from its
  * features' levels and its later subclass levels; its spell list, every spell whose `classes`
@@ -100,18 +111,7 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
     spells: spells
       .filter((e) => (e.stats as SpellStats).level === level)
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((e): ClassSpell => {
-        const s = e.stats as SpellStats;
-        return {
-          ref: `spell/${e.id}`,
-          school: s.school,
-          concentration: s.duration.concentration,
-          ritual: s.ritual,
-          material: s.components.m?.costGp !== undefined,
-          castingTime: s.castingTime,
-          range: s.range,
-        };
-      }),
+      .map((e) => classSpell(`spell/${e.id}`, e.stats as SpellStats)),
   }));
 
   const subclasses = entries
