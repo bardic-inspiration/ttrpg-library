@@ -80,16 +80,16 @@ describe('Base layout in each build', () => {
   it('a next-build page carries the notice, linking to the same path on production, and noindex', async () => {
     const html = await renderBase(NEXT_BASE, '/ttrpg-library/next/about/');
     expect(html).toContain('<meta name="robots" content="noindex">');
-    const notice = html.slice(html.indexOf('<aside class="preview-notice'), html.indexOf('</aside>'));
+    const notice = html.slice(html.indexOf('<aside class="next-notice'), html.indexOf('</aside>'));
     expect(notice).toContain('preview of the next version');
-    expect(notice).toMatch(/<a href="\/ttrpg-library\/about\/"[^>]*data-preview-link/);
+    expect(notice).toMatch(/<a href="\/ttrpg-library\/about\/"[^>]*data-next-link/);
     expect(notice).toContain('data-fallback-href="/ttrpg-library/"');
-    expect(html.indexOf('preview-notice')).toBeLessThan(html.indexOf('<header'));
+    expect(html.indexOf('next-notice')).toBeLessThan(html.indexOf('<header'));
   });
 
   it('a production page has neither', async () => {
     const html = await renderBase(undefined, '/ttrpg-library/about/');
-    expect(html).not.toContain('preview-notice');
+    expect(html).not.toContain('next-notice');
     expect(html).not.toContain('noindex');
   });
 });

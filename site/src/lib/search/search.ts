@@ -28,7 +28,7 @@ export const OPEN_RECENT_EVENT = 'ttrpg-library:open-recent';
 /** Marks the page's search field, which the search shortcuts focus. */
 export const SEARCH_FIELD_ATTR = 'data-site-search';
 
-export interface PaletteItem {
+export interface SearchItem {
   /** Unique id for ARIA `aria-activedescendant`. */
   optionId: string;
   kind: 'entry' | 'rule';
@@ -178,7 +178,7 @@ function makeEntryItem(
   config: ReturnType<typeof galleryConfig>,
   registry: Registry,
   prefix = 'entry',
-): PaletteItem {
+): SearchItem {
   const info = config.types.get(typeKey(record.ruleset, record.type));
   const typeCfg = registry[record.ruleset]?.types[record.type];
   const meta = info ? keyLine(phraseBook(record.ruleset), info, record.facets) : (typeCfg?.label ?? record.type);
@@ -194,7 +194,7 @@ function makeEntryItem(
   };
 }
 
-function makeRuleItem(rule: RulesIndexItem, base: string, ruleset: string): PaletteItem {
+function makeRuleItem(rule: RulesIndexItem, base: string, ruleset: string): SearchItem {
   return {
     optionId: `search-opt-rule-${rule.page}-${rule.id}`,
     kind: 'rule',
@@ -223,7 +223,7 @@ export function searchItems(
   registry: Registry,
   facetData: FacetData = NO_FACET_DATA,
   options: { base: string; ruleset: string },
-): PaletteItem[] {
+): SearchItem[] {
   const q = fold(query.trim());
   if (!q) return [];
   const config = galleryConfig(registry, facetData);
@@ -231,7 +231,7 @@ export function searchItems(
   const entryUrls = new Set(scoped.map((r) => r.url));
 
   interface Scored {
-    item: PaletteItem;
+    item: SearchItem;
     rank: number;
     priority: number;
     length: number;
@@ -288,7 +288,7 @@ export function buildSuggestions(
   rules: RulesIndexItem[],
   registry: Registry,
   options: { base: string; ruleset: string },
-): PaletteItem[] {
+): SearchItem[] {
   return searchItems(query, entries, rules, registry, NO_FACET_DATA, options).slice(0, MAX_SUGGESTIONS);
 }
 
@@ -302,7 +302,7 @@ export function recentItems(
   registry: Registry,
   facetData: FacetData = NO_FACET_DATA,
   options: { ruleset: string; recent: string[] },
-): PaletteItem[] {
+): SearchItem[] {
   const config = galleryConfig(registry, facetData);
   const byKey = new Map(inRuleset(entries, options.ruleset).map((r) => [collectionKey(r), r]));
   const q = fold(query.trim());

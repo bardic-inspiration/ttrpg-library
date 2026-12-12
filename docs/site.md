@@ -237,7 +237,7 @@ small links, **Attribution**, to the Attribution section of the repository's
 ([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
 repository. The site is
 served under the base `/ttrpg-library/`
-([architecture.md](architecture.md#technology)); a preview build's pages
+([architecture.md](architecture.md#technology)); a next build's pages
 also carry a next notice above the frame ([Deploy](workflow.md#deploy)).
 
 ### Redirects

@@ -7,12 +7,12 @@ import { PRODUCTION_BASE, productionPath } from '#lib/site.ts';
 
 const href = productionPath(Astro.url.pathname);
 ---
-<aside class="preview-notice" aria-label="Preview">
-  <p class="preview-notice__inner">
+<aside class="next-notice" aria-label="Preview">
+  <p class="next-notice__inner">
     This is a preview of the next version of the library.{' '}
     <a
       href={href}
-      data-preview-link={href === PRODUCTION_BASE ? undefined : ''}
+      data-next-link={href === PRODUCTION_BASE ? undefined : ''}
       data-fallback-href={PRODUCTION_BASE}
       data-fallback-text="Go to the released site’s Library">See this page on the released site</a>.
   </p>
@@ -21,22 +21,22 @@ const href = productionPath(Astro.url.pathname);
 <script>
   import { checkNextLink } from '#site/lib/shell/next-notice.ts';
 
-  const link = document.querySelector<HTMLAnchorElement>('[data-preview-link]');
+  const link = document.querySelector<HTMLAnchorElement>('[data-next-link]');
   if (link) void checkNextLink(link);
 </script>
 
 <style>
   @layer layout {
-    .preview-notice {
+    .next-notice {
       padding-inline: var(--page-gutter);
       padding-block: var(--space-2xs);
-      background: var(--preview-notice-bg);
-      border-block-end: var(--preview-notice-rule);
+      background: var(--next-notice-bg);
+      border-block-end: var(--next-notice-rule);
       font-family: var(--font-ui);
       font-size: var(--text-small);
     }
 
-    .preview-notice__inner {
+    .next-notice__inner {
       max-inline-size: var(--page-width);
       margin-inline: auto;
     }

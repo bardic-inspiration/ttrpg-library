@@ -7,7 +7,7 @@ import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
 import { previewUrl } from '#site/lib/gallery/preview.ts';
 import { splitNameHeader } from '#site/lib/detail/detail.ts';
-import { readRecent, recentItems, type PaletteItem } from '#site/lib/search/search.ts';
+import { readRecent, recentItems, type SearchItem } from '#site/lib/search/search.ts';
 import SearchIcon from '#site/icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
@@ -81,7 +81,7 @@ export default function RecentSearches({
     setActiveIndex(0);
   }, [query, loaded]);
 
-  const selected: PaletteItem | undefined = flat[activeIndex] ?? flat[0];
+  const selected: SearchItem | undefined = flat[activeIndex] ?? flat[0];
 
   // Scroll the active option into view inside the listbox.
   useEffect(() => {
@@ -119,7 +119,7 @@ export default function RecentSearches({
     };
   }, [open, selected?.url, base]);
 
-  const navigate = (item: PaletteItem) => {
+  const navigate = (item: SearchItem) => {
     onClose();
     window.location.assign(item.url);
   };
