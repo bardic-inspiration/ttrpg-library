@@ -201,11 +201,6 @@
     font-size: var(--text-small);
   }
 
-  .hover-preview__desc {
-    margin: 0;
-    color: var(--color-text-secondary);
-  }
-
   .hover-preview__foot {
     display: flex;
     align-items: center;

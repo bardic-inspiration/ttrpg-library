@@ -71,7 +71,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
-| Card | `Card.tsx` | `library`, `compact`, `tile`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards |
+| Card | `Card.tsx` | `library`, `compact`, `tile`, `rule`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards, hover previews |
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
@@ -175,7 +175,9 @@ caller styles it.
   `compact` is a name (`--card-title-size-compact`), a Tag, and an italic
   tagline, with room for rows under it; subclass cards use it. `tile` is the
   name in the accent, a Meta line, and a Count; the landing page's Chapters
-  use it. `source` is a spine label beside a `SourceSummary` (Tag, name,
+  use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
+  library card's arrangement: key line, name, subtitle, a summary that may draw
+  dice, figures, and source; an equipment hover preview uses it. `source` is a spine label beside a `SourceSummary` (Tag, name,
   by-line, and TypeBar), which the source page's title block also uses. A
   footer formatter for a type's `card.footer` path is an entry in
   `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
@@ -331,7 +333,10 @@ caller styles it.
   to `--popover-width` wide and `--popover-height` high, and takes focus
   itself, never a field in it, so a phone's keyboard stays down until the
   reader touches one. `hover` (a preview in place) flips above the anchor when
-  there is more room there. One `.floating` surface (the sheet with a
+  there is more room there, and is a manual popover, in the top layer, so no
+  ancestor (the page header's backdrop blur) can offset its fixed position.
+  `layout` `card` leaves the surface to the one Card inside it, which a library
+  entry's preview is. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
   and the header search's dropdown.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number

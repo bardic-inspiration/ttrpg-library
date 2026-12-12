@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { collectionKey } from '#site/lib/collection/store.ts';
 import { splitNameHeader } from '#site/lib/detail/detail.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
-import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { libraryCardSubtitle } from '#site/lib/gallery/card-subtitle.ts';
+import { galleryConfig, type CardConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
-import { keyLine } from '#site/lib/entries/key-line.ts';
 import { loadRulesIndex, type RulesIndexItem } from '#site/lib/search/search.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
 import {
@@ -19,6 +19,7 @@ import {
 } from '#site/lib/shell/hover-preview.ts';
 import { typeKey } from '#site/lib/data/type-key.ts';
 import Button from '../shared/Button.tsx';
+import Card from '../shared/Card.tsx';
 import Floating from '../shared/Floating.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
 
@@ -39,9 +40,11 @@ interface RuleContent {
 interface EntryContent {
   kind: 'entry';
   record: LibraryRecord;
-  eyebrow: string;
+  /** The type's label, as its cards read it. */
+  label: string;
   subtitle?: string;
   source: string;
+  card?: CardConfig;
 }
 
 interface OpenPreview {
@@ -94,31 +97,32 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     const records = await loadRecords();
     const record = records.find((r) => collectionKey(r) === target.key);
     if (!record) return undefined;
-    const config = galleryConfig(registry, facetData);
-    const info = config.types.get(typeKey(record.ruleset, record.type));
-    const eyebrow = info ? keyLine(phraseBook(record.ruleset), info, record.facets) : (registry[record.ruleset]?.types[record.type]?.label ?? record.type);
+    const info = galleryConfig(registry, facetData).types.get(typeKey(record.ruleset, record.type));
     const fragUrl = previewUrl(base, record);
-    let subtitle: string | undefined;
+    let fragmentSubtitle: string | undefined;
     if (subtitleCache.has(fragUrl)) {
-      subtitle = subtitleCache.get(fragUrl);
+      fragmentSubtitle = subtitleCache.get(fragUrl);
     } else {
       try {
         const res = await fetchFresh(fragUrl);
         if (res.ok) {
           const split = splitNameHeader(await res.text());
-          subtitle = split.subtitle;
+          fragmentSubtitle = split.subtitle;
         }
       } catch {
         // Subtitle is optional; keep going with summary.
       }
-      subtitleCache.set(fragUrl, subtitle);
+      subtitleCache.set(fragUrl, fragmentSubtitle);
     }
+    const label = info?.label ?? registry[record.ruleset]?.types[record.type]?.label ?? record.type;
+    const subtitle = info ? libraryCardSubtitle(phraseBook(record.ruleset), info, record, fragmentSubtitle) : undefined;
     return {
       kind: 'entry',
       record,
-      eyebrow,
-      subtitle,
+      label,
+      ...(subtitle !== undefined && { subtitle }),
       source: footSource(record, sourceLabel(record, registry)),
+      ...(info?.card && { card: info.card }),
     };
   };
 
@@ -195,8 +199,8 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       const target = previewTargetFor(event.target, base);
       if (target?.kind === 'rule') {
         const insidePreview = panelRef.current?.contains(target.anchor) ?? false;
-        // Don't intercept the footer's "Open in <page> →" link.
-        if (target.anchor.classList.contains('hover-preview__open')) return;
+        // Don't intercept the footer's "Open in <page> →" link or a preview card's name.
+        if (target.anchor.matches('.hover-preview__open, .card-link')) return;
         event.preventDefault();
         clearTimers();
         // The click was taken from the link, so give it back if there's no preview to show.
@@ -237,60 +241,79 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   const { content, history } = open;
   const previous = history[history.length - 1];
   const label = content.kind === 'rule' ? content.item.title : content.record.name;
+  const back = previous && (
+    <Button
+      variant="link"
+      class="hover-preview__back"
+      onClick={() =>
+        setOpen((prev) =>
+          prev && prev.history.length > 0
+            ? { ...prev, content: prev.history[prev.history.length - 1]!, history: prev.history.slice(0, -1) }
+            : prev,
+        )
+      }
+    >
+      ← Back to {previous.item.title}
+    </Button>
+  );
+  const ruleCard = content.kind === 'rule' ? content.item.card : undefined;
+
+  // An entry is its library card; equipment is a card of the same arrangement.
+  if (content.kind === 'entry' || ruleCard) {
+    return (
+      <Floating
+        anchor={anchorRef}
+        panelRef={panelRef}
+        open
+        trigger="hover"
+        layout="card"
+        label={label}
+        class="hover-preview"
+        type={content.kind === 'entry' ? content.record.type : 'equipment'}
+        onClose={() => closePreview(true)}
+      >
+        {content.kind === 'entry' ? (
+          <Card
+            record={content.record}
+            keyLine={content.label}
+            subtitle={content.subtitle}
+            source={content.source}
+            collected={false}
+            card={content.card}
+            book={phraseBook(content.record.ruleset)}
+          />
+        ) : (
+          <Card
+            layout="rule"
+            href={content.href}
+            name={content.item.title}
+            keyLine={ruleCard!.keyLine}
+            type="equipment"
+            subtitle={ruleCard!.subtitle}
+            summaryHtml={ruleCard!.summaryHtml}
+            meta={ruleCard!.meta}
+            source={ruleCard!.source}
+            lead={back}
+          />
+        )}
+      </Floating>
+    );
+  }
 
   return (
-    <Floating
-      anchor={anchorRef}
-      panelRef={panelRef}
-      open
-      trigger="hover"
-      label={label}
-      class="hover-preview"
-      type={content.kind === 'entry' ? content.record.type : undefined}
-      onClose={() => closePreview(true)}
-    >
+    <Floating anchor={anchorRef} panelRef={panelRef} open trigger="hover" label={label} class="hover-preview" onClose={() => closePreview(true)}>
       <header class="hover-preview__head">
-        <PanelHead
-          class={content.kind === 'rule' ? 'panel-head--rule' : undefined}
-          lead={
-            previous && (
-              <Button
-                variant="link"
-                class="hover-preview__back"
-                onClick={() =>
-                  setOpen((prev) =>
-                    prev && prev.history.length > 0
-                      ? { ...prev, content: prev.history[prev.history.length - 1]!, history: prev.history.slice(0, -1) }
-                      : prev,
-                  )
-                }
-              >
-                ← Back to {previous.item.title}
-              </Button>
-            )
-          }
-          eyebrow={content.kind === 'rule' ? content.item.pageTitle : content.eyebrow}
-          title={label}
-          subtitleHtml={content.kind === 'entry' ? content.subtitle : undefined}
-        />
+        <PanelHead class="panel-head--rule" lead={back} eyebrow={content.item.pageTitle} title={label} />
       </header>
 
       <div class="hover-preview__body">
-        {content.kind === 'rule' ? (
-          <div class="hover-preview__content" dangerouslySetInnerHTML={{ __html: content.item.html }} />
-        ) : (
-          content.record.summary && <p class="hover-preview__desc">{content.record.summary}</p>
-        )}
+        <div class="hover-preview__content" dangerouslySetInnerHTML={{ __html: content.item.html }} />
       </div>
 
       <footer class="hover-preview__foot">
-        <span class="hover-preview__source">{content.kind === 'rule' ? 'Rules' : content.source}</span>
-        <a
-          class="hover-preview__open"
-          href={content.kind === 'rule' ? content.href : content.record.url}
-          onClick={() => closePreview(false)}
-        >
-          {content.kind === 'rule' ? `Open in ${content.item.pageTitle} →` : 'Open page →'}
+        <span class="hover-preview__source">Rules</span>
+        <a class="hover-preview__open" href={content.href} onClick={() => closePreview(false)}>
+          Open in {content.item.pageTitle} →
         </a>
       </footer>
     </Floating>

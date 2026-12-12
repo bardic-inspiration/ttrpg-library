@@ -3,8 +3,10 @@
 // outside it closes it, and so does Escape; the caller says what closing means. `trigger="click"` is
 // a button's popover: it keeps to the room below the anchor, scrolling on its own, and takes focus
 // when it opens, never a field in it, so a phone's keyboard stays down. `trigger="hover"` is a
-// preview in place, flipped above the anchor when there's more room there. The caller owns the
-// trigger, whether it's open, and the panel's parts.
+// preview in place, flipped above the anchor when there's more room there, and shown in the top
+// layer so a page's sticky header, whose backdrop blur would otherwise make it the panel's
+// containing block, never offsets it. `layout="card"` leaves the surface to a Card inside it. The
+// caller owns the trigger, whether it's open, and the panel's parts.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { computePreviewPosition, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/shell/hover-preview.ts';
@@ -28,6 +30,8 @@ export interface FloatingProps {
   class?: string;
   /** The accent type (`data-type`) its parts read. */
   type?: string;
+  /** `panel` is the floating surface with its own parts; `card` holds one Card, which is the surface. */
+  layout?: 'panel' | 'card';
   /** The panel itself, for a caller that tracks the pointer over it. */
   panelRef?: RefObject<HTMLDivElement | null>;
   children: ComponentChildren;
@@ -42,13 +46,24 @@ function spacing(): Spacing {
   return { margin: read('--floating-viewport-margin', PREVIEW_MARGIN), gap: read('--floating-gap', PREVIEW_GAP) };
 }
 
-export default function Floating({ id, anchor: given, open, sample = false, onClose, trigger, label, class: extra, type, panelRef, children }: FloatingProps) {
+export default function Floating({ id, anchor: given, open, sample = false, onClose, trigger, label, class: extra, type, layout = 'panel', panelRef, children }: FloatingProps) {
   const own = useRef<HTMLDivElement>(null);
   const none = useRef<HTMLElement>(null);
   const anchor = given ?? none;
   const panel = panelRef ?? own;
   const close = useRef(onClose);
   close.current = onClose;
+
+  // A hover preview is a manual popover: promoted to the top layer, where `position: fixed` reads
+  // the viewport whatever its ancestors do.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!open || !el || sample || trigger !== 'hover') return;
+    el.showPopover?.();
+    return () => {
+      if (el.isConnected && el.matches?.(':popover-open')) el.hidePopover?.();
+    };
+  }, [open, sample, trigger]);
 
   // Placed under the anchor as the page scrolls or resizes.
   useLayoutEffect(() => {
@@ -104,11 +119,12 @@ export default function Floating({ id, anchor: given, open, sample = false, onCl
     <div
       ref={panel}
       id={id}
-      class={['floating', `floating--${trigger === 'hover' ? 'hover' : 'popover'}`, sample ? 'floating--sample' : '', extra].filter(Boolean).join(' ')}
+      class={['floating', `floating--${trigger === 'hover' ? 'hover' : 'popover'}`, layout === 'card' ? 'floating--card' : '', sample ? 'floating--sample' : '', extra].filter(Boolean).join(' ')}
       role="dialog"
       aria-label={label}
       tabIndex={-1}
       data-type={type}
+      popover={trigger === 'hover' && !sample ? 'manual' : undefined}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
