@@ -8,6 +8,7 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '#site/lib/gallery/config.ts';
 import { isActive, isDefaultScope, parseQuery, toQuery, typeConfig, typeValue, withoutType, type FilterValue, type GalleryState } from '#site/lib/gallery/state.ts';
+import { readViewMode, writeViewMode } from '#site/lib/gallery/view-mode.ts';
 import { libraryMenu } from '#site/lib/gallery/menu.ts';
 import { applyFilters, computeView, matchedFilters } from '#site/lib/gallery/view.ts';
 import { activeChips, clearAll, countLine, narrowed, sourceNames } from '#site/lib/gallery/list.ts';
@@ -99,7 +100,17 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     parseQuery(pageQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search)), config),
   );
   const info = activeType(config, state.filters);
-  const [view, setView] = useState<ListView>(info?.view ?? 'table');
+  // The reader's saved choice wins over the type's `view`, which is only the default. It's read after
+  // mount so the first render matches the built page.
+  const [view, setViewState] = useState<ListView>(info?.view ?? 'table');
+  const setView = (to: ListView) => {
+    setViewState(to);
+    writeViewMode(to);
+  };
+  useEffect(() => {
+    const saved = readViewMode();
+    if (saved) setViewState(saved);
+  }, []);
   const collection = useCollection();
   const sheet = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -195,7 +206,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       next.filters.set(TYPE, typeValue(key));
       const to = activeType(config, next.filters);
       next.sort = to?.defaultSort ?? config.defaultSort;
-      if (to) setView(to.view);
+      if (to && readViewMode() === undefined) setViewState(to.view);
     });
   const collected = new Set(collection);
   const choices = sortChoices(config, state.filters);

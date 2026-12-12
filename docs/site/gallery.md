@@ -46,7 +46,9 @@ Sort, and Collection need JavaScript.
    from every source, and the sources are counted as the Source column names
    them. At its right, a **Table | Cards** switch, the shared segmented
    control ([Components](components.md#component-reference)). The list opens
-   in the type's registry `view`; the switch isn't kept in the URL.
+   in the reader's last choice, which holds site-wide in local storage, or
+   in the type's registry `view` before any choice; the switch isn't kept in
+   the URL.
 2. **The toolbar**, sticky under the top bar: the name field, a search field
    (`role="search"`, placeholder "Filter creatures by name") with a search
    icon, the filter buttons ("Filters" below), and **Sort**, a popover of radios for the
