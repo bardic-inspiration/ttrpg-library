@@ -3,8 +3,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#lib/registry.ts';
-import { entryNames, loadEntries, rulesetModule } from '#site/lib/data/library.ts';
-import { rulePaths } from '#lib/rules.ts';
+import { entryNames, loadEntries, refPaths, rulesetModule } from '#site/lib/data/library.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { buildRulesIndex } from '#site/lib/search/rules-index.ts';
 
@@ -17,6 +16,6 @@ export const GET: APIRoute = ({ params }) => {
   const rules = loadRules();
   const data = rules.find((candidate) => candidate.ruleset === params.ruleset)!;
   const all = loadEntries(rules);
-  const items = buildRulesIndex(data, registryJson as unknown as Registry, entryNames(all, rules), new Map(rules.flatMap((rule) => [...rulePaths(rule)])), rulesetModule(data.ruleset));
+  const items = buildRulesIndex(data, registryJson as unknown as Registry, entryNames(all, rules), refPaths(rules, all), rulesetModule(data.ruleset));
   return new Response(`${JSON.stringify(items)}\n`, { headers: { 'Content-Type': 'application/json' } });
 };
