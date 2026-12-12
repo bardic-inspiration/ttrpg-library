@@ -43,8 +43,9 @@ export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly
 }
 
 export interface DetailsProps {
-  summary: ComponentChildren;
-  children: ComponentChildren;
+  /** The summary's content; an Astro page passes it as the `summary` slot, which its types can't see. */
+  summary?: ComponentChildren;
+  children?: ComponentChildren;
   id?: string;
   class?: string;
   /** Extra classes on the summary. */
