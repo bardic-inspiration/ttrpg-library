@@ -3,10 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import config from '#config/export.json' with { type: 'json' };
 import { captureUrl, isWide, png } from '#site/exporters/png.ts';
-import { DIAGRAM_STYLES, inlineDiagramStyles } from '#site/lib/capture.ts';
-import { crc32, zip } from '#site/lib/zip.ts';
+import { DIAGRAM_STYLES, inlineDiagramStyles } from '#site/exporters/capture.ts';
+import { crc32, zip } from '#site/exporters/zip.ts';
 import { EntryError, type CaptureRequest, type EntryKey, type ExportFile } from '#site/exporters/types.ts';
-import type { Entry } from '#site/lib/library.ts';
+import type { Entry } from '#site/lib/data/library.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();
@@ -114,7 +114,7 @@ describe('PNG export (docs/export.md#png)', () => {
   });
 });
 
-describe('the zip (site/src/lib/zip.ts)', () => {
+describe('the zip (site/src/exporters/zip.ts)', () => {
   it('stores each file with its CRC-32, readable by unzip', () => {
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
     const bytes = zip([

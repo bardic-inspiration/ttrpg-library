@@ -4,10 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import { linkEntries, parseRefToken, textRefs, type RefEntry } from '#lib/refs.ts';
 import { linkNames } from '../site/src/exporters/io.ts';
-import { genericLines } from '../site/src/lib/generic.ts';
-import { entryNames, refTargets, type LoadedEntry } from '../site/src/lib/library.ts';
-import { renderInlineMarkdown } from '../site/src/lib/markdown.ts';
-import { groupRefs, refOrTextName, zoneRefs } from '../site/src/lib/refs.ts';
+import { genericLines } from '../site/src/lib/entries/generic.ts';
+import { entryNames, refTargets, type LoadedEntry } from '../site/src/lib/data/library.ts';
+import { renderInlineMarkdown } from '../site/src/lib/entries/markdown.ts';
+import { groupRefs, refOrTextName, zoneRefs } from '../site/src/lib/entries/ref-groups.ts';
 import { ruleset } from '../rulesets/dnd-5e-2024/index.ts';
 
 const RULESET = 'dnd-5e-2024';

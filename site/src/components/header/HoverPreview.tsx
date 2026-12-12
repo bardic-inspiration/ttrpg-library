@@ -2,22 +2,22 @@
 // pointers (220ms for rules, 380ms for entries, 260ms leave delay, closes on scroll) and click/tap
 // non-modal dialog for rule links with in-preview navigation and "← Back to <rule>".
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { cartKey } from '#site/lib/cart.ts';
-import { splitNameHeader } from '#site/lib/detail.ts';
-import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
+import { splitNameHeader } from '#site/lib/detail/detail.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
-import { keyLine } from '#site/lib/key-line.ts';
-import { loadRulesIndex, type RulesIndexItem } from '#site/lib/palette.ts';
-import { phraseBook } from '#site/lib/phrases.ts';
+import { keyLine } from '#site/lib/entries/key-line.ts';
+import { loadRulesIndex, type RulesIndexItem } from '#site/lib/search/search.ts';
+import { phraseBook } from '#site/lib/data/phrases.ts';
 import {
   ENTRY_HOVER_MS,
   LEAVE_CLOSE_MS,
   previewTargetFor,
   RULE_HOVER_MS,
   type PreviewTarget,
-} from '#site/lib/preview-popover.ts';
-import { typeKey } from '#site/lib/type-key.ts';
+} from '#site/lib/shell/hover-preview.ts';
+import { typeKey } from '#site/lib/data/type-key.ts';
 import Button from '../shared/Button.tsx';
 import Floating from '../shared/Floating.tsx';
 import PanelHead from '../shared/PanelHead.tsx';

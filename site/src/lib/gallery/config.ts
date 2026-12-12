@@ -6,9 +6,9 @@ import type { CardConfig, Facet, Registry } from '#lib/registry.ts';
 import { HOMEBREW, PUBLISHER } from '#rulesets/module.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
 import { capitalize } from '#lib/wording/grammar.ts';
-import { phraseBook } from '../phrases.ts';
-import { formerTypes } from '../redirects.ts';
-import { typeKey } from '../type-key.ts';
+import { phraseBook } from '../data/phrases.ts';
+import { formerTypes } from '../data/redirects.ts';
+import { typeKey } from '../data/type-key.ts';
 
 export type { CardConfig, Facet, LibraryRecord, Registry };
 

@@ -4,9 +4,9 @@
 // source first and different sources colored and tagged, first eight then "Show all <n>"), and
 // Similar <plural>. Each section sits under a SectionHeading (a label over a strong rule), omitted
 // when empty.
-import type { PageHeading } from '#site/lib/detail.ts';
-import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '#site/lib/margin.ts';
-import type { RefTarget } from '#site/lib/refs.ts';
+import type { PageHeading } from '#site/lib/detail/detail.ts';
+import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '#site/lib/detail/margin.ts';
+import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
 import { url } from '#site/lib/url.ts';
 import Button from '../shared/Button.astro';
 import Contents from '../shared/Contents.astro';
@@ -126,7 +126,7 @@ const crossSource = (target: RefTarget) =>
 )}
 
 <script>
-  import { initMarginMore } from '#site/lib/detail.ts';
+  import { initMarginMore } from '#site/lib/detail/detail.ts';
 
   for (const margin of document.querySelectorAll<HTMLElement>('.entry-margin')) initMarginMore(margin);
 </script>

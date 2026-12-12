@@ -133,7 +133,7 @@ Two flags change what a facet's values are:
    writes each ruleset's rules index to `data/<ruleset>/rules.json`: for every
    primitive, group, and titled top-level prose section on a rules page, its
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
-   markup (`html`) without its link lists (`site/src/lib/rules-index.ts`).
+   markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`).
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored
@@ -203,7 +203,7 @@ which renders the repo's example fixtures
 `library.json`, `data/<ruleset>/rules.json`, the raw files, the export bundles,
 and print/preview fragments live at fixed URLs, and GitHub Pages lets browsers
 cache them for several minutes. Every data fetch goes through `fetchFresh`
-(`site/src/lib/fetch-fresh.ts`), which requests with `cache: "no-cache"`: the
+(`site/src/lib/data/fetch-fresh.ts`), which requests with `cache: "no-cache"`: the
 browser revalidates its copy before using it, so a deploy shows on the next
 load, and an unchanged file costs only a `304`. A test fails if site code calls
 `fetch` directly.
@@ -248,7 +248,7 @@ page scrolls, and the main column, on the desk color, which holds the top bar
 and the page. The page scrolls as a page, the Library included
 ([Gallery](#gallery) "Layout").
 
-- **Below `56rem`** the sidebar is a drawer (`site/src/lib/drawer.ts`). The top
+- **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
   bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the
   sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
   to its first link, and makes the main column inert. Escape and the scrim
@@ -286,7 +286,7 @@ and transform, the menu button's display, the top bar's grid) are tokens in
 
 `site/src/components/shell/Contents.astro`, static, a `nav` labelled
 "Contents" on the binding colors. Its data is read once per build
-(`site/src/lib/contents-load.ts`, rules in `site/src/lib/contents.ts`) from the
+(`site/src/lib/shell/sidebar-load.ts`, rules in `site/src/lib/shell/sidebar.ts`) from the
 records `library.json` lists: every entry of a registered type and every
 carded primitive. It holds, in order:
 
@@ -323,8 +323,8 @@ page. Counts read
 ### Landing page
 
 `/<ruleset>/` (`site/src/components/landing/Landing.astro`), static, on the
-desk. Its data is read once per build (`site/src/lib/landing-load.ts`, rules
-in `site/src/lib/landing.ts`) from the sidebar's data and the same records.
+desk. Its data is read once per build (`site/src/lib/landing/load.ts`, rules
+in `site/src/lib/landing/landing.ts`) from the sidebar's data and the same records.
 Each section after the hero opens with a section head
 ([Components](site/components.md#component-reference) "SectionHeading"). Top to
 bottom:
@@ -389,8 +389,8 @@ The page's head runs the script that sends an old Library link on
 ### Source pages
 
 `/<ruleset>/sources/<source>/` (`site/src/components/source/SourcePage.astro`,
-data in `site/src/lib/source-page.ts` and `loadSourcePages` in
-`site/src/lib/landing-load.ts`), static, one per source in the contents
+data in `site/src/lib/landing/source-page.ts` and `loadSourcePages` in
+`site/src/lib/landing/load.ts`), static, one per source in the contents
 sidebar ([Contents sidebar](#contents-sidebar)). `<source>` is the source's
 name as a slug (lower case, accents dropped, each run of other characters a
 hyphen: `srd-5-2`); the Uncollected group's is `uncollected-<author>`. A slug a
@@ -410,7 +410,7 @@ every source has its own page. Top to bottom, after the breadcrumb:
    **The gallery** closes the hero: a cycling `CardGallery`
    ([Components](site/components.md#component-reference) "CardGallery") of
    Library cards drawn from a pool of up to 24 of the source's entries, chosen
-   at random each build (`sourcePool` in `lib/landing-load.ts`).
+   at random each build (`sourcePool` in `lib/landing/load.ts`).
 5. **A section per type** the source has entries of, in chapter order, on the
    desk rather than a sheet. A section head
    ([Components](site/components.md#component-reference) "SectionHeading") holds
@@ -433,7 +433,7 @@ every source has its own page. Top to bottom, after the breadcrumb:
 
 Every page below a ruleset's landing page opens with a breadcrumb
 (`site/src/components/shell/Breadcrumb.astro`, the trail from
-`site/src/lib/breadcrumb.ts`): a `nav` labelled "Breadcrumb" holding an
+`site/src/lib/shell/breadcrumb.ts`): a `nav` labelled "Breadcrumb" holding an
 ordered list, every item but the current page a link, the current page marked
 `aria-current="page"`, with a drawn `/` in the strong rule's color between
 items that assistive technology skips. It reads in Alegreya Sans at
@@ -497,10 +497,10 @@ The contents sidebar and the landing page list a ruleset's rules pages in
 
 A link to a primitive or group, from any entry or rules page, renders as its
 name linked to its anchor; refs carry the anchors' paths alongside the names
-(`refPaths` in `site/src/lib/library.ts`).
+(`refPaths` in `site/src/lib/data/library.ts`).
 
 Each rules page is laid out as a reference chapter (`RulesPage.astro`, client
-logic in `site/src/lib/rules-page.ts`):
+logic in `site/src/lib/rules/page.ts`):
 
 - **Two columns** from `56rem`: a sticky contents list (`15rem`) on the left,
   and the page's sheet ([The frame](#the-frame) "Sheets") on the right. Below
@@ -539,11 +539,11 @@ members' sections and the groups nested in it. A cross-listed primitive is a
 heading among the sections, not an anchored section. Titled top-level prose
 Sections are anchored as described above. The contents list each titled prose section, each primitive (not a cross-listed
 one), each group with its subgroups nested under it, and Extensions
-(`pageContents` in `site/src/lib/rules.ts`).
+(`pageContents` in `site/src/lib/rules/data.ts`).
 
 A block with `"view": "table"` (adventuring gear, mounts and vehicles, and the
 weapon and tool groups) shows its members as one table (`RulesTable.astro`, a static DataTable; columns from
-`site/src/lib/rules-table.ts`) in place of a section each: a name column, then
+`site/src/lib/rules/table.ts`) in place of a section each: a name column, then
 each statistic any member has (capacity, speed, crew, weight, cost) and its
 description or rule. Each row is anchored at its key, so a link to a member
 lands on its row (and Find hides rows by name), and a group's tables sit under its heading and its nested
@@ -572,7 +572,7 @@ Glossary) renders its primitives block, or a group block with `"view": "list"`
 (`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
 ([Components](site/components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
-(`rulesListConfig`, `rulesListItems` in `site/src/lib/rules-list.ts`, with the
+(`rulesListConfig`, `rulesListItems` in `site/src/lib/rules/list.ts`, with the
 Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
 - **The hero** sits above the list sheet, with no left-column contents list.
@@ -621,12 +621,12 @@ structured summary of their sections:
   ([Components](site/components.md#component-reference)), a `<details>` that
   starts collapsed, its heading inside the `<summary>`, which toggles it. Its id is its anchor:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
-  any other titled section (`sectionId` in `site/src/lib/accordion.ts`), such
+  any other titled section (`sectionId` in `site/src/lib/entries/accordion.ts`), such
   as "Core Barbarian Traits" at `#section-core-barbarian-traits`.
 - **The structured summary** (`Contents`, layout `box`) is a compact `nav` labeled
   "Contents" after the page's opening, with its count of sections. Its
   columns follow its own width, not the viewport's. `tocBlocks`
-  (`site/src/lib/accordion.ts`) sorts the page's items by shape:
+  (`site/src/lib/entries/accordion.ts`) sorts the page's items by shape:
   - **Plain sections** in a row are one bulleted list of links, a long label
     wrapping under its own text.
   - **A group whose lines hold links of their own** is a numbered list under
@@ -638,7 +638,7 @@ structured summary of their sections:
     option list, or a module's contained arrangements.
 
   A group's heading links to its section when it has an id. An item with no
-  id (`TocItem` in `site/src/lib/accordion.ts`) is a label that links
+  id (`TocItem` in `site/src/lib/entries/accordion.ts`) is a label that links
   nowhere, and one with an `href` links to another page, as a module's
   contained arrangements do ([Parts](#parts)).
 - **A link to a section**, or to anything inside one, opens it and every
@@ -676,7 +676,7 @@ Old URLs keep working (P9). A redirect page has a `noindex` tag, a canonical
 link to the new page, a meta refresh for readers without JavaScript, and a
 script that sends the reader on with their own query added after the target's,
 so a parameter they brought wins, and the fragment kept
-(`redirectScript` in `site/src/lib/redirects.ts`).
+(`redirectScript` in `site/src/lib/data/redirects.ts`).
 
 **The home URL.** `/` is a redirect page to the home ruleset's landing page
 ([Pages and navigation](#pages-and-navigation)). Its script (`homeScript` in
@@ -725,7 +725,7 @@ such as `item`'s `["magic-item"]`, and from them:
   `f.type=dnd-5e-2024/magic-item`).
 
 Entries, refs, and `library.json` use only current keys; the validator
-rejects an old type like any unknown one. `site/src/lib/redirects.ts` reads
+rejects an old type like any unknown one. `site/src/lib/data/redirects.ts` reads
 the registry's former keys for the pages, print, and the gallery.
 
 ### Page header
@@ -749,7 +749,7 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   entries, so entries the library no longer has drop out of it. It needs
   JavaScript, so it renders once the island hydrates.
 - The gallery and the header talk through a window event
-  (`site/src/lib/library-view.ts`): the gallery publishes the records it
+  (`site/src/lib/data/library-view.ts`): the gallery publishes the records it
   loaded, and the header reads the Collection's entries from them.
   `layouts/Base.astro` gives the header the library's facet data
   (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
@@ -758,7 +758,7 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 ### Search
 
 The top bar's and landing page's search field
-(`components/header/SearchBox.tsx`, logic in `site/src/lib/palette.ts`) is a
+(`components/header/SearchBox.tsx`, logic in `site/src/lib/search/search.ts`) is a
 combobox. Focusing it, by clicking or with `/` (outside an editable field) or
 Ctrl/⌘ K anywhere, opens a dropdown under it; the shortcuts leave the field
 again when it has focus. It opens no modal.
@@ -811,7 +811,7 @@ the scrim (the shared `Dialog`, centered), with a field that narrows the list, a
 A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
 a rule `Chip` in Quick reference or a detail page's margin) opens an in-place
 preview (`components/header/HoverPreview.tsx`, logic in
-`site/src/lib/preview-popover.ts`):
+`site/src/lib/shell/hover-preview.ts`):
 
 - **Hover** (fine pointers) shows a rule preview after 220ms and an entry-link
   preview (in rules text, `a.ref-link` pointing to `/<ruleset>/<type>/<id>/`)
@@ -854,7 +854,7 @@ Type dropdown. The Collection is one across rulesets
 ruleset's records from it. Each entry's subtitle comes from the build as an
 island prop (`entrySubtitle` in `site/src/rulesets/dnd-5e-2024/lib/subtitle.ts`), and so does its
 source band for the preview pane (`entrySource` in
-`site/src/lib/contents-load.ts`), since `library.json` holds neither. Without JavaScript, the page shows the table
+`site/src/lib/shell/sidebar-load.ts`), since `library.json` holds neither. Without JavaScript, the page shows the table
 of the type's entries from every source, in its `defaultSort`, each name
 linking to its page, or a primitive's to its rules page section; the filters,
 Sort, and Collection need JavaScript.
@@ -1006,7 +1006,7 @@ radius, and the float shadow. The pane's knobs are tokens in
   `preview/<ruleset>/<type>/<id>/` (`pages/preview/`,
   `components/gallery/PreviewEntry.astro`), as it emits print fragments
   ([Print](export.md#print)); a primitive with a card has one too
-  (`fragmentEntries` in `site/src/lib/rules.ts`). Classes (`class-page`) render
+  (`fragmentEntries` in `site/src/lib/rules/data.ts`). Classes (`class-page`) render
   `site/src/rulesets/dnd-5e-2024/previews/ClassPreview.astro` instead (7 trait tiles, a 20-level
   features table, and linked subclass cards), and spells (`spell-card`) render
   `site/src/rulesets/dnd-5e-2024/previews/SpellPreview.astro` (school seal, 4 trait tiles, effect
@@ -1050,14 +1050,14 @@ removes its value; removing the last Sources chip returns Sources to the
 default. Then **Clear all**, a link button, which clears the search and the
 filters and returns Sources to the default, keeping the type and the sort.
 While the list shows 1 to 150 entries (`ADD_LIMIT` in
-`site/src/lib/collection.ts`), **Add <n> to collection**, a secondary button
+`site/src/lib/collection/view.ts`), **Add <n> to collection**, a secondary button
 with a plus, sits at the bar's end. A fresh list's bar holds a hint instead:
 "Click a row to preview it. Open the name for the full page. ↑ ↓ step
 through.", the arrows as keyboard hints.
 
 **Adding many.** Add to collection adds every entry the list shows at once:
 each goes to the end of the Collection in the list's order, skipping those
-already in (`addAllToCart` in `site/src/lib/cart.ts`), and the toast counts
+already in (`addAllToCart` in `site/src/lib/collection/store.ts`), and the toast counts
 the entries it added: "Added 12 entries to your collection".
 
 **Filters.** The Library shows one type at a time. Its filters
@@ -1222,8 +1222,8 @@ thousand entries. Past about 2,000, revisit the index size.
 ### The Collection
 
 The **Collection** gathers entries to print or download. It's the
-reader-facing name of the print cart (`site/src/lib/cart.ts`, with its
-wording, grouping, and toggle in `site/src/lib/collection.ts`): every string a
+reader-facing name of the print cart (`site/src/lib/collection/store.ts`, with its
+wording, grouping, and toggle in `site/src/lib/collection/view.ts`): every string a
 reader sees says "Collection", while code and storage keep `cart`.
 
 - **Storage.** The Collection lives in the browser's local storage under
@@ -1317,13 +1317,13 @@ the margin follows the sheet, its sections flowing in columns.
   3. **An eyebrow** in the type's accent: the type's label and its key line
      ([Key lines](#key-lines)), "Creature · CR 14 · Dragon", without repeating
      the type's label when the key line is the type's label alone
-     (`entryEyebrow` in `site/src/lib/detail.ts`).
+     (`entryEyebrow` in `site/src/lib/detail/detail.ts`).
   4. **The name**, the page's only `h1`, in the display face at the detail size
      (`--title-detail`).
   5. **The subtitle** (the stat block's header subtitle, keeping any inline
      links), in italics at `1.15rem` in the secondary ink, omitted when it
      reads only the type's label or repeats the summary (`heroSubtitle` in
-     `site/src/lib/detail.ts`).
+     `site/src/lib/detail/detail.ts`).
   6. **The summary**, at `1.12rem` in the secondary ink, up to `44rem` wide.
   7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
      renders once hydrated): the Collection button
@@ -1331,7 +1331,7 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Components](site/components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/copy-link.ts`). Below `40rem` they share the
+     (`copyLink` in `site/src/lib/shared/copy-link.ts`). Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
@@ -1354,13 +1354,13 @@ the margin follows the sheet, its sections flowing in columns.
       non-overlapping under-track feature labels bounded to column 21.
 - **The body** is the type's template in `screen` mode at `level={1}` with its
   first stat-block header removed (`splitNameHeader` in
-  `site/src/lib/detail.ts`), so the name isn't repeated on screen and the
+  `site/src/lib/detail/detail.ts`), so the name isn't repeated on screen and the
   template's top-level sections are `h2`s under the hero's `h1`. Then a page
   type's components, in its order: each a section with its name as a heading
   one level below the entry's, anchored at `#<type>-<id>`, holding its rules
   text as paragraphs or its other `stats` as the generic lines
   (`PageComponents`), unless its template places them itself
-  (`PLACES_COMPONENTS` in `site/src/lib/template.ts`), as the species page
+  (`PLACES_COMPONENTS` in `site/src/lib/entries/template.ts`), as the species page
   prints its traits as titled paragraphs and the class and subclass pages
   print their features and options in their own sections.
   - **Classes:** On screen, `ClassPage` orders sections as `Progression`
@@ -1406,12 +1406,12 @@ the margin follows the sheet, its sections flowing in columns.
   source, "licensed under <license>", linked to its legal code
   ([Meta](content-model.md#meta)).
 - **The margin** (`components/detail/EntryMargin.astro`, data from
-  `site/src/lib/margin.ts` and `site/src/lib/similar.ts`) holds its sections in
+  `site/src/lib/detail/margin.ts` and `site/src/lib/detail/similar.ts`) holds its sections in
   order, each omitted when empty, each under a small uppercase label
   (Alegreya Sans 700 at `0.74rem`, tracked `0.12em`, muted ink, over a strong
   rule):
   1. **On this page:** links to the body's top-level `h2` section headings
-     (`bodyHeadings` in `site/src/lib/detail.ts`, reusing existing section or
+     (`bodyHeadings` in `site/src/lib/detail/detail.ts`, reusing existing section or
      accordion ids and adding `section-<slug>` ids to bare headings) when there
      are two or more, with a `2px` strong rule on the start edge that takes the
      type's accent on hover or focus.
@@ -1432,7 +1432,7 @@ the margin follows the sheet, its sections flowing in columns.
        the label ("Casts · 5"). Component targets (`class-feature`,
        `class-option`, `species-trait`) carry their parent's `type` accent and
        key line, labeled `"<Parent> › <Component>"` (`buildMarginIndex` in
-       `site/src/lib/margin.ts`). Duplicate section labels across forward and
+       `site/src/lib/detail/margin.ts`). Duplicate section labels across forward and
        back-links (such as "Classes") merge into one list, and back-links
        across "Cast by" and "Referenced by" spanning two or more display
        categories consolidate into one **Referenced by** section with
@@ -1443,11 +1443,11 @@ the margin follows the sheet, its sections flowing in columns.
        for official, brown for homebrew) with a second line holding an
        "Official" or "Homebrew" tag and the source's name. With JavaScript, the
        first eight rows per list or tab show and a **Show all <n>** link button
-       reveals the rest (`initMarginMore` in `site/src/lib/detail.ts`); without
+       reveals the rest (`initMarginMore` in `site/src/lib/detail/detail.ts`); without
        JavaScript every row stays visible and the button stays hidden.
   3. **Similar <plural>:** up to six entries like this one, computed at build
-     time (`buildMarginIndex` in `site/src/lib/margin.ts`, `similarEntries` in
-     `site/src/lib/similar.ts`). When the type declares `similar` in the
+     time (`buildMarginIndex` in `site/src/lib/detail/margin.ts`, `similarEntries` in
+     `site/src/lib/detail/similar.ts`). When the type declares `similar` in the
      registry (`creature`: creature type near CR; `spell`: level preferring
      school; `item`: category preferring rarity; `subclass`: class), candidates
      are the type's other entries matching `match`, ordered by `prefer` matches,
@@ -1455,7 +1455,7 @@ the margin follows the sheet, its sections flowing in columns.
      from the same source, by name. Entries from another source than the page's
      carry the same source color, status tag, and source name.
 - **The set** (`components/detail/EntrySetNav.tsx`, logic in
-  `site/src/lib/detail-set.ts`): a detail page steps through the list it was
+  `site/src/lib/detail/set.ts`): a detail page steps through the list it was
   opened from:
   - **From a type's list:** its results in their order, under its filters
     ([Gallery](#gallery) "Opening an entry").
@@ -1603,9 +1603,9 @@ through the ruleset's `difficulty.ts`.
   lists the entry's back-links itself gets them as `refBy`, as `map-page` does
   by zone; the detail page, print, and PNG capture pass them.
 - Every template shows a `stats` field by the situational-field rule, through
-  one helper (`present` and `whenPresent` in `site/src/lib/display.ts`).
+  one helper (`present` and `whenPresent` in `site/src/lib/entries/display.ts`).
 - Rules text and `description` render through one sanitizing markdown helper
-  (`site/src/lib/markdown.ts`): raw HTML is escaped, and links, images, and
+  (`site/src/lib/entries/markdown.ts`): raw HTML is escaped, and links, images, and
   headings read as plain text. In every `Text` field, tokens render first, then
   markdown, and each `{ref:…}` token renders as its target's name linked to its
   page. Fields that aren't `Text` (action names, save targets, plain-string
@@ -1680,11 +1680,11 @@ sequence's fields never do.
   the part first lists it. The detail page, print, and PNG capture load the
   entries an arrangement shows with it, and the entry of each `arrangement`
   part (`shown` on a loaded entry, from `shownKeys` in
-  `site/src/lib/library.ts`).
+  `site/src/lib/data/library.ts`).
 - **The Library's cards.** On a module's or an encounter's page on screen, a ref shown as a
   card or a thumbnail shows instead as the Library's card
   ([Gallery](#gallery) "Cards", `partGallery` and
-  `entryCard` in `site/src/lib/entry-card.ts`) after the part, its name one
+  `entryCard` in `site/src/lib/gallery/entry-card.ts`) after the part, its name one
   heading level below the part's: one card in a card grid, two or more in a
   carousel's row ([Components](site/components.md#component-reference)
   "Carousel") named by their type's plural, as a hook's preset characters
@@ -1761,7 +1761,7 @@ sequence's fields never do.
 ### Key lines
 
 An entry's **key line** names its key stats in a few words, "CR 10 ·
-Aberration" (`site/src/lib/key-line.ts`). Entry rows show it
+Aberration" (`site/src/lib/entries/key-line.ts`). Entry rows show it
 ([Source pages](#source-pages), [The Collection](#the-collection)). Each type's is the sentence
 `keyLine.<type>` in the ruleset's phrase book ([Wording](#wording)), whose
 slots are the type's facets ([Type registry](#type-registry)), each named by

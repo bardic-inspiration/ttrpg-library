@@ -10,9 +10,9 @@ import Card from './Card.tsx';
 import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
 import { useCart } from '../cart/useCart.ts';
-import { cartKey } from '#site/lib/cart.ts';
-import { collect } from '#site/lib/collection.ts';
-import type { EntryCardData } from '#site/lib/entry-card.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
+import { collect } from '#site/lib/collection/view.ts';
+import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import './card.css';
 
 export interface CardGalleryProps {

@@ -7,9 +7,9 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { loadLibrary, type Entry } from '#site/lib/library.ts';
-import { buildMarginIndex } from '#site/lib/margin.ts';
-import { SIMILAR_LIMIT, similarEntries, type SimilarCandidate } from '#site/lib/similar.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { buildMarginIndex } from '#site/lib/detail/margin.ts';
+import { SIMILAR_LIMIT, similarEntries, type SimilarCandidate } from '#site/lib/detail/similar.ts';
 
 const registry = registryJson as unknown as Registry;
 

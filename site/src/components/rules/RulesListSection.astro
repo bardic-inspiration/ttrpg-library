@@ -2,10 +2,10 @@
 // A primitives block, or a group block with the list view, shown as a selectable list with a preview
 // (docs/site.md#rules-pages "List view"): the page's weapons, weapon masteries, glossary terms, or
 // conditions. Without JavaScript the block's members stand as the page's ordinary sections.
-import { entrySource } from '#site/lib/contents-load.ts';
+import { entrySource } from '#site/lib/shell/sidebar-load.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { rulesetPublishers, type RulesContext } from '#site/lib/rules.ts';
-import { listBlockConfig, listBlockMembers, listBlockType, rulesListItems, type ListBlock } from '#site/lib/rules-list.ts';
+import { rulesetPublishers, type RulesContext } from '#site/lib/rules/data.ts';
+import { listBlockConfig, listBlockMembers, listBlockType, rulesListItems, type ListBlock } from '#site/lib/rules/list.ts';
 import { url } from '#site/lib/url.ts';
 import registry from '@library/config/types.json';
 import CrossListed from './CrossListed.astro';

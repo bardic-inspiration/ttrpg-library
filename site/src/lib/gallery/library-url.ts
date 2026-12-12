@@ -2,7 +2,7 @@
 // now leads (docs/site.md#redirects): `/<ruleset>/` is the ruleset's landing page,
 // `/<ruleset>/<type>/` a type's page, and `/` opens the home ruleset's landing page (P9: stable URLs).
 
-import { typeAliases } from '../redirects.ts';
+import { typeAliases } from '../data/redirects.ts';
 import type { Registry } from './config.ts';
 
 /** The ruleset whose landing page `/` and the sidebar off a ruleset's pages open: the registry's first. */

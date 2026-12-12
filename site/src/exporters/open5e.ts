@@ -3,7 +3,7 @@
 // `library-<YYYYMMDD>.open5e.json`; both resolve with the translator's skip report, which the
 // site shows after the download. When nothing in the scope exports, nothing downloads. The
 // translator loads only when a download runs.
-import { typeKey } from '../lib/type-key.ts';
+import { typeKey } from '../lib/data/type-key.ts';
 import { OPEN5E } from '#lib/translators/open5e/meta.ts';
 import type { TranslatorItem } from '#lib/translators/types.ts';
 import { resolveIO } from './io.ts';

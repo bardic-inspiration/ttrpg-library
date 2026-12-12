@@ -6,13 +6,13 @@
 // diagram spans the page, then the zones, then the description, which the detail page shows itself.
 import type { MapStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { pageDiagram } from '#lib/diagram/markup.ts';
-import { present } from '#site/lib/display.ts';
+import { present } from '#site/lib/entries/display.ts';
 import { formatTitle } from '#lib/format.ts';
-import { rulesetModule } from '#site/lib/library.ts';
+import { rulesetModule } from '#site/lib/data/library.ts';
 import { diagramSource, mapZones } from '../lib/map.ts';
-import { renderMarkdown } from '#site/lib/markdown.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { refObjectKey } from '#lib/refs.ts';
-import type { PropertyLine, TemplateProps } from '#site/lib/template.ts';
+import type { PropertyLine, TemplateProps } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
 import Heading from '#site/components/templates/parts/Heading.astro';
 import Facts from '#site/components/shared/Facts.astro';
@@ -67,7 +67,7 @@ const anchors = mode === 'screen';
 </StatBlock>
 
 <script>
-  import { onHashTarget } from '#site/lib/hash-target.ts';
+  import { onHashTarget } from '#site/lib/detail/hash-target.ts';
 
   // The zone a link lands on is highlighted in the zone list by :target, and in the diagram here:
   // its shape is marked on load and on every new hash.

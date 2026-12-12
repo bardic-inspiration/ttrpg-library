@@ -8,7 +8,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import Base from '#site/layouts/Base.astro';
-import { LIBRARY, breadcrumbTrail } from '#site/lib/breadcrumb.ts';
+import { LIBRARY, breadcrumbTrail } from '#site/lib/shell/breadcrumb.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { renderPreact } from './container.ts';
 

@@ -7,9 +7,9 @@ import { createContainer } from '../site/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildIndex } from '#scripts/build-index/index.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { entryNames, refPaths, refTargets } from '#site/lib/library.ts';
-import { groupPageRefs } from '#site/lib/refs.ts';
-import { renderMarkdown } from '#site/lib/markdown.ts';
+import { entryNames, refPaths, refTargets } from '#site/lib/data/library.ts';
+import { groupPageRefs } from '#site/lib/entries/ref-groups.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import RulesPage from '#site/components/rules/RulesPage.astro';
 import { brokenFixture, fixtureJson, fixtureSite, RULES_FIXTURE, validateFixture } from './fixture.ts';
 

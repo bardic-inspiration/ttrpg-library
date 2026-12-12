@@ -3,7 +3,7 @@
 // so the island only renders them.
 
 import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
-import { countedRecord, officialSources, sourceName } from '../contents.ts';
+import { countedRecord, officialSources, sourceName } from '../shell/sidebar.ts';
 import { formatValue } from '#lib/format.ts';
 import { countOf, nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { AUTHOR, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';

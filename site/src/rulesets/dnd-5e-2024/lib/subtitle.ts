@@ -9,12 +9,12 @@ import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
 import { formatTitle } from '#lib/format.ts';
 import { subtitleLine } from './item.ts';
-import type { Entry } from '#site/lib/library.ts';
-import { renderInlineMarkdown } from '#site/lib/markdown.ts';
-import { baseLookup } from '#site/lib/rules.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
+import { baseLookup } from '#site/lib/rules/data.ts';
 import type { RulesData } from '#lib/rules.ts';
 import { levelLine } from './spell.ts';
-import { templateFor } from '#site/lib/template.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
 
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 

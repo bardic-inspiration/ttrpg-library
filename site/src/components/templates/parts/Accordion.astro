@@ -3,7 +3,7 @@
 // starts collapsed, its heading the toggle; in print and capture a plain section with its
 // heading, so nothing is hidden. Its id is the section's anchor, and a link to it, or to
 // anything inside it, opens it and scrolls to it.
-import type { TemplateMode } from '#site/lib/template.ts';
+import type { TemplateMode } from '#site/lib/entries/template.ts';
 import Disclosure from '#site/components/shared/Disclosure.astro';
 import Heading from './Heading.astro';
 
@@ -35,8 +35,8 @@ const { id, level, mode = 'screen', type, class: className, headingClass, open }
 )}
 
 <script>
-  import { openAround } from '#site/lib/accordion.ts';
-  import { onHashTarget } from '#site/lib/hash-target.ts';
+  import { openAround } from '#site/lib/entries/accordion.ts';
+  import { onHashTarget } from '#site/lib/detail/hash-target.ts';
 
   // A link's target may sit in a collapsed section: open it, and the ones around it, then scroll
   // to it. Runs on load, on every new hash, and on a click on a link to the hash already

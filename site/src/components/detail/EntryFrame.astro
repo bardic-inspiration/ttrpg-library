@@ -3,12 +3,12 @@
 // the body slot once, removes its repeated stat-block header, extracts and anchors top-level `<h2>`
 // headings for the margin's "On this page" list, and lays out the source band above the sheet
 // beside the sticky margin.
-import type { LoadedEntry } from '#site/lib/library.ts';
-import type { Provenance } from '#site/lib/detail.ts';
-import { bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '#site/lib/detail.ts';
-import type { MarginSection, PageSource } from '#site/lib/margin.ts';
-import type { RefTarget } from '#site/lib/refs.ts';
-import type { SourceBandData } from '#site/lib/source-band.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import type { Provenance } from '#site/lib/detail/detail.ts';
+import { bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '#site/lib/detail/detail.ts';
+import type { MarginSection, PageSource } from '#site/lib/detail/margin.ts';
+import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
+import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import { url } from '#site/lib/url.ts';
 import PageHero from '../shared/PageHero.astro';
 import SourceBand from '../shared/SourceBand.astro';

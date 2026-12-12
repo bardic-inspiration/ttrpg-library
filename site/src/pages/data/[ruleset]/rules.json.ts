@@ -3,10 +3,10 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#lib/registry.ts';
-import { entryNames, loadEntries, rulesetModule } from '#site/lib/library.ts';
+import { entryNames, loadEntries, rulesetModule } from '#site/lib/data/library.ts';
 import { rulePaths } from '#lib/rules.ts';
-import { loadRules } from '#site/lib/rules.ts';
-import { buildRulesIndex } from '#site/lib/rules-index.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { buildRulesIndex } from '#site/lib/search/rules-index.ts';
 
 export const getStaticPaths = (() =>
   loadRules()

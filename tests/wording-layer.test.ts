@@ -19,6 +19,7 @@ const files = (dir: string): string[] =>
   );
 const composers = ['lib', 'components/templates', 'components/rules', 'rulesets/dnd-5e-2024/lib', 'rulesets/dnd-5e-2024/templates']
   .flatMap((dir) => files(join(SITE, dir)))
+  .concat(['exporters/capture.ts', 'exporters/zip.ts', 'styleguide/design-tokens.ts'].map((f) => join(SITE, f)))
   .filter((f) => !['lib/wording.ts', 'rulesets/dnd-5e-2024/lib/wording.ts'].includes(relative(SITE, f)));
 
 /** Source without comments, so prose in doc comments isn't mistaken for a sentence. */

@@ -2,7 +2,7 @@
 // "Showing", a chip per active value that removes it, Clear all, and, while the results number
 // ADD_LIMIT or fewer, Add <n> to collection; otherwise a short hint with keyboard hints.
 import type { ActiveChip } from '#site/lib/gallery/list.ts';
-import { ADD_LIMIT, addAllLabel } from '#site/lib/collection.ts';
+import { ADD_LIMIT, addAllLabel } from '#site/lib/collection/view.ts';
 import PlusIcon from '#site/icons/Plus.tsx';
 import Button from '../shared/Button.tsx';
 import Kbd from '../shared/Kbd.tsx';

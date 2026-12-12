@@ -7,7 +7,7 @@
 // trigger, whether it's open, and the panel's parts.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { computePreviewPosition, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/preview-popover.ts';
+import { computePreviewPosition, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/shell/hover-preview.ts';
 import './shared.css';
 
 /** Why a floating surface asked to close. */

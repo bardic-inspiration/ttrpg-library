@@ -371,7 +371,7 @@ Target: WCAG 2.2 AA.
 - `stylelint.config.mjs` and `tests/stylelint.test.ts`.
 - `site/src/components/shared/` and `tests/site/shared-components.test.ts`.
 - `tests/site/motion.test.ts`, `tests/site/palette.test.ts`, and
-  `site/src/lib/design-tokens.ts`.
+  `site/src/styleguide/design-tokens.ts`.
 - `scripts/a11y/`, `scripts/snapshots/`, and `scripts/browser/`.
 
 ## Extending

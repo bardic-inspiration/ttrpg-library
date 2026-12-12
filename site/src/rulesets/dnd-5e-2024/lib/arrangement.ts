@@ -6,9 +6,9 @@
 import { DIFFICULTIES } from '#rulesets/dnd-5e-2024/difficulty.ts';
 import type { Difficulty, LootRow, Part, Show, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
 import { refObjectKey } from '#lib/refs.ts';
-import type { LoadedEntry } from '#site/lib/library.ts';
-import type { TextRefs } from '#site/lib/markdown.ts';
-import type { TemplateMode } from '#site/lib/template.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import type { TextRefs } from '#site/lib/entries/markdown.ts';
+import type { TemplateMode } from '#site/lib/entries/template.ts';
 import { link, name, say, sayText, toMarkdown, withNote } from './wording.ts';
 
 /** A ref object in a part: its target, an optional zone, count, and how it shows. */

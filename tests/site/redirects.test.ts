@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { NO_FACET_DATA, galleryConfig } from '#site/lib/gallery/config.ts';
 import { parseQuery, toQuery, typeConfig, withoutType } from '#site/lib/gallery/state.ts';
-import { selectEntries } from '#site/lib/print-run.ts';
-import { parsePrintQuery } from '#site/lib/print.ts';
+import { selectEntries } from '#site/lib/print/run.ts';
+import { parsePrintQuery } from '#site/lib/print/urls.ts';
 import { defaultType, homeRuleset, homeScript, landingScript, pageRuleset, pageType, rulesetRegistry } from '#site/lib/gallery/library-url.ts';
-import { currentKey, formerTypes, redirectScript, typeAliases } from '#site/lib/redirects.ts';
+import { currentKey, formerTypes, redirectScript, typeAliases } from '#site/lib/data/redirects.ts';
 import { fixtureRecords, registry, whole } from './gallery/helpers.ts';
 
 const reg = await registry();

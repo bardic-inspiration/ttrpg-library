@@ -11,10 +11,10 @@ import { useState } from 'preact/hooks';
 import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '#site/exporters/index.ts';
 import { runSetExport } from '#site/exporters/io.ts';
 import './set-actions.css';
-import { writeCart } from '#site/lib/cart.ts';
-import { exportTitle } from '#site/lib/collection.ts';
-import type { SetTarget, TargetEntry } from '#site/lib/gallery/selection.ts';
-import { typeKey } from '#site/lib/type-key.ts';
+import { writeCart } from '#site/lib/collection/store.ts';
+import { exportTitle } from '#site/lib/collection/view.ts';
+import type { SetTarget, TargetEntry } from '#site/lib/collection/selection.ts';
+import { typeKey } from '#site/lib/data/type-key.ts';
 import Button from '../shared/Button.tsx';
 import ExportReport, { reportStatus } from './ExportReport.tsx';
 

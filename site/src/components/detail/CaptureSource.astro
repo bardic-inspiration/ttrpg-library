@@ -3,8 +3,8 @@
 // template in `capture` mode, its art when present, and
 // the short SRD attribution in a footer. The build serves it as bare markup, a capture
 // fragment at `capture/<ruleset>/<type>/<id>/`, which the exporter fetches and renders
-// off-screen (site/src/lib/capture.ts); every page carries its styles (layouts/Base.astro).
-import type { LoadedEntry } from '#site/lib/library.ts';
+// off-screen (site/src/exporters/capture.ts); every page carries its styles (layouts/Base.astro).
+import type { LoadedEntry } from '#site/lib/data/library.ts';
 import { isWide } from '#site/exporters/png.ts';
 import { url } from '#site/lib/url.ts';
 import Media from '../shared/Media.tsx';

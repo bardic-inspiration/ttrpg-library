@@ -4,9 +4,9 @@
 // by presence alone (docs/content-model.md#situational-fields).
 
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
-import { present, whenPresent } from '#site/lib/display.ts';
-import { escapeMarkdown } from '#site/lib/markdown.ts';
-import { refOrTextName } from '#site/lib/refs.ts';
+import { present, whenPresent } from '#site/lib/entries/display.ts';
+import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
+import { refOrTextName } from '#site/lib/entries/ref-groups.ts';
 import { concat, countOf, forField, omitFields, whenOmitted, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 import type { BaseItem, ItemSpell, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 

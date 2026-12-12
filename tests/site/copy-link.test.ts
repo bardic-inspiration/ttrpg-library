@@ -5,10 +5,10 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CopyLinkButton from '#site/components/shared/CopyLinkButton.tsx';
-import { copyHref, initCopyLinks } from '#site/lib/copy-link.ts';
+import { copyHref, initCopyLinks } from '#site/lib/shared/copy-link.ts';
 
 const toast = vi.hoisted(() => vi.fn());
-vi.mock('#site/lib/toast.ts', () => ({ showToast: toast }));
+vi.mock('#site/lib/shared/toast.ts', () => ({ showToast: toast }));
 
 const writeText = vi.fn().mockResolvedValue(undefined);
 vi.stubGlobal('navigator', { clipboard: { writeText } });

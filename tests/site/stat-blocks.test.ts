@@ -10,7 +10,7 @@ import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import PrintEntry from '#site/components/print/PrintEntry.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/library.ts';
+import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/data/library.ts';
 import { coreLines } from '#site/rulesets/dnd-5e-2024/lib/stat-block.ts';
 import { frostLance, tempLibrary, wandOfFrostLances } from '../helpers.ts';
 import { textOf } from './library-fixtures.ts';

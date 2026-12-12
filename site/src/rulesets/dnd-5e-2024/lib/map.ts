@@ -4,7 +4,7 @@
 import type { RefLabels } from '#rulesets/module.ts';
 import type { Link } from '#lib/refs.ts';
 import { diagramPath } from '#lib/diagram/check.ts';
-import { zoneRefs, type RefGroup, type RefTarget } from '#site/lib/refs.ts';
+import { zoneRefs, type RefGroup, type RefTarget } from '#site/lib/entries/ref-groups.ts';
 
 // The library's diagrams, read as text at build time (docs/site.md#library-root). A glob key's form
 // depends on where the library sits, so a diagram is matched by the path that ends the key.

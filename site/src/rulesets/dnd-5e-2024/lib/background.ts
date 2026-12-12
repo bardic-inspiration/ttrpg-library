@@ -3,7 +3,7 @@
 
 import type { BackgroundStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { startingEquipment } from './starting-equipment.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { joinWith, link, list, name, sayMarkdown, toMarkdown, withNote } from './wording.ts';
 
 export function backgroundLines(s: BackgroundStats, names: Map<string, string> = new Map()): PropertyLine[] {

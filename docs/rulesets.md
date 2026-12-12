@@ -103,7 +103,7 @@ in"; any other field, including a `{ref:…}` token in text, is
 (`generic` in `RefLabels`): a target listed under a specific label isn't
 listed again under them, so Acid Arrow lists the dragons that cast it, and
 name it in their text, once, under "Cast by" (`groupRefs` in
-`site/src/lib/refs.ts`).
+`site/src/lib/entries/ref-groups.ts`).
 
 ### Rules data
 
@@ -142,7 +142,7 @@ The SRD manifest lists every primitive and group, so `npm run srd-coverage`
 proves the rules data complete ([SRD manifest and coverage](content-model.md#srd-manifest-and-coverage)).
 
 `lib/rules.ts` places rules data on pages and is shared by the validator
-(`scripts/validate/rules.ts`) and the site (`site/src/lib/rules.ts`).
+(`scripts/validate/rules.ts`) and the site (`site/src/lib/rules/data.ts`).
 
 ### Rules groups
 
@@ -1052,7 +1052,7 @@ A map's page is a **map page** (`map-page`, `site/src/rulesets/dnd-5e-2024/lib/m
 - **The zones,** in `stats.zones` order, each anchored at `#zone-<id>`,
   where a zone ref links ([References](content-model.md#references)): its
   name, its note, and what points into it, by label (`zoneRefs` in
-  `site/src/lib/refs.ts`): what's set there under its referrer's label, and
+  `site/src/lib/entries/ref-groups.ts`): what's set there under its referrer's label, and
   the child maps that detail it under "Child maps". The anchor is the zone's
   entry, not its shape, so a link lands on what the zone holds; the entry is
   highlighted (`:target`), and so is its shape in the diagram, by a small

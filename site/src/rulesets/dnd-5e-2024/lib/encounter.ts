@@ -8,7 +8,7 @@ import type { Budget, DerivedEncounter, DifficultyResult, EncounterStats } from 
 import type { DifficultyCalculatorProps, EncounterXp } from '../encounter/DifficultyCalculator.tsx';
 import { byDifficulty, creaturePartLabels } from './arrangement.ts';
 import type { PartyCharacter } from './party.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name, sayText } from './wording.ts';
 
 /** Whether an entry's page holds the difficulty calculator: an encounter's does. */

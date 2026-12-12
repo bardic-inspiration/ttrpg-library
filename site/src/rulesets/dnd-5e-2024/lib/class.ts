@@ -8,12 +8,12 @@ import { anchorId } from '#lib/rules.ts';
 import { levelFeatures, levelOf } from '#rulesets/dnd-5e-2024/classes.ts';
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import type { TocItem } from '#site/lib/accordion.ts';
-import { present } from '#site/lib/display.ts';
-import { renderInlineMarkdown, type TextRefs } from '#site/lib/markdown.ts';
+import type { TocItem } from '#site/lib/entries/accordion.ts';
+import { present } from '#site/lib/entries/display.ts';
+import { renderInlineMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
 import { castingTimeBase, formatRange } from './spell.ts';
 import { startingEquipment, startingItem } from './starting-equipment.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
 import { escapeMarkdown, joinWith, link, list, markdown, name, say, sayMarkdown, sayText, toMarkdown, toPlain, withArticle, withNote, type Phrase } from './wording.ts';
 

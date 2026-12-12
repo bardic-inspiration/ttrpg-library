@@ -5,8 +5,8 @@
 // other renders its stats as labeled lines.
 import { anchorId, ruleKey, type Primitive } from '#lib/rules.ts';
 import type { ConditionStats, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { genericLines } from '#site/lib/generic.ts';
-import { primitiveTitle, textOnly, type RulesContext } from '#site/lib/rules.ts';
+import { genericLines } from '#site/lib/entries/generic.ts';
+import { primitiveTitle, textOnly, type RulesContext } from '#site/lib/rules/data.ts';
 import registry from '@library/config/types.json';
 import ConditionEffects from '#site/rulesets/dnd-5e-2024/templates/parts/ConditionEffects.astro';
 import EquipmentBody from '#site/rulesets/dnd-5e-2024/templates/parts/EquipmentBody.astro';

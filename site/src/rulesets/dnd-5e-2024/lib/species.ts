@@ -3,7 +3,7 @@
 
 import type { SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { list, name, sayText, toPlain, withArticle, withNote } from './wording.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 
 /** "Medium (about 5–7 feet tall)", or two sizes joined by "or" and ", chosen when you select this species". */
 export function speciesSize(s: SpeciesStats): string {

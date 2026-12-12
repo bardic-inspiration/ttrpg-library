@@ -3,9 +3,9 @@
 
 import type { Primitive } from '#lib/rules.ts';
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
-import type { RulesContext } from '#site/lib/rules.ts';
-import type { RulesListBucket, RulesListEntry, RulesListItem } from '#site/lib/rules-list.ts';
+import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import type { RulesContext } from '#site/lib/rules/data.ts';
+import type { RulesListBucket, RulesListEntry, RulesListItem } from '#site/lib/rules/list.ts';
 import { nounFor, pluralOf, sayText, titleCase } from './wording.ts';
 
 /** "While you have the Poisoned condition, you experience the following effect." */

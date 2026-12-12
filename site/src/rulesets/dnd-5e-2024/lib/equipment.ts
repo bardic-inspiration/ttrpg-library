@@ -3,9 +3,9 @@
 // `{ref:…}` tokens. Optional fields display only when present (docs/content-model.md#situational-fields).
 
 import type { Cost, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { escapeMarkdown } from '#site/lib/markdown.ts';
+import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
 import { name, pluralOf, sayText } from './wording.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 
 
 /** "1,500" */

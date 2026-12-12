@@ -8,11 +8,11 @@ import { anchorId, extensionPage, placeRules, rulePath } from '#lib/rules.ts';
 import SearchableList from '#site/components/rules/SearchableList.astro';
 import RulesPage from '#site/components/rules/RulesPage.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { entryNames, refPaths, refTargets } from '#site/lib/library.ts';
-import { renderMarkdown } from '#site/lib/markdown.ts';
+import { entryNames, refPaths, refTargets } from '#site/lib/data/library.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { textOf, withoutContents } from '../site/library-fixtures.ts';
-import { openAround, sectionId } from '#site/lib/accordion.ts';
-import { pageContents } from '#site/lib/rules.ts';
+import { openAround, sectionId } from '#site/lib/entries/accordion.ts';
+import { pageContents } from '#site/lib/rules/data.ts';
 import { fixtureSite } from './fixture.ts';
 import { renderPreact } from '../site/container.ts';
 

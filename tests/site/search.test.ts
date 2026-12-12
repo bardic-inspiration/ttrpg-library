@@ -15,7 +15,7 @@ import {
   searchItems,
   type RulesIndexItem,
   type StorageLike,
-} from '#site/lib/palette.ts';
+} from '#site/lib/search/search.ts';
 
 const registry: Registry = {
   'dnd-5e-2024': {

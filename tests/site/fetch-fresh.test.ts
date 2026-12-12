@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadExportItems, resolveIO } from '#site/exporters/io.ts';
-import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 
 const ok = () => new Response('{}', { status: 200 });
 
@@ -36,7 +36,7 @@ describe('site code', () => {
     const files = (await readdir(root, { recursive: true })).filter((f) => /\.(ts|tsx|astro)$/.test(f));
     const direct: string[] = [];
     for (const file of files) {
-      if (file === join('lib', 'fetch-fresh.ts')) continue;
+      if (file === join('lib', 'data', 'fetch-fresh.ts')) continue;
       const text = await readFile(join(root, file), 'utf8');
       if (/(?<![\w.])fetch\(/.test(text)) direct.push(relative(root, join(root, file)));
     }

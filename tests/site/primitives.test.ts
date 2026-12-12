@@ -5,8 +5,8 @@ import { act } from 'preact/test-utils';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Slider from '#site/components/shared/Slider.tsx';
-import { inRangeInput } from '#site/lib/detail-set.ts';
-import { initTabs, nextTabIndex } from '#site/lib/tabs.ts';
+import { inRangeInput } from '#site/lib/detail/set.ts';
+import { initTabs, nextTabIndex } from '#site/lib/shared/tabs.ts';
 
 describe('Slider', () => {
   let root: HTMLElement;

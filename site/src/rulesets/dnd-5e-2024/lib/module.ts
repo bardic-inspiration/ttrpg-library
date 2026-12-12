@@ -3,9 +3,9 @@
 // Composed text goes through the wording layer (docs/site.md#wording).
 
 import type { DerivedModule, ModuleContent, ModuleStats, Part } from '#rulesets/dnd-5e-2024/types.ts';
-import { sectionId, type TocItem } from '#site/lib/accordion.ts';
+import { sectionId, type TocItem } from '#site/lib/entries/accordion.ts';
 import { partHeading } from './arrangement.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
 import { name, sayText } from './wording.ts';
 

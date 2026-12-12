@@ -2,7 +2,7 @@
 // production's, and the next build's pages carry the notice and noindex while production's don't.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isNext, NEXT_BASE, PRODUCTION_BASE, productionPath, siteBase } from '#lib/site.ts';
-import { checkNextLink } from '#site/lib/next-notice.ts';
+import { checkNextLink } from '#site/lib/shell/next-notice.ts';
 import { createContainer } from './container.ts';
 
 describe('siteBase', () => {

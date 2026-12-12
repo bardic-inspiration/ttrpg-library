@@ -11,9 +11,9 @@ import Gallery from '#site/components/gallery/Gallery.tsx';
 import HeaderActions, { resetHeaderLibrary } from '#site/components/header/HeaderActions.tsx';
 import SetActions from '#site/components/export/SetActions.tsx';
 import { modules, type ExportOptions, type Exporter } from '#site/exporters/index.ts';
-import { cartTarget } from '#site/lib/gallery/selection.ts';
-import { cartKey, readCart, resetPageCart, writeCart } from '#site/lib/cart.ts';
-import { resetView } from '#site/lib/library-view.ts';
+import { cartTarget } from '#site/lib/collection/selection.ts';
+import { cartKey, readCart, resetPageCart, writeCart } from '#site/lib/collection/store.ts';
+import { resetView } from '#site/lib/data/library-view.ts';
 import { fixtureRecords, whole } from './gallery/helpers.ts';
 
 const BASE = '/ttrpg-library/';

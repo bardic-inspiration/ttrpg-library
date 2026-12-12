@@ -6,8 +6,8 @@
 import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CharacterAttack, CharacterStats, DerivedCharacter, LinkedCharacter } from '#rulesets/dnd-5e-2024/types.ts';
-import { escapeMarkdown } from '#site/lib/markdown.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { concat, countOf, joinWith, link, list, name, say, sayText, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 
 export type Character = DerivedCharacter & LinkedCharacter;

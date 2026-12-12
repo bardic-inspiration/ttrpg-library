@@ -5,11 +5,11 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '#site/layouts/Base.astro';
 import GalleryIsland from '#site/components/gallery/GalleryIsland.astro';
-import { formerTypes } from '#site/lib/redirects.ts';
+import { formerTypes } from '#site/lib/data/redirects.ts';
 import { typePath } from '#site/lib/gallery/library-url.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { url } from '#site/lib/url.ts';
-import { MORE } from '#site/lib/contents.ts';
+import { MORE } from '#site/lib/shell/sidebar.ts';
 import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() => {

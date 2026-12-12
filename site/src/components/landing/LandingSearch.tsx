@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { loadLibrary } from '#site/lib/library-view.ts';
+import { loadLibrary } from '#site/lib/data/library-view.ts';
 import SearchBox from '../header/SearchBox.tsx';
 import './landing-search.css';
 

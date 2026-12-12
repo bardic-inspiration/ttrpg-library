@@ -18,8 +18,8 @@ import {
   setInCart,
   writeCart,
   type CartStore,
-} from '#site/lib/cart.ts';
-import { resetView } from '#site/lib/library-view.ts';
+} from '#site/lib/collection/store.ts';
+import { resetView } from '#site/lib/data/library-view.ts';
 import { fixtureRecords } from './gallery/helpers.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 

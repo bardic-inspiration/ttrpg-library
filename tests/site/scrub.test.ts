@@ -4,7 +4,7 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import NumberField from '#site/components/shared/NumberField.tsx';
-import { pixelsPerStep, startScrub } from '#site/lib/scrub.ts';
+import { pixelsPerStep, startScrub } from '#site/lib/shared/scrub.ts';
 
 /** Drags from `from` by `dy` per event (negative is up), `count` events 16ms apart; returns the value after each. */
 const drag = (scrub: ReturnType<typeof startScrub>, from: number, dy: number, count: number, keys = {}) => {

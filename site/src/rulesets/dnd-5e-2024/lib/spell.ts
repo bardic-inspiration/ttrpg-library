@@ -2,9 +2,9 @@
 // through the phrase book (docs/site.md#wording). Spells have no derived values; every number here
 // is authored and only formatted. Optional fields display by presence alone (docs/content-model.md#situational-fields).
 
-import { present, whenPresent } from '#site/lib/display.ts';
+import { present, whenPresent } from '#site/lib/entries/display.ts';
 import { concat, countOf, joinWith, link, markdown, name, pluralOf, say, sayText, text, toMarkdown, type Phrase } from './wording.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 
 /**

@@ -1,16 +1,16 @@
 // @vitest-environment happy-dom
 // The cycling card gallery (docs/site/components.md#component-reference "CardGallery" `cycle`):
-// the rules in lib/card-cycle.ts, the component's swaps, and each source page's pool.
+// the rules in lib/shared/card-cycle.ts, the component's swaps, and each source page's pool.
 import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import CardGallery from '#site/components/shared/CardGallery.tsx';
-import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '#site/lib/card-cycle.ts';
-import type { EntryCardData } from '#site/lib/entry-card.ts';
+import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '#site/lib/shared/card-cycle.ts';
+import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { loadSourcePages } from '#site/lib/landing-load.ts';
+import { loadSourcePages } from '#site/lib/landing/load.ts';
 
 /** A random source that walks a fixed sequence, repeating it. */
 const sequence = (...values: number[]) => {

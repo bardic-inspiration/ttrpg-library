@@ -2,7 +2,7 @@
 // print view loads them, injects the `@page` footer, and opens the browser's
 // print dialog, where the reader picks the paper and can save a PDF. Entry
 // and set scope.
-import { printUrl } from '../lib/print.ts';
+import { printUrl } from '../lib/print/urls.ts';
 import { resolveIO } from './io.ts';
 import type { KeyExporter } from './types.ts';
 

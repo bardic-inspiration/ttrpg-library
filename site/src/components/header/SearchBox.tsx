@@ -11,7 +11,7 @@ import {
   OPEN_RECENT_EVENT,
   SEARCH_FIELD_ATTR,
   type RulesIndexItem,
-} from '#site/lib/palette.ts';
+} from '#site/lib/search/search.ts';
 import SearchIcon from '#site/icons/Search.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
 import './search.css';

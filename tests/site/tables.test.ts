@@ -9,8 +9,8 @@ import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import PrintEntry from '#site/components/print/PrintEntry.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/library.ts';
-import { renderMarkdown } from '#site/lib/markdown.ts';
+import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/data/library.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { textOf } from './library-fixtures.ts';
 
 /** The SRD entries that print a table, as `<type>/<id>`, with the header cells and first row of their first table. */

@@ -68,7 +68,7 @@ describe('exporter registry (docs/export.md#exporter-interface)', () => {
 
   it('has exactly one module file per registered exporter', async () => {
     const dir = join(import.meta.dirname, '../../site/src/exporters');
-    const files = (await readdir(dir)).filter((f) => !['index.ts', 'io.ts', 'types.ts'].includes(f));
+    const files = (await readdir(dir)).filter((f) => !['index.ts', 'io.ts', 'types.ts', 'capture.ts', 'zip.ts'].includes(f));
     expect(files.map((f) => f.replace(/\.ts$/, '')).sort()).toEqual(Object.keys(modules).sort());
   });
 });
