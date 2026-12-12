@@ -4,7 +4,7 @@
 
 import type { Primitive } from '#lib/rules.ts';
 import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { costText, equipmentLines, weightText } from './equipment.ts';
+import { costText, equipmentLines, weightText } from '../rulesets/dnd-5e-2024/lib/equipment.ts';
 
 /** What a table's rows are made from: a member, or a delineator naming the members after it. */
 export type RulesTableMember = { primitive: Primitive; cross?: boolean } | RulesTableDivider;

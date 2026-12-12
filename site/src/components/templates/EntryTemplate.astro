@@ -3,17 +3,17 @@
 // or the generic fallback when the registry names none this site has, then a page type's
 // components (docs/content-model.md#components).
 import { PLACES_COMPONENTS, templateFor, type TemplateProps } from '#site/lib/template.ts';
-import type { StatBlockName } from '#site/lib/templates.ts';
+import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import registry from '@library/config/types.json';
-import CharacterProfile from './CharacterProfile.astro';
-import ClassPage from './ClassPage.astro';
-import EncounterPage from './EncounterPage.astro';
-import MapPage from './MapPage.astro';
-import ModulePage from './ModulePage.astro';
+import CharacterProfile from '#site/rulesets/dnd-5e-2024/templates/CharacterProfile.astro';
+import ClassPage from '#site/rulesets/dnd-5e-2024/templates/ClassPage.astro';
+import EncounterPage from '#site/rulesets/dnd-5e-2024/templates/EncounterPage.astro';
+import MapPage from '#site/rulesets/dnd-5e-2024/templates/MapPage.astro';
+import ModulePage from '#site/rulesets/dnd-5e-2024/templates/ModulePage.astro';
 import PageComponents from './parts/PageComponents.astro';
-import SpeciesPage from './SpeciesPage.astro';
+import SpeciesPage from '#site/rulesets/dnd-5e-2024/templates/SpeciesPage.astro';
 import StatBlockTemplate from './StatBlockTemplate.astro';
-import SubclassPage from './SubclassPage.astro';
+import SubclassPage from '#site/rulesets/dnd-5e-2024/templates/SubclassPage.astro';
 
 type Props = TemplateProps;
 

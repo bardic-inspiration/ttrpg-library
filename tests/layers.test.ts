@@ -45,11 +45,11 @@ function violations(from: string, forbidden: string[], allowed: Record<string, s
 // The Open5e translators still render with the site's composers; each entry here is a recorded
 // leak, deleted when the translators stop importing site code.
 const TRANSLATOR_LEAKS: Record<string, string[]> = {
-  'lib/translators/open5e/condition.ts': ['site/src/lib/wording.ts'],
-  'lib/translators/open5e/creature.ts': ['site/src/lib/creature.ts', 'site/src/lib/wording.ts'],
-  'lib/translators/open5e/equipment.ts': ['site/src/lib/wording.ts'],
-  'lib/translators/open5e/item.ts': ['site/src/lib/wording.ts'],
-  'lib/translators/open5e/spell.ts': ['site/src/lib/spell.ts', 'site/src/lib/wording.ts'],
+  'lib/translators/open5e/condition.ts': ['site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
+  'lib/translators/open5e/creature.ts': ['site/src/rulesets/dnd-5e-2024/lib/creature.ts', 'site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
+  'lib/translators/open5e/equipment.ts': ['site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
+  'lib/translators/open5e/item.ts': ['site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
+  'lib/translators/open5e/spell.ts': ['site/src/rulesets/dnd-5e-2024/lib/spell.ts', 'site/src/rulesets/dnd-5e-2024/lib/wording.ts'],
 };
 
 describe('dependency layers', () => {

@@ -1,0 +1,46 @@
+---
+// An encounter's page (registry template `encounter-page`, docs/site.md#templates,
+// docs/site.md#parts): its name and summary, then its parts in order, each ref as its `show`
+// says. In print and capture, links read as names, and the description, which the detail page
+// shows itself as lore, follows the parts.
+import type { EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { ArrangementContext } from '../lib/arrangement.ts';
+import { diagramSource } from '../lib/map.ts';
+import type { TemplateProps } from '#site/lib/template.ts';
+import { entryKey } from '#lib/refs.ts';
+import registry from '@library/config/types.json';
+import { typeDirectives } from '#lib/directives/registry.ts';
+import Parts from '../arrangement/Parts.astro';
+import LoreBlock from '#site/components/templates/parts/LoreBlock.astro';
+import StatBlock from '#site/components/templates/parts/StatBlock.astro';
+import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.astro';
+
+type Props = TemplateProps;
+
+const { entry, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded = false } = Astro.props;
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
+const s = entry.stats as EncounterStats;
+const sub = level + 1;
+const byKey = new Map(shown.map((loaded) => [entryKey(loaded.entry), loaded]));
+const context: ArrangementContext = {
+  refs,
+  shown: byKey,
+  mode,
+  level: sub,
+  directives: typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type),
+  diagram: (key) => diagrams?.get(key) ?? diagramSource(byKey.get(key)!.entry),
+  ...(diagrams && { diagrams }),
+  // A preview fragment runs no islands, so its cards have no bookmarks.
+  ...(mode === 'screen' && { libraryCards: { bookmarks: !embedded } }),
+  ...(embedded && { nested: true }),
+};
+---
+<StatBlock name={entry.name} type="encounter" mode={mode}>
+  <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
+  <Parts parts={s.parts} context={context} />
+  <LoreBlock title="Lore" text={entry.description} mode={mode} level={sub} refs={refs} />
+</StatBlock>
+
+<style>
+  @layer components {  }
+</style>

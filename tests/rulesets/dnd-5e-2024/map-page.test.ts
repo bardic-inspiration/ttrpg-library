@@ -7,7 +7,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry, type LoadedEntry } from '#site/lib/library.ts';
-import { outsideZones } from '#site/lib/map.ts';
+import { outsideZones } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
 import { groupRefs } from '#site/lib/refs.ts';
 import { rulesData } from '#site/lib/rules.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';

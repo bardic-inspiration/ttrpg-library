@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { classLines, featuresTable, spellListTables, subclassTrackData } from '#site/lib/class.ts';
+import { classLines, featuresTable, spellListTables, subclassTrackData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '#site/lib/library.ts';
 import { groupPageRefs } from '#site/lib/refs.ts';
 import { rulesData } from '#site/lib/rules.ts';

@@ -10,7 +10,7 @@ import { isOfficial } from '#rulesets/module.ts';
 import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { LoadedEntry } from '#site/lib/library.ts';
 import { rulesetModule } from '#site/lib/library.ts';
-import { outsideZones } from '#site/lib/map.ts';
+import { outsideZones } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
 import { marginLinkSections } from '#site/lib/margin.ts';
 import { groupPageRefs, groupRefs, type RefTarget } from '#site/lib/refs.ts';
 import { entryEyebrow, provenance } from '#site/lib/detail.ts';
@@ -23,12 +23,12 @@ import registry from '@library/config/types.json';
 import { HERO_SLOTS } from '#site/lib/hero-slots.ts';
 import { templateFor } from '#site/lib/template.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
-import ModuleGlanceStrip from '../templates/parts/ModuleGlanceStrip.astro';
+import ClassGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro';
+import ModuleGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ModuleGlanceStrip.astro';
 import RulesText from '../templates/parts/RulesText.astro';
-import SubclassLevelTrack from '../templates/parts/SubclassLevelTrack.astro';
-import SubclassParentBand from '../templates/parts/SubclassParentBand.astro';
-import SubclassSiblings from '../templates/parts/SubclassSiblings.astro';
+import SubclassLevelTrack from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassLevelTrack.astro';
+import SubclassParentBand from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassParentBand.astro';
+import SubclassSiblings from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassSiblings.astro';
 import EntryFrame from './EntryFrame.astro';
 
 interface Props {

@@ -1,7 +1,7 @@
 // Magic items to and from Open5e's MagicItem record (docs/export.md#open5e).
 
 import type { ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { name as word, phrases } from '#site/lib/wording.ts';
+import { name as word, phrases } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import { exportText, Skips, slug } from './text.ts';

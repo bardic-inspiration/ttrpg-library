@@ -13,8 +13,8 @@ import { keyLine } from './key-line.ts';
 import { entryPath, type Entry, type LoadedEntry } from './library.ts';
 import { phraseBook } from './phrases.ts';
 import { loadRules } from './rules.ts';
-import { cardSubtitle, entrySubtitle } from './subtitle.ts';
-import type { ArrangementContext } from './arrangement.ts';
+import { cardSubtitle, entrySubtitle } from '../rulesets/dnd-5e-2024/lib/subtitle.ts';
+import type { ArrangementContext } from '../rulesets/dnd-5e-2024/lib/arrangement.ts';
 import { typeKey } from './type-key.ts';
 import { url } from './url.ts';
 

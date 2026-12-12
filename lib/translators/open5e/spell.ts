@@ -2,8 +2,8 @@
 // every number is authored and maps to its Open5e field.
 
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { rangeLine } from '#site/lib/spell.ts';
-import { countOf, name as word, phrases } from '#site/lib/wording.ts';
+import { rangeLine } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
+import { countOf, name as word, phrases } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { ImportContext, ImportedEntry, TranslatorItem } from '../types.ts';
 import { DOCUMENT, keyOf, summary, type Record5e } from './document.ts';
 import { exportText, resolveName, Skips, slug } from './text.ts';
@@ -100,7 +100,7 @@ const singular = (unit: string): string => (unit.endsWith('s') ? unit.slice(0, -
 const vocabularyKey = (vocabulary: string, display: string): string | undefined =>
   Object.entries(phrases.vocabulary[vocabulary] ?? {}).find(([, v]) => v === display)?.[0];
 
-/** Reads range_text as rangeLine writes it (site/src/lib/spell.ts). */
+/** Reads range_text as rangeLine writes it (site/src/rulesets/dnd-5e-2024/lib/spell.ts). */
 function readRange(text: string): SpellStats['range'] | undefined {
   const area = /^(.*) \((\d+)-foot (\w+)\)$/.exec(text);
   const base = area ? (area[1] ?? '') : text;

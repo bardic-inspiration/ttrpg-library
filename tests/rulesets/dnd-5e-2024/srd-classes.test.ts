@@ -3,7 +3,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { featuresTable } from '#site/lib/class.ts';
+import { featuresTable } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
 import { isOfficial, linkedLibrary } from '#rulesets/module.ts';

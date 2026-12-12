@@ -4,8 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { entryNames, loadEntries, refPaths } from '#site/lib/library.ts';
 import { loadRules } from '#site/lib/rules.ts';
-import { classGlanceData } from '#site/lib/class.ts';
-import { spellLines } from '#site/lib/spell.ts';
+import { classGlanceData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { spellLines } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { ClassStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { createContainer } from './container.ts';
 
@@ -25,8 +25,8 @@ const tiles = (html: string) =>
 describe('Facts sources', () => {
   it('shows the class preview traits the class hero strip shows, from classGlanceData', async () => {
     const container = await createContainer();
-    const { default: ClassPreview } = await import('#site/components/gallery/ClassPreview.astro');
-    const { default: ClassGlanceStrip } = await import('#site/components/templates/parts/ClassGlanceStrip.astro');
+    const { default: ClassPreview } = await import('#site/rulesets/dnd-5e-2024/previews/ClassPreview.astro');
+    const { default: ClassGlanceStrip } = await import('#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro');
     for (const id of ['wizard', 'bard', 'fighter']) {
       const loaded = all.find(({ entry }) => entry.type === 'class' && entry.id === id)!;
       const glance = classGlanceData(loaded.entry.stats as ClassStats, { names, ruleset: loaded.entry.ruleset, paths });
@@ -52,7 +52,7 @@ describe('Facts sources', () => {
 
   it('shows the spell preview traits the spell sheet shows, from spellLines', async () => {
     const container = await createContainer();
-    const { default: SpellPreview } = await import('#site/components/gallery/SpellPreview.astro');
+    const { default: SpellPreview } = await import('#site/rulesets/dnd-5e-2024/previews/SpellPreview.astro');
     const { default: EntryTemplate } = await import('#site/components/templates/EntryTemplate.astro');
     for (const id of ['fireball', 'light']) {
       const loaded = all.find(({ entry }) => entry.type === 'spell' && entry.id === id)!;

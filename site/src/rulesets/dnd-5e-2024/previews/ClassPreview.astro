@@ -1,0 +1,154 @@
+---
+// Class preview fragment for the Library's preview pane (docs/site.md#gallery "The preview pane"):
+// trait tiles (Facts), a plain 3-column Features by level table (rows 1–20), and linked
+// subclass cards. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
+import { anchorId } from '#lib/rules.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import type { ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
+import { entryPath, type LoadedEntry } from '#site/lib/library.ts';
+import { url } from '#site/lib/url.ts';
+import { sayText } from '../lib/wording.ts';
+import { classGlanceData, classTraitLines } from '../lib/class.ts';
+import Facts from '#site/components/shared/Facts.astro';
+import Card from '#site/components/shared/Card.tsx';
+import CardGallery from '#site/components/shared/CardGallery.tsx';
+import Tag from '#site/components/shared/Tag.tsx';
+import DataTable from '#site/components/shared/DataTable.tsx';
+import { escapeHtml } from '#site/lib/markdown.ts';
+
+interface Props {
+  loaded: LoadedEntry;
+  /** `<type>/<id>` → entry name. */
+  names: Map<string, string>;
+  /** Paths of primitives', groups', and components' anchors. */
+  paths?: Map<string, string>;
+}
+
+const { loaded, names, paths } = Astro.props;
+const { entry, derived } = loaded;
+const s = entry.stats as ClassStats;
+const d = derived as unknown as DerivedClass & LinkedClass;
+
+const traits = classTraitLines(s, d.casterType, classGlanceData(s, { names, ruleset: entry.ruleset, paths }));
+
+const classUrl = url(entryPath(entry));
+const featureHref = (ref: string) => {
+  const target = paths?.get(ref);
+  return target ? url(target) : `${classUrl}#${anchorId(ref)}`;
+};
+
+const noFeature = sayText('class.noFeature');
+const subclassFeatureText = sayText('class.subclassFeature');
+const featureRows = (d.featureRows ?? []).map((row, index) => {
+  const level = index + 1;
+  return {
+    level,
+    pb: signed(d.proficiencyBonus?.[index] ?? 2 + Math.floor(index / 4)),
+    isSubclass: row.subclass || s.subclassLevels.includes(level),
+    features: row.features.map((f) => ({
+      href: featureHref(f.ref),
+      name: names.get(f.ref) ?? f.ref,
+      note: f.note,
+    })),
+    subclassNote: row.subclass ? subclassFeatureText : undefined,
+  };
+});
+
+const listedSubclasses = new Set(d.subclasses ?? []);
+const subclasses = (d.subclassCards ?? [])
+  .filter((sub) => listedSubclasses.has(sub.ref))
+  .map((sub) => ({
+    href: url(`${entry.ruleset}/${sub.ref}/`),
+    name: sub.name,
+    tagline: sub.tagline,
+    official: sub.official,
+  }));
+/** A level's features as links, then its subclass note; the "no feature" text when it has neither. */
+const featuresHtml = (row: (typeof featureRows)[number]): string => {
+  if (row.features.length === 0 && !row.subclassNote) return escapeHtml(String(noFeature));
+  const links = row.features.map((f) => `<a class="ref-link" href="${escapeHtml(f.href)}">${escapeHtml(f.name)}</a>${f.note ? escapeHtml(` (${f.note})`) : ''}`).join(', ');
+  const note = row.subclassNote ? `${row.features.length > 0 ? ', ' : ''}<span class="class-preview__subclass-note">${escapeHtml(row.subclassNote)}</span>` : '';
+  return links + note;
+};
+---
+<div class="class-preview">
+  <Facts layout="tiles" type="class" class="class-preview__traits" lines={traits} refs={{ names, ruleset: entry.ruleset, paths }} />
+
+  <section class="class-preview__section">
+    <h3 class="class-preview__heading">Features by level</h3>
+    <DataTable
+      layout="static"
+      class="class-preview__table"
+      rowHeader
+      density="compact"
+      label="Features by level"
+      columns={[
+        { key: 'level', label: 'Level', class: 'class-preview__level' },
+        { key: 'pb', label: 'PB', class: 'class-preview__pb' },
+        { key: 'features', label: 'Features', class: 'class-preview__features' },
+      ]}
+      rows={featureRows.map((row) => ({
+        key: String(row.level),
+        attrs: { 'data-subclass': row.isSubclass ? 'true' : undefined },
+        header: String(row.level),
+        cells: {
+          pb: row.pb,
+          features: { kind: 'html', html: featuresHtml(row) },
+        },
+      }))}
+    />
+  </section>
+
+  {subclasses.length > 0 && (
+    <section class="class-preview__section">
+      <h3 class="class-preview__heading">Subclasses</h3>
+      <CardGallery>
+        {subclasses.map((sub) => (
+          <li>
+            <Card layout="compact" href={sub.href} name={sub.name} tagline={sub.tagline}>
+              <Fragment slot="tag"><Tag official={sub.official} /></Fragment>
+            </Card>
+          </li>
+        ))}
+      </CardGallery>
+    </section>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .class-preview {
+      display: grid;
+      gap: var(--space-m);
+    }
+
+    .class-preview__heading {
+      margin: 0 0 var(--space-2xs);
+      padding-block-end: var(--space-3xs);
+      border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+      font-family: var(--font-heading);
+      font-size: var(--section-title-size);
+      font-weight: var(--font-weight-strong);
+      color: var(--accent);
+    }
+
+    :global(.class-preview__table) :global(tr[data-subclass='true'] .class-preview__features) {
+      color: var(--class-subclass-highlight);
+      font-weight: var(--font-weight-label);
+    }
+
+    :global(.class-preview__table) :global(.class-preview__level) {
+      inline-size: var(--class-table-level-width);
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    :global(.class-preview__table) :global(.class-preview__pb) {
+      inline-size: var(--class-table-pb-width);
+      font-family: var(--font-ui);
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+</style>

@@ -18,7 +18,7 @@ import {
   speedLine,
   spellcastingBlock,
   type ActionBlock,
-} from '#site/lib/creature.ts';
+} from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 import { cinderHound } from '../helpers.ts';
 
 const plain = (block: ActionBlock) => `${block.name}. ${block.body}`;

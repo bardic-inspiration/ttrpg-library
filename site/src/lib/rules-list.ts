@@ -6,12 +6,12 @@ import { Lexer, type Tokens } from 'marked';
 import { foldDiacritics } from '#lib/text.ts';
 import { byName, groupHeading, type PageBlock, type Primitive } from '#lib/rules.ts';
 import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { conditionListItems } from './condition.ts';
+import { conditionListItems } from '../rulesets/dnd-5e-2024/lib/condition.ts';
 import { renderInlineMarkdown, renderMarkdown, type TextRefs } from './markdown.ts';
 import { blockPrimitives, tagLabel, type RulesContext } from './rules.ts';
-import { gearListItems } from './gear.ts';
-import { weaponListItems } from './weapon.ts';
-import { article, name, nounFor, phrases, pluralOf, sayText } from './wording.ts';
+import { gearListItems } from '../rulesets/dnd-5e-2024/lib/gear.ts';
+import { weaponListItems } from '../rulesets/dnd-5e-2024/lib/weapon.ts';
+import { article, name, nounFor, phrases, pluralOf, sayText } from '../rulesets/dnd-5e-2024/lib/wording.ts';
 
 /** One entry in a preview's related group: a link to an entry or a rule that refers to the item. */
 export interface RulesListEntry {

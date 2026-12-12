@@ -9,7 +9,7 @@ import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '#site/lib/library.ts';
 import { groupPageRefs } from '#site/lib/refs.ts';
 import { rulesData } from '#site/lib/rules.ts';
-import { speciesIntro, speciesSize } from '#site/lib/species.ts';
+import { speciesIntro, speciesSize } from '#site/rulesets/dnd-5e-2024/lib/species.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };

@@ -1,0 +1,25 @@
+---
+// A part that is one text (docs/site.md#parts): `prose`, `description`, which reads aloud
+// and so is a read-aloud Callout, or `dm-guide`. Its text renders its directives and list default
+// where the arrangement's type allows them (docs/content-model.md#directives).
+import { DIRECTIVE_PARTS } from '#lib/directives/registry.ts';
+import type { ArrangementContext } from '../lib/arrangement.ts';
+import Callout from '#site/components/shared/Callout.astro';
+import RulesText from '#site/components/templates/parts/RulesText.astro';
+
+interface Props {
+  text: string;
+  /** The part's type, which takes the list default when its type allows it. */
+  kind: string;
+  /** Player-facing text, read aloud or paraphrased. */
+  readAloud?: boolean;
+  context: ArrangementContext;
+}
+
+const { text, kind, readAloud = false, context } = Astro.props;
+const allowed = context.directives;
+// A description reads aloud and never holds a directive (the validator holds the same list).
+const directives = DIRECTIVE_PARTS.has(kind) && allowed !== undefined && allowed.allow.size > 0;
+const lists = allowed?.lists.has(kind) === true;
+---
+{readAloud ? <Callout variant="read-aloud"><RulesText text={text} refs={context.refs} directives={directives} lists={lists} /></Callout> : <RulesText text={text} refs={context.refs} directives={directives} lists={lists} />}
