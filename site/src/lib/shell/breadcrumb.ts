@@ -1,4 +1,4 @@
-// The breadcrumb that opens every page below a ruleset's landing page (docs/site.md#breadcrumbs):
+// The breadcrumb that opens every page below a ruleset's landing page (docs/site/shell.md#breadcrumbs):
 // Library, then the page's place, then the page itself. Every item but the page is a link.
 
 import type { Registry } from '../gallery/config.ts';

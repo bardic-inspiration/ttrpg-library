@@ -1,4 +1,4 @@
-// The dnd-5e-2024 character profile (docs/rulesets.md#characters, docs/site.md#templates): the fixtures'
+// The dnd-5e-2024 character profile (docs/rulesets/dnd-5e-2024.md#characters, docs/site/templates.md#templates): the fixtures'
 // identity, combat, abilities, skills and proficiencies, attacks, spellcasting, features, and equipment,
 // on screen and in print, each value from the derived values and each entry it names linked.
 import { readFile, readdir } from 'node:fs/promises';
@@ -87,7 +87,7 @@ describe('the profile of a multiclass build', async () => {
     expect(html).toContain('<em><strong><a class="ref-link" href="/dnd-5e-2024/rules/weapons/#equipment-longsword">Longsword</a>.</strong></em>');
   });
 
-  it('prints a negative damage modifier with the minus sign, U+2212 (docs/rulesets.md#creature-display-forms)', () => {
+  it('prints a negative damage modifier with the minus sign, U+2212 (docs/rulesets/dnd-5e-2024.md#creature-display-forms)', () => {
     const text = attackText({
       ref: 'equipment/quarterstaff',
       weapon: 'equipment/quarterstaff',

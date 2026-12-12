@@ -1,4 +1,4 @@
-// Text for dnd-5e-2024 equipment (docs/rulesets.md#equipment), in SRD 5.2 form: costs, weights,
+// Text for dnd-5e-2024 equipment (docs/rulesets/dnd-5e-2024.md#equipment), in SRD 5.2 form: costs, weights,
 // and the lines for each category. Lines that link (properties, mastery) are markdown with
 // `{ref:…}` tokens. Optional fields display only when present (docs/content-model.md#situational-fields).
 

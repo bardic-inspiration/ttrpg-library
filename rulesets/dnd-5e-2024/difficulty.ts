@@ -1,4 +1,4 @@
-// The party's side of encounter difficulty (docs/rulesets.md#encounter-difficulty): g(Party), the
+// The party's side of encounter difficulty (docs/rulesets/dnd-5e-2024.md#encounter-difficulty): g(Party), the
 // budgets, and what an encounter's XP reads against them. Kept apart from `encounters.ts`, with no
 // imports but types, so the site's calculator island can use it without the ruleset's tables or checks.
 

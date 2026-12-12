@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/condition.schema.json",
-  "title": "dnd-5e-2024 condition stats (docs/rulesets.md#conditions)",
+  "title": "dnd-5e-2024 condition stats (docs/rulesets/dnd-5e-2024.md#conditions)",
   "description": "A condition, an SRD primitive in rules/condition/ or a custom extension under content/. Stored inputs only: the template words the opening sentence (\"While you have the <Name> condition, you experience the following effects.\") from the name and the number of effects.",
   "type": "object",
   "additionalProperties": false,

@@ -1,4 +1,4 @@
-// Pipe tables in text fields (docs/content-model.md#tables-in-text, docs/site.md#templates): the SRD entries that print
+// Pipe tables in text fields (docs/content-model.md#tables-in-text, docs/site/templates.md#templates): the SRD entries that print
 // a table validate with it, and it renders as one site-wide table on the
 // card, the detail page, the print view, and the PNG capture.
 import { join } from 'node:path';
@@ -44,7 +44,7 @@ describe('SRD entries with tables (docs/content-model.md#tables-in-text, docs/co
   });
 });
 
-describe('table rendering (docs/site.md#templates)', () => {
+describe('table rendering (docs/site/templates.md#templates)', () => {
   it('renders a table with column headers, inline markup, and alignment', () => {
     const html = renderMarkdown('Intro.\n\n| Spell | Cost |\n|---|--:|\n| *Cure Wounds* | **1** |');
     expect(html).toContain('<p>Intro.</p>');

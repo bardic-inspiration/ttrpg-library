@@ -12,7 +12,7 @@ async function render(entry: Entry, derived: Record<string, unknown>, extra: Rec
   return container.renderToString(EntryTemplate, { props: { entry, derived, names: lib.names, ...extra } });
 }
 
-describe('type templates render the example entries (docs/site.md#templates)', () => {
+describe('type templates render the example entries (docs/site/templates.md#templates)', () => {
   it('renders the cinder hound with its derived numbers', async () => {
     const { entry, derived } = lib.byId('cinder-hound');
     const text = textOf(await render(entry, derived));
@@ -33,7 +33,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     }
   });
 
-  it('renders a creature with only a Reaction with no Actions section (docs/rulesets.md#creatures)', async () => {
+  it('renders a creature with only a Reaction with no Actions section (docs/rulesets/dnd-5e-2024.md#creatures)', async () => {
     const { entry } = lib.byId('cinder-hound');
     const { actions: _actions, traits: _traits, ...rest } = entry.stats as Record<string, unknown>;
     const stats = { ...rest, reactions: [{ name: 'Shriek', kind: 'other', text: 'The hound shrieks.' }] };
@@ -81,7 +81,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     );
   });
 
-  it('renders a reaction trigger as markdown (docs/rulesets.md#spells)', async () => {
+  it('renders a reaction trigger as markdown (docs/rulesets/dnd-5e-2024.md#spells)', async () => {
     const { entry, derived } = lib.byId('frost-lance');
     const stats = { ...(entry.stats as Record<string, unknown>), castingTime: { amount: 1, unit: 'reaction', trigger: 'when targeted by the *Magic Missile* spell' } };
     const html = await render({ ...entry, stats }, derived);
@@ -180,7 +180,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
   });
 });
 
-describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived-values, docs/site.md#templates)', () => {
+describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived-values, docs/site/templates.md#templates)', () => {
   it('shows whatever the derived values say, so every number comes from the ruleset module', async () => {
     const { entry, derived } = lib.byId('cinder-hound');
     const d = structuredClone(derived) as Record<string, any>;
@@ -198,7 +198,7 @@ describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived
   });
 });
 
-describe('generic template (docs/site.md#templates)', () => {
+describe('generic template (docs/site/templates.md#templates)', () => {
   it('falls back for a template name with no component', () => {
     expect(templateFor('spell-card')).toBe('spell-card');
     expect(templateFor('npc-sheet')).toBe('generic');
@@ -264,7 +264,7 @@ describe('generic template (docs/site.md#templates)', () => {
   });
 });
 
-describe('the registry names a template that resolves (docs/site.md#templates)', () => {
+describe('the registry names a template that resolves (docs/site/templates.md#templates)', () => {
   it('maps every `template` in config/types.json to a page template or a config', async () => {
     const registry = (await import('#config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
     const { PAGE_TEMPLATES } = await import('#site/lib/entries/template.ts');

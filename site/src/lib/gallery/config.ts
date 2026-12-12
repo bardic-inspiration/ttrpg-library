@@ -1,4 +1,4 @@
-// What the Library offers (docs/site.md#gallery): the filters and sorts available and the
+// What the Library offers (docs/site/gallery.md#gallery): the filters and sorts available and the
 // defaults, all read from the registry (docs/site.md#type-registry).
 
 import type { LibraryRecord } from '#lib/library-index.ts';
@@ -142,7 +142,7 @@ export interface TypeInfo {
   /** The type's plural label, which the Type dropdown lists. */
   plural: string;
   facets: FilterDef[];
-  /** Every facet in registry order, card-only ones included: what its key line reads (docs/site.md#key-lines). */
+  /** Every facet in registry order, card-only ones included: what its key line reads (docs/site/gallery.md#key-lines). */
   fields: FilterDef[];
   /** The registry's `filters`: the facets its menu offers, in order, each with its label and control. */
   filters: FilterDef[];
@@ -161,10 +161,10 @@ export interface TypeInfo {
 /** A flag's letter: the first letter of its facet's label, "C" for Concentration. */
 export const flagLetter = (def: Pick<FilterDef, 'label'>): string => capitalize(def.label).slice(0, 1);
 
-/** A type's key is also the type filter's value (docs/site.md#gallery). */
+/** A type's key is also the type filter's value (docs/site/gallery.md#gallery). */
 export { typeKey };
 
-/** The pseudo-paths every record has besides its facets (docs/site.md#gallery "Sort"). */
+/** The pseudo-paths every record has besides its facets (docs/site/gallery.md#gallery "Sort"). */
 export const NAME = 'name';
 export const CREATED = 'createdAt';
 export const TYPE = 'type';
@@ -173,7 +173,7 @@ export const SOURCE = 'source';
 export const AUTHOR = 'author';
 
 /**
- * The ruleset set's filters (docs/site.md#gallery "Filters"): additive, so an entry is in the
+ * The ruleset set's filters (docs/site/gallery.md#gallery "Filters"): additive, so an entry is in the
  * results' scope when it matches any of them, and the other filters narrow that scope.
  */
 export const SCOPE_PATHS: readonly string[] = [RULESET, SOURCE, AUTHOR];
@@ -183,7 +183,7 @@ export const isScopePath = (path: string): boolean => SCOPE_PATHS.includes(path)
 /** The ruleset set a fresh Library starts with: Official and Homebrew, so it holds every entry. */
 export const defaultScope = (): Map<string, { kind: 'enum'; values: string[] }> => new Map([[AUTHOR, { kind: 'enum', values: [PUBLISHER, HOMEBREW] }]]);
 
-/** The Library sorts by name until the reader picks a sort (docs/site.md#gallery "Sort"). */
+/** The Library sorts by name until the reader picks a sort (docs/site/gallery.md#gallery "Sort"). */
 export const LIBRARY_SORT: SortKey = { path: NAME, dir: 'asc' };
 
 export function parseSortKey(value: string | undefined): SortKey | undefined {
@@ -211,7 +211,7 @@ const facetDef = (facet: Facet, ruleset: string, type: string, data: FacetData, 
 export type PhraseBooks = (ruleset: string) => PhraseBook | undefined;
 
 /**
- * The Library's configuration (docs/site.md#gallery): every ruleset and type in the registry. `books`
+ * The Library's configuration (docs/site/gallery.md#gallery): every ruleset and type in the registry. `books`
  * gives each ruleset's phrase book, the repo's own by default.
  */
 export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DATA, books: PhraseBooks = phraseBook): GalleryConfig {
@@ -318,7 +318,7 @@ export function filterDef(config: GalleryConfig, path: string): FilterDef | unde
 export type ActiveFilter = { kind: 'enum'; values: string[] } | { kind: 'range' };
 
 /**
- * The active type: the type filter's one value, as `<ruleset>/<type>` (docs/site.md#gallery "URL
+ * The active type: the type filter's one value, as `<ruleset>/<type>` (docs/site/gallery.md#gallery "URL
  * state"), or the default type while the filters name none.
  */
 export function activeType(config: GalleryConfig, filters: ReadonlyMap<string, ActiveFilter> = new Map()): TypeInfo | undefined {
@@ -329,7 +329,7 @@ export function activeType(config: GalleryConfig, filters: ReadonlyMap<string, A
 
 /**
  * Sort choices: name, date added, each facet of the active type that isn't card-only, in
- * registry order, then the source, which the table's Source column sorts by (docs/site.md#gallery "Sort").
+ * registry order, then the source, which the table's Source column sorts by (docs/site/gallery.md#gallery "Sort").
  */
 export function sortChoices(config: GalleryConfig, filters?: ReadonlyMap<string, ActiveFilter>): { path: string; label: string }[] {
   const type = activeType(config, filters);

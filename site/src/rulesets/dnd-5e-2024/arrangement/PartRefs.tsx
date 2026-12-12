@@ -1,4 +1,4 @@
-// The refs of a part (docs/site.md#parts), as ref rows: each its line, the count and the
+// The refs of a part (docs/site/templates.md#parts), as ref rows: each its line, the count and the
 // name linked, after the target's small form when it shows as a thumbnail. A card shows after the
 // part (PartCards), and so does a thumbnail where the part shows the Library's cards. Rendered
 // statically from Astro, and inside a DataTable cell. A loot line, which runs on in a sentence,

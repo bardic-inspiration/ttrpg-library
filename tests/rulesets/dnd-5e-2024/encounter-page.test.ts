@@ -1,4 +1,4 @@
-// An encounter's page (docs/site.md#templates "encounter-page", docs/site.md#parts): the spec's
+// An encounter's page (docs/site/templates.md#templates "encounter-page", docs/site/templates.md#parts): the spec's
 // boss fight and bandit attack render each part in order by its shared component, each ref as
 // its `show` says, on screen and in print.
 import { readFile, readdir } from 'node:fs/promises';

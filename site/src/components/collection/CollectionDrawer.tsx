@@ -1,4 +1,4 @@
-// The Collection button and drawer (docs/site.md#the-collection). The top bar's secondary button,
+// The Collection button and drawer (docs/site/collection.md#the-collection). The top bar's secondary button,
 // a bookmark, the word Collection, and the count badge, opens the drawer: a modal dialog headed
 // "Your prep" over "Collection", listing the entries grouped by type in the order the types were
 // first added, each an entry row with its key line and a Remove button. Remove takes an entry out

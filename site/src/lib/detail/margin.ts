@@ -1,4 +1,4 @@
-// Detail page margin data (docs/site.md#detail-page): link sections (rules as term chips,
+// Detail page margin data (docs/site/detail.md#detail-page): link sections (rules as term chips,
 // "Rules referenced" and "Mentions" for generic forward refs, one list per label with the page's
 // own source first and other sources flagged) and build-time index of enriched RefTargets and
 // similar entries.
@@ -207,7 +207,7 @@ interface IndexedEntry extends SimilarCandidate {
 export interface MarginIndex {
   /** Enriched link targets for every rule, entry, component, and map zone. */
   targets: Map<string, RefTarget>;
-  /** Up to six similar entries for a loaded entry (docs/site.md#detail-page). */
+  /** Up to six similar entries for a loaded entry (docs/site/detail.md#detail-page). */
   similarFor(loaded: LoadedEntry): RefTarget[];
 }
 

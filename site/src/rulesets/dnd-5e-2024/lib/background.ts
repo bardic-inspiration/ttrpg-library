@@ -1,4 +1,4 @@
-// Lines for a dnd-5e-2024 background (docs/rulesets.md#backgrounds), worded through the phrase book.
+// Lines for a dnd-5e-2024 background (docs/rulesets/dnd-5e-2024.md#backgrounds), worded through the phrase book.
 // Each value is markdown, so the feat, tool, and equipment refs render as links.
 
 import type { BackgroundStats } from '#rulesets/dnd-5e-2024/types.ts';

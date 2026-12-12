@@ -1,10 +1,10 @@
 ---
-// Page shell (docs/site.md#the-frame, docs/styling.md#styling-system). Loads the fonts and the global styles in
+// Page shell (docs/site/shell.md#the-frame, docs/styling.md#styling-system). Loads the fonts and the global styles in
 // cascade-layer order, and wraps every page in the frame: the contents sidebar
-// (docs/site.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
+// (docs/site/shell.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
 // The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
-// search (off a landing page and a type's page), then the Collection and Export (docs/site.md#page-header).
-// A page below a landing page opens with its breadcrumb (docs/site.md#breadcrumbs). Every page carries
+// search (off a landing page and a type's page), then the Collection and Export (docs/site/shell.md#page-header).
+// A page below a landing page opens with its breadcrumb (docs/site/shell.md#breadcrumbs). Every page carries
 // the capture fragments' styles, since Export can capture the Collection's entries as PNG anywhere
 // (docs/export.md#png).
 import '@fontsource/alegreya/400.css';
@@ -51,7 +51,7 @@ interface Props {
   title: string;
   /** Keep the page out of search indexes (the style guide, docs/styling.md#refinement-workflow). */
   noindex?: boolean;
-  /** Open Graph tags for link previews (docs/site.md#detail-page). `image` is a path under the site base. */
+  /** Open Graph tags for link previews (docs/site/detail.md#detail-page). `image` is a path under the site base. */
   og?: { title: string; description: string; image?: string; type?: 'website' | 'article' };
   /** A path under the site base this page has moved to, with any query (docs/site.md#redirects): the page sends the reader there, adding its own query and keeping the fragment. */
   redirect?: string;
@@ -59,13 +59,13 @@ interface Props {
   redirectWith?: string;
   /** An inline script that runs first, on a page that isn't a redirect: a landing page's, which sends an old Library link on (docs/site.md#redirects). */
   headScript?: string;
-  /** The page's own name as the last item of its breadcrumb (docs/site.md#breadcrumbs); every page below a landing page that isn't a redirect gives one. */
+  /** The page's own name as the last item of its breadcrumb (docs/site/shell.md#breadcrumbs); every page below a landing page that isn't a redirect gives one. */
   crumb?: string;
 }
 
 const { title, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
 // Search opens the `defaultType` page of the page's ruleset, or of the home ruleset off every
-// ruleset's pages (docs/site.md#page-header). A landing page leads with its own search, and a
+// ruleset's pages (docs/site/shell.md#page-header). A landing page leads with its own search, and a
 // type's page has its gallery's, so the top bar leaves search out on both; on a type's page it
 // reads the gallery's records.
 const registry = registryJson as unknown as Registry;
@@ -79,7 +79,7 @@ const search = landing ? undefined : url(typePath(ruleset, defaultType(registry,
 const detailKey = detail ? path.replace(/\/$/, '') : undefined;
 // Every page below a landing page opens with its breadcrumb, so a page without its crumb fails the build.
 const trail = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
-if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site.md#breadcrumbs)`);
+if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site/shell.md#breadcrumbs)`);
 const hasPager = Astro.slots.has('pager');
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;
@@ -154,7 +154,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   import { recordRecent } from '../lib/search/search.ts';
 
   const shell = document.querySelector<HTMLElement>('.shell');
-  // Every page that isn't a detail page ends any active set on load (docs/site.md#detail-page).
+  // Every page that isn't a detail page ends any active set on load (docs/site/detail.md#detail-page).
   if (shell && !shell.hasAttribute('data-detail')) clearSet();
   const entryKey = shell?.getAttribute('data-entry-key');
   if (entryKey) recordRecent(entryKey);

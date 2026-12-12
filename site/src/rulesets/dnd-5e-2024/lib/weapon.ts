@@ -1,4 +1,4 @@
-// Text and derived data for dnd-5e-2024 weapons on the Weapons page (docs/site.md#rules-pages "List
+// Text and derived data for dnd-5e-2024 weapons on the Weapons page (docs/site/rules.md#rules-pages "List
 // view"): a row's facts line, a preview's rules, and the SRD magic items that use the weapon as a base.
 
 import { byName, type GroupTree, type Primitive } from '#lib/rules.ts';

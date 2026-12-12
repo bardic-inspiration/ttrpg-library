@@ -1,4 +1,4 @@
-// The Collection (docs/site.md#the-collection): what its controls say, how its drawer groups and
+// The Collection (docs/site/collection.md#the-collection): what its controls say, how its drawer groups and
 // orders entries, and what follows a removal. Storage is in lib/collection/store.ts.
 import { collectAll as storeCollectAll, setCollected } from './store.ts';
 import { showToast } from '../shared/toast.ts';
@@ -23,7 +23,7 @@ export function collect(key: string, name: string, on: boolean): void {
   showToast(toggleMessage(name, on));
 }
 
-/** The most entries a list's Add to collection takes at once (docs/site.md#gallery "Active filters"). */
+/** The most entries a list's Add to collection takes at once (docs/site/gallery.md#gallery "Active filters"). */
 export const ADD_LIMIT = 150;
 
 /** Add to collection's label: "Add 12 to collection". */

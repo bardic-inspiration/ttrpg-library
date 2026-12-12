@@ -1,4 +1,4 @@
-// The page's hash target (docs/site.md#detail-page): one place that reads it and hears it change.
+// The page's hash target (docs/site/detail.md#detail-page): one place that reads it and hears it change.
 // A section that opens for it (Accordion) and a diagram that marks its zone (MapPage) both ask here.
 
 /** The id the URL's hash names, decoded; empty when there's none. */

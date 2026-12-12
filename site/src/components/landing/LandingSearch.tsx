@@ -1,6 +1,6 @@
-// The landing page's wide search field (docs/site.md#landing-page): once hydrated, it replaces the
+// The landing page's wide search field (docs/site/landing.md#landing-page): once hydrated, it replaces the
 // page's search form (which opens the defaultType page without JavaScript) with the search field
-// (docs/site.md#search), which rests on "Look up anything:" and the official entries' names, one at
+// (docs/site/search.md#search), which rests on "Look up anything:" and the official entries' names, one at
 // a time in random order, none twice before the rest, fading each in and out.
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };

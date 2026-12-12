@@ -1,4 +1,4 @@
-// dnd-5e-2024 modules (docs/rulesets.md#modules), arrangements that contain encounters and other modules
+// dnd-5e-2024 modules (docs/rulesets/dnd-5e-2024.md#modules), arrangements that contain encounters and other modules
 // (docs/content-model.md#arrangements): the spec's five-room dungeon and the nested module that holds it
 // validate, a module containing itself fails, and a malformed part, length, or levels fails. Contained
 // entries list their modules under "Part of".

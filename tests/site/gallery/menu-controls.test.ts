@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A type's list as a reader uses it (docs/site.md#gallery "Filters", "Active filters", "The table"):
+// A type's list as a reader uses it (docs/site/gallery.md#gallery "Filters", "Active filters", "The table"):
 // the filter buttons and their popovers, a toggle in the toolbar, Find, presets, the active filters
 // bar, Clear all, Add to collection, and sorting by a header, rendered into happy-dom and clicked.
 import { h, render } from 'preact';

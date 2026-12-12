@@ -318,7 +318,7 @@ describe('the type registry', () => {
       if (!keyStat) expect(config, `${type} summaryField`).not.toHaveProperty('summaryField');
       const paths = config.facets.map((f) => f.path);
       expect(config).not.toHaveProperty('cardFields');
-      // The default sort is a facet, or a path every record has (docs/site.md#gallery "Sort").
+      // The default sort is a facet, or a path every record has (docs/site/gallery.md#gallery "Sort").
       expect([...paths, 'name', 'createdAt']).toContain(String(config.defaultSort).replace(/:(asc|desc)$/, ''));
       // Every menu filter is one of the type's facets, once, in a known control; no type opens filters closed.
       const filters = config.filters as { path: string; control: string }[];

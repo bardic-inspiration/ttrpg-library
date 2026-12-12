@@ -68,7 +68,7 @@ describe('{ref:…} tokens in text (docs/content-model.md#references)', () => {
   });
 });
 
-describe('rendering {ref:…} (docs/content-model.md#references, docs/site.md#templates)', () => {
+describe('rendering {ref:…} (docs/content-model.md#references, docs/site/templates.md#templates)', () => {
   const refs = { names: new Map([['creature/zombie', 'Zombie'], ['spell/cure-wounds', 'Cure Wounds']]), ruleset: 'dnd-5e-2024' };
 
   it('shows the target name linked to its page, inside any inline markup', () => {

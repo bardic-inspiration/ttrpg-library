@@ -1,4 +1,4 @@
-// Text for a dnd-5e-2024 class and subclass (docs/rulesets.md#classes, docs/rulesets.md#subclasses):
+// Text for a dnd-5e-2024 class and subclass (docs/rulesets/dnd-5e-2024.md#classes, docs/rulesets/dnd-5e-2024.md#subclasses):
 // the Core Traits lines, the "Becoming a <Class> as a Level 1 or Multiclass Character" bullets, the
 // Features table, feature and option headings, the summary's features by level, and the spell
 // list, worded through the phrase book. Tables are markdown pipe tables, with each feature and
@@ -85,7 +85,7 @@ export const featureHeading = (featureName: string, s: ClassFeatureStats): strin
   sayText('classFeature.heading', { level: String(featureLevel(s)), name: featureName });
 
 /**
- * A page's features by level, for its structured summary (docs/site.md#accordion-pages): a
+ * A page's features by level, for its structured summary (docs/site/rules.md#accordion-pages): a
  * "Level 1" line per level, in page order, holding a link to each feature's section by name.
  */
 export function featuresByLevel(features: { id: string; name: string; stats: ClassFeatureStats }[]): TocItem[] {

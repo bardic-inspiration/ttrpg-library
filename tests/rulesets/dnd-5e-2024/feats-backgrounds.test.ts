@@ -1,4 +1,4 @@
-// dnd-5e-2024 feats and backgrounds (docs/rulesets.md#feats, docs/rulesets.md#backgrounds): their
+// dnd-5e-2024 feats and backgrounds (docs/rulesets/dnd-5e-2024.md#feats, docs/rulesets/dnd-5e-2024.md#backgrounds): their
 // schemas and checks, a background's link to its feat, labels, and the cards.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -149,7 +149,7 @@ describe('wording', () => {
       Feat: '{ref:feat/magic-initiate} (Cleric) (see “Feats”)',
       'Skill Proficiencies': 'Insight and Religion',
       'Tool Proficiency': '{ref:equipment/calligraphers-supplies}',
-      // An option's parts are an English list, for backgrounds as for classes (docs/rulesets.md#starting-equipment).
+      // An option's parts are an English list, for backgrounds as for classes (docs/rulesets/dnd-5e-2024.md#starting-equipment).
       Equipment:
         'Choose A or B: (A) {ref:equipment/calligraphers-supplies}, {ref:equipment/book} (prayers), {ref:equipment/holy-symbol}, {ref:equipment/parchment} (10 sheets), {ref:equipment/robe}, and 8 GP; or (B) 50 GP',
     });

@@ -1,8 +1,8 @@
 ---
-// Mounts a type page's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). The
+// Mounts a type page's list island (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery). The
 // island fetches library.json once it runs, and is given each of the type's entries' subtitles and
 // source bands from the build. The page carries the templates' styles, which the preview pane's
-// fragments rely on (docs/site.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
+// fragments rely on (docs/site/gallery.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
 // `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
 import Gallery from './Gallery.tsx';
 import DataTable from '../shared/DataTable.tsx';
@@ -34,7 +34,7 @@ const registry = registryJson as unknown as Registry;
 const typeConfig = registry[ruleset]!.types[type]!;
 const rules = loadRules();
 const all = loadEntries(rules);
-// Ref targets' names and the groups a groups facet nests (docs/site.md#gallery "Filters").
+// Ref targets' names and the groups a groups facet nests (docs/site/gallery.md#gallery "Filters").
 const data = libraryFacetData(rules, all);
 const names = entryNames(all, rules);
 const schemas = loadSchemas()[ruleset] ?? new Map();

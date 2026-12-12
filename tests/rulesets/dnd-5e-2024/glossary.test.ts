@@ -1,4 +1,4 @@
-// dnd-5e-2024 glossary terms (docs/rulesets.md#glossary): the SRD Rules Glossary as primitives on
+// dnd-5e-2024 glossary terms (docs/rulesets/dnd-5e-2024.md#glossary): the SRD Rules Glossary as primitives on
 // the Glossary page, with the conditions cross-listed, and links to terms.
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

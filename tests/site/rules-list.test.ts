@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"), on
+// Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"), on
 // conditions, weapon masteries, and glossary terms:
 // search folding, selection, keyboard navigation, Includes chip switching, hash sync on load and
 // hashchange, desktop pane vs < 69rem modal bottom drawer, Caused by disclosures, and Escape/Close

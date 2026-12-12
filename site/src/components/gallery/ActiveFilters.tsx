@@ -1,4 +1,4 @@
-// The active filters bar (docs/site.md#gallery "Active filters"): with filters beyond a fresh list's,
+// The active filters bar (docs/site/gallery.md#gallery "Active filters"): with filters beyond a fresh list's,
 // "Showing", a chip per active value that removes it, Clear all, and, while the results number
 // ADD_LIMIT or fewer, Add <n> to collection; otherwise a short hint with keyboard hints.
 import type { ActiveChip } from '#site/lib/gallery/list.ts';

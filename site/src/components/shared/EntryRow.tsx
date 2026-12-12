@@ -14,7 +14,7 @@ interface EntryProps {
   variant?: 'entry';
   href: string;
   name: string;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine?: string;
   /** A second line, such as its source. */
   line?: string;

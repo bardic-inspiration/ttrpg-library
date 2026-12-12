@@ -1,4 +1,4 @@
-// Similar entries (docs/site.md#detail-page, docs/site.md#type-registry): each type may declare
+// Similar entries (docs/site/detail.md#detail-page, docs/site.md#type-registry): each type may declare
 // `similar` (`match`, `prefer`, `near`) in the registry; a type without it lists entries from the
 // same source, by name. Both cap at six.
 import { join } from 'node:path';
@@ -20,7 +20,7 @@ const item = (
   { type = 'creature', sourceKey = 'srd', ruleset = 'dnd-5e-2024' } = {},
 ): SimilarCandidate => ({ key: `${type}/${id}`, ruleset, type, name, sourceKey, facets });
 
-describe('similarEntries (docs/site.md#detail-page)', () => {
+describe('similarEntries (docs/site/detail.md#detail-page)', () => {
   it('matches creature type and orders by distance on CR then name, capped at six', () => {
     const self = item('adult-black-dragon', 'Adult Black Dragon', { 'stats.creatureType': 'dragon', 'stats.cr': 14 });
     const candidates = [
@@ -115,7 +115,7 @@ describe('similarEntries (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('similar entries in the real library (docs/site.md#detail-page)', async () => {
+describe('similar entries in the real library (docs/site/detail.md#detail-page)', async () => {
   const library = await validateLibrary(join(PROJECT_ROOT, 'content'));
   const entries = [...library.entries, ...library.components].map(({ entry }) => entry as unknown as Entry);
   const all = loadLibrary(entries, library.rules);

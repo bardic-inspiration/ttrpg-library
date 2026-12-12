@@ -1,5 +1,5 @@
 // Groups an entry's forward refs and back-refs under the labels its ruleset
-// gives them, for the detail page (docs/content-model.md#references, docs/site.md#detail-page).
+// gives them, for the detail page (docs/content-model.md#references, docs/site/detail.md#detail-page).
 
 import { refObjectKey, zoneKey, type Link } from '#lib/refs.ts';
 import type { RefLabels } from '#rulesets/module.ts';
@@ -24,11 +24,11 @@ export interface RefTarget {
   official: boolean;
   /** True for a ruleset primitive or group (linking to a rules page section). */
   rule?: boolean;
-  /** The entry's key line (docs/site.md#key-lines), when known. */
+  /** The entry's key line (docs/site/gallery.md#key-lines), when known. */
   keyLine?: string;
   /** An item's rarity, for the color its links read in. */
   rarity?: string;
-  /** The sidebar source key and name the target counts under (docs/site.md#contents-sidebar). */
+  /** The sidebar source key and name the target counts under (docs/site/shell.md#contents-sidebar). */
   sourceKey?: string;
   sourceName?: string;
 }
@@ -133,7 +133,7 @@ export function zoneRefs(zones: readonly string[], refBy: Link[], targets: Map<s
 }
 
 /**
- * An official page's link groups split at the official line (docs/site.md#detail-page): each group's
+ * An official page's link groups split at the official line (docs/site/detail.md#detail-page): each group's
  * official targets stay, and its homebrew targets move to a group of the same label for the page's Homebrew
  * section. A group left empty is dropped. A homebrew page's links aren't split.
  */

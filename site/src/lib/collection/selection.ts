@@ -1,4 +1,4 @@
-// What the Collection's export runs on (docs/site.md#gallery "Collection and set actions",
+// What the Collection's export runs on (docs/site/gallery.md#gallery "Collection and set actions",
 // docs/export.md#exporter-interface): the Collection, and only the Collection, on every page.
 import type { EntryKey } from '#site/exporters/types.ts';
 import { collectionKey } from './store.ts';

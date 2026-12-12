@@ -1,4 +1,4 @@
-// What the filter tree reads from the build besides library.json (docs/site.md#gallery "Filters"):
+// What the filter tree reads from the build besides library.json (docs/site/gallery.md#gallery "Filters"):
 // the names a ref facet's values read by, the groups a groups facet nests its values in, each
 // ruleset's publisher, whom an author of "publisher" reads as, and the facets that read as chips.
 
@@ -156,5 +156,5 @@ export const libraryFacetData = (rules: RulesData[] = loadRules(), all: LoadedEn
 
 let headerData: FacetData | undefined;
 
-/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site.md#the-collection). */
+/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site/collection.md#the-collection). */
 export const headerFacetData = (): FacetData => (headerData ??= libraryFacetData());

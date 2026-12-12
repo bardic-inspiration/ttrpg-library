@@ -1,4 +1,4 @@
-// Starting equipment (docs/rulesets.md#starting-equipment), for classes and backgrounds: lettered
+// Starting equipment (docs/rulesets/dnd-5e-2024.md#starting-equipment), for classes and backgrounds: lettered
 // options, each a list of items and coins, worded through the phrase book. The result is markdown,
 // with each ref a `{ref:…}` token, so it renders as the target's name linked to its rules anchor or page.
 

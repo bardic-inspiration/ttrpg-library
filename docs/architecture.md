@@ -161,6 +161,23 @@ checks them. `build:originals` and `dev:originals` set `LIBRARY_ROOT` through
   filtering and sorting.
 - **Registry:** `config/types.json`, the display and generation defaults per
   type.
+- **Library:** a type's list page, with filters, table and cards, and the
+  preview pane beside them. Code name `gallery`.
+- **Collection:** the drawer of entries a reader has saved, with print and
+  export. Code name `collection`. Its local-storage key and event keep the
+  value `ttrpg-library:cart`, so readers' saved Collections survive.
+- **Search:** the header field's dropdown and Recent Searches. Code name
+  `search`.
+- **Preview pane:** the pane beside the Library that shows the selected entry.
+  Its route is the `preview/` fragment; code name `preview`.
+- **Hover preview:** the popover over a link to a rule or entry. Code name
+  `hover-preview`.
+- **Next build:** the build of `main` served under `/next/`, with its notice
+  banner. Code name `next`.
+- **Sidebar and Contents:** the Sidebar is the frame's column of a ruleset's
+  chapters (`Sidebar.astro`). Contents is the in-page table of contents.
+- **Fixture rulesets:** the rulesets that test the generic code. Code name
+  `originals`.
 - **Routine:** a scheduled or on-demand Claude run that works content issues.
 - **Lane:** the kind of a PR, content or dev, set by its branch prefix.
 - **Track:** ongoing development outside a version's build, with a tracking

@@ -1,4 +1,4 @@
-// The Export button (docs/site.md#gallery "Collection and set actions", docs/export.md#exporter-interface): which entries an
+// The Export button (docs/site/gallery.md#gallery "Collection and set actions", docs/export.md#exporter-interface): which entries an
 // export receives, its menu, and the export bundles it loads for them.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';

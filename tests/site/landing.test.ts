@@ -1,4 +1,4 @@
-// A ruleset's landing page (docs/site.md#landing-page): the registry's `quickReference`, the
+// A ruleset's landing page (docs/site/landing.md#landing-page): the registry's `quickReference`, the
 // chapter tiles' names, the sources' type bars, Recently added, and the rendered page's sections.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
@@ -127,7 +127,7 @@ describe('the landing page’s data', () => {
   });
 });
 
-describe('the landing page (docs/site.md#landing-page)', async () => {
+describe('the landing page (docs/site/landing.md#landing-page)', async () => {
   const container = await AstroContainer.create();
   container.addServerRenderer({
     name: '@astrojs/preact',

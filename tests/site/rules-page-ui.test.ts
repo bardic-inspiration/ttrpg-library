@@ -1,4 +1,4 @@
-// Rules page client interactivity (docs/site.md#rules-pages): Find filtering over sections and
+// Rules page client interactivity (docs/site/rules.md#rules-pages): Find filtering over sections and
 // contents items, Copy link toast confirmation, and current-section highlighting.
 import { describe, expect, it, vi } from 'vitest';
 import { Window } from 'happy-dom';

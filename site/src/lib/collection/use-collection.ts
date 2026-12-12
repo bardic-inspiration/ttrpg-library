@@ -1,4 +1,4 @@
-// The Collection as Preact state (docs/site.md#gallery "Collection and set actions"): read from the browser
+// The Collection as Preact state (docs/site/gallery.md#gallery "Collection and set actions"): read from the browser
 // once the island mounts, and kept in step with every change, in this page or another tab.
 import { useEffect, useState } from 'preact/hooks';
 import { onCollectionChange, readCollection } from '#site/lib/collection/store.ts';

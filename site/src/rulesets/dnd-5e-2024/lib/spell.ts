@@ -1,4 +1,4 @@
-// Text for the dnd-5e-2024 spell card (docs/rulesets.md#spells, docs/site.md#templates), worded
+// Text for the dnd-5e-2024 spell card (docs/rulesets/dnd-5e-2024.md#spells, docs/site/templates.md#templates), worded
 // through the phrase book (docs/site.md#wording). Spells have no derived values; every number here
 // is authored and only formatted. Optional fields display by presence alone (docs/content-model.md#situational-fields).
 
@@ -32,7 +32,7 @@ export function castingTimeBase(castingTime: SpellStats['castingTime']): string 
 export function castingTimeLine(s: SpellStats): string {
   const { trigger, note } = s.castingTime;
   let line: Phrase = text(castingTimeBase(s.castingTime));
-  // A casting time the fields can't express, as printed (docs/content-model.md#srd-and-custom-entries, docs/rulesets.md#spells).
+  // A casting time the fields can't express, as printed (docs/content-model.md#srd-and-custom-entries, docs/rulesets/dnd-5e-2024.md#spells).
   if (present(note)) line = concat(line, ' ', note);
   if (present(trigger)) line = say('spell.trigger', { time: line, trigger: markdown(trigger) });
   return toMarkdown(s.ritual ? say('spell.ritual', { time: line }) : line);
@@ -49,7 +49,7 @@ export function formatRange(range: SpellStats['range']): string {
 /** "60 feet", "1 mile", "Self (15-foot Cone)". */
 export const rangeLine = (s: SpellStats): string => formatRange(s.range);
 
-/** "V, S, M (a sliver of ice)". The material reads as printed; `costGp` and `consumed` are data only (docs/rulesets.md#spells). */
+/** "V, S, M (a sliver of ice)". The material reads as printed; `costGp` and `consumed` are data only (docs/rulesets/dnd-5e-2024.md#spells). */
 export function componentsLine(s: SpellStats): string {
   const { v, s: somatic, m } = s.components;
   const parts = [v && 'V', somatic && 'S'].filter((p): p is string => Boolean(p));

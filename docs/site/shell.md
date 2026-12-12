@@ -1,0 +1,151 @@
+# Shell
+
+## Purpose
+
+The frame around every page: the top bar with search and the Collection button, the sidebar with a ruleset's chapters, the breadcrumb, the page header, and the `/next/` notice banner. The overview is [site.md](../site.md).
+
+## Behavior
+
+### The frame
+
+`layouts/Base.astro` wraps every page in the frame (`.shell` in
+`styles/layout.css`). From `56rem` it has two columns: the contents sidebar on
+the left, sticky at the viewport's height and scrolling on its own while the
+page scrolls, and the main column, on the desk color, which holds the top bar
+and the page. The page scrolls as a page, the Library included
+([Gallery](gallery.md#gallery) "Layout").
+
+- **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
+  bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the
+  sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
+  to its first link, and makes the main column inert. Escape and the scrim
+  close it and return focus to the button; following a link closes it. A drawer
+  left open as the window widens past the breakpoint closes. Closed, it's
+  hidden (`--drawer-closed-visibility`) once it has slid out (the closing
+  transition runs only with `data-closing`, so initial setup on page load never
+  flashes open), so its links aren't in the tab order, and opening shows it at
+  once so focus can move in.
+- **Without JavaScript** the menu button stays hidden, and below `56rem` the
+  sidebar follows the page instead.
+- **The top bar** (`.site-header`) is sticky at the top of the main column,
+  at least one row of controls high (`--top-bar-block-size`): the sheet at 94%
+  over the page (`--header-bg`), blurred behind (`--header-blur`), with a thin
+  rule under it, and padded to the safe areas. From `56rem` it's
+  one row: search, then the Collection button, right-justified
+  ([Page header](#page-header)). Below it, the menu button and the Collection
+  button share the first row, and search, when the page has it, takes a row of
+  its own. `html` sets `scroll-padding-block-start` (`--header-scroll-padding`)
+  so anchor links and `scrollIntoView` land below the top bar at both widths.
+- **Sheets**, the paper lists, detail pages, and rules pages sit on, read
+  `--sheet-bg`, `--sheet-border` (a thin rule), `--sheet-radius` (`4px`), and
+  `--sheet-shadow`.
+- **The toast** region closes the page, after the frame: the one polite
+  status region `showToast` fills
+  ([Components](components.md#component-reference) "Toast"), above every
+  other layer (`--toast-z`).
+- **In print** the sidebar and top bar are hidden on every page.
+
+The breakpoint and the frame's knobs (`--shell-columns`, the drawer's position
+and transform, the menu button's display, the top bar's grid) are tokens in
+`tokens/components.css` ([styling.md](../styling.md#tokens)).
+
+#### Contents sidebar
+
+`site/src/components/shell/Sidebar.astro`, static, a `nav` labelled
+"Contents" on the binding colors. Its data is read once per build
+(`site/src/lib/shell/sidebar-load.ts`, rules in `site/src/lib/shell/sidebar.ts`) from the
+records `library.json` lists: every entry of a registered type and every
+carded primitive. It holds, in order:
+
+1. **The logo** (`site/src/assets/logo.webp`), `--logo-contents-height` high,
+   linking to the ruleset's landing page.
+2. **Library home**, linking to the ruleset's landing page.
+3. **The chapters**: the ruleset's types with entries, under the registry's
+   `chapters` groups, each heading in letter-spaced capitals, each type by its
+   `plural` with a swatch of its accent and its count of entries (every
+   source), linking to `/<ruleset>/<type>/`. A type with entries that no group
+   names goes under a last "Variant Rules" group in registry order, so a new type
+   always shows (`dnd-5e-2024`'s conditions do). A group with no type that has
+   entries is left out.
+4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
+   with its count of sections (the top-level items of its table of contents)
+   ([Rules pages](rules.md#rules-pages)).
+5. **Sources**: each source with entries, official first, then by count, then
+   by name, each by name with its count and, under it, "Official" or
+   "Homebrew" and its author: the ruleset's publisher for official content. An
+   entry with no `source` counts under "Uncollected homebrew" by its author.
+   An official one, as a primitive is, counts under the official source most
+   of the ruleset's official entries name (ties to the first by name), so the
+   SRD's conditions and equipment count under SRD 5.2, or under the ruleset's
+   `label` by its publisher when none names one. Each links to its page
+   ([Source pages](landing.md#source-pages)).
+6. **Attribution and GitHub**, at its foot.
+
+The link to the current page carries `aria-current="page"` and a gilt bar at
+the sidebar's left edge: Library home on the landing page, a type on any of its
+detail pages and on `/<ruleset>/<type>/`, a rules page or a source on its own
+page. Counts read
+"<n> entries" or "<n> sections" to assistive technology.
+
+### Breadcrumbs
+
+Every page below a ruleset's landing page opens with a breadcrumb
+(`site/src/components/shell/Breadcrumb.astro`, the trail from
+`site/src/lib/shell/breadcrumb.ts`): a `nav` labelled "Breadcrumb" holding an
+ordered list, every item but the current page a link, the current page marked
+`aria-current="page"`, with a drawn `/` in the strong rule's color between
+items that assistive technology skips. It reads in Alegreya Sans at
+`--breadcrumb-size` in the muted ink, its links too.
+
+| Page | Breadcrumb |
+|---|---|
+| A type's page | Library / <Plural> |
+| A detail page | Library / <Plural> / <name>, or Library / <source> / <Plural> / <name> from a source |
+| A rules page | Library / Rules / <page> |
+| A source page | Library / Sources / <source> |
+
+Library links to the landing page, a type's `plural` to its page (or, on a
+detail page, to the active list set's URL), Rules to the
+landing page's `#rules`, and Sources to its `#sources`; a detail page opened
+from a source inserts the source's name, linked to its page, before the type
+([Detail page](detail.md#detail-page)). `layouts/Base.astro`
+draws the trail from the page's path and the name the page gives it (its
+`crumb`), and fails the build of a page below a landing page that gives none,
+so a new route can't leave one out. The landing page, pages outside a ruleset
+(`/print/`, the style guide), and redirect pages have none. The breadcrumb is
+hidden in print.
+
+### Page header
+
+The top bar's controls ([The frame](#the-frame)): search, and the Collection
+button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
+Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
+
+- **Search** becomes the [search field](search.md#search) once hydrated, "Search
+  creatures, spells, items, rules…", with a `/` keyboard hint (hidden below
+  `35rem`) while out of focus, up to `40rem` wide and `2.5rem` high, shown on
+  every page except the landing page. Without JavaScript, it stays a form,
+  labeled "Search", whose field opens a ruleset's `defaultType` page with the
+  query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
+  or rules pages, that ruleset's; on every other page, the home ruleset's
+  (`pageRuleset` and `defaultType` in `site/src/lib/gallery/library-url.ts`).
+- **The Collection button** opens the Collection's drawer
+  ([The Collection](collection.md#the-collection)), whose foot holds export, the one
+  export control on every page ([Controls](../export.md#controls)). Off a type's
+  page, the drawer loads `library.json` when it first needs the Collection's
+  entries, so entries the library no longer has drop out of it. It needs
+  JavaScript, so it renders once the island hydrates.
+- The gallery and the header talk through a window event
+  (`site/src/lib/data/library-view.ts`): the gallery publishes the records it
+  loaded, and the header reads the Collection's entries from them.
+  `layouts/Base.astro` gives the header the library's facet data
+  (`headerFacetData` in `site/src/lib/gallery/facet-data.ts`, read once per
+  build), which the drawer and the Recent Searches modal read key lines with.
+
+
+## Where the rules live
+
+- `site/src/layouts/Base.astro`: the frame's layout.
+- `site/src/components/shell/`: the sidebar, breadcrumb, `/next/` notice, and hover preview.
+- `site/src/components/header/`: the top bar's actions.
+- `site/src/lib/shell/`: their logic.

@@ -38,7 +38,7 @@ function newAjv(): Ajv2020 {
   addFormats(ajv, ['date']);
   // `"markdownSubset": true` marks a string as markdown-subset text (docs/content-model.md#text-fields). It
   // never fails; it records where those strings are so the text check can run
-  // after the schema stage passes (docs/rulesets.md#consistency-checks).
+  // after the schema stage passes (docs/rulesets/dnd-5e-2024.md#consistency-checks).
   ajv.addKeyword({
     keyword: 'markdownSubset',
     schemaType: 'boolean',

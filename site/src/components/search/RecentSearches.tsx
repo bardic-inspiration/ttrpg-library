@@ -1,4 +1,4 @@
-// The Recent Searches modal (docs/site.md#recent-searches): a dialog listing the recently viewed
+// The Recent Searches modal (docs/site/search.md#recent-searches): a dialog listing the recently viewed
 // entries alone, which its field narrows, with a live preview beside them from 56rem and
 // full-screen below 35rem. The search field's dropdown opens it.
 import EntryRow from '../shared/EntryRow.tsx';

@@ -1,5 +1,5 @@
 // What the source band says (docs/site/components.md#component-reference "Source band"): whose an entry is,
-// from the sidebar's source it counts under (docs/site.md#contents-sidebar), and where that source's
+// from the sidebar's source it counts under (docs/site/shell.md#contents-sidebar), and where that source's
 // page is.
 
 import { sourcePath, type SourceItem } from '../shell/sidebar.ts';

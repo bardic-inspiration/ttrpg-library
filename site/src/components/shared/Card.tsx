@@ -1,11 +1,11 @@
-// One card in a type's cards view (docs/site.md#gallery "Cards"): its key line as an eyebrow beside
+// One card in a type's cards view (docs/site/gallery.md#gallery "Cards"): its key line as an eyebrow beside
 // its bookmark, its art or a map's diagram, its name linking to its page, its subtitle when it says
 // more than the type's label, its summary up to three lines, and a footer with its source, and the
 // Homebrew tag and author for homebrew. The whole card opens its entry through the shared card link,
 // and the bookmark sits above that link (docs/site/components.md#component-reference "Click targets"). Accents
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
-// (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
+// (docs/site/gallery.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
 import type { ComponentChildren } from 'preact';
 import type { CardConfig, LibraryRecord } from '#site/lib/gallery/config.ts';
 import { isHomebrew } from '#site/lib/gallery/list.ts';
@@ -46,7 +46,7 @@ function formatFooterItem(path: string, value: unknown, book: PhraseBook | undef
 
 export interface LibraryCardProps {
   record: LibraryRecord;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine: string;
   /** Its subtitle, when it says more than the type's label and its summary. */
   subtitle?: string;

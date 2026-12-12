@@ -1,4 +1,4 @@
-// Similar entries for a detail page's margin (docs/site.md#detail-page,
+// Similar entries for a detail page's margin (docs/site/detail.md#detail-page,
 // docs/site.md#type-registry): each type may declare `similar` (`match`, `prefer`, `near`) in the
 // registry; a type without it lists entries from the same source, by name. Both cap at six.
 

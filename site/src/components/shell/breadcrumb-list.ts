@@ -1,4 +1,4 @@
-// The breadcrumb's list, rebuilt in the page (docs/site.md#breadcrumbs): the markup of one item in
+// The breadcrumb's list, rebuilt in the page (docs/site/shell.md#breadcrumbs): the markup of one item in
 // Breadcrumb.astro, built from a resolved trail. A detail page's set navigation rewrites its middle
 // item once the reader's set is known.
 import type { ResolvedCrumb } from '#site/lib/detail/set.ts';

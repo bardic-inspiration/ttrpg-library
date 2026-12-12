@@ -1,4 +1,4 @@
-// Breadcrumbs (docs/site.md#breadcrumbs): every page below a ruleset's landing page opens with one
+// Breadcrumbs (docs/site/shell.md#breadcrumbs): every page below a ruleset's landing page opens with one
 // `nav` labelled "Breadcrumb", every item but the current page a link.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';

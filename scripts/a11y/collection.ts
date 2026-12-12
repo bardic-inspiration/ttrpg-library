@@ -1,7 +1,7 @@
 // The Collection's drawer in `npm run a11y` (docs/styling.md#accessibility): on a type's page, a
 // card's bookmark collects its entry and the Collection button opens the drawer, which axe then
 // checks open, at a phone's width and a desktop's; Escape closes it and returns focus to the
-// Collection button (docs/site.md#the-collection).
+// Collection button (docs/site/collection.md#the-collection).
 
 import type { Page } from 'playwright';
 

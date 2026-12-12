@@ -1,4 +1,4 @@
-// Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"): the
+// Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"): the
 // Conditions page, a page's weapon masteries, the glossary. Its items, their related group
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.

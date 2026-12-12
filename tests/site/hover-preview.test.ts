@@ -1,4 +1,4 @@
-// Rule and entry previews in place (docs/site.md#rule-and-entry-previews): link classification,
+// Rule and entry previews in place (docs/site/search.md#rule-and-entry-previews): link classification,
 // excluded containers (sidebar, pager, breadcrumb, list rows/cards, drawer, search dialog), and
 // viewport-clamped placement math.
 import { describe, expect, it } from 'vitest';

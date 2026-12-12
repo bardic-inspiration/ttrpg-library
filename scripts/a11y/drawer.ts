@@ -1,6 +1,6 @@
 // The contents drawer's keyboard check in `npm run a11y` (docs/styling.md#accessibility): below the
 // frame's breakpoint, a closed drawer's links take no focus, opening it moves focus to its first
-// link, and Escape closes it and returns focus to the menu button (docs/site.md#the-frame). happy-dom
+// link, and Escape closes it and returns focus to the menu button (docs/site/shell.md#the-frame). happy-dom
 // applies no CSS visibility, so only a browser can check it.
 
 import type { Page } from 'playwright';

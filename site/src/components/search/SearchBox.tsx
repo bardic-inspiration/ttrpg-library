@@ -1,4 +1,4 @@
-// The search field (docs/site.md#search): a combobox whose dropdown suggests a few entries, and
+// The search field (docs/site/search.md#search): a combobox whose dropdown suggests a few entries, and
 // rules where the scope has them, matching its text within the current filter set, and ends with
 // Recent Searches, which opens the Recent Searches modal through OPEN_RECENT_EVENT.
 import EntryRow from '../shared/EntryRow.tsx';

@@ -19,7 +19,7 @@ export interface PrintSelection {
  * The entries a print query names. The `ids` form keeps the given order, and
  * reads a renamed type's old key as its current one (docs/site.md#redirects). The
  * gallery-query form reads the rest of the query as the Library's (`/`,
- * docs/site.md#gallery), so `f.type` narrows by type, and prints its results in its order. It needs
+ * docs/site/gallery.md#gallery), so `f.type` narrows by type, and prints its results in its order. It needs
  * the build's facet data, as the Library's island has it: a group filter matches by its groups, and
  * a ref facet sorts by its targets' names.
  */

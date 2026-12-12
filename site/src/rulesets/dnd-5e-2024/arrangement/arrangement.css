@@ -1,4 +1,4 @@
-/* Parts' shared pieces (docs/site.md#parts). */
+/* Parts' shared pieces (docs/site/templates.md#parts). */
 @layer components {
   .part-ref {
     display: inline-flex;

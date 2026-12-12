@@ -34,7 +34,7 @@ export function productionPath(pathname: string, base: string = SITE_BASE): stri
   return pathname.startsWith(base) ? PRODUCTION_BASE + pathname.slice(base.length) : PRODUCTION_BASE;
 }
 
-/** The repository, for links to source issues (docs/content-model.md#meta, docs/site.md#detail-page). */
+/** The repository, for links to source issues (docs/content-model.md#meta, docs/site/detail.md#detail-page). */
 export const REPO_URL = 'https://github.com/bardic-inspiration/ttrpg-library';
 
 /**

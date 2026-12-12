@@ -1,4 +1,4 @@
-// A source's page (docs/site.md#source-pages): its line, a section per type with entries in it,
+// A source's page (docs/site/landing.md#source-pages): its line, a section per type with entries in it,
 // each naming its first entries, and the link that opens the type's page on this source alone.
 // Pure functions over the sidebar's data and the landing page's records, so the page and its tests
 // read the same rules.
@@ -27,7 +27,7 @@ export interface SourceSection {
 const PUBLISHER = 'publisher';
 
 /**
- * The Library query that sets Sources to one source (docs/site.md#gallery "Filters"): an official
+ * The Library query that sets Sources to one source (docs/site/gallery.md#gallery "Filters"): an official
  * source is the Official box, a homebrew source its Source value, and the Uncollected group its
  * author's Author value.
  */

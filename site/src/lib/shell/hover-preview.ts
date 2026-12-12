@@ -1,4 +1,4 @@
-// Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews): target detection,
+// Rule and entry hover/click previews (docs/site/search.md#rule-and-entry-previews): target detection,
 // excluded-container checks, timing constants, and viewport-clamped placement math.
 
 /** Hover delay for a rule link, in ms. */

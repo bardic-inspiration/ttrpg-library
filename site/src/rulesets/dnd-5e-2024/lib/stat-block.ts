@@ -1,5 +1,5 @@
 // Display lines for a stat block embedded in a spell or magic item
-// (docs/rulesets.md#embedded-stat-blocks, docs/site.md#templates). Its lines are authored as printed, so they display as
+// (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks, docs/site/templates.md#templates). Its lines are authored as printed, so they display as
 // written; only the ability modifiers and saves come from the ruleset module.
 
 import type { StatBlock } from '#rulesets/dnd-5e-2024/types.ts';

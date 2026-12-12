@@ -1,8 +1,8 @@
-// The page header's controls (docs/site.md#page-header): search, then, right-justified, the
+// The page header's controls (docs/site/shell.md#page-header): search, then, right-justified, the
 // Collection button, whose drawer holds export. Without JavaScript, search is a form that opens a
-// type's page with the query (`?q=`). Once hydrated, it becomes the search field (docs/site.md#search),
+// type's page with the query (`?q=`). Once hydrated, it becomes the search field (docs/site/search.md#search),
 // which `/` or Ctrl/⌘ K focuses on every page. The header hosts the Recent Searches modal, which a
-// search field opens, and rule and entry hover/click previews (docs/site.md#rule-and-entry-previews).
+// search field opens, and rule and entry hover/click previews (docs/site/search.md#rule-and-entry-previews).
 // A landing page has its own search field, so the top bar leaves search out there.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
@@ -36,7 +36,7 @@ export interface HeaderActionsProps {
   library?: boolean;
   /** The page types, as `<ruleset>/<type>`, which have no PNG (docs/export.md#png). */
   pageTypes?: string[];
-  /** Ref targets' names and groups, which key lines read (docs/site.md#key-lines). */
+  /** Ref targets' names and groups, which key lines read (docs/site/gallery.md#key-lines). */
   facetData?: FacetData;
   /** Renders before hydration; for tests. */
   ready?: boolean;

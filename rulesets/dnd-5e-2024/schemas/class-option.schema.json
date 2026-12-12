@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/class-option.schema.json",
-  "title": "dnd-5e-2024 class option stats (docs/rulesets.md#classes)",
+  "title": "dnd-5e-2024 class option stats (docs/rulesets/dnd-5e-2024.md#classes)",
   "description": "A component of a class (docs/content-model.md#components): one option of an option list, such as a Metamagic option or an Eldritch Invocation, printed under the list on its class's page.",
   "type": "object",
   "additionalProperties": false,

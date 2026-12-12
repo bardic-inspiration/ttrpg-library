@@ -1,4 +1,4 @@
-// A module's page (docs/site.md#parts, docs/rulesets.md#modules): its lines (length, levels, and
+// A module's page (docs/site/templates.md#parts, docs/rulesets/dnd-5e-2024.md#modules): its lines (length, levels, and
 // the counts it derives), each part's label and anchor, and the structured summary that opens it.
 // Composed text goes through the wording layer (docs/site.md#wording).
 
@@ -49,7 +49,7 @@ function contentItem(content: ModuleContent, ruleset: string, names: Map<string,
 }
 
 /**
- * The structured summary (docs/site.md#accordion-pages): the module's labeled parts in order, each
+ * The structured summary (docs/site/rules.md#accordion-pages): the module's labeled parts in order, each
  * linked to its section, and under a contained module the arrangements it contains, through its
  * own, each linked to its page.
  */
@@ -80,7 +80,7 @@ export interface PartMedal {
 }
 
 /**
- * Each part's medal on a module's timeline (docs/site.md#parts): a contained encounter's
+ * Each part's medal on a module's timeline (docs/site/templates.md#parts): a contained encounter's
  * number among the module's encounters, and a map part's among its maps, each counted in story
  * order; any other part has none.
  */
@@ -95,7 +95,7 @@ export function partMedals(parts: Part[]): (PartMedal | undefined)[] {
 }
 
 /**
- * Where a module's timeline starts among its parts (docs/site.md#parts): at its first map or
+ * Where a module's timeline starts among its parts (docs/site/templates.md#parts): at its first map or
  * contained arrangement, where its sequence of events begins. The parts before it (its background,
  * description, hooks, and DM guide) are its front matter.
  */

@@ -1,5 +1,5 @@
 /*
- * The search field and its dropdown of suggestions (docs/site.md#search). Its frame comes from the
+ * The search field and its dropdown of suggestions (docs/site/search.md#search). Its frame comes from the
  * class it's given: `.header-search` in the top bar, `.landing__search` on a landing page.
  */
 @layer components {

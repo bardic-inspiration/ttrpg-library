@@ -1,4 +1,4 @@
-// Text for the dnd-5e-2024 creature stat block in SRD 5.2 form (docs/rulesets.md#creatures),
+// Text for the dnd-5e-2024 creature stat block in SRD 5.2 form (docs/rulesets/dnd-5e-2024.md#creatures),
 // built from stored inputs and derived values. The creature config in templates.ts lays
 // it out; this is the content. Optional fields display by
 // presence alone (docs/content-model.md#situational-fields), through ./display.ts. Action bodies are
@@ -47,7 +47,7 @@ export const sizeTypeLine = (s: CreatureStats): string => {
 
 export const initiativeLine = (d: DerivedCreature): string => `${signed(d.initiative.bonus)} (${d.initiative.score})`;
 
-/** Speed modes and senses print in this fixed order, whatever the entry's key order (docs/rulesets.md#creatures). */
+/** Speed modes and senses print in this fixed order, whatever the entry's key order (docs/rulesets/dnd-5e-2024.md#creatures). */
 const SPEED_ORDER = ['burrow', 'climb', 'fly', 'swim'] as const;
 const SENSE_ORDER = ['blindsight', 'darkvision', 'tremorsense', 'truesight'] as const;
 
@@ -58,7 +58,7 @@ export function speedLine(s: CreatureStats): string {
     const feet = s.speed[mode];
     if (present(feet)) parts.push(`${name('speedMode', mode)} ${feet} ft.${mode === 'fly' && present(hover) ? ' (hover)' : ''}`);
   }
-  // A speed the fields can't express, such as a form-limited one, as written (docs/rulesets.md#creatures).
+  // A speed the fields can't express, such as a form-limited one, as written (docs/rulesets/dnd-5e-2024.md#creatures).
   if (present(note)) parts.push(note);
   return parts.join(', ');
 }
@@ -93,7 +93,7 @@ const damageList = (types: string[]): string => types.map((type) => vocabularyNa
 const conditionList = (conditions: { ref: string; note?: string }[]): string => toMarkdown(joinWith(conditions.map((c) => withNote(link(c.ref), c.note)), ', '));
 
 /**
- * The Gear line, markdown because its refs are links (docs/rulesets.md#creatures): a count reads as
+ * The Gear line, markdown because its refs are links (docs/rulesets/dnd-5e-2024.md#creatures): a count reads as
  * the target's name in the plural with the count in parentheses ("Javelins (6)"), and a note in parentheses.
  */
 export function gearLine(s: CreatureStats, names: Map<string, string> = new Map()): PropertyLine | undefined {
@@ -107,7 +107,7 @@ export function gearLine(s: CreatureStats, names: Map<string, string> = new Map(
 
 /**
  * Vulnerabilities, Resistances, and Immunities, each only when present (docs/content-model.md#situational-fields).
- * The Immunities line is markdown, because its conditions are links (docs/rulesets.md#creatures).
+ * The Immunities line is markdown, because its conditions are links (docs/rulesets/dnd-5e-2024.md#creatures).
  */
 export function defenseLines(s: CreatureStats): PropertyLine[] {
   const immunities = whenPresent(s.immunities, (i) =>
@@ -122,7 +122,7 @@ export function defenseLines(s: CreatureStats): PropertyLine[] {
 }
 
 export function sensesLine(s: CreatureStats, d: DerivedCreature): string {
-  // Senses are comma-separated; Passive Perception follows a semicolon (docs/rulesets.md#creatures).
+  // Senses are comma-separated; Passive Perception follows a semicolon (docs/rulesets/dnd-5e-2024.md#creatures).
   const senses = SENSE_ORDER.flatMap((sense) => whenPresent(s.senses?.[sense], (feet) => [`${name('sense', sense)} ${feet} ft.`]) ?? []);
   const list = senses.join(', ') + (whenPresent(s.senses?.note, (note) => ` (${note})`) ?? '');
   return [list, sayText('creature.passivePerception', { score: String(d.passivePerception) })].filter(Boolean).join('; ');
@@ -131,7 +131,7 @@ export function sensesLine(s: CreatureStats, d: DerivedCreature): string {
 export function languagesLine(s: CreatureStats): string {
   // `spoken` is required and may be empty; `understood` lists languages the
   // creature understands but can't speak. With neither, the line reads "None"
-  // (docs/rulesets.md#creatures).
+  // (docs/rulesets/dnd-5e-2024.md#creatures).
   const { spoken, understood } = s.languages;
   const parts = spoken.length ? [spoken.join(', ')] : [];
   if (understood?.length) {
@@ -161,7 +161,7 @@ function actionName(action: Action): string {
 
 /**
  * The damage list: riders join with "plus", and a conditional rider takes a
- * comma before "plus" and its condition after (docs/rulesets.md#creatures): "5 (1d6 + 2)
+ * comma before "plus" and its condition after (docs/rulesets/dnd-5e-2024.md#creatures): "5 (1d6 + 2)
  * Slashing damage, plus 2 (1d4) Slashing damage if the attack roll had Advantage".
  */
 function damageText(action: Action, derived: DerivedAction | undefined): string | undefined {
@@ -188,7 +188,7 @@ const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
  * The damage, then the prose after it (`onHit`, `onFailure`). Prose that
  * starts lowercase continues the damage sentence after a comma ("Cold damage,
  * and the target…"), prose that starts with a dash joins it directly
- * ("Piercing damage—or …"); otherwise the damage ends its sentence (docs/rulesets.md#creatures).
+ * ("Piercing damage—or …"); otherwise the damage ends its sentence (docs/rulesets/dnd-5e-2024.md#creatures).
  */
 function afterDamage(damage: string | undefined, prose: string | undefined): string {
   if (!present(damage)) return prose ?? '';
@@ -227,7 +227,7 @@ export function actionBlock(action: Action, derived: DerivedAction | undefined, 
 const refOrText = (value: RefOrText, names: Map<string, string>): string => escapeMarkdown(refOrTextName(value, names));
 
 /**
- * The Legendary Actions paragraph before the actions (docs/rulesets.md#creatures): the
+ * The Legendary Actions paragraph before the actions (docs/rulesets/dnd-5e-2024.md#creatures): the
  * italic uses line, then the intro, as one paragraph: "*Legendary Action Uses:
  * 3 (4 in Lair).* Immediately after another creature's turn, …".
  */
@@ -237,12 +237,12 @@ export function legendaryIntro(legendary: NonNullable<CreatureStats['legendaryAc
   return whenPresent(legendary.intro, (intro) => `${uses} ${renderTokens(intro, d, tables)}`) ?? uses;
 }
 
-/** What generated prose calls the creature after "The": `shortName`, or the name's last word, lowercase (docs/rulesets.md#creatures). */
+/** What generated prose calls the creature after "The": `shortName`, or the name's last word, lowercase (docs/rulesets/dnd-5e-2024.md#creatures). */
 export const shortName = (s: CreatureStats, name: string): string =>
   s.shortName ?? (name.trim().split(/\s+/).at(-1) ?? name).toLowerCase();
 
 /**
- * The 5.2 "Spellcasting" action (docs/rulesets.md#creatures). `name` is the entry's name,
+ * The 5.2 "Spellcasting" action (docs/rulesets/dnd-5e-2024.md#creatures). `name` is the entry's name,
  * and `names` maps `<type>/<id>` to entry names.
  */
 export function spellcastingBlock(s: CreatureStats, d: DerivedCreature, names: Map<string, string>, entryName: string): ActionBlock | undefined {

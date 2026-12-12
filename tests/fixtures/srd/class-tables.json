@@ -1,5 +1,5 @@
 {
- "$comment": "SRD 5.2 class tables and spell lists, transcribed from docs/SRD_CC_v5.2.pdf, for the check that each SRD class derives them (docs/rulesets.md#classes). Each Features table row is the printed cells after Level and Proficiency Bonus: the Class Features cell, then the class columns, cantrips, prepared spells, and slots. Each spell list is its spells by name.",
+ "$comment": "SRD 5.2 class tables and spell lists, transcribed from docs/SRD_CC_v5.2.pdf, for the check that each SRD class derives them (docs/rulesets/dnd-5e-2024.md#classes). Each Features table row is the printed cells after Level and Proficiency Bonus: the Class Features cell, then the class columns, cantrips, prepared spells, and slots. Each spell list is its spells by name.",
  "features": {
   "Barbarian": [
    [

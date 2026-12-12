@@ -1,7 +1,7 @@
-// What a ruleset's landing page shows (docs/site.md#landing-page), read from the library at build
+// What a ruleset's landing page shows (docs/site/landing.md#landing-page), read from the library at build
 // time: the sidebar's chapters, rules pages, and sources (lib/shell/sidebar-load.ts), with each
 // chapter's sample names, each source's type bar, the quick reference, and the recent entries. Each
-// source's page (docs/site.md#source-pages) reads the same data.
+// source's page (docs/site/landing.md#source-pages) reads the same data.
 
 import type { Registry } from '../gallery/config.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
@@ -46,7 +46,7 @@ const loadedOf = new Map<LandingRecord, LoadedEntry>();
 
 /**
  * The library's entries and carded primitives of registered types, the records library.json lists,
- * read once per build, each with its key line (docs/site.md#key-lines).
+ * read once per build, each with its key line (docs/site/gallery.md#key-lines).
  */
 export function landingRecords(registry: Registry): LandingRecord[] {
   if (records) return records;

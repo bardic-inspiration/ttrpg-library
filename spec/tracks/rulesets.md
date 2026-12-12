@@ -22,8 +22,8 @@ where it's licensed).
 - [Source and author](../../docs/content-model.md#source-and-author):
   official content and each ruleset's publisher.
 - [Licenses](../../docs/licensing.md#licenses).
-- [Contents sidebar](../../docs/site.md#contents-sidebar) and
-  [Landing page](../../docs/site.md#landing-page): each ruleset's rules pages.
+- [Contents sidebar](../../docs/site/shell.md#contents-sidebar) and
+  [Landing page](../../docs/site/landing.md#landing-page): each ruleset's rules pages.
 
 ## Design
 
@@ -47,5 +47,5 @@ questions are answered.
   Library of every ruleset it's compatible with, since each ruleset has its
   own Library.
 - **A ruleset switcher** in the contents sidebar
-  ([Contents sidebar](../../docs/site.md#contents-sidebar)), once a second
+  ([Contents sidebar](../../docs/site/shell.md#contents-sidebar)), once a second
   ruleset has a landing page.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/module.schema.json",
-  "title": "dnd-5e-2024 module stats (docs/rulesets.md#modules)",
-  "description": "An arrangement (docs/content-model.md#arrangements) that contains encounters and other modules: parts in story order, its length, and the levels it's written for. A table part's table, the levels' order, and no module containing itself are checks in modules.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 module stats (docs/rulesets/dnd-5e-2024.md#modules)",
+  "description": "An arrangement (docs/content-model.md#arrangements) that contains encounters and other modules: parts in story order, its length, and the levels it's written for. A table part's table, the levels' order, and no module containing itself are checks in modules.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": ["parts", "length", "levels"],

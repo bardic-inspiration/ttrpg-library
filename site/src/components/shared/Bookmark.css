@@ -1,4 +1,4 @@
-/* The bookmark (docs/site.md#the-collection). */
+/* The bookmark (docs/site/collection.md#the-collection). */
 @layer components {
   /* The bookmark: a square icon with no border or ground, muted; the accent red when collected; ink on the sheet with a strong-rule border when hovered. */
   .bookmark.button {

@@ -3,7 +3,7 @@
 How to write a `subclass` entry and its `class-feature` components. The
 schemas are `schemas/subclass.schema.json` and
 `schemas/class-feature.schema.json`, and
-[Subclasses](../../../docs/rulesets.md#subclasses) describes them. This file
+[Subclasses](../../../docs/rulesets/dnd-5e-2024.md#subclasses) describes them. This file
 covers what the schemas can't: what makes a subclass, names, power, prose, and
 links.
 

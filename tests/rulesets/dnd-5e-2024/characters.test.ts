@@ -1,4 +1,4 @@
-// dnd-5e-2024 characters (docs/rulesets.md#characters): a build as refs and choices, its schema, and
+// dnd-5e-2024 characters (docs/rulesets/dnd-5e-2024.md#characters): a build as refs and choices, its schema, and
 // what it derives from its own stats and from the entries it names, on the shared deriveLinked path.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -322,7 +322,7 @@ const MONK = {
   ],
 };
 
-describe('modifiers (docs/rulesets.md#modifiers)', () => {
+describe('modifiers (docs/rulesets/dnd-5e-2024.md#modifiers)', () => {
   it("give the multiclass case its Defense, Dwarven Toughness, and +1 Armor from the library's entries, with no adjust", async () => {
     const d = await derivedOf('brannoc-ashguard');
     expect(d.ac.value).toBe(18);
@@ -496,7 +496,7 @@ describe('grant schema', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 });
 
-describe('grant forms in derivations (docs/rulesets.md#grants)', () => {
+describe('grant forms in derivations (docs/rulesets/dnd-5e-2024.md#grants)', () => {
   it("apply a chosen option's modifiers: a Wood Elf's Speed is 35", async () => {
     const elf = (option: string) => (s: Record<string, any>) => {
       s.species = { ref: 'species/elf' };
@@ -530,7 +530,7 @@ describe('grant forms in derivations (docs/rulesets.md#grants)', () => {
   });
 });
 
-describe('item modifiers (docs/rulesets.md#item-modifiers)', () => {
+describe('item modifiers (docs/rulesets/dnd-5e-2024.md#item-modifiers)', () => {
   it("give a weapon's variant bonus to its own attack and damage only", async () => {
     const d = await derivedOf('brannoc-ashguard', (stats) => {
       stats.equipped = [{ ref: 'item/weapon-1-2-or-3', base: { ref: 'equipment/longsword' }, variant: '+2' }, { ref: 'equipment/longbow' }];
@@ -613,7 +613,7 @@ describe('item modifier schema', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 });
 
-describe('in the Library (docs/rulesets.md#characters)', { timeout: VALIDATION_TIMEOUT }, async () => {
+describe('in the Library (docs/rulesets/dnd-5e-2024.md#characters)', { timeout: VALIDATION_TIMEOUT }, async () => {
   const lib = await tempLibrary(await all());
   temps.push(lib.repo);
   const { errors, records } = await buildIndex(lib.content, { assetsRoot: lib.repo });

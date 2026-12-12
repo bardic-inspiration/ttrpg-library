@@ -1,5 +1,5 @@
-// Text and derived data for dnd-5e-2024 conditions (docs/rulesets.md#conditions,
-// docs/site.md#rules-pages): opening sentence, included conditions, and caused-by / immunity links.
+// Text and derived data for dnd-5e-2024 conditions (docs/rulesets/dnd-5e-2024.md#conditions,
+// docs/site/rules.md#rules-pages): opening sentence, included conditions, and caused-by / immunity links.
 
 import type { Primitive } from '#lib/rules.ts';
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';

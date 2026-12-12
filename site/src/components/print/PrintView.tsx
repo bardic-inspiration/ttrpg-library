@@ -17,7 +17,7 @@ import './print-view.css';
 export interface PrintViewProps {
   /** The site base URL, ending in `/`. */
   base: string;
-  /** Ref targets' names and grouped types' groups, from the build, for a gallery query (docs/site.md#gallery "Filters"). */
+  /** Ref targets' names and grouped types' groups, from the build, for a gallery query (docs/site/gallery.md#gallery "Filters"). */
   facetData: FacetData;
 }
 

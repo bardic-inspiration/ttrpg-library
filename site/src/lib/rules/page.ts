@@ -1,4 +1,4 @@
-// Rules page interactivity (docs/site.md#rules-pages): Find filtering over sections and contents,
+// Rules page interactivity (docs/site/rules.md#rules-pages): Find filtering over sections and contents,
 // Copy link on section headings, arriving-at-section gilt flash, and current-section tracking.
 
 import { fold } from '#lib/text.ts';

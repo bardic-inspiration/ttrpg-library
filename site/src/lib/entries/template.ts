@@ -1,4 +1,4 @@
-// What every type template shares (docs/site.md#templates): the props it takes, its
+// What every type template shares (docs/site/templates.md#templates): the props it takes, its
 // render modes, and which component the registry's `template` name selects.
 
 import type { RulesetModule } from '#rulesets/module.ts';
@@ -41,7 +41,7 @@ export interface TemplateProps {
   refBy?: Link[];
   /** A map's diagram source, when the caller has it to hand, as a test rendering a fixture does; else read from the library. */
   diagram?: string;
-  /** The entries an arrangement's parts show as cards or thumbnails (`encounter-page`, docs/site.md#parts). */
+  /** The entries an arrangement's parts show as cards or thumbnails (`encounter-page`, docs/site/templates.md#parts). */
   shown?: LoadedEntry[];
   /** Diagram sources of the maps it shows, by `map/<id>`, when the caller has them; else read from the library. */
   diagrams?: Map<string, string>;
@@ -58,7 +58,7 @@ export const PAGE_TEMPLATES = [
   'subclass-page',
 ] as const;
 
-/** Templates that place a page type's components themselves; any other gets them after it (docs/site.md#templates). */
+/** Templates that place a page type's components themselves; any other gets them after it (docs/site/templates.md#templates). */
 export const PLACES_COMPONENTS: readonly TemplateName[] = ['class-page', 'species-page', 'subclass-page'];
 
 export type TemplateName = (typeof PAGE_TEMPLATES)[number] | keyof typeof STAT_BLOCK_CONFIGS;

@@ -68,7 +68,7 @@ describe('redirect pages', () => {
   });
 });
 
-describe('a type’s page (docs/site.md#gallery)', () => {
+describe('a type’s page (docs/site/gallery.md#gallery)', () => {
   const home = galleryConfig(rulesetRegistry(reg, 'dnd-5e-2024'));
   const spells = typeConfig(home, 'dnd-5e-2024/spell');
   const creatures = typeConfig(home, 'dnd-5e-2024/creature');

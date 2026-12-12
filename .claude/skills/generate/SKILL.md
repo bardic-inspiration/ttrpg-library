@@ -178,7 +178,7 @@ against it before pushing.
 - `summary` is one plain, factual line written for the entry, since the SRD
   has none. Omit `description`.
 - A stat block the SRD prints inside a spell or item goes in `statBlocks`,
-  written as printed, when the SRD has no creature entry of that name ([Spells](../../../docs/rulesets.md#spells)).
+  written as printed, when the SRD has no creature entry of that name ([Spells](../../../docs/rulesets/dnd-5e-2024.md#spells)).
   When it does (Animate Dead's Zombie), link the creature from the text with
   `{ref:creature/<id>}` if it's in the library, and leave the name as plain
   text if it isn't.
@@ -186,7 +186,7 @@ against it before pushing.
   the library or the ruleset's rules data, a plain string otherwise. Gear
   names SRD equipment, so it is a ref to it, with a `count` for a plural the
   SRD prints (`{ "ref": "equipment/javelin", "count": 6 }` for "Javelins
-  (6)"); a variant such as the Mage's "Wand" stays a plain string ([Creatures](../../../docs/rulesets.md#creatures)). Never create a dependency entry. A
+  (6)"); a variant such as the Mage's "Wand" stays a plain string ([Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures)). Never create a dependency entry. A
   qualifier the SRD prints after a name goes in the ref's `note`
   (`{ "ref": "spell/fireball", "note": "level 5 version" }`), or stays in the
   plain string (`"Lightning Bolt (level 5 version)"`) ([References](../../../docs/content-model.md#references)).
@@ -195,7 +195,7 @@ against it before pushing.
   "40 ft. (wolf form only)"). Don't work around the template for exact
   punctuation or layout; [SRD and custom entries](../../../docs/content-model.md#srd-and-custom-entries) "Formatting" lists what isn't matched.
 - An inline heading in rules text is bold italic: `***Regaining Charges.***`
-  ([Templates](../../../docs/site.md#templates)).
+  ([Templates](../../../docs/site/templates.md#templates)).
 - Set `source` to `"SRD 5.2"` and `author` to `"publisher"` (step 4).
 
 #### Import batches
@@ -234,9 +234,9 @@ Never modify, rename, or move an existing entry. This skill only adds files.
 ### Procedure: Characters
 
 A character is a preset: one legal build at one level, written as the
-choices that make it ([Characters](../../../docs/rulesets.md#characters)).
+choices that make it ([Characters](../../../docs/rulesets/dnd-5e-2024.md#characters)).
 The ruleset derives everything else, and the consistency checks reject a
-build that isn't legal ([Consistency checks](../../../docs/rulesets.md#consistency-checks)).
+build that isn't legal ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)).
 
 - **By request only.** Characters have no gap buckets, so a gap bucket
   never names one. An issue or an inline request does.
@@ -256,7 +256,7 @@ For each character:
    with its features, its `spellcasting`, `multiclass`, `grants`, and
    `training`, each subclass with its features, and each feat it takes,
    from `content/<ruleset>/<type>/<id>.json`. Read
-   [Grants](../../../docs/rulesets.md#grants) for what each one gives.
+   [Grants](../../../docs/rulesets/dnd-5e-2024.md#grants) for what each one gives.
 2. **Choose the build.** From the brief, choose the species, the
    background, and the classes in the order taken, each with its `level`
    (20 or less in all, no class twice) and its `subclass` exactly when its
@@ -305,7 +305,7 @@ no `summaryField`.
 
 A map is a placeholder place with named zones, written together with its
 diagram, an SVG the validator checks
-([Maps](../../../docs/rulesets.md#maps),
+([Maps](../../../docs/rulesets/dnd-5e-2024.md#maps),
 [Map diagrams](../../../docs/content-model.md#map-diagrams)). The diagram is
 an original placeholder, not art, so it needs no `ATTRIBUTION.md` credit.
 
@@ -377,10 +377,10 @@ In the PR's Entries table, a map's summary field is "—": the type has no
 
 An encounter is an arrangement of other entries: its parts, in the order
 the page reads, with any number of rosters and spawn tables
-([Encounters](../../../docs/rulesets.md#encounters)). The ruleset derives
+([Encounters](../../../docs/rulesets/dnd-5e-2024.md#encounters)). The ruleset derives
 its XP from the creatures and counts; this procedure writes the counts,
 dice, and E, never XP
-([Encounter difficulty](../../../docs/rulesets.md#encounter-difficulty)).
+([Encounter difficulty](../../../docs/rulesets/dnd-5e-2024.md#encounter-difficulty)).
 
 - **By request only.** Encounters have no gap buckets, so a gap bucket never
   names one. An issue or an inline request does.
@@ -470,7 +470,7 @@ Warnings list E with its note, the validator's warning for it.
 A module is an adventure a DM runs across one or more sessions, an
 arrangement of other entries: its parts in story order, its `arrangement`
 parts the encounters and modules it contains
-([Modules](../../../docs/rulesets.md#modules)). It's built from the
+([Modules](../../../docs/rulesets/dnd-5e-2024.md#modules)). It's built from the
 library and from the entries its own request adds, each written by its
 type's procedure. The ruleset derives its contents and counts, and each
 encounter's difficulty; this procedure writes refs, `length`, and

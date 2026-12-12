@@ -71,7 +71,7 @@ export const PUBLISHER = 'publisher';
 
 /**
  * The author filter's value for every homebrew entry, the Sources box beside Official
- * (docs/site.md#gallery "Filters"). No entry names it as its `author`.
+ * (docs/site/gallery.md#gallery "Filters"). No entry names it as its `author`.
  */
 export const HOMEBREW = 'homebrew';
 
@@ -100,12 +100,12 @@ export interface RulesetModule {
    */
   derive(type: string, stats: unknown, rules?: RulesData): Record<string, unknown>;
   /**
-   * Consistency checks for one entry's or primitive's schema-valid `stats` (docs/rulesets.md#consistency-checks),
+   * Consistency checks for one entry's or primitive's schema-valid `stats` (docs/rulesets/dnd-5e-2024.md#consistency-checks),
    * with the ruleset's rules data and whether the entry is official content.
    */
   check(type: string, stats: unknown, rules?: RulesData, context?: { official: boolean }): Issue[];
   /**
-   * Checks that read what an entry's refs point to (docs/rulesets.md#consistency-checks), such as a
+   * Checks that read what an entry's refs point to (docs/rulesets/dnd-5e-2024.md#consistency-checks), such as a
    * background's feat being an origin feat. They run after every ref resolves; `target` gives a
    * resolved target's type and stats, or undefined for one whose stats failed their schema, and `key`
    * is the entry's own `<type>/<id>`, for a check that walks refs back to it. Optional.

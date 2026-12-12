@@ -1,4 +1,4 @@
-// An entry's subtitle as plain text (docs/site.md#gallery "The table"): the line its stat block's
+// An entry's subtitle as plain text (docs/site/gallery.md#gallery "The table"): the line its stat block's
 // header shows under its name, "Large Aberration, Lawful Evil", read with the same helpers its
 // template uses, with refs read by name. A list row shows it under the name; a card when it says
 // more than the type's label.

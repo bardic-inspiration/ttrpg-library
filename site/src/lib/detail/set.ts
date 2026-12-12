@@ -1,5 +1,5 @@
 // A detail page's set, pager, set line, outside-the-set Reset, breadcrumb, swipe, and keys
-// (docs/site.md#detail-page, docs/site.md#breadcrumbs). Pure logic over library records and
+// (docs/site/detail.md#detail-page, docs/site/shell.md#breadcrumbs). Pure logic over library records and
 // session storage, so the island only renders and wires events.
 
 import { HOMEBREW, PUBLISHER } from '#rulesets/module.ts';

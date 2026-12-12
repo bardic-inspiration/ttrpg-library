@@ -1,4 +1,4 @@
-// A module's page (docs/site.md#templates "module-page", docs/site.md#parts): the spec's
+// A module's page (docs/site/templates.md#templates "module-page", docs/site/templates.md#parts): the spec's
 // five-room dungeon and the nested module that holds it open with the structured summary, render
 // each part in order, each ref as its `show` says, and count what they contain through nested
 // modules, on screen and in print. Contained entries list their modules under "Part of", and a

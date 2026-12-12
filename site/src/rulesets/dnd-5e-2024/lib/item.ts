@@ -1,5 +1,5 @@
-// Text for the dnd-5e-2024 magic item card in SRD 5.2 form (docs/rulesets.md#items,
-// docs/site.md#templates). Items have no derived values: charge costs, save DCs, and attack
+// Text for the dnd-5e-2024 magic item card in SRD 5.2 form (docs/rulesets/dnd-5e-2024.md#items,
+// docs/site/templates.md#templates). Items have no derived values: charge costs, save DCs, and attack
 // bonuses are authored, and are only formatted here. Optional fields display
 // by presence alone (docs/content-model.md#situational-fields).
 
@@ -20,7 +20,7 @@ function rarityText(s: ItemStats): Phrase {
 export type BaseLookup = (key: string) => { name: string; qualifier?: string; noun?: string; group: boolean } | undefined;
 
 /**
- * A base item's words (docs/rulesets.md#items), each target a link. `oneOf` reads its names joined
+ * A base item's words (docs/rulesets/dnd-5e-2024.md#items), each target a link. `oneOf` reads its names joined
  * by "or"; `any` reads "Any", then each target's qualifier (a group's) or name, joined by "or", with
  * the category's noun after a lone qualified group ("Any Melee Weapon"); `except` adds ", Except"
  * and its names, joined by "and". A link to a group reads its qualifier as display text.

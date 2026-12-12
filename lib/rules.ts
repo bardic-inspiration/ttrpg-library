@@ -303,7 +303,7 @@ export const ruleNames = (data: RulesData): Map<string, string> =>
   ]);
 
 /**
- * The primitives that get a gallery card (docs/site.md#gallery): those of a rules type that takes
+ * The primitives that get a gallery card (docs/site/gallery.md#gallery): those of a rules type that takes
  * extensions and is in the type registry, so they sit beside the type's custom entries.
  */
 export const cardedPrimitives = (data: RulesData, registered: (type: string) => boolean): Primitive[] => {

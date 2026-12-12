@@ -1,5 +1,5 @@
 // The site's one table (docs/site/components.md#component-reference), in three layouts:
-//  - `list`: a type's list (docs/site.md#gallery "The table"): a bookmark, Name with its subtitle, the
+//  - `list`: a type's list (docs/site/gallery.md#gallery "The table"): a bookmark, Name with its subtitle, the
 //    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
 //    columns hide as the table's container narrows. Without `onSort` and `onCollect`, it's the table the
 //    page shows without JavaScript: no sort buttons and no bookmarks.
@@ -37,7 +37,7 @@ export interface ListTableProps {
   rows?: RowHandlers;
 }
 
-/** How a list's rows or cards respond (docs/site.md#gallery "Keyboard"). */
+/** How a list's rows or cards respond (docs/site/gallery.md#gallery "Keyboard"). */
 export interface RowHandlers {
   /** The previewed entry's URL, whose row is marked selected. */
   selected?: string;

@@ -28,7 +28,7 @@ export const saveDc = (pb: number, mod: number, adjust = 0): number => 8 + attac
 const proficiencyMultiplier = (proficiency: Proficiency | undefined): number =>
   proficiency === 'expertise' ? 2 : proficiency === 'proficient' ? 1 : 0;
 
-/** U+2212, the minus sign SRD 5.2 prints (docs/rulesets.md#creature-display-forms). */
+/** U+2212, the minus sign SRD 5.2 prints (docs/rulesets/dnd-5e-2024.md#creature-display-forms). */
 export const MINUS = '\u2212';
 
 /** `+2`, `+0`, `−1`, with U+2212 for negatives. Display only. */
@@ -163,7 +163,7 @@ export function deriveCreature(stats: CreatureStats, tables: Tables): DerivedCre
 
 /**
  * The ability modifiers and saves of each stat block embedded in a spell or
- * magic item (docs/rulesets.md#items, docs/rulesets.md#spells). Everything else in one is authored as
+ * magic item (docs/rulesets/dnd-5e-2024.md#items, docs/rulesets/dnd-5e-2024.md#spells). Everything else in one is authored as
  * printed. These blocks have no save proficiencies, so a save is the modifier.
  */
 export function deriveStatBlocks(blocks: StatBlock[] | undefined, tables: Tables): { statBlocks?: DerivedStatBlock[] } {

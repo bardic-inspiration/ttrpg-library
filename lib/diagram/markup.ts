@@ -1,4 +1,4 @@
-// A map's diagram as the site shows it (docs/site.md#templates "map-page", docs/site.md#gallery
+// A map's diagram as the site shows it (docs/site/templates.md#templates "map-page", docs/site/gallery.md#gallery
 // "Cards"): the checked SVG (docs/content-model.md#map-diagrams) rewritten for the page, each zone a
 // link to its entry in the zone list, or for a card's thumbnail, with no ids or links. A diagram
 // that fails its checks is never rewritten, so nothing unchecked reaches a page.

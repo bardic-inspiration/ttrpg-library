@@ -1,4 +1,4 @@
-// The Collection (docs/site.md#gallery "Collection and set actions"): the entries a reader has gathered
+// The Collection (docs/site/gallery.md#gallery "Collection and set actions"): the entries a reader has gathered
 // to print or download, in the order they were added. It lives in the browser's local storage,
 // keyed by `<ruleset>/<type>/<id>`, so it survives page changes and reloads. Every read and write
 // is wrapped: with storage blocked, the Collection lasts only for the page. It isn't in the URL.

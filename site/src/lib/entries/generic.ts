@@ -1,4 +1,4 @@
-// `stats` as labeled lines for the generic template (docs/site.md#templates), for a
+// `stats` as labeled lines for the generic template (docs/site/templates.md#templates), for a
 // type with no template of its own, and for a primitive's section on its rules page. It formats stored values only, by
 // presence alone (docs/content-model.md#situational-fields): an omitted key has no line, and a present one
 // always does, even at 0 or false.

@@ -1,4 +1,4 @@
-// Filtering, search, sort, and value counts (docs/site.md#gallery). Pure functions
+// Filtering, search, sort, and value counts (docs/site/gallery.md#gallery). Pure functions
 // over library.json records, so the island stays a thin view.
 
 import { fold } from '#lib/text.ts';
@@ -57,7 +57,7 @@ export function matchedFilters(config: GalleryConfig, filters: Map<string, Filte
 }
 
 /**
- * Records passing the filters (docs/site.md#gallery "Filters"): in the ruleset set's scope
+ * Records passing the filters (docs/site/gallery.md#gallery "Filters"): in the ruleset set's scope
  * (`scopeMatcher`), then every other active filter (AND across filters, OR within one). Skipping
  * one path skips that filter; skipping one of the ruleset set's skips the whole set, so a ruleset,
  * source, or author counts what checking it adds.
@@ -70,7 +70,7 @@ export function applyFilters(records: LibraryRecord[], filters: Map<string, Matc
 }
 
 /**
- * Whether a record is in the ruleset set's scope (docs/site.md#gallery "Filters"): the ruleset
+ * Whether a record is in the ruleset set's scope (docs/site/gallery.md#gallery "Filters"): the ruleset
  * filter holds its ruleset, Official holds it when it's official, and Homebrew when it isn't. The
  * Source and Author values under Homebrew narrow the homebrew entries as any filter narrows, and a
  * value there brings Homebrew in with it, as a link to a homebrew source's entries does.
@@ -92,7 +92,7 @@ function scopeMatcher(scope: Map<string, MatchedValue>): (record: LibraryRecord)
 }
 
 /**
- * Records whose name contains the query (docs/site.md#gallery "Search"), ignoring case and
+ * Records whose name contains the query (docs/site/gallery.md#gallery "Search"), ignoring case and
  * accents. A blank query leaves the records as they are.
  */
 export function searchNames(records: LibraryRecord[], q: string): LibraryRecord[] {
@@ -146,7 +146,7 @@ export function sortRecords(records: LibraryRecord[], key: SortKey, config: Gall
 
 export interface Chip {
   key: string;
-  /** The stored form, shown as stored (docs/site.md#gallery "Filters"). */
+  /** The stored form, shown as stored (docs/site/gallery.md#gallery "Filters"). */
   stored: string | number | boolean;
   count: number;
 }

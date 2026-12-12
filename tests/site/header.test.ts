@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The page header's search, Collection, and Export (docs/site.md#page-header): off the Library,
+// The page header's search, Collection, and Export (docs/site/shell.md#page-header): off the Library,
 // search opens the Library with the query when submitted; on the Library, the gallery's own search,
 // which heads its menu, filters as the reader types. The Collection's drawer groups, removes, and
 // closes, and its foot exports and clears the Collection alone, on every page.
@@ -99,7 +99,7 @@ describe('the Library search', () => {
   });
 });
 
-describe('the search field’s dropdown (docs/site.md#search)', () => {
+describe('the search field’s dropdown (docs/site/search.md#search)', () => {
   const SEARCH = `${BASE}dnd-5e-2024/creature/`;
   const library = (query: string) =>
     render(
@@ -263,7 +263,7 @@ describe('the drawer’s foot (docs/export.md#controls)', () => {
   });
 });
 
-describe('the Collection button and drawer (docs/site.md#the-collection)', () => {
+describe('the Collection button and drawer (docs/site/collection.md#the-collection)', () => {
   const library = (query = '?f.type=class') =>
     render(
       h('div', null, h(HeaderActions, { base: BASE, library: true }), h(Gallery, { indexUrl: '', base: BASE, records, initialQuery: whole(query) })),

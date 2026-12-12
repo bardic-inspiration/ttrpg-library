@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A range facet's min and max inputs (docs/site.md#gallery "Filters"), rendered into happy-dom and typed
+// A range facet's min and max inputs (docs/site/gallery.md#gallery "Filters"), rendered into happy-dom and typed
 // into as a reader does: fractions and decimals pass through text that doesn't parse yet ("1/", "1."),
 // which must neither clear the filter nor be rewritten under the reader's cursor.
 import { h, render } from 'preact';
@@ -68,7 +68,7 @@ afterEach(() => {
   root.remove();
 });
 
-describe('range inputs (docs/site.md#gallery "Filters")', () => {
+describe('range inputs (docs/site/gallery.md#gallery "Filters")', () => {
   it('takes a fraction typed into CR Min', () => {
     const min = input(CR, 'min');
     focus(min);

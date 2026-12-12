@@ -1,4 +1,4 @@
-// dnd-5e-2024 equipment (docs/rulesets.md#equipment): its derived values, its consistency checks,
+// dnd-5e-2024 equipment (docs/rulesets/dnd-5e-2024.md#equipment): its derived values, its consistency checks,
 // and the checks on an item's base item, which read the ruleset's equipment groups.
 
 import type { Issue } from '../module.ts';
@@ -40,7 +40,7 @@ export function deriveEquipment(stats: EquipmentStats, rules: RulesData | undefi
 const has = (stats: EquipmentStats, property: string): boolean =>
   (stats.weapon?.properties ?? []).some((p) => p.ref === `weapon-property/${property}`);
 
-/** Equipment checks (docs/rulesets.md#consistency-checks "Equipment"). The leaf-group check is the validator's. */
+/** Equipment checks (docs/rulesets/dnd-5e-2024.md#consistency-checks "Equipment"). The leaf-group check is the validator's. */
 export function checkEquipment(stats: EquipmentStats, rules: RulesData | undefined): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
@@ -83,7 +83,7 @@ export function checkEquipment(stats: EquipmentStats, rules: RulesData | undefin
   return issues;
 }
 
-/** Base item checks (docs/rulesets.md#consistency-checks "Item"): what each list may name. */
+/** Base item checks (docs/rulesets/dnd-5e-2024.md#consistency-checks "Item"): what each list may name. */
 export function checkBaseItem(base: BaseItem, rules: RulesData | undefined): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Interactive ClassProgression island (docs/site.md#detail-page): slider navigation across levels 1–20,
+// Interactive ClassProgression island (docs/site/detail.md#detail-page): slider navigation across levels 1–20,
 // full/half/pact/non-caster stats, empty levels, later subclass levels, deduplicated earlier features,
 // fallback table hiding/print-restore toggling, and lean PreviewEntry fragments.
 import { readdir, readFile } from 'node:fs/promises';
