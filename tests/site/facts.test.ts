@@ -2,8 +2,8 @@
 // preview's trait tiles read the same data as the class hero strip, and the spell preview's the
 // same lines as the spell sheet.
 import { describe, expect, it } from 'vitest';
-import { entryNames, loadEntries, refPaths } from '#site/lib/library.ts';
-import { loadRules } from '#site/lib/rules.ts';
+import { entryNames, loadEntries, refPaths } from '#site/lib/data/library.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
 import { classGlanceData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { spellLines } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { ClassStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';

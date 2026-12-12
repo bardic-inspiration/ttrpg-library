@@ -7,9 +7,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { FacetData, Registry } from '#site/lib/gallery/config.ts';
-import { pageRules } from '#site/lib/print.ts';
-import { fetchFresh } from '#site/lib/fetch-fresh.ts';
-import { loadPrintRun, type PrintRun } from '#site/lib/print-run.ts';
+import { pageRules } from '#site/lib/print/urls.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import { loadPrintRun, type PrintRun } from '#site/lib/print/run.ts';
 import PrintIcon from '#site/icons/Print.tsx';
 import Button from '../shared/Button.tsx';
 import './print-view.css';

@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { readTokens, resolveToken, tokensIn } from '#site/lib/design-tokens.ts';
-import { entryNames, loadLibrary } from '#site/lib/library.ts';
+import { readTokens, resolveToken, tokensIn } from '#site/styleguide/design-tokens.ts';
+import { entryNames, loadLibrary } from '#site/lib/data/library.ts';
 import { createContainer } from './container.ts';
 import { fixtureLibrary, withoutContents } from './library-fixtures.ts';
 

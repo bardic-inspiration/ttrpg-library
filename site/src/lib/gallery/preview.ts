@@ -2,8 +2,8 @@
 // "The preview pane", "Keyboard", "Opening an entry"). Pure, or wrapped storage writes, so the island
 // only renders them.
 
-import { cartKey } from '../cart.ts';
-import { splitNameHeader } from '../detail.ts';
+import { cartKey } from '../collection/store.ts';
+import { splitNameHeader } from '../detail/detail.ts';
 import { isHomebrew } from './list.ts';
 import type { LibraryRecord } from './config.ts';
 

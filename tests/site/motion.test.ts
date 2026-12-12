@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readTokens, resolveToken, tokensIn } from '#site/lib/design-tokens.ts';
+import { readTokens, resolveToken, tokensIn } from '#site/styleguide/design-tokens.ts';
 
 const read = (file: string) => readTokens(readFileSync(new URL(`../../site/src/styles/tokens/${file}`, import.meta.url), 'utf8'));
 const primitives = read('primitives.css');

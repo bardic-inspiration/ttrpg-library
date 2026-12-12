@@ -6,8 +6,8 @@
 // the styles (layouts/Base.astro).
 import type { GetStaticPaths } from 'astro';
 import CaptureSource from '#site/components/detail/CaptureSource.astro';
-import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/library.ts';
-import { loadRules, primitiveCards } from '#site/lib/rules.ts';
+import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules/data.ts';
 
 export const partial = true;
 

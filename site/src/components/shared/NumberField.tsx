@@ -2,11 +2,11 @@
 // input held to a range. Each valid entry reports at once, held to the range, so what depends on it
 // stays current while the reader types; the box shows what was typed until focus leaves it, and then
 // the value in force. Text that holds no number reports nothing. With a mouse or pen, pressing the label or the
-// box and dragging up or down scrubs the value (lib/scrub.ts); a press that doesn't move still focuses the box
+// box and dragging up or down scrubs the value (lib/shared/scrub.ts); a press that doesn't move still focuses the box
 // to type in. On touch the box must be tapped first, and then it scrubs; the rest of the field scrolls the page.
 import { useRef, useState } from 'preact/hooks';
-import { clampInt, parseInt10 } from '#site/lib/int.ts';
-import { SCRUB_THRESHOLD, startScrub, type Scrub } from '#site/lib/scrub.ts';
+import { clampInt, parseInt10 } from '#site/lib/shared/int.ts';
+import { SCRUB_THRESHOLD, startScrub, type Scrub } from '#site/lib/shared/scrub.ts';
 import './shared.css';
 
 export interface NumberFieldProps {

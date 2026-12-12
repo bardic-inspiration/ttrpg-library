@@ -4,8 +4,8 @@
 
 import type { StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
 import type { ActionBlock } from './creature.ts';
-import { present } from '#site/lib/display.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import { present } from '#site/lib/entries/display.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 
 /** The ability table's rows, as a creature's are. */
 export { abilityRows } from './creature.ts';

@@ -4,7 +4,7 @@
 // labeled button. An island copies on click; rendered statically from Astro, the button carries
 // `data-copy-id` or `data-copy-href` for `initCopyLinks` to handle.
 import LinkIcon from '#site/icons/Link.tsx';
-import { copyHref, copyLink } from '#site/lib/copy-link.ts';
+import { copyHref, copyLink } from '#site/lib/shared/copy-link.ts';
 import Button, { type ButtonVariant } from './Button.tsx';
 
 export interface CopyLinkButtonProps {

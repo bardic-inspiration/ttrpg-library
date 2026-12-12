@@ -185,7 +185,7 @@ caller styles it.
   they are its `<li>` items. A page sets `--card-min-width` on a gallery
   to resize its columns.
   With `cycle` and `cards`, the cards are a pool and the collection is one
-  centered row of them (`CardCycle.tsx`, rules in `lib/card-cycle.ts`),
+  centered row of them (`CardCycle.tsx`, rules in `lib/shared/card-cycle.ts`),
   whatever `layout` says:
   - **Alignment.** `align` sets where the row sits when it has room to spare:
     `left`, `center` (the default), or `right`. A phone's single card is always
@@ -281,7 +281,7 @@ caller styles it.
   optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
 - **Tabs** (`Tabs.astro`, with progressive
-  enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
+  enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
   and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only. `Tabs.astro` renders
@@ -303,7 +303,7 @@ caller styles it.
   the accent bar under them (`--page-hero-accent` over `--accent`). Its slots
   are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
   art. A detail page's hero is `wide` for classes, subclasses, and modules, and
-  `site/src/lib/hero-slots.ts` says, by template name, which hero part
+  `site/src/lib/detail/hero-slots.ts` says, by template name, which hero part
   fills each slot. A rules page and the Extensions page use it for their
   title block.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
@@ -342,8 +342,8 @@ caller styles it.
   page scrolls freely past an unfocused field. A
   short range moves a step per fixed distance, scaled to the range; a wide range
   takes bigger steps (1, 10, 100, 1000) the longer a stroke runs, and a fall
-  slows as the value nears zero. `lib/int.ts` holds the parsing and the clamp,
-  and `lib/scrub.ts` the scrubbing.
+  slows as the value nears zero. `lib/shared/int.ts` holds the parsing and the clamp,
+  and `lib/shared/scrub.ts` the scrubbing.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
   named by its `label`, which heads it as a small uppercase label. Escape
@@ -354,7 +354,7 @@ caller styles it.
   it ([Gallery](../site.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
 - **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
-  with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
+  with the same markup; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
   color with `--source-band-radius`, holding a solid status tag, the source's
@@ -385,7 +385,7 @@ caller styles it.
   `target` (a section id on the page, or a full href; none is the page) and a
   `title` that the toast names. `icon` is a ghost icon alone, `labeled` a
   button reading "Copy link". One helper copies and confirms in the toast
-  (`copyLink` in `site/src/lib/copy-link.ts`); the buttons in a rules page's
+  (`copyLink` in `site/src/lib/shared/copy-link.ts`); the buttons in a rules page's
   static markup carry `data-copy-id` and share one delegated listener.
 - **LevelBadge** (`LevelBadge.astro`), the one level marker. `medal`: a small
   word over a number on a timeline, solid or outlined, or empty as a dot; with
@@ -463,7 +463,7 @@ caller styles it.
   preview class chips, and a table's casting-time and class pills use it
   ([Landing page](../site.md#landing-page), [Detail page](../site.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
-  `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
+  `site/src/lib/shared/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
   on every page ([The frame](../site.md#the-frame)): `role="status"`, polite,
   fixed at the bottom center `--toast-offset` above the safe area, in paper on

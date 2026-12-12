@@ -13,8 +13,8 @@ import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' 
 import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
 import ClassProgression from '#site/rulesets/dnd-5e-2024/templates/parts/ClassProgression.tsx';
 import { classProgressionData, initSubclassCards, type ClassProgressionData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
-import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/library.ts';
-import { rulesData } from '#site/lib/rules.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

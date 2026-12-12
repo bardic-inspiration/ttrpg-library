@@ -7,8 +7,8 @@
 // the current page carries `aria-current="page"`; on a detail page, its type's.
 import { ATTRIBUTION_URL, REPO_URL } from '#lib/site.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { currentLink, sourcePath } from '#site/lib/contents.ts';
-import { loadContents } from '#site/lib/contents-load.ts';
+import { currentLink, sourcePath } from '#site/lib/shell/sidebar.ts';
+import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
 import Count from '../shared/Count.tsx';

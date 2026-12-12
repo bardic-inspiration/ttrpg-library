@@ -93,7 +93,7 @@ Collection, and shows only while the Collection holds entries.
   own print ([Accordion pages](site.md#accordion-pages)).
 - **A page type** is a type that lists components
   ([content-model.md](content-model.md#components); `isPageType` in
-  `site/src/lib/library.ts`). It has no capture fragment, so PNG skips it
+  `site/src/lib/data/library.ts`). It has no capture fragment, so PNG skips it
   ([PNG](#png)). The print view renders it in `print` mode, with every
   section open.
 - **The export report.** After a download that left something out, the status
@@ -129,7 +129,7 @@ computed numbers, so translators read `derived` rather than recomputing.
 - **Files.** One entry downloads as `<id>.png`. Several download as one zip,
   `library-<YYYYMMDD>.png.zip` dated by the reader's clock, holding
   `<type>-<id>.png` per entry, in Collection order. The zip is written by
-  `site/src/lib/zip.ts`, which stores each image as is, since a PNG is already
+  `site/src/exporters/zip.ts`, which stores each image as is, since a PNG is already
   compressed. If any fragment fails to load or any capture fails, nothing
   downloads, and the status names the entry.
 - **Scope.** PNG is among the Collection's export formats while it holds a card entry. A
@@ -140,7 +140,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   ([Print](#print)): bare markup (`components/detail/CaptureSource.astro`)
   holding the art when present, the template in `capture` mode, and the short
   SRD attribution as a footer. A primitive with a gallery card has one too. At
-  export, `site/src/lib/capture.ts` fetches only the Collection's fragments, puts
+  export, `site/src/exporters/capture.ts` fetches only the Collection's fragments, puts
   each in an off-screen, inert host, waits for fonts and art, captures it,
   and removes the host; `html-to-image` loads only then. Every page carries
   the fragments' styles (`layouts/Base.astro` imports the capture source), so
@@ -173,10 +173,10 @@ computed numbers, so translators read `derived` rather than recomputing.
   (`components/print/PrintEntry.astro`) as bare markup. A primitive with a
   gallery card ([site.md](site.md#gallery)) has one too, in its type's
   template, as a custom one of its type prints (`fragmentEntries` in
-  `site/src/lib/rules.ts`). A type list's preview fragments, in `screen`
+  `site/src/lib/rules/data.ts`). A type list's preview fragments, in `screen`
   mode, are emitted for the same entries ([Gallery](site.md#gallery) "The
   preview pane"). The print view
-  (`components/print/PrintView.tsx`, logic in `site/src/lib/print.ts` and
+  (`components/print/PrintView.tsx`, logic in `site/src/lib/print/urls.ts` and
   `print-run.ts`) resolves its entries against `library.json`, fetches only
   their fragments, and inserts them. Page weight follows the selection, not the
   library. If an id names no entry, a fragment fails to load, or nothing
@@ -352,7 +352,7 @@ module.
   module per exporter.
 - `lib/translators/`: the translator interface (`types.ts`) and one
   folder per target; `site/src/components/export/ExportReport.tsx`.
-- `site/src/lib/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
+- `site/src/exporters/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
   `site/src/components/export/` (Export and the report),
   `site/src/components/detail/CaptureSource.astro`, `site/src/components/print/`,
   and the fragment pages under `site/src/pages/print/` and

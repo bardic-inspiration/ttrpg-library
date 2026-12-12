@@ -10,8 +10,8 @@ import { dirname, join } from 'node:path';
 import type { RulesData } from '#lib/rules.ts';
 import type { RulesetDefinition, RulesetModule } from '#rulesets/module.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
-import { loadLibrary, type Entry } from '#site/lib/library.ts';
-import { rulesContext, rulesData } from '#site/lib/rules.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { rulesContext, rulesData } from '#site/lib/rules/data.ts';
 import { FIXTURES } from '../helpers.ts';
 
 export const RULES_FIXTURE = join(FIXTURES, 'rules');

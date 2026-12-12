@@ -1,8 +1,8 @@
 import { createContainer } from './container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import type { Entry } from '#site/lib/library.ts';
-import { templateFor } from '#site/lib/template.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();
@@ -267,7 +267,7 @@ describe('generic template (docs/site.md#templates)', () => {
 describe('the registry names a template that resolves (docs/site.md#templates)', () => {
   it('maps every `template` in config/types.json to a page template or a config', async () => {
     const registry = (await import('#config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
-    const { PAGE_TEMPLATES } = await import('#site/lib/template.ts');
+    const { PAGE_TEMPLATES } = await import('#site/lib/entries/template.ts');
     const { STAT_BLOCK_CONFIGS } = await import('#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts');
     const names = Object.values(registry).flatMap(({ types }) => Object.values(types).flatMap(({ template }) => (template === undefined ? [] : [template])));
     expect(names.length).toBeGreaterThan(0);

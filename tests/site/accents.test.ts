@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import registry from '#config/types.json' with { type: 'json' };
-import { readTokens, resolveToken, tokensIn } from '#site/lib/design-tokens.ts';
+import { readTokens, resolveToken, tokensIn } from '#site/styleguide/design-tokens.ts';
 
 const read = (file: string) => readTokens(readFileSync(new URL(`../../site/src/styles/tokens/${file}`, import.meta.url), 'utf8'));
 const content = readFileSync(new URL('../../site/src/styles/tokens/content.css', import.meta.url), 'utf8');

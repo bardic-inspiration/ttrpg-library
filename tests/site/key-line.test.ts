@@ -6,8 +6,8 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import { sentenceSlots, type PhraseBook } from '#lib/wording/index.ts';
 import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { FilterDef, Registry } from '#site/lib/gallery/config.ts';
-import { keyLine, keyLineKey, slotName } from '#site/lib/key-line.ts';
-import { landingRecords } from '#site/lib/landing-load.ts';
+import { keyLine, keyLineKey, slotName } from '#site/lib/entries/key-line.ts';
+import { landingRecords } from '#site/lib/landing/load.ts';
 
 const registry = registryJson as unknown as Registry;
 const records = landingRecords(registry);

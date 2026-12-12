@@ -12,8 +12,8 @@ import { buildIndex } from '#scripts/build-index/index.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import type { RulesetSchemas } from '#site/lib/gallery/facet-data.ts';
-import { loadLibrary, type Entry } from '#site/lib/library.ts';
-import { rulesData } from '#site/lib/rules.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
 import { FIXTURES } from '../helpers.ts';
 

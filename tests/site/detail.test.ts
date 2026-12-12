@@ -10,11 +10,11 @@ import EntryActions from '#site/components/detail/EntryActions.tsx';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import EntryMargin from '#site/components/detail/EntryMargin.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
-import { copyLink } from '#site/lib/copy-link.ts';
-import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail.ts';
+import { copyLink } from '#site/lib/shared/copy-link.ts';
+import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail/detail.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/library.ts';
-import { buildMarginIndex } from '#site/lib/margin.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
+import { buildMarginIndex } from '#site/lib/detail/margin.ts';
 import { createContainer } from './container.ts';
 import { fixtureLibrary, textOf } from './library-fixtures.ts';
 

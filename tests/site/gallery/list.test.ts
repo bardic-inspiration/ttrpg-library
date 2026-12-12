@@ -6,8 +6,8 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import { galleryConfig, typeKey, type FilterDef, type Registry } from '#site/lib/gallery/config.ts';
 import { activeChips, cell, clearAll, countLine, groupRecords, headerSort, narrowed, presetText, rangeText } from '#site/lib/gallery/list.ts';
 import { parseQuery, typeConfig } from '#site/lib/gallery/state.ts';
-import { addAllToCart, type CartStore } from '#site/lib/cart.ts';
-import { ADD_LIMIT, addAllLabel, addedMessage } from '#site/lib/collection.ts';
+import { addAllToCart, type CartStore } from '#site/lib/collection/store.ts';
+import { ADD_LIMIT, addAllLabel, addedMessage } from '#site/lib/collection/view.ts';
 import { record } from './helpers.ts';
 
 const registry = registryJson as unknown as Registry;

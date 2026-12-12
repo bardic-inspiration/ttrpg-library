@@ -31,7 +31,7 @@ import CollectionDrawer from '../components/cart/CollectionDrawer.tsx';
 import Dialog from '../components/shared/Dialog.tsx';
 import Floating from '../components/shared/Floating.tsx';
 import PanelHead from '../components/shared/PanelHead.tsx';
-import { cartTarget } from '../lib/gallery/selection.ts';
+import { cartTarget } from '../lib/collection/selection.ts';
 import Bookmark from '../components/cart/Bookmark.tsx';
 import BookmarkIcon from '../icons/Bookmark.tsx';
 import PlusIcon from '../icons/Plus.tsx';
@@ -64,8 +64,8 @@ import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/shared/Card.tsx';
 import CardGallery from '../components/shared/CardGallery.tsx';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters.tsx';
-import { keyLine } from '../lib/key-line.ts';
-import { phraseBook } from '../lib/phrases.ts';
+import { keyLine } from '../lib/entries/key-line.ts';
+import { phraseBook } from '../lib/data/phrases.ts';
 import { sourceNames } from '../lib/gallery/list.ts';
 import { isDefaultScope } from '../lib/gallery/state.ts';
 import '../components/gallery/gallery.css';
@@ -76,12 +76,12 @@ import { libraryMenu } from '../lib/gallery/menu.ts';
 import registryJson from '#config/types.json';
 import { buildIndex } from '#scripts/build-index/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
-import { readTokens, resolveToken, tokensIn, type TokenDecl } from '../lib/design-tokens.ts';
-import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/library.ts';
+import { readTokens, resolveToken, tokensIn, type TokenDecl } from './design-tokens.ts';
+import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/data/library.ts';
 import { readFileSync } from 'node:fs';
 import Facts from '../components/shared/Facts.astro';
 import DataTable from '../components/shared/DataTable.tsx';
-import { escapeHtml } from '../lib/markdown.ts';
+import { escapeHtml } from '../lib/entries/markdown.ts';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
 import semanticCss from '../styles/tokens/semantic.css?raw';
 import componentsCss from '../styles/tokens/components.css?raw';
@@ -728,7 +728,7 @@ const modes = ['screen', 'capture'] as const;
 </Base>
 
 <script>
-  import { showToast } from '../lib/toast.ts';
+  import { showToast } from '../lib/shared/toast.ts';
 
   for (const button of document.querySelectorAll<HTMLElement>('[data-sg-toast]')) {
     button.addEventListener('click', () => showToast(button.dataset.sgToast ?? ''));

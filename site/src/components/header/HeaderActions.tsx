@@ -6,15 +6,15 @@
 // A landing page has its own search field, so the top bar leaves search out there.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { cartKey } from '#site/lib/cart.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
 import { galleryConfig, NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { homeRuleset } from '#site/lib/gallery/library-url.ts';
-import { keyLine } from '#site/lib/key-line.ts';
-import { phraseBook } from '#site/lib/phrases.ts';
-import { typeKey } from '#site/lib/type-key.ts';
-import { cartTarget, setTarget, type TargetEntry } from '#site/lib/gallery/selection.ts';
-import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/library-view.ts';
-import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/palette.ts';
+import { keyLine } from '#site/lib/entries/key-line.ts';
+import { phraseBook } from '#site/lib/data/phrases.ts';
+import { typeKey } from '#site/lib/data/type-key.ts';
+import { cartTarget, setTarget, type TargetEntry } from '#site/lib/collection/selection.ts';
+import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/data/library-view.ts';
+import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/search/search.ts';
 import SearchIcon from '#site/icons/Search.tsx';
 import CollectionDrawer, { type CollectionEntry } from '../cart/CollectionDrawer.tsx';
 import { useCart } from '../cart/useCart.ts';

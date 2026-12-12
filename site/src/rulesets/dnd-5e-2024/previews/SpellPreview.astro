@@ -4,8 +4,8 @@
 // effect prose, Higher-Level / Cantrip Upgrade Callout, linked class chips, and any embedded stat
 // block. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
 import type { DerivedStatBlock, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { present } from '#site/lib/display.ts';
-import type { LoadedEntry } from '#site/lib/library.ts';
+import { present } from '#site/lib/entries/display.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
 import { previewMetaLine, spellLines } from '../lib/spell.ts';
 import { url } from '#site/lib/url.ts';
 import { sayText } from '../lib/wording.ts';

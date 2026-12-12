@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 import SetActions from '#site/components/export/SetActions.tsx';
 import { configuredChoices, modules } from '#site/exporters/index.ts';
 import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '#site/exporters/io.ts';
-import { cartKey } from '#site/lib/cart.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
 import type { LibraryRecord } from '#site/lib/gallery/config.ts';
-import { setTarget } from '#site/lib/gallery/selection.ts';
+import { setTarget } from '#site/lib/collection/selection.ts';
 import { fixtureLibrary } from '../library-fixtures.ts';
 import { record } from './helpers.ts';
 

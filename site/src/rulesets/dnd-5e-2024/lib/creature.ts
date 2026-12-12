@@ -9,13 +9,13 @@
 import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { renderTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
-import { present, whenPresent } from '#site/lib/display.ts';
+import { present, whenPresent } from '#site/lib/entries/display.ts';
 import { formatCr } from '#lib/format.ts';
-import { escapeMarkdown } from '#site/lib/markdown.ts';
-import { refOrTextName } from '#site/lib/refs.ts';
+import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
+import { refOrTextName } from '#site/lib/entries/ref-groups.ts';
 import { vocabularyName } from '#lib/wording/book.ts';
 import { capitalize, concat, joinWith, link, list, name, phrases, pluralLink, pluralOf, say, sayMarkdown, sayText, titleCase, toMarkdown, toPlain, withNote } from './wording.ts';
-import type { PropertyLine } from '#site/lib/template.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import type {
   Action,
   CreatureStats,

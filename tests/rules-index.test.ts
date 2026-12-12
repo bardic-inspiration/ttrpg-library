@@ -7,9 +7,9 @@ import { anchorId, ruleKey, rulePaths, ruleNames } from '../lib/rules.ts';
 import { loadRegistry, loadRuleset } from '../scripts/validate/schema.ts';
 import { validateLibrary } from '../scripts/validate/index.ts';
 import { GET } from '../site/src/pages/data/[ruleset]/rules.json.ts';
-import { buildRulesIndex } from '../site/src/lib/rules-index.ts';
-import { sectionId } from '../site/src/lib/accordion.ts';
-import { renderMarkdown } from '../site/src/lib/markdown.ts';
+import { buildRulesIndex } from '../site/src/lib/search/rules-index.ts';
+import { sectionId } from '../site/src/lib/entries/accordion.ts';
+import { renderMarkdown } from '../site/src/lib/entries/markdown.ts';
 
 describe('rules index (data/<ruleset>/rules.json)', () => {
   it('emits every primitive, group, and titled prose section across every rules page, with no link lists', async () => {

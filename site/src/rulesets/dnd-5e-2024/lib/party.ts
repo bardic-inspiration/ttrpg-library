@@ -2,7 +2,7 @@
 // were added, for the encounter page's difficulty calculator. It lives in local storage, wrapped as the
 // cart is (docs/site.md#gallery "Cart and set actions"), so it carries from one encounter to the next.
 // Every read and write is wrapped: with storage blocked, the party lasts only for the page.
-import { clampInt } from '#site/lib/int.ts';
+import { clampInt } from '#site/lib/shared/int.ts';
 
 /** The local storage key the party is kept under. */
 export const PARTY_STORAGE_KEY = 'ttrpg-library:party';

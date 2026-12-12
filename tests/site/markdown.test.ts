@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from '#site/lib/markdown.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 
 describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
   it('renders the subset: paragraphs, bold, italic, and lists', () => {

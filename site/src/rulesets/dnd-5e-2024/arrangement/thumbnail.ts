@@ -3,7 +3,7 @@
 import { thumbnailDiagram } from '#lib/diagram/markup.ts';
 import { entryKey } from '#lib/refs.ts';
 import type { ArrangementContext } from '../lib/arrangement.ts';
-import type { LoadedEntry } from '#site/lib/library.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
 import { url } from '#site/lib/url.ts';
 
 export function thumbnail({ entry }: LoadedEntry, context: Pick<ArrangementContext, 'diagram'>, zone?: string): { diagram: string } | { src: string } | undefined {

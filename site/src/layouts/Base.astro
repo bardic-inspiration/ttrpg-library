@@ -38,9 +38,9 @@ import Breadcrumb from '../components/shell/Breadcrumb.astro';
 import MenuIcon from '../icons/Menu.tsx';
 import Button from '../components/shared/Button.astro';
 import Toast from '../components/shared/Toast.astro';
-import { isPageType } from '../lib/library.ts';
-import { breadcrumbTrail, isDetailPage } from '../lib/breadcrumb.ts';
-import { redirectScript } from '../lib/redirects.ts';
+import { isPageType } from '../lib/data/library.ts';
+import { breadcrumbTrail, isDetailPage } from '../lib/shell/breadcrumb.ts';
+import { redirectScript } from '../lib/data/redirects.ts';
 import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url.ts';
 import type { Registry } from '../lib/gallery/config.ts';
 import { headerFacetData } from '../lib/gallery/facet-data.ts';
@@ -149,9 +149,9 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
 </html>
 
 <script>
-  import { initDrawer } from '../lib/drawer.ts';
+  import { initDrawer } from '../lib/shell/drawer.ts';
   import { clearSet } from '../lib/gallery/preview.ts';
-  import { recordRecent } from '../lib/palette.ts';
+  import { recordRecent } from '../lib/search/search.ts';
 
   const shell = document.querySelector<HTMLElement>('.shell');
   // Every page that isn't a detail page ends any active set on load (docs/site.md#detail-page).

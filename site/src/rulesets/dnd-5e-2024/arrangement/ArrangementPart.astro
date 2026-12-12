@@ -5,14 +5,14 @@ import './arrangement.css';
 // some; shown as a card, it embeds the target's type template at the part's heading level. Where
 // the page shows the Library's cards, a link or thumbnail is the target's Library card instead, its
 // name at the part's heading level.
-import { renderInlineMarkdown } from '#site/lib/markdown.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { arrangementCard, refView, type ArrangementContext } from '../lib/arrangement.ts';
 import type { Show } from '#rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import Heading from '#site/components/templates/parts/Heading.astro';
 import CardGallery from '#site/components/shared/CardGallery.tsx';
 import Media from '#site/components/shared/Media.tsx';
-import { partGallery } from '#site/lib/entry-card.ts';
+import { partGallery } from '#site/lib/gallery/entry-card.ts';
 import { thumbnail } from './thumbnail.ts';
 
 interface Props {

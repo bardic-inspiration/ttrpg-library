@@ -7,10 +7,10 @@ import { describe, expect, it } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { ruleNames } from '#lib/rules.ts';
-import { loadRules } from '#site/lib/rules.ts';
-import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing.ts';
-import { landingRecords, loadLanding } from '#site/lib/landing-load.ts';
-import type { SourceItem } from '#site/lib/contents.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing/landing.ts';
+import { landingRecords, loadLanding } from '#site/lib/landing/load.ts';
+import type { SourceItem } from '#site/lib/shell/sidebar.ts';
 import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;

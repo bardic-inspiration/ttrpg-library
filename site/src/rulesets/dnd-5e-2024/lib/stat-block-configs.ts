@@ -33,16 +33,16 @@ import {
   spellcastingBlock,
   type ActionBlock,
 } from './creature.ts';
-import { genericLines } from '#site/lib/generic.ts';
-import { present, whenPresent } from '#site/lib/display.ts';
+import { genericLines } from '#site/lib/entries/generic.ts';
+import { present, whenPresent } from '#site/lib/entries/display.ts';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE, featHeading } from './feat.ts';
 import { chargesLine, spellLine, subtitleMarkdown } from './item.ts';
-import type { Entry } from '#site/lib/library.ts';
-import type { TextRefs } from '#site/lib/markdown.ts';
-import { baseLookup, loadRules } from '#site/lib/rules.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import type { TextRefs } from '#site/lib/entries/markdown.ts';
+import { baseLookup, loadRules } from '#site/lib/rules/data.ts';
 import { cantripUpgradeLabel, higherLevelsLabel, levelLine, spellLines } from './spell.ts';
 import { abilityRows as blockAbilityRows, coreLines, detailLines, itemSections } from './stat-block.ts';
-import type { PropertyLine, TemplateMode, TemplateProps } from '#site/lib/template.ts';
+import type { PropertyLine, TemplateMode, TemplateProps } from '#site/lib/entries/template.ts';
 
 /** The parts a config can list; `StatBlockParts` maps each to its component. */
 export type PartName =

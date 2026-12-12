@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import EntryCart from '#site/components/cart/EntryCart.tsx';
 import ExportReport, { reportStatus } from '#site/components/export/ExportReport.tsx';
 import { configuredChoices, menuChoices, modules } from '#site/exporters/index.ts';
-import { isPageType } from '#site/lib/library.ts';
+import { isPageType } from '#site/lib/data/library.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 
 const lib = await fixtureLibrary();

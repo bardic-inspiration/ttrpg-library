@@ -2,15 +2,15 @@
 // A ruleset's landing page (docs/site.md#landing-page), static: the logo,
 // a wide search, the quick reference as term chips, the chapters as tiles, the rules pages (#rules)
 // as entry rows, the sources as books linking to their pages (#sources), and the entries added most
-// recently as entry rows. Its data comes from lib/landing-load.ts; type accents come from each
+// recently as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
 // item's data-type.
 import type { Registry } from '#site/lib/gallery/config.ts';
-import { sourcePath } from '#site/lib/contents.ts';
-import { loadLanding } from '#site/lib/landing-load.ts';
+import { sourcePath } from '#site/lib/shell/sidebar.ts';
+import { loadLanding } from '#site/lib/landing/load.ts';
 import { defaultType, typePath } from '#site/lib/gallery/library-url.ts';
 import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
-import { recentLine } from '#site/lib/landing.ts';
+import { recentLine } from '#site/lib/landing/landing.ts';
 import SearchIcon from '#site/icons/Search.tsx';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.astro';

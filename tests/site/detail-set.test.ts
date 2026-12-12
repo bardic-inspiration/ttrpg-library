@@ -6,7 +6,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import EntrySetNav from '#site/components/detail/EntrySetNav.tsx';
-import { isDetailPage } from '#site/lib/breadcrumb.ts';
+import { isDetailPage } from '#site/lib/shell/breadcrumb.ts';
 import {
   detailBreadcrumb,
   hasOpenOverlay,
@@ -18,7 +18,7 @@ import {
   summarizeFilters,
   swipeDirection,
   type DetailEntry,
-} from '#site/lib/detail-set.ts';
+} from '#site/lib/detail/set.ts';
 import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
 import { typeFacetData } from '#site/lib/gallery/facet-data.ts';
 import {
@@ -33,7 +33,7 @@ import {
   sourceSet,
   type SessionStore,
 } from '#site/lib/gallery/preview.ts';
-import { TOAST_ID, TOAST_SHOWN } from '#site/lib/toast.ts';
+import { TOAST_ID, TOAST_SHOWN } from '#site/lib/shared/toast.ts';
 import { record } from './gallery/helpers.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 

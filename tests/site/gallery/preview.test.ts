@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { buildIndex } from '#scripts/build-index/index.ts';
-import { cartKey } from '#site/lib/cart.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
 import {
   SET_STORAGE_KEY,
   activation,
@@ -17,7 +17,7 @@ import {
   step,
   withoutNameHeader,
 } from '#site/lib/gallery/preview.ts';
-import { fragmentEntries, loadRules } from '#site/lib/rules.ts';
+import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
 import { FIXTURES } from '#tests/helpers.ts';
 import { fixtureLibrary } from '../library-fixtures.ts';
 import { record } from './helpers.ts';
@@ -73,7 +73,7 @@ describe('preview fragments', () => {
   it('renders a dedicated class preview with trait tiles, 20-row features table, and subclass links', async () => {
     const { createContainer } = await import('../container.ts');
     const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
-    const { entryNames, loadEntries, refPaths } = await import('#site/lib/library.ts');
+    const { entryNames, loadEntries, refPaths } = await import('#site/lib/data/library.ts');
     const { url } = await import('#site/lib/url.ts');
     const rules = loadRules();
     const all = loadEntries(rules);
@@ -115,7 +115,7 @@ describe('preview fragments', () => {
   it('renders a dedicated spell preview for leveled spells and cantrips with seal, 4 tiles, Callout, class chips, and embedded stat blocks', async () => {
     const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
     const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
-    const { entryNames, loadEntries, refPaths } = await import('#site/lib/library.ts');
+    const { entryNames, loadEntries, refPaths } = await import('#site/lib/data/library.ts');
     const { url } = await import('#site/lib/url.ts');
     const rules = loadRules();
     const all = loadEntries(rules);

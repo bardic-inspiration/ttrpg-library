@@ -8,7 +8,7 @@
 // Cell kinds render through one map (`CELLS`), so a new kind is an entry there.
 import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type SortKey } from '#site/lib/gallery/config.ts';
 import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '#site/lib/gallery/list.ts';
-import { cartKey } from '#site/lib/cart.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
 import Bookmark from '../cart/Bookmark.tsx';
 import Die from '#site/icons/Die.tsx';
 import { Chip, SortButton } from './Controls.tsx';

@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import Base from '#site/layouts/Base.astro';
-import { redirectScript } from '#site/lib/redirects.ts';
+import { redirectScript } from '#site/lib/data/redirects.ts';
 import { renderPreact } from './container.ts';
 
 const ATTRIBUTION =
@@ -182,7 +182,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site.md#the-frame)', async () => {
-    const { readTokens } = await import('#site/lib/design-tokens.ts');
+    const { readTokens } = await import('#site/styleguide/design-tokens.ts');
     const layout = await readFile(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
     const tokens = await readFile(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');
     const rulesPage = await readFile(join(import.meta.dirname, '../../site/src/components/rules/RulesPage.astro'), 'utf8');

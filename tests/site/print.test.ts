@@ -6,9 +6,9 @@ import { readFile } from 'node:fs/promises';
 import { print } from '#site/exporters/print.ts';
 import type { ExportItem } from '#site/exporters/types.ts';
 import { facetData } from '#site/lib/gallery/facet-data.ts';
-import { loadPrintRun, selectEntries } from '#site/lib/print-run.ts';
-import { loadRules, primitiveCards } from '#site/lib/rules.ts';
-import { readTokens, tokensIn } from '#site/lib/design-tokens.ts';
+import { loadPrintRun, selectEntries } from '#site/lib/print/run.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules/data.ts';
+import { readTokens, tokensIn } from '#site/styleguide/design-tokens.ts';
 import {
   SHORT_ATTRIBUTION,
   cssString,
@@ -16,7 +16,7 @@ import {
   pageRules,
   parsePrintQuery,
   printUrl,
-} from '#site/lib/print.ts';
+} from '#site/lib/print/urls.ts';
 import { fixtureRecords, record, registry, whole } from './gallery/helpers.ts';
 import { fixtureLibrary } from './library-fixtures.ts';
 

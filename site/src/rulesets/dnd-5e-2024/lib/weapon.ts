@@ -4,9 +4,9 @@
 import { byName, type GroupTree, type Primitive } from '#lib/rules.ts';
 import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { costText, damageText, propertyDetail, weightText } from './equipment.ts';
-import { escapeHtml, escapeMarkdown, renderMarkdown, withDice, type TextRefs } from '#site/lib/markdown.ts';
-import type { RulesContext } from '#site/lib/rules.ts';
-import type { RulesListEntry, RulesListItem } from '#site/lib/rules-list.ts';
+import { escapeHtml, escapeMarkdown, renderMarkdown, withDice, type TextRefs } from '#site/lib/entries/markdown.ts';
+import type { RulesContext } from '#site/lib/rules/data.ts';
+import type { RulesListEntry, RulesListItem } from '#site/lib/rules/list.ts';
 import { nounFor, pluralOf, sayText } from './wording.ts';
 
 /** The most magic items a weapon's preview lists. */

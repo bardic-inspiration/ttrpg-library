@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
-import { groupRefs, splitHomebrew, type RefTarget } from '#site/lib/refs.ts';
+import { groupRefs, splitHomebrew, type RefTarget } from '#site/lib/entries/ref-groups.ts';
 
 const targets = new Map<string, RefTarget>([
   ['spell/frost-lance', { type: 'spell', name: 'Frost Lance', path: 'dnd-5e-2024/spell/frost-lance/', official: false }],

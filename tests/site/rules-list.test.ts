@@ -8,7 +8,7 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RulesList from '#site/components/rules/RulesList.tsx';
-import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules-list.ts';
+import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
 
 const legacy = [
   {

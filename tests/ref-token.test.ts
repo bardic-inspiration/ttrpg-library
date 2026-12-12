@@ -4,8 +4,8 @@
 import { rm } from 'node:fs/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '../scripts/validate/index.ts';
-import { renderInlineMarkdown, renderMarkdown } from '../site/src/lib/markdown.ts';
-import { refOrTextName } from '../site/src/lib/refs.ts';
+import { renderInlineMarkdown, renderMarkdown } from '../site/src/lib/entries/markdown.ts';
+import { refOrTextName } from '../site/src/lib/entries/ref-groups.ts';
 import { plainRefs, textRefs } from '#lib/translators/open5e/text.ts';
 import { cinderHound, frostLance, tempLibrary, wandOfFrostLances } from './helpers.ts';
 

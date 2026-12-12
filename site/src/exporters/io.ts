@@ -1,7 +1,7 @@
 // Default browser IO for exporters: fetch, a Blob download through a
 // temporary link, the clock, opening a page, and a DOM capture of the detail page's capture
 // source (loaded only when a capture runs).
-import { fetchFresh } from '../lib/fetch-fresh.ts';
+import { fetchFresh } from '../lib/data/fetch-fresh.ts';
 import type { EntryKey, ExportFile, ExportIO, ExportItem, ExportOptions, ExportReport, Exporter } from './types.ts';
 import { zoneKey } from '#lib/refs.ts';
 
@@ -28,7 +28,7 @@ export function resolveIO(options: ExportOptions): ExportIO {
     fetch: fetchFresh,
     download: downloadFile,
     now: () => new Date(),
-    capture: async (request) => (await import('../lib/capture.ts')).captureEntry(request),
+    capture: async (request) => (await import('./capture.ts')).captureEntry(request),
     open: openPage,
     ...options.io,
   };

@@ -2,8 +2,8 @@
 // The sheet of a simple entry type (docs/site.md#templates): the stat block, its header, then the
 // parts its config in lib/stat-block-configs.ts lists, in order.
 import { STAT_BLOCK_CONFIGS, type PartContext, type PartName, type StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
-import { rulesetModule } from '#site/lib/library.ts';
-import type { TemplateProps } from '#site/lib/template.ts';
+import { rulesetModule } from '#site/lib/data/library.ts';
+import type { TemplateProps } from '#site/lib/entries/template.ts';
 import StatBlock from './parts/StatBlock.astro';
 import StatBlockHeader from './parts/StatBlockHeader.astro';
 import StatBlockParts from './parts/StatBlockParts.astro';

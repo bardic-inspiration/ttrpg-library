@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import RecentSearches from '#site/components/header/RecentSearches.tsx';
 import { NO_FACET_DATA, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
-import { cartKey } from '#site/lib/cart.ts';
-import { RECENT_STORAGE_KEY } from '#site/lib/palette.ts';
+import { cartKey } from '#site/lib/collection/store.ts';
+import { RECENT_STORAGE_KEY } from '#site/lib/search/search.ts';
 import { fixtureRecords } from './gallery/helpers.ts';
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

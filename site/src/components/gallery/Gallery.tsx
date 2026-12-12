@@ -5,7 +5,7 @@
 // with the preview pane beside them or over them. The logic lives in lib/gallery/; this file is the view.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import { fetchFresh } from '#site/lib/fetch-fresh.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '#site/lib/gallery/config.ts';
 import { isActive, isDefaultScope, parseQuery, toQuery, typeConfig, typeValue, withoutType, type FilterValue, type GalleryState } from '#site/lib/gallery/state.ts';
 import { libraryMenu } from '#site/lib/gallery/menu.ts';
@@ -13,15 +13,15 @@ import { applyFilters, computeView, matchedFilters } from '#site/lib/gallery/vie
 import { activeChips, clearAll, countLine, narrowed, sourceNames } from '#site/lib/gallery/list.ts';
 import { rulesetRegistry } from '#site/lib/gallery/library-url.ts';
 import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, saveSet, step } from '#site/lib/gallery/preview.ts';
-import type { SourceBandData } from '#site/lib/source-band.ts';
-import { keyLine, keyLineKey } from '#site/lib/key-line.ts';
-import { phraseBook } from '#site/lib/phrases.ts';
+import type { SourceBandData } from '#site/lib/shared/source-band.ts';
+import { keyLine, keyLineKey } from '#site/lib/entries/key-line.ts';
+import { phraseBook } from '#site/lib/data/phrases.ts';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '#site/icons/Table.tsx';
 import CardsIcon from '#site/icons/Cards.tsx';
-import { cartKey, pruneCart } from '#site/lib/cart.ts';
-import { collect, collectAll } from '#site/lib/collection.ts';
-import { publishView } from '#site/lib/library-view.ts';
+import { cartKey, pruneCart } from '#site/lib/collection/store.ts';
+import { collect, collectAll } from '#site/lib/collection/view.ts';
+import { publishView } from '#site/lib/data/library-view.ts';
 import { useCart } from '../cart/useCart.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';

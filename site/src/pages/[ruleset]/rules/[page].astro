@@ -3,8 +3,8 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '#site/layouts/Base.astro';
 import RulesPage from '#site/components/rules/RulesPage.astro';
-import { loadEntries } from '#site/lib/library.ts';
-import { loadRules, rulesContext } from '#site/lib/rules.ts';
+import { loadEntries } from '#site/lib/data/library.ts';
+import { loadRules, rulesContext } from '#site/lib/rules/data.ts';
 
 export const getStaticPaths = (() => {
   const rules = loadRules();

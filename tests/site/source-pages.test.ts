@@ -7,11 +7,11 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
-import type { ChapterGroup, SourceItem } from '#site/lib/contents.ts';
-import { loadContents } from '#site/lib/contents-load.ts';
-import { loadSourcePages, type SourcePage } from '#site/lib/landing-load.ts';
-import type { LandingRecord } from '#site/lib/landing.ts';
-import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '#site/lib/source-page.ts';
+import type { ChapterGroup, SourceItem } from '#site/lib/shell/sidebar.ts';
+import { loadContents } from '#site/lib/shell/sidebar-load.ts';
+import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
+import type { LandingRecord } from '#site/lib/landing/landing.ts';
+import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '#site/lib/landing/source-page.ts';
 import { renderPreact } from './container.ts';
 
 const registry = registryJson as unknown as Registry;

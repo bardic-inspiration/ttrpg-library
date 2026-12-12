@@ -9,8 +9,8 @@
 // is a dot timeline (docs/content-model.md#directives). Without either, the output is the markdown alone.
 import { Lexer, type Tokens } from 'marked';
 import { listTimelines, splitDirectives, type Segment } from '#lib/directives/parse.ts';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/markdown.ts';
-import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules-list.ts';
+import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
 import { url } from '#site/lib/url.ts';
 import RulesList from '#site/components/rules/RulesList.tsx';
 import Callout from '#site/components/shared/Callout.astro';
