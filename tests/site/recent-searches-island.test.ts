@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The Recent Searches modal's markup (docs/site.md#recent-searches): its listbox holds only the
+// The Recent Searches modal's markup (docs/site/search.md#recent-searches): its listbox holds only the
 // recently viewed entries, its loading and empty messages sit outside the listbox as a status, and
 // its preview is a labeled region.
 import { h, render } from 'preact';

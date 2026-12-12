@@ -1,4 +1,4 @@
-// The contents sidebar's data (docs/site.md#contents-sidebar): a ruleset's chapters, grouped by
+// The contents sidebar's data (docs/site/shell.md#contents-sidebar): a ruleset's chapters, grouped by
 // its registry `chapters` with a last "Variant Rules" group for types no group names, and its sources,
 // official first, then by count. Pure functions over the library's records, so the sidebar and its
 // tests read the same rules.
@@ -31,7 +31,7 @@ export interface SourceItem {
   name: string;
   /** Its entries' shared `source`; none for entries counted by author alone. */
   source?: string;
-  /** Its page's last path segment, unique in the ruleset (docs/site.md#source-pages). */
+  /** Its page's last path segment, unique in the ruleset (docs/site/landing.md#source-pages). */
   slug: string;
   official: boolean;
   /** Who it's by: the ruleset's publisher for official content, else the entries' author. */

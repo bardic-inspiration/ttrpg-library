@@ -1,4 +1,4 @@
-// Text for a dnd-5e-2024 character's profile (docs/rulesets.md#characters, docs/site.md#templates): its
+// Text for a dnd-5e-2024 character's profile (docs/rulesets/dnd-5e-2024.md#characters, docs/site/templates.md#templates): its
 // identity, combat, skill, proficiency, attack, spellcasting, feature, and equipment lines, composed
 // from its stats and derived values through the phrase book. Every number arrives from the derived
 // values; nothing here computes a rules value.
@@ -101,7 +101,7 @@ export const multiclassTraining = (d: Character, names: Map<string, string>): st
 /**
  * One equipped weapon's attack as markdown, led by its linked name as an inline heading:
  * "***Longsword.*** +6 to hit, 1d8 + 3 Slashing damage, or 1d10 + 3 two-handed; Versatile; Mastery: Sap",
- * each minus printed as U+2212 (docs/rulesets.md#creature-display-forms).
+ * each minus printed as U+2212 (docs/rulesets/dnd-5e-2024.md#creature-display-forms).
  */
 export function attackText(a: CharacterAttack): string {
   const damage = say('creature.damage', { amount: printMinus(a.damage.display), type: name('damageType', a.damage.type) });

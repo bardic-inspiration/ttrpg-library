@@ -113,7 +113,7 @@ function loadRepoRules(
 }
 
 /**
- * Validates every entry under `root` (docs/rulesets.md#consistency-checks): JSON, the envelope and
+ * Validates every entry under `root` (docs/rulesets/dnd-5e-2024.md#consistency-checks): JSON, the envelope and
  * `stats` schemas, a known ruleset and type, then the ruleset-independent and
  * ruleset consistency checks. Errors fail; warnings are reported only.
  */
@@ -327,7 +327,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     if (rulesType) issues.push(...checkExtensionLinks(entry as Parameters<typeof checkExtensionLinks>[0], repoPath(file), ends));
   }
 
-  // Checks that read a ref's target (docs/rulesets.md#consistency-checks), once every ref resolves.
+  // Checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), once every ref resolves.
   const targets = new Map(linkable.map((l) => [entryKey(l), l]));
   const target = (key: string) => {
     const found = targets.get(key);

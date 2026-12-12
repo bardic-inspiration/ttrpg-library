@@ -1,4 +1,4 @@
-// Search (docs/site.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
+// Search (docs/site/search.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
 // items, deduplication of carded primitives, accent-insensitive matching, highlight ranges, and
 // recent storage.
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-// What the contents sidebar shows of one ruleset (docs/site.md#contents-sidebar), read once per
+// What the contents sidebar shows of one ruleset (docs/site/shell.md#contents-sidebar), read once per
 // build: every page renders the sidebar, so the library is read and counted once, not per page.
 
 import type { Registry } from '../gallery/config.ts';

@@ -48,7 +48,7 @@ interface ExportReport {
   the set scope (`configuredChoices` in the registry), since it acts on the
   Collection. The site has no entry-scope control; the exporters keep their entry
   scope for a single entry's file names. An exporter's `types` are
-  `<ruleset>/<type>` keys, as the type filter's are ([site.md](site.md#gallery)),
+  `<ruleset>/<type>` keys, as the type filter's are ([site.md](site/gallery.md#gallery)),
   so a type of another ruleset with the same id, such as a fixture ruleset's
   `creature`, isn't covered; Open5e reports the rest itself. Export fetches
   each entry's export bundle ([site.md](site.md#index-build)), so an exporter
@@ -73,7 +73,7 @@ interface ExportReport {
 ### Controls
 
 The one export control is the foot of the Collection's drawer, on every page
-([The Collection](site.md#the-collection);
+([The Collection](site/collection.md#the-collection);
 `components/export/SetActions.tsx`). It acts on the Collection, and only the
 Collection, and shows only while the Collection holds entries.
 
@@ -84,13 +84,13 @@ Collection, and shows only while the Collection holds entries.
   centered in its cell. PNG shows while the Collection holds a card entry.
   Pressing one runs it; the formats are disabled while one runs.
 - **Clear collection**, a link button under them, empties the Collection
-  ([The Collection](site.md#the-collection)).
+  ([The Collection](site/collection.md#the-collection)).
 - **Detail pages** have no export controls of their own, only the Collection
-  button ([Detail page](site.md#detail-page)); a single entry is exported
+  button ([Detail page](site/detail.md#detail-page)); a single entry is exported
   by collecting it.
 - **Rules pages** have no export: they're for reference on the web
-  ([Rules pages](site.md#rules-pages)). Their sections open for the browser's
-  own print ([Accordion pages](site.md#accordion-pages)).
+  ([Rules pages](site/rules.md#rules-pages)). Their sections open for the browser's
+  own print ([Accordion pages](site/rules.md#accordion-pages)).
 - **A page type** is a type that lists components
   ([content-model.md](content-model.md#components); `isPageType` in
   `site/src/lib/data/library.ts`). It has no capture fragment, so PNG skips it
@@ -167,14 +167,14 @@ computed numbers, so translators read `derived` rather than recomputing.
   gallery's order. The page is given the build's facet data, as the Library's
   island is (`libraryFacetData` in `site/src/lib/gallery/facet-data.ts`), so
   a group filter matches every group in it and a ref facet sorts by its
-  targets' names ([site.md](site.md#gallery)).
+  targets' names ([site.md](site/gallery.md#gallery)).
 - **Print fragments.** The build emits each entry's print fragment at
   `print/<ruleset>/<type>/<id>/`: the template in `print` mode
   (`components/print/PrintEntry.astro`) as bare markup. A primitive with a
-  gallery card ([site.md](site.md#gallery)) has one too, in its type's
+  gallery card ([site.md](site/gallery.md#gallery)) has one too, in its type's
   template, as a custom one of its type prints (`fragmentEntries` in
   `site/src/lib/rules/data.ts`). A type list's preview fragments, in `screen`
-  mode, are emitted for the same entries ([Gallery](site.md#gallery) "The
+  mode, are emitted for the same entries ([Gallery](site/gallery.md#gallery) "The
   preview pane"). The print view
   (`components/print/PrintView.tsx`, logic in `site/src/lib/print/urls.ts` and
   `print-run.ts`) resolves its entries against `library.json`, fetches only

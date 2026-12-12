@@ -1,4 +1,4 @@
-// The preview pane, the list's keyboard, and opening an entry from a type's list (docs/site.md#gallery
+// The preview pane, the list's keyboard, and opening an entry from a type's list (docs/site/gallery.md#gallery
 // "The preview pane", "Keyboard", "Opening an entry"). Pure, or wrapped storage writes, so the island
 // only renders them.
 
@@ -41,7 +41,7 @@ export const onControl = (target: EventTarget | null): boolean =>
 /** The preview's foot line: the entry's source, with "by <author>" for homebrew. */
 export const footSource = (record: LibraryRecord, source: string): string => (isHomebrew(record) ? `${source} · by ${record.author}` : source);
 
-/** The session storage key the list's or source's set is handed to a detail page under (docs/site.md#detail-page). */
+/** The session storage key the list's or source's set is handed to a detail page under (docs/site/detail.md#detail-page). */
 export const SET_STORAGE_KEY = 'ttrpg-library:set';
 
 /** The session storage key a type's list saves its query under, for a detail page opened from elsewhere. */

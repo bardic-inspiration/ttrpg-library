@@ -1,4 +1,4 @@
-// The toolbar's filter buttons (docs/site.md#gallery "Filters"): Source, then the type's registry
+// The toolbar's filter buttons (docs/site/gallery.md#gallery "Filters"): Source, then the type's registry
 // `filters`. A toggle filter is a pressed button in the toolbar itself; every other opens a non-modal
 // popover under its button holding its control: chips, checkboxes (with Find above more than eight),
 // a combobox's checkboxes (always with Find), a range's Min and Max with its presets, or the Sources

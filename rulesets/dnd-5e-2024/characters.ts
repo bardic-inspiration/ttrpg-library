@@ -1,4 +1,4 @@
-// Characters for dnd-5e-2024 (docs/rulesets.md#characters): what a build derives from its own stats,
+// Characters for dnd-5e-2024 (docs/rulesets/dnd-5e-2024.md#characters): what a build derives from its own stats,
 // and what it derives from the entries its refs name, which the build resolves before deriving.
 
 import type { LinkedEntry, LinkedLibrary } from '../module.ts';
@@ -63,11 +63,11 @@ export function equipmentOf(library: LinkedLibrary, equipped: { ref: string; bas
 const hasProperty = (stats: EquipmentStats, property: string): boolean =>
   (stats.weapon?.properties ?? []).some((p) => p.ref === `weapon-property/${property}`);
 
-/** The option a character's `choices` name under an entry, if any (docs/rulesets.md#grants). */
+/** The option a character's `choices` name under an entry, if any (docs/rulesets/dnd-5e-2024.md#grants). */
 export const optionOf = (stats: CharacterStats, ref: string): string | undefined => (stats.choices ?? []).find((c) => c.source.ref === ref && c.option !== undefined)?.option;
 
 /**
- * An entry's grants as a character takes them (docs/rulesets.md#grants): a choice's named option's
+ * An entry's grants as a character takes them (docs/rulesets/dnd-5e-2024.md#grants): a choice's named option's
  * grants in its place, and a feat grant's `or` in place of the feat when the option names it.
  */
 export function chosenGrants(grants: Grant[], option: string | undefined): Grant[] {
@@ -102,7 +102,7 @@ interface ItemEffect {
 }
 
 /**
- * The modifiers of the equipped items (docs/rulesets.md#item-modifiers): each item's, when it's
+ * The modifiers of the equipped items (docs/rulesets/dnd-5e-2024.md#item-modifiers): each item's, when it's
  * attuned or doesn't require attunement.
  */
 function itemEffects(library: LinkedLibrary, stats: CharacterStats): ItemEffect[] {
@@ -137,11 +137,11 @@ const largerDie = (a: string, b: string): string => {
 };
 
 /**
- * What a character derives from the entries it names (docs/rulesets.md#characters): its final
+ * What a character derives from the entries it names (docs/rulesets/dnd-5e-2024.md#characters): its final
  * scores, saves, skills, Passive Perception, Hit Points, Initiative, Speed, Armor Class, attacks,
  * spellcasting and slots, and its features and proficiencies by source, each with the modifiers of
- * the features, feats, and traits it has (docs/rulesets.md#modifiers) and of its equipped items
- * (docs/rulesets.md#item-modifiers).
+ * the features, feats, and traits it has (docs/rulesets/dnd-5e-2024.md#modifiers) and of its equipped items
+ * (docs/rulesets/dnd-5e-2024.md#item-modifiers).
  */
 export function deriveCharacterLinked(stats: CharacterStats, library: LinkedLibrary, tables: Tables): LinkedCharacter {
   const level = totalLevel(stats);

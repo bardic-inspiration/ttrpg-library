@@ -1,4 +1,4 @@
-// Rules pages and links to rules on the site (docs/site.md#rules-pages, docs/content-model.md#references),
+// Rules pages and links to rules on the site (docs/site/rules.md#rules-pages, docs/content-model.md#references),
 // rendered from the fixture ruleset.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';

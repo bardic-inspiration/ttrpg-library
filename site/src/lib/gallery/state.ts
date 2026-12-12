@@ -1,4 +1,4 @@
-// Gallery view state and its query string (docs/site.md#gallery "URL state"):
+// Gallery view state and its query string (docs/site/gallery.md#gallery "URL state"):
 // `?q=frost&sort=stats.cr:desc&f.stats.creatureType=dragon,fiend&f.stats.cr=2..8`.
 
 import { RULESET, TYPE, activeType, defaultScope, filterDef, isScopePath, parseSortKey, sortChoices, valueKind, type FilterDef, type GalleryConfig, type SortKey } from './config.ts';
@@ -21,7 +21,7 @@ export interface GalleryState {
 export const typeValue = (key: string): FilterValue => ({ kind: 'enum', values: [key.toLowerCase()] });
 
 /**
- * A type page's gallery (docs/site.md#gallery): fixed to one type, `<ruleset>/<type>`, which it
+ * A type page's gallery (docs/site/gallery.md#gallery): fixed to one type, `<ruleset>/<type>`, which it
  * opens on in the type's registry `defaultSort`.
  */
 export function typeConfig(config: GalleryConfig, key: string): GalleryConfig {
@@ -55,7 +55,7 @@ export const initialState = (config: GalleryConfig): GalleryState => ({
 const sameValues = (a: FilterValue | undefined, b: FilterValue | undefined): boolean =>
   a?.kind === 'enum' && b?.kind === 'enum' ? a.values.length === b.values.length && a.values.every((v) => b.values.includes(v)) : a === b;
 
-/** Whether the ruleset set is the default one (docs/site.md#gallery "Filters"). */
+/** Whether the ruleset set is the default one (docs/site/gallery.md#gallery "Filters"). */
 export function isDefaultScope(filters: ReadonlyMap<string, FilterValue>): boolean {
   const fallback = defaultScope();
   const active = [...filters].filter(([path, value]) => isScopePath(path) && isActive(value));
@@ -105,7 +105,7 @@ const enumValuesOf = (raw: string, def: FilterDef): string[] => [
 /**
  * Reads a query string into gallery state. The type filter holds one type: the first the URL names
  * that the Library has, else the default type. Filters on paths the active type's menu doesn't offer,
- * unknown parameters, sorts the type doesn't offer (docs/site.md#gallery "Sort"), and malformed values
+ * unknown parameters, sorts the type doesn't offer (docs/site/gallery.md#gallery "Sort"), and malformed values
  * are ignored. The last sort offered wins. A query naming any of the ruleset set's filters sets the
  * whole set, so `f.ruleset=` with no value empties it; otherwise the set is the default.
  */

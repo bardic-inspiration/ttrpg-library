@@ -24,7 +24,7 @@ describe('the Export menu (docs/export.md#controls)', () => {
   });
 });
 
-describe('a detail page’s Collection button (docs/site.md#the-collection)', () => {
+describe('a detail page’s Collection button (docs/site/collection.md#the-collection)', () => {
   it('is the primary "Add to collection" button alone, with no Print or Download', () => {
     const { entry } = lib.byId('cinder-hound');
     const html = renderToString(h(CollectButton, { entry, ready: true }));

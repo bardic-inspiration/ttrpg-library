@@ -98,7 +98,7 @@ function actionValues(derived: DerivedAction | undefined): string | undefined {
   return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
-/** A dnd-5e-2024 creature's AC, derived HP, and each action's derived values (docs/rulesets.md#creatures). */
+/** A dnd-5e-2024 creature's AC, derived HP, and each action's derived values (docs/rulesets/dnd-5e-2024.md#creatures). */
 function creatureValues(name: string, stats: CreatureStats, derived: DerivedCreature): string[] {
   const lines = [`**${name}**: AC ${acLine(stats)}, HP ${hpLine(derived)}`];
   const lists: [Action[] | undefined, DerivedAction[]][] = [

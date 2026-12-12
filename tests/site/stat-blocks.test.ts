@@ -1,4 +1,4 @@
-// Stat blocks embedded in spells and magic items (docs/rulesets.md#embedded-stat-blocks, docs/rulesets.md#embedded-stat-blocks, docs/site.md#templates):
+// Stat blocks embedded in spells and magic items (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks, docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks, docs/site/templates.md#templates):
 // the authored shape validates, derives only ability modifiers and saves, and
 // renders inside the card on every surface. Summon Dragon is the SRD case.
 import { readFile, rm } from 'node:fs/promises';
@@ -33,7 +33,7 @@ const sprite = () => ({
   actions: [{ name: 'Chill', text: '*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 5 feet.' }],
 });
 
-describe('statBlocks schema (docs/rulesets.md#embedded-stat-blocks, docs/rulesets.md#embedded-stat-blocks)', () => {
+describe('statBlocks schema (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks, docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks)', () => {
   it('accepts an authored block on a spell and on a magic item, and derives only modifiers and saves', async () => {
     const spell = await frostLance();
     spell.stats.statBlocks = [sprite()];
@@ -62,7 +62,7 @@ describe('statBlocks schema (docs/rulesets.md#embedded-stat-blocks, docs/ruleset
     expect(errors.map((e) => e.message)).toContainEqual(expect.stringMatching(pattern));
   });
 
-  it('prints an Initiative line after AC when the block has one, as written (docs/rulesets.md#shared-definitions)', () => {
+  it('prints an Initiative line after AC when the block has one, as written (docs/rulesets/dnd-5e-2024.md#shared-definitions)', () => {
     const block = { ...sprite(), ac: '11', initiative: '+1 (11)', hp: '19 (3d10 + 3)' };
     expect(coreLines(block)).toEqual([
       { label: 'AC', value: '11' },
@@ -73,7 +73,7 @@ describe('statBlocks schema (docs/rulesets.md#embedded-stat-blocks, docs/ruleset
   });
 });
 
-describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site.md#templates)', async () => {
+describe('Summon Dragon (docs/content-model.md#srd-and-custom-entries, docs/site/templates.md#templates)', async () => {
   const entry = JSON.parse(await readFile(join(PROJECT_ROOT, 'content/dnd-5e-2024/spell/summon-dragon.json'), 'utf8')) as Entry;
   const all = loadLibrary([entry]);
   const loaded = all[0]!;

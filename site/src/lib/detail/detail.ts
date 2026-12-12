@@ -1,4 +1,4 @@
-// Lines and helpers for the detail page (docs/site.md#detail-page): provenance, hero eyebrow and
+// Lines and helpers for the detail page (docs/site/detail.md#detail-page): provenance, hero eyebrow and
 // subtitle extraction, and Copy link. Source issues aren't shown: an entry page links nothing on
 // GitHub outside the contents sidebar's foot.
 

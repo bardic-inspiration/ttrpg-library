@@ -37,7 +37,7 @@
         "minLength": 1
       },
       "noun": {
-        "description": "A category's singular noun, such as \"Weapon\", added after a lone group's qualifier where the ruleset words one (docs/rulesets.md#items).",
+        "description": "A category's singular noun, such as \"Weapon\", added after a lone group's qualifier where the ruleset words one (docs/rulesets/dnd-5e-2024.md#items).",
         "type": "string",
         "minLength": 1
       },

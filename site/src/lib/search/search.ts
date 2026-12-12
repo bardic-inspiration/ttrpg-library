@@ -1,4 +1,4 @@
-// Search (docs/site.md#search): rules-index loading, recently viewed entries, ranking entries and
+// Search (docs/site/search.md#search): rules-index loading, recently viewed entries, ranking entries and
 // rules together for the search field's dropdown, match highlighting, and global shortcut checks.
 // Pure functions (plus wrapped storage and fetchFresh caching), so the island stays a thin view.
 

@@ -69,7 +69,7 @@ export interface LibraryRecord {
   /** The detail page, or a primitive's section on its rules page, under the site base. */
   url: string;
   image: string | null;
-  /** A map's diagram as its card's thumbnail (docs/site.md#gallery "Cards"), checked and rewritten; null for any other type. */
+  /** A map's diagram as its card's thumbnail (docs/site/gallery.md#gallery "Cards"), checked and rewritten; null for any other type. */
   diagram: string | null;
   facets: Record<string, unknown>;
   /** Null for a ruleset primitive, which has no `meta`. */

@@ -185,7 +185,7 @@ describe('the gallery', () => {
     expect(await view('?f.ruleset=starships-and-galaxies&f.type=ship&sort=stats.size:asc')).toEqual(['wren', 'longhaul', 'reaver', 'bastion']);
   });
 
-  it('gives each ruleset a Library of its own, offering only its own types (docs/site.md#gallery "Filters")', async () => {
+  it('gives each ruleset a Library of its own, offering only its own types (docs/site/gallery.md#gallery "Filters")', async () => {
     const registry = await originalsRegistry();
     const { config: whole, records } = await setup();
     const menu = (ruleset: string) => {

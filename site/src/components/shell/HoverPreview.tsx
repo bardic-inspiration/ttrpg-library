@@ -1,4 +1,4 @@
-// Rule and entry previews in place (docs/site.md#rule-and-entry-previews): hover preview on fine
+// Rule and entry previews in place (docs/site/search.md#rule-and-entry-previews): hover preview on fine
 // pointers (220ms for rules, 380ms for entries, 260ms leave delay, closes on scroll) and click/tap
 // non-modal dialog for rule links with in-preview navigation and "← Back to <rule>".
 import { useEffect, useRef, useState } from 'preact/hooks';

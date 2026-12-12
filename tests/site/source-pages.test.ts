@@ -1,4 +1,4 @@
-// Source pages (docs/site.md#source-pages): one per source in the contents sidebar, each with its
+// Source pages (docs/site/landing.md#source-pages): one per source in the contents sidebar, each with its
 // line, type bar, and a section per type naming its first entries and linking to the type's page
 // with Sources set to it.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';

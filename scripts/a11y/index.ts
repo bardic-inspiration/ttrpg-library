@@ -2,8 +2,8 @@
 // read from the built library.json, a Library filtered to a type and
 // a facet, one detail page per type that has an entry, and the print view (docs/export.md#print)
 // showing those same entries. A type with no entries has no detail page to check yet. Then every rules
-// page (docs/site.md#rules-pages) and every source page
-// (docs/site.md#source-pages).
+// page (docs/site/rules.md#rules-pages) and every source page
+// (docs/site/landing.md#source-pages).
 
 import { SITE_BASE } from '#lib/site.ts';
 
@@ -24,7 +24,7 @@ export interface A11yPage {
   ready?: string;
 }
 
-/** A gallery filter that matches `record`, from its first facet value, in docs/site.md#gallery URL form. */
+/** A gallery filter that matches `record`, from its first facet value, in docs/site/gallery.md#gallery URL form. */
 function filterFor(record: IndexRecord): string | undefined {
   for (const [path, value] of Object.entries(record.facets)) {
     const first = Array.isArray(value) ? value[0] : value;

@@ -1,4 +1,4 @@
-// The contents drawer (docs/site.md#contents-sidebar): below the frame's breakpoint, the top bar's
+// The contents drawer (docs/site/shell.md#contents-sidebar): below the frame's breakpoint, the top bar's
 // menu button opens the contents sidebar over the page, with a scrim. Escape, the scrim, and
 // following a link close it, and focus returns to the button. While it's open, the main column is
 // inert. Without JavaScript the button stays hidden and the sidebar follows the page.

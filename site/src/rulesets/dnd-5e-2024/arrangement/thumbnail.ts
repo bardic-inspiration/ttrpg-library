@@ -1,4 +1,4 @@
-// A ref's small form in a part (docs/site.md#parts), as Media takes it: a map's diagram, its
+// A ref's small form in a part (docs/site/templates.md#parts), as Media takes it: a map's diagram, its
 // zone marked when the ref names one, or an entry's art. A target with neither has no small form.
 import { thumbnailDiagram } from '#lib/diagram/markup.ts';
 import { entryKey } from '#lib/refs.ts';

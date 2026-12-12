@@ -1,4 +1,4 @@
-// Reading a filter or sort path off a library.json record (docs/site.md#index-build, docs/site.md#gallery).
+// Reading a filter or sort path off a library.json record (docs/site.md#index-build, docs/site/gallery.md#gallery).
 
 import { formatValue } from '#lib/format.ts';
 import { AUTHOR, CREATED, NAME, RULESET, SOURCE, TYPE, typeKey, type FilterDef, type LibraryRecord } from './config.ts';
@@ -16,7 +16,7 @@ export function valueAt(record: LibraryRecord, path: string): unknown {
 
 /**
  * The values an enum filter matches on, as case-folded keys mapped to the
- * stored form for display (docs/site.md#gallery "Filters": comparisons ignore case, display keeps it).
+ * stored form for display (docs/site/gallery.md#gallery "Filters": comparisons ignore case, display keeps it).
  * Arrays give one value per item; booleans and numbers read as text.
  */
 export function enumValues(value: unknown): { key: string; stored: string | number | boolean }[] {

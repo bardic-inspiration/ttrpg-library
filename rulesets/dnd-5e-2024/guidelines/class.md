@@ -3,7 +3,7 @@
 How to write a `class` entry and its `class-feature` and `class-option`
 components. The schemas are `schemas/class.schema.json`,
 `schemas/class-feature.schema.json`, and `schemas/class-option.schema.json`,
-and [Classes](../../../docs/rulesets.md#classes) describes them. This file
+and [Classes](../../../docs/rulesets/dnd-5e-2024.md#classes) describes them. This file
 covers what the schemas can't: what makes a class, names, power, prose, and
 links.
 
@@ -85,7 +85,7 @@ A custom class is balanced against the SRD class nearest it in role.
 - **Feats** it grants ("the Ability Score Improvement feat") are linked with
   a token where the feat is in the library.
 - **Equipment** in its starting equipment is a ref, as a background's is
-  ([Starting equipment](../../../docs/rulesets.md#starting-equipment)).
+  ([Starting equipment](../../../docs/rulesets/dnd-5e-2024.md#starting-equipment)).
 - **Options** a prerequisite names are linked with a token:
   `{ref:class-option/wayfinder-far-step}`.
 - **Features and options** are added in the same batch as their class, each

@@ -1,4 +1,4 @@
-// The configs of the simple entry templates (docs/site.md#templates): each names the stat block's
+// The configs of the simple entry templates (docs/site/templates.md#templates): each names the stat block's
 // label and type, its subtitle, and an ordered list of parts. `StatBlockTemplate` renders the
 // shared opening, then each part in order. A new simple type's sheet is one entry here; a new part
 // is one entry in `StatBlockParts`' map.
@@ -305,7 +305,7 @@ const creature: StatBlockConfig = {
 
 /**
  * The parts of a stat block printed inside a spell or magic item, which reuse the creature's part
- * names one level down (docs/rulesets.md#embedded-stat-blocks). Its lines are authored as printed;
+ * names one level down (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks). Its lines are authored as printed;
  * only the ability modifiers and saves are derived.
  */
 export const embeddedParts = (block: StatBlock, derived: DerivedStatBlock, level: number, refs: TextRefs | undefined, mode: TemplateMode): { part: PartName; props: object }[] => {

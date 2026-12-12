@@ -1,5 +1,5 @@
-// A map's diagram as the site shows it (lib/diagram/markup.ts, docs/site.md#templates "map-page",
-// docs/site.md#gallery "Cards"): checked first, then each zone linked to its entry on the page, or
+// A map's diagram as the site shows it (lib/diagram/markup.ts, docs/site/templates.md#templates "map-page",
+// docs/site/gallery.md#gallery "Cards"): checked first, then each zone linked to its entry on the page, or
 // every id, title, and link left out of a card's thumbnail.
 import { describe, expect, it } from 'vitest';
 import { pageDiagram, thumbnailDiagram } from '#lib/diagram/markup.ts';

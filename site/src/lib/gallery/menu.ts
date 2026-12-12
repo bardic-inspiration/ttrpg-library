@@ -1,4 +1,4 @@
-// The Library's menu (docs/site.md#gallery "Filters"): the Type dropdown's options, Sources, with
+// The Library's menu (docs/site/gallery.md#gallery "Filters"): the Type dropdown's options, Sources, with
 // Official and Homebrew and the homebrew sources and authors, and the active type's filters, flat,
 // each in its registry control. Pure, so the island only renders it.
 
@@ -136,7 +136,7 @@ function sourcesMenu(config: GalleryConfig, state: GalleryState, records: Librar
 }
 
 /**
- * The Library's menu (docs/site.md#gallery "Filters"). The Type dropdown lists the types with
+ * The Library's menu (docs/site/gallery.md#gallery "Filters"). The Type dropdown lists the types with
  * entries, and the active one, each counting its entries under the search and Sources. The
  * active type's filters follow its registry `filters`, each listing its own entries' values,
  * counted under the search and every other filter.

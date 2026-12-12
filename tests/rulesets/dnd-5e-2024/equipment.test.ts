@@ -1,4 +1,4 @@
-// dnd-5e-2024 equipment (docs/rulesets.md#equipment): the SRD primitives and their pages, weapon and
+// dnd-5e-2024 equipment (docs/rulesets/dnd-5e-2024.md#equipment): the SRD primitives and their pages, weapon and
 // mastery properties, base items as links worded as the SRD prints them, custom equipment, and the checks.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -188,7 +188,7 @@ describe('the rules pages’ presentation', async () => {
   });
 });
 
-describe('base items (docs/rulesets.md#items)', () => {
+describe('base items (docs/rulesets/dnd-5e-2024.md#items)', () => {
   // One item per base item the SRD prints, with the words it prints.
   const SRD: [string, string][] = [
     ['ammunition-1-2-or-3', 'Any Ammunition'],

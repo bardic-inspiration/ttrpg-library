@@ -1,4 +1,4 @@
-// A `spawn-table` part's table (docs/site.md#parts): a row each, low to high, with its range on
+// A `spawn-table` part's table (docs/site/templates.md#parts): a row each, low to high, with its range on
 // the roll when the table has one, its difficulty, and its creature lines. The roll's header is the
 // die's icon when it names one.
 import { byDifficulty, difficultyName, rangeText, refView, type ArrangementContext } from '../lib/arrangement.ts';

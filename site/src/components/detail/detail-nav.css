@@ -1,5 +1,5 @@
 /*
- * Detail page set navigation (docs/site.md#detail-page): breadcrumb beside previous/next pager
+ * Detail page set navigation (docs/site/detail.md#detail-page): breadcrumb beside previous/next pager
  * buttons, and the set line under the breadcrumb. Breakpoint knobs live in tokens/components.css.
  */
 @layer components {

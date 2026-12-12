@@ -1,5 +1,5 @@
-// The Library's records, shared with the page header and detail page (docs/site.md#page-header,
-// docs/site.md#detail-page). The header's Collection menu and Export live outside the gallery island, so
+// The Library's records, shared with the page header and detail page (docs/site/shell.md#page-header,
+// docs/site/detail.md#detail-page). The header's Collection menu and Export live outside the gallery island, so
 // the gallery publishes the records it loaded through a window event, and the header needn't fetch
 // library.json again. Off a type's page, `loadLibrary` shares one fetch across islands.
 import { collectionKey, pruneCollection } from '../collection/store.ts';

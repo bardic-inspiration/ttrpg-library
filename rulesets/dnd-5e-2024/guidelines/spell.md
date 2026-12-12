@@ -1,7 +1,7 @@
 # Spell guideline (dnd-5e-2024)
 
 How to write a `spell` entry. The schema is `schemas/spell.schema.json` and
-[Spells](../../../docs/rulesets.md#spells) lists every field. This file covers what the schema can't: voice,
+[Spells](../../../docs/rulesets/dnd-5e-2024.md#spells) lists every field. This file covers what the schema can't: voice,
 names, balance, prose, and when a spell needs a dependency entry.
 
 These rules are for custom entries, original to this library. An SRD entry is
@@ -56,7 +56,7 @@ Exemplar (summary, description, and effect):
 ## Balance targets
 
 These are this library's own targets, not SRD tables. CI doesn't enforce them;
-review does ([Consistency checks](../../../docs/rulesets.md#consistency-checks)). Damage is the average of the dice at the spell's
+review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Damage is the average of the dice at the spell's
 own level.
 
 | Level | One target, attack or save | Area, save for half | Typical area |
@@ -119,7 +119,7 @@ no tokens: its numbers are authored, so write them as numbers.
 - Markdown subset only ([Text fields](../../../docs/content-model.md#text-fields)): paragraphs, bold, italic, lists, and
   pipe tables. No headings or links. Italicize spell names: *Frost Lance*.
   A named part of the effect starts with a bold-italic inline heading:
-  `***Hailstones.***` ([Templates](../../../docs/site.md#templates)).
+  `***Hailstones.***` ([Templates](../../../docs/site/templates.md#templates)).
 - Don't use braces in spell text except for a `{ref:<type>/<id>}` link
   ([References](../../../docs/content-model.md#references)). The derived-number tokens are a creature feature and don't
   render here.
@@ -145,7 +145,7 @@ itself the most common dependency.
 ### Stat blocks the spell prints
 
 Some spells bring a creature into play. Decide where its stat block lives
-([Spells](../../../docs/rulesets.md#spells)):
+([Spells](../../../docs/rulesets/dnd-5e-2024.md#spells)):
 
 - **A creature that stands on its own** is its own creature entry. Link it
   from `effect` with `{ref:creature/<id>}`. If it's new, write it to

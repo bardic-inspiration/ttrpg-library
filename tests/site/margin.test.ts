@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Detail page margin helpers (docs/site.md#detail-page): body heading extraction ("On this page"),
+// Detail page margin helpers (docs/site/detail.md#detail-page): body heading extraction ("On this page"),
 // link section grouping (rules as term chips, "Rules referenced" / "Mentions", page's source first
 // and other sources flagged), and the "Show all <n>" expander.
 import { afterEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('bodyHeadings (docs/site.md#detail-page)', () => {
+describe('bodyHeadings (docs/site/detail.md#detail-page)', () => {
   it('assigns section ids to bare h2 headings and reuses existing ids on h2, section, and details', () => {
     const html = [
       '<section class="action-list"><h2 class="statblock-heading">Traits</h2><p>A</p></section>',
@@ -36,7 +36,7 @@ describe('bodyHeadings (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('marginLinkSections (docs/site.md#detail-page)', () => {
+describe('marginLinkSections (docs/site/detail.md#detail-page)', () => {
   const srd = { sourceKey: 'srd', official: true };
   const hbA = { sourceKey: 'hb-a', official: false };
   const ruleTarget = (id: string, name: string): RefTarget => ({
@@ -162,7 +162,7 @@ describe('marginLinkSections (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('initMarginMore (docs/site.md#detail-page)', () => {
+describe('initMarginMore (docs/site/detail.md#detail-page)', () => {
   it('hides overflow rows and shows Show all on init, then reveals all rows and focuses the first revealed link on click', () => {
     document.body.innerHTML = `
       <aside class="entry-margin">
@@ -238,7 +238,7 @@ describe('initMarginMore (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('buildMarginIndex component targets (docs/site.md#detail-page)', () => {
+describe('buildMarginIndex component targets (docs/site/detail.md#detail-page)', () => {
   it('records each component target with its parent type so margin rows take the parent accent', async () => {
     const { buildMarginIndex } = await import('#site/lib/detail/margin.ts');
     const { loadLibrary } = await import('#site/lib/data/library.ts');

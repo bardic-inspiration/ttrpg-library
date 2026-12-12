@@ -1,4 +1,4 @@
-// A map's page (docs/site.md#templates "map-page"): its diagram's source, and its zones in order,
+// A map's page (docs/site/templates.md#templates "map-page"): its diagram's source, and its zones in order,
 // each with its note and the back-links into it, grouped by label (docs/content-model.md#references).
 
 import type { RefLabels } from '#rulesets/module.ts';

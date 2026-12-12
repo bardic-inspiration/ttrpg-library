@@ -1,5 +1,5 @@
 // An entry's key line, read as its type's list reads it, and the Library's card for an entry a page
-// shows outside a list (docs/site.md#parts), both from the entry loaded at build time.
+// shows outside a list (docs/site/templates.md#parts), both from the entry loaded at build time.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { entryKey } from '#lib/refs.ts';
@@ -35,7 +35,7 @@ function typeInfo(entry: Pick<Entry, 'ruleset' | 'type'>, facets: (info: TypeInf
   return missing ? galleryConfig(registry, { ...data, names: { ...data.names, ...Object.fromEntries(names) } }).types.get(typeKey(entry.ruleset, entry.type)) : info;
 }
 
-/** An entry's facet values, its key line (docs/site.md#key-lines), and its type's card config; nothing for a type the Library doesn't list. */
+/** An entry's facet values, its key line (docs/site/gallery.md#key-lines), and its type's card config; nothing for a type the Library doesn't list. */
 export function entryKeyLine(
   entry: Pick<Entry, 'ruleset' | 'type' | 'stats'>,
   derived: Record<string, unknown>,
@@ -95,7 +95,7 @@ export function entryCard({ entry, derived }: LoadedEntry, names: Map<string, st
   };
 }
 
-/** What a part's Library cards need to show as a CardGallery (docs/site.md#parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
+/** What a part's Library cards need to show as a CardGallery (docs/site/templates.md#parts): the cards, their name heading level (one below the part's unless given), and a carousel row's name when two or more share it, their type's plural when they share one. */
 export function partGallery(
   entries: LoadedEntry[],
   context: Pick<ArrangementContext, 'level' | 'refs' | 'diagram'>,

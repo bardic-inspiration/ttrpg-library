@@ -1,4 +1,4 @@
-// The rules list's items (docs/site.md#rules-pages "List view"): what a list row and its preview
+// The rules list's items (docs/site/rules.md#rules-pages "List view"): what a list row and its preview
 // show for a primitive, by type. A condition has effects and the entries that cause it; a weapon
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 

@@ -1,4 +1,4 @@
-// dnd-5e-2024 species (docs/rulesets.md#species): a page type whose special traits are species-trait
+// dnd-5e-2024 species (docs/rulesets/dnd-5e-2024.md#species): a page type whose special traits are species-trait
 // components, its schema and checks, and its page.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';

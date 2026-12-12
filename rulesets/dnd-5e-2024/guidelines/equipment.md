@@ -2,7 +2,7 @@
 
 How to write an `equipment` entry: custom equipment, a ruleset extension
 ([Rules data](../../../docs/rulesets.md#rules-data)). The schema is
-`schemas/equipment.schema.json` and [Equipment](../../../docs/rulesets.md#equipment)
+`schemas/equipment.schema.json` and [Equipment](../../../docs/rulesets/dnd-5e-2024.md#equipment)
 describes it. This file covers what the schema can't: when equipment is
 warranted, names, prices and stats, prose, and links.
 

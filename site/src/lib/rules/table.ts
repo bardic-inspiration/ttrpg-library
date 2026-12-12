@@ -1,4 +1,4 @@
-// A rules page's table view (docs/site.md#rules-pages): a block's members as one table, a row each.
+// A rules page's table view (docs/site/rules.md#rules-pages): a block's members as one table, a row each.
 // Equipment reads as its labeled lines (cost, weight, capacity, vehicle statistics) and a
 // description column; any other primitive as its rules text.
 

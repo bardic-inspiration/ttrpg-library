@@ -2,7 +2,7 @@
 
 How to write a `character` entry. The schema is
 `schemas/character.schema.json` and
-[Characters](../../../docs/rulesets.md#characters) describes it. This file
+[Characters](../../../docs/rulesets/dnd-5e-2024.md#characters) describes it. This file
 covers what the schema can't: who the character is, names, the build,
 prose, and links.
 
@@ -44,7 +44,7 @@ Every character is custom: the SRD prints no pregenerated characters
 - Each group of `choices` names the entry that offers it, and holds only
   its picks and, for an entry that offers a choice, the `option` taken.
 - Fill every pick a source gives, exactly
-  ([Grants](../../../docs/rulesets.md#grants)): each feat a feature or trait
+  ([Grants](../../../docs/rulesets/dnd-5e-2024.md#grants)): each feat a feature or trait
   grants, each skill, Expertise, tool, and language pick, and each option
   list's count. The two origin languages, beside Common, go under the
   background.

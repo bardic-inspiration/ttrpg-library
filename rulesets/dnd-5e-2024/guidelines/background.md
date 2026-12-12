@@ -2,7 +2,7 @@
 
 How to write a `background` entry. The schema is
 `schemas/background.schema.json` and
-[Backgrounds](../../../docs/rulesets.md#backgrounds) describes it. This file
+[Backgrounds](../../../docs/rulesets/dnd-5e-2024.md#backgrounds) describes it. This file
 covers what the schema can't: what makes a background, names, the package,
 prose, and links.
 

@@ -1,4 +1,4 @@
-// Shapes of dnd-5e-2024 creature stats (docs/rulesets.md#shared-definitions, docs/rulesets.md#creatures). These mirror
+// Shapes of dnd-5e-2024 creature stats (docs/rulesets/dnd-5e-2024.md#shared-definitions, docs/rulesets/dnd-5e-2024.md#creatures). These mirror
 // schemas/creature.schema.json; the schema stage runs first, so code that
 // takes these types can trust them.
 
@@ -97,7 +97,7 @@ export interface CreatureStats {
   };
 }
 
-// Shapes of dnd-5e-2024 spell and item stats (docs/rulesets.md#items, docs/rulesets.md#spells),
+// Shapes of dnd-5e-2024 spell and item stats (docs/rulesets/dnd-5e-2024.md#items, docs/rulesets/dnd-5e-2024.md#spells),
 // mirroring schemas/spell.schema.json and schemas/item.schema.json.
 
 export interface SpellStats {
@@ -135,7 +135,7 @@ export interface StatBlockItem {
 }
 
 /**
- * A stat block printed inside a spell or magic item (docs/rulesets.md#embedded-stat-blocks, docs/rulesets.md#embedded-stat-blocks):
+ * A stat block printed inside a spell or magic item (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks, docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks):
  * authored as printed, since its numbers often depend on the caster. Only the
  * ability modifiers and saves are derived.
  */
@@ -177,14 +177,14 @@ export interface ItemSpell {
   attackBonus?: number;
 }
 
-/** An item's base equipment (docs/rulesets.md#items): a list of items, or any of some groups. */
+/** An item's base equipment (docs/rulesets/dnd-5e-2024.md#items): a list of items, or any of some groups. */
 export type BaseItem = { oneOf: Ref[]; any?: undefined; except?: undefined } | { any: Ref[]; except?: Ref[]; oneOf?: undefined };
 
 export interface ItemStats {
   category: string;
   baseItem?: BaseItem;
   rarity: string;
-  /** Each variant's rarity, for a `varies` item (docs/rulesets.md#items). */
+  /** Each variant's rarity, for a `varies` item (docs/rulesets/dnd-5e-2024.md#items). */
   rarityVariants?: { rarity: string; variant: string }[];
   attunement: { required: boolean; requirement?: string };
   charges?: { max: number | string; recharge?: string; depletion?: string };
@@ -296,7 +296,7 @@ export interface DerivedEquipment {
   costGp?: number;
 }
 
-/** A modifier's value: a number, the proficiency bonus, or an ability's modifier (docs/rulesets.md#modifiers). */
+/** A modifier's value: a number, the proficiency bonus, or an ability's modifier (docs/rulesets/dnd-5e-2024.md#modifiers). */
 export type ModifierValue = number | 'proficiency' | Ability;
 export type ModifierWhile = 'unarmored' | 'armored' | 'no-heavy-armor' | 'no-shield';
 export type ModifierWeapon = 'ranged' | 'melee' | 'one-handed-melee' | 'monk';
@@ -329,7 +329,7 @@ export type Modifier =
   | ({ kind: 'damage-bonus'; weapon: ModifierWeapon } & Valued)
   | { kind: 'damage-die'; die?: string; byLevel?: Record<string, string>; weapon: ModifierWeapon; while?: ModifierWhile[] };
 
-/** A value, or one per variant of the item (docs/rulesets.md#item-modifiers). */
+/** A value, or one per variant of the item (docs/rulesets/dnd-5e-2024.md#item-modifiers). */
 interface ByVariant {
   value?: number;
   byVariant?: Record<string, number>;
@@ -343,7 +343,7 @@ export type ItemModifier =
 
 export type FeatCategory = 'origin' | 'general' | 'fighting-style' | 'epic-boon';
 
-/** One thing an entry gives a character to pick or have, as data (common.schema.json `Grant`, docs/rulesets.md#grants). */
+/** One thing an entry gives a character to pick or have, as data (common.schema.json `Grant`, docs/rulesets/dnd-5e-2024.md#grants). */
 export type Grant =
   | { kind: 'feat'; categories: FeatCategory[]; or?: GrantOption }
   | { kind: 'skills'; count: number; from?: string[]; withTools?: true }
@@ -380,7 +380,7 @@ export interface Training {
   armor?: ('light-armor' | 'medium-armor' | 'heavy-armor' | 'shields')[];
 }
 
-/** feat.schema.json (docs/rulesets.md#feats): titled `benefits` or one `text`. */
+/** feat.schema.json (docs/rulesets/dnd-5e-2024.md#feats): titled `benefits` or one `text`. */
 export interface FeatStats {
   category: FeatCategory;
   level?: number;
@@ -399,7 +399,7 @@ export interface DerivedFeat {
   repeatable: boolean;
 }
 
-/** One starting-equipment item: a counted, noted ref, or text (docs/rulesets.md#starting-equipment). */
+/** One starting-equipment item: a counted, noted ref, or text (docs/rulesets/dnd-5e-2024.md#starting-equipment). */
 export type StartingItem = { ref: string; count?: number; note?: string } | string;
 
 /** One lettered option. */
@@ -408,7 +408,7 @@ export interface StartingOption {
   gp?: number;
 }
 
-/** background.schema.json (docs/rulesets.md#backgrounds). */
+/** background.schema.json (docs/rulesets/dnd-5e-2024.md#backgrounds). */
 export interface BackgroundStats {
   abilities: Ability[];
   feat: Ref;
@@ -417,7 +417,7 @@ export interface BackgroundStats {
   equipment: StartingOption[];
 }
 
-/** species.schema.json (docs/rulesets.md#species): a page type whose traits are components. */
+/** species.schema.json (docs/rulesets/dnd-5e-2024.md#species): a page type whose traits are components. */
 export interface SpeciesStats {
   creatureType: string;
   sizes: { size: Size; height: string }[];
@@ -438,7 +438,7 @@ export interface SpeciesTraitStats {
   grants?: Grant[];
 }
 
-/** class.schema.json (docs/rulesets.md#classes): a page type whose features and options are components. */
+/** class.schema.json (docs/rulesets/dnd-5e-2024.md#classes): a page type whose features and options are components. */
 export interface ClassStats {
   primaryAbility: { abilities: Ability[]; join?: 'and' | 'or' };
   hitDie: 'd6' | 'd8' | 'd10' | 'd12';
@@ -474,7 +474,7 @@ export interface ClassLevel {
 
 export type CasterType = 'full' | 'half' | 'pact' | 'none';
 
-/** A class's derived values from its own stats (docs/rulesets.md#classes), one per level 1–20. */
+/** A class's derived values from its own stats (docs/rulesets/dnd-5e-2024.md#classes), one per level 1–20. */
 export interface DerivedClass {
   proficiencyBonus: number[];
   casterType: CasterType;
@@ -516,7 +516,7 @@ export interface ClassSubclassSummary {
   featuresByLevel: { level: number; features: ClassSubclassFeature[] }[];
 }
 
-/** A class's derived values from the library (docs/rulesets.md#classes). */
+/** A class's derived values from the library (docs/rulesets/dnd-5e-2024.md#classes). */
 export interface LinkedClass {
   /** The Class Features column at each level 1–20: the features named there, and whether it's a later subclass level. */
   featureRows: { features: { ref: string; note?: string }[]; subclass: boolean }[];
@@ -549,7 +549,7 @@ export interface ClassOptionStats {
   repeatable?: string;
 }
 
-/** subclass.schema.json (docs/rulesets.md#subclasses): a page type naming its class. */
+/** subclass.schema.json (docs/rulesets/dnd-5e-2024.md#subclasses): a page type naming its class. */
 export interface SubclassStats {
   class: Ref;
   tagline: string;
@@ -557,7 +557,7 @@ export interface SubclassStats {
   features: Ref[];
 }
 
-/** Parent class metadata carried onto a subclass by deriveSubclassLinked (docs/rulesets.md#subclasses). */
+/** Parent class metadata carried onto a subclass by deriveSubclassLinked (docs/rulesets/dnd-5e-2024.md#subclasses). */
 export interface LinkedSubclassParent {
   ref: string;
   name: string;
@@ -578,7 +578,7 @@ export interface LinkedSubclassSibling {
   source?: string;
 }
 
-/** A subclass's derived values from the library (docs/rulesets.md#subclasses). */
+/** A subclass's derived values from the library (docs/rulesets/dnd-5e-2024.md#subclasses). */
 export interface LinkedSubclass {
   parent?: LinkedSubclassParent;
   siblings: LinkedSubclassSibling[];
@@ -587,7 +587,7 @@ export interface LinkedSubclass {
 /** Increases by ability, as a background or feat places them. */
 export type Increases = Partial<Record<Ability, number>>;
 
-/** character.schema.json (docs/rulesets.md#characters): one build at one level, as refs and choices. */
+/** character.schema.json (docs/rulesets/dnd-5e-2024.md#characters): one build at one level, as refs and choices. */
 export interface CharacterStats {
   species: Ref;
   background: Ref;
@@ -654,7 +654,7 @@ export interface CharacterProficiencies {
   languages: { source: string; language: string }[];
 }
 
-/** A character's derived values from the entries it references (docs/rulesets.md#characters). */
+/** A character's derived values from the entries it references (docs/rulesets/dnd-5e-2024.md#characters). */
 export interface LinkedCharacter {
   scores: Record<Ability, number>;
   abilityMods: Record<Ability, number>;
@@ -689,7 +689,7 @@ export interface MapZoneRef {
   zone: string;
 }
 
-/** A map's stats (schemas/map.schema.json, docs/rulesets.md#maps). */
+/** A map's stats (schemas/map.schema.json, docs/rulesets/dnd-5e-2024.md#maps). */
 export interface MapStats {
   scale: 'room' | 'dungeon' | 'zone' | 'region' | 'world';
   zones: { id: string; name: string; note?: string }[];
@@ -697,7 +697,7 @@ export interface MapStats {
   within?: MapZoneRef;
 }
 
-// Encounters (docs/rulesets.md#encounters), modules (docs/rulesets.md#modules), and the parts they're built of
+// Encounters (docs/rulesets/dnd-5e-2024.md#encounters), modules (docs/rulesets/dnd-5e-2024.md#modules), and the parts they're built of
 // (docs/content-model.md#arrangements), mirroring schemas/encounter.schema.json, schemas/module.schema.json, and the
 // `Part…` definitions in common.schema.json. Each type's schema allows its own subset of `Part`.
 

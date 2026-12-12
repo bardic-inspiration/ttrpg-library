@@ -1,4 +1,4 @@
-// A ruleset's landing page data (docs/site.md#landing-page): its quick reference, its chapter
+// A ruleset's landing page data (docs/site/landing.md#landing-page): its quick reference, its chapter
 // tiles and the line over them, its sources' type bars, and its recently added entries and their
 // source lines. Pure functions over the
 // registry, the rules data, and the library's records, so the page and its tests read the same rules.
@@ -53,13 +53,13 @@ export interface LandingRecord {
   path: string;
   /** Null for a primitive, which has no `meta`. */
   createdAt: string | null;
-  /** The name of the source it counts under in the sidebar (docs/site.md#contents-sidebar). */
+  /** The name of the source it counts under in the sidebar (docs/site/shell.md#contents-sidebar). */
   source: string;
   /** That source's key (`sourceKey` in lib/shell/sidebar.ts). */
   sourceKey: string;
   /** Its `author`: "publisher" for official content. */
   author: string;
-  /** Its key line (docs/site.md#key-lines): "CR 10 · Aberration", or its type's label. */
+  /** Its key line (docs/site/gallery.md#key-lines): "CR 10 · Aberration", or its type's label. */
   keyLine: string;
 }
 

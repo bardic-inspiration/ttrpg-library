@@ -1,4 +1,4 @@
-// The preview pane's logic and fragments (docs/site.md#gallery "The preview pane", "Keyboard",
+// The preview pane's logic and fragments (docs/site/gallery.md#gallery "The preview pane", "Keyboard",
 // "Opening an entry"): one fragment for every library.json record, rendered without its name header;
 // ↑ and ↓, Enter twice, and the set and query a list hands to a detail page.
 import { describe, expect, it } from 'vitest';

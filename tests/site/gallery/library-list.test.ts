@@ -1,4 +1,4 @@
-// The repo's own type lists (docs/site.md#gallery): the library's entries in their tables and cards,
+// The repo's own type lists (docs/site/gallery.md#gallery): the library's entries in their tables and cards,
 // with their subtitles from the build, as the cases in the type list's design read them.
 import { join } from 'node:path';
 import { h } from 'preact';

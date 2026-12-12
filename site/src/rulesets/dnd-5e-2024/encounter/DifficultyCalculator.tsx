@@ -1,4 +1,4 @@
-// The difficulty calculator (docs/site.md#difficulty-calculator), an island on the encounter page. It is
+// The difficulty calculator (docs/site/templates.md#difficulty-calculator), an island on the encounter page. It is
 // one container: the encounter's total XP first, large, with E beside it and what it reads for the party,
 // and, when it has several creature parts or a spawn table, an expandable list of each part's XP below; the
 // party's three budgets; then the party, entered as a size and a level for each member, each member

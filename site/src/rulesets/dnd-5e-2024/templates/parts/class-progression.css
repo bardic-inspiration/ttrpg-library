@@ -1,5 +1,5 @@
 /*
- * Class progression island (docs/site.md#detail-page): level slider over a polite live readout
+ * Class progression island (docs/site/detail.md#detail-page): level slider over a polite live readout
  * of that level's stats, gained features, and deduplicated earlier features. Browser print restores
  * the full 1–20 fallback table and hides the interactive controls.
  */

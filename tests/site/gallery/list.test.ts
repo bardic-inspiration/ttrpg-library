@@ -1,4 +1,4 @@
-// What a type's list shows besides its filters (docs/site.md#gallery): the count line, cells, a
+// What a type's list shows besides its filters (docs/site/gallery.md#gallery): the count line, cells, a
 // filter button's range, presets, the active filters bar's chips, Clear all, and adding many to the
 // Collection.
 import { describe, expect, it } from 'vitest';

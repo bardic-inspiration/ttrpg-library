@@ -1,4 +1,4 @@
-// The Collection drawer's foot (docs/site.md#the-collection, docs/export.md#controls): export
+// The Collection drawer's foot (docs/site/collection.md#the-collection, docs/export.md#controls): export
 // and Clear, on the Collection alone. "Export <n> entries" names a group of one button per format:
 // Print first, as the primary button, then the configured download formats that offer the set
 // scope, in config order, two per row; a card-only format (PNG) shows while the Collection holds a

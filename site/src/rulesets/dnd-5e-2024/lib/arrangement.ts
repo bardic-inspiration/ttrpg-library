@@ -1,4 +1,4 @@
-// An arrangement's parts as an arrangement's page shows them (docs/site.md#parts,
+// An arrangement's parts as an arrangement's page shows them (docs/site/templates.md#parts,
 // docs/content-model.md#arrangements): each part's heading, each ref object's line and how it
 // shows, a spawn table's and a loot part's rows in difficulty order, and the cards a part embeds.
 // Composed text goes through the wording layer (docs/site.md#wording).

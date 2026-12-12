@@ -1,4 +1,4 @@
-// References between entries (docs/content-model.md#references, docs/rulesets.md#consistency-checks "Every ref resolves"):
+// References between entries (docs/content-model.md#references, docs/rulesets/dnd-5e-2024.md#consistency-checks "Every ref resolves"):
 // `{ "ref": "<type>/<id>" }` objects at `RefOrText` fields, and `{ref:<type>/<id>}`
 // tokens in text. Pure functions with no Node imports, so the validator, the
 // index builder, and the site all link entries the same way.
@@ -50,8 +50,8 @@ export interface RefIssue {
 export const entryKey = (entry: { type: string; id: string }): string => `${entry.type}/${entry.id}`;
 
 /** The keys a `Ref` object may have (docs/content-model.md#references): `ref`, and an optional `note`. */
-// `count` is a creature gear ref's (docs/rulesets.md#creatures) or a roster line's, `zone` a map zone ref's
-// (docs/rulesets.md#maps), and `show` a ref's in an arrangement's part (docs/content-model.md#arrangements);
+// `count` is a creature gear ref's (docs/rulesets/dnd-5e-2024.md#creatures) or a roster line's, `zone` a map zone ref's
+// (docs/rulesets/dnd-5e-2024.md#maps), and `show` a ref's in an arrangement's part (docs/content-model.md#arrangements);
 // the schemas allow each only where it belongs.
 const REF_KEYS = new Set(['ref', 'note', 'count', 'zone', 'show']);
 
@@ -90,7 +90,7 @@ export function splitZone(key: string): { key: string; zone?: string } {
 /** The key a ref object reads by: its `ref`, or its zone's key when it names one. */
 export const refObjectKey = (value: { ref: string; zone?: string }): string => (value.zone === undefined ? value.ref : zoneKey(value.ref, value.zone));
 
-/** An entry's zones, when its stats have them: a map's (docs/rulesets.md#maps). */
+/** An entry's zones, when its stats have them: a map's (docs/rulesets/dnd-5e-2024.md#maps). */
 export function entryZones(stats: unknown): { id: string; name: string }[] | undefined {
   const zones = typeof stats === 'object' && stats !== null ? (stats as { zones?: unknown }).zones : undefined;
   if (!Array.isArray(zones)) return undefined;

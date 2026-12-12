@@ -79,7 +79,7 @@ describe('selectEntries', () => {
     expect(names('?f.type=class&sort=name:desc')).toEqual(['Wizard', 'Sorcerer']);
   });
 
-  it('matches a group filter by the groups in it, as the gallery does (docs/site.md#gallery "Filters")', () => {
+  it('matches a group filter by the groups in it, as the gallery does (docs/site/gallery.md#gallery "Filters")', () => {
     const gear = [
       record({ id: 'longsword-plus', type: 'equipment', facets: { 'stats.group': 'martial-melee-weapons' } }),
       record({ id: 'sling-plus', type: 'equipment', facets: { 'stats.group': 'simple-ranged-weapons' } }),
@@ -170,7 +170,7 @@ describe('loadPrintRun', () => {
     expect(run.ok && run.fragments.map((f) => f.record.id)).toEqual(['longsword-plus']);
   });
 
-  it('prints an SRD primitive from its card like an entry (docs/site.md#gallery "Cards")', async () => {
+  it('prints an SRD primitive from its card like an entry (docs/site/gallery.md#gallery "Cards")', async () => {
     const index = await fixtureRecords({ primitives: true });
     const { fetch, fetched } = site({}, index);
     const run = await loadPrintRun('?ids=condition/blinded,spell/frost-lance', BASE, reg, data, fetch);

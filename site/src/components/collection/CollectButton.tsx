@@ -1,4 +1,4 @@
-// A detail page's Collection button (docs/site.md#detail-page, docs/site.md#the-collection), which a
+// A detail page's Collection button (docs/site/detail.md#detail-page, docs/site/collection.md#the-collection), which a
 // type list's preview pane shows too, as a secondary button: the
 // primary button "Add to collection" with a plus, which reads "In collection" with a check, pressed,
 // while the entry is collected. Pressing it adds the entry to the end of the Collection or removes

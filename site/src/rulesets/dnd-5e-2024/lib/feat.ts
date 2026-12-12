@@ -1,4 +1,4 @@
-// Text for a dnd-5e-2024 feat (docs/rulesets.md#feats): the category line under its name, with
+// Text for a dnd-5e-2024 feat (docs/rulesets/dnd-5e-2024.md#feats): the category line under its name, with
 // its prerequisite, and the sentences around its benefits, from the phrase book.
 
 import type { FeatStats } from '#rulesets/dnd-5e-2024/types.ts';

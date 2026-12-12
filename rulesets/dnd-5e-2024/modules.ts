@@ -1,4 +1,4 @@
-// Module checks a JSON schema can't express (docs/rulesets.md#modules, docs/rulesets.md#consistency-checks).
+// Module checks a JSON schema can't express (docs/rulesets/dnd-5e-2024.md#modules, docs/rulesets/dnd-5e-2024.md#consistency-checks).
 // The parts' shapes are the schema's (docs/content-model.md#arrangements); refs resolve by the ref
 // check (docs/content-model.md#references), so an unresolved arrangement adds nothing here.
 
@@ -48,7 +48,7 @@ function pathBack(from: string, to: string, target: LinkTarget, seen: Set<string
 }
 
 /**
- * A module's contents (docs/rulesets.md#modules): the arrangements it contains, in story order, each
+ * A module's contents (docs/rulesets/dnd-5e-2024.md#modules): the arrangements it contains, in story order, each
  * contained module with its own; and the counts of the distinct encounters and maps in it, through
  * its contained modules and encounters. A map counts when a `map` part shows it, the module's own or
  * a contained arrangement's.

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The Collection store (docs/site.md#the-collection): adding and removing entries,
+// The Collection store (docs/site/collection.md#the-collection): adding and removing entries,
 // keeping them across pages and reloads in local storage, working with storage blocked, dropping
 // entries the library no longer has, the bookmark, and the set actions on the Collection.
 import { h, render } from 'preact';
@@ -49,7 +49,7 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-describe('the Collection (docs/site.md#the-collection)', () => {
+describe('the Collection (docs/site/collection.md#the-collection)', () => {
   it('keys an entry by its ruleset, type, and id', () => {
     expect(collectionKey({ ruleset: 'dnd-5e-2024', type: 'item', id: 'ring-of-protection' })).toBe('dnd-5e-2024/item/ring-of-protection');
   });
@@ -108,7 +108,7 @@ describe('the Collection (docs/site.md#the-collection)', () => {
   });
 });
 
-describe('the bookmark and a detail page’s Collection button (docs/site.md#the-collection)', () => {
+describe('the bookmark and a detail page’s Collection button (docs/site/collection.md#the-collection)', () => {
   let root: HTMLElement;
   beforeEach(() => {
     root = document.createElement('div');
@@ -119,7 +119,7 @@ describe('the bookmark and a detail page’s Collection button (docs/site.md#the
     root.remove();
   });
 
-  /** The Library: the gallery, and the page header's Collection beside it (docs/site.md#page-header). */
+  /** The Library: the gallery, and the page header's Collection beside it (docs/site/shell.md#page-header). */
   const library = (query: string) =>
     h('div', null, h(HeaderActions, { base: BASE, library: true }), h(Gallery, { indexUrl: '', base: BASE, records, initialQuery: query }));
   const bookmark = (name: string) =>

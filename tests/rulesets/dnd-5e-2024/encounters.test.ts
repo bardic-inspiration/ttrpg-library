@@ -1,7 +1,7 @@
-// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of an arrangement's parts
+// dnd-5e-2024 encounters (docs/rulesets/dnd-5e-2024.md#encounters), built of an arrangement's parts
 // (docs/content-model.md#arrangements): the spec's bandit attack, boss fight, and SRD budget rosters validate,
 // and a malformed part, roster, or spawn table fails. Refs in parts are inventory, labeled apart from rules refs.
-// Difficulty (docs/rulesets.md#encounter-difficulty) gives the spec's budget examples and mixed party.
+// Difficulty (docs/rulesets/dnd-5e-2024.md#encounter-difficulty) gives the spec's budget examples and mixed party.
 import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';

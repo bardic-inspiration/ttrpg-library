@@ -1,4 +1,4 @@
-// The SRD classes in the library (docs/rulesets.md#classes): each derives its Features table and its
+// The SRD classes in the library (docs/rulesets/dnd-5e-2024.md#classes): each derives its Features table and its
 // spell list as SRD 5.2 prints them, from tests/fixtures/srd/class-tables.json, transcribed from the PDF.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,7 +34,7 @@ const derivedOf = (e: (typeof entries)[number]) =>
 /** A rendered cell as plain text: each link token as its target's name, escapes dropped. */
 const plain = (cell: string) => cell.replace(/\{ref:([^ }]+)\}/g, (_, key: string) => names.get(key) ?? key).replace(/\\(.)/g, '$1');
 
-describe('SRD classes (docs/rulesets.md#classes)', () => {
+describe('SRD classes (docs/rulesets/dnd-5e-2024.md#classes)', () => {
   it('are all in the library', () => {
     expect(classes.map((e) => e.name).sort()).toEqual(Object.keys(srd.features).sort());
   });

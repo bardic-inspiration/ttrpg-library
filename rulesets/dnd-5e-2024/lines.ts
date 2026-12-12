@@ -1,5 +1,5 @@
 // The one-line stat block values that the site's creature template and the PR summary share
-// (docs/rulesets.md#creatures).
+// (docs/rulesets/dnd-5e-2024.md#creatures).
 
 import { printMinus } from './derive.ts';
 import type { CreatureStats, DerivedCreature } from './types.ts';

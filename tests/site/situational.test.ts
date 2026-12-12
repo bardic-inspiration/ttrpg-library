@@ -28,7 +28,7 @@ async function render(stats: CreatureStats): Promise<string> {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 
-describe('creature stat block situational fields (docs/content-model.md#situational-fields, docs/site.md#templates)', () => {
+describe('creature stat block situational fields (docs/content-model.md#situational-fields, docs/site/templates.md#templates)', () => {
   it('omits every optional field that is absent', async () => {
     const { skills, immunities, senses, traits, ac, ...required } = (await cinderHound()).stats as CreatureStats;
     const text = await render({ ...required, ac: { value: ac.value } });

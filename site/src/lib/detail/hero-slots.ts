@@ -1,4 +1,4 @@
-// What a detail page's wide hero holds, by the template of its type (docs/site.md#detail-page):
+// What a detail page's wide hero holds, by the template of its type (docs/site/detail.md#detail-page):
 // each slot names a hero part, and EntryDetail renders the part. A template with no entry has the
 // standard hero: its name, summary, and actions.
 

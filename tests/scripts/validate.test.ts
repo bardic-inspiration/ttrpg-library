@@ -567,7 +567,7 @@ describe('references (docs/content-model.md#references)', () => {
   });
 });
 
-describe('creature warnings (docs/rulesets.md#consistency-checks)', () => {
+describe('creature warnings (docs/rulesets/dnd-5e-2024.md#consistency-checks)', () => {
   it('lists every adjustment and high derived values for the reviewer', async () => {
     const entry = await cinderHound();
     entry.stats.initiative = { adjust: 1 };
@@ -632,7 +632,7 @@ describe('authored DCs (docs/rulesets.md#text-tokens, #88)', () => {
   });
 });
 
-describe('item warnings (docs/rulesets.md#consistency-checks)', () => {
+describe('item warnings (docs/rulesets/dnd-5e-2024.md#consistency-checks)', () => {
   it('warns when the effect restates an authored save DC or attack bonus', async () => {
     const wand = await wandOfFrostLances();
     wand.stats.spells = [
@@ -660,7 +660,7 @@ describe('item warnings (docs/rulesets.md#consistency-checks)', () => {
   });
 });
 
-describe('spell warnings (docs/rulesets.md#consistency-checks)', () => {
+describe('spell warnings (docs/rulesets/dnd-5e-2024.md#consistency-checks)', () => {
   it('warns on a cantrip marked ritual', async () => {
     const spell = await frostLance();
     spell.stats.level = 0;

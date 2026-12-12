@@ -1,4 +1,4 @@
-// Accordion pages and rules pages (docs/site.md#accordion-pages): the ids of sections that aren't
+// Accordion pages and rules pages (docs/site/rules.md#accordion-pages): the ids of sections that aren't
 // a primitive or a component, the structured summary's items, and the step that opens the
 // accordions around a link's target.
 

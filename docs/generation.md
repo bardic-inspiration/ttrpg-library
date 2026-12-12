@@ -157,11 +157,11 @@ be generated, and the run asks, as for an unknown type.
   SRD request, transcribe the SRD entries faithfully instead, and for an
   import batch, run the import script ([Imports](#imports)).
 - **Characters:** `character` presets
-  ([Characters](rulesets.md#characters)), by the character guideline. Read
+  ([Characters](rulesets/dnd-5e-2024.md#characters)), by the character guideline. Read
   the build's entries; choose the species, background, and classes in
   order with their levels and subclasses; buy the base scores with point
   buy and place the background's increases; then fill exactly what the
-  build gives ([Grants](rulesets.md#grants)): its feats, skill, Expertise,
+  build gives ([Grants](rulesets/dnd-5e-2024.md#grants)): its feats, skill, Expertise,
   tool, and language picks, class options, spells, and equipped gear.
   Choices only: the ruleset derives the rest, and the consistency checks
   reject an illegal build, which is fixed by changing its choices.
@@ -170,7 +170,7 @@ be generated, and the run asks, as for an unknown type.
   about), and a preset creates no dependency: each ref names an entry
   already in the library, and a brief that needs one the library lacks is
   asked about. In the PR's Entries table, its summary field is "—".
-- **Maps:** `map` ([Maps](rulesets.md#maps)), by the map guideline. Each
+- **Maps:** `map` ([Maps](rulesets/dnd-5e-2024.md#maps)), by the map guideline. Each
   map is written with its diagram
   ([Map diagrams](content-model.md#map-diagrams)), parents before children:
   lay out the zones for the map's scale, each with its name and its id,
@@ -185,7 +185,7 @@ be generated, and the run asks, as for an unknown type.
   parent, in the library or written by the same request; a brief that
   needs a parent neither has is asked about. In the PR's Entries table,
   its summary field is "—".
-- **Encounters:** `encounter` ([Encounters](rulesets.md#encounters)), by
+- **Encounters:** `encounter` ([Encounters](rulesets/dnd-5e-2024.md#encounters)), by
   the encounter guideline. Choose the party (the brief's, or four
   characters at the level it implies, or level 1) and its summed budgets;
   pick the creatures and items, writing any the library lacks before the
@@ -195,7 +195,7 @@ be generated, and the run asks, as for an unknown type.
   rolled, a die and each row's faces. Add `environment` only when the
   setting changes the fight, and write the other parts the brief calls for
   and `setIn`. Counts, dice, and E only, never XP
-  ([Encounter difficulty](rulesets.md#encounter-difficulty)); an error is
+  ([Encounter difficulty](rulesets/dnd-5e-2024.md#encounter-difficulty)); an error is
   fixed by changing them. Encounters come only by request (they have no gap
   buckets), every encounter is custom (the SRD prints none, so an SRD
   request for one is asked about), and a character in the scene is a ref in
@@ -203,7 +203,7 @@ be generated, and the run asks, as for an unknown type.
   is asked about. In the PR's Entries table, its summary field is the
   party it was designed for and the difficulty each roster or row reads,
   and E is under Warnings.
-- **Modules:** `module` ([Modules](rulesets.md#modules)), by the module
+- **Modules:** `module` ([Modules](rulesets/dnd-5e-2024.md#modules)), by the module
   guideline. Set the `length` and `levels` (the brief's span, or the level
   it implies, or level 1); outline the module in story order, its hooks,
   maps, encounters and contained modules, characters, and cross-cutting

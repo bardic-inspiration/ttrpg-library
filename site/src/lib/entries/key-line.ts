@@ -1,4 +1,4 @@
-// An entry's key line (docs/site.md#key-lines): a short line naming its key stats, "CR 10 ·
+// An entry's key line (docs/site/gallery.md#key-lines): a short line naming its key stats, "CR 10 ·
 // Aberration", composed from its type's `keyLine.<type>` sentence in the phrase book, with each slot
 // a facet read through the facet's format. A type without one, or an entry missing a slot's facet,
 // reads as the type's label.

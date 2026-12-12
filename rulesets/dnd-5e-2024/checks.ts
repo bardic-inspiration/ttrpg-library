@@ -1,4 +1,4 @@
-// Consistency checks a JSON schema can't express (docs/rulesets.md#consistency-checks). They run
+// Consistency checks a JSON schema can't express (docs/rulesets/dnd-5e-2024.md#consistency-checks). They run
 // after the schema stage, so `stats` already has the shape in types.ts.
 
 import { atLevel, chosenGrants, deriveCharacter, deriveCharacterLinked, equipmentOf, optionOf } from './characters.ts';
@@ -157,7 +157,7 @@ export function checkCreature(stats: CreatureStats, tables: Tables): Issue[] {
   return issues;
 }
 
-/** Item checks (docs/rulesets.md#consistency-checks "Item"). */
+/** Item checks (docs/rulesets/dnd-5e-2024.md#consistency-checks "Item"). */
 export function checkItem(stats: ItemStats): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
@@ -196,7 +196,7 @@ export function checkItem(stats: ItemStats): Issue[] {
   return issues;
 }
 
-/** Spell checks (docs/rulesets.md#consistency-checks "Spell"). */
+/** Spell checks (docs/rulesets/dnd-5e-2024.md#consistency-checks "Spell"). */
 export function checkSpell(stats: SpellStats): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
@@ -239,7 +239,7 @@ export function checkSpell(stats: SpellStats): Issue[] {
   return issues;
 }
 
-/** The SRD's feats follow these; a custom feat that doesn't needs a reason, so they warn (docs/rulesets.md#feats). */
+/** The SRD's feats follow these; a custom feat that doesn't needs a reason, so they warn (docs/rulesets/dnd-5e-2024.md#feats). */
 export function checkFeat(stats: FeatStats): Issue[] {
   const issues: Issue[] = [];
   const warning = (path: string, message: string) => issues.push({ level: 'warning', path, message });
@@ -252,7 +252,7 @@ export function checkFeat(stats: FeatStats): Issue[] {
   return issues;
 }
 
-/** Every SRD background offers 50 GP as its other option (docs/rulesets.md#backgrounds). */
+/** Every SRD background offers 50 GP as its other option (docs/rulesets/dnd-5e-2024.md#backgrounds). */
 const BACKGROUND_GP = 50;
 
 export function checkBackground(stats: BackgroundStats): Issue[] {
@@ -267,7 +267,7 @@ export function checkBackground(stats: BackgroundStats): Issue[] {
   return issues;
 }
 
-/** A background grants an origin feat (docs/rulesets.md#backgrounds). */
+/** A background grants an origin feat (docs/rulesets/dnd-5e-2024.md#backgrounds). */
 export function checkBackgroundLinks(stats: BackgroundStats, target: (key: string) => { type: string; stats: unknown } | undefined): Issue[] {
   const feat = target(stats.feat.ref);
   if (feat?.type !== 'feat') return [];
@@ -277,7 +277,7 @@ export function checkBackgroundLinks(stats: BackgroundStats, target: (key: strin
 
 /**
  * A creature spell written as text is SRD content the library lacks, so text that names a spell the
- * library has is a ref instead (docs/rulesets.md#consistency-checks).
+ * library has is a ref instead (docs/rulesets/dnd-5e-2024.md#consistency-checks).
  */
 export function checkCreatureLinks(stats: CreatureStats, named: NameLookup): Issue[] {
   const spellcasting = stats.spellcasting;
@@ -294,7 +294,7 @@ export function checkCreatureLinks(stats: CreatureStats, named: NameLookup): Iss
   );
 }
 
-/** A species' speed is a multiple of 5, as a creature's is (docs/rulesets.md#species). */
+/** A species' speed is a multiple of 5, as a creature's is (docs/rulesets/dnd-5e-2024.md#species). */
 export function checkSpecies(stats: SpeciesStats): Issue[] {
   return stats.speed % 5 === 0 ? [] : [{ level: 'error', path: 'stats.speed', message: `speed ${stats.speed} is not a multiple of 5` }];
 }
@@ -309,7 +309,7 @@ const MULTICLASS_MIN = 13;
 /** The most magic items a character is attuned to at once. */
 const ATTUNEMENT_MAX = 3;
 
-/** A character's checks from its own stats (docs/rulesets.md#consistency-checks): point buy and class levels. */
+/** A character's checks from its own stats (docs/rulesets/dnd-5e-2024.md#consistency-checks): point buy and class levels. */
 export function checkCharacter(stats: CharacterStats, tables: Tables): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
@@ -389,9 +389,9 @@ const groupsOf = (group: string): string[] => {
 };
 
 /**
- * A character's checks that read the entries it names (docs/rulesets.md#consistency-checks): its
+ * A character's checks that read the entries it names (docs/rulesets/dnd-5e-2024.md#consistency-checks): its
  * background's increases, the final scores, multiclass prerequisites, subclasses, feats and the
- * grants that give them, choices and options at the counts their sources give (docs/rulesets.md#grants),
+ * grants that give them, choices and options at the counts their sources give (docs/rulesets/dnd-5e-2024.md#grants),
  * spells, attunement, and training with equipped gear.
  */
 export function checkCharacterLinks(stats: CharacterStats, target: LinkTarget, tables: Tables): Issue[] {

@@ -1,4 +1,4 @@
-// A map's page (docs/site.md#templates "map-page", docs/rulesets.md#maps): the fixtures' dungeon, its
+// A map's page (docs/site/templates.md#templates "map-page", docs/rulesets/dnd-5e-2024.md#maps): the fixtures' dungeon, its
 // room map, and the town, each with its diagram inline and its zones linked, the zones in order with
 // what points into each, its parent and child maps, and in print the diagram and then the zones.
 import { readFile, readdir } from 'node:fs/promises';

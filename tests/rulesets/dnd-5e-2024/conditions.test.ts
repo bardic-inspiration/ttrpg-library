@@ -1,4 +1,4 @@
-// dnd-5e-2024 conditions (docs/rulesets.md#conditions): the 15 SRD primitives, condition
+// dnd-5e-2024 conditions (docs/rulesets/dnd-5e-2024.md#conditions): the 15 SRD primitives, condition
 // immunities as links, a custom condition, and how each renders.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';

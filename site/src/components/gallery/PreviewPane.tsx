@@ -1,4 +1,4 @@
-// A type list's preview pane (docs/site.md#gallery "The preview pane"): one entry without leaving the
+// A type list's preview pane (docs/site/gallery.md#gallery "The preview pane"): one entry without leaving the
 // list. Its head sticks at its top: the key line as an eyebrow with a Ghost Close button, the name,
 // the subtitle, the source band, and Open page and the Collection button. Then the summary, the
 // stat block from the entry's preview fragment, fetched only when it's shown, and a foot with its
@@ -21,7 +21,7 @@ export interface PreviewPaneProps {
   record: LibraryRecord;
   /** The site base, for the fragment's and the source page's URLs. */
   base: string;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine: string;
   subtitle?: string;
   /** Its source band, from the build. */

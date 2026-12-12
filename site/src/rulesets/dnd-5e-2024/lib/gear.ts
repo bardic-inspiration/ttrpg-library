@@ -1,4 +1,4 @@
-// Text for dnd-5e-2024 tools and adventuring gear on their rules pages (docs/site.md#rules-pages "List
+// Text for dnd-5e-2024 tools and adventuring gear on their rules pages (docs/site/rules.md#rules-pages "List
 // view"): a row's facts line (a tool's ability, then weight and cost) and a preview's description,
 // variants, and labeled lines.
 

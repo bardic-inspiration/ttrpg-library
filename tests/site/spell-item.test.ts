@@ -5,7 +5,7 @@ import { cantripUpgradeLabel, castingTimeLine, componentsLine, durationLine, hig
 import { baseLookup, loadRules } from '#site/lib/rules/data.ts';
 import { frostLance, wandOfFrostLances } from '#tests/support/helpers.ts';
 
-describe('spell card lines (docs/rulesets.md#spells)', async () => {
+describe('spell card lines (docs/rulesets/dnd-5e-2024.md#spells)', async () => {
   const base = (await frostLance()).stats as SpellStats;
 
   it('reads a cantrip as "<School> Cantrip", with each class linked', () => {
@@ -59,7 +59,7 @@ describe('spell card lines (docs/rulesets.md#spells)', async () => {
   });
 });
 
-describe('magic item card lines (docs/rulesets.md#items)', async () => {
+describe('magic item card lines (docs/rulesets/dnd-5e-2024.md#items)', async () => {
   const wand = (await wandOfFrostLances()).stats as ItemStats;
   const lookup = baseLookup(loadRules());
   const names = new Map([['spell/frost-lance', 'Frost Lance']]);
@@ -80,7 +80,7 @@ describe('magic item card lines (docs/rulesets.md#items)', async () => {
     );
   });
 
-  it('prints the rarity of each variant in place of "Rarity Varies" (docs/rulesets.md#items)', () => {
+  it('prints the rarity of each variant in place of "Rarity Varies" (docs/rulesets/dnd-5e-2024.md#items)', () => {
     const variants = (rarities: [string, string][]) => rarities.map(([rarity, variant]) => ({ rarity, variant }));
     expect(
       subtitleLine({ ...wand, category: 'weapon', baseItem: { any: [{ ref: 'equipment/ammunition' }] }, rarity: 'varies', attunement: { required: false }, rarityVariants: variants([['uncommon', '+1'], ['rare', '+2'], ['very-rare', '+3']]) }, lookup),

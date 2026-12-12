@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The rule and entry preview island (docs/site.md#rule-and-entry-previews): a click on a rule link
+// The rule and entry preview island (docs/site/search.md#rule-and-entry-previews): a click on a rule link
 // that can't be previewed still follows the link; a hover that the pointer leaves before the rules
 // index loads opens nothing; a click outside the dialog returns focus to its link; and the dialog
 // follows its link as the page scrolls.

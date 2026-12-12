@@ -1,4 +1,4 @@
-// A type's list island (docs/site.md#pages-and-navigation, docs/site.md#gallery). It loads
+// A type's list island (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery). It loads
 // library.json once, then filters, searches, and sorts the type's entries in memory, keeping the
 // view in the query string. Top to bottom: the count line and the Table | Cards switch; the toolbar
 // (name field, filter buttons, Sort); the active filters bar; and the results, as a table or cards,
@@ -43,13 +43,13 @@ export interface GalleryProps {
   records?: LibraryRecord[];
   /** The query string to start from; defaults to the page's. */
   initialQuery?: string;
-  /** Ref targets' names and grouped types' groups, from the build (docs/site.md#gallery "Filters"). */
+  /** Ref targets' names and grouped types' groups, from the build (docs/site/gallery.md#gallery "Filters"). */
   facetData?: FacetData;
   /** The ruleset whose Library this is; every ruleset's entries when it's left out, as in the style guide. */
   ruleset?: string;
   /** The type whose page this is: the list shows it alone, with no Type dropdown, and leaves it out of the URL. */
   type?: string;
-  /** Each entry's subtitle by URL, from the build (docs/site.md#gallery "The table"). */
+  /** Each entry's subtitle by URL, from the build (docs/site/gallery.md#gallery "The table"). */
   subtitles?: Record<string, string>;
   /** Subtitles for the table view, when they differ from the cards'. */
   tableSubtitles?: Record<string, string>;
@@ -104,7 +104,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const sheet = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLElement>(null);
-  // The previewed entry's URL, and the row that takes Tab focus (docs/site.md#gallery "Keyboard").
+  // The previewed entry's URL, and the row that takes Tab focus (docs/site/gallery.md#gallery "Keyboard").
   const [previewed, setPreviewed] = useState<string>();
   const [current, setCurrent] = useState<string>();
   // The row that takes focus once the preview has closed: a modal sheet's page is inert until then.
@@ -152,7 +152,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   });
 
   // A type's list saves its query, so a detail page opened from elsewhere reads its filters
-  // (docs/site.md#gallery "Opening an entry").
+  // (docs/site/gallery.md#gallery "Opening an entry").
   useEffect(() => {
     if (initialQuery !== undefined || fixed === undefined || ruleset === undefined) return;
     saveQuery(ruleset, fixed, pageQuery(toQuery(state, config)));
@@ -165,7 +165,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   }, [shown, info]);
 
   // The header's Collection and Export read the records the list loaded, and its search suggests
-  // from the entries passing the list's filters (docs/site.md#search).
+  // from the entries passing the list's filters (docs/site/search.md#search).
   const filtered = useMemo(() => (records ? applyFilters(records, matchedFilters(config, state.filters)) : undefined), [records, config, state.filters]);
   useEffect(() => {
     publishView(all ? { records: all, filtered } : {});
@@ -188,7 +188,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
 
   const menu = libraryMenu(config, state, records);
   // In the style guide's gallery, changing type clears the filters of the type it leaves, keeps the
-  // search and Sources, and returns the sort to the new type's default (docs/site.md#gallery "Changing type").
+  // search and Sources, and returns the sort to the new type's default (docs/site/gallery.md#gallery "Changing type").
   const changeType = (key: string) =>
     update((next) => {
       next.filters = new Map([...next.filters].filter(([path]) => isScopePath(path)));

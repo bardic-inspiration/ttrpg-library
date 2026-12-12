@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/class-feature.schema.json",
-  "title": "dnd-5e-2024 class feature stats (docs/rulesets.md#classes)",
+  "title": "dnd-5e-2024 class feature stats (docs/rulesets/dnd-5e-2024.md#classes)",
   "description": "A component of a class or subclass (docs/content-model.md#components): one feature, printed \"Level 1: Rage\" on its parent's page and named in the class's Features table at each of its levels.",
   "type": "object",
   "additionalProperties": false,
@@ -30,7 +30,7 @@
       "description": "The feature as printed: its titled paragraphs and tables, with tokens.",
       "$ref": "common.schema.json#/$defs/Text"
     },
-    "modifiers": { "description": "Its effects on a character's derived values (docs/rulesets.md#modifiers).", "$ref": "common.schema.json#/$defs/Modifiers" },
-    "grants": { "description": "The feats, picks, options, and spells it gives a character (docs/rulesets.md#grants).", "$ref": "common.schema.json#/$defs/Grants" }
+    "modifiers": { "description": "Its effects on a character's derived values (docs/rulesets/dnd-5e-2024.md#modifiers).", "$ref": "common.schema.json#/$defs/Modifiers" },
+    "grants": { "description": "The feats, picks, options, and spells it gives a character (docs/rulesets/dnd-5e-2024.md#grants).", "$ref": "common.schema.json#/$defs/Grants" }
   }
 }

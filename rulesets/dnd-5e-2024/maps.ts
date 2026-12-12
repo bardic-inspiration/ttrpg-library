@@ -1,4 +1,4 @@
-// Map checks a JSON schema can't express (docs/rulesets.md#maps, docs/rulesets.md#consistency-checks).
+// Map checks a JSON schema can't express (docs/rulesets/dnd-5e-2024.md#maps, docs/rulesets/dnd-5e-2024.md#consistency-checks).
 // The diagram's checks are ruleset-independent and the validator's (docs/content-model.md#map-diagrams).
 
 import type { Issue, LinkTarget } from '../module.ts';

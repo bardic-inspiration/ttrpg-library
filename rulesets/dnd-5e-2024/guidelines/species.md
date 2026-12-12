@@ -2,7 +2,7 @@
 
 How to write a `species` entry and its `species-trait` components. The
 schemas are `schemas/species.schema.json` and `schemas/species-trait.schema.json`,
-and [Species](../../../docs/rulesets.md#species) describes them. This file
+and [Species](../../../docs/rulesets/dnd-5e-2024.md#species) describes them. This file
 covers what the schemas can't: what makes a species, names, power, prose, and
 links.
 

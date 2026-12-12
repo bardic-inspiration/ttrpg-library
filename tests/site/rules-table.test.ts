@@ -1,4 +1,4 @@
-// A rules page's table view (docs/site.md#rules-pages): its columns follow what the members hold.
+// A rules page's table view (docs/site/rules.md#rules-pages): its columns follow what the members hold.
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '#lib/rules.ts';
 import { memberRows, rulesTable } from '#site/lib/rules/table.ts';

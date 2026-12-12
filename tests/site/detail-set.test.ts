@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The detail page's set, pager, set line, outside-the-set Reset, breadcrumb, swipe, and keys
-// (docs/site.md#detail-page, docs/site.md#breadcrumbs).
+// (docs/site/detail.md#detail-page, docs/site/shell.md#breadcrumbs).
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

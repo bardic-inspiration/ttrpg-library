@@ -1,4 +1,4 @@
-/* The difficulty calculator (docs/site.md#difficulty-calculator): one container, its result first. */
+/* The difficulty calculator (docs/site/templates.md#difficulty-calculator): one container, its result first. */
 @layer components {
   .calculator {
     display: grid;

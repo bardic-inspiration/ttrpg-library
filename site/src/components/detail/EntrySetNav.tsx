@@ -1,4 +1,4 @@
-// Detail page set navigation (docs/site.md#detail-page, docs/site.md#breadcrumbs): resolves the
+// Detail page set navigation (docs/site/detail.md#detail-page, docs/site/shell.md#breadcrumbs): resolves the
 // reader's set from session storage or the type's saved/default filters, renders the previous and
 // next pager buttons beside the breadcrumb and the set line under it, updates the breadcrumb's
 // middle item, handles Reset filters when outside the set, and wires swipe and ←/→ navigation.

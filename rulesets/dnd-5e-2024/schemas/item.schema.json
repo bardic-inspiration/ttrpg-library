@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/item.schema.json",
-  "title": "dnd-5e-2024 item stats (docs/rulesets.md#items)",
-  "description": "Stored inputs only; an item derives only an embedded stat block's ability modifiers and saves (docs/rulesets.md#the-ruleset-module). saveDc and attackBonus are authored. Cross-field rules are checks in checks.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 item stats (docs/rulesets/dnd-5e-2024.md#items)",
+  "description": "Stored inputs only; an item derives only an embedded stat block's ability modifiers and saves (docs/rulesets.md#the-ruleset-module). saveDc and attackBonus are authored. Cross-field rules are checks in checks.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": ["category", "rarity", "attunement", "effect"],
@@ -13,7 +13,7 @@
       "enum": ["armor", "potion", "ring", "rod", "scroll", "staff", "wand", "weapon", "wondrous-item"]
     },
     "baseItem": {
-      "description": "The equipment the item is built on, required for armor and weapons, as links the template words (docs/rulesets.md#items): `oneOf` lists items (\"Longsword or Rapier\"); `any` lists groups or items with variants (\"Any Simple or Martial\"), with `except` naming members it leaves out (\", Except Hide Armor\").",
+      "description": "The equipment the item is built on, required for armor and weapons, as links the template words (docs/rulesets/dnd-5e-2024.md#items): `oneOf` lists items (\"Longsword or Rapier\"); `any` lists groups or items with variants (\"Any Simple or Martial\"), with `except` naming members it leaves out (\", Except Hide Armor\").",
       "type": "object",
       "additionalProperties": false,
       "oneOf": [{ "required": ["oneOf"] }, { "required": ["any"] }],
@@ -28,7 +28,7 @@
       "enum": ["common", "uncommon", "rare", "very-rare", "legendary", "artifact", "varies"]
     },
     "rarityVariants": {
-      "description": "The rarity of each variant of an item whose rarity is \"varies\", printed in place of \"Rarity Varies\": \"Uncommon (+1), Rare (+2), or Very Rare (+3)\" (docs/rulesets.md#items).",
+      "description": "The rarity of each variant of an item whose rarity is \"varies\", printed in place of \"Rarity Varies\": \"Uncommon (+1), Rare (+2), or Very Rare (+3)\" (docs/rulesets/dnd-5e-2024.md#items).",
       "type": "array",
       "minItems": 2,
       "items": {
@@ -87,7 +87,7 @@
     },
     "cursed": { "description": "The item is cursed.", "const": true },
     "effect": { "description": "The rules text as printed.", "$ref": "common.schema.json#/$defs/Text" },
-    "modifiers": { "description": "Its effects on a character who has it equipped (docs/rulesets.md#item-modifiers).", "$ref": "common.schema.json#/$defs/ItemModifiers" },
+    "modifiers": { "description": "Its effects on a character who has it equipped (docs/rulesets/dnd-5e-2024.md#item-modifiers).", "$ref": "common.schema.json#/$defs/ItemModifiers" },
     "statBlocks": { "description": "Stat blocks printed only inside this item, such as a figurine's creature.", "$ref": "common.schema.json#/$defs/StatBlocks" }
   }
 }

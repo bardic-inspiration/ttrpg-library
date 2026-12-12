@@ -14,7 +14,7 @@ export async function fixtureLibrary() {
 }
 
 /** Text of rendered HTML: tags dropped, whitespace collapsed. */
-/** An accordion page's markup without its table of contents (docs/site.md#accordion-pages). */
+/** An accordion page's markup without its table of contents (docs/site/rules.md#accordion-pages). */
 export const withoutContents = (html: string): string =>
   html.replace(/<nav class="page-contents page-contents--box"[\s\S]*?<\/nav>/, '').replace(/<aside class="rules-toc"[\s\S]*?<\/aside>/, '');
 

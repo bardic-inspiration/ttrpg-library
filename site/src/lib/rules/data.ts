@@ -1,4 +1,4 @@
-// Rules data for the site (docs/rulesets.md#rules-data, docs/site.md#rules-pages): each ruleset's
+// Rules data for the site (docs/rulesets.md#rules-data, docs/site/rules.md#rules-pages): each ruleset's
 // primitives, groups, and rules pages, read at build time. Validation has
 // already run in build:index, so the data here is known good.
 
@@ -140,7 +140,7 @@ export const pageExtensions = <T extends Pick<LoadedEntry, 'entry'>>(ctx: { data
 export const EXTENSIONS_SECTION = sectionId('Extensions');
 
 /**
- * A rules page's table of contents (docs/site.md#accordion-pages), in page order: each titled
+ * A rules page's table of contents (docs/site/rules.md#accordion-pages), in page order: each titled
  * prose section, each primitive (not a cross-listed one, which lives on its own page), each group
  * with the groups nested in it, then Extensions when the page lists any.
  */
@@ -165,7 +165,7 @@ export function pageContents(ctx: { data: RulesData; extensions: Pick<LoadedEntr
 
 /**
  * Names, qualifiers, and category nouns of equipment keys, for wording an item's base item
- * (docs/rulesets.md#items): a group's noun is its category's.
+ * (docs/rulesets/dnd-5e-2024.md#items): a group's noun is its category's.
  */
 export function baseLookup(rules: RulesData[]): (key: string) => { name: string; qualifier?: string; noun?: string; group: boolean } | undefined {
   const entries = new Map<string, { name: string; qualifier?: string; noun?: string; group: boolean }>();
@@ -196,7 +196,7 @@ export interface PrimitiveCard {
 }
 
 /**
- * Every primitive that has a gallery card (docs/site.md#gallery), for the print fragments and the
+ * Every primitive that has a gallery card (docs/site/gallery.md#gallery), for the print fragments and the
  * Library's list without JavaScript.
  */
 export function primitiveCards(rules: RulesData[]): PrimitiveCard[] {
@@ -217,7 +217,7 @@ export function primitiveCards(rules: RulesData[]): PrimitiveCard[] {
 }
 
 /**
- * What the build emits a print and a preview fragment for (docs/export.md#print, docs/site.md#gallery
+ * What the build emits a print and a preview fragment for (docs/export.md#print, docs/site/gallery.md#gallery
  * "The preview pane"): every entry, then every primitive with a gallery card.
  */
 export const fragmentEntries = (all: LoadedEntry[], rules: RulesData[]): LoadedEntry[] => [...all, ...primitiveCards(rules).map((card) => card.loaded)];

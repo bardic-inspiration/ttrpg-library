@@ -1,4 +1,4 @@
-// Interactive level-1–20 progression explorer for a class page (docs/site.md#detail-page).
+// Interactive level-1–20 progression explorer for a class page (docs/site/detail.md#detail-page).
 // Hides the static 1–20 fallback table on mount, restores it for browser printing, and updates
 // a polite live region as the level slider moves or a subclass card toggles on the timeline.
 import { useEffect, useRef, useState } from 'preact/hooks';

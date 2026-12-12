@@ -1,7 +1,7 @@
 /*
- * The page header's controls (docs/site.md#page-header), the Recent Searches modal
- * (docs/site.md#recent-searches), and rule/entry previews in place
- * (docs/site.md#rule-and-entry-previews).
+ * The page header's controls (docs/site/shell.md#page-header), the Recent Searches modal
+ * (docs/site/search.md#recent-searches), and rule/entry previews in place
+ * (docs/site/search.md#rule-and-entry-previews).
  */
 @layer components {
   .header-actions {
@@ -17,7 +17,7 @@
   }
 
   /*
-   * The menu button that opens the contents drawer (docs/site.md#the-frame): hidden until the
+   * The menu button that opens the contents drawer (docs/site/shell.md#the-frame): hidden until the
    * drawer script runs, and from the breakpoint up by its knob. Nested under the bar to outrank the
    * shared button's display, whatever order the bundled stylesheets land in.
    */
@@ -61,7 +61,7 @@
     font-family: var(--control-font);
   }
 
-  /* The Recent Searches modal dialog (docs/site.md#recent-searches). */
+  /* The Recent Searches modal dialog (docs/site/search.md#recent-searches). */
   .search-dialog {
     margin: var(--search-top) auto auto;
     inline-size: var(--search-width);
@@ -180,7 +180,7 @@
     flex-shrink: 0;
   }
 
-  /* Rule and entry previews in place (docs/site.md#rule-and-entry-previews). */
+  /* Rule and entry previews in place (docs/site/search.md#rule-and-entry-previews). */
   .hover-preview__head {
     padding: var(--space-xs) var(--space-s);
     border-block-end: var(--border-width) solid var(--color-rule);

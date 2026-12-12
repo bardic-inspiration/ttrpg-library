@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The difficulty calculator (docs/site.md#difficulty-calculator): the party starts at four level 1
+// The difficulty calculator (docs/site/templates.md#difficulty-calculator): the party starts at four level 1
 // characters, is added to and removed from by keyboard, and is kept in local storage so it carries
 // to the next encounter, or lasts for the page with storage blocked. It gives the spec's cases: the
 // SRD budget examples, a mixed party, and a spawn table's rows. Without JavaScript the page shows XP and E.

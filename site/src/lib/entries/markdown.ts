@@ -1,9 +1,9 @@
-// Renders the docs/content-model.md#text-fields markdown subset to HTML (docs/content-model.md#text-fields, docs/site.md#detail-page). The
+// Renders the docs/content-model.md#text-fields markdown subset to HTML (docs/content-model.md#text-fields, docs/site/detail.md#detail-page). The
 // validator already rejects everything outside the subset with the same
 // `marked` lexer; rendering is sanitized anyway, so a construct that slipped
 // through reads as its plain text, never as markup: raw HTML is escaped,
 // links and images keep only their text, and headings read as paragraphs.
-// Pipe tables render as one site-wide table (docs/site.md#templates), inside a box that
+// Pipe tables render as one site-wide table (docs/site/templates.md#templates), inside a box that
 // scrolls on its own when the table is wider than the text column; a bold
 // line directly above a table is its title, rendered as the caption. A
 // `{ref:<type>/<id>}` token renders as the target's current name, linked to

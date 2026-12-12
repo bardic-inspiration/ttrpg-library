@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A type's list with its preview pane, as a reader uses it (docs/site.md#gallery "The preview pane",
+// A type's list with its preview pane, as a reader uses it (docs/site/gallery.md#gallery "The preview pane",
 // "Keyboard", "Opening an entry"): a click on a row previews it, ↑ and ↓ move and the preview
 // follows, Enter previews and Enter again opens the page, Escape closes the pane and returns focus,
 // and opening an entry hands the results to its page.

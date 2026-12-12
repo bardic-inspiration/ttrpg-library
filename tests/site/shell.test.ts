@@ -32,7 +32,7 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
 }
 
 describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', () => {
-  it('every page renders in the Base layout, except the print, capture, and preview fragments (docs/export.md#print, docs/export.md#png, docs/site.md#gallery)', async () => {
+  it('every page renders in the Base layout, except the print, capture, and preview fragments (docs/export.md#print, docs/export.md#png, docs/site/gallery.md#gallery)', async () => {
     const pages = (await readdir(PAGES, { recursive: true })).filter((f) => f.endsWith('.astro'));
     expect(pages).toContain('about.astro');
     const partials: string[] = [];
@@ -52,7 +52,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(contents(await renderBase({ title: 'Test' }))).not.toContain('System Reference Document');
   });
 
-  it('has no site footer: Attribution and GitHub sit at the foot of the contents sidebar (docs/site.md#contents-sidebar)', async () => {
+  it('has no site footer: Attribution and GitHub sit at the foot of the contents sidebar (docs/site/shell.md#contents-sidebar)', async () => {
     const html = await renderBase({ title: 'Test' });
     expect(html).not.toContain('<footer');
     const foot = contents(html).slice(contents(html).indexOf('contents__foot'));
@@ -63,12 +63,12 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     ]);
   });
 
-  it('frames every page: the contents sidebar, then the main column with the top bar and the page (docs/site.md#the-frame)', async () => {
+  it('frames every page: the contents sidebar, then the main column with the top bar and the page (docs/site/shell.md#the-frame)', async () => {
     const html = await renderBase({ title: 'Test' });
     expect(html).toMatch(/<div class="shell"><nav id="contents" class="contents"[^>]*aria-label="Contents"[\s\S]*<\/nav>\s*<div class="shell__scrim" hidden><\/div>\s*<div class="shell__main"><header class="site-header">[\s\S]*<\/header>\s*<main class="site-main">/);
   });
 
-  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site.md#page-header)', async () => {
+  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site/shell.md#page-header)', async () => {
     const html = await renderBase({ title: 'Test' });
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
     expect(header).toMatch(/<button type="button" class="button button--ghost button--icon site-header__menu" aria-label="Contents" aria-controls="contents" hidden>/);
@@ -110,7 +110,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(sources).toContainEqual(['Uncollected homebrew', 'Homebrew · bardic-inspiration']);
   });
 
-  it('links each source to its page (docs/site.md#source-pages)', async () => {
+  it('links each source to its page (docs/site/landing.md#source-pages)', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const links = [...nav.slice(nav.indexOf('>Sources<')).matchAll(/<a class="contents__link" href="([^"]*)"[^>]*>\s*<span class="contents__label"[^>]*>([^<]*)</g)].map((m) => [m[2], m[1]]);
     expect(links).toContainEqual(['SRD 5.2', '/dnd-5e-2024/sources/srd-5-2/']);
@@ -181,7 +181,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(await renderBase({ title: 'Test' })).not.toContain('http-equiv="refresh"');
   });
 
-  it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site.md#the-frame)', async () => {
+  it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site/shell.md#the-frame)', async () => {
     const { readTokens } = await import('#site/styleguide/design-tokens.ts');
     const layout = await readFile(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
     const tokens = await readFile(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');

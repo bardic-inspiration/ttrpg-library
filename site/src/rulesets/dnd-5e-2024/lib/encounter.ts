@@ -1,6 +1,6 @@
-// The encounter page's difficulty section (docs/site.md#difficulty-calculator): the lines it shows
+// The encounter page's difficulty section (docs/site/templates.md#difficulty-calculator): the lines it shows
 // without JavaScript, the encounter's XP and E, and the calculator island's props. It formats the
-// derived values (docs/rulesets.md#encounter-difficulty); it never computes them.
+// derived values (docs/rulesets/dnd-5e-2024.md#encounter-difficulty); it never computes them.
 
 import tables from '#rulesets/dnd-5e-2024/tables.json' with { type: 'json' };
 import { DIFFICULTIES } from '#rulesets/dnd-5e-2024/difficulty.ts';

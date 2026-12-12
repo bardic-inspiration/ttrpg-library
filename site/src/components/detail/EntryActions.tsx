@@ -1,4 +1,4 @@
-// A detail page's hero actions (docs/site.md#detail-page): the Collection button (primary) and
+// A detail page's hero actions (docs/site/detail.md#detail-page): the Collection button (primary) and
 // Copy link (ghost with a link icon), which copies the page's URL and confirms or reports refusal
 // in the toast. Both need JavaScript, so the island renders once hydrated; on phones they share
 // the row's width.

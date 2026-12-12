@@ -1,7 +1,7 @@
 # Creature guideline (dnd-5e-2024)
 
 How to write a `creature` entry. The schema is `schemas/creature.schema.json`
-and [Creatures](../../../docs/rulesets.md#creatures) lists every field. This file covers what the schema can't:
+and [Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures) lists every field. This file covers what the schema can't:
 voice, names, balance, prose, and when a creature needs a dependency entry.
 
 These rules are for custom entries, original to this library. An SRD entry is
@@ -59,7 +59,7 @@ Exemplar (summary, description, and one trait):
 ## Balance targets
 
 These are this library's own targets, not SRD tables. CI doesn't enforce them;
-review does ([Consistency checks](../../../docs/rulesets.md#consistency-checks)). Aim for the row of the entry's `cr`. Missing one
+review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Aim for the row of the entry's `cr`. Missing one
 column is fine when another makes up for it: a high AC with HP at the bottom of
 the range, or a strong save effect with damage per round below the range.
 
@@ -126,7 +126,7 @@ the validator warns.
 
 ## Prose style
 
-Attack and save lines are generated from the structured fields ([Creatures](../../../docs/rulesets.md#creatures)),
+Attack and save lines are generated from the structured fields ([Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures)),
 so never write them as prose. An attack action sets `kind`, `ability`, `reach`
 or `range`, and `damage`; a save action sets `ability`, `save`, and `damage`.
 The template renders "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* …" and
@@ -216,7 +216,7 @@ A creature mentions spells (`spellcasting`) and gear (`gear`) through
   of gear is in the ruleset's rules data, so "Longsword" is a ref to
   `equipment/longsword`, and a carried number is the ref's `count`: a ref to
   `equipment/javelin` with a count of 6 reads "Javelins (6)"
-  ([Creatures](../../../docs/rulesets.md#creatures)). Only gear that isn't a link target, such as an Arcane
+  ([Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures)). Only gear that isn't a link target, such as an Arcane
   Focus variant ("Wand"), is a plain string.
 - **Use a plain string** for other SRD 5.2 content that isn't in the library,
   spelled exactly as the SRD names it ("Fireball"). Don't add an SRD spell or

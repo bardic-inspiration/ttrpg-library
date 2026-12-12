@@ -1,5 +1,5 @@
 /*
- * Type list styles (docs/site.md#gallery, docs/styling.md#styling-system): the head, the toolbar and
+ * Type list styles (docs/site/gallery.md#gallery, docs/styling.md#styling-system): the head, the toolbar and
  * its filter popovers, the active filters bar, the table, and the preview pane (the cards are
  * card.css). Preact islands can't carry a
  * scoped <style> block, so the list's components share this file, imported by Gallery.tsx. Tokens
@@ -372,7 +372,7 @@
       background: var(--list-row-hover);
     }
 
-    /* A row that previews its entry (docs/site.md#gallery "Keyboard"). */
+    /* A row that previews its entry (docs/site/gallery.md#gallery "Keyboard"). */
     &[tabindex] {
       cursor: pointer;
     }
