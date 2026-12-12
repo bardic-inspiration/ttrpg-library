@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/species.schema.json",
-  "title": "dnd-5e-2024 species stats (docs/rulesets.md#species)",
-  "description": "A page type: its traits are components it lists in order. Stored inputs only; derives `sizes` for the facet. Cross-field rules are checks in checks.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 species stats (docs/rulesets/dnd-5e-2024.md#species)",
+  "description": "A page type: its traits are components it lists in order. Stored inputs only; derives `sizes` for the facet. Cross-field rules are checks in checks.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": [

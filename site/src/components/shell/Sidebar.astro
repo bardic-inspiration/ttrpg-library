@@ -1,0 +1,216 @@
+---
+// The contents sidebar (docs/site/shell.md#contents-sidebar): the logo, Library
+// home, the ruleset's chapters by its registry `chapters` groups, its rules pages, its sources (each
+// linking to its page), and
+// the Attribution and GitHub links at its foot. Static: the frame (layouts/Base.astro) places it as
+// a column from the breakpoint, and the drawer script opens it over the page below it. The link to
+// the current page carries `aria-current="page"`; on a detail page, its type's.
+import { ATTRIBUTION_URL, REPO_URL } from '#lib/site.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { currentLink, sourcePath } from '#site/lib/shell/sidebar.ts';
+import { loadContents } from '#site/lib/shell/sidebar-load.ts';
+import { url } from '#site/lib/url.ts';
+import logo from '#site/assets/logo.webp';
+import Count from '../shared/Count.tsx';
+
+interface Props {
+  registry: Registry;
+  /** The ruleset the sidebar shows: the page's, or the home ruleset's. */
+  ruleset: string;
+  /** The page's path under the site base. */
+  path: string;
+}
+
+const { registry, ruleset, path } = Astro.props;
+const { groups, rules, sources } = loadContents(registry, ruleset);
+const current = currentLink(ruleset, path);
+const landing = `${ruleset}/`;
+const here = (link: string) => (link === current ? 'page' : undefined);
+---
+<nav id="contents" class="contents" aria-label="Contents">
+  <a class="contents__brand" href={url(landing)}>
+    <img class="contents__logo" src={logo.src} width={logo.width} height={logo.height} alt="Library 5e" />
+  </a>
+  <ul class="contents__list">
+    <li><a class="contents__link" href={url(landing)} aria-current={here(landing)}>Library home</a></li>
+  </ul>
+  {groups.map((group) => (
+    <section class="contents__group" aria-label={group.label}>
+      <h2 class="contents__heading">{group.label}</h2>
+      <ul class="contents__list">
+        {group.chapters.map((chapter) => (
+          <li data-type={chapter.type}>
+            <a class="contents__link" href={url(`${ruleset}/${chapter.type}/`)} aria-current={here(`${ruleset}/${chapter.type}/`)}>
+              <span class="contents__swatch" aria-hidden="true"></span>
+              <span class="contents__label">{chapter.plural}</span>
+              <Count variant="plain" value={chapter.count} hint={chapter.count === 1 ? 'entry' : 'entries'} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  {rules.length > 0 && (
+    <section class="contents__group" aria-label="Rules">
+      <h2 class="contents__heading">Rules</h2>
+      <ul class="contents__list">
+        {rules.map((link) => {
+          const target = link.href.slice(url().length);
+          return (
+            <li>
+              <a class="contents__link" href={link.href} aria-current={here(target)}>
+                <span class="contents__label">{link.title}</span>
+                {link.sections !== undefined && (
+                  <Count variant="plain" value={link.sections} hint={link.sections === 1 ? 'section' : 'sections'} />
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+  {sources.length > 0 && (
+    <section class="contents__group" aria-label="Sources">
+      <h2 class="contents__heading">Sources</h2>
+      <ul class="contents__list">
+        {sources.map((source) => {
+          const target = sourcePath(ruleset, source.slug);
+          return (
+            <li>
+              <a class="contents__link" href={url(target)} aria-current={here(target)}>
+                <span class="contents__label">{source.name}</span>
+                <Count variant="plain" value={source.count} hint={source.count === 1 ? 'entry' : 'entries'} />
+                <span class="contents__by">{source.official ? 'Official' : 'Homebrew'} · {source.author}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+  <ul class="contents__foot">
+    <li><a href={ATTRIBUTION_URL}>Attribution</a></li>
+    <li><a href={REPO_URL}>GitHub</a></li>
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    .contents {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3xs);
+      background: var(--contents-bg);
+      color: var(--contents-text);
+      --meta-color: var(--contents-muted);
+      font-family: var(--font-ui);
+      padding: var(--contents-padding);
+      scrollbar-color: var(--contents-rule) transparent;
+      scrollbar-width: thin;
+
+      & a {
+        color: inherit;
+      }
+
+      & a:focus-visible {
+        outline-color: var(--contents-focus);
+      }
+    }
+
+    .contents__brand {
+      display: grid;
+      gap: var(--space-3xs);
+      padding: 0 var(--space-2xs) var(--space-s);
+      border-block-end: var(--border-width) solid var(--contents-rule);
+      margin-block-end: var(--space-2xs);
+    }
+
+    .contents__logo {
+      display: block;
+      block-size: var(--logo-contents-height);
+      inline-size: auto;
+      max-inline-size: 100%;
+    }
+
+    .contents__heading {
+      padding: var(--space-xs) var(--space-2xs) var(--space-3xs);
+      font-family: var(--font-ui);
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
+      line-height: var(--leading-ui);
+      text-transform: uppercase;
+      color: var(--contents-muted);
+    }
+
+    .contents__list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contents__link {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--space-2xs);
+      padding: var(--space-3xs) var(--space-2xs);
+      border-radius: var(--radius-control);
+      line-height: var(--leading-ui);
+    }
+
+    .contents__link:hover,
+    .contents__link[aria-current='page'] {
+      background: var(--contents-hover-bg);
+      color: var(--contents-title);
+    }
+
+    /* The current page's gilt bar, at the sidebar's left edge. */
+    .contents__link[aria-current='page']::before {
+      content: '';
+      position: absolute;
+      inset-block: var(--space-3xs);
+      inset-inline-start: calc(var(--space-xs) * -1);
+      inline-size: var(--contents-current-width);
+      background: var(--contents-gilt);
+    }
+
+    .contents__label {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .contents__swatch {
+      flex: none;
+      align-self: center;
+      inline-size: var(--contents-swatch-size);
+      block-size: var(--contents-swatch-size);
+      border-radius: var(--contents-swatch-radius);
+      background: var(--accent);
+      outline: var(--border-width) solid var(--contents-swatch-ring);
+    }
+
+
+    .contents__by {
+      flex-basis: 100%;
+      font-size: var(--text-small);
+      color: var(--contents-muted);
+    }
+
+    .contents__foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-s);
+      margin: var(--space-m) 0 0;
+      padding: var(--space-xs) var(--space-2xs) 0;
+      border-block-start: var(--border-width) solid var(--contents-rule);
+      list-style: none;
+      font-size: var(--text-small);
+      color: var(--contents-muted);
+    }
+  }
+</style>

@@ -1,21 +1,21 @@
 ---
-// A rules page as a reference chapter (docs/site.md#rules-pages): two columns from 56rem with a
+// A rules page as a reference chapter (docs/site/rules.md#rules-pages): two columns from 56rem with a
 // sticky contents list (and a Find field when there are more than twelve sections) on the left and
 // the page's sheet on the right, opening with its hero ("Rules", title, section count, accent bar).
 // Each section has its Copy link button and collapses its refs into one closed "Links · <n>"
 // disclosure. Arriving at a section scrolls it under the top bar with a gilt flash and marks its
 // contents item current.
-import { sectionId } from '../../lib/accordion';
-import { entryPath } from '../../lib/library';
-import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '../../lib/rules';
-import { RULES_FIND_THRESHOLD } from '../../lib/rules-page';
-import type { ListBlock } from '../../lib/rules-list';
-import type { RulesPage } from '../../../../lib/rules';
-import { groupHeading } from '../../../../lib/rules';
+import { sectionId } from '#site/lib/entries/accordion.ts';
+import { entryPath } from '#site/lib/data/library.ts';
+import { EXTENSIONS_SECTION, blockPrimitives, pageContents, pageExtensions, type RulesContext } from '#site/lib/rules/data.ts';
+import { RULES_FIND_THRESHOLD } from '#site/lib/rules/page.ts';
+import type { ListBlock } from '#site/lib/rules/list.ts';
+import type { RulesPage } from '#lib/rules.ts';
+import { groupHeading } from '#lib/rules.ts';
 import Contents from '../shared/Contents.astro';
 import PageHero from '../shared/PageHero.astro';
 import SearchField from '../shared/SearchField.tsx';
-import Sheet from '../shared/Sheet.astro';
+import Sheet from '../shared/Sheet.tsx';
 import CrossListed from './CrossListed.astro';
 import RuleSection from './RuleSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
@@ -141,7 +141,7 @@ const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map(
 </div>
 
 <script>
-  import { initRulesPage } from '../../lib/rules-page';
+  import { initRulesPage } from '#site/lib/rules/page.ts';
 
   for (const layout of document.querySelectorAll<HTMLElement>('[data-rules-page]')) initRulesPage(layout);
 </script>

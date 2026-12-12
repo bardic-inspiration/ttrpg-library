@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tables } from '../../../rulesets/dnd-5e-2024/index.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 
 const dir = join(import.meta.dirname, '../../../rulesets/dnd-5e-2024/schemas');
 const read = async (file: string) => JSON.parse(await readFile(join(dir, file), 'utf8'));
@@ -9,7 +9,7 @@ const read = async (file: string) => JSON.parse(await readFile(join(dir, file), 
 // The schemas and tables.json both list the shared enums (docs/rulesets.md#the-ruleset-module);
 // these tests keep the two in step.
 describe('dnd-5e-2024 schemas match tables.json', () => {
-  it('shares abilities and damage types; conditions are primitives, not an enum (docs/rulesets.md#conditions)', async () => {
+  it('shares abilities and damage types; conditions are primitives, not an enum (docs/rulesets/dnd-5e-2024.md#conditions)', async () => {
     const { $defs } = await read('common.schema.json');
     expect($defs.Ability.enum).toEqual(tables.abilities);
     expect($defs.DamageType.enum).toEqual(tables.damageTypes);
@@ -23,7 +23,7 @@ describe('dnd-5e-2024 schemas match tables.json', () => {
     expect(properties.size.items.enum).toEqual(Object.keys(tables.sizes));
     expect(properties.creatureType.enum).toEqual(tables.creatureTypes);
     expect(properties.skills.propertyNames.enum).toEqual(Object.keys(tables.skills));
-    const species = (await import('../../../rulesets/dnd-5e-2024/schemas/species.schema.json', { with: { type: 'json' } })).default as any;
+    const species = (await import('#rulesets/dnd-5e-2024/schemas/species.schema.json', { with: { type: 'json' } })).default as any;
     expect(species.properties.creatureType.enum).toEqual(tables.creatureTypes);
     expect(species.properties.sizes.items.properties.size.enum).toEqual(Object.keys(tables.sizes));
     expect(properties.cr.enum).toEqual(tables.challengeRatings.map((row) => row.cr));

@@ -1,5 +1,5 @@
-// Accessibility checks for lookup at the table (docs/site.md#search, docs/site.md#recent-searches,
-// docs/site.md#rule-and-entry-previews, docs/site.md#rules-pages): the search field's dropdown open,
+// Accessibility checks for lookup at the table (docs/site/search.md#search, docs/site/search.md#recent-searches,
+// docs/site/search.md#rule-and-entry-previews, docs/site/rules.md#rules-pages): the search field's dropdown open,
 // the Recent Searches modal open, a rule preview dialog open, and a rules page with Find in use.
 import type { Page } from 'playwright';
 

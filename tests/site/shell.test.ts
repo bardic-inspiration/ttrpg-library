@@ -4,9 +4,9 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import Base from '../../site/src/layouts/Base.astro';
-import { redirectScript } from '../../site/src/lib/redirects.ts';
-import { renderPreact } from './container.ts';
+import Base from '#site/layouts/Base.astro';
+import { redirectScript } from '#site/lib/data/redirects.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ATTRIBUTION =
   'This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. This site adapts that material: it is reformatted for the web and its wording is composed from structured data.';
@@ -32,14 +32,14 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
 }
 
 describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', () => {
-  it('every page renders in the Base layout, except the print, capture, and preview fragments (docs/export.md#print, docs/export.md#png, docs/site.md#gallery)', async () => {
+  it('every page renders in the Base layout, except the print, capture, and preview fragments (docs/export.md#print, docs/export.md#png, docs/site/gallery.md#gallery)', async () => {
     const pages = (await readdir(PAGES, { recursive: true })).filter((f) => f.endsWith('.astro'));
     expect(pages).toContain('about.astro');
     const partials: string[] = [];
     for (const page of pages) {
       const source = await readFile(join(PAGES, page), 'utf8');
       if (/^export const partial = true;$/m.test(source)) partials.push(page);
-      else expect(source, page).toMatch(/import Base from '(\.\.\/)+layouts\/Base\.astro'/);
+      else expect(source, page).toMatch(/import Base from '(#site\/|(\.\.\/)+)layouts\/Base\.astro'/);
     }
     expect(partials.sort()).toEqual([join('capture', '[ruleset]', '[type]', '[id].astro'), join('preview', '[ruleset]', '[type]', '[id].astro'), join('print', '[ruleset]', '[type]', '[id].astro')]);
   });
@@ -52,7 +52,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(contents(await renderBase({ title: 'Test' }))).not.toContain('System Reference Document');
   });
 
-  it('has no site footer: Attribution and GitHub sit at the foot of the contents sidebar (docs/site.md#contents-sidebar)', async () => {
+  it('has no site footer: Attribution and GitHub sit at the foot of the contents sidebar (docs/site/shell.md#contents-sidebar)', async () => {
     const html = await renderBase({ title: 'Test' });
     expect(html).not.toContain('<footer');
     const foot = contents(html).slice(contents(html).indexOf('contents__foot'));
@@ -63,12 +63,12 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     ]);
   });
 
-  it('frames every page: the contents sidebar, then the main column with the top bar and the page (docs/site.md#the-frame)', async () => {
+  it('frames every page: the contents sidebar, then the main column with the top bar and the page (docs/site/shell.md#the-frame)', async () => {
     const html = await renderBase({ title: 'Test' });
     expect(html).toMatch(/<div class="shell"><nav id="contents" class="contents"[^>]*aria-label="Contents"[\s\S]*<\/nav>\s*<div class="shell__scrim" hidden><\/div>\s*<div class="shell__main"><header class="site-header">[\s\S]*<\/header>\s*<main class="site-main">/);
   });
 
-  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site.md#page-header)', async () => {
+  it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site/shell.md#page-header)', async () => {
     const html = await renderBase({ title: 'Test' });
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
     expect(header).toMatch(/<button type="button" class="button button--ghost button--icon site-header__menu" aria-label="Contents" aria-controls="contents" hidden>/);
@@ -110,7 +110,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(sources).toContainEqual(['Uncollected homebrew', 'Homebrew · bardic-inspiration']);
   });
 
-  it('links each source to its page (docs/site.md#source-pages)', async () => {
+  it('links each source to its page (docs/site/landing.md#source-pages)', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const links = [...nav.slice(nav.indexOf('>Sources<')).matchAll(/<a class="contents__link" href="([^"]*)"[^>]*>\s*<span class="contents__label"[^>]*>([^<]*)</g)].map((m) => [m[2], m[1]]);
     expect(links).toContainEqual(['SRD 5.2', '/dnd-5e-2024/sources/srd-5-2/']);
@@ -142,7 +142,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('sends the old Rulesets page on to the Rules section of the home ruleset’s landing page (docs/site.md#redirects)', async () => {
-    const page = (await import('../../site/src/pages/rulesets.astro')).default;
+    const page = (await import('#site/pages/rulesets.astro')).default;
     const html = await renderBase({}, '/rulesets/', page);
     expect(html).toContain('<meta http-equiv="refresh" content="0; url=/dnd-5e-2024/#rules">');
     expect(html).toContain('location.replace("/dnd-5e-2024/#rules");');
@@ -163,7 +163,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('sends the old About page on to the README’s Attribution section (docs/site.md#redirects)', async () => {
-    const page = (await import('../../site/src/pages/about.astro')).default;
+    const page = (await import('#site/pages/about.astro')).default;
     const html = await renderBase({}, '/about/', page);
     const to = 'https://github.com/bardic-inspiration/ttrpg-library#attribution';
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${to}">`);
@@ -181,8 +181,8 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(await renderBase({ title: 'Test' })).not.toContain('http-equiv="refresh"');
   });
 
-  it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site.md#the-frame)', async () => {
-    const { readTokens } = await import('../../site/src/lib/design-tokens.ts');
+  it('offsets anchor scrolling on html below the sticky top bar without double-offsetting sections (docs/site/shell.md#the-frame)', async () => {
+    const { readTokens } = await import('#site/styleguide/design-tokens.ts');
     const layout = await readFile(join(import.meta.dirname, '../../site/src/styles/layout.css'), 'utf8');
     const tokens = await readFile(join(import.meta.dirname, '../../site/src/styles/tokens/components.css'), 'utf8');
     const rulesPage = await readFile(join(import.meta.dirname, '../../site/src/components/rules/RulesPage.astro'), 'utf8');

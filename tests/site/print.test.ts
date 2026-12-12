@@ -3,12 +3,12 @@
 // run, the print fragment, and the print exporter.
 import { describe, expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
-import { print } from '../../site/src/exporters/print.ts';
-import type { ExportItem } from '../../site/src/exporters/types.ts';
-import { facetData } from '../../site/src/lib/gallery/facet-data.ts';
-import { loadPrintRun, selectEntries } from '../../site/src/lib/print-run.ts';
-import { loadRules, primitiveCards } from '../../site/src/lib/rules.ts';
-import { readTokens, tokensIn } from '../../site/src/lib/design-tokens.ts';
+import { print } from '#site/exporters/print.ts';
+import type { ExportItem } from '#site/exporters/types.ts';
+import { facetData } from '#site/lib/gallery/facet-data.ts';
+import { loadPrintRun, selectEntries } from '#site/lib/print/run.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules/data.ts';
+import { readTokens, tokensIn } from '#site/styleguide/design-tokens.ts';
 import {
   SHORT_ATTRIBUTION,
   cssString,
@@ -16,9 +16,9 @@ import {
   pageRules,
   parsePrintQuery,
   printUrl,
-} from '../../site/src/lib/print.ts';
+} from '#site/lib/print/urls.ts';
 import { fixtureRecords, record, registry, whole } from './gallery/helpers.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const BASE = '/ttrpg-library/';
 const records = await fixtureRecords();
@@ -79,7 +79,7 @@ describe('selectEntries', () => {
     expect(names('?f.type=class&sort=name:desc')).toEqual(['Wizard', 'Sorcerer']);
   });
 
-  it('matches a group filter by the groups in it, as the gallery does (docs/site.md#gallery "Filters")', () => {
+  it('matches a group filter by the groups in it, as the gallery does (docs/site/gallery.md#gallery "Filters")', () => {
     const gear = [
       record({ id: 'longsword-plus', type: 'equipment', facets: { 'stats.group': 'martial-melee-weapons' } }),
       record({ id: 'sling-plus', type: 'equipment', facets: { 'stats.group': 'simple-ranged-weapons' } }),
@@ -170,7 +170,7 @@ describe('loadPrintRun', () => {
     expect(run.ok && run.fragments.map((f) => f.record.id)).toEqual(['longsword-plus']);
   });
 
-  it('prints an SRD primitive from its card like an entry (docs/site.md#gallery "Cards")', async () => {
+  it('prints an SRD primitive from its card like an entry (docs/site/gallery.md#gallery "Cards")', async () => {
     const index = await fixtureRecords({ primitives: true });
     const { fetch, fetched } = site({}, index);
     const run = await loadPrintRun('?ids=condition/blinded,spell/frost-lance', BASE, reg, data, fetch);
@@ -197,8 +197,8 @@ describe('loadPrintRun', () => {
 
 describe('print fragment (docs/export.md#print)', () => {
   it('renders the template in print mode, with no page shell', async () => {
-    const { createContainer } = await import('./container.ts');
-    const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');
     const container = await createContainer();
     const html = await container.renderToString(PrintEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
     expect(html).toMatch(/^\s*<article class="print-entry[^"]*" data-id="cinder-hound" data-name="Cinder Hound" data-type="creature"/);
@@ -208,8 +208,8 @@ describe('print fragment (docs/export.md#print)', () => {
   });
 
   it('renders a primitive with a card in its type\'s template, as a custom one prints', async () => {
-    const { createContainer } = await import('./container.ts');
-    const { default: PrintEntry } = await import('../../site/src/components/print/PrintEntry.astro');
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');
     const container = await createContainer();
     const cards = primitiveCards(rules);
     expect(cards.map((c) => c.loaded.entry.type).filter((t, i, a) => a.indexOf(t) === i).sort()).toEqual(['condition', 'equipment']);

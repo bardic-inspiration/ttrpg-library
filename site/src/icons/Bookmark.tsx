@@ -1,5 +1,5 @@
 // Lucide `bookmark` (ISC). With `filled`, its shape fills with the text color, as a bookmark does
-// while its entry is in the Collection (docs/site.md#the-collection).
+// while its entry is in the Collection (docs/site/collection.md#the-collection).
 import { Icon, type IconProps } from './Icon.tsx';
 
 export default function BookmarkIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {

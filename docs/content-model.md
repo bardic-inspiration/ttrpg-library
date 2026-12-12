@@ -111,7 +111,7 @@ allows them, `stats` text may also hold directives ([Directives](#directives)).
 - A schema marks these fields with the `markdownSubset: true` keyword: the
   envelope's `description` and the ruleset's `Text` definition. A field that
   uses `Text` gets the check with no code change.
-- Rendering is sanitized ([site.md](site.md#templates)).
+- Rendering is sanitized ([site.md](site/templates.md#templates)).
 - A ruleset may define tokens that render derived values inside text
   ([rulesets.md](rulesets.md#text-tokens)), and any text may link to another
   entry with a `{ref:<type>/<id>}` token ([References](#references)).
@@ -221,7 +221,7 @@ element for:
 
 ### Map diagrams
 
-A map ([Maps](rulesets.md#maps)) has a diagram: a simple SVG with named
+A map ([Maps](rulesets/dnd-5e-2024.md#maps)) has a diagram: a simple SVG with named
 zones, made with the entry by the `generate` skill. It's an original
 diagram, not art, so the rule against generated art doesn't apply to it,
 and it needs no `ATTRIBUTION.md` credit. Its path is derived from the id,
@@ -253,10 +253,10 @@ error but the size warning.
   instruction, or anything else the validator can't read fails, so nothing
   it skips can reach the page.
 
-The checks are ruleset-independent, in `scripts/validate/diagram.ts`, and run
+The checks are ruleset-independent, in `lib/diagram/check.ts`, and run
 for every entry of type `map` once its `stats` pass their schema, since they
 read its zones. The site checks a diagram again before it shows it, on the
-map's page and its card (`lib/diagram.ts`), and the build fails on one that
+map's page and its card (`lib/diagram/markup.ts`), and the build fails on one that
 doesn't pass.
 
 ### References
@@ -274,7 +274,7 @@ never changes and is unique within its type:
 - **A text token**, `{ref:<type>/<id>}`, valid in any markdown-subset field in
   every ruleset and type. It is the one way text links to another entry.
 
-**A map's zones.** A ref may point into a map ([Maps](rulesets.md#maps)) by
+**A map's zones.** A ref may point into a map ([Maps](rulesets/dnd-5e-2024.md#maps)) by
 naming one of its zones: a ref object adds a `zone`,
 `{ "ref": "map/<id>", "zone": "<zone-id>" }`, where its field takes a
 `MapZoneRef` (a map's `within`), and a token adds `#` and the zone id,
@@ -319,7 +319,7 @@ error, as is a malformed one such as `{ref:zombie}`.
   version)"). Once the entry is in the library, new entries ref it. Text
   follows the same rule. A ruleset may check it: `dnd-5e-2024` rejects a
   creature spell written as text that names a library spell
-  ([Consistency checks](rulesets.md#consistency-checks)).
+  ([Consistency checks](rulesets/dnd-5e-2024.md#consistency-checks)).
 - Every ref must resolve to an entry of its type, in the same ruleset, or to
   a ruleset primitive or group of its type ([Rules data](rulesets.md#rules-data)),
   which renders as its name linked to its anchor on its rules page. An entry
@@ -372,10 +372,10 @@ features and a species' traits are components.
 - **Hidden from the library:** no `library.json` record, gallery card, search
   result, detail page, raw data file, or print key of its own
   ([site.md](site.md#index-build)). Search reads names only, so a search for
-  a feature doesn't find its class ([Gallery](site.md#gallery) "Search").
+  a feature doesn't find its class ([Gallery](site/gallery.md#gallery) "Search").
 - **On its parent's page,** after the parent's template, each component is a
   section with its name as a heading, anchored at `#<type>-<id>`
-  ([site.md](site.md#detail-page)).
+  ([site.md](site/detail.md#detail-page)).
 - **Linked like an entry,** by its own `<type>/<id>` key, from a ref object or
   a `{ref:…}` token. The link renders its name, linked to its anchor on its
   parent's page, and a link to a missing component fails like any other. In
@@ -389,8 +389,8 @@ features and a species' traits are components.
 
 Content is organized by type. An **arrangement** is an entry that puts typed
 entries together for play, rather than a new kind of content: an encounter
-([Encounters](rulesets.md#encounters)) and a module
-([Modules](rulesets.md#modules)) are arrangements. Content never lives
+([Encounters](rulesets/dnd-5e-2024.md#encounters)) and a module
+([Modules](rulesets/dnd-5e-2024.md#modules)) are arrangements. Content never lives
 inside an arrangement; every piece is a standalone entry that a DM may lift
 out and adapt.
 
@@ -418,7 +418,7 @@ out and adapt.
 - **Containment is listed by the container only.** An arrangement that
   holds another lists it; the one held doesn't name its container, and its
   page shows the container as a back-reference, "Part of" for a module's
-  ([Modules](rulesets.md#modules)).
+  ([Modules](rulesets/dnd-5e-2024.md#modules)).
 
 ### Situational fields
 
@@ -458,7 +458,7 @@ off by an optional flag on the input that derives it, such as a creature's
 
 Because the schema holds the rule, it needs no display annotation. Every
 template, including the generic fallback, decides from presence alone, through
-one shared helper ([site.md](site.md#templates)), never by testing a value
+one shared helper ([site.md](site/templates.md#templates)), never by testing a value
 against `0`, `false`, or emptiness.
 
 ### Display
@@ -473,9 +473,9 @@ shared through `common.schema.json` carries it once.
 - **Cards:** a chip field shows its label and value as a badge,
   `<label>: <value>` ("Level: 3", "CR: 1/8"), one badge per value of an
   array. A text field shows its label and value
-  ([Gallery](site.md#gallery) "Cards").
+  ([Gallery](site/gallery.md#gallery) "Cards").
 - **Filters:** an enum facet on a chip field lists its values as chips
-  rather than checkboxes ([Gallery](site.md#gallery) "Filters"), without the
+  rather than checkboxes ([Gallery](site/gallery.md#gallery) "Filters"), without the
   label, which the facet's node already shows. A range facet keeps its min
   and max inputs, which accept fractions and decimals.
 - **Validation:** `display` takes only `chip`, and only on a field a facet
@@ -645,7 +645,7 @@ Checks for every type and ruleset:
 | A map's diagram exists within the size limits and passes the [Map diagrams](#map-diagrams) checks | error / warning |
 | A schema's `display` is `chip`, on a string, number, boolean, or string-array field ([Display](#display)) | error |
 
-Each ruleset adds its own checks ([rulesets.md](rulesets.md#consistency-checks)).
+Each ruleset adds its own checks ([rulesets.md](rulesets/dnd-5e-2024.md#consistency-checks)).
 The validator skips a ruleset's warnings on official content, whose numbers and
 text are literal; errors still apply. The build fails if validation fails, so
 nothing invalid reaches the site.

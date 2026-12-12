@@ -5,11 +5,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { readTokens, resolveToken, tokensIn } from '../../site/src/lib/design-tokens.ts';
-import { entryNames, loadLibrary } from '../../site/src/lib/library.ts';
-import { createContainer } from './container.ts';
-import { fixtureLibrary, withoutContents } from './library-fixtures.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { readTokens, resolveToken, tokensIn } from '#site/styleguide/design-tokens.ts';
+import { entryNames, loadLibrary } from '#site/lib/data/library.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { fixtureLibrary, withoutContents } from '#tests/support/library-fixtures.ts';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const STYLES = `${SRC}styles/`;

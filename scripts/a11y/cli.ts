@@ -154,18 +154,18 @@ try {
   }
 
   // The search field's dropdown, then the Recent Searches modal, open on the first detail page or landing page.
-  const palettePage = drawerPage ?? pages[0];
-  if (palettePage) {
+  const searchPage = drawerPage ?? pages[0];
+  if (searchPage) {
     const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const tab = await desk.newPage();
-    await tab.goto(server.url + palettePage.path, { waitUntil: 'networkidle' });
-    const label = `search open: ${palettePage.label}`;
+    await tab.goto(server.url + searchPage.path, { waitUntil: 'networkidle' });
+    const label = `search open: ${searchPage.label}`;
     const problems = await openSearch(tab);
     if (problems.length === 0) {
       await check(tab, label);
       problems.push(...(await openRecent(tab)));
       if (problems.length === 0) {
-        await check(tab, `Recent Searches open: ${palettePage.label}`);
+        await check(tab, `Recent Searches open: ${searchPage.label}`);
         problems.push(...(await closeRecentProblems(tab)));
       }
     }
@@ -178,7 +178,7 @@ try {
   }
 
   // A rule preview dialog open, on the landing page (Quick reference chips) or a detail page.
-  const previewRulePage = pages.find((p) => p.label.includes('landing')) ?? palettePage;
+  const previewRulePage = pages.find((p) => p.label.includes('landing')) ?? searchPage;
   if (previewRulePage) {
     const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const tab = await desk.newPage();

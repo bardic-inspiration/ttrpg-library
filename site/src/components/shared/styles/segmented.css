@@ -1,0 +1,44 @@
+@layer components {
+  /* Segmented control: mutually exclusive choices in one bordered group, active option paper on ink. */
+  .segmented {
+    display: inline-flex;
+    border: var(--segmented-border);
+    border-radius: var(--segmented-radius);
+    background: var(--segmented-bg);
+    overflow: hidden;
+  }
+
+  .segmented__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-block-size: var(--segmented-min-height);
+    padding: var(--segmented-option-padding);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--segmented-option-color);
+    font-family: var(--segmented-option-font);
+    font-size: var(--segmented-option-size);
+    cursor: pointer;
+
+    & + .segmented__option {
+      border-inline-start: var(--segmented-divider);
+    }
+
+    &:hover:not([aria-pressed='true']) {
+      background: var(--color-sheet-raised);
+    }
+
+    &[aria-pressed='true'],
+    &[aria-pressed='true']:hover {
+      background: var(--segmented-active-bg);
+      color: var(--segmented-active-color);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+}

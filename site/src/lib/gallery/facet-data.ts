@@ -1,12 +1,12 @@
-// What the filter tree reads from the build besides library.json (docs/site.md#gallery "Filters"):
+// What the filter tree reads from the build besides library.json (docs/site/gallery.md#gallery "Filters"):
 // the names a ref facet's values read by, the groups a groups facet nests its values in, each
 // ruleset's publisher, whom an author of "publisher" reads as, and the facets that read as chips.
 
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import type { GroupTree, RulesData, RulesGroup } from '../../../../lib/rules.ts';
-import { entryNames, loadEntries, type LoadedEntry } from '../library.ts';
-import { loadRules, rulesetPublishers } from '../rules.ts';
-import { isChip, type Schema } from '../../../../scripts/build-index/schema-walk.ts';
+import type { GroupTree, RulesData, RulesGroup } from '#lib/rules.ts';
+import { entryNames, loadEntries, type LoadedEntry } from '../data/library.ts';
+import { loadRules, rulesetPublishers } from '../rules/data.ts';
+import { isChip, type Schema } from '#lib/schema-walk.ts';
 import type { FacetData, GroupInfo, Registry } from './config.ts';
 
 /** Every ruleset's schema files, by ruleset id and then file name, such as `common.schema.json`. */
@@ -156,5 +156,5 @@ export const libraryFacetData = (rules: RulesData[] = loadRules(), all: LoadedEn
 
 let headerData: FacetData | undefined;
 
-/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site.md#the-collection). */
+/** The library's facet data, read once per build, which every page's header reads key lines with (docs/site/collection.md#the-collection). */
 export const headerFacetData = (): FacetData => (headerData ??= libraryFacetData());

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The rule and entry preview island (docs/site.md#rule-and-entry-previews): a click on a rule link
+// The rule and entry preview island (docs/site/search.md#rule-and-entry-previews): a click on a rule link
 // that can't be previewed still follows the link; a hover that the pointer leaves before the rules
 // index loads opens nothing; a click outside the dialog returns focus to its link; and the dialog
 // follows its link as the page scrolls.
@@ -7,10 +7,10 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import HoverPreview from '../../site/src/components/header/HoverPreview.tsx';
-import { NO_FACET_DATA, type Registry } from '../../site/src/lib/gallery/config.ts';
-import { resetRulesIndexLoader } from '../../site/src/lib/palette.ts';
-import { PREVIEW_GAP, RULE_HOVER_MS } from '../../site/src/lib/preview-popover.ts';
+import HoverPreview from '#site/components/shell/HoverPreview.tsx';
+import { NO_FACET_DATA, type Registry } from '#site/lib/gallery/config.ts';
+import { resetRulesIndexLoader } from '#site/lib/search/search.ts';
+import { PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';
 
 const BASE = '/ttrpg-library/';
 const HREF = `${BASE}dnd-5e-2024/rules/glossary/#glossary-disadvantage`;

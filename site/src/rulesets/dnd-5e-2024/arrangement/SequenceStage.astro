@@ -1,0 +1,18 @@
+---
+// One stage of a `sequence` part (docs/site/templates.md#parts): its name, its turn loop, and its
+// transition.
+import type { ArrangementContext } from '../lib/arrangement.ts';
+import { sayText } from '../lib/wording.ts';
+import Heading from '#site/components/templates/parts/Heading.astro';
+import RulesText from '#site/components/templates/parts/RulesText.astro';
+
+interface Props {
+  stage: { name: string; loop: string; transition?: string | undefined };
+  context: ArrangementContext;
+}
+
+const { stage, context } = Astro.props;
+---
+<Heading level={context.level + 1} class="statblock-heading statblock-heading--nested">{stage.name}</Heading>
+<RulesText text={stage.loop} refs={context.refs} />
+{stage.transition !== undefined && <RulesText label={sayText('part.transition')} text={stage.transition} refs={context.refs} />}

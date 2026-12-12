@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-// A type's list with its preview pane, as a reader uses it (docs/site.md#gallery "The preview pane",
+// A type's list with its preview pane, as a reader uses it (docs/site/gallery.md#gallery "The preview pane",
 // "Keyboard", "Opening an entry"): a click on a row previews it, ↑ and ↓ move and the preview
 // follows, Enter previews and Enter again opens the page, Escape closes the pane and returns focus,
 // and opening an entry hands the results to its page.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Gallery, { type Media } from '../../../site/src/components/gallery/Gallery.tsx';
-import type { FacetData, LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { resetPageCart } from '../../../site/src/lib/cart.ts';
-import { SET_STORAGE_KEY, onControl, queryStorageKey } from '../../../site/src/lib/gallery/preview.ts';
+import Gallery, { type Media } from '#site/components/gallery/Gallery.tsx';
+import type { FacetData, LibraryRecord } from '#site/lib/gallery/config.ts';
+import { resetPageCollection } from '#site/lib/collection/store.ts';
+import { SET_STORAGE_KEY, onControl, queryStorageKey } from '#site/lib/gallery/preview.ts';
 import { record } from './helpers.ts';
 
 const records: LibraryRecord[] = [
@@ -25,7 +25,7 @@ let assign: ReturnType<typeof vi.fn<(url: string | URL) => void>>;
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  resetPageCart();
+  resetPageCollection();
   root = document.body.appendChild(document.createElement('div'));
   vi.stubGlobal('fetch', async (url: string) => ({ ok: true, status: 200, text: async () => `<div class="preview-entry" data-url="${url}">stat block</div>` }));
   assign = vi.fn<(url: string | URL) => void>();

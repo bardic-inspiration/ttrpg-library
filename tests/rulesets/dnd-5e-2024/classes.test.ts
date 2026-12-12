@@ -1,23 +1,23 @@
-// dnd-5e-2024 classes and subclasses (docs/rulesets.md#classes, docs/rulesets.md#subclasses): page
+// dnd-5e-2024 classes and subclasses (docs/rulesets/dnd-5e-2024.md#classes, docs/rulesets/dnd-5e-2024.md#subclasses): page
 // types whose features and options are class-feature and class-option components, their schemas,
 // checks, derived Features table and spell list, and their pages.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { classLines, featuresTable, spellListTables, subclassTrackData } from '../../../site/src/lib/class.ts';
-import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '../../../site/src/lib/library.ts';
-import { groupPageRefs } from '../../../site/src/lib/refs.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import { deriveClass, deriveClassLinked, deriveSubclassLinked, levelFeatures } from '../../../rulesets/dnd-5e-2024/classes.ts';
-import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { ClassStats, DerivedClass, LinkedClass, SpellStats, SubclassStats } from '../../../rulesets/dnd-5e-2024/types.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { linkedLibrary } from '../../../rulesets/module.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
-import { createContainer } from '../../site/container.ts';
-import { withoutContents } from '../../site/library-fixtures.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { classLines, featuresTable, spellListTables, subclassTrackData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '#site/lib/data/library.ts';
+import { groupPageRefs } from '#site/lib/entries/ref-groups.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import { deriveClass, deriveClassLinked, deriveSubclassLinked, levelFeatures } from '#rulesets/dnd-5e-2024/classes.ts';
+import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { ClassStats, DerivedClass, LinkedClass, SpellStats, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { linkedLibrary } from '#rulesets/module.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { withoutContents } from '#tests/support/library-fixtures.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -279,7 +279,7 @@ describe('derivation', () => {
     expect(custom.subclassCount).toBe(0);
   });
 
-  it('lists only official spells and subclasses for an official class, and homebrew too for a homebrew one (docs/rulesets.md#classes)', async () => {
+  it('lists only official spells and subclasses for an official class, and homebrew too for a homebrew one (docs/rulesets/dnd-5e-2024.md#classes)', async () => {
     const entries = (await withSpells()).map((e) => ({ type: e.type, id: e.id, name: e.name, stats: e.stats, author: e.author, source: e.source }));
     const rattle = entries.find((e) => e.type === 'spell' && e.id === 'rattle')!;
     expect(rattle.author).not.toBe('publisher');

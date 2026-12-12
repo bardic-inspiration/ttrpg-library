@@ -6,18 +6,18 @@
 // loaded fails the run with a message and no dialog.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
-import type { FacetData, Registry } from '../../lib/gallery/config.ts';
-import { pageRules } from '../../lib/print.ts';
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import { loadPrintRun, type PrintRun } from '../../lib/print-run.ts';
-import PrintIcon from '../../icons/Print.tsx';
+import type { FacetData, Registry } from '#site/lib/gallery/config.ts';
+import { pageRules } from '#site/lib/print/urls.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import { loadPrintRun, type PrintRun } from '#site/lib/print/run.ts';
+import PrintIcon from '#site/icons/Print.tsx';
 import Button from '../shared/Button.tsx';
 import './print-view.css';
 
 export interface PrintViewProps {
   /** The site base URL, ending in `/`. */
   base: string;
-  /** Ref targets' names and grouped types' groups, from the build, for a gallery query (docs/site.md#gallery "Filters"). */
+  /** Ref targets' names and grouped types' groups, from the build, for a gallery query (docs/site/gallery.md#gallery "Filters"). */
   facetData: FacetData;
 }
 

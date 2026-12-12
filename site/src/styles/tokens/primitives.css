@@ -130,7 +130,7 @@
     --font-size-margin-label: 0.74rem;
     --font-size-dropcap: 3.3em;
     /* Search palette, rule/entry previews, and rules pages. */
-    --font-size-palette-input: 1.25rem;
+    --font-size-search-input: 1.25rem;
     /* Callout, tabs, and slider. */
     --font-size-callout-title: 0.75rem;
     --font-size-tab: 0.875rem;
@@ -255,9 +255,9 @@
     /* Search palette, rule/entry hover preview, and rules pages. */
     --size-header-search-width: 40rem;
     --size-header-search-height: 2.5rem;
-    --size-palette-width: 60rem;
-    --size-palette-results: 22rem;
-    --size-palette-max-height: 42rem;
+    --size-search-width: 60rem;
+    --size-search-results: 22rem;
+    --size-search-max-height: 42rem;
     --size-hover-preview-width: 26rem;
     --size-hover-preview-height: 28rem;
     --size-rules-toc: 15rem;
@@ -293,7 +293,7 @@
     --radius-7: 14px;
     --radius-statblock-box: 5px;
     --radius-filter-popover: 9px;
-    --radius-palette: 12px;
+    --radius-search: 12px;
     --radius-pill: 999px;
 
     /* Shadows: a sheet's on the desk, a float's over the page, and the spell seal's inner ring. */

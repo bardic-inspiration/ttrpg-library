@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-// The contents drawer below the frame's breakpoint (docs/site.md#the-frame): the menu button opens
+// The contents drawer below the frame's breakpoint (docs/site/shell.md#the-frame): the menu button opens
 // the sidebar over the page with a scrim, moving focus into it; Escape, the scrim, and following a
 // link close it, Escape and the scrim returning focus to the button. The main column is inert
 // while it's open. Without the script, the button stays hidden.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { initDrawer } from '../../site/src/lib/drawer.ts';
+import { initDrawer } from '#site/lib/shell/drawer.ts';
 
 let undo: () => void;
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;

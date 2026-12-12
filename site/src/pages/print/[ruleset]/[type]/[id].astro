@@ -5,9 +5,9 @@
 // names. A primitive with a gallery card has one too, in its type's template.
 // The print view's page carries the styles.
 import type { GetStaticPaths } from 'astro';
-import PrintEntry from '../../../../components/print/PrintEntry.astro';
-import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../../lib/library';
-import { fragmentEntries, loadRules } from '../../../../lib/rules';
+import PrintEntry from '#site/components/print/PrintEntry.astro';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
+import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
 
 export const partial = true;
 

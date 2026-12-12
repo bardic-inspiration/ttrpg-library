@@ -1,9 +1,9 @@
-// The preview pane, the list's keyboard, and opening an entry from a type's list (docs/site.md#gallery
+// The preview pane, the list's keyboard, and opening an entry from a type's list (docs/site/gallery.md#gallery
 // "The preview pane", "Keyboard", "Opening an entry"). Pure, or wrapped storage writes, so the island
 // only renders them.
 
-import { cartKey } from '../cart.ts';
-import { splitNameHeader } from '../detail.ts';
+import { collectionKey } from '../collection/store.ts';
+import { splitNameHeader } from '../detail/detail.ts';
 import { isHomebrew } from './list.ts';
 import type { LibraryRecord } from './config.ts';
 
@@ -41,7 +41,7 @@ export const onControl = (target: EventTarget | null): boolean =>
 /** The preview's foot line: the entry's source, with "by <author>" for homebrew. */
 export const footSource = (record: LibraryRecord, source: string): string => (isHomebrew(record) ? `${source} · by ${record.author}` : source);
 
-/** The session storage key the list's or source's set is handed to a detail page under (docs/site.md#detail-page). */
+/** The session storage key the list's or source's set is handed to a detail page under (docs/site/detail.md#detail-page). */
 export const SET_STORAGE_KEY = 'ttrpg-library:set';
 
 /** The session storage key a type's list saves its query under, for a detail page opened from elsewhere. */
@@ -59,7 +59,7 @@ export interface EntrySet {
 }
 
 /** A list's results as a set. */
-export const listSet = (records: LibraryRecord[], href: string, label: string): EntrySet => ({ keys: records.map(cartKey), href, label });
+export const listSet = (records: LibraryRecord[], href: string, label: string): EntrySet => ({ keys: records.map(collectionKey), href, label });
 
 /** A source page's entries of one type as a set. */
 export const sourceSet = (keys: string[], href: string, label: string): EntrySet => ({ keys, href, label, kind: 'source' });

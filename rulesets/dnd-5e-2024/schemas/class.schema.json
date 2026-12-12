@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/class.schema.json",
-  "title": "dnd-5e-2024 class stats (docs/rulesets.md#classes)",
-  "description": "A page type: its features and options are components it lists in order. Stored inputs only; derives the proficiency bonus and spell slots by level, and its Features table rows and spell list from the library. Cross-field rules are checks in checks.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 class stats (docs/rulesets/dnd-5e-2024.md#classes)",
+  "description": "A page type: its features and options are components it lists in order. Stored inputs only; derives the proficiency bonus and spell slots by level, and its Features table rows and spell list from the library. Cross-field rules are checks in checks.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": ["primaryAbility", "hitDie", "savingThrows", "skills", "weapons", "armor", "equipment", "multiclass", "features", "subclassLevels", "training"],
@@ -42,7 +42,7 @@
     "weapons": { "description": "Weapon Proficiencies, as printed: \"Simple and Martial weapons\".", "$ref": "common.schema.json#/$defs/Text" },
     "tools": { "description": "Tool Proficiencies, as printed: \"Choose 3 Musical Instruments\".", "$ref": "common.schema.json#/$defs/Text" },
     "armor": { "description": "Armor Training, as printed: \"Light and Medium armor and Shields\", or \"None\".", "$ref": "common.schema.json#/$defs/Text" },
-    "equipment": { "description": "Starting Equipment (docs/rulesets.md#starting-equipment).", "$ref": "common.schema.json#/$defs/StartingEquipment" },
+    "equipment": { "description": "Starting Equipment (docs/rulesets/dnd-5e-2024.md#starting-equipment).", "$ref": "common.schema.json#/$defs/StartingEquipment" },
     "multiclass": {
       "description": "The bullets under \"As a Multiclass Character\", as printed. The template writes the \"As a Level 1 Character\" bullets, which every class shares.",
       "$ref": "common.schema.json#/$defs/Text"
@@ -102,7 +102,7 @@
       }
     },
     "grants": {
-      "description": "The picks the class gives as data (docs/rulesets.md#grants): `start` as the starting class, beside its `skills`, and `multiclass` as a later class.",
+      "description": "The picks the class gives as data (docs/rulesets/dnd-5e-2024.md#grants): `start` as the starting class, beside its `skills`, and `multiclass` as a later class.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -112,7 +112,7 @@
       }
     },
     "training": {
-      "description": "Its weapon proficiencies and armor training as data (docs/rulesets.md#grants): `start` as the starting class, as `weapons` and `armor` print it, and `multiclass` as a later class, as `multiclass` prints it.",
+      "description": "Its weapon proficiencies and armor training as data (docs/rulesets/dnd-5e-2024.md#grants): `start` as the starting class, as `weapons` and `armor` print it, and `multiclass` as a later class, as `multiclass` prints it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["start"],

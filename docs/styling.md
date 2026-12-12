@@ -17,7 +17,12 @@ on one page, and tests catch accessibility regressions.
   Preact island can't carry one, so its styles sit in one stylesheet beside its
   components, imported by the island (`components/gallery/gallery.css`, and
   `components/shared/shared.css`, `card.css`, and `media.css` for the shared
-  components) and linted like any other.
+  components) and linted like any other. `shared.css` is the ordered list of
+  `@import`s of the shared components' partials in `components/shared/styles/`.
+- `site/src/styles/` holds only the global layers (reset, tokens, base,
+  layout, utilities, overrides) and `diagram.css`, which is global because map
+  thumbnails show on every page. A component's styles go in its `<style>` block
+  (`.astro`) or in a sibling `.css` it imports (`.tsx`).
 - Global styles are a small, fixed set of files in `site/src/styles/`, loaded in
   this layer order:
 
@@ -49,7 +54,7 @@ on one page, and tests catch accessibility regressions.
   `npm run check`: hex, named, and functional colors, length and time units,
   and literal font families, weights, line heights, and shadows. Percentages,
   viewport units, `0`, `auto`, and keywords are allowed.
-  `tests/stylelint.test.ts` proves each rule fires.
+  `tests/repo/stylelint.test.ts` proves each rule fires.
 - **Accents come from data attributes**, not per-type CSS. Cards and stat
   blocks carry `data-type` (and `data-rarity` for items), and one rule maps each
   to `--accent`. Spell school seals, dots, and chips carry `data-school`, mapped
@@ -61,7 +66,7 @@ on one page, and tests catch accessibility regressions.
   gap, and container-query breakpoints. The frame's breakpoint (`56rem`) is one
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
-  button's display, and the top bar's grid; [The frame](site.md#the-frame)),
+  button's display, and the top bar's grid; [The frame](site/shell.md#the-frame)),
   the type list's (`40rem`) switches the toolbar's and
   detail hero actions' knobs (`--toolbar-name-width`, `--toolbar-filters-wrap`,
   `--toolbar-filters-overflow`, `--active-hint-display`, and
@@ -71,10 +76,10 @@ on one page, and tests catch accessibility regressions.
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
   which set `--list-p2-display` and `--list-p1-display`
-  ([Gallery](site.md#gallery) "The table"), and a detail sheet switches
+  ([Gallery](site/gallery.md#gallery) "The table"), and a detail sheet switches
   creatures to two columns from `42rem` (`--creature-columns`,
   `--creature-column-rule`, `--ability-strip-columns`) and narrow sheets to
-  three ability boxes across below `30rem` ([Detail page](site.md#detail-page)).
+  three ability boxes across below `30rem` ([Detail page](site/detail.md#detail-page)).
 
 ### Palette
 
@@ -84,7 +89,7 @@ on one page, and tests catch accessibility regressions.
   print, and PNG capture all render with it. `tests/site/palette.test.ts`
   fails if a theme attribute or color-scheme query returns to the site's
   source.
-- **The frame's colors** ([The frame](site.md#the-frame)): the **binding**,
+- **The frame's colors** ([The frame](site/shell.md#the-frame)): the **binding**,
   the contents sidebar's dark ground (`--color-binding`), its raised ground for
   hover and the current link, its rule, ink, muted ink, title ink, a focus color
   that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar
@@ -305,23 +310,23 @@ Target: WCAG 2.2 AA.
   entry, and the print view of those entries, checked once loaded (with
   `window.print` stubbed). Then it checks every rules page in each ruleset's
   `rules/pages.json`, plus its Extensions page when it has one, and every
-  source page `site/dist` holds ([Source pages](site.md#source-pages)). On the
+  source page `site/dist` holds ([Source pages](site/landing.md#source-pages)). On the
   first detail page at 390px it also checks the contents drawer
   (`scripts/a11y/drawer.ts`): Tab reaches no link of the closed drawer, opening
   it moves focus to its first link, and Escape returns focus to the menu
-  button ([The frame](site.md#the-frame)). On the filtered type's page, at
+  button ([The frame](site/shell.md#the-frame)). On the filtered type's page, at
   390 and 1440px, it collects the first card by its bookmark, opens the
   Collection's drawer, and checks the page with it open
   (`scripts/a11y/collection.ts`); focus must move into the drawer, and Escape
   must close it and return focus to the Collection button
-  ([The Collection](site.md#the-collection)). On the same page, at 390 and
+  ([The Collection](site/collection.md#the-collection)). On the same page, at 390 and
   1440px, it opens a filter's popover and checks the page with it open
   (`scripts/a11y/popover.ts`); focus must move into it, and Escape must
   return focus to its button. At 1440 and 820px it presses Enter on the first
   row or card and checks the page with the preview open, a pane and then a
   sheet (`scripts/a11y/preview.ts`); the row must read selected, and Escape
   must close the preview and return focus to the row
-  ([Gallery](site.md#gallery) "The preview pane"). It also checks the search
+  ([Gallery](site/gallery.md#gallery) "The preview pane"). It also checks the search
   field's dropdown open, the Recent Searches modal open, a rule preview dialog open, and a rules page with Find in use
   (`scripts/a11y/lookup.ts`). It launches
   Playwright's Chromium, and retries with `/opt/pw-browsers/chromium` if that
@@ -368,10 +373,10 @@ Target: WCAG 2.2 AA.
 ## Where the rules live
 
 - `site/src/styles/`: the layers and `tokens/`.
-- `stylelint.config.mjs` and `tests/stylelint.test.ts`.
+- `stylelint.config.mjs` and `tests/repo/stylelint.test.ts`.
 - `site/src/components/shared/` and `tests/site/shared-components.test.ts`.
 - `tests/site/motion.test.ts`, `tests/site/palette.test.ts`, and
-  `site/src/lib/design-tokens.ts`.
+  `site/src/styleguide/design-tokens.ts`.
 - `scripts/a11y/`, `scripts/snapshots/`, and `scripts/browser/`.
 
 ## Extending
@@ -388,5 +393,5 @@ Target: WCAG 2.2 AA.
 | Print density, margins, or the page-width breakpoint | `tokens/print.css` |
 | Stat-block structure or order | The template's parts in `site/src/components/templates/` |
 | A standard component, everywhere it appears | Its knobs in `tokens/components.css` (`--button-*`, `--chip-*`, `--tag-*`, `--count-*`, `--card-*`, `--section-heading-*`, `--entry-row*`, `--callout-*`, …), or its layouts in `site/src/components/shared/` ([Components](site/components.md#reuse-extend-or-create)) |
-| A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site.md#key-lines)) |
+| A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site/gallery.md#key-lines)) |
 | A quick experiment | `overrides.css`, then move the result into tokens or the component |

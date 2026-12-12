@@ -1,0 +1,30 @@
+---
+// A `loot` part (docs/site/templates.md#parts): its rows, low to high, each its difficulty and then its
+// coins ("4d6 × 10 GP") and its items with their counts; then the cards it shows.
+import { byDifficulty, coinsText, difficultyName, refView, type ArrangementContext } from '../lib/arrangement.ts';
+import type { Difficulty, LootRow } from '#rulesets/dnd-5e-2024/types.ts';
+import Facts from '#site/components/shared/Facts.astro';
+import PartCards from './PartCards.astro';
+import { RefInline } from './PartRefs.tsx';
+
+interface Props {
+  rows: Partial<Record<Difficulty, LootRow>>;
+  context: ArrangementContext;
+}
+
+const { rows, context } = Astro.props;
+---
+<Facts separator=":">
+  {byDifficulty(rows).map(({ difficulty, row }) => (
+    <>
+      <dt>{difficultyName(difficulty)}</dt>
+      <dd>
+        {row.coins && coinsText(row.coins)}
+        {(row.items ?? []).map((item, i) => (
+          <>{(i > 0 || row.coins) && ', '}<RefInline view={refView(item)} context={context} /></>
+        ))}
+      </dd>
+    </>
+  ))}
+</Facts>
+<PartCards part={{ part: 'loot', rows }} context={context} />

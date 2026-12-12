@@ -1,17 +1,17 @@
 ---
-// Coordinates a detail page's source band, sheet, and margin (docs/site.md#detail-page): renders
+// Coordinates a detail page's source band, sheet, and margin (docs/site/detail.md#detail-page): renders
 // the body slot once, removes its repeated stat-block header, extracts and anchors top-level `<h2>`
 // headings for the margin's "On this page" list, and lays out the source band above the sheet
 // beside the sticky margin.
-import type { LoadedEntry } from '../../lib/library';
-import type { Provenance } from '../../lib/detail';
-import { bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '../../lib/detail';
-import type { MarginSection, PageSource } from '../../lib/margin';
-import type { RefTarget } from '../../lib/refs';
-import type { SourceBandData } from '../../lib/source-band';
-import { url } from '../../lib/url';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import type { Provenance } from '#site/lib/detail/detail.ts';
+import { bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '#site/lib/detail/detail.ts';
+import type { MarginSection, PageSource } from '#site/lib/detail/margin.ts';
+import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
+import type { SourceBandData } from '#site/lib/shared/source-band.ts';
+import { url } from '#site/lib/url.ts';
 import PageHero from '../shared/PageHero.astro';
-import SourceBand from '../shared/SourceBand.astro';
+import SourceBand from '../shared/SourceBand.tsx';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -43,7 +43,7 @@ const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.rende
 const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
 ---
 <div class="entry-detail" data-type={entry.type}>
-  {band && <div class="entry-detail__source"><SourceBand band={band} /></div>}
+  {band && <div class="entry-detail__source"><SourceBand band={band} href={url(band.path)} /></div>}
   {hasWideHero && (
     <section class="entry-detail__hero" aria-label={entry.name}>
       <PageHero wide name={entry.name} eyebrow={eyebrow} subtitle={subtitle} summary={entry.summary} image={entry.image && url(entry.image)}>

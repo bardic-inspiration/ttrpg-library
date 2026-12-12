@@ -1,10 +1,10 @@
 ---
-// A page type's description as lore (docs/site.md#templates): a titled section of italic, muted text
+// A page type's description as lore (docs/site/templates.md#templates): a titled section of italic, muted text
 // that only print and capture show, since the detail page shows the description itself. Nothing
 // renders on screen or for an empty description.
-import { present } from '../../../lib/display';
-import { renderMarkdown, type TextRefs } from '../../../lib/markdown';
-import type { TemplateMode } from '../../../lib/template';
+import { present } from '#site/lib/entries/display.ts';
+import { renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import type { TemplateMode } from '#site/lib/entries/template.ts';
 import Heading from './Heading.astro';
 
 interface Props {

@@ -1,6 +1,6 @@
 // A filter popover in `npm run a11y` (docs/styling.md#accessibility): on a type's page, a filter
 // button opens its popover, which axe then checks open; opening it moves focus into it, and Escape
-// closes it and returns focus to its button (docs/site.md#gallery "Filters").
+// closes it and returns focus to its button (docs/site/gallery.md#gallery "Filters").
 
 import type { Page } from 'playwright';
 

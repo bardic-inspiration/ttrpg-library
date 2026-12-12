@@ -5,6 +5,8 @@ classes and subclasses, species, backgrounds, feats, spells, creatures, and
 magic items, with original entries alongside. It's made for DMs who look
 things up and prep sessions, on a phone at the table or a laptop at a desk.
 
+New here? Start with the [quick reference guide](GUIDE.md).
+
 **Browse it:** https://bardic-inspiration.github.io/ttrpg-library/
 
 ## What you can do
@@ -31,7 +33,7 @@ far:
 
 Built on `main` for the next release, v1.3.0: a sourcebook redesign of the
 site, with a contents sidebar, landing and source pages, filterable type
-tables with an inline preview pane, a Collection drawer, and a search palette.
+tables with an inline preview pane, a Collection drawer, and a search field.
 
 Three development tracks carry on ([`spec/tracks/`](spec/tracks/README.md)):
 

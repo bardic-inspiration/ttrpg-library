@@ -2,7 +2,7 @@
 
 How to write a `condition` entry: a custom condition, a ruleset extension
 ([Rules data](../../../docs/rulesets.md#rules-data)). The schema is
-`schemas/condition.schema.json` and [Conditions](../../../docs/rulesets.md#conditions)
+`schemas/condition.schema.json` and [Conditions](../../../docs/rulesets/dnd-5e-2024.md#conditions)
 describes it. This file covers what the schema can't: when a condition is
 warranted, names, power, prose, and links to the SRD conditions.
 

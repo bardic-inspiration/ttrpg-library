@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"), on
+// Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"), on
 // conditions, weapon masteries, and glossary terms:
 // search folding, selection, keyboard navigation, Includes chip switching, hash sync on load and
 // hashchange, desktop pane vs < 69rem modal bottom drawer, Caused by disclosures, and Escape/Close
@@ -7,8 +7,8 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import RulesList from '../../site/src/components/rules/RulesList.tsx';
-import { rulesListConfig, tableListItems, type RulesListItem } from '../../site/src/lib/rules-list.ts';
+import RulesList from '#site/components/rules/RulesList.tsx';
+import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
 
 const legacy = [
   {

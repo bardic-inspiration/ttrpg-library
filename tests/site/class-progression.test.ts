@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Interactive ClassProgression island (docs/site.md#detail-page): slider navigation across levels 1–20,
+// Interactive ClassProgression island (docs/site/detail.md#detail-page): slider navigation across levels 1–20,
 // full/half/pact/non-caster stats, empty levels, later subclass levels, deduplicated earlier features,
 // fallback table hiding/print-restore toggling, and lean PreviewEntry fragments.
 import { readdir, readFile } from 'node:fs/promises';
@@ -8,13 +8,13 @@ import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
-import { anchorId } from '../../lib/rules.ts';
-import definition from '../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '../../rulesets/dnd-5e-2024/types.ts';
-import ClassProgression from '../../site/src/components/templates/parts/ClassProgression.tsx';
-import { classProgressionData, initSubclassCards, type ClassProgressionData } from '../../site/src/lib/class.ts';
-import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
-import { rulesData } from '../../site/src/lib/rules.ts';
+import { anchorId } from '#lib/rules.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import type { ClassFeatureStats, ClassStats, DerivedClass, LinkedClass } from '#rulesets/dnd-5e-2024/types.ts';
+import ClassProgression from '#site/rulesets/dnd-5e-2024/templates/parts/ClassProgression.tsx';
+import { classProgressionData, initSubclassCards, type ClassProgressionData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

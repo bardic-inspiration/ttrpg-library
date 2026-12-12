@@ -6,7 +6,7 @@ import { dirname, normalize } from 'node:path';
 
 const TEXT = /\.(md|ts|tsx|astro|mjs|js|json|ya?ml|css|sh)$/;
 /** Data, not prose: entries and fixtures, the lockfile, and this check's own tests. */
-const SKIP = [/^content\//, /^tests\/fixtures\//, /^package-lock\.json$/, /^tests\/links\.test\.ts$/];
+const SKIP = [/^content\//, /^tests\/fixtures\//, /^package-lock\.json$/, /^tests\/scripts\/links\.test\.ts$/];
 
 export const isScanned = (path: string): boolean => TEXT.test(path) && !SKIP.some((skip) => skip.test(path));
 

@@ -48,7 +48,7 @@ interface ExportReport {
   the set scope (`configuredChoices` in the registry), since it acts on the
   Collection. The site has no entry-scope control; the exporters keep their entry
   scope for a single entry's file names. An exporter's `types` are
-  `<ruleset>/<type>` keys, as the type filter's are ([site.md](site.md#gallery)),
+  `<ruleset>/<type>` keys, as the type filter's are ([site.md](site/gallery.md#gallery)),
   so a type of another ruleset with the same id, such as a fixture ruleset's
   `creature`, isn't covered; Open5e reports the rest itself. Export fetches
   each entry's export bundle ([site.md](site.md#index-build)), so an exporter
@@ -73,7 +73,7 @@ interface ExportReport {
 ### Controls
 
 The one export control is the foot of the Collection's drawer, on every page
-([The Collection](site.md#the-collection);
+([The Collection](site/collection.md#the-collection);
 `components/export/SetActions.tsx`). It acts on the Collection, and only the
 Collection, and shows only while the Collection holds entries.
 
@@ -84,16 +84,16 @@ Collection, and shows only while the Collection holds entries.
   centered in its cell. PNG shows while the Collection holds a card entry.
   Pressing one runs it; the formats are disabled while one runs.
 - **Clear collection**, a link button under them, empties the Collection
-  ([The Collection](site.md#the-collection)).
+  ([The Collection](site/collection.md#the-collection)).
 - **Detail pages** have no export controls of their own, only the Collection
-  button ([Detail page](site.md#detail-page)); a single entry is exported
+  button ([Detail page](site/detail.md#detail-page)); a single entry is exported
   by collecting it.
 - **Rules pages** have no export: they're for reference on the web
-  ([Rules pages](site.md#rules-pages)). Their sections open for the browser's
-  own print ([Accordion pages](site.md#accordion-pages)).
+  ([Rules pages](site/rules.md#rules-pages)). Their sections open for the browser's
+  own print ([Accordion pages](site/rules.md#accordion-pages)).
 - **A page type** is a type that lists components
   ([content-model.md](content-model.md#components); `isPageType` in
-  `site/src/lib/library.ts`). It has no capture fragment, so PNG skips it
+  `site/src/lib/data/library.ts`). It has no capture fragment, so PNG skips it
   ([PNG](#png)). The print view renders it in `print` mode, with every
   section open.
 - **The export report.** After a download that left something out, the status
@@ -129,7 +129,7 @@ computed numbers, so translators read `derived` rather than recomputing.
 - **Files.** One entry downloads as `<id>.png`. Several download as one zip,
   `library-<YYYYMMDD>.png.zip` dated by the reader's clock, holding
   `<type>-<id>.png` per entry, in Collection order. The zip is written by
-  `site/src/lib/zip.ts`, which stores each image as is, since a PNG is already
+  `site/src/exporters/zip.ts`, which stores each image as is, since a PNG is already
   compressed. If any fragment fails to load or any capture fails, nothing
   downloads, and the status names the entry.
 - **Scope.** PNG is among the Collection's export formats while it holds a card entry. A
@@ -140,7 +140,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   ([Print](#print)): bare markup (`components/detail/CaptureSource.astro`)
   holding the art when present, the template in `capture` mode, and the short
   SRD attribution as a footer. A primitive with a gallery card has one too. At
-  export, `site/src/lib/capture.ts` fetches only the Collection's fragments, puts
+  export, `site/src/exporters/capture.ts` fetches only the Collection's fragments, puts
   each in an off-screen, inert host, waits for fonts and art, captures it,
   and removes the host; `html-to-image` loads only then. Every page carries
   the fragments' styles (`layouts/Base.astro` imports the capture source), so
@@ -167,16 +167,16 @@ computed numbers, so translators read `derived` rather than recomputing.
   gallery's order. The page is given the build's facet data, as the Library's
   island is (`libraryFacetData` in `site/src/lib/gallery/facet-data.ts`), so
   a group filter matches every group in it and a ref facet sorts by its
-  targets' names ([site.md](site.md#gallery)).
+  targets' names ([site.md](site/gallery.md#gallery)).
 - **Print fragments.** The build emits each entry's print fragment at
   `print/<ruleset>/<type>/<id>/`: the template in `print` mode
   (`components/print/PrintEntry.astro`) as bare markup. A primitive with a
-  gallery card ([site.md](site.md#gallery)) has one too, in its type's
+  gallery card ([site.md](site/gallery.md#gallery)) has one too, in its type's
   template, as a custom one of its type prints (`fragmentEntries` in
-  `site/src/lib/rules.ts`). A type list's preview fragments, in `screen`
-  mode, are emitted for the same entries ([Gallery](site.md#gallery) "The
+  `site/src/lib/rules/data.ts`). A type list's preview fragments, in `screen`
+  mode, are emitted for the same entries ([Gallery](site/gallery.md#gallery) "The
   preview pane"). The print view
-  (`components/print/PrintView.tsx`, logic in `site/src/lib/print.ts` and
+  (`components/print/PrintView.tsx`, logic in `site/src/lib/print/urls.ts` and
   `print-run.ts`) resolves its entries against `library.json`, fetches only
   their fragments, and inserts them. Page weight follows the selection, not the
   library. If an id names no entry, a fragment fails to load, or nothing
@@ -228,8 +228,8 @@ one breakpoint between them, `@media print and (width < 6.5in)`:
 ### Translators
 
 A translator is one module for one target format, in
-`site/src/translators/<target>/`, with two sides (`Translator` in
-`site/src/translators/types.ts`):
+`lib/translators/<target>/`, with two sides (`Translator` in
+`lib/translators/types.ts`):
 
 - **Export** maps entries, their derived values, and the names of what they
   link to into one file in the target format. It's offered as a `download`
@@ -254,7 +254,7 @@ whole entry), and why.
   matches no entry, and a number that disagrees with what the ruleset derives
   from the imported inputs. The ruleset wins: import writes no `adjust`.
 
-**Tests, in CI** (`tests/translators/`):
+**Tests, in CI** (`tests/lib/translators/`):
 
 - **Round trip.** For every library entry a translator covers, export then
   import returns the same name, text fields, and `stats`, except where the
@@ -269,7 +269,7 @@ whole entry), and why.
 
 ### Open5e
 
-The first translator (`site/src/translators/open5e/`) maps `dnd-5e-2024`
+The first translator (`lib/translators/open5e/`) maps `dnd-5e-2024`
 entries to and from records of the [Open5e API](https://api.open5e.com/v2/).
 
 - **Types:** creature to `Creature`, spell to `Spell`, item to `MagicItem`,
@@ -350,9 +350,9 @@ module.
 - `config/export.json`.
 - `site/src/exporters/`: the interface (`types.ts`), registry, IO, and one
   module per exporter.
-- `site/src/translators/`: the translator interface (`types.ts`) and one
+- `lib/translators/`: the translator interface (`types.ts`) and one
   folder per target; `site/src/components/export/ExportReport.tsx`.
-- `site/src/lib/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
+- `site/src/exporters/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
   `site/src/components/export/` (Export and the report),
   `site/src/components/detail/CaptureSource.astro`, `site/src/components/print/`,
   and the fragment pages under `site/src/pages/print/` and
@@ -364,4 +364,4 @@ module.
 |---|---|
 | A print density, margin, or breakpoint | `tokens/print.css` ([Print layout](#print-layout)) |
 | An export format | One `download` exporter module, listed in `config/export.json`; it joins the Collection's export formats when it offers the set scope |
-| A translator | A folder in `site/src/translators/` with its export and import sides, its schema, and fixtures from the target in `tests/fixtures/<target>/`; an exporter that wraps it, with `types` as `<ruleset>/<type>` keys; its round-trip, schema, and field-name tests ([Translators](#translators)) |
+| A translator | A folder in `lib/translators/` with its export and import sides, its schema, and fixtures from the target in `tests/fixtures/<target>/`; an exporter that wraps it, with `types` as `<ruleset>/<type>` keys; its round-trip, schema, and field-name tests ([Translators](#translators)) |

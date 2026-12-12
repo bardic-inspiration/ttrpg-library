@@ -2,12 +2,12 @@
 // preview's trait tiles read the same data as the class hero strip, and the spell preview's the
 // same lines as the spell sheet.
 import { describe, expect, it } from 'vitest';
-import { entryNames, loadEntries, refPaths } from '../../site/src/lib/library.ts';
-import { loadRules } from '../../site/src/lib/rules.ts';
-import { classGlanceData } from '../../site/src/lib/class.ts';
-import { spellLines } from '../../site/src/lib/spell.ts';
-import type { ClassStats, SpellStats } from '../../rulesets/dnd-5e-2024/types.ts';
-import { createContainer } from './container.ts';
+import { entryNames, loadEntries, refPaths } from '#site/lib/data/library.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { classGlanceData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { spellLines } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
+import type { ClassStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { createContainer } from '#tests/support/container.ts';
 
 const rules = loadRules();
 const all = loadEntries(rules);
@@ -25,8 +25,8 @@ const tiles = (html: string) =>
 describe('Facts sources', () => {
   it('shows the class preview traits the class hero strip shows, from classGlanceData', async () => {
     const container = await createContainer();
-    const { default: ClassPreview } = await import('../../site/src/components/gallery/ClassPreview.astro');
-    const { default: ClassGlanceStrip } = await import('../../site/src/components/templates/parts/ClassGlanceStrip.astro');
+    const { default: ClassPreview } = await import('#site/rulesets/dnd-5e-2024/previews/ClassPreview.astro');
+    const { default: ClassGlanceStrip } = await import('#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro');
     for (const id of ['wizard', 'bard', 'fighter']) {
       const loaded = all.find(({ entry }) => entry.type === 'class' && entry.id === id)!;
       const glance = classGlanceData(loaded.entry.stats as ClassStats, { names, ruleset: loaded.entry.ruleset, paths });
@@ -52,8 +52,8 @@ describe('Facts sources', () => {
 
   it('shows the spell preview traits the spell sheet shows, from spellLines', async () => {
     const container = await createContainer();
-    const { default: SpellPreview } = await import('../../site/src/components/gallery/SpellPreview.astro');
-    const { default: EntryTemplate } = await import('../../site/src/components/templates/EntryTemplate.astro');
+    const { default: SpellPreview } = await import('#site/rulesets/dnd-5e-2024/previews/SpellPreview.astro');
+    const { default: EntryTemplate } = await import('#site/components/templates/EntryTemplate.astro');
     for (const id of ['fireball', 'light']) {
       const loaded = all.find(({ entry }) => entry.type === 'spell' && entry.id === id)!;
       const lines = spellLines(loaded.entry.stats as SpellStats);

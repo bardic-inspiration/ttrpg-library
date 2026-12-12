@@ -1,9 +1,9 @@
-import { createContainer } from './container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import type { Entry } from '../../site/src/lib/library.ts';
-import { templateFor } from '../../site/src/lib/template.ts';
-import { fixtureLibrary, textOf } from './library-fixtures.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import type { Entry } from '#site/lib/data/library.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
+import { fixtureLibrary, textOf } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 
@@ -12,7 +12,7 @@ async function render(entry: Entry, derived: Record<string, unknown>, extra: Rec
   return container.renderToString(EntryTemplate, { props: { entry, derived, names: lib.names, ...extra } });
 }
 
-describe('type templates render the example entries (docs/site.md#templates)', () => {
+describe('type templates render the example entries (docs/site/templates.md#templates)', () => {
   it('renders the cinder hound with its derived numbers', async () => {
     const { entry, derived } = lib.byId('cinder-hound');
     const text = textOf(await render(entry, derived));
@@ -33,12 +33,12 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     }
   });
 
-  it('renders a creature with only a Reaction with no Actions section (docs/rulesets.md#creatures)', async () => {
+  it('renders a creature with only a Reaction with no Actions section (docs/rulesets/dnd-5e-2024.md#creatures)', async () => {
     const { entry } = lib.byId('cinder-hound');
     const { actions: _actions, traits: _traits, ...rest } = entry.stats as Record<string, unknown>;
     const stats = { ...rest, reactions: [{ name: 'Shriek', kind: 'other', text: 'The hound shrieks.' }] };
-    const { deriveCreature } = await import('../../rulesets/dnd-5e-2024/derive.ts');
-    const { tables } = await import('../../rulesets/dnd-5e-2024/index.ts');
+    const { deriveCreature } = await import('#rulesets/dnd-5e-2024/derive.ts');
+    const { tables } = await import('#rulesets/dnd-5e-2024/index.ts');
     const derived = deriveCreature(stats as never, tables) as unknown as Record<string, unknown>;
     const html = await render({ ...entry, stats }, derived);
     expect(html).not.toMatch(/>Actions</);
@@ -81,7 +81,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
     );
   });
 
-  it('renders a reaction trigger as markdown (docs/rulesets.md#spells)', async () => {
+  it('renders a reaction trigger as markdown (docs/rulesets/dnd-5e-2024.md#spells)', async () => {
     const { entry, derived } = lib.byId('frost-lance');
     const stats = { ...(entry.stats as Record<string, unknown>), castingTime: { amount: 1, unit: 'reaction', trigger: 'when targeted by the *Magic Missile* spell' } };
     const html = await render({ ...entry, stats }, derived);
@@ -90,7 +90,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
   });
 
   it('renders AbilityTable with proficient save class on screen and table in print/capture', async () => {
-    const AbilityTable = (await import('../../site/src/components/templates/parts/AbilityTable.astro')).default;
+    const AbilityTable = (await import('#site/components/templates/parts/AbilityTable.astro')).default;
     const rows = [
       { ability: 'STR', score: 16, mod: '+3', save: '+3' },
       { ability: 'DEX', score: 14, mod: '+2', save: '+5' },
@@ -180,7 +180,7 @@ describe('type templates render the example entries (docs/site.md#templates)', (
   });
 });
 
-describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived-values, docs/site.md#templates)', () => {
+describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived-values, docs/site/templates.md#templates)', () => {
   it('shows whatever the derived values say, so every number comes from the ruleset module', async () => {
     const { entry, derived } = lib.byId('cinder-hound');
     const d = structuredClone(derived) as Record<string, any>;
@@ -198,7 +198,7 @@ describe('templates compute no rules values (docs/rulesets.md#inputs-and-derived
   });
 });
 
-describe('generic template (docs/site.md#templates)', () => {
+describe('generic template (docs/site/templates.md#templates)', () => {
   it('falls back for a template name with no component', () => {
     expect(templateFor('spell-card')).toBe('spell-card');
     expect(templateFor('npc-sheet')).toBe('generic');
@@ -264,11 +264,11 @@ describe('generic template (docs/site.md#templates)', () => {
   });
 });
 
-describe('the registry names a template that resolves (docs/site.md#templates)', () => {
+describe('the registry names a template that resolves (docs/site/templates.md#templates)', () => {
   it('maps every `template` in config/types.json to a page template or a config', async () => {
-    const registry = (await import('../../config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
-    const { PAGE_TEMPLATES } = await import('../../site/src/lib/template.ts');
-    const { STAT_BLOCK_CONFIGS } = await import('../../site/src/lib/templates.ts');
+    const registry = (await import('#config/types.json')).default as Record<string, { types: Record<string, { template?: string }> }>;
+    const { PAGE_TEMPLATES } = await import('#site/lib/entries/template.ts');
+    const { STAT_BLOCK_CONFIGS } = await import('#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts');
     const names = Object.values(registry).flatMap(({ types }) => Object.values(types).flatMap(({ template }) => (template === undefined ? [] : [template])));
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {

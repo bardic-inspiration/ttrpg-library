@@ -1,0 +1,70 @@
+// The type registry's shape (docs/site.md#type-registry): config/types.json as the index builder and
+// the site read it.
+
+/** One facet in config/types.json (docs/site.md#type-registry). */
+export interface Facet {
+  path: string;
+  label: string;
+  kind: 'range' | 'enum';
+  format?: string;
+  /** A phrase book vocabulary whose display names the values read with (docs/site.md#wording). */
+  vocabulary?: string;
+  order?: string[];
+  /** Its values are refs (docs/content-model.md#references), lifted as keys and read by their targets' names. */
+  ref?: boolean;
+  /** Its values are the type's leaf groups (docs/rulesets.md#rules-groups), offered nested and matched by group. */
+  groups?: boolean;
+  /** Shown on the type's cards only: the Library offers no filter or sort for it (docs/site.md#type-registry). */
+  cardOnly?: boolean;
+}
+
+/** How a type finds similar entries on its detail page (docs/site.md#type-registry). */
+export interface SimilarConfig {
+  match?: string[];
+  prefer?: string[];
+  near?: string;
+}
+
+/** Optional card layout configuration for a type's gallery cards. */
+export interface CardConfig {
+  abilityStrip?: {
+    primary: string;
+    saves: string;
+  };
+  footer?: string[];
+}
+
+export interface TypeConfig {
+  label: string;
+  plural: string;
+  template: string;
+  facets: Facet[];
+  groupBy?: string;
+  similar?: SimilarConfig;
+  card?: CardConfig;
+  [key: string]: unknown;
+}
+
+/** A labelled group of a ruleset's types in the contents sidebar (docs/site.md#type-registry). */
+export interface ChapterGroupConfig {
+  label: string;
+  types: string[];
+}
+
+/**
+ * A group of rule chips on a ruleset's landing page (docs/site.md#type-registry): every primitive
+ * of a rules type, by name, or the rules named by key (`glossary/dash`), in order.
+ */
+export type QuickReferenceGroup = { label: string; type: string } | { label: string; refs: string[] };
+
+export type Registry = Record<
+  string,
+  {
+    label: string;
+    edition?: string;
+    defaultType?: string;
+    chapters?: ChapterGroupConfig[];
+    quickReference?: QuickReferenceGroup[];
+    types: Record<string, TypeConfig>;
+  }
+>;

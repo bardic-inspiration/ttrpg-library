@@ -1,19 +1,19 @@
 ---
 // A markdown-subset rules-text field (docs/content-model.md#text-fields), optionally led by a
 // bold-italic inline heading such as "Using a Higher-Level Spell Slot." or an
-// action's name, as SRD 5.2 prints them (docs/site.md#templates). The
+// action's name, as SRD 5.2 prints them (docs/site/templates.md#templates). The
 // label is plain text, so it is escaped before it joins the markdown.
 // `refs` turns `{ref:…}` tokens into links (docs/content-model.md#references).
 // With `directives`, `:::name` blocks render as their components on screen and their plain
 // fallbacks in print and capture (`refs.plain`), and with `lists`, a list of two or more items
 // is a dot timeline (docs/content-model.md#directives). Without either, the output is the markdown alone.
 import { Lexer, type Tokens } from 'marked';
-import { listTimelines, splitDirectives, type Segment } from '../../../../../lib/directives/parse';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '../../../lib/markdown';
-import { rulesListConfig, tableListItems, type RulesListItem } from '../../../lib/rules-list';
-import { url } from '../../../lib/url';
-import RulesList from '../../rules/RulesList';
-import Callout from '../../shared/Callout.astro';
+import { listTimelines, splitDirectives, type Segment } from '#lib/directives/parse.ts';
+import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
+import { url } from '#site/lib/url.ts';
+import RulesList from '#site/components/rules/RulesList.tsx';
+import Callout from '#site/components/shared/Callout.astro';
 import Timeline from './Timeline.astro';
 import TimelineItem from './TimelineItem.astro';
 

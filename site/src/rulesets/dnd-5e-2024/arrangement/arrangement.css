@@ -1,0 +1,15 @@
+/* Parts' shared pieces (docs/site/templates.md#parts). */
+@layer components {
+  .part-ref {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  /* A card is its target's own stat block, framed apart from the arrangement around it. */
+  .part-card .statblock {
+    max-inline-size: none;
+    border-inline: var(--border-width) solid var(--statblock-rule-color);
+  }
+}

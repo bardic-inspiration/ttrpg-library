@@ -1,4 +1,4 @@
-// A module's page (docs/site.md#templates "module-page", docs/site.md#parts): the spec's
+// A module's page (docs/site/templates.md#templates "module-page", docs/site/templates.md#parts): the spec's
 // five-room dungeon and the nested module that holds it open with the structured summary, render
 // each part in order, each ref as its `show` says, and count what they contain through nested
 // modules, on screen and in print. Contained entries list their modules under "Part of", and a
@@ -9,18 +9,18 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { partHeading, refView } from '../../../site/src/lib/arrangement.ts';
-import { levelsText, partIds, partMedals, timelineStart } from '../../../site/src/lib/module.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import { galleryConfig, sortChoices } from '../../../site/src/lib/gallery/config.ts';
-import { displayValue } from '../../../site/src/lib/gallery/values.ts';
-import { loadRegistry } from '../../../scripts/validate/schema.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { textOf } from '../../site/library-fixtures.ts';
-import { FIXTURES } from '../../helpers.ts';
-import { renderPreact } from '../../site/container.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
+import { partHeading, refView } from '#site/rulesets/dnd-5e-2024/lib/arrangement.ts';
+import { levelsText, partIds, partMedals, timelineStart } from '#site/rulesets/dnd-5e-2024/lib/module.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import { galleryConfig, sortChoices } from '#site/lib/gallery/config.ts';
+import { displayValue } from '#site/lib/gallery/values.ts';
+import { loadRegistry } from '#scripts/validate/schema.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

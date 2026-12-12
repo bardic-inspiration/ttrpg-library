@@ -1,4 +1,4 @@
-# docs/workflow.md#deploy: build production from the latest release tag and the preview from
+# docs/workflow.md#deploy: build production from the latest release tag and the next build from
 # main, and publish both to GitHub Pages in one artifact. The Pages source must be set to GitHub
 # Actions.
 name: deploy
@@ -63,7 +63,7 @@ jobs:
         working-directory: preview
       - run: npm run validate
         working-directory: preview
-      - run: npm run build:preview
+      - run: npm run build:next
         working-directory: preview
 
       - id: combine

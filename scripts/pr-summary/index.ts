@@ -3,16 +3,16 @@
 // change adds. Everything but a removed entry comes from the validator's result for the PR, so
 // nothing here recomputes a rule.
 
-import { ruleNames } from '../../lib/rules.ts';
-import { vocabularyName } from '../../lib/wording/book.ts';
-import { printMinus, signed } from '../../rulesets/dnd-5e-2024/derive.ts';
-import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '../../rulesets/dnd-5e-2024/types.ts';
-import type { RulesetModule } from '../../rulesets/module.ts';
-import { acLine, hpLine } from '../../site/src/lib/creature.ts';
-import { formatValue } from '../../site/src/lib/format.ts';
-import type { Registry } from '../build-index/index.ts';
+import { ruleNames } from '#lib/rules.ts';
+import { vocabularyName } from '#lib/wording/book.ts';
+import { printMinus, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { ACTION_LISTS, type Action, type CreatureStats, type DerivedAction, type DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import { acLine, hpLine } from '#rulesets/dnd-5e-2024/lines.ts';
+import { formatValue } from '#lib/format.ts';
+import type { Registry } from '#lib/registry.ts';
 import type { ValidationResult } from '../validate/index.ts';
-import { collectRefs, entryKey } from '../validate/refs.ts';
+import { collectRefs, entryKey } from '#lib/refs.ts';
 
 export type ChangeStatus = 'added' | 'modified' | 'removed';
 
@@ -98,7 +98,7 @@ function actionValues(derived: DerivedAction | undefined): string | undefined {
   return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
-/** A dnd-5e-2024 creature's AC, derived HP, and each action's derived values (docs/rulesets.md#creatures). */
+/** A dnd-5e-2024 creature's AC, derived HP, and each action's derived values (docs/rulesets/dnd-5e-2024.md#creatures). */
 function creatureValues(name: string, stats: CreatureStats, derived: DerivedCreature): string[] {
   const lines = [`**${name}**: AC ${acLine(stats)}, HP ${hpLine(derived)}`];
   const lists: [Action[] | undefined, DerivedAction[]][] = [

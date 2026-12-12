@@ -1,16 +1,16 @@
-// A type list's preview pane (docs/site.md#gallery "The preview pane"): one entry without leaving the
+// A type list's preview pane (docs/site/gallery.md#gallery "The preview pane"): one entry without leaving the
 // list. Its head sticks at its top: the key line as an eyebrow with a Ghost Close button, the name,
 // the subtitle, the source band, and Open page and the Collection button. Then the summary, the
 // stat block from the entry's preview fragment, fetched only when it's shown, and a foot with its
 // source and "Esc closes". Beside the results it's a region the reader keeps stepping the list
 // beside; below the pane breakpoint, it's the shared Dialog risen from the bottom, modal over a scrim.
 import { useEffect, useState } from 'preact/hooks';
-import { fetchFresh } from '../../lib/fetch-fresh.ts';
-import type { LibraryRecord } from '../../lib/gallery/config.ts';
-import { footSource, previewUrl } from '../../lib/gallery/preview.ts';
-import type { SourceBandData } from '../../lib/source-band.ts';
-import ExternalIcon from '../../icons/External.tsx';
-import EntryCart from '../cart/EntryCart.tsx';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import type { LibraryRecord } from '#site/lib/gallery/config.ts';
+import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
+import type { SourceBandData } from '#site/lib/shared/source-band.ts';
+import ExternalIcon from '#site/icons/External.tsx';
+import CollectButton from '../collection/CollectButton.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
 import PreviewBody, { type PreviewBodyState } from '../shared/PreviewBody.tsx';
@@ -21,7 +21,7 @@ export interface PreviewPaneProps {
   record: LibraryRecord;
   /** The site base, for the fragment's and the source page's URLs. */
   base: string;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine: string;
   subtitle?: string;
   /** Its source band, from the build. */
@@ -77,7 +77,7 @@ export default function PreviewPane({ record, base, keyLine, subtitle, band, sou
         <a class="button button--secondary preview-pane__open" href={record.url} onClick={onOpen}>
           Open page <ExternalIcon />
         </a>
-        <EntryCart entry={record} variant="secondary" class="preview-pane__cart" />
+        <CollectButton entry={record} variant="secondary" class="preview-pane__collection" />
       </div>
     </PanelHead>
   );

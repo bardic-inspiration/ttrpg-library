@@ -1,25 +1,25 @@
 ---
-// Detail page for one entry (docs/site.md#pages-and-navigation, docs/site.md#detail-page), with Open Graph tags from
+// Detail page for one entry (docs/site.md#pages-and-navigation, docs/site/detail.md#detail-page), with Open Graph tags from
 // the entry's name, summary, and art, its Collection button, and an encounter's Difficulty section
-// (docs/site.md#difficulty-calculator). The header's Export acts on the Collection (docs/export.md#controls).
+// (docs/site/templates.md#difficulty-calculator). The header's Export acts on the Collection (docs/export.md#controls).
 // A renamed type's old detail URLs redirect here (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
-import Base from '../../../layouts/Base.astro';
-import EntryDetail from '../../../components/detail/EntryDetail.astro';
-import EntryActions from '../../../components/detail/EntryActions';
-import EntrySetNav from '../../../components/detail/EntrySetNav';
-import EncounterDifficulty from '../../../components/encounter/EncounterDifficulty.astro';
-import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../lib/library';
-import { buildMarginIndex } from '../../../lib/margin';
-import { loadRules } from '../../../lib/rules';
-import { hasCalculator, partyCharacters } from '../../../lib/encounter';
-import type { PartyCharacter } from '../../../lib/party';
-import type { DerivedEncounter, EncounterStats } from '../../../../../rulesets/dnd-5e-2024/types.ts';
-import { formerTypes } from '../../../lib/redirects';
-import type { RefTarget } from '../../../lib/refs';
-import { url } from '../../../lib/url';
-import type { FacetData, Registry } from '../../../lib/gallery/config';
-import { typeFacetData } from '../../../lib/gallery/facet-data';
+import Base from '#site/layouts/Base.astro';
+import EntryDetail from '#site/components/detail/EntryDetail.astro';
+import EntryActions from '#site/components/detail/EntryActions.tsx';
+import EntrySetNav from '#site/components/detail/EntrySetNav.tsx';
+import EncounterDifficulty from '#site/rulesets/dnd-5e-2024/encounter/EncounterDifficulty.astro';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
+import { buildMarginIndex } from '#site/lib/detail/margin.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { hasCalculator, partyCharacters } from '#site/rulesets/dnd-5e-2024/lib/encounter.ts';
+import type { PartyCharacter } from '#site/rulesets/dnd-5e-2024/lib/party.ts';
+import type { DerivedEncounter, EncounterStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { formerTypes } from '#site/lib/data/redirects.ts';
+import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
+import { url } from '#site/lib/url.ts';
+import type { FacetData, Registry } from '#site/lib/gallery/config.ts';
+import { typeFacetData } from '#site/lib/gallery/facet-data.ts';
 import registry from '@library/config/types.json';
 
 type Props =

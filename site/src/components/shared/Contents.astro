@@ -1,7 +1,7 @@
 ---
 // Contents (docs/site/components.md#component-reference "Contents"): the one in-page table of contents, as
 // `items` (links, levels, chips) in a named layout.
-//   box   a page's structured summary (docs/site.md#accordion-pages): a compact `nav` labeled
+//   box   a page's structured summary (docs/site/rules.md#accordion-pages): a compact `nav` labeled
 //         "Contents" at the top of the page. `tocBlocks` sorts its items by shape: plain sections
 //         are a bulleted list, a group of lines with links of their own (a class's features by
 //         level) is a numbered list with a level badge, and a group of plain links (an option
@@ -11,11 +11,11 @@
 //   rail  the list of links down a rule that the detail margin's "On this page" and a rules
 //         page's side list share: nested items indent, and an item marked `current` carries
 //         `aria-current="location"`.
-import { tocBlocks, type TocItem } from '../../lib/accordion';
+import { tocBlocks, type TocItem } from '#site/lib/entries/accordion.ts';
 import { Chip } from './Controls.tsx';
 import Count from './Count.tsx';
 import LevelBadge from './LevelBadge.astro';
-import { countOf } from '../../lib/wording';
+import { countOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 interface Props {
   items: TocItem[];

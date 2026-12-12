@@ -75,7 +75,8 @@ schemas/component.schema.json            the envelope of a component (content-mo
 schemas/primitive.schema.json, rules-*.schema.json   rules data files (rulesets.md)
 rulesets/module.ts                       the contract every ruleset module meets
 rulesets/<ruleset>/                      everything ruleset-specific (rulesets.md)
-lib/                                     ruleset-independent helpers for scripts and the site, and the library root (site.md)
+lib/                                     code that scripts and the site share, and the library root (site.md); core, with no imports from `scripts/` or `site/`
+  translators/     the import and export translators (export.md "Translators")
 config/                                  types.json, defaults.json, export.json, blocklist.json, licenses.json
 scripts/
   validate/        the validator CLI and checks
@@ -83,15 +84,16 @@ scripts/
   links/           the link check
   build-index/     content to library.json, data copies, export bundles
   with-library/    runs npm scripts with a variable such as LIBRARY_ROOT set, in any shell (site.md "Library root")
-  build-preview/   `build` at the preview's site base (workflow.md "Deploy")
+  build-next/      `build` at the next build's site base (workflow.md "Deploy")
   pr-summary/      the job summary for changed entries
-  generate/        request defaults and the gap-fill picker
+  generate/        request defaults
+  gap-fill/        the gap-fill picker
   import/          the import script: an import issue's file to entries
   srd-coverage/    SRD manifest records the library lacks
-  srd-extract/     SRD PDF text extraction for import sessions (Python; not run in CI)
   serve/, a11y/, snapshots/, browser/   serving and browser checks of the built site
 site/                                    the Astro project (site.md)
-tests/                                   Vitest suites and fixtures
+  src/rulesets/<ruleset>/  ruleset-specific presentation: composers, page templates, arrangements, previews
+tests/                                   Vitest suites mirroring the source (lib, rulesets, scripts, site, repo), support/ helpers, fixtures
 .claude/                                 session settings, hooks, skills, and archived skills
 .github/                                 workflows, issue and PR templates, Dependabot
 docs/                                    these docs (README.md is the index)
@@ -101,6 +103,16 @@ CHANGELOG.md                             what each release changed (workflow.md 
 LICENSE, LICENSE-CONTENT, ATTRIBUTION.md licensing (licensing.md)
 ```
 
+**Layers.** `config/`, `schemas/`, `rulesets/`, and `lib/` are the core: they import neither `scripts/` nor `site/`. `scripts/` and `site/` never import each other, with one exception: `site/src/styleguide/StyleGuide.astro` may import `#scripts/build-index/index.ts` and `#scripts/validate/schema.ts`, because it renders the repo's fixtures through the index builder (a dev-only page). `tests/repo/layers.test.ts` checks these rules.
+
+```
+config/  schemas/  rulesets/  lib/      core: no imports from scripts/ or site/
+            ↓                 ↓
+       scripts/            site/        never import each other
+```
+
+**Imports.** Six aliases in `package.json` `imports` name the top-level folders: `#lib/*`, `#rulesets/*`, `#scripts/*`, `#tests/*`, `#config/*`, and `#site/*` (for `site/src/*`). A relative import climbs at most one level (`./x.ts`, `../x.ts`); anything higher uses an alias. Every relative or `#` import names its file extension. `@library/*` (the library root, which can be a fixture library) and package imports are unchanged.
+
 npm scripts:
 
 | Script | Does |
@@ -108,7 +120,7 @@ npm scripts:
 | `validate` | Validate every entry |
 | `build:index` | Validate, then write `library.json` and the data copies |
 | `build` | `build:index`, then `astro build` |
-| `build:preview` | `build` at the preview's site base, `/ttrpg-library/next/` ([Deploy](workflow.md#deploy)) |
+| `build:next` | `build` at the next build's site base, `/ttrpg-library/next/` ([Deploy](workflow.md#deploy)) |
 | `dev` | Run the site locally |
 | `build:originals` | `build` for the fixture rulesets' library ([Library root](site.md#library-root)) |
 | `dev:originals` | Index the fixture rulesets, then run their site locally |
@@ -123,10 +135,10 @@ npm scripts:
 | `srd-coverage` | List the SRD entries the library lacks |
 
 Every script runs the same under sh on Linux and cmd.exe on Windows, so none
-uses shell syntax or a Unix-only command; `tests/portable-scripts.test.ts`
+uses shell syntax or a Unix-only command; `tests/repo/portable-scripts.test.ts`
 checks them. `build:originals` and `dev:originals` set `LIBRARY_ROOT` through
 `scripts/with-library/`, which runs npm scripts in order with it set, and
-`build:preview` sets `SITE_BASE` the same way.
+`build:next` sets `SITE_BASE` the same way.
 
 ### Terms
 
@@ -149,6 +161,23 @@ checks them. `build:originals` and `dev:originals` set `LIBRARY_ROOT` through
   filtering and sorting.
 - **Registry:** `config/types.json`, the display and generation defaults per
   type.
+- **Library:** a type's list page, with filters, table and cards, and the
+  preview pane beside them. Code name `gallery`.
+- **Collection:** the drawer of entries a reader has saved, with print and
+  export. Code name `collection`. Its local-storage key and event keep the
+  value `ttrpg-library:cart`, so readers' saved Collections survive.
+- **Search:** the header field's dropdown and Recent Searches. Code name
+  `search`.
+- **Preview pane:** the pane beside the Library that shows the selected entry.
+  Its route is the `preview/` fragment; code name `preview`.
+- **Hover preview:** the popover over a link to a rule or entry. Code name
+  `hover-preview`.
+- **Next build:** the build of `main` served under `/next/`, with its notice
+  banner. Code name `next`.
+- **Sidebar and Contents:** the Sidebar is the frame's column of a ruleset's
+  chapters (`Sidebar.astro`). Contents is the in-page table of contents.
+- **Fixture rulesets:** the rulesets that test the generic code. Code name
+  `originals`.
 - **Routine:** a scheduled or on-demand Claude run that works content issues.
 - **Lane:** the kind of a PR, content or dev, set by its branch prefix.
 - **Track:** ongoing development outside a version's build, with a tracking

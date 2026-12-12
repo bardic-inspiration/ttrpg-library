@@ -1,7 +1,7 @@
 # Map guideline (dnd-5e-2024)
 
 How to write a `map` entry. The schema is `schemas/map.schema.json` and
-[Maps](../../../docs/rulesets.md#maps) describes it. Its diagram follows
+[Maps](../../../docs/rulesets/dnd-5e-2024.md#maps) describes it. Its diagram follows
 [Map diagrams](../../../docs/content-model.md#map-diagrams). This file covers
 what the schema and the diagram checks can't: what a map is for, names, and
 prose.

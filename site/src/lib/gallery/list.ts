@@ -1,11 +1,11 @@
-// What a type's list shows besides its filters (docs/site.md#gallery): the count line, the table's
+// What a type's list shows besides its filters (docs/site/gallery.md#gallery): the count line, the table's
 // cells and source names, the range a filter button shows, and the active filters bar's chips. Pure,
 // so the island only renders them.
 
-import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
-import { countedRecord, officialSources, sourceName } from '../contents.ts';
-import { formatValue } from '../format.ts';
-import { countOf, nounFor, sayText } from '../wording.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
+import { countedRecord, officialSources, sourceName } from '../shell/sidebar.ts';
+import { formatValue } from '#lib/format.ts';
+import { countOf, nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { AUTHOR, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
 import { isActive, isDefaultScope, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, valueAt } from './values.ts';
@@ -42,7 +42,7 @@ export type Cell =
   | { kind: 'abbrs'; items: { abbr: string; name: string }[] }
   | { kind: 'text'; text: string; numeric: boolean };
 
-/** What a column reads for a record (docs/site.md#gallery "The table"). A true flag reads "Yes", a false one as missing. */
+/** What a column reads for a record (docs/site/gallery.md#gallery "The table"). A true flag reads "Yes", a false one as missing. */
 export function cell(column: ColumnDef, record: LibraryRecord): Cell {
   if (column.flags) {
     const flags = column.flags.filter((def) => valueAt(record, def.path) === true).map((def) => ({ letter: flagLetter(def), label: def.label }));

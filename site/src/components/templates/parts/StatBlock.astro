@@ -1,8 +1,8 @@
 ---
-// The frame every type template renders in (docs/site.md#templates, docs/styling.md#tokens): accent from
+// The frame every type template renders in (docs/site/templates.md#templates, docs/styling.md#tokens): accent from
 // `data-type` (and `data-rarity` for items), thin rules between sections, and
 // a `mode` that adjusts only spacing (`screen`, `capture`, `print`).
-import type { TemplateMode } from '../../../lib/template';
+import type { TemplateMode } from '#site/lib/entries/template.ts';
 
 interface Props {
   name: string;
@@ -48,7 +48,7 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
     }
 
     /*
-     * Screen stat-block look (docs/site.md#detail-page): sits directly on its sheet or preview
+     * Screen stat-block look (docs/site/detail.md#detail-page): sits directly on its sheet or preview
      * pane with thin rules between property groups, 1.3rem section headings over a 35% accent
      * rule, and no trait or action split across columns. Print and capture keep the look above.
      */
@@ -102,7 +102,7 @@ const { name, type, rarity, mode = 'screen' } = Astro.props;
       }
     }
 
-    /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site.md#parts). */
+    /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site/templates.md#parts). */
     :global(.statblock:is([data-type='encounter'], [data-type='module']):is([data-mode='print'], [data-mode='capture']) a) {
       color: inherit;
       text-decoration: none;

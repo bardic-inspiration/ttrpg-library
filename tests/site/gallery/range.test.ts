@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-// A range facet's min and max inputs (docs/site.md#gallery "Filters"), rendered into happy-dom and typed
+// A range facet's min and max inputs (docs/site/gallery.md#gallery "Filters"), rendered into happy-dom and typed
 // into as a reader does: fractions and decimals pass through text that doesn't parse yet ("1/", "1."),
 // which must neither clear the filter nor be rewritten under the reader's cursor.
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FilterControl, idFor } from '../../../site/src/components/gallery/Filters.tsx';
-import type { FilterDef } from '../../../site/src/lib/gallery/config.ts';
-import type { FilterNode, LibraryMenu } from '../../../site/src/lib/gallery/menu.ts';
-import type { FilterValue } from '../../../site/src/lib/gallery/state.ts';
+import { FilterControl, idFor } from '#site/components/gallery/Filters.tsx';
+import type { FilterDef } from '#site/lib/gallery/config.ts';
+import type { FilterNode, LibraryMenu } from '#site/lib/gallery/menu.ts';
+import type { FilterValue } from '#site/lib/gallery/state.ts';
 
 const CR: FilterDef = { path: 'stats.cr', label: 'CR', kind: 'range', format: 'cr', control: 'range' };
 const HP: FilterDef = { path: 'derived.hp.average', label: 'HP', kind: 'range', control: 'range' };
@@ -68,7 +68,7 @@ afterEach(() => {
   root.remove();
 });
 
-describe('range inputs (docs/site.md#gallery "Filters")', () => {
+describe('range inputs (docs/site/gallery.md#gallery "Filters")', () => {
   it('takes a fraction typed into CR Min', () => {
     const min = input(CR, 'min');
     focus(min);

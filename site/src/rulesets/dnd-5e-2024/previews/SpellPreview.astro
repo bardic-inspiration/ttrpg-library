@@ -1,0 +1,137 @@
+---
+// Spell preview fragment for the Library's preview pane (docs/site/gallery.md#gallery "The preview pane"):
+// 72px school seal with level/school/concentration/ritual line, 4 trait tiles (Facts),
+// effect prose, Higher-Level / Cantrip Upgrade Callout, linked class chips, and any embedded stat
+// block. Leaves the entry name, key line, SourceBand, and actions to PreviewPane.tsx.
+import type { DerivedStatBlock, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { present } from '#site/lib/entries/display.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import { previewMetaLine, spellLines } from '../lib/spell.ts';
+import { url } from '#site/lib/url.ts';
+import { sayText } from '../lib/wording.ts';
+import Callout from '#site/components/shared/Callout.astro';
+import Facts from '#site/components/shared/Facts.astro';
+import { Chip } from '#site/components/shared/Controls.tsx';
+import EmbeddedStatBlock from '../templates/parts/EmbeddedStatBlock.astro';
+import RulesText from '#site/components/templates/parts/RulesText.astro';
+
+interface Props {
+  loaded: LoadedEntry;
+  /** `<type>/<id>` → entry name. */
+  names: Map<string, string>;
+  /** Paths of primitives', groups', and components' anchors. */
+  paths?: Map<string, string>;
+}
+
+const { loaded, names, paths } = Astro.props;
+const { entry, derived } = loaded;
+const s = entry.stats as SpellStats;
+const blocks = (derived as { statBlocks?: DerivedStatBlock[] }).statBlocks ?? [];
+const refs = { names, ruleset: entry.ruleset, paths };
+const classChips = s.classes.map((c) => ({
+  href: url(paths?.get(c.ref) ?? `${entry.ruleset}/${c.ref}/`),
+  name: names.get(c.ref) ?? c.ref,
+}));
+---
+<div class="spell-preview">
+  <div class="spell-preview__header">
+    <div class="spell-preview__seal" data-school={s.school} aria-hidden="true">
+      {s.level > 0 && <span class="spell-preview__seal-label">{sayText('spell.sealLevel')}</span>}
+      <span class="spell-preview__seal-value">{s.level === 0 ? 'C' : String(s.level)}</span>
+    </div>
+    <p class="spell-preview__meta">{previewMetaLine(s)}</p>
+  </div>
+
+  <Facts layout="tiles" type="spell" class="spell-preview__traits" lines={spellLines(s)} refs={refs} />
+
+  <RulesText text={s.effect} refs={refs} />
+
+  {present(s.higherLevels) && (
+    <Callout title={sayText('spell.higherLevels')}>
+      <RulesText text={s.higherLevels} refs={refs} />
+    </Callout>
+  )}
+  {present(s.cantripUpgrade) && (
+    <Callout title={sayText('spell.cantripUpgrade')}>
+      <RulesText text={s.cantripUpgrade} refs={refs} />
+    </Callout>
+  )}
+
+  {classChips.length > 0 && (
+    <ul class="spell-preview__classes" aria-label="Classes">
+      {classChips.map((c) => (
+        <li>
+          <Chip as="link" class="chip--class" href={c.href} text={c.name} />
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {present(s.statBlocks) && (
+    <div class="statblock" data-mode="screen">
+      {s.statBlocks.map((block, i) => (
+        <EmbeddedStatBlock block={block} derived={blocks[i]!} level={3} refs={refs} mode="screen" />
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .spell-preview {
+      display: grid;
+      gap: var(--space-s);
+    }
+
+    .spell-preview__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+    }
+
+    .spell-preview__seal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--spell-seal-size);
+      block-size: var(--spell-seal-size);
+      border-radius: 50%;
+      background: var(--school-color);
+      color: var(--color-on-accent);
+      box-shadow: var(--spell-seal-shadow);
+    }
+
+    .spell-preview__seal-label {
+      font-family: var(--font-ui);
+      font-size: var(--spell-seal-label-size);
+      font-weight: var(--font-weight-strong);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .spell-preview__seal-value {
+      font-family: var(--font-display);
+      font-size: var(--spell-seal-value-size);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--leading-heading);
+    }
+
+    .spell-preview__meta {
+      margin: 0;
+      font-style: italic;
+      color: var(--color-text-secondary);
+    }
+
+    .spell-preview__classes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+  }
+</style>

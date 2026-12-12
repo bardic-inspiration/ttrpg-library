@@ -1,0 +1,107 @@
+---
+// 5-column at-a-glance strip for a class detail hero (docs/site/detail.md#detail-page), `Facts` tiles:
+// primary ability, saving throws, hit die (its die drawn), training (with inline ref links), and skills.
+import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import Die from '#site/icons/Die.tsx';
+import { classGlanceData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import Facts from '#site/components/shared/Facts.astro';
+import FactsCell from '#site/components/shared/FactsCell.astro';
+import Tag from '#site/components/shared/Tag.tsx';
+
+interface Props {
+  entry: Entry;
+  names: Map<string, string>;
+  paths?: Map<string, string>;
+}
+
+const { entry, names, paths } = Astro.props;
+const glance = classGlanceData(entry.stats as ClassStats, {
+  names,
+  ruleset: entry.ruleset,
+  paths,
+});
+---
+<Facts layout="tiles" type={entry.type} class="class-glance">
+  <FactsCell label={glance.primaryAbility.label}>
+    <div class="class-glance__abilities">
+      {glance.primaryAbility.badges.map((badge) => (
+        <Tag variant="badge" solid text={badge} />
+      ))}
+      <span class="class-glance__ability-name">{glance.primaryAbility.text}</span>
+    </div>
+  </FactsCell>
+  <FactsCell label={glance.savingThrows.label}>
+    <div class="class-glance__saves">
+      {glance.savingThrows.badges.map((badge) => (
+        <Tag variant="badge" text={badge} />
+      ))}
+    </div>
+  </FactsCell>
+  <FactsCell label={glance.hitDie.label}>
+    <div class="class-glance__hit-die">
+      <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
+    </div>
+  </FactsCell>
+  <FactsCell label={glance.training.label}>
+    <div class="class-glance__training">
+      {glance.training.rows.map((row) => (
+        <p class="class-glance__training-row">
+          {row.key} <strong set:html={row.html} />
+        </p>
+      ))}
+    </div>
+  </FactsCell>
+  <FactsCell label={glance.skills.label}>
+    <p class="class-glance__skills">{glance.skills.text}</p>
+  </FactsCell>
+</Facts>
+
+<style>
+  @layer components {
+    .class-glance__abilities,
+    .class-glance__saves {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .class-glance__ability-name {
+      color: var(--color-text-secondary);
+      font-size: var(--class-glance-text-size);
+    }
+
+    .class-glance__hit-die,
+    .class-glance__training {
+      margin-block-start: var(--space-3xs);
+      font-size: var(--class-glance-text-size);
+      line-height: var(--leading-snug);
+    }
+
+    /* The die starts where the badges do and centers on their line, overhanging above and below. */
+    .class-glance__hit-die {
+      --die-size: var(--class-glance-die-size);
+      display: flex;
+      align-items: start;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-2xs);
+    }
+
+    .class-glance__hit-die > :global(.die) {
+      margin-block-start: calc((var(--class-glance-badge-block) - var(--die-size)) / 2);
+    }
+
+    .class-glance__training-row :global(strong) {
+      font-weight: var(--font-weight-strong);
+    }
+
+    .class-glance__skills {
+      margin-block-start: var(--space-3xs);
+      font-size: var(--class-glance-skills-size);
+      line-height: var(--leading-snug);
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

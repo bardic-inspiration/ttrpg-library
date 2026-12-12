@@ -3,20 +3,20 @@ import { join } from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import { PROJECT_ROOT } from '../../scripts/validate/schema.ts';
-import EntryActions from '../../site/src/components/detail/EntryActions.tsx';
-import EntryDetail from '../../site/src/components/detail/EntryDetail.astro';
-import EntryMargin from '../../site/src/components/detail/EntryMargin.astro';
-import EntryTemplate from '../../site/src/components/templates/EntryTemplate.astro';
-import { copyLink } from '../../site/src/lib/copy-link.ts';
-import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '../../site/src/lib/detail.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { entryNames, loadLibrary, refPaths, type Entry } from '../../site/src/lib/library.ts';
-import { buildMarginIndex } from '../../site/src/lib/margin.ts';
-import { createContainer } from './container.ts';
-import { fixtureLibrary, textOf } from './library-fixtures.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import EntryActions from '#site/components/detail/EntryActions.tsx';
+import EntryDetail from '#site/components/detail/EntryDetail.astro';
+import EntryMargin from '#site/components/detail/EntryMargin.astro';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { copyLink } from '#site/lib/shared/copy-link.ts';
+import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail/detail.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
+import { buildMarginIndex } from '#site/lib/detail/margin.ts';
+import { createContainer } from '#tests/support/container.ts';
+import { fixtureLibrary, textOf } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const lib = await fixtureLibrary();
@@ -30,7 +30,7 @@ async function render(id: string): Promise<string> {
   });
 }
 
-describe('detail page (docs/site.md#detail-page)', () => {
+describe('detail page (docs/site/detail.md#detail-page)', () => {
   it('links Frost Lance to the wand that casts it, and the wand to Frost Lance', async () => {
     const spell = await render('frost-lance');
     expect(textOf(spell)).toContain('Cast by · 1 Wand of Frost Lances');
@@ -119,7 +119,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
     for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
   });
 
-  it('shows the source band above the sheet (docs/site.md#detail-page, docs/site/components.md#component-reference)', async () => {
+  it('shows the source band above the sheet (docs/site/detail.md#detail-page, docs/site/components.md#component-reference)', async () => {
     const band = (html: string) => {
       const m = html.match(/<a class="(source-band[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/);
       return m && { class: m[1], href: m[2], text: textOf(m[3] ?? '').replace(/\s+/g, ' ').trim() };
@@ -190,7 +190,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
 
   // #295: an implicit grid track is sized `auto`, so it grew to a wide table's min-content
   // width and the whole page scrolled sideways. A `minmax(0, 1fr)` track keeps every child
-  // to the page's width, and a wide table scrolls inside its own box (docs/site.md#templates).
+  // to the page's width, and a wide table scrolls inside its own box (docs/site/templates.md#templates).
   it.each([
     ['detail/EntrySheet.astro', 'entry-body'],
     ['templates/parts/Accordion.astro', 'accordion__body'],
@@ -236,7 +236,7 @@ describe('detail page (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('detail page cases and invariants (docs/site.md#detail-page)', async () => {
+describe('detail page cases and invariants (docs/site/detail.md#detail-page)', async () => {
   const library = await validateLibrary(join(PROJECT_ROOT, 'content'));
   const entries = [...library.entries, ...library.components].map(({ entry }) => entry as unknown as Entry);
   const all = loadLibrary(entries, library.rules);
@@ -703,7 +703,7 @@ describe('detail page cases and invariants (docs/site.md#detail-page)', async ()
   });
 });
 
-describe('detail helpers and actions (docs/site.md#detail-page)', () => {
+describe('detail helpers and actions (docs/site/detail.md#detail-page)', () => {
   it('includes the revision date only when there is one', () => {
     const { entry } = lib.byId('cinder-hound');
     expect(provenance(entry).updatedAt).toBeUndefined();
@@ -758,7 +758,7 @@ describe('detail helpers and actions (docs/site.md#detail-page)', () => {
   });
 
   it('passes type-scoped facetData to detail pages instead of the full library facetData', async () => {
-    const route = (await import('../../site/src/pages/[ruleset]/[type]/[id].astro')) as unknown as {
+    const route = (await import('#site/pages/[ruleset]/[type]/[id].astro')) as unknown as {
       getStaticPaths: () => { params: { ruleset: string; type: string; id: string }; props: { facetData?: { names: Record<string, string>; groups: Record<string, unknown> } } }[];
     };
     const creaturePage = route.getStaticPaths().find((p) => p.params.type === 'creature' && p.props.facetData !== undefined);

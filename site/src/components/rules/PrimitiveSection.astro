@@ -1,15 +1,15 @@
 ---
-// One primitive's section on its rules page (docs/site.md#rules-pages): a plain section anchored
+// One primitive's section on its rules page (docs/site/rules.md#rules-pages): a plain section anchored
 // at its key, its name the heading, holding its rules and its links. A type whose registry template has a
 // body part here renders with it (a condition's effects); a text-only one as paragraphs; any
 // other renders its stats as labeled lines.
-import { anchorId, ruleKey, type Primitive } from '../../../../lib/rules';
-import type { ConditionStats, EquipmentStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import { genericLines } from '../../lib/generic';
-import { primitiveTitle, textOnly, type RulesContext } from '../../lib/rules';
+import { anchorId, ruleKey, type Primitive } from '#lib/rules.ts';
+import type { ConditionStats, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { genericLines } from '#site/lib/entries/generic.ts';
+import { primitiveTitle, textOnly, type RulesContext } from '#site/lib/rules/data.ts';
 import registry from '@library/config/types.json';
-import ConditionEffects from '../templates/parts/ConditionEffects.astro';
-import EquipmentBody from '../templates/parts/EquipmentBody.astro';
+import ConditionEffects from '#site/rulesets/dnd-5e-2024/templates/parts/ConditionEffects.astro';
+import EquipmentBody from '#site/rulesets/dnd-5e-2024/templates/parts/EquipmentBody.astro';
 import Facts from '../shared/Facts.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import RefLinks from './RefLinks.astro';
@@ -47,7 +47,7 @@ const title = primitiveTitle(primitive);
 
 <style>
   @layer components {
-    /* A piece of equipment is a card on its page, on the Card's surface (docs/site.md#rules-pages). */
+    /* A piece of equipment is a card on its page, on the Card's surface (docs/site/rules.md#rules-pages). */
     :global(.rule--card) {
       /* The card's name is one size at any depth, the statblock's title size. */
       & :global(.section-heading > :is(h2, h3, h4, h5, h6)) {

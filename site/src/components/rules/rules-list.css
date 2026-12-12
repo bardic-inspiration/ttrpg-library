@@ -1,5 +1,5 @@
 /*
- * Selectable list and preview pane for rules pages (docs/site.md#rules-pages "List view"): conditions, weapon masteries, and glossary terms.
+ * Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"): conditions, weapon masteries, and glossary terms.
  * Uses only semantic, component, and content tokens; knobs live in tokens/components.css.
  */
 @layer components {
@@ -298,7 +298,7 @@
     font-size: var(--text-small);
   }
 
-  /* The A–Z rail (docs/site.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
+  /* The A–Z rail (docs/site/rules.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
   /* A closed accordion list hides what sits under its heading, whatever display those carry. */
   .rules-list__sheet [hidden] {
     display: none;

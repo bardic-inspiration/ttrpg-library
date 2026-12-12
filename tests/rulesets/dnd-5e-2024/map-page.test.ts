@@ -1,19 +1,19 @@
-// A map's page (docs/site.md#templates "map-page", docs/rulesets.md#maps): the fixtures' dungeon, its
+// A map's page (docs/site/templates.md#templates "map-page", docs/rulesets/dnd-5e-2024.md#maps): the fixtures' dungeon, its
 // room map, and the town, each with its diagram inline and its zones linked, the zones in order with
 // what points into each, its parent and child maps, and in print the diagram and then the zones.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refPaths, refTargets, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { outsideZones } from '../../../site/src/lib/map.ts';
-import { groupRefs } from '../../../site/src/lib/refs.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { textOf } from '../../site/library-fixtures.ts';
-import { FIXTURES } from '../../helpers.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { entryNames, loadLibrary, refPaths, refTargets, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
+import { outsideZones } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
+import { groupRefs } from '#site/lib/entries/ref-groups.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

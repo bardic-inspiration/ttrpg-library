@@ -1,0 +1,20 @@
+---
+// A `spawn-table` part (docs/site/templates.md#parts): a table of its rows, low to high, each with its
+// range on the roll when the table has one, its difficulty, and its creature lines; then the cards
+// it shows.
+import type { ArrangementContext } from '../lib/arrangement.ts';
+import type { Difficulty, SpawnRow } from '#rulesets/dnd-5e-2024/types.ts';
+import { sayText } from '../lib/wording.ts';
+import PartCards from './PartCards.astro';
+import SpawnTable from './SpawnTable.tsx';
+
+interface Props {
+  roll?: string;
+  rows: Partial<Record<Difficulty, SpawnRow>>;
+  context: ArrangementContext;
+}
+
+const { roll, rows, context } = Astro.props;
+---
+<SpawnTable roll={roll} rows={rows} context={context} difficulty={sayText('part.difficulty')} creatures={sayText('part.heading.spawn-table')} />
+<PartCards part={{ part: 'spawn-table', roll, rows }} context={context} />

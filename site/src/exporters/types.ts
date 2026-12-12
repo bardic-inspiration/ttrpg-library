@@ -1,8 +1,8 @@
 // The exporter interface (docs/export.md#exporter-interface). Each exporter is a module in this
 // folder, listed by id in config/export.json; the header's Export menu is built from that list,
 // so adding an exporter needs no site code.
-import type { Entry } from '../lib/library.ts';
-import type { Skip } from '../translators/types.ts';
+import type { Entry } from '../lib/data/library.ts';
+import type { Skip } from '#lib/translators/types.ts';
 
 export type ExportScope = 'entry' | 'set';
 
@@ -91,7 +91,7 @@ interface ExporterBase {
    */
   types?: string[];
   /**
-   * It exports card entries only: the Export menu offers it while the cart holds one, and a
+   * It exports card entries only: the Export menu offers it while the Collection holds one, and a
    * page type's entries are skipped and reported before it runs (docs/export.md#png).
    */
   cardsOnly?: boolean;

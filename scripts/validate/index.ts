@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type EntryHead, type FileIssue } from './library.ts';
-import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type Links, type RefEntry } from './refs.ts';
+import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type FileIssue } from './library.ts';
+import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type Links, type RefEntry } from '#lib/refs.ts';
 import {
   PROJECT_ROOT,
   RULESETS_ROOT,
@@ -14,12 +14,13 @@ import {
   validateWithText,
   type LoadedRuleset,
 } from './schema.ts';
-import { ruleNames, type RulesData } from '../../lib/rules.ts';
+import type { EntryBody, EntryHead } from '#lib/library-index.ts';
+import { ruleNames, type RulesData } from '#lib/rules.ts';
 import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type LinkEnds } from './rules.ts';
-import { termMatcher } from '../../lib/text.ts';
-import { HOMEBREW, isOfficial, PUBLISHER } from '../../rulesets/module.ts';
-import { accepts, checkLicenses, type Licenses } from '../../lib/licenses.ts';
-import { directivesAt, textDirectivesProblems, typeDirectives } from '../../lib/directives/registry.ts';
+import { termMatcher } from '#lib/text.ts';
+import { HOMEBREW, isOfficial, PUBLISHER } from '#rulesets/module.ts';
+import { accepts, checkLicenses, type Licenses } from '#lib/licenses.ts';
+import { directivesAt, textDirectivesProblems, typeDirectives } from '#lib/directives/registry.ts';
 import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, stringsIn } from './text.ts';
 import { listEntryFiles } from './walk.ts';
 
@@ -36,7 +37,7 @@ export interface ValidationError {
 export interface ValidEntry {
   /** Its file under the content root, such as `dnd-5e-2024/creature/cinder-hound.json`. */
   file: string;
-  entry: EntryHead & { summary: string; stats: unknown; [key: string]: unknown };
+  entry: EntryBody;
   derived: Record<string, unknown>;
   /** Resolved refs out of this entry, in document order (docs/content-model.md#references). */
   refs: Link[];
@@ -112,7 +113,7 @@ function loadRepoRules(
 }
 
 /**
- * Validates every entry under `root` (docs/rulesets.md#consistency-checks): JSON, the envelope and
+ * Validates every entry under `root` (docs/rulesets/dnd-5e-2024.md#consistency-checks): JSON, the envelope and
  * `stats` schemas, a known ruleset and type, then the ruleset-independent and
  * ruleset consistency checks. Errors fail; warnings are reported only.
  */
@@ -326,7 +327,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     if (rulesType) issues.push(...checkExtensionLinks(entry as Parameters<typeof checkExtensionLinks>[0], repoPath(file), ends));
   }
 
-  // Checks that read a ref's target (docs/rulesets.md#consistency-checks), once every ref resolves.
+  // Checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), once every ref resolves.
   const targets = new Map(linkable.map((l) => [entryKey(l), l]));
   const target = (key: string) => {
     const found = targets.get(key);

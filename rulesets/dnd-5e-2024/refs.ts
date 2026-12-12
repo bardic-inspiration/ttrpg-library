@@ -27,7 +27,7 @@ const OTHER: RefLabels = { forward: 'References', back: 'Referenced by', generic
  * are "Spells", as a spell's classes are "Classes", a subclass's class "Subclass of", and a map's parent "Within". An encounter's parts are inventory
  * (docs/content-model.md#arrangements), "Includes" and "Appears in", apart from rules refs, and its map is "Set in"; a
  * module's parts are inventory too, but the arrangements it contains are "Contains" and "Part of"
- * (docs/rulesets.md#modules). Any other field gets a generic label.
+ * (docs/rulesets/dnd-5e-2024.md#modules). Any other field gets a generic label.
  */
 export function refLabels(type: string, path: string): RefLabels {
   if (type === 'creature' && path.startsWith('stats.spellcasting.')) return CASTS;

@@ -6,9 +6,9 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
-import type { RulesetModule } from '../../rulesets/module.ts';
-import type { Registry } from '../build-index/index.ts';
-import { displayIssues, type Schema } from '../build-index/schema-walk.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import type { Registry } from '#lib/registry.ts';
+import { displayIssues, type Schema } from '#lib/schema-walk.ts';
 
 // ajv-formats ships CommonJS; under NodeNext its default import is the module object.
 const addFormats = addFormatsModule as unknown as typeof addFormatsModule.default;
@@ -38,7 +38,7 @@ function newAjv(): Ajv2020 {
   addFormats(ajv, ['date']);
   // `"markdownSubset": true` marks a string as markdown-subset text (docs/content-model.md#text-fields). It
   // never fails; it records where those strings are so the text check can run
-  // after the schema stage passes (docs/rulesets.md#consistency-checks).
+  // after the schema stage passes (docs/rulesets/dnd-5e-2024.md#consistency-checks).
   ajv.addKeyword({
     keyword: 'markdownSubset',
     schemaType: 'boolean',
@@ -184,10 +184,10 @@ async function loadRulesetUncached(id: string, rulesetsRoot: string): Promise<Lo
   } catch {
     return undefined;
   }
-  // The repo's own rulesets import by a relative path the bundler can follow; a fixture ruleset by file URL.
+  // The repo's own rulesets import by an alias the bundler can follow; a fixture ruleset by file URL.
   const { ruleset } = (
     resolve(rulesetsRoot) === resolve(RULESETS_ROOT)
-      ? await import(`../../rulesets/${id}/index.ts`)
+      ? await import(`#rulesets/${id}/index.ts`)
       : await import(pathToFileURL(join(dir, 'index.ts')).href)
   ) as { ruleset: RulesetModule };
   const ajv = newAjv();

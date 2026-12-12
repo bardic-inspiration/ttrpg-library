@@ -1,33 +1,33 @@
-// The Export button (docs/site.md#gallery "Cart and set actions", docs/export.md#exporter-interface): which entries an
+// The Export button (docs/site/gallery.md#gallery "Collection and set actions", docs/export.md#exporter-interface): which entries an
 // export receives, its menu, and the export bundles it loads for them.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import SetActions from '../../../site/src/components/export/SetActions.tsx';
-import { configuredChoices, modules } from '../../../site/src/exporters/index.ts';
-import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '../../../site/src/exporters/io.ts';
-import { cartKey } from '../../../site/src/lib/cart.ts';
-import type { LibraryRecord } from '../../../site/src/lib/gallery/config.ts';
-import { setTarget } from '../../../site/src/lib/gallery/selection.ts';
-import { fixtureLibrary } from '../library-fixtures.ts';
+import SetActions from '#site/components/export/SetActions.tsx';
+import { configuredChoices, modules } from '#site/exporters/index.ts';
+import { bundleUrl, loadExportItems, rawFileUrl, runSetExport } from '#site/exporters/io.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
+import type { LibraryRecord } from '#site/lib/gallery/config.ts';
+import { setTarget } from '#site/lib/collection/selection.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 import { record } from './helpers.ts';
 
 const BASE = '/ttrpg-library/';
 const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => record({ id }));
 const all = [a!, b!, c!, d!];
-const keys = (...records: LibraryRecord[]) => records.map(cartKey);
+const keys = (...records: LibraryRecord[]) => records.map(collectionKey);
 const ids = (records: { id: string }[]) => records.map((r) => r.id);
 
 describe('setTarget', () => {
-  it('targets the cart, in the order entries were added', () => {
+  it('targets the Collection, in the order entries were added', () => {
     expect(ids(setTarget(all, keys(c!, a!)).records)).toEqual(['c', 'a']);
   });
 
-  it('leaves out cart keys the library doesn’t have', () => {
-    expect(ids(setTarget(all, ['dnd-5e-2024/creature/gone', cartKey(b!)]).records)).toEqual(['b']);
+  it('leaves out collection keys the library doesn’t have', () => {
+    expect(ids(setTarget(all, ['dnd-5e-2024/creature/gone', collectionKey(b!)]).records)).toEqual(['b']);
   });
 
-  it('targets nothing while the cart is empty', () => {
+  it('targets nothing while the Collection is empty', () => {
     expect(setTarget(all, []).records).toEqual([]);
   });
 });

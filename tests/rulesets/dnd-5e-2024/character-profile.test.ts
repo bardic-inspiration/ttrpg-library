@@ -1,17 +1,17 @@
-// The dnd-5e-2024 character profile (docs/rulesets.md#characters, docs/site.md#templates): the fixtures'
+// The dnd-5e-2024 character profile (docs/rulesets/dnd-5e-2024.md#characters, docs/site/templates.md#templates): the fixtures'
 // identity, combat, abilities, skills and proficiencies, attacks, spellcasting, features, and equipment,
 // on screen and in print, each value from the derived values and each entry it names linked.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createContainer } from '../../site/container.ts';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { abilityRows, attackText, type Character } from '../../../site/src/lib/character.ts';
-import { entryNames, loadLibrary, refPaths, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { textOf } from '../../site/library-fixtures.ts';
-import { FIXTURES } from '../../helpers.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { abilityRows, attackText, type Character } from '#site/rulesets/dnd-5e-2024/lib/character.ts';
+import { entryNames, loadLibrary, refPaths, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -87,7 +87,7 @@ describe('the profile of a multiclass build', async () => {
     expect(html).toContain('<em><strong><a class="ref-link" href="/dnd-5e-2024/rules/weapons/#equipment-longsword">Longsword</a>.</strong></em>');
   });
 
-  it('prints a negative damage modifier with the minus sign, U+2212 (docs/rulesets.md#creature-display-forms)', () => {
+  it('prints a negative damage modifier with the minus sign, U+2212 (docs/rulesets/dnd-5e-2024.md#creature-display-forms)', () => {
     const text = attackText({
       ref: 'equipment/quarterstaff',
       weapon: 'equipment/quarterstaff',

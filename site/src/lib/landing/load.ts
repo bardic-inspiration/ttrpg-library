@@ -1,0 +1,129 @@
+// What a ruleset's landing page shows (docs/site/landing.md#landing-page), read from the library at build
+// time: the sidebar's chapters, rules pages, and sources (lib/shell/sidebar-load.ts), with each
+// chapter's sample names, each source's type bar, the quick reference, and the recent entries. Each
+// source's page (docs/site/landing.md#source-pages) reads the same data.
+
+import type { Registry } from '../gallery/config.ts';
+import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
+import { sourceKey, sourceName } from '../shell/sidebar.ts';
+import { counted, loadContents, type RulesLink } from '../shell/sidebar-load.ts';
+import { chaptersLine, quickReference, recentlyAdded, sourceParts, suggestionNames, tileNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
+import { at, refKeys } from '#lib/library-index.ts';
+import { galleryConfig } from '../gallery/config.ts';
+import { libraryFacetData } from '../gallery/facet-data.ts';
+import { keyLine } from '../entries/key-line.ts';
+import { entryPath, loadEntries, type LoadedEntry } from '../data/library.ts';
+import { entryCard, type EntryCardData } from '../gallery/entry-card.ts';
+import { diagramSource } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
+import { samplePool } from '../shared/card-cycle.ts';
+import { phraseBook } from '../data/phrases.ts';
+import { typeKey } from '../data/type-key.ts';
+import { loadRules, primitiveCards } from '../rules/data.ts';
+import { sourceSections, type SourceSection } from './source-page.ts';
+
+export interface ChapterTile {
+  type: string;
+  plural: string;
+  count: number;
+  names: string[];
+}
+
+export interface Landing {
+  quickReference: QuickReferenceGroup[];
+  chapters: { label: string; tiles: ChapterTile[] }[];
+  /** "<n> entries and <m> rules", over the chapters. */
+  chaptersLine: string;
+  rules: RulesLink[];
+  sources: (SourceItem & { parts: SourcePart[] })[];
+  recent: LandingRecord[];
+  /** Official names the search button cycles through. */
+  suggestions: string[];
+}
+
+let records: LandingRecord[] | undefined;
+/** Each record's loaded entry, for the cards a source page's gallery draws. */
+const loadedOf = new Map<LandingRecord, LoadedEntry>();
+
+/**
+ * The library's entries and carded primitives of registered types, the records library.json lists,
+ * read once per build, each with its key line (docs/site/gallery.md#key-lines).
+ */
+export function landingRecords(registry: Registry): LandingRecord[] {
+  if (records) return records;
+  const rules = loadRules();
+  const all = loadEntries(rules);
+  const config = galleryConfig(registry, libraryFacetData(rules, all));
+  const entries = all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt }));
+  const carded = primitiveCards(rules);
+  const primitives = carded.map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null }));
+  const loaded = new Map([...all, ...carded.map(({ loaded }) => loaded)].map((l) => [l.entry, l]));
+  records = [...entries, ...primitives].flatMap(({ entry, derived, path, createdAt }) => {
+    const info = config.types.get(typeKey(entry.ruleset, entry.type));
+    if (!info) return [];
+    const source = { stats: entry.stats, derived };
+    const facets = Object.fromEntries(info.fields.map((def) => [def.path, def.ref ? refKeys(at(source, def.path)) : at(source, def.path)]));
+    const record: LandingRecord = {
+        ruleset: entry.ruleset,
+        type: entry.type,
+        id: entry.id,
+        name: entry.name,
+        path,
+        createdAt,
+        source: sourceName(registry, counted(entry)),
+        sourceKey: sourceKey(registry, counted(entry)),
+        author: entry.author,
+        keyLine: keyLine(phraseBook(entry.ruleset), info, facets),
+    };
+    loadedOf.set(record, loaded.get(entry)!);
+    return [record];
+  });
+  return records;
+}
+
+export function loadLanding(registry: Registry, ruleset: string): Landing {
+  const contents = loadContents(registry, ruleset);
+  const records = landingRecords(registry);
+  const groups: ChapterGroup[] = contents.groups;
+  return {
+    quickReference: quickReference(registry, ruleset, loadRules().find((d) => d.ruleset === ruleset)),
+    chapters: groups.map((group) => ({
+      label: group.label,
+      tiles: group.chapters.map((c) => ({ ...c, names: tileNames(ruleset, c.type, records) })),
+    })),
+    chaptersLine: chaptersLine(groups.flatMap((group) => group.chapters), contents.rules),
+    rules: contents.rules,
+    sources: contents.sources.map((source) => ({ ...source, parts: sourceParts(registry, ruleset, groups, source) })),
+    recent: recentlyAdded(ruleset, records),
+    suggestions: suggestionNames(ruleset, records),
+  };
+}
+
+/** A source page's data: the source, its type bar, and its sections. */
+export interface SourcePage {
+  source: SourceItem;
+  parts: SourcePart[];
+  sections: SourceSection[];
+  /** Library cards for a sample of the source's entries, the pool its page's gallery cycles through. */
+  pool: EntryCardData[];
+}
+
+/** Each of a ruleset's sources in the sidebar, as its page shows it. */
+export function loadSourcePages(registry: Registry, ruleset: string): SourcePage[] {
+  const { groups, sources } = loadContents(registry, ruleset);
+  const records = landingRecords(registry);
+  return sources.map((source) => ({
+    source,
+    parts: sourceParts(registry, ruleset, groups, source),
+    sections: sourceSections(registry, ruleset, groups, source, records),
+    pool: sourcePool(ruleset, source, records),
+  }));
+}
+
+/** Cards for a random sample of a source's entries (`CYCLE_POOL`), drawn afresh each build. */
+export function sourcePool(ruleset: string, source: SourceItem, records: LandingRecord[], random?: () => number): EntryCardData[] {
+  const own = records.filter((r) => r.ruleset === ruleset && r.sourceKey === source.key);
+  return samplePool(own, undefined, random).flatMap((record) => {
+    const loaded = loadedOf.get(record);
+    return loaded ? [entryCard(loaded, new Map(), loaded.entry.type === 'map' ? diagramSource(loaded.entry) : undefined)] : [];
+  });
+}

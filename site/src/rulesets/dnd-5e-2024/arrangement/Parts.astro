@@ -1,0 +1,19 @@
+---
+// An arrangement's parts (docs/site/templates.md#parts, docs/content-model.md#arrangements), each in
+// order (Part), so every arrangement reads alike. A page that lists its parts in a summary passes
+// each part's anchor.
+import { creaturePartLabels, type ArrangementContext } from '../lib/arrangement.ts';
+import type { Part as PartData } from '#rulesets/dnd-5e-2024/types.ts';
+import Part from './Part.astro';
+
+interface Props {
+  parts: PartData[];
+  context: ArrangementContext;
+  /** Each part's anchor, by index; a part without one has none. */
+  ids?: (string | undefined)[];
+}
+
+const { parts, context, ids = [] } = Astro.props;
+const labels = creaturePartLabels(parts);
+---
+{parts.map((part, index) => <Part part={part} context={context} id={ids[index]} label={labels.get(index)} />)}

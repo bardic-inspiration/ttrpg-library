@@ -1,0 +1,29 @@
+@layer components {
+  /* Count (Count.tsx): a pill is white on the accent, muted at zero; plain is tabular, at the Meta size. */
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count--pill {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--count-size);
+    block-size: var(--count-size);
+    padding-inline: var(--space-3xs);
+    border-radius: var(--chip-radius);
+    background: var(--count-bg);
+    color: var(--count-text);
+    font-size: var(--count-text-size);
+
+    &[data-count='0'] {
+      background: var(--count-zero-bg);
+      color: var(--count-zero-text);
+    }
+  }
+
+  .count--plain {
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
+  }
+}

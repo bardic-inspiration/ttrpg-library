@@ -1,4 +1,4 @@
-// An encounter's page (docs/site.md#templates "encounter-page", docs/site.md#parts): the spec's
+// An encounter's page (docs/site/templates.md#templates "encounter-page", docs/site/templates.md#parts): the spec's
 // boss fight and bandit attack render each part in order by its shared component, each ref as
 // its `show` says, on screen and in print.
 import { readFile, readdir } from 'node:fs/promises';
@@ -7,15 +7,15 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '../../../site/src/lib/library.ts';
-import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '../../../site/src/lib/arrangement.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import type { Part } from '../../../rulesets/dnd-5e-2024/types.ts';
-import { textOf } from '../../site/library-fixtures.ts';
-import { FIXTURES } from '../../helpers.ts';
-import { renderPreact } from '../../site/container.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
+import { byDifficulty, coinsText, creaturePartLabels, partHeading, rangeText, refView } from '#site/rulesets/dnd-5e-2024/lib/arrangement.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import type { Part } from '#rulesets/dnd-5e-2024/types.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

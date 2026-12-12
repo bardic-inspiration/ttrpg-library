@@ -1,10 +1,10 @@
-// The preview pane's logic and fragments (docs/site.md#gallery "The preview pane", "Keyboard",
+// The preview pane's logic and fragments (docs/site/gallery.md#gallery "The preview pane", "Keyboard",
 // "Opening an entry"): one fragment for every library.json record, rendered without its name header;
 // ↑ and ↓, Enter twice, and the set and query a list hands to a detail page.
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { cartKey } from '../../../site/src/lib/cart.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { collectionKey } from '#site/lib/collection/store.ts';
 import {
   SET_STORAGE_KEY,
   activation,
@@ -16,10 +16,10 @@ import {
   saveSet,
   step,
   withoutNameHeader,
-} from '../../../site/src/lib/gallery/preview.ts';
-import { fragmentEntries, loadRules } from '../../../site/src/lib/rules.ts';
-import { FIXTURES } from '../../helpers.ts';
-import { fixtureLibrary } from '../library-fixtures.ts';
+} from '#site/lib/gallery/preview.ts';
+import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 import { record } from './helpers.ts';
 
 const BASE = '/ttrpg-library/';
@@ -28,9 +28,9 @@ const lib = await fixtureLibrary();
 describe('preview fragments', () => {
   it('are emitted for every record library.json holds: each entry and each primitive with a card', async () => {
     const { records } = await buildIndex(join(FIXTURES, 'library/valid'));
-    const fragments = fragmentEntries(lib.all, loadRules()).map(({ entry }) => cartKey(entry));
+    const fragments = fragmentEntries(lib.all, loadRules()).map(({ entry }) => collectionKey(entry));
     expect(new Set(fragments).size).toBe(fragments.length);
-    expect([...fragments].sort()).toEqual(records.map(cartKey).sort());
+    expect([...fragments].sort()).toEqual(records.map(collectionKey).sort());
     expect(records.some((r) => r.type === 'condition' && r.createdAt === null)).toBe(true);
   });
 
@@ -39,8 +39,8 @@ describe('preview fragments', () => {
   });
 
   it('render the template on screen, without its name header, the sections under the pane’s h2', async () => {
-    const { createContainer } = await import('../container.ts');
-    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
     const container = await createContainer();
     const html = await container.renderToString(PreviewEntry, { props: { loaded: lib.byId('cinder-hound'), names: lib.names } });
     expect(html).toMatch(/^\s*<div class="preview-entry[^"]*" data-id="cinder-hound" data-type="creature"/);
@@ -52,8 +52,8 @@ describe('preview fragments', () => {
   });
 
   it('keeps embedded ClassPage lean without mounting the ClassProgression island', async () => {
-    const { createContainer } = await import('../container.ts');
-    const { default: ClassPage } = await import('../../../site/src/components/templates/ClassPage.astro');
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: ClassPage } = await import('#site/rulesets/dnd-5e-2024/templates/ClassPage.astro');
     const wizard = lib.byId('wizard');
     const container = await createContainer();
     const html = await container.renderToString(ClassPage, {
@@ -71,10 +71,10 @@ describe('preview fragments', () => {
   });
 
   it('renders a dedicated class preview with trait tiles, 20-row features table, and subclass links', async () => {
-    const { createContainer } = await import('../container.ts');
-    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
-    const { entryNames, loadEntries, refPaths } = await import('../../../site/src/lib/library.ts');
-    const { url } = await import('../../../site/src/lib/url.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
+    const { entryNames, loadEntries, refPaths } = await import('#site/lib/data/library.ts');
+    const { url } = await import('#site/lib/url.ts');
     const rules = loadRules();
     const all = loadEntries(rules);
     const names = entryNames(all, rules);
@@ -114,14 +114,14 @@ describe('preview fragments', () => {
 
   it('renders a dedicated spell preview for leveled spells and cantrips with seal, 4 tiles, Callout, class chips, and embedded stat blocks', async () => {
     const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
-    const { default: PreviewEntry } = await import('../../../site/src/components/gallery/PreviewEntry.astro');
-    const { entryNames, loadEntries, refPaths } = await import('../../../site/src/lib/library.ts');
-    const { url } = await import('../../../site/src/lib/url.ts');
+    const { default: PreviewEntry } = await import('#site/components/gallery/PreviewEntry.astro');
+    const { entryNames, loadEntries, refPaths } = await import('#site/lib/data/library.ts');
+    const { url } = await import('#site/lib/url.ts');
     const rules = loadRules();
     const all = loadEntries(rules);
     const names = entryNames(all, rules);
     const paths = refPaths(rules, all);
-    const { createContainer } = await import('../container.ts');
+    const { createContainer } = await import('#tests/support/container.ts');
     const container = await createContainer();
 
     const fireball = all.find(({ entry }) => entry.type === 'spell' && entry.id === 'fireball')!;

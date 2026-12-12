@@ -1,4 +1,4 @@
-// Classes and subclasses for dnd-5e-2024 (docs/rulesets.md#classes, docs/rulesets.md#subclasses):
+// Classes and subclasses for dnd-5e-2024 (docs/rulesets/dnd-5e-2024.md#classes, docs/rulesets/dnd-5e-2024.md#subclasses):
 // what a class derives from its own stats and from the library, and the checks on both types and
 // their class-feature components.
 
@@ -76,7 +76,7 @@ export function levelFeatures(featureRows: LinkedClass['featureRows']): LevelFea
  * What a class derives from the library: its Features table's Class Features column, from its
  * features' levels and its later subclass levels; its spell list, every spell whose `classes`
  * names it plus its own `spells`; and its subclasses. An official class's spell list and subclasses
- * are official entries only; homebrew that names it shows in its page's Homebrew links (docs/site.md#detail-page).
+ * are official entries only; homebrew that names it shows in its page's Homebrew links (docs/site/detail.md#detail-page).
  */
 export function deriveClassLinked(id: string, stats: ClassStats, library: LinkedLibrary): LinkedClass {
   const { entries, resolve } = library;
@@ -156,7 +156,7 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
 }
 
 /**
- * What a subclass derives from the library (docs/rulesets.md#subclasses): its parent class's
+ * What a subclass derives from the library (docs/rulesets/dnd-5e-2024.md#subclasses): its parent class's
  * traits and level distribution (when resolved), and its sibling subclasses of the same parent
  * class (excluding self), official first then alphabetical.
  */

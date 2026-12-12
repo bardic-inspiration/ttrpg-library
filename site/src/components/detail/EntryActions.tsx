@@ -1,9 +1,9 @@
-// A detail page's hero actions (docs/site.md#detail-page): the Collection button (primary) and
+// A detail page's hero actions (docs/site/detail.md#detail-page): the Collection button (primary) and
 // Copy link (ghost with a link icon), which copies the page's URL and confirms or reports refusal
 // in the toast. Both need JavaScript, so the island renders once hydrated; on phones they share
 // the row's width.
 import { useEffect, useState } from 'preact/hooks';
-import EntryCart from '../cart/EntryCart.tsx';
+import CollectButton from '../collection/CollectButton.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import './detail.css';
 
@@ -19,7 +19,7 @@ export default function EntryActions({ entry, ready: initial = false }: EntryAct
   if (!ready) return null;
   return (
     <div class="entry-detail__actions">
-      <EntryCart entry={entry} ready />
+      <CollectButton entry={entry} ready />
       <CopyLinkButton variant="labeled" />
     </div>
   );

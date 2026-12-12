@@ -4,7 +4,7 @@ import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import Carousel, { carouselTarget } from '../../site/src/components/shared/Carousel.tsx';
+import Carousel, { carouselTarget } from '#site/components/shared/Carousel.tsx';
 
 const items = () => [1, 2, 3].map((n) => h('li', { key: n }, `Item ${n}`));
 

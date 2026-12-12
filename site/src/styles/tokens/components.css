@@ -5,7 +5,7 @@
  */
 @layer tokens {
   :root {
-    /* Page shell: the frame (docs/site.md#the-frame). Below the breakpoint (below), one column. */
+    /* Page shell: the frame (docs/site/shell.md#the-frame). Below the breakpoint (below), one column. */
     --page-width: var(--content-width);
     --page-gutter: var(--space-s);
     --desk-bg: var(--color-desk);
@@ -57,9 +57,9 @@
     --contents-swatch-radius: var(--radius-1);
     --contents-swatch-ring: var(--color-binding-muted);
     --contents-current-width: var(--stroke-thick);
-    /* The top bar's grid: below the breakpoint, the menu button and the cart, then search full width on a row of its own when the page has it. */
+    /* The top bar's grid: below the breakpoint, the menu button and the Collection, then search full width on a row of its own when the page has it. */
     --header-columns: auto minmax(0, 1fr);
-    --header-areas: 'menu cart';
+    --header-areas: 'menu collection';
     --header-search-area: 2 / 1 / 3 / -1;
     --header-search-max-width: none;
     /* Rows of controls in a bar with search, each of which gets its own shelf of books. */
@@ -69,8 +69,8 @@
     /* Anchor scroll offset below the sticky top bar: two rows below 56rem, one row from 56rem up. */
     --header-scroll-padding: calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s));
     /* The preview notice above the header (docs/workflow.md#deploy). */
-    --preview-notice-bg: var(--color-bg);
-    --preview-notice-rule: var(--border-width-strong) solid var(--color-accent);
+    --next-notice-bg: var(--color-bg);
+    --next-notice-rule: var(--border-width-strong) solid var(--color-accent);
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
@@ -126,14 +126,14 @@
     --map-zone-target-fill: color-mix(in srgb, var(--accent) 25%, var(--color-surface));
     --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
 
-    /* An arrangement's parts (docs/site.md#parts): a ref's thumbnail, and boxed read-aloud text. */
+    /* An arrangement's parts (docs/site/templates.md#parts): a ref's thumbnail, and boxed read-aloud text. */
     --media-thumbnail-size: 4rem;
     --read-aloud-bg: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
     --read-aloud-screen-bg: var(--color-sheet-raised);
     --read-aloud-bar-width: var(--stroke-thick);
     --read-aloud-radius: 0 var(--radius-statblock-box) var(--radius-statblock-box) 0;
 
-    /* Detail page (docs/site.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
+    /* Detail page (docs/site/detail.md#detail-page): sheet and margin from 74rem, margin flowing below it. */
     --detail-margin-width: var(--size-detail-margin);
     --detail-margin-min: var(--size-detail-margin-min);
     --detail-columns: minmax(0, 1fr);
@@ -150,7 +150,7 @@
     --detail-hero-bar-width: var(--size-hero-bar);
     --detail-hero-bar-height: var(--stroke-thick);
     --detail-action-flex: 1 1 auto;
-    /* Detail page set navigation: breadcrumb, pager, and set line (docs/site.md#detail-page). */
+    /* Detail page set navigation: breadcrumb, pager, and set line (docs/site/detail.md#detail-page). */
     --detail-nav-columns: minmax(0, 1fr);
     --detail-nav-areas: 'breadcrumb' 'set-line' 'pager';
     --detail-pager-display: grid;
@@ -172,12 +172,12 @@
     --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
     --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
 
-    /* A detail hero's glance strip (docs/site.md#detail-page). */
+    /* A detail hero's glance strip (docs/site/detail.md#detail-page). */
     --glance-min-width: var(--size-glance-col);
     --glance-cell-padding: var(--space-s) var(--space-m);
     --glance-value-size: var(--text-h4);
 
-    /* Class detail hero strip and progression panel (docs/site.md#detail-page). */
+    /* Class detail hero strip and progression panel (docs/site/detail.md#detail-page). */
     --class-glance-die-size: var(--size-die-large);
     /* An ability badge's height, which the hit die centers on so it lines up with the badges. */
     --class-glance-badge-block: calc(var(--tag-badge-size) * var(--leading-tight) + 2 * var(--space-3xs));
@@ -207,7 +207,7 @@
     --class-equip-or-size: var(--font-size-1);
     --class-spells-scroll-max: var(--size-hover-preview-height);
 
-    /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site.md#detail-page). */
+    /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site/detail.md#detail-page). */
     --subclass-band-bg: var(--accent-class);
     --subclass-band-text: var(--color-on-accent);
     --subclass-band-padding: var(--space-xs) var(--detail-sheet-padding-inline);
@@ -448,7 +448,7 @@
     --modal-sheet-top: 10vh;
     --modal-sheet-radius: var(--radius-7) var(--radius-7) 0 0;
 
-    /* The Collection (docs/site.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
+    /* The Collection (docs/site/collection.md#the-collection): the drawer's title, and the bookmark on rows and cards, muted, then the accent red when collected, and ink on the sheet with a strong-rule border when hovered. */
     /* Below the frame's breakpoint, the Collection button's word is visually hidden, still read in its name. */
     --collection-word-position: absolute;
     /* stylelint-disable-next-line unit-disallowed-list -- the standard 1px clip, not a design value */
@@ -483,7 +483,7 @@
     --breadcrumb-size: var(--font-size-crumb);
     --breadcrumb-separator-color: var(--color-rule-strong);
 
-    /* The landing page (docs/site.md#landing-page): its hero, and its grids' least column widths. */
+    /* The landing page (docs/site/landing.md#landing-page): its hero, and its grids' least column widths. */
     --landing-lede-size: var(--font-size-lede);
     --landing-search-height: var(--size-hero-search);
     --landing-search-width: var(--size-hero-search-width);
@@ -494,7 +494,7 @@
     --spine-width: var(--size-spine);
 
     /*
-     * Type lists (docs/site.md#gallery): the head, the toolbar, the active filters bar, and the
+     * Type lists (docs/site/gallery.md#gallery): the head, the toolbar, the active filters bar, and the
      * table, joined as one sheet, and the cards on the desk.
      */
     --list-title-size: var(--title-page);
@@ -560,11 +560,11 @@
     --list-card-diagram-height: var(--size-card-diagram);
 
     /*
-     * The preview pane (docs/site.md#gallery "The preview pane"): beside the results from 69rem
+     * The preview pane (docs/site/gallery.md#gallery "The preview pane"): beside the results from 69rem
      * (PANE_QUERY in lib/gallery/preview.ts), on the sheet with a thin-rule border, the pane radius,
      * and the float shadow; below it, a drawer risen from the bottom.
      */
-    /* The list's A–Z rail (docs/site.md#rules-pages "List view"). */
+    /* The list's A–Z rail (docs/site/rules.md#rules-pages "List view"). */
     --rail-width: var(--size-rail);
     --rail-line-width: var(--border-width-strong);
     --rail-medal-size: var(--size-rail-medal);
@@ -578,7 +578,7 @@
     --preview-border: var(--border-width) solid var(--color-rule);
     --preview-foot-bg: var(--color-sheet-raised);
 
-    /* Class cards and preview (docs/site.md#gallery): 6-cell ability strip, legend, and features table. */
+    /* Class cards and preview (docs/site/gallery.md#gallery): 6-cell ability strip, legend, and features table. */
     --class-ability-bg: var(--color-sheet-inset);
     --class-ability-color: var(--color-text-muted);
     --class-ability-padding: var(--size-ability-pad-top) var(--size-ability-pad-inline) var(--size-class-ability-pad-bottom);
@@ -599,25 +599,25 @@
 
     /* Badges. */
 
-    /* Top bar search field and the Recent Searches modal (docs/site.md#search, docs/site.md#recent-searches). */
+    /* Top bar search field and the Recent Searches modal (docs/site/search.md#search, docs/site/search.md#recent-searches). */
     --header-search-height: var(--size-header-search-height);
     --header-search-kbd-display: none;
-    --palette-width: 100%;
-    --palette-max-height: 100dvb;
-    --palette-top: 0;
-    --palette-radius: 0;
-    --palette-results-width: 100%;
-    --palette-preview-display: none;
-    --palette-input-size: var(--font-size-palette-input);
-    --palette-selected-bg: var(--color-text);
-    --palette-selected-text: var(--color-sheet);
+    --search-width: 100%;
+    --search-max-height: 100dvb;
+    --search-top: 0;
+    --search-radius: 0;
+    --search-results-width: 100%;
+    --search-preview-display: none;
+    --search-input-size: var(--font-size-search-input);
+    --search-selected-bg: var(--color-text);
+    --search-selected-text: var(--color-sheet);
 
-    /* Rule and entry hover/click previews (docs/site.md#rule-and-entry-previews). */
+    /* Rule and entry hover/click previews (docs/site/search.md#rule-and-entry-previews). */
     --hover-preview-width: var(--size-hover-preview-width);
     --hover-preview-max-height: min(var(--size-hover-preview-height), 60vh);
     --hover-preview-radius: var(--radius-filter-popover);
 
-    /* Rules pages as reference chapters (docs/site.md#rules-pages). */
+    /* Rules pages as reference chapters (docs/site/rules.md#rules-pages). */
     --rules-columns: minmax(0, 1fr);
     --rules-toc-position: static;
     --rules-toc-max-height: var(--size-rules-toc-mobile);
@@ -657,7 +657,7 @@
 }
 
 /*
- * A type list's narrow tables (docs/site.md#gallery "The table"): below a 46rem container, priority 2
+ * A type list's narrow tables (docs/site/gallery.md#gallery "The table"): below a 46rem container, priority 2
  * columns hide; below 34rem, priority 1 and Source too, so the table never scrolls sideways.
  */
 @layer tokens {
@@ -675,7 +675,7 @@
 }
 
 /*
- * Screen stat blocks on a detail sheet (docs/site.md#detail-page): a creature flows in two columns
+ * Screen stat blocks on a detail sheet (docs/site/detail.md#detail-page): a creature flows in two columns
  * from a 42rem sheet with three ability boxes per row, and any narrow sheet puts three boxes across.
  */
 @layer tokens {
@@ -702,17 +702,17 @@
   @media (width >= 35rem) {
     :root {
       --header-search-kbd-display: inline-flex;
-      --palette-width: min(var(--size-palette-width), calc(100vw - var(--space-l)));
-      --palette-max-height: min(var(--size-palette-max-height), 80vh);
-      --palette-top: 8vh;
-      --palette-radius: var(--radius-palette);
+      --search-width: min(var(--size-search-width), calc(100vw - var(--space-l)));
+      --search-max-height: min(var(--size-search-max-height), 80vh);
+      --search-top: 8vh;
+      --search-radius: var(--radius-search);
     }
   }
 }
 
 /*
- * A type list's and detail hero's phone breakpoint (docs/site.md#gallery "Phones",
- * docs/site.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
+ * A type list's and detail hero's phone breakpoint (docs/site/gallery.md#gallery "Phones",
+ * docs/site/detail.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
  * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
  */
 @layer tokens {
@@ -736,7 +736,7 @@
 }
 
 /*
- * The frame's breakpoint (docs/site.md#the-frame): from here up, the contents sidebar is a column
+ * The frame's breakpoint (docs/site/shell.md#the-frame): from here up, the contents sidebar is a column
  * beside the main column, sticky and scrolling on its own, and the top bar is one row with no menu
  * button. Below it, the sidebar is a drawer the menu button opens.
  */
@@ -755,7 +755,7 @@
       --drawer-shadow: none;
       --scrim-display: none;
       --header-columns: minmax(0, 1fr) auto;
-      --header-areas: 'search cart';
+      --header-areas: 'search collection';
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
       --header-search-rows: 1;
@@ -763,8 +763,8 @@
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
-      --palette-results-width: var(--size-palette-results);
-      --palette-preview-display: flex;
+      --search-results-width: var(--size-search-results);
+      --search-preview-display: flex;
       --rules-columns: var(--size-rules-toc) minmax(0, 1fr);
       --rules-toc-position: sticky;
       --rules-toc-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
@@ -788,7 +788,7 @@
 }
 
 /*
- * Detail page layout (docs/site.md#detail-page): from 74rem up, the sheet sits beside its sticky
+ * Detail page layout (docs/site/detail.md#detail-page): from 74rem up, the sheet sits beside its sticky
  * 17.5rem margin; below it, the margin follows the sheet and flows in columns.
  */
 @layer tokens {

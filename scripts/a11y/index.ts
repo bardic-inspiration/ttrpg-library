@@ -2,10 +2,10 @@
 // read from the built library.json, a Library filtered to a type and
 // a facet, one detail page per type that has an entry, and the print view (docs/export.md#print)
 // showing those same entries. A type with no entries has no detail page to check yet. Then every rules
-// page (docs/site.md#rules-pages) and every source page
-// (docs/site.md#source-pages).
+// page (docs/site/rules.md#rules-pages) and every source page
+// (docs/site/landing.md#source-pages).
 
-import { SITE_BASE } from '../../lib/site.ts';
+import { SITE_BASE } from '#lib/site.ts';
 
 export interface IndexRecord {
   id: string;
@@ -24,7 +24,7 @@ export interface A11yPage {
   ready?: string;
 }
 
-/** A gallery filter that matches `record`, from its first facet value, in docs/site.md#gallery URL form. */
+/** A gallery filter that matches `record`, from its first facet value, in docs/site/gallery.md#gallery URL form. */
 function filterFor(record: IndexRecord): string | undefined {
   for (const [path, value] of Object.entries(record.facets)) {
     const first = Array.isArray(value) ? value[0] : value;
@@ -94,7 +94,7 @@ export function firstOfEachType(records: IndexRecord[]): IndexRecord[] {
 
 /**
  * A record's detail page path under `base`, the site base its `url` starts with: this build's by
- * default, so a preview build is checked with SITE_BASE set as it was built.
+ * default, so a next build is checked with SITE_BASE set as it was built.
  */
 export function detailPath(record: IndexRecord, base: string = SITE_BASE): string {
   if (!record.url.startsWith(base)) throw new Error(`${record.url} is not under the site base ${base}; set SITE_BASE as the site was built`);

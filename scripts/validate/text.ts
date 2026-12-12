@@ -4,10 +4,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Lexer, type Token, type Tokens } from 'marked';
-import { tableTitleAt } from '../../lib/table-title.ts';
-import { splitDirectives } from '../../lib/directives/parse.ts';
-import { directive } from '../../lib/directives/registry.ts';
-import type { TermMatcher } from '../../lib/text.ts';
+import { tableTitleAt } from '#lib/table-title.ts';
+import { splitDirectives } from '#lib/directives/parse.ts';
+import { directive } from '#lib/directives/registry.ts';
+import type { TermMatcher } from '#lib/text.ts';
 
 /**
  * Constructs outside the docs/content-model.md#text-fields subset, by `marked` token type. The site renders

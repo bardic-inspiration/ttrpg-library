@@ -5,8 +5,8 @@
 // small caps label over its value in the display face (hero strips, preview traits). Its slot takes
 // rows of its own content: `dt`/`dd` pairs for `lines`, `FactsCell`s for `tiles`. Callers pass only the lines
 // that display (docs/content-model.md#situational-fields).
-import { escapeHtml, renderInlineMarkdown, withDice, type TextRefs } from '../../lib/markdown';
-import type { PropertyLine } from '../../lib/template';
+import { escapeHtml, renderInlineMarkdown, withDice, type TextRefs } from '#site/lib/entries/markdown.ts';
+import type { PropertyLine } from '#site/lib/entries/template.ts';
 import FactsCell from './FactsCell.astro';
 
 interface Props {

@@ -1,4 +1,4 @@
-// Breadcrumbs (docs/site.md#breadcrumbs): every page below a ruleset's landing page opens with one
+// Breadcrumbs (docs/site/shell.md#breadcrumbs): every page below a ruleset's landing page opens with one
 // `nav` labelled "Breadcrumb", every item but the current page a link.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,11 +6,11 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import Base from '../../site/src/layouts/Base.astro';
-import { LIBRARY, breadcrumbTrail } from '../../site/src/lib/breadcrumb.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { renderPreact } from './container.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import Base from '#site/layouts/Base.astro';
+import { LIBRARY, breadcrumbTrail } from '#site/lib/shell/breadcrumb.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const RULESET_PAGES = join(import.meta.dirname, '../../site/src/pages/[ruleset]');

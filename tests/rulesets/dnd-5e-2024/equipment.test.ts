@@ -1,4 +1,4 @@
-// dnd-5e-2024 equipment (docs/rulesets.md#equipment): the SRD primitives and their pages, weapon and
+// dnd-5e-2024 equipment (docs/rulesets/dnd-5e-2024.md#equipment): the SRD primitives and their pages, weapon and
 // mastery properties, base items as links worded as the SRD prints them, custom equipment, and the checks.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,22 +6,22 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { placeRules, rulePaths } from '../../../lib/rules.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import type { EquipmentStats, ItemStats } from '../../../rulesets/dnd-5e-2024/types.ts';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { equipmentLines, numberText, propertiesText, variantsTable } from '../../../site/src/lib/equipment.ts';
-import { baseItemPhrase, subtitleLine } from '../../../site/src/lib/item.ts';
-import { toPlain } from '../../../lib/wording/phrase.ts';
-import { loadLibrary, type Entry } from '../../../site/src/lib/library.ts';
-import { baseLookup, rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
-import { listBlockConfig, rulesListItems } from '../../../site/src/lib/rules-list.ts';
-import { FIXTURES, tempLibrary } from '../../helpers.ts';
-import { textOf } from '../../site/library-fixtures.ts';
-import { renderPreact } from '../../site/container.ts';
+import { placeRules, rulePaths } from '#lib/rules.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import type { EquipmentStats, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import RulesPage from '#site/components/rules/RulesPage.astro';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { equipmentLines, numberText, propertiesText, variantsTable } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
+import { baseItemPhrase, subtitleLine } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
+import { toPlain } from '#lib/wording/phrase.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { baseLookup, rulesContext, rulesData } from '#site/lib/rules/data.ts';
+import { listBlockConfig, rulesListItems } from '#site/lib/rules/list.ts';
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');
@@ -188,7 +188,7 @@ describe('the rules pages’ presentation', async () => {
   });
 });
 
-describe('base items (docs/rulesets.md#items)', () => {
+describe('base items (docs/rulesets/dnd-5e-2024.md#items)', () => {
   // One item per base item the SRD prints, with the words it prints.
   const SRD: [string, string][] = [
     ['ammunition-1-2-or-3', 'Any Ammunition'],

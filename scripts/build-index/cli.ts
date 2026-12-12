@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { buildIndex, writeIndex, type BuildOptions } from './index.ts';
-import { libraryRoot, REPO_ROOT, siteDirs } from '../../lib/library-root.ts';
+import { libraryRoot, REPO_ROOT, siteDirs } from '#lib/library-root.ts';
 
 const library = libraryRoot();
 // Another library brings its own rulesets and registry; the repo's own are the defaults.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/encounter.schema.json",
-  "title": "dnd-5e-2024 encounter stats (docs/rulesets.md#encounters)",
-  "description": "An arrangement (docs/content-model.md#arrangements): parts in page order, and the map it's set in. A spawn table's ranges and dice counts, and E are checks in encounters.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 encounter stats (docs/rulesets/dnd-5e-2024.md#encounters)",
+  "description": "An arrangement (docs/content-model.md#arrangements): parts in page order, and the map it's set in. A spawn table's ranges and dice counts, and E are checks in encounters.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": ["parts"],

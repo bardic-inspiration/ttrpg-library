@@ -1,7 +1,7 @@
 ---
 // Its content's markup without the first stat-block header, the entry's name and subtitle, which a
-// preview pane shows in its own head (docs/site.md#gallery "The preview pane").
-import { withoutNameHeader } from '../../lib/gallery/preview';
+// preview pane shows in its own head (docs/site/gallery.md#gallery "The preview pane").
+import { withoutNameHeader } from '#site/lib/gallery/preview.ts';
 
 const html = withoutNameHeader(await Astro.slots.render('default'));
 ---

@@ -1,6 +1,6 @@
 // The exporter registry (docs/export.md#exporter-interface, docs/export.md#export-config): config/export.json lists the
 // exporters, in menu order, by id. The header's Export menu lists them (docs/export.md#controls).
-import config from '../../../config/export.json' with { type: 'json' };
+import config from '#config/export.json' with { type: 'json' };
 import { json } from './json.ts';
 import { open5e } from './open5e.ts';
 import { png } from './png.ts';
@@ -29,7 +29,7 @@ export const menuChoices = (exporters: Exporter[]): Exporter[] => [
   ...exporters.filter((exporter) => exporter.kind === 'download'),
 ];
 
-/** The configured Export menu, for the cart's set scope. */
+/** The configured Export menu, for the Collection's set scope. */
 export const configuredChoices = (): Exporter[] => menuChoices(configuredExporters('set'));
 
 export type { CaptureRequest, ExportItem, ExportKind, ExportOptions, ExportReport, ExportScope, Exporter } from './types.ts';

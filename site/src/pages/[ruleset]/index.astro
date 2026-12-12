@@ -1,12 +1,12 @@
 ---
-// A ruleset's landing page (docs/site.md#landing-page). One page per registered ruleset. Its
+// A ruleset's landing page (docs/site/landing.md#landing-page). One page per registered ruleset. Its
 // head script sends an old Library link, `/<ruleset>/?…`, on to a type's page (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
-import Base from '../../layouts/Base.astro';
-import Landing from '../../components/landing/Landing.astro';
-import { landingScript } from '../../lib/gallery/library-url';
-import type { Registry } from '../../lib/gallery/config';
-import { url } from '../../lib/url';
+import Base from '#site/layouts/Base.astro';
+import Landing from '#site/components/landing/Landing.astro';
+import { landingScript } from '#site/lib/gallery/library-url.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { url } from '#site/lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() =>

@@ -6,16 +6,16 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { RulesData } from '../../lib/rules.ts';
-import type { RulesetDefinition, RulesetModule } from '../../rulesets/module.ts';
-import { buildIndex } from '../../scripts/build-index/index.ts';
-import { validateLibrary } from '../../scripts/validate/index.ts';
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import type { RulesetSchemas } from '../../site/src/lib/gallery/facet-data.ts';
-import { loadLibrary, type Entry } from '../../site/src/lib/library.ts';
-import { rulesData } from '../../site/src/lib/rules.ts';
-import type { PhraseBook } from '../../lib/wording/book.ts';
-import { FIXTURES } from '../helpers.ts';
+import type { RulesData } from '#lib/rules.ts';
+import type { RulesetDefinition, RulesetModule } from '#rulesets/module.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import type { RulesetSchemas } from '#site/lib/gallery/facet-data.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import type { PhraseBook } from '#lib/wording/book.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 export const ORIGINALS = join(FIXTURES, 'originals');
 export const RULESETS = ['starships-and-galaxies', 'elementals'] as const;
@@ -87,16 +87,11 @@ export async function originalsSite(root = ORIGINALS) {
 
 /**
  * A temporary copy of the fixtures, with `changes` applied to the files named by their path inside it
- * (`null` deletes one). The fixture modules import the repo by relative paths; in the copy, they point back.
+ * (`null` deletes one).
  */
 export async function brokenOriginals(changes: Record<string, unknown | null>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'ttrpg-originals-'));
   await cp(ORIGINALS, root, { recursive: true });
-  const repo = join(import.meta.dirname, '../..');
-  for (const id of RULESETS) {
-    const index = join(root, 'rulesets', id, 'index.ts');
-    await writeFile(index, (await readFile(index, 'utf8')).replaceAll("'../../../../../", `'${repo}/`));
-  }
   for (const [path, value] of Object.entries(changes)) {
     const file = join(root, path);
     if (value === null) await rm(file);

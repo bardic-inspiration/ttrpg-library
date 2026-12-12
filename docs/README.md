@@ -13,11 +13,21 @@ at the `v1.0.0` tag.
 
 | File | Covers | Read it when |
 |---|---|---|
+| [`../GUIDE.md`](../GUIDE.md) | A quick reference for people new to the site or the repo | Read it first, then the docs |
 | [`architecture.md`](architecture.md) | What the library is, the pipeline, technology, repo layout, npm scripts, and the shared terms | Starting out, or looking for where something lives |
 | [`content-model.md`](content-model.md) | Entries in every ruleset: envelope, IDs, meta, text, tables, images, refs, situational fields, SRD vs custom entries, validation | Writing or validating any entry, or changing what an entry is |
 | [`rulesets.md`](rulesets.md) | The ruleset module, derived values, tokens, and how each type in [`ruleset.json`](../rulesets/dnd-5e-2024/ruleset.json) prints | Working on `rulesets/`, a type's schema, or a stat block's wording |
 | [`generation.md`](generation.md) | Requests, labels, the run order, defaults, the `generate` and `revise` skills, guidelines, routine prompts, gap buckets, SRD import | Changing how routines or skills work |
-| [`site.md`](site.md) | The type registry, index build, pages, gallery, detail page, templates | Working on `site/`, `config/types.json`, or the index builder |
+| [`rulesets/dnd-5e-2024.md`](rulesets/dnd-5e-2024.md) | How each `dnd-5e-2024` type is derived and prints: creatures through classes, maps, and encounters | Working on a D&D type's schema, derivations, or wording |
+| [`site.md`](site.md) | The type registry, index build, library root, pages and navigation, redirects, wording | Working on `site/`, `config/types.json`, or the index builder |
+| [`site/shell.md`](site/shell.md) | The frame, breadcrumbs, page header | Working on the sidebar, top bar, or breadcrumb |
+| [`site/landing.md`](site/landing.md) | Landing and source pages | Working on a ruleset's home or a source page |
+| [`site/rules.md`](site/rules.md) | Rules pages, accordion pages | Working on the rules pages |
+| [`site/search.md`](site/search.md) | Search, Recent Searches, hover previews | Working on search or previews |
+| [`site/gallery.md`](site/gallery.md) | The Library page, key lines | Working on filters, the table, cards, or the preview pane |
+| [`site/collection.md`](site/collection.md) | The Collection | Working on the drawer, print, or export actions |
+| [`site/detail.md`](site/detail.md) | The detail page | Working on an entry's page |
+| [`site/templates.md`](site/templates.md) | Templates, parts, the difficulty calculator | Working on how an entry renders |
 | [`site/components.md`](site/components.md) | The standard UI components, their layouts, the ones kept separate, and when to reuse, extend, or create one | Building or changing any UI in `site/src/components/` |
 | [`styling.md`](styling.md) | The styling system, tokens, palette, visual direction, accessibility, refinement workflow | Changing how anything looks, or checking accessibility |
 | [`export.md`](export.md) | Exporters, JSON, PNG, print, `config/export.json` | Working on exports or adding a translator |
@@ -50,9 +60,9 @@ until the project has human newcomers.
 
 ### Topic files
 
-- One subsystem per file, in this folder. A subsystem's reference that serves
-  a different reader from its topic file goes in a subfolder named for it
-  (`site/components.md`).
+- One subsystem per file, in this folder. A subsystem too large for one file
+  splits into a subfolder named for it, one file per area that matches its
+  code folders (`site/`, `rulesets/`).
 - About 100–300 lines. Split a file when it serves two different readers, not
   when it gets long.
 - Every topic file has the same sections, in this order:

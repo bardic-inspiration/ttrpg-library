@@ -1,34 +1,34 @@
 ---
-// The body of a detail page (docs/site.md#detail-page): from 74rem, the sheet beside its sticky
+// The body of a detail page (docs/site/detail.md#detail-page): from 74rem, the sheet beside its sticky
 // 17.5rem margin; below it, the margin follows the sheet in columns. The sheet holds the hero,
 // the type template without its name header, any page-specific section in the default slot, lore,
 // and provenance. The margin holds On this page, each label's links (rules as term chips, entries
 // as entry rows with the page's source first), and Similar <plural>. The page passes its hero
 // actions island in the `actions` slot.
-import { anchorId } from '../../../../lib/rules';
-import { isOfficial } from '../../../../rulesets/module';
-import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '../../../../rulesets/dnd-5e-2024/types.ts';
-import type { LoadedEntry } from '../../lib/library';
-import { rulesetModule } from '../../lib/library';
-import { outsideZones } from '../../lib/map';
-import { marginLinkSections } from '../../lib/margin';
-import { groupPageRefs, groupRefs, type RefTarget } from '../../lib/refs';
-import { entryEyebrow, provenance } from '../../lib/detail';
-import { entryKeyLine } from '../../lib/entry-card';
-import type { Registry } from '../../lib/gallery/config';
-import { present } from '../../lib/display';
-import { entrySource } from '../../lib/contents-load';
-import { sourceBand } from '../../lib/source-band';
+import { anchorId } from '#lib/rules.ts';
+import { isOfficial } from '#rulesets/module.ts';
+import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import { rulesetModule } from '#site/lib/data/library.ts';
+import { outsideZones } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
+import { marginLinkSections } from '#site/lib/detail/margin.ts';
+import { groupPageRefs, groupRefs, type RefTarget } from '#site/lib/entries/ref-groups.ts';
+import { entryEyebrow, provenance } from '#site/lib/detail/detail.ts';
+import { entryKeyLine } from '#site/lib/gallery/entry-card.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { present } from '#site/lib/entries/display.ts';
+import { entrySource } from '#site/lib/shell/sidebar-load.ts';
+import { sourceBand } from '#site/lib/shared/source-band.ts';
 import registry from '@library/config/types.json';
-import { HERO_SLOTS } from '../../lib/hero-slots';
-import { templateFor } from '../../lib/template';
+import { HERO_SLOTS } from '#site/lib/detail/hero-slots.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import ClassGlanceStrip from '../templates/parts/ClassGlanceStrip.astro';
-import ModuleGlanceStrip from '../templates/parts/ModuleGlanceStrip.astro';
+import ClassGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro';
+import ModuleGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ModuleGlanceStrip.astro';
 import RulesText from '../templates/parts/RulesText.astro';
-import SubclassLevelTrack from '../templates/parts/SubclassLevelTrack.astro';
-import SubclassParentBand from '../templates/parts/SubclassParentBand.astro';
-import SubclassSiblings from '../templates/parts/SubclassSiblings.astro';
+import SubclassLevelTrack from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassLevelTrack.astro';
+import SubclassParentBand from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassParentBand.astro';
+import SubclassSiblings from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassSiblings.astro';
 import EntryFrame from './EntryFrame.astro';
 
 interface Props {

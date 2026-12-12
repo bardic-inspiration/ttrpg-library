@@ -1,11 +1,11 @@
-// dnd-5e-2024 character consistency checks (docs/rulesets.md#consistency-checks): only legal builds
+// dnd-5e-2024 character consistency checks (docs/rulesets/dnd-5e-2024.md#consistency-checks): only legal builds
 // validate. Each check fails a changed fixture and passes the fixtures as they are.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { Issue } from '../../../rulesets/module.ts';
-import { FIXTURES } from '../../helpers.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import type { Issue } from '#rulesets/module.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');
@@ -185,7 +185,7 @@ const withLater = (ref: string, level: number) => (s: Record<string, any>) => {
 };
 const refs = (type: string, ids: string[]) => ids.map((id) => ({ ref: `${type}/${id}` }));
 
-describe('grants (docs/rulesets.md#grants)', () => {
+describe('grants (docs/rulesets/dnd-5e-2024.md#grants)', () => {
   it('take a class feat only where a feature grants one, of a category it allows, and fill each feat grant', () => {
     expect(messages(issuesOf('brannoc-ashguard', (s) => s.feats.splice(1, 1)))).toEqual([expect.stringMatching(/^stats\.feats: class-feature\/fighter-fighting-style grants a feat at class\/fighter level 1 \(fighting-style\); take one/)]);
     expect(messages(issuesOf('brannoc-ashguard', (s) => (s.feats[1].ref = 'feat/alert')))).toContainEqual(
@@ -342,7 +342,7 @@ describe('grants (docs/rulesets.md#grants)', () => {
   });
 });
 
-describe('grant forms: alternatives, choices, spell picks, and outright proficiencies (docs/rulesets.md#grants)', () => {
+describe('grant forms: alternatives, choices, spell picks, and outright proficiencies (docs/rulesets/dnd-5e-2024.md#grants)', () => {
   /** Sister Maelis as a Paladin 2, whose Fighting Style grants a feat, or Blessed Warrior instead; Magic Initiate's cantrips filled. */
   const paladin = (change: (s: Record<string, any>) => void) => (s: Record<string, any>) => {
     s.classes = [{ class: { ref: 'class/paladin' }, level: 2 }];

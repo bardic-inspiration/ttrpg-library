@@ -6,11 +6,11 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { accepts, type Licenses } from '../../lib/licenses.ts';
-import { ruleNames } from '../../lib/rules.ts';
-import { termMatcher } from '../../lib/text.ts';
-import { open5e } from '../../site/src/translators/open5e/index.ts';
-import type { ImportedEntry, Skip, Translator } from '../../site/src/translators/types.ts';
+import { accepts, type Licenses } from '#lib/licenses.ts';
+import { ruleNames } from '#lib/rules.ts';
+import { termMatcher } from '#lib/text.ts';
+import { open5e } from '#lib/translators/open5e/index.ts';
+import type { ImportedEntry, Skip, Translator } from '#lib/translators/types.ts';
 import { loadLicenses, validateLibrary } from '../validate/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
 import { checkBlocklist, loadBlocklist } from '../validate/text.ts';

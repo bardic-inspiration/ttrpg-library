@@ -1,0 +1,136 @@
+@layer components {
+  /*
+   * Chip: one value as a pill. A toggle fills in the accent while pressed; a link or removable chip
+   * deepens on hover. Tone sets its color: `neutral` in ink, `rule` in the rule accent on slate, `type`
+   * in the nearest data-type accent.
+   */
+  .chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    padding: var(--chip-padding);
+    border: var(--chip-border);
+    border-radius: var(--chip-radius);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-family: var(--font-ui);
+    line-height: var(--leading-ui);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-quick),
+      background-color var(--duration-quick),
+      color var(--duration-quick);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-hover);
+      color: var(--chip-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .chip--rule {
+    border: var(--chip-rule-border);
+    color: var(--chip-rule-color);
+    font-size: var(--chip-size);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--chip-rule-color);
+      background: var(--chip-rule-hover-bg);
+      color: var(--chip-rule-color);
+    }
+  }
+
+  .chip--type {
+    color: var(--accent);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--list-selected-bg);
+      color: var(--accent);
+    }
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--chip-pressed-bg);
+    color: var(--chip-pressed-text);
+    border-color: var(--chip-pressed-bg);
+  }
+
+  /* A chip that names something typed in text rather than linked: a dashed edge. */
+  .chip--dashed {
+    border-style: dashed;
+  }
+
+  /* A price: tinted, in bold figures. */
+  .chip--gp {
+    border-color: transparent;
+    background: var(--class-equip-gp-bg);
+    color: var(--class-equip-gp-text);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A casting time in a table: tinted by how long it takes. */
+  .chip[data-cast] {
+    border-color: transparent;
+    background: var(--cast-bg);
+    color: var(--cast-text);
+    padding: var(--cast-pill-padding);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+  }
+
+  .chip[data-cast='bonus-action'] {
+    background: var(--cast-bonus-bg);
+    color: var(--cast-bonus-text);
+  }
+
+  .chip[data-cast='reaction'] {
+    background: var(--cast-reaction-bg);
+    color: var(--cast-reaction-text);
+  }
+
+  .chip[data-cast='minute'],
+  .chip[data-cast='hour'] {
+    background: var(--cast-long-bg);
+    color: var(--cast-long-text);
+  }
+
+  /* A class's abbreviation in a table: a small tinted circle. */
+  .chip--abbr {
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    inline-size: var(--class-pill-size);
+    block-size: var(--class-pill-size);
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--class-pill-font-size);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* A class on a spell: tinted, with no border. */
+  .chip--class {
+    padding: var(--class-chip-padding);
+    border-color: transparent;
+    background: var(--class-pill-bg);
+    color: var(--class-pill-text);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-label);
+
+    &:is(a):hover {
+      background: var(--class-pill-bg);
+      color: var(--class-pill-text);
+      text-decoration: underline;
+    }
+  }
+}

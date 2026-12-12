@@ -1,15 +1,15 @@
-// A type's list island's markup (docs/site.md#gallery, docs/styling.md#accessibility), rendered to a string.
+// A type's list island's markup (docs/site/gallery.md#gallery, docs/styling.md#accessibility), rendered to a string.
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
-import { FilterControl } from '../../../site/src/components/gallery/Filters.tsx';
-import DataTable from '../../../site/src/components/shared/DataTable.tsx';
-import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { chipFacets, loadSchemas } from '../../../site/src/lib/gallery/facet-data.ts';
-import { libraryMenu } from '../../../site/src/lib/gallery/menu.ts';
-import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
-import registry from '../../../config/types.json' with { type: 'json' };
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import { FilterControl } from '#site/components/gallery/Filters.tsx';
+import DataTable from '#site/components/shared/DataTable.tsx';
+import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { chipFacets, loadSchemas } from '#site/lib/gallery/facet-data.ts';
+import { libraryMenu } from '#site/lib/gallery/menu.ts';
+import { parseQuery } from '#site/lib/gallery/state.ts';
+import registry from '#config/types.json' with { type: 'json' };
 import { fixtureRecords, record, whole } from './helpers.ts';
 
 let records: LibraryRecord[];
@@ -63,7 +63,7 @@ describe('the list', () => {
     expect(html).not.toContain('Cinder Hound');
   });
 
-  it('has no menu sidebar, Filters panel, or Rules button (docs/site.md#gallery "The page")', () => {
+  it('has no menu sidebar, Filters panel, or Rules button (docs/site/gallery.md#gallery "The page")', () => {
     const html = render({ ruleset: 'dnd-5e-2024', type: 'creature' });
     for (const gone of ['gallery__menu', 'gallery__filters', 'gallery__rules', 'menu__sources']) expect(html).not.toContain(gone);
   });
@@ -81,7 +81,7 @@ describe('the list', () => {
     expect(html).toContain('aria-label="Add Cinder Hound to collection" aria-pressed="false"');
   });
 
-  it('leaves the export to the Collection’s drawer (docs/site.md#the-collection)', () => {
+  it('leaves the export to the Collection’s drawer (docs/site/collection.md#the-collection)', () => {
     expect(render({ initialQuery: '?f.type=spell' })).not.toContain('set-actions');
   });
 
@@ -118,7 +118,7 @@ describe('the list', () => {
   });
 });
 
-describe('the table (docs/site.md#gallery "The table")', () => {
+describe('the table (docs/site/gallery.md#gallery "The table")', () => {
   it('has a bookmark, Name, the registry’s columns, then Source, each sortable but the bookmark', () => {
     const html = render({ ruleset: 'dnd-5e-2024', type: 'creature' });
     const heads = [...html.matchAll(/<th scope="col" class="list-table__head[^"]*"[^>]*>(.*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').replace(/ [↑↓]$/, ''));
@@ -210,7 +210,7 @@ describe('the table (docs/site.md#gallery "The table")', () => {
   });
 });
 
-describe('cards (docs/site.md#gallery "Cards")', () => {
+describe('cards (docs/site/gallery.md#gallery "Cards")', () => {
   it('show the key line beside the bookmark, the name, the summary, and the source in the footer, with no type badge or star', () => {
     const html = render({ initialQuery: '?f.type=class' });
     expect(html).not.toContain('class="badge"');

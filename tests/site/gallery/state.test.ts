@@ -1,7 +1,7 @@
-// Gallery URL state (docs/site.md#gallery "URL state").
+// Gallery URL state (docs/site/gallery.md#gallery "URL state").
 import { beforeAll, describe, expect, it } from 'vitest';
-import { galleryConfig, sortChoices, validSort, type GalleryConfig } from '../../../site/src/lib/gallery/config.ts';
-import { parseQuery, toQuery } from '../../../site/src/lib/gallery/state.ts';
+import { galleryConfig, sortChoices, validSort, type GalleryConfig } from '#site/lib/gallery/config.ts';
+import { parseQuery, toQuery } from '#site/lib/gallery/state.ts';
 import { registry } from './helpers.ts';
 
 let library: GalleryConfig;
@@ -41,7 +41,7 @@ describe('defaults', () => {
 });
 
 describe('parseQuery and toQuery', () => {
-  it('reads the docs/site.md#gallery example and writes the same view back, filters in registry order', () => {
+  it('reads the docs/site/gallery.md#gallery example and writes the same view back, filters in registry order', () => {
     const query = '?q=frost&sort=stats.cr:desc&f.stats.creatureType=dragon,fiend&f.stats.cr=2..8&f.type=creature';
     const state = parseQuery(query, library);
     expect(state.q).toBe('frost');
@@ -91,7 +91,7 @@ describe('parseQuery and toQuery', () => {
   });
 });
 
-describe('one type at a time (docs/site.md#gallery "URL state")', () => {
+describe('one type at a time (docs/site/gallery.md#gallery "URL state")', () => {
   const type = (query: string) => parseQuery(query, library).filters.get('type');
 
   it('reads the first type the Library has from a link naming several', () => {

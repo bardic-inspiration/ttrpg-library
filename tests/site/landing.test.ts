@@ -1,17 +1,17 @@
-// A ruleset's landing page (docs/site.md#landing-page): the registry's `quickReference`, the
+// A ruleset's landing page (docs/site/landing.md#landing-page): the registry's `quickReference`, the
 // chapter tiles' names, the sources' type bars, Recently added, and the rendered page's sections.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { ruleNames } from '../../lib/rules.ts';
-import { loadRules } from '../../site/src/lib/rules.ts';
-import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '../../site/src/lib/landing.ts';
-import { landingRecords, loadLanding } from '../../site/src/lib/landing-load.ts';
-import type { SourceItem } from '../../site/src/lib/contents.ts';
-import { renderPreact } from './container.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { ruleNames } from '#lib/rules.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing/landing.ts';
+import { landingRecords, loadLanding } from '#site/lib/landing/load.ts';
+import type { SourceItem } from '#site/lib/shell/sidebar.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const rules = loadRules();
@@ -127,7 +127,7 @@ describe('the landing page’s data', () => {
   });
 });
 
-describe('the landing page (docs/site.md#landing-page)', async () => {
+describe('the landing page (docs/site/landing.md#landing-page)', async () => {
   const container = await AstroContainer.create();
   container.addServerRenderer({
     name: '@astrojs/preact',
@@ -137,7 +137,7 @@ describe('the landing page (docs/site.md#landing-page)', async () => {
       renderToStaticMarkup: renderPreact as never,
     },
   });
-  const page = (await import('../../site/src/pages/[ruleset]/index.astro')).default;
+  const page = (await import('#site/pages/[ruleset]/index.astro')).default;
   const html = await container.renderToString(page, {
     params: { ruleset: 'dnd-5e-2024' },
     props: { label: 'D&D 5e' },

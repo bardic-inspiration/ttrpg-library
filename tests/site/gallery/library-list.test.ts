@@ -1,18 +1,18 @@
-// The repo's own type lists (docs/site.md#gallery): the library's entries in their tables and cards,
+// The repo's own type lists (docs/site/gallery.md#gallery): the library's entries in their tables and cards,
 // with their subtitles from the build, as the cases in the type list's design read them.
 import { join } from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
-import type { FacetData, LibraryRecord, Registry } from '../../../site/src/lib/gallery/config.ts';
-import { libraryFacetData } from '../../../site/src/lib/gallery/facet-data.ts';
-import { entryNames, entryPath, loadEntries } from '../../../site/src/lib/library.ts';
-import { loadRules } from '../../../site/src/lib/rules.ts';
-import { entrySubtitle } from '../../../site/src/lib/subtitle.ts';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import registryJson from '../../../config/types.json' with { type: 'json' };
-import { textOf } from '../library-fixtures.ts';
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
+import { libraryFacetData } from '#site/lib/gallery/facet-data.ts';
+import { entryNames, entryPath, loadEntries } from '#site/lib/data/library.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { entrySubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { textOf } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const ROOT = join(import.meta.dirname, '../../..');

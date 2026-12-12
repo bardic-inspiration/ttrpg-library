@@ -1,4 +1,4 @@
-// dnd-5e-2024 glossary terms (docs/rulesets.md#glossary): the SRD Rules Glossary as primitives on
+// dnd-5e-2024 glossary terms (docs/rulesets/dnd-5e-2024.md#glossary): the SRD Rules Glossary as primitives on
 // the Glossary page, with the conditions cross-listed, and links to terms.
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,15 +7,15 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterAll, describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
-import { loadLibrary } from '../../../site/src/lib/library.ts';
-import { renderMarkdown } from '../../../site/src/lib/markdown.ts';
-import { rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '../../helpers.ts';
-import { textOf, withoutContents } from '../../site/library-fixtures.ts';
-import { renderPreact } from '../../site/container.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import RulesPage from '#site/components/rules/RulesPage.astro';
+import { loadLibrary } from '#site/lib/data/library.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
+import { rulesContext, rulesData } from '#site/lib/rules/data.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf, withoutContents } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');

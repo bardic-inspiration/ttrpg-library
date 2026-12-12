@@ -1,10 +1,10 @@
-// The contents sidebar's data (docs/site.md#contents-sidebar): the registry's `chapters` groups,
+// The contents sidebar's data (docs/site/shell.md#contents-sidebar): the registry's `chapters` groups,
 // the "Variant Rules" group for types no group names, the sources and their order, and the current link.
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialSources, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '../../site/src/lib/contents.ts';
-import { entrySource, loadContents } from '../../site/src/lib/contents-load.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { MORE, UNCOLLECTED, chapterGroups, countedRecord, currentLink, officialSources, rulesetHeading, sourceKey, sourceList, type ContentsRecord } from '#site/lib/shell/sidebar.ts';
+import { entrySource, loadContents } from '#site/lib/shell/sidebar-load.ts';
 
 const registry = registryJson as unknown as Registry;
 const type = (plural: string) => ({ label: plural, plural, template: 'generic', guideline: '', facets: [], defaultSort: 'name:asc' });
@@ -106,7 +106,7 @@ describe('sourceList', () => {
     expect(new Set(keys).size).toBe(3);
   });
 
-  it('gives a slug a source earlier in the list took a number, so every source page has its own path (docs/site.md#source-pages)', () => {
+  it('gives a slug a source earlier in the list took a number, so every source page has its own path (docs/site/landing.md#source-pages)', () => {
     const sources = sourceList(fixture, 'test', 'P', [rec('creature', 'ann', 'Tome'), rec('spell', 'ann', 'Tome'), rec('creature', 'bo', 'Tome'), rec('spell', 'cy', 'TOME!')]);
     expect(sources.map((s) => [s.author, s.slug])).toEqual([
       ['ann', 'tome'],

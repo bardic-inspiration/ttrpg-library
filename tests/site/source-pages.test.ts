@@ -1,18 +1,18 @@
-// Source pages (docs/site.md#source-pages): one per source in the contents sidebar, each with its
+// Source pages (docs/site/landing.md#source-pages): one per source in the contents sidebar, each with its
 // line, type bar, and a section per type naming its first entries and linking to the type's page
 // with Sources set to it.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import type { Registry } from '../../site/src/lib/gallery/config.ts';
-import type { ChapterGroup, SourceItem } from '../../site/src/lib/contents.ts';
-import { loadContents } from '../../site/src/lib/contents-load.ts';
-import { loadSourcePages, type SourcePage } from '../../site/src/lib/landing-load.ts';
-import type { LandingRecord } from '../../site/src/lib/landing.ts';
-import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '../../site/src/lib/source-page.ts';
-import { renderPreact } from './container.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import type { Registry } from '#site/lib/gallery/config.ts';
+import type { ChapterGroup, SourceItem } from '#site/lib/shell/sidebar.ts';
+import { loadContents } from '#site/lib/shell/sidebar-load.ts';
+import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
+import type { LandingRecord } from '#site/lib/landing/landing.ts';
+import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '#site/lib/landing/source-page.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
 const source = (over: Partial<SourceItem>): SourceItem => ({ key: 'k', name: 'S', slug: 's', official: false, author: 'ann', count: 1, types: {}, ...over });
@@ -20,7 +20,7 @@ const source = (over: Partial<SourceItem>): SourceItem => ({ key: 'k', name: 'S'
 describe('source pages', () => {
   type Paths = { params: { ruleset: string; source: string }; props: { page: SourcePage } }[];
   const paths = async () =>
-    (await ((await import('../../site/src/pages/[ruleset]/sources/[source].astro')) as unknown as { getStaticPaths: () => unknown }).getStaticPaths()) as Paths;
+    (await ((await import('#site/pages/[ruleset]/sources/[source].astro')) as unknown as { getStaticPaths: () => unknown }).getStaticPaths()) as Paths;
 
   it('build one page for every source in each ruleset’s contents sidebar', async () => {
     const built = await paths();
@@ -104,7 +104,7 @@ describe('a rendered source page', async () => {
       renderToStaticMarkup: renderPreact as never,
     },
   });
-  const route = (await import('../../site/src/pages/[ruleset]/sources/[source].astro')) as unknown as {
+  const route = (await import('#site/pages/[ruleset]/sources/[source].astro')) as unknown as {
     default: Parameters<typeof container.renderToString>[0];
     getStaticPaths: () => unknown;
   };

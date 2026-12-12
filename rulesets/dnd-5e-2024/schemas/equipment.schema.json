@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/equipment.schema.json",
-  "title": "dnd-5e-2024 equipment stats (docs/rulesets.md#equipment)",
-  "description": "Equipment, an SRD primitive in rules/equipment/ or a custom extension under content/. The category is derived from the group, never stored; the block for the category (weapon, armor, tool, mount, vehicle) is present only for it. Cross-field rules are checks in checks.ts (docs/rulesets.md#consistency-checks).",
+  "title": "dnd-5e-2024 equipment stats (docs/rulesets/dnd-5e-2024.md#equipment)",
+  "description": "Equipment, an SRD primitive in rules/equipment/ or a custom extension under content/. The category is derived from the group, never stored; the block for the category (weapon, armor, tool, mount, vehicle) is present only for it. Cross-field rules are checks in checks.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",
   "additionalProperties": false,
   "required": [

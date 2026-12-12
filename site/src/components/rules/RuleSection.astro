@@ -1,5 +1,5 @@
 ---
-// One section of a rules page (docs/site.md#rules-pages). Its heading is a SectionHeading a level
+// One section of a rules page (docs/site/rules.md#rules-pages). Its heading is a SectionHeading a level
 // below the section it sits in, with a Copy link button at its end; `kind` sets its body.
 //   text   a plain section under its heading: a primitive's rules, or the page's Extensions. The
 //          heading's words are the `title` slot; the default slot is the body.
@@ -10,10 +10,10 @@
 //          timeline of dots or numbered steps, or closed under its title, as its `display` says. A
 //          titled section at the top of the page is anchored at `section-<title>`, so the page's
 //          contents link to it, and carries a Copy link button.
-import { anchorId, groupHeading, ruleKey, sortMembers, type GroupTree, type ProseSection } from '../../../../lib/rules';
-import { sectionId } from '../../lib/accordion';
-import { renderMarkdown } from '../../lib/markdown';
-import type { RulesContext } from '../../lib/rules';
+import { anchorId, groupHeading, ruleKey, sortMembers, type GroupTree, type ProseSection } from '#lib/rules.ts';
+import { sectionId } from '#site/lib/entries/accordion.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
+import type { RulesContext } from '#site/lib/rules/data.ts';
 import registry from '@library/config/types.json';
 import Accordion from '../templates/parts/Accordion.astro';
 import Heading from '../templates/parts/Heading.astro';
@@ -25,7 +25,7 @@ import SectionHeading from '../shared/SectionHeading.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
 import RefLinks from './RefLinks.astro';
 import RulesTable from './RulesTable.astro';
-import type { RulesTableMember } from '../../lib/rules-table';
+import type { RulesTableMember } from '#site/lib/rules/table.ts';
 
 interface Base {
   level: number;

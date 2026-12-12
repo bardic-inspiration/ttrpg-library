@@ -1,14 +1,14 @@
 ---
-// One entry as a type list's preview pane shows it (docs/site.md#gallery "The preview pane"): its
+// One entry as a type list's preview pane shows it (docs/site/gallery.md#gallery "The preview pane"): its
 // type template in `screen` mode without its name header, which the pane's head shows itself. Its
 // name would be the pane's `h2`, so the template's sections are `h3`s. The preview fragments render
 // this, and a type's page imports it for the templates' styles.
-import type { LoadedEntry } from '../../lib/library';
-import { templateFor } from '../../lib/template';
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
 import registry from '@library/config/types.json';
 import EntryTemplate from '../templates/EntryTemplate.astro';
-import ClassPreview from './ClassPreview.astro';
-import SpellPreview from './SpellPreview.astro';
+import ClassPreview from '#site/rulesets/dnd-5e-2024/previews/ClassPreview.astro';
+import SpellPreview from '#site/rulesets/dnd-5e-2024/previews/SpellPreview.astro';
 import WithoutNameHeader from './WithoutNameHeader.astro';
 
 interface Props {

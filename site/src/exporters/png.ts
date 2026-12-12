@@ -4,9 +4,9 @@
 // marked wide, at the configured scale. One entry downloads as `<id>.png`; several as one zip,
 // `library-<YYYYMMDD>.png.zip`, holding `<type>-<id>.png` per entry in order. If any capture
 // fails, nothing downloads. A page type has no capture fragment, so it's skipped before this runs.
-import config from '../../../config/export.json' with { type: 'json' };
-import type { Entry } from '../lib/library.ts';
-import { zip } from '../lib/zip.ts';
+import config from '#config/export.json' with { type: 'json' };
+import type { Entry } from '../lib/data/library.ts';
+import { zip } from './zip.ts';
 import { resolveIO } from './io.ts';
 import { dateStamp } from './json.ts';
 import { EntryError, type EntryKey, type ExportIO, type KeyExporter } from './types.ts';

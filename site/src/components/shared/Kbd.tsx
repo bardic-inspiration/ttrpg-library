@@ -1,5 +1,5 @@
 // A keyboard hint (docs/site/components.md#component-reference "Keyboard hint"): one key, its name the
-// children. Kbd.astro renders the same markup on Astro pages.
+// children.
 import type { ComponentChildren } from 'preact';
 import './shared.css';
 

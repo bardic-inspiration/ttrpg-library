@@ -1,21 +1,21 @@
-// dnd-5e-2024 feats and backgrounds (docs/rulesets.md#feats, docs/rulesets.md#backgrounds): their
+// dnd-5e-2024 feats and backgrounds (docs/rulesets/dnd-5e-2024.md#feats, docs/rulesets/dnd-5e-2024.md#backgrounds): their
 // schemas and checks, a background's link to its feat, labels, and the cards.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { backgroundLines } from '../../../site/src/lib/background.ts';
-import { featHeading } from '../../../site/src/lib/feat.ts';
-import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '../../../site/src/lib/library.ts';
-import { groupRefs } from '../../../site/src/lib/refs.ts';
-import { rulesData } from '../../../site/src/lib/rules.ts';
-import { startingEquipment } from '../../../site/src/lib/starting-equipment.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import type { BackgroundStats, FeatStats } from '../../../rulesets/dnd-5e-2024/types.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '../../helpers.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { backgroundLines } from '#site/rulesets/dnd-5e-2024/lib/background.ts';
+import { featHeading } from '#site/rulesets/dnd-5e-2024/lib/feat.ts';
+import { entryNames, loadLibrary, refPaths, refTargets, type Entry } from '#site/lib/data/library.ts';
+import { groupRefs } from '#site/lib/entries/ref-groups.ts';
+import { rulesData } from '#site/lib/rules/data.ts';
+import { startingEquipment } from '#site/rulesets/dnd-5e-2024/lib/starting-equipment.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import type { BackgroundStats, FeatStats } from '#rulesets/dnd-5e-2024/types.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const readJson = async (path: string) => JSON.parse(await readFile(path, 'utf8'));
@@ -149,7 +149,7 @@ describe('wording', () => {
       Feat: '{ref:feat/magic-initiate} (Cleric) (see “Feats”)',
       'Skill Proficiencies': 'Insight and Religion',
       'Tool Proficiency': '{ref:equipment/calligraphers-supplies}',
-      // An option's parts are an English list, for backgrounds as for classes (docs/rulesets.md#starting-equipment).
+      // An option's parts are an English list, for backgrounds as for classes (docs/rulesets/dnd-5e-2024.md#starting-equipment).
       Equipment:
         'Choose A or B: (A) {ref:equipment/calligraphers-supplies}, {ref:equipment/book} (prayers), {ref:equipment/holy-symbol}, {ref:equipment/parchment} (10 sheets), {ref:equipment/robe}, and 8 GP; or (B) 50 GP',
     });

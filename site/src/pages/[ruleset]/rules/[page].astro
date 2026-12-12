@@ -1,10 +1,10 @@
 ---
-// One rules page per entry in a ruleset's rules/pages.json (docs/site.md#rules-pages).
+// One rules page per entry in a ruleset's rules/pages.json (docs/site/rules.md#rules-pages).
 import type { GetStaticPaths } from 'astro';
-import Base from '../../../layouts/Base.astro';
-import RulesPage from '../../../components/rules/RulesPage.astro';
-import { loadEntries } from '../../../lib/library';
-import { loadRules, rulesContext } from '../../../lib/rules';
+import Base from '#site/layouts/Base.astro';
+import RulesPage from '#site/components/rules/RulesPage.astro';
+import { loadEntries } from '#site/lib/data/library.ts';
+import { loadRules, rulesContext } from '#site/lib/rules/data.ts';
 
 export const getStaticPaths = (() => {
   const rules = loadRules();

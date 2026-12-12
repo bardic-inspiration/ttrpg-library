@@ -1,5 +1,4 @@
-// An entry row (docs/site/components.md#component-reference "Entry row"), with the same markup as
-// EntryRow.astro: one link per entry, its name ellipsized, its key line at the right in its type's
+// An entry row (docs/site/components.md#component-reference "Entry row"): one link per entry, its name ellipsized, its key line at the right in its type's
 // accent, and an optional second line in the muted ink. An `action`, such as the Collection's
 // Remove, sits after the link, at the row's end.
 //
@@ -7,7 +6,7 @@
 // and its line, from inline Markdown. `option` is a listbox option, a link or a plain row, its name
 // with the query's match underlined.
 import type { ComponentChildren } from 'preact';
-import { highlightMatch } from '../../lib/palette.ts';
+import { highlightMatch } from '#site/lib/search/search.ts';
 import Tag from './Tag.tsx';
 import './shared.css';
 
@@ -15,7 +14,7 @@ interface EntryProps {
   variant?: 'entry';
   href: string;
   name: string;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine?: string;
   /** A second line, such as its source. */
   line?: string;

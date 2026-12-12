@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatSpellLevel, formatTitle, formatValue } from '../../site/src/lib/format.ts';
-import { name } from '../../site/src/lib/wording.ts';
+import { formatSpellLevel, formatTitle, formatValue } from '#lib/format.ts';
+import { name } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 describe('display formatters (docs/site.md#type-registry `format`)', () => {
   it('formats spell levels as the value alone, since the field’s label names it', () => {

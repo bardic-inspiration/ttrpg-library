@@ -3,9 +3,9 @@
 // ruleset's landing page, which lists the ruleset's rules pages, without the reader's query or
 // fragment, since the target has its own.
 import Base from '../layouts/Base.astro';
-import { homeRuleset, libraryPath } from '../lib/gallery/library-url';
-import type { Registry } from '../lib/gallery/config';
-import { url } from '../lib/url';
+import { homeRuleset, libraryPath } from '../lib/gallery/library-url.ts';
+import type { Registry } from '../lib/gallery/config.ts';
+import { url } from '../lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 const registry = registryJson as unknown as Registry;

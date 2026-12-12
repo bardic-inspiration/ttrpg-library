@@ -1,7 +1,7 @@
 ---
 // Tabs for Astro pages (docs/site/components.md#component-reference): progressively enhanced via initTabs.
 // Without JS and in print, the tablist stays hidden and every panel is visible under a fallback label.
-import { tabDomId, tabPanelDomId, type TabItem } from '../../lib/tabs';
+import { tabDomId, tabPanelDomId, type TabItem } from '#site/lib/shared/tabs.ts';
 import './shared.css';
 
 interface Props {
@@ -50,7 +50,7 @@ const panels = await Promise.all(
 </div>
 
 <script>
-  import { initTabs } from '../../lib/tabs';
+  import { initTabs } from '#site/lib/shared/tabs.ts';
 
   for (const el of document.querySelectorAll<HTMLElement>('[data-tabs]')) initTabs(el);
 </script>

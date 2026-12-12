@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PROJECT_ROOT } from '../validate/schema.ts';
-import { PUBLISHER } from '../../rulesets/module.ts';
+import { PUBLISHER } from '#rulesets/module.ts';
 
 /** config/defaults.json (docs/generation.md#defaults). */
 export type Defaults = {

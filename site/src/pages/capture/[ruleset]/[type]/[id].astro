@@ -1,13 +1,13 @@
 ---
 // A card entry's capture fragment (docs/export.md#png): its capture source as bare markup, with no
 // page shell, that the PNG exporter fetches and captures off-screen. Served at
-// `capture/<ruleset>/<type>/<id>/`, so an export loads only the cart's entries. A primitive with a
+// `capture/<ruleset>/<type>/<id>/`, so an export loads only the Collection's entries. A primitive with a
 // gallery card has one too; a page type (class, subclass, species) has none. Every page carries
 // the styles (layouts/Base.astro).
 import type { GetStaticPaths } from 'astro';
-import CaptureSource from '../../../../components/detail/CaptureSource.astro';
-import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../../lib/library';
-import { loadRules, primitiveCards } from '../../../../lib/rules';
+import CaptureSource from '#site/components/detail/CaptureSource.astro';
+import { entryNames, isPageType, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
+import { loadRules, primitiveCards } from '#site/lib/rules/data.ts';
 
 export const partial = true;
 

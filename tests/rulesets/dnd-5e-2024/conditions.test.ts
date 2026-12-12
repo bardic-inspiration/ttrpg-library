@@ -1,4 +1,4 @@
-// dnd-5e-2024 conditions (docs/rulesets.md#conditions): the 15 SRD primitives, condition
+// dnd-5e-2024 conditions (docs/rulesets/dnd-5e-2024.md#conditions): the 15 SRD primitives, condition
 // immunities as links, a custom condition, and how each renders.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,19 +6,19 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import RulesPage from '../../../site/src/components/rules/RulesPage.astro';
-import EntryTemplate from '../../../site/src/components/templates/EntryTemplate.astro';
-import { conditionCausedBy, conditionIncludes, conditionIntro } from '../../../site/src/lib/condition.ts';
-import { loadLibrary, type Entry } from '../../../site/src/lib/library.ts';
-import { renderMarkdown } from '../../../site/src/lib/markdown.ts';
-import { rulesContext, rulesData } from '../../../site/src/lib/rules.ts';
-import { defenseLines } from '../../../site/src/lib/creature.ts';
-import type { CreatureStats } from '../../../rulesets/dnd-5e-2024/types.ts';
-import definition from '../../../rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
-import { FIXTURES, tempLibrary } from '../../helpers.ts';
-import { textOf } from '../../site/library-fixtures.ts';
-import { renderPreact } from '../../site/container.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import RulesPage from '#site/components/rules/RulesPage.astro';
+import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
+import { conditionCausedBy, conditionIncludes, conditionIntro } from '#site/rulesets/dnd-5e-2024/lib/condition.ts';
+import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
+import { rulesContext, rulesData } from '#site/lib/rules/data.ts';
+import { defenseLines } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
+import { textOf } from '#tests/support/library-fixtures.ts';
+import { renderPreact } from '#tests/support/container.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const RULES = join(ROOT, 'rulesets/dnd-5e-2024/rules');

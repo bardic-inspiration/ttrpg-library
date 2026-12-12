@@ -1,0 +1,102 @@
+---
+// A source's page (docs/site/landing.md#source-pages), static: its status tag, its name as the `h1`, who
+// it's by and its counts, its type bar, a cycling gallery of its cards, then a section per type with entries in it on the desk:
+// a section head with Browse in the Library, its first twelve entries as entry rows with their key
+// lines, and See all when it has more. Its data comes from lib/landing/load.ts; type accents come
+// from each section's data-type.
+import type { SourcePage } from '#site/lib/landing/load.ts';
+import { SECTION_ENTRIES, sourceLine } from '#site/lib/landing/source-page.ts';
+import { url } from '#site/lib/url.ts';
+import EntryRow from '../shared/EntryRow.tsx';
+import SectionHeading from '../shared/SectionHeading.astro';
+import SourceSummary from '../shared/SourceSummary.astro';
+import CardGallery from '../shared/CardGallery.tsx';
+
+interface Props {
+  page: SourcePage;
+}
+
+const { page } = Astro.props;
+const { source, parts, sections, pool } = page;
+const number = (n: number) => n.toLocaleString('en');
+---
+<div class="source-page" data-source-name={source.name}>
+  <header class="source-page__hero">
+    <div class="source-page__summary">
+      <SourceSummary official={source.official} name={source.name} line={sourceLine(source)} parts={parts} level={1} />
+    </div>
+    {pool.length > 0 && <CardGallery client:load cycle align="left" cards={pool} label={`A sample of ${source.name}`} level={2} bookmarks />}
+  </header>
+
+  {sections.map((section) => (
+    <section class="source-page__section" data-type={section.type} data-set-keys={JSON.stringify(section.keys)} aria-labelledby={`section-${section.type}`}>
+      <SectionHeading
+        id={`section-${section.type}`}
+        title={section.plural}
+        description={number(section.count)}
+        action={{ href: url(section.browse), label: 'Browse in the Library', context: section.plural }}
+        accent
+      />
+      <ul class="entry-rows">
+        {section.entries.map((entry) => <EntryRow href={url(entry.path)} name={entry.name} keyLine={entry.keyLine} />)}
+      </ul>
+      {section.count > SECTION_ENTRIES && (
+        <a class="source-page__all" href={url(section.browse)}>See all {number(section.count)}<span class="visually-hidden"> {section.plural}</span></a>
+      )}
+    </section>
+  ))}
+</div>
+
+<script>
+  import { saveSet, sourceSet } from '#site/lib/gallery/preview.ts';
+
+  const page = document.querySelector<HTMLElement>('.source-page');
+  const label = page?.dataset.sourceName;
+  if (page && label) {
+    page.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest('.entry-rows a[href]');
+      if (!link) return;
+      const section = link.closest<HTMLElement>('.source-page__section');
+      const raw = section?.dataset.setKeys;
+      if (!raw) return;
+      try {
+        const keys = JSON.parse(raw) as string[];
+        if (Array.isArray(keys)) saveSet(sourceSet(keys, window.location.pathname, label));
+      } catch {
+        // Malformed data: detail page falls back to the type's filters.
+      }
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    .source-page {
+      display: grid;
+      gap: var(--flow-section);
+      padding-block-end: var(--space-2xl);
+    }
+
+    .source-page__hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+
+    .source-page__summary {
+      max-inline-size: var(--measure);
+    }
+
+    .source-page__section {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .source-page__all {
+      justify-self: start;
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-label);
+    }
+  }
+</style>

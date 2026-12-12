@@ -1,21 +1,21 @@
-// One card in a type's cards view (docs/site.md#gallery "Cards"): its key line as an eyebrow beside
+// One card in a type's cards view (docs/site/gallery.md#gallery "Cards"): its key line as an eyebrow beside
 // its bookmark, its art or a map's diagram, its name linking to its page, its subtitle when it says
 // more than the type's label, its summary up to three lines, and a footer with its source, and the
 // Homebrew tag and author for homebrew. The whole card opens its entry through the shared card link,
 // and the bookmark sits above that link (docs/site/components.md#component-reference "Click targets"). Accents
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
-// (docs/site.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
+// (docs/site/gallery.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
 import type { ComponentChildren } from 'preact';
-import type { CardConfig, LibraryRecord } from '../../lib/gallery/config.ts';
-import { isHomebrew } from '../../lib/gallery/list.ts';
-import { sentence, type PhraseBook } from '../../../../lib/wording/book.ts';
-import { counted, list } from '../../../../lib/wording/grammar.ts';
-import { toPlain } from '../../../../lib/wording/phrase.ts';
+import type { CardConfig, LibraryRecord } from '#site/lib/gallery/config.ts';
+import { isHomebrew } from '#site/lib/gallery/list.ts';
+import { sentence, type PhraseBook } from '#lib/wording/book.ts';
+import { counted, list } from '#lib/wording/grammar.ts';
+import { toPlain } from '#lib/wording/phrase.ts';
 import CardLink, { linkedCard } from './CardLink.tsx';
 import Media from './Media.tsx';
 import Tag from './Tag.tsx';
-import Bookmark from '../cart/Bookmark.tsx';
+import Bookmark from './Bookmark.tsx';
 import { rowProps, type RowHandlers } from './DataTable.tsx';
 import './card.css';
 
@@ -46,7 +46,7 @@ function formatFooterItem(path: string, value: unknown, book: PhraseBook | undef
 
 export interface LibraryCardProps {
   record: LibraryRecord;
-  /** Its key line (docs/site.md#key-lines). */
+  /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine: string;
   /** Its subtitle, when it says more than the type's label and its summary. */
   subtitle?: string;
@@ -55,9 +55,9 @@ export interface LibraryCardProps {
   /** The art's URL under the site base, when the entry has art. */
   imageSrc?: string;
   /** Whether the entry is in the Collection. */
-  inCart: boolean;
+  collected: boolean;
   /** Toggles the entry in the Collection; without it, the card has no bookmark. */
-  onCart?: (inCart: boolean) => void;
+  onCollect?: (collected: boolean) => void;
   /** What a reader does with the list's cards; without it, the whole card opens its entry. */
   rows?: RowHandlers;
   /** Whether it's the list's first card, which takes Tab focus until another has had it. */
@@ -70,7 +70,7 @@ export interface LibraryCardProps {
   level?: number;
 }
 
-function LibraryCard({ record, keyLine, subtitle, source, imageSrc, inCart, onCart, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
+function LibraryCard({ record, keyLine, subtitle, source, imageSrc, collected, onCollect, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
   const Name = `h${level}` as 'h2';
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
@@ -96,7 +96,7 @@ function LibraryCard({ record, keyLine, subtitle, source, imageSrc, inCart, onCa
     <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
       <div class="card__top">
         <p class="card__key">{keyLine}</p>
-        {onCart && <Bookmark name={record.name} inCart={inCart} onChange={onCart} />}
+        {onCollect && <Bookmark name={record.name} collected={collected} onChange={onCollect} />}
       </div>
       {imageSrc ? <Media variant="art" src={imageSrc} name={record.name} lazy /> : record.diagram ? <Media variant="thumbnail" diagram={record.diagram} name={record.name} /> : null}
       <Name class="card__name" id={`${id}-name`}>

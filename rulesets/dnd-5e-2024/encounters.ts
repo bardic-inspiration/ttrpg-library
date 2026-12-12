@@ -1,6 +1,6 @@
-// Encounter checks a JSON schema can't express (docs/rulesets.md#encounters, docs/rulesets.md#consistency-checks).
+// Encounter checks a JSON schema can't express (docs/rulesets/dnd-5e-2024.md#encounters, docs/rulesets/dnd-5e-2024.md#consistency-checks).
 // The parts' shapes are the schema's (docs/content-model.md#arrangements); refs, zones included,
-// resolve by the ref check (docs/content-model.md#references). Difficulty (docs/rulesets.md#encounter-difficulty)
+// resolve by the ref check (docs/content-model.md#references). Difficulty (docs/rulesets/dnd-5e-2024.md#encounter-difficulty)
 // is derived here: the encounter's XP from its creatures; a party's budgets are `difficulty.ts`'s.
 
 import type { Issue, LinkedLibrary } from '../module.ts';

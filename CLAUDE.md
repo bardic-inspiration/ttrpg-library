@@ -46,7 +46,7 @@ the session's context ([`AGENTS.md`](AGENTS.md) "Dev workflow").
 - [`.claude/settings.json`](.claude/settings.json) pre-approves every npm
   script, with its arguments where it takes them, and read-only git, and
   blocks force-pushes and reading `.env` files.
-  [`tests/settings.test.ts`](tests/settings.test.ts) checks the scripts
+  [`tests/repo/settings.test.ts`](tests/repo/settings.test.ts) checks the scripts
   against `package.json`, so a new script needs its rule.
 - The force-push block denies a `git push` with `--force` (any
   `--force-...` variant too) or `-f` anywhere in its arguments, `-fu`

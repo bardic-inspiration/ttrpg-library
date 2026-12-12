@@ -79,8 +79,7 @@ defines. List each form the schema or the template can't hold.
 ## Step 4: Transcribe from the PDF
 
 Transcribe from the text layer of `docs/SRD_CC_v5.2.pdf`, never from memory.
-Use `scripts/srd-extract/srd_extract.py`
-([README](../../../scripts/srd-extract/README.md)), so every entry goes through
+Use `scripts/srd-extract/`, removed after the import; see it at the `v1.2.0` tag, so every entry goes through
 the same rules: `paragraphs <first> <last>` gives a page range as headings and
 styled paragraphs, `headings` maps a chapter's entries and features, and
 `link` makes mentions of rules into tokens. A batch's converter, the code that
@@ -107,7 +106,7 @@ module follows these rules:
   for the cases the vocabulary gets wrong. Never add a space after a
   line-ending "-" or "—".
 - **Styles.** Emit `*italic*`, `**bold**`, and `***bold italic***` from the
-  fonts. An inline heading is bold italic ([Templates](../../../docs/site.md#templates)). Space characters carry a
+  fonts. An inline heading is bold italic ([Templates](../../../docs/site/templates.md#templates)). Space characters carry a
   font too: treat whitespace as style-neutral, and put spaces outside the
   markers. A `.`, `,`, `;`, `:`, or `)` set tight against the character
   before it takes that character's style. Merge adjacent runs of one style,
@@ -153,7 +152,7 @@ patterns don't match instead of guessing. Lessons from the first import:
   every entry whose text mentions charges or casting but has no such field.
 - **Summaries** are one plain, factual line per entry, written for it before
   the entry is generated. Never write a placeholder: the validator rejects
-  `TODO`-style markers ([Consistency checks](../../../docs/rulesets.md#consistency-checks)), but not every stand-in a script can produce.
+  `TODO`-style markers ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)), but not every stand-in a script can produce.
 - **`shortName`.** Set it when the SRD's prose calls the creature something
   other than the last word of its name ("The priest" for the Priest Acolyte,
   "The sphinx" for the Sphinx of Lore). The render check in step 6 finds
@@ -174,13 +173,13 @@ patterns don't match instead of guessing. Lessons from the first import:
   - a footnote marker, escaped as `\*` in a header cell and the note;
   - a hanging-indent bold run-in item, as a `***Name.***` paragraph, as
     Folding Boat's command words are;
-  - per-variant rarities, in `rarityVariants` with `rarity: "varies"` ([Items](../../../docs/rulesets.md#items));
-  - an Initiative line in a stat block inside an item or spell ([Shared definitions](../../../docs/rulesets.md#shared-definitions));
+  - per-variant rarities, in `rarityVariants` with `rarity: "varies"` ([Items](../../../docs/rulesets/dnd-5e-2024.md#items));
+  - an Initiative line in a stat block inside an item or spell ([Shared definitions](../../../docs/rulesets/dnd-5e-2024.md#shared-definitions));
   - a creature's Spellcasting with no save DC, with `spellcasting.noSaveDc`
-    ([Situational fields](../../../docs/content-model.md#situational-fields), [Creatures](../../../docs/rulesets.md#creatures));
-  - a creature with no Actions, by omitting `actions` ([Creatures](../../../docs/rulesets.md#creatures));
+    ([Situational fields](../../../docs/content-model.md#situational-fields), [Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures));
+  - a creature with no Actions, by omitting `actions` ([Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures));
   - damage prose that continues with a dash ("—or …"), as `onHit` text
-    starting with the dash ([Creatures](../../../docs/rulesets.md#creatures)).
+    starting with the dash ([Creatures](../../../docs/rulesets/dnd-5e-2024.md#creatures)).
 - **Item spells.** A spell cast for 0 charges, or not for charges at all
   (beads, a free cast), omits `chargeCost`; the table in `effect` still
   shows the printed cost. "Regains all expended charges" is a `recharge` of

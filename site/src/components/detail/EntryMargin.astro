@@ -1,17 +1,17 @@
 ---
-// The detail page's margin (docs/site.md#detail-page): On this page (two or more top-level
+// The detail page's margin (docs/site/detail.md#detail-page): On this page (two or more top-level
 // headings), each label's links (rules as term chips, entries as entry rows with the page's own
 // source first and different sources colored and tagged, first eight then "Show all <n>"), and
 // Similar <plural>. Each section sits under a SectionHeading (a label over a strong rule), omitted
 // when empty.
-import type { PageHeading } from '../../lib/detail';
-import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '../../lib/margin';
-import type { RefTarget } from '../../lib/refs';
-import { url } from '../../lib/url';
-import Button from '../shared/Button.astro';
+import type { PageHeading } from '#site/lib/detail/detail.ts';
+import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '#site/lib/detail/margin.ts';
+import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
+import { url } from '#site/lib/url.ts';
+import Button from '../shared/Button.tsx';
 import Contents from '../shared/Contents.astro';
 import Count from '../shared/Count.tsx';
-import EntryRow from '../shared/EntryRow.astro';
+import EntryRow from '../shared/EntryRow.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
 import Tabs from '../shared/Tabs.astro';
 import { Chip } from '../shared/Controls.tsx';
@@ -126,7 +126,7 @@ const crossSource = (target: RefTarget) =>
 )}
 
 <script>
-  import { initMarginMore } from '../../lib/detail';
+  import { initMarginMore } from '#site/lib/detail/detail.ts';
 
   for (const margin of document.querySelectorAll<HTMLElement>('.entry-margin')) initMarginMore(margin);
 </script>

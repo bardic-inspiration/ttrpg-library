@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { loadRegistry } from '../../../scripts/validate/schema.ts';
-import type { LibraryRecord, Registry } from '../../../site/src/lib/gallery/config.ts';
-import { FIXTURES } from '../../helpers.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { loadRegistry } from '#scripts/validate/schema.ts';
+import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
+import { FIXTURES } from '#tests/support/helpers.ts';
 
 /**
  * The example fixtures as library.json records: Cinder Hound, Frost Lance, Wand of Frost Lances, and
@@ -39,7 +39,7 @@ export function record(overrides: Partial<LibraryRecord> & { id: string }): Libr
 
 /**
  * A query with the whole `dnd-5e-2024` ruleset in the ruleset set, unless it sets the set itself
- * (docs/site.md#gallery "Filters"), so a test of the other filters sees homebrew fixtures too.
+ * (docs/site/gallery.md#gallery "Filters"), so a test of the other filters sees homebrew fixtures too.
  */
 export function whole(query = ''): string {
   const bare = query.replace(/^\?/, '');

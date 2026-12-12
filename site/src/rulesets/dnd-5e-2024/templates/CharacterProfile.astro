@@ -1,0 +1,118 @@
+---
+// The dnd-5e-2024 character profile (registry template `character-profile`, docs/rulesets/dnd-5e-2024.md#characters,
+// docs/site/templates.md#templates): what a DM needs to run the character, or a player to copy a preset onto a
+// sheet. Its identity, combat lines, abilities, skills and proficiencies, attacks, spellcasting, features,
+// and equipment, then in print and capture its description, which the detail page shows itself. It has
+// no fill-in boxes and nothing tracked at the table. Every number comes from the derived values.
+import type { CharacterStats } from '#rulesets/dnd-5e-2024/types.ts';
+import {
+  abilityRows,
+  attackText,
+  classLevels,
+  combatLines,
+  equipmentItems,
+  featureLines,
+  identityLines,
+  multiclassTraining,
+  proficiencyLines,
+  skillItems,
+  slotLines,
+  spellcastingLines,
+  spellLines,
+  type Character,
+} from '../lib/character.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
+import type { TemplateProps } from '#site/lib/entries/template.ts';
+import AbilityTable from '#site/components/templates/parts/AbilityTable.astro';
+import Heading from '#site/components/templates/parts/Heading.astro';
+import Facts from '#site/components/shared/Facts.astro';
+import RulesText from '#site/components/templates/parts/RulesText.astro';
+import LoreBlock from '#site/components/templates/parts/LoreBlock.astro';
+import StatBlock from '#site/components/templates/parts/StatBlock.astro';
+import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.astro';
+
+type Props = TemplateProps;
+
+const { entry, derived, names, paths, mode = 'screen', level = 2 } = Astro.props;
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
+const s = entry.stats as CharacterStats;
+const d = derived as unknown as Character;
+const casting = [...spellcastingLines(d, names), ...slotLines(d)];
+const spells = spellLines(d);
+const equipment = equipmentItems(s);
+const sub = level + 1;
+---
+<StatBlock name={`${entry.name} character`} type="character" mode={mode}>
+  <StatBlockHeader name={entry.name} subtitle={classLevels(s, names)} level={level} />
+  <Facts lines={identityLines(s)} refs={refs} />
+  <Facts lines={combatLines(d)} />
+  <AbilityTable rows={abilityRows(d)} mode={mode} />
+  <section class="character-section flow">
+    <Heading level={sub} class="statblock-heading">Skills</Heading>
+    <ul class="character-skills">
+      {skillItems(d).map((item) => (
+        <li>
+          {item.skill} <span class="character-skills__bonus">{item.bonus}</span>
+          {item.mark && <span class="character-skills__mark">({item.mark})</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="character-section flow">
+    <Heading level={sub} class="statblock-heading">Proficiencies</Heading>
+    <Facts lines={proficiencyLines(d)} refs={refs} />
+    {multiclassTraining(d, names).map((text) => <RulesText text={text} refs={refs} />)}
+  </section>
+  {d.attacks.length > 0 && (
+    <section class="character-section flow">
+      <Heading level={sub} class="statblock-heading">Attacks</Heading>
+      {d.attacks.map((attack) => <RulesText text={attackText(attack)} refs={refs} />)}
+    </section>
+  )}
+  {casting.length > 0 && (
+    <section class="character-section flow">
+      <Heading level={sub} class="statblock-heading">Spellcasting</Heading>
+      <Facts lines={casting} />
+      {spells.length > 0 && <Facts lines={spells} refs={refs} />}
+    </section>
+  )}
+  <section class="character-section flow">
+    <Heading level={sub} class="statblock-heading">Features</Heading>
+    <Facts lines={featureLines(s, d, names)} refs={refs} />
+  </section>
+  {equipment.length > 0 && (
+    <section class="character-section flow">
+      <Heading level={sub} class="statblock-heading">Equipment</Heading>
+      <ul class="character-equipment">
+        {equipment.map((item) => <li set:html={renderInlineMarkdown(item, refs)} />)}
+      </ul>
+    </section>
+  )}
+  <LoreBlock title="Description" text={entry.description} mode={mode} level={sub} refs={refs} />
+</StatBlock>
+
+<style>
+  @layer components {
+    .character-skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--skill-column-width)), 1fr));
+      column-gap: var(--statblock-column-gap);
+      padding: 0;
+      list-style: none;
+    }
+
+    .character-skills__bonus {
+      font-weight: var(--font-weight-strong);
+    }
+
+    .character-skills__mark {
+      font-size: var(--text-small);
+      color: var(--color-text-muted);
+      margin-inline-start: var(--space-2xs);
+    }
+
+    .character-equipment {
+      padding-inline-start: var(--space-m);
+    }
+  }
+</style>

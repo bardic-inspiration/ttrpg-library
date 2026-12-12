@@ -1,12 +1,12 @@
 ---
-// An entry's preview fragment (docs/site.md#gallery "The preview pane"): bare markup, with no page
+// An entry's preview fragment (docs/site/gallery.md#gallery "The preview pane"): bare markup, with no page
 // shell, that a type's list fetches into its preview pane. Served at
 // `preview/<ruleset>/<type>/<id>/`, so the list loads only the entry it shows. A primitive with a
 // gallery card has one too, in its type's template. The list's page carries the styles.
 import type { GetStaticPaths } from 'astro';
-import PreviewEntry from '../../../../components/gallery/PreviewEntry.astro';
-import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '../../../../lib/library';
-import { fragmentEntries, loadRules } from '../../../../lib/rules';
+import PreviewEntry from '#site/components/gallery/PreviewEntry.astro';
+import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
+import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
 
 export const partial = true;
 

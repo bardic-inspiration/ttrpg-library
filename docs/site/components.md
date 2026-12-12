@@ -34,7 +34,7 @@ configured for every place that job appears
 - **Create only when no component does the job.** Name the new component for
   the pattern, not the page or type that first needs it (`Card`, not
   `SpellCard`). If more than one place will use it, put it in
-  `components/shared/`, style it in `shared.css` (or a stylesheet beside it),
+  `components/shared/`, add a partial in `components/shared/styles/` and import it in `shared.css`,
   show it on `/styleguide/`, and extend `tests/site/shared-components.test.ts`
   so a copy of the pattern elsewhere fails.
 - **Keep a look separate only on purpose.** A component that looks different
@@ -48,9 +48,12 @@ configured for every place that job appears
   any component uses the Label, Meta, Count, and title tokens
   ([Hierarchy and standards](../styling.md#hierarchy-and-standards)), never a
   per-component alias.
-- **One twin at most.** A Preact component that needs no client behavior is
-  rendered statically from Astro rather than given an Astro twin. The existing
-  Astro/Preact pairs keep the same markup.
+- **No twins.** A Preact component that needs no client behavior is rendered
+  statically from Astro, with slot content passed as `children` and a named slot
+  as the prop of the same name. A static render differs from an Astro
+  component's only in harmless ways: Preact renumbers the
+  `data-preact-island-id` of later islands, writes an apostrophe in text as `'`
+  where Astro writes `&#39;`, and closes a void element as `/>`.
 
 ### The component set
 
@@ -77,11 +80,11 @@ serve. Details of each are in [Component reference](#component-reference).
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
-| Row / RowList | `EntryRow.tsx`, `EntryRow.astro` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
+| Row / RowList | `EntryRow.tsx` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
-| Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
-| StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `lib/templates.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
+| Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
+| StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site/templates.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
 | Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
 | Throughline list | `.throughline` in `shared/shared.css`, `renderMarkdown`'s `throughline` option | — | A rules page's bullet lists and lead-in term lists |
@@ -89,7 +92,7 @@ serve. Details of each are in [Component reference](#component-reference).
 The set also holds the interaction primitives the patterns above build on:
 Disclosure, Button, Controls (Checkbox, Toggle, PressButton, Segmented,
 SortButton, Radio), Slider, Tabs, Carousel, CardLink, PreviewShell and
-PreviewBody, SourceBand, Toast, and Kbd.
+PreviewBody, SourceBand, Toast, Bookmark, TypeBar, and Kbd.
 
 ### Intentionally separate
 
@@ -102,11 +105,11 @@ Tag, LevelBadge, Count) for any text inside them:
 - `ClassProgression` (the class level slider) and `SubclassLevelTrack`
 - `ClassGlanceStrip` and `ModuleGlanceStrip`, built on Facts `tiles`
 - the spell school seal
-- `TypeBar`, `Toast`, and `Breadcrumb`
+- `Toast` and `Breadcrumb`
 - the rules list A–Z rail
 - `DifficultyCalculator`
-- the sidebar's Contents menu
-- `PreviewNotice`
+- the Sidebar
+- `NextNotice`
 
 ### Component reference
 
@@ -133,8 +136,8 @@ caller styles it.
   `--meta-size` in `--meta-color`, or with `meta--secondary` in the secondary
   ink for a summary. Both read the role tokens
   ([Hierarchy and standards](../styling.md#hierarchy-and-standards)).
-- **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
-  with the same markup). One toggle, with the chevron on its left, pointing
+- **Disclosure** (`Disclosure.tsx`; Astro pages render `Details` statically, its
+  `summary` the named slot). One toggle, with the chevron on its left, pointing
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
@@ -185,7 +188,7 @@ caller styles it.
   they are its `<li>` items. A page sets `--card-min-width` on a gallery
   to resize its columns.
   With `cycle` and `cards`, the cards are a pool and the collection is one
-  centered row of them (`CardCycle.tsx`, rules in `lib/card-cycle.ts`),
+  centered row of them (`CardCycle.tsx`, rules in `lib/shared/card-cycle.ts`),
   whatever `layout` says:
   - **Alignment.** `align` sets where the row sits when it has room to spare:
     `left`, `center` (the default), or `right`. A phone's single card is always
@@ -218,7 +221,7 @@ caller styles it.
   that link and shows the link's focus ring around the card. In a card
   without `linked-card`, as a type list's, the card link is its name's link
   alone, and a click elsewhere on the card opens the preview pane
-  ([Gallery](../site.md#gallery) "The preview pane").
+  ([Gallery](../site/gallery.md#gallery) "The preview pane").
 - **Carousel** (`Carousel.tsx`). One row of items (its children, each an
   `<li>`) that scrolls sideways, snapping to each item's start and swiped on
   touch, at `--carousel-item-width` per item and `--carousel-gap` apart. It's
@@ -227,8 +230,8 @@ caller styles it.
   wrap around at either end; without script, or while everything fits, it's
   the row alone. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
-  ([Parts](../site.md#parts)).
-- **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
+  ([Parts](../site/templates.md#parts)).
+- **Buttons** (`Button.tsx`). A fixed set
   of variants, each with a fixed placement, all of one shape:
   `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
   `--button-size` (`0.95rem`) weight 500, and an icon, if any, before the
@@ -276,12 +279,11 @@ caller styles it.
     with an arrow after it while its column is the sort (↑ ascending, ↓
     descending, hidden from assistive technology, since the header carries
     `aria-sort`).
-- **Slider** (`Slider.tsx`, and `Slider.astro` for Astro pages, with the same
-  markup). A native range input (`<input type="range">`) with its label,
+- **Slider** (`Slider.tsx`). A native range input (`<input type="range">`) with its label,
   optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
 - **Tabs** (`Tabs.astro`, with progressive
-  enhancement via `initTabs` in `site/src/lib/tabs.ts`). A horizontal WAI-ARIA
+  enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
   `tabindex`, `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, optional `count`
   and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only. `Tabs.astro` renders
@@ -295,7 +297,7 @@ caller styles it.
   previews, and a class's Multiclassing box, use it. `read-aloud` is the boxed
   text a module or encounter reads out, with an accent bar
   (`--read-aloud-*`), in italics on screen.
-- **Sheet** (`Sheet.astro`, and `Sheet.tsx` for islands). The raised page
+- **Sheet** (`Sheet.tsx`). The raised page
   surface (`--sheet-*`) under a detail page's entry and a rules chapter,
   `as` an `article`, `section`, or `div`.
 - **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
@@ -303,12 +305,12 @@ caller styles it.
   the accent bar under them (`--page-hero-accent` over `--accent`). Its slots
   are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
   art. A detail page's hero is `wide` for classes, subclasses, and modules, and
-  `site/src/lib/hero-slots.ts` says, by template name, which hero part
+  `site/src/lib/detail/hero-slots.ts` says, by template name, which hero part
   fills each slot. A rules page and the Extensions page use it for their
   title block.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
   boxed input with a search icon and a visually hidden `label`, named by `id`.
-  Matching goes through `fold()` in `site/src/lib/fold.ts`, so every list
+  Matching goes through `fold()` in `lib/text.ts`, so every list
   narrows case- and accent-blind. The Library's name search, the rules list's
   search, the filter popovers' Find, the rules page's Find, and the Extensions
   search use it; a form field that submits, with a `name`, is the header's and the
@@ -342,8 +344,8 @@ caller styles it.
   page scrolls freely past an unfocused field. A
   short range moves a step per fixed distance, scaled to the range; a wide range
   takes bigger steps (1, 10, 100, 1000) the longer a stroke runs, and a fall
-  slows as the value nears zero. `lib/int.ts` holds the parsing and the clamp,
-  and `lib/scrub.ts` the scrubbing.
+  slows as the value nears zero. `lib/shared/int.ts` holds the parsing and the clamp,
+  and `lib/shared/scrub.ts` the scrubbing.
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
   named by its `label`, which heads it as a small uppercase label. Escape
@@ -351,18 +353,17 @@ caller styles it.
   value inside keeps it open, unless its content takes `children` as a
   function and calls the `close` it's given, which closes it and returns
   focus to its button. A type list's filter buttons use
-  it ([Gallery](../site.md#gallery) "Filters"), and so do the toolbar's Sort and
+  it ([Gallery](../site/gallery.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
-- **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
-  with the same markup; its data from `site/src/lib/source-band.ts`). Whose an
+- **Source band** (`SourceBand.tsx`; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
   color with `--source-band-radius`, holding a solid status tag, the source's
   name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
   or author>" in the status color, all one link to the source's page
-  ([Source pages](../site.md#source-pages)). It sizes to its content, never wider
+  ([Source pages](../site/landing.md#source-pages)). It sizes to its content, never wider
   than its column, and wraps inside it. A detail page opens with it above the
-  sheet and margin ([Detail page](../site.md#detail-page)).
+  sheet and margin ([Detail page](../site/detail.md#detail-page)).
 - **SectionHeading** (`SectionHeading.astro`), the one section title, at the
   `level` the page gives it. `page`: a small-caps title at
   `--section-title-size`, a muted description beside it ("329"), an
@@ -373,19 +374,19 @@ caller styles it.
   `data-type`'s accent. `margin`: a Label over a strong rule, for the detail
   margin's sections and the "other subclasses" list. Landing and source pages,
   rules pages, the lore and Difficulty sections use it
-  ([Source pages](../site.md#source-pages)).
+  ([Source pages](../site/landing.md#source-pages)).
 - **Contents** (`Contents.astro`), the one in-page table of contents, from
   `items`. `box`: the page's structured summary, its title a Label, its
   chips Chips and its levels LevelBadges
-  ([Accordion pages](../site.md#accordion-pages)). `rail`: the list of links
+  ([Accordion pages](../site/rules.md#accordion-pages)). `rail`: the list of links
   down a rule that the detail margin's "On this page" and a rules page's side
   list share, marking the current section with `aria-current`. The sidebar's
-  Contents menu is a different component.
+  Sidebar is a different component.
 - **CopyLinkButton** (`CopyLinkButton.tsx`), the one copy-link control, for a
   `target` (a section id on the page, or a full href; none is the page) and a
   `title` that the toast names. `icon` is a ghost icon alone, `labeled` a
   button reading "Copy link". One helper copies and confirms in the toast
-  (`copyLink` in `site/src/lib/copy-link.ts`); the buttons in a rules page's
+  (`copyLink` in `site/src/lib/shared/copy-link.ts`); the buttons in a rules page's
   static markup carry `data-copy-id` and share one delegated listener.
 - **LevelBadge** (`LevelBadge.astro`), the one level marker. `medal`: a small
   word over a number on a timeline, solid or outlined, or empty as a dot; with
@@ -393,10 +394,9 @@ caller styles it.
   `cell`: one level of the subclass track, a link when it has a target.
   `inline`: the number beside a line of text, in a subclass card or the
   Contents box.
-- **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
-  same markup). One link per entry or rule: its name in
+- **Entry row** (`EntryRow.tsx`). One link per entry or rule: its name in
   the body face at weight 500, ellipsized; its key line
-  ([Key lines](../site.md#key-lines)) at the right in its type's accent, in
+  ([Key lines](../site/gallery.md#key-lines)) at the right in its type's accent, in
   Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
   muted ink. With `source`, the row reads in that source's color
   (`--color-official` or `--color-homebrew`) and renders a second line holding a
@@ -406,19 +406,19 @@ caller styles it.
   `--entry-rows-gap` between them. Source pages and detail page margins use it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
-  ([The Collection](../site.md#the-collection)).
+  ([The Collection](../site/collection.md#the-collection)).
   `EntryRow.tsx` has two more `variant`s. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
   map part, and a spawn-table cell show them. `option` is a listbox row
   (`role="option"`, `aria-selected`), a link or a plain row, its name with the
   query's match underlined, its key line at the right, and the active one
-  inverted (`--palette-selected-*`): the header search's suggestions and
+  inverted (`--search-selected-*`): the header search's suggestions and
   Recent Searches' results.
 - **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
   scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
   `center` (the caller's own markup, as Recent Searches draws it
-  ([Recent Searches](../site.md#recent-searches)), with `ComboboxInput` for ARIA
+  ([Recent Searches](../site/search.md#recent-searches)), with `ComboboxInput` for ARIA
   combobox fields), `right` (the sheet below), or `bottom`. `right` is a
   drawer from the page's right edge, `--modal-drawer-width` wide and the
   full width on phones: the sheet with the float shadow, padded to the safe
@@ -431,7 +431,7 @@ caller styles it.
   `placement="bottom"`, it rises from the bottom instead, the full width, to
   `--modal-sheet-top` (`10vh`) from the top, its top corners at
   `--modal-sheet-radius` (`14px`). The Collection uses it, its foot holding
-  export ([The Collection](../site.md#the-collection)), and `PreviewShell` uses
+  export ([The Collection](../site/collection.md#the-collection)), and `PreviewShell` uses
   the bottom placement below `69rem`.
 - **PanelHead** (`PanelHead.tsx`). The head of every preview and panel:
   an eyebrow in the accent, the title at `--panel-title-size` in the display
@@ -461,11 +461,11 @@ caller styles it.
   `count` shows a plain Count. Filter value chips, the active filters bar, the
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it
-  ([Landing page](../site.md#landing-page), [Detail page](../site.md#detail-page)).
+  ([Landing page](../site/landing.md#landing-page), [Detail page](../site/detail.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message)` in
-  `site/src/lib/toast.ts`). It confirms what a reader did, such as collecting,
+  `site/src/lib/shared/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
-  on every page ([The frame](../site.md#the-frame)): `role="status"`, polite,
+  on every page ([The frame](../site/shell.md#the-frame)): `role="status"`, polite,
   fixed at the bottom center `--toast-offset` above the safe area, in paper on
   ink with the float shadow and `--toast-radius`. `showToast` shows a message
   for 2.6 seconds (`TOAST_MS`), fading and rising in over `--duration-base`;
@@ -474,8 +474,7 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
-- **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
-  same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
+- **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
   `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
   secondary ink. A page renders no `<kbd>` of its own; the scan above fails
@@ -485,7 +484,7 @@ caller styles it.
 
 - `site/src/components/shared/`, with `shared.css`, `card.css`, and
   `media.css`.
-- `site/src/components/templates/` and `site/src/lib/templates.ts`.
+- `site/src/components/templates/`, `site/src/rulesets/dnd-5e-2024/templates/`, and `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts`.
 - `tests/site/shared-components.test.ts` and the component tests beside it in
   `tests/site/`.
 - `site/src/styleguide/StyleGuide.astro`, served at `/styleguide/`.
@@ -498,6 +497,6 @@ caller styles it.
 | Arrange a component differently for one job | Add a named `layout` or `variant` to it, and show it on `/styleguide/` |
 | Render a new kind of table cell | Add an entry to `DataTable`'s cell map |
 | Format a new card footer | Add an entry to `FOOTER_FORMATTERS` in `Card.tsx` |
-| Give a simple type its sheet | Add a config to `lib/templates.ts` ([Templates](../site.md#templates)) |
+| Give a simple type its sheet | Add a config to `site/src/rulesets/<ruleset>/lib/stat-block-configs.ts` ([Templates](../site/templates.md#templates)) |
 | Add a pattern no component covers | Create a general component in `shared/`, add it to [The component set](#the-component-set) and `/styleguide/`, and extend the scan in `tests/site/shared-components.test.ts` |
 | Change a component's look everywhere | Its knobs in `tokens/components.css` ([Extending](../styling.md#extending)) |

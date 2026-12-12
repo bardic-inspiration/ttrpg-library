@@ -1,8 +1,8 @@
-// Search (docs/site.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
+// Search (docs/site/search.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
 // items, deduplication of carded primitives, accent-insensitive matching, highlight ranges, and
 // recent storage.
 import { describe, expect, it } from 'vitest';
-import type { LibraryRecord, Registry } from '../../site/src/lib/gallery/config.ts';
+import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
 import {
   buildSuggestions,
   highlightMatch,
@@ -15,7 +15,7 @@ import {
   searchItems,
   type RulesIndexItem,
   type StorageLike,
-} from '../../site/src/lib/palette.ts';
+} from '#site/lib/search/search.ts';
 
 const registry: Registry = {
   'dnd-5e-2024': {

@@ -61,7 +61,7 @@ lost when a built part is deleted.
 
 ## Checks
 
-`tests/stage-spec.test.ts` checks every track file: front matter with a design
+`tests/repo/track-spec.test.ts` checks every track file: front matter with a design
 issue, dependencies that name other track files with no cycle, a title, the
 sections above in order with Goal and Design present, and every `<type>/<id>`
 under Cases resolving to a library entry. `npm run links` checks citations of

@@ -1,8 +1,8 @@
-// The Collection's wording, grouping, and focus after a removal (docs/site.md#the-collection).
+// The Collection's wording, grouping, and focus after a removal (docs/site/collection.md#the-collection).
 import { describe, expect, it } from 'vitest';
-import { entriesSuffix, focusAfterRemove, groupByType } from '../../site/src/lib/collection.ts';
+import { entriesSuffix, focusAfterRemove, groupByType } from '#site/lib/collection/view.ts';
 
-describe('the Collection (docs/site.md#the-collection)', () => {
+describe('the Collection (docs/site/collection.md#the-collection)', () => {
   it('pluralizes entry counts', () => {
     expect(entriesSuffix(1)).toBe(' entry');
     expect(entriesSuffix(3)).toBe(' entries');

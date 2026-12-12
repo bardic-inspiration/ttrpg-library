@@ -21,67 +21,65 @@ const printLayouts = [
   { id: 'wide', label: 'Wide page: US Letter', width: 'calc(8.5in - 2 * 0.5in)' },
   { id: 'narrow', label: 'Narrow page: 4 × 6 in card', width: 'calc(4in - 2 * 0.3in)' },
 ];
-import SearchIcon from '../icons/Search';
-import FilterIcon from '../icons/Filter';
-import SortIcon from '../icons/Sort';
-import DownloadIcon from '../icons/Download';
-import PrintIcon from '../icons/Print';
-import SetActions from '../components/export/SetActions';
-import CollectionDrawer from '../components/cart/CollectionDrawer';
-import Dialog from '../components/shared/Dialog';
-import Floating from '../components/shared/Floating';
-import PanelHead from '../components/shared/PanelHead';
-import { cartTarget } from '../lib/gallery/selection';
-import Bookmark from '../components/cart/Bookmark';
-import BookmarkIcon from '../icons/Bookmark';
-import PlusIcon from '../icons/Plus';
-import CheckIcon from '../icons/Check';
-import CloseIcon from '../icons/Close';
-import MenuIcon from '../icons/Menu';
-import Button from '../components/shared/Button';
-import SourceBand from '../components/shared/SourceBand.astro';
-import ButtonAstro from '../components/shared/Button.astro';
-import Kbd from '../components/shared/Kbd.astro';
+import SearchIcon from '../icons/Search.tsx';
+import FilterIcon from '../icons/Filter.tsx';
+import SortIcon from '../icons/Sort.tsx';
+import DownloadIcon from '../icons/Download.tsx';
+import PrintIcon from '../icons/Print.tsx';
+import SetActions from '../components/export/SetActions.tsx';
+import CollectionDrawer from '../components/collection/CollectionDrawer.tsx';
+import Dialog from '../components/shared/Dialog.tsx';
+import Floating from '../components/shared/Floating.tsx';
+import PanelHead from '../components/shared/PanelHead.tsx';
+import { collectionTarget } from '../lib/collection/selection.ts';
+import { url } from '../lib/url.ts';
+import Bookmark from '../components/shared/Bookmark.tsx';
+import BookmarkIcon from '../icons/Bookmark.tsx';
+import PlusIcon from '../icons/Plus.tsx';
+import CheckIcon from '../icons/Check.tsx';
+import CloseIcon from '../icons/Close.tsx';
+import MenuIcon from '../icons/Menu.tsx';
+import Button from '../components/shared/Button.tsx';
+import SourceBand from '../components/shared/SourceBand.tsx';
+import Kbd from '../components/shared/Kbd.tsx';
 import Toast from '../components/shared/Toast.astro';
 import SectionHeading from '../components/shared/SectionHeading.astro';
 import Contents from '../components/shared/Contents.astro';
 import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
 import LevelBadge from '../components/shared/LevelBadge.astro';
-import EntryRow from '../components/shared/EntryRow.astro';
-import EntryRowPreact, { RowList } from '../components/shared/EntryRow.tsx';
+import EntryRow, { RowList } from '../components/shared/EntryRow.tsx';
 import PageHero from '../components/shared/PageHero.astro';
-import Sheet from '../components/shared/Sheet.astro';
+import Sheet from '../components/shared/Sheet.tsx';
 import RulesText from '../components/templates/parts/RulesText.astro';
 import Timeline from '../components/templates/parts/Timeline.astro';
 import TimelineItem from '../components/templates/parts/TimelineItem.astro';
 import Tag from '../components/shared/Tag.tsx';
-import { Details, DisclosureButton } from '../components/shared/Disclosure';
-import Disclosure from '../components/shared/Disclosure.astro';
-import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls';
-import SliderAstro from '../components/shared/Slider.astro';
+import { Details, DisclosureButton } from '../components/shared/Disclosure.tsx';
+import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls.tsx';
+import Slider from '../components/shared/Slider.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
-import Card from '../components/shared/Card';
-import CardGallery from '../components/shared/CardGallery';
-import { FilterButtons, FilterControl } from '../components/gallery/Filters';
-import { keyLine } from '../lib/key-line';
-import { phraseBook } from '../lib/phrases';
-import { sourceNames } from '../lib/gallery/list';
-import { isDefaultScope } from '../lib/gallery/state';
+import Card from '../components/shared/Card.tsx';
+import CardGallery from '../components/shared/CardGallery.tsx';
+import { FilterButtons, FilterControl } from '../components/gallery/Filters.tsx';
+import { keyLine } from '../lib/entries/key-line.ts';
+import { phraseBook } from '../lib/data/phrases.ts';
+import { sourceNames } from '../lib/gallery/list.ts';
+import { isDefaultScope } from '../lib/gallery/state.ts';
 import '../components/gallery/gallery.css';
 import sampleArt from '../assets/sample-art.svg';
-import { galleryConfig, type Registry } from '../lib/gallery/config';
-import { parseQuery } from '../lib/gallery/state';
-import { libraryMenu } from '../lib/gallery/menu';
-import registryJson from '../../../config/types.json';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { PROJECT_ROOT } from '../../../scripts/validate/schema.ts';
-import { readTokens, resolveToken, tokensIn, type TokenDecl } from '../lib/design-tokens';
-import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/library';
+import { galleryConfig, type Registry } from '../lib/gallery/config.ts';
+import { parseQuery } from '../lib/gallery/state.ts';
+import { libraryMenu } from '../lib/gallery/menu.ts';
+import registryJson from '#config/types.json';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import { readTokens, resolveToken, tokensIn, type TokenDecl } from './design-tokens.ts';
+import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/data/library.ts';
 import { readFileSync } from 'node:fs';
 import Facts from '../components/shared/Facts.astro';
 import DataTable from '../components/shared/DataTable.tsx';
-import { escapeHtml } from '../lib/markdown';
+import { escapeHtml } from '../lib/entries/markdown.ts';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
 import semanticCss from '../styles/tokens/semantic.css?raw';
 import componentsCss from '../styles/tokens/components.css?raw';
@@ -143,7 +141,7 @@ const filterStates = [
 ];
 const noop = () => {};
 // The Collection, as the header shows it, on a sample Collection.
-const sampleCart = [
+const sampleCollection = [
   { key: 'dnd-5e-2024/creature/cinder-hound', name: 'Cinder Hound', url: '#sg-samples', keyLine: 'CR 2 · Monstrosity' },
   { key: 'dnd-5e-2024/spell/frost-lance', name: 'Frost Lance', url: '#sg-samples', keyLine: 'Level 1 Evocation' },
   { key: 'dnd-5e-2024/creature/ash-wraith', name: 'Ash Wraith', url: '#sg-samples', keyLine: 'CR 5 · Undead' },
@@ -284,7 +282,7 @@ const modes = ['screen', 'capture'] as const;
         <li><DisclosureButton id="sg-disclosure-open" controls="sg-disclosure-open-panel" open onToggle={noop} label="Open" /><div id="sg-disclosure-open-panel">Its panel.</div><code>button, open</code></li>
         <li><DisclosureButton id="sg-disclosure-icon" controls="sg-disclosure-icon-panel" open={false} onToggle={noop} label="Groups in Evocation" iconOnly /><div id="sg-disclosure-icon-panel" hidden></div><code>icon only, named by its label</code></li>
         <li><Details summary="A details disclosure">Its panel, inside it.</Details><code>details, in an island</code></li>
-        <li><Disclosure><span slot="summary">An Astro details disclosure</span>Its panel, inside it.</Disclosure><code>details, on an Astro page</code></li>
+        <li><Details><span slot="summary">An Astro details disclosure</span>Its panel, inside it.</Details><code>details, on an Astro page</code></li>
       </ul>
 
       <h3>Buttons</h3>
@@ -347,7 +345,7 @@ const modes = ['screen', 'capture'] as const;
       <h3>Slider</h3>
       <p class="measure">A native range input with its label and optional tick marks, taking the enclosing type's accent.</p>
       <div data-type="class">
-        <SliderAstro id="sg-slider" label="Class level" min={1} max={20} value={5} ticks={[1, 5, 10, 15, 20]} />
+        <Slider id="sg-slider" label="Class level" min={1} max={20} value={5} ticks={[1, 5, 10, 15, 20]} />
       </div>
 
       <h3>Tabs</h3>
@@ -436,12 +434,12 @@ const modes = ['screen', 'capture'] as const;
       </ul>
       <p class="measure">A <code>ref</code> row is an object a part refers to, a line of inline Markdown after an optional thumbnail; an <code>option</code> row is a listbox option, the active one inverted, its match underlined.</p>
       <RowList variant="ref">
-        <EntryRowPreact variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
-        <EntryRowPreact variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
+        <EntryRow variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
+        <EntryRow variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
       </RowList>
       <div role="listbox" aria-label="Sample options">
-        <EntryRowPreact variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
-        <EntryRowPreact variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
+        <EntryRow variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
+        <EntryRow variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
       </div>
 
       <h3>Tag</h3>
@@ -472,7 +470,7 @@ const modes = ['screen', 'capture'] as const;
       <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
       <div class="cluster">
         <Toast sample="Added Aboleth to your collection" />
-        <ButtonAstro data-sg-toast="Link to Grappled copied">Show a toast</ButtonAstro>
+        <Button data-sg-toast="Link to Grappled copied">Show a toast</Button>
       </div>
 
       <h3>Keyboard hint</h3>
@@ -482,8 +480,8 @@ const modes = ['screen', 'capture'] as const;
       <h3>Source band</h3>
       <p class="measure">Whose an entry is: official in green, homebrew in brown, bordered in a mid tint, linking to its source's page. It sizes to its content; a long name wraps inside the band.</p>
       <div class="cluster">
-        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} />
-        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} />
+        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} href={url('dnd-5e-2024/sources/srd-5-2/')} />
+        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} href={url('dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/')} />
       </div>
     </div>
   </section>
@@ -501,25 +499,25 @@ const modes = ['screen', 'capture'] as const;
       <h3>The Collection</h3>
       <p class="measure">The bookmark on a card, out and in; a detail page's Collection button; the top bar's Collection button; and the drawer, holding entries, with its export foot, and empty.</p>
       <div class="cluster">
-        <Bookmark name="Cinder Hound" inCart={false} />
-        <Bookmark name="Frost Lance" inCart={true} />
+        <Bookmark name="Cinder Hound" collected={false} />
+        <Bookmark name="Frost Lance" collected={true} />
         <Button variant="primary"><PlusIcon /> Add to collection</Button>
         <Button variant="primary" aria-pressed="true"><CheckIcon /> In collection</Button>
       </div>
       <div class="cluster">
-        <CollectionDrawer cart={sampleCart.map((e) => e.key)} describe={async () => sampleCart} id="sg-collection-button" />
+        <CollectionDrawer collection={sampleCollection.map((e) => e.key)} describe={async () => sampleCollection} id="sg-collection-button" />
       </div>
       <div class="cluster sg-drawers">
         <CollectionDrawer
-          cart={sampleCart.map((e) => e.key)}
-          describe={async () => sampleCart}
-          entries={sampleCart}
+          collection={sampleCollection.map((e) => e.key)}
+          describe={async () => sampleCollection}
+          entries={sampleCollection}
           plural={samplePlural}
           id="sg-collection"
           sample
-          foot={() => <SetActions target={cartTarget(sampleCart.map((e) => e.key))} base="/" id="sg-collection-export" />}
+          foot={() => <SetActions target={collectionTarget(sampleCollection.map((e) => e.key))} base="/" id="sg-collection-export" />}
         />
-        <CollectionDrawer cart={[]} describe={async () => []} id="sg-collection-empty" sample />
+        <CollectionDrawer collection={[]} describe={async () => []} id="sg-collection-empty" sample />
       </div>
 
       <h3>Dialog, Floating, and PanelHead</h3>
@@ -617,8 +615,8 @@ const modes = ['screen', 'capture'] as const;
               keyLine={keyLine(phraseBook(record.ruleset), cardInfo(record), record.facets)}
               source={cardSources.get(record.url) ?? ''}
               imageSrc={i === 0 ? sampleArt.src : undefined}
-              inCart={i === 1}
-              onCart={noop}
+              collected={i === 1}
+              onCollect={noop}
             />
           </li>
         ))}
@@ -728,7 +726,7 @@ const modes = ['screen', 'capture'] as const;
 </Base>
 
 <script>
-  import { showToast } from '../lib/toast';
+  import { showToast } from '../lib/shared/toast.ts';
 
   for (const button of document.querySelectorAll<HTMLElement>('[data-sg-toast]')) {
     button.addEventListener('click', () => showToast(button.dataset.sgToast ?? ''));

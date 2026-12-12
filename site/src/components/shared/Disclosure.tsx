@@ -1,7 +1,7 @@
 // The disclosure (docs/site/components.md#component-reference "Disclosure"): one toggle, its chevron on the
 // left, turning down when open. A button disclosure opens a panel the caller renders and names with
-// `controls`; a details disclosure holds its own panel. Disclosure.astro renders the same details
-// markup for Astro pages.
+// `controls`; a details disclosure holds its own panel. Astro pages render Details statically, its
+// `summary` the named slot.
 import type { ComponentChildren, Ref } from 'preact';
 import './shared.css';
 
@@ -43,17 +43,22 @@ export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly
 }
 
 export interface DetailsProps {
-  summary: ComponentChildren;
-  children: ComponentChildren;
+  /** The summary's content; an Astro page passes it as the `summary` slot, which its types can't see. */
+  summary?: ComponentChildren;
+  children?: ComponentChildren;
+  id?: string;
   class?: string;
+  /** Extra classes on the summary. */
+  summaryClass?: string;
+  'data-type'?: string;
   open?: boolean;
 }
 
 /** A disclosure that holds its panel: a `<details>` whose summary is the toggle. */
-export function Details({ summary, children, class: extra, open }: DetailsProps) {
+export function Details({ summary, children, id, class: extra, summaryClass, 'data-type': type, open }: DetailsProps) {
   return (
-    <details class={extra} open={open}>
-      <summary class="disclosure">
+    <details class={extra} id={id} data-type={type} open={open}>
+      <summary class={['disclosure', summaryClass].filter(Boolean).join(' ')}>
         <Chevron />
         {summary}
       </summary>

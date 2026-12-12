@@ -2,13 +2,13 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import config from '../../config/export.json' with { type: 'json' };
-import { configuredExporters, exportersFor, modules } from '../../site/src/exporters/index.ts';
-import { rawFileUrl } from '../../site/src/exporters/io.ts';
-import { dateStamp, json } from '../../site/src/exporters/json.ts';
-import { open5e } from '../../site/src/exporters/open5e.ts';
-import type { ExportFile, ExportItem } from '../../site/src/exporters/types.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import config from '#config/export.json' with { type: 'json' };
+import { configuredExporters, exportersFor, modules } from '#site/exporters/index.ts';
+import { rawFileUrl } from '#site/exporters/io.ts';
+import { dateStamp, json } from '#site/exporters/json.ts';
+import { open5e } from '#site/exporters/open5e.ts';
+import type { ExportFile, ExportItem } from '#site/exporters/types.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const lib = await fixtureLibrary();
 const item = (id: string): ExportItem => {
@@ -68,7 +68,7 @@ describe('exporter registry (docs/export.md#exporter-interface)', () => {
 
   it('has exactly one module file per registered exporter', async () => {
     const dir = join(import.meta.dirname, '../../site/src/exporters');
-    const files = (await readdir(dir)).filter((f) => !['index.ts', 'io.ts', 'types.ts'].includes(f));
+    const files = (await readdir(dir)).filter((f) => !['index.ts', 'io.ts', 'types.ts', 'capture.ts', 'zip.ts'].includes(f));
     expect(files.map((f) => f.replace(/\.ts$/, '')).sort()).toEqual(Object.keys(modules).sort());
   });
 });

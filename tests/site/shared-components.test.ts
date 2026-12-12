@@ -8,30 +8,24 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { createContainer } from './container.ts';
-import Button from '../../site/src/components/shared/Button.tsx';
-import ButtonAstro from '../../site/src/components/shared/Button.astro';
-import CardLink, { linkedCard } from '../../site/src/components/shared/CardLink.tsx';
-import { Details, DisclosureButton } from '../../site/src/components/shared/Disclosure.tsx';
-import DisclosureAstro from '../../site/src/components/shared/Disclosure.astro';
-import SourceBand from '../../site/src/components/shared/SourceBand.tsx';
-import SourceBandAstro from '../../site/src/components/shared/SourceBand.astro';
-import EntryRow from '../../site/src/components/shared/EntryRow.astro';
-import EntryRowPreact from '../../site/src/components/shared/EntryRow.tsx';
-import Dialog from '../../site/src/components/shared/Dialog.tsx';
-import PanelHead from '../../site/src/components/shared/PanelHead.tsx';
-import SectionHeading from '../../site/src/components/shared/SectionHeading.astro';
-import Tag from '../../site/src/components/shared/Tag.tsx';
-import Kbd from '../../site/src/components/shared/Kbd.tsx';
-import KbdAstro from '../../site/src/components/shared/Kbd.astro';
-import Toast from '../../site/src/components/shared/Toast.astro';
-import { Chip, PressButton, Segmented, SortButton } from '../../site/src/components/shared/Controls.tsx';
-import Popover from '../../site/src/components/shared/Popover.tsx';
-import Count from '../../site/src/components/shared/Count.tsx';
-import CalloutAstro from '../../site/src/components/shared/Callout.astro';
-import Slider from '../../site/src/components/shared/Slider.tsx';
-import SliderAstro from '../../site/src/components/shared/Slider.astro';
-import TabsAstro from '../../site/src/components/shared/Tabs.astro';
+import { createContainer } from '#tests/support/container.ts';
+import Button from '#site/components/shared/Button.tsx';
+import CardLink, { linkedCard } from '#site/components/shared/CardLink.tsx';
+import { Details, DisclosureButton } from '#site/components/shared/Disclosure.tsx';
+import SourceBand from '#site/components/shared/SourceBand.tsx';
+import EntryRow from '#site/components/shared/EntryRow.tsx';
+import Dialog from '#site/components/shared/Dialog.tsx';
+import PanelHead from '#site/components/shared/PanelHead.tsx';
+import SectionHeading from '#site/components/shared/SectionHeading.astro';
+import Tag from '#site/components/shared/Tag.tsx';
+import Kbd from '#site/components/shared/Kbd.tsx';
+import Toast from '#site/components/shared/Toast.astro';
+import { Chip, PressButton, Segmented, SortButton } from '#site/components/shared/Controls.tsx';
+import Popover from '#site/components/shared/Popover.tsx';
+import Count from '#site/components/shared/Count.tsx';
+import CalloutAstro from '#site/components/shared/Callout.astro';
+import Slider from '#site/components/shared/Slider.tsx';
+import TabsAstro from '#site/components/shared/Tabs.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -58,7 +52,7 @@ const OWN_MARKUP: [string, RegExp][] = [
   ['a keyboard hint', /<kbd\b/],
   ['a dialog', /<dialog\b/],
   ['a floating panel', /role=["']dialog["']/],
-  ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|palette__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
+  ['a preview head', /\b(?:preview-pane__(?:top|key|name|close)|hover-preview__(?:eyebrow|title)|search-dialog__preview-(?:eyebrow|title)|collection__(?:heading|title))\b/],
   ['a count', COUNT],
   ['a card grid', /\bcard-grid\b/],
   ['a table', /<table\b/],
@@ -106,13 +100,13 @@ describe('pages build interaction patterns only through the shared components', 
   });
 
   it('renders a ref row and an option row', () => {
-    const ref = renderToString(h(EntryRowPreact, { variant: 'ref', html: '2 <a href="/x/">Ogre</a>' }));
+    const ref = renderToString(h(EntryRow, { variant: 'ref', html: '2 <a href="/x/">Ogre</a>' }));
     expect(ref).toBe('<li class="entry-row entry-row--ref"><span><!--$-->2 <a href="/x/">Ogre</a></span></li>'.replace('<!--$-->', ''));
-    const option = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o1', href: '/x/', name: 'Ogre', query: 'og', keyLine: 'Creature', type: 'creature', active: true }));
+    const option = renderToString(h(EntryRow, { variant: 'option', id: 'o1', href: '/x/', name: 'Ogre', query: 'og', keyLine: 'Creature', type: 'creature', active: true }));
     expect(option).toContain('role="option"');
     expect(option).toContain('aria-selected="true"');
     expect(option).toContain('<mark class="entry-row__match">Og</mark>re');
-    const plain = renderToString(h(EntryRowPreact, { variant: 'option', id: 'o2', name: 'Recent Searches', active: false }));
+    const plain = renderToString(h(EntryRow, { variant: 'option', id: 'o2', name: 'Recent Searches', active: false }));
     expect(plain).toMatch(/^<div[^>]*role="option"/);
   });
 
@@ -164,32 +158,27 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(html).toBe('<button type="button" class="disclosure disclosure--icon" aria-expanded="true" aria-controls="p" aria-label="Groups in Evocation"><span class="chevron" aria-hidden="true"></span></button>');
   });
 
-  it('renders the same details disclosure from Preact and from Astro', async () => {
-    const preact = renderToString(h(Details, { class: 'x', summary: 'More', children: 'Body' }));
-    const container = await AstroContainer.create();
-    const astro = await container.renderToString(DisclosureAstro, { props: { class: 'x' }, slots: { summary: 'More', default: 'Body' } });
-    expect(preact).toBe('<details class="x"><summary class="disclosure"><span class="chevron" aria-hidden="true"></span>More</summary>Body</details>');
-    expect(astro).toBe(preact);
+  it('renders a details disclosure, with an id, a type, and extra summary classes when given', () => {
+    expect(renderToString(h(Details, { class: 'x', summary: 'More', children: 'Body' }))).toBe(
+      '<details class="x"><summary class="disclosure"><span class="chevron" aria-hidden="true"></span>More</summary>Body</details>',
+    );
+    expect(renderToString(h(Details, { class: 'x', id: 'd', 'data-type': 'spell', summaryClass: 'y', open: true, summary: 'More', children: 'Body' }))).toBe(
+      '<details class="x" id="d" data-type="spell" open><summary class="disclosure y"><span class="chevron" aria-hidden="true"></span>More</summary>Body</details>',
+    );
   });
 
-  it('renders each button variant, from Preact and from Astro alike', async () => {
-    const container = await AstroContainer.create();
+  it('renders each button variant', () => {
     for (const variant of ['primary', 'secondary'] as const) {
-      const preact = renderToString(h(Button, { variant, children: 'Go' }));
-      expect(preact).toBe(`<button type="button" class="button button--${variant}">Go</button>`);
-      expect(await container.renderToString(ButtonAstro, { props: { variant }, slots: { default: 'Go' } })).toBe(preact);
+      expect(renderToString(h(Button, { variant, children: 'Go' }))).toBe(`<button type="button" class="button button--${variant}">Go</button>`);
     }
     expect(renderToString(h(Button, { variant: 'icon', label: 'Download', children: '↓' }))).toBe('<button type="button" class="button button--icon" aria-label="Download">↓</button>');
   });
 
-  it('renders a ghost button, with a label as an icon alone, from Preact and from Astro alike', async () => {
-    const container = await AstroContainer.create();
-    const labelled = renderToString(h(Button, { variant: 'ghost', children: 'Copy link' }));
-    expect(labelled).toBe('<button type="button" class="button button--ghost">Copy link</button>');
-    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost' }, slots: { default: 'Copy link' } })).toBe(labelled);
-    const icon = renderToString(h(Button, { variant: 'ghost', label: 'Contents', children: '≡' }));
-    expect(icon).toBe('<button type="button" class="button button--ghost button--icon" aria-label="Contents">≡</button>');
-    expect(await container.renderToString(ButtonAstro, { props: { variant: 'ghost', label: 'Contents' }, slots: { default: '≡' } })).toBe(icon);
+  it('renders a ghost button, with a label as an icon alone', () => {
+    expect(renderToString(h(Button, { variant: 'ghost', children: 'Copy link' }))).toBe('<button type="button" class="button button--ghost">Copy link</button>');
+    expect(renderToString(h(Button, { variant: 'ghost', label: 'Contents', children: '≡' }))).toBe(
+      '<button type="button" class="button button--ghost button--icon" aria-label="Contents">≡</button>',
+    );
   });
 
   it('renders a Count as a pill or plain, marking zero and completing the number for a screen reader', () => {
@@ -198,12 +187,10 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(renderToString(h(Count, { value: 12, variant: 'plain', hint: 'entries' }))).toBe('<span class="count count--plain">12<span class="visually-hidden"> entries</span></span>');
   });
 
-  it('renders a count badge after a button’s content, from Preact and from Astro alike, marking a zero count', async () => {
-    const container = await createContainer();
+  it('renders a count badge after a button’s content, marking a zero count', () => {
     for (const count of [3, 0]) {
       const preact = renderToString(h(Button, { variant: 'primary', count, children: 'Collection' }));
       expect(preact).toBe(`<button type="button" class="button button--primary">Collection<span class="count count--pill"${count === 0 ? ' data-count="0"' : ''}>${count}</span></button>`);
-      expect(await container.renderToString(ButtonAstro, { props: { variant: 'primary', count }, slots: { default: 'Collection' } })).toBe(preact);
     }
   });
 
@@ -213,11 +200,8 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     );
   });
 
-  it('renders a keyboard hint, from Preact and from Astro alike', async () => {
-    const container = await AstroContainer.create();
-    const preact = renderToString(h(Kbd, { children: 'Esc' }));
-    expect(preact).toBe('<kbd class="kbd">Esc</kbd>');
-    expect(await container.renderToString(KbdAstro, { slots: { default: 'Esc' } })).toBe(preact);
+  it('renders a keyboard hint', () => {
+    expect(renderToString(h(Kbd, { children: 'Esc' }))).toBe('<kbd class="kbd">Esc</kbd>');
   });
 
   it('renders the toast as one polite status region, and its style guide sample as no live region', async () => {
@@ -231,19 +215,16 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(renderToString(h(CardLink, { href: '/x/', children: 'Name' }))).toBe('<a class="card-link" href="/x/">Name</a>');
   });
 
-  it('renders the same source band from Preact and Astro, official in green and homebrew in brown, with a solid status tag, linking to its source page', async () => {
-    const container = await createContainer();
+  it('renders the source band, official in green and homebrew in brown, with a solid status tag, linking to its source page', () => {
     const official = { official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' };
-    const preact = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
-    expect(preact).toBe(
+    const html = renderToString(h(SourceBand, { band: official, href: '/dnd-5e-2024/sources/srd-5-2/' }));
+    expect(html).toBe(
       '<a class="source-band source-band--official" href="/dnd-5e-2024/sources/srd-5-2/"><span class="tag tag--status tag--official tag--solid">Official</span><span class="source-band__name">SRD 5.2</span><span class="source-band__by">by Wizards of the Coast</span></a>',
     );
-    expect(await container.renderToString(SourceBandAstro, { props: { band: official } })).toBe(preact);
     const homebrew = { official: false, name: 'Uncollected homebrew', author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/uncollected-bardic-inspiration/' };
     const brown = renderToString(h(SourceBand, { band: homebrew, href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/' }));
     expect(brown).toContain('class="source-band source-band--homebrew"');
     expect(brown).toContain('<span class="tag tag--status tag--homebrew tag--solid">Homebrew</span>');
-    expect(await container.renderToString(SourceBandAstro, { props: { band: homebrew } })).toBe(brown);
   });
 
   it('renders a section heading: its heading, its description, and its action naming its section for assistive technology', async () => {
@@ -257,27 +238,22 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(await container.renderToString(SectionHeading, { props: { id: 'r', title: 'Recently added' } })).toBe('<div class="section-heading section-heading--page"><h2 class="section-heading__title" id="r">Recently added</h2></div>');
   });
 
-  it('renders an entry row: its name, its key line, and its second line, in its type’s accent', async () => {
-    const container = await AstroContainer.create();
-    expect(await container.renderToString(EntryRow, { props: { href: '/a/', name: 'Aboleth', keyLine: 'CR 10 · Aberration' } })).toBe(
+  it('renders an entry row: its name, its key line, and its second line, in its type’s accent', () => {
+    expect(renderToString(h(EntryRow, { href: '/a/', name: 'Aboleth', keyLine: 'CR 10 · Aberration' }))).toBe(
       '<li class="entry-row"><a href="/a/"><span class="entry-row__name">Aboleth</span><span class="entry-row__key">CR 10 · Aberration</span></a></li>',
     );
-    expect(await container.renderToString(EntryRow, { props: { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew · bardic-inspiration', type: 'character' } })).toBe(
+    expect(renderToString(h(EntryRow, { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew · bardic-inspiration', type: 'character' }))).toBe(
       '<li class="entry-row" data-type="character"><a href="/b/"><span class="entry-row__name">Aldric</span><span class="entry-row__key">Wizard 6</span><span class="entry-row__line">Uncollected homebrew · bardic-inspiration</span></a></li>',
     );
   });
 
-  it('renders the same entry row from Preact and from Astro, including cross-source tagging, overflow, and Preact actions', async () => {
-    const container = await createContainer();
-    const props = { href: '/b/', name: 'Aldric', keyLine: 'Wizard 6', line: 'Uncollected homebrew', type: 'character' };
-    expect(renderToString(h(EntryRowPreact, props))).toBe(await container.renderToString(EntryRow, { props }));
+  it('renders an entry row with cross-source tagging, overflow, and an action', () => {
     const cross = { href: '/c/', name: 'Bramble Scale Mail', keyLine: 'Uncommon Armor', type: 'item', source: { official: false, name: 'Bardic Compendium' }, overflow: true };
-    const crossHtml = renderToString(h(EntryRowPreact, cross));
+    const crossHtml = renderToString(h(EntryRow, cross));
     expect(crossHtml).toBe(
       '<li class="entry-row entry-row--homebrew" data-type="item" data-overflow><a href="/c/"><span class="entry-row__name">Bramble Scale Mail</span><span class="entry-row__key">Uncommon Armor</span><span class="entry-row__line entry-row__source"><span class="tag tag--status tag--homebrew">Homebrew</span><span>Bardic Compendium</span></span></a></li>',
     );
-    expect(await container.renderToString(EntryRow, { props: cross })).toBe(crossHtml);
-    expect(renderToString(h(EntryRowPreact, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
+    expect(renderToString(h(EntryRow, { href: '/a/', name: 'Aboleth', action: h(Button, { variant: 'icon', label: 'Remove Aboleth', children: '×' }) }))).toBe(
       '<li class="entry-row entry-row--action"><a href="/a/"><span class="entry-row__name">Aboleth</span></a><button type="button" class="button button--icon" aria-label="Remove Aboleth">×</button></li>',
     );
   });
@@ -315,7 +291,7 @@ describe('the shared components (docs/site/components.md#component-reference)', 
 
 
   it('covers the card with the card link only in a card with `linked-card`', () => {
-    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    const css = readFileSync(join(SRC, 'components/shared/styles/card-link.css'), 'utf8');
     expect(css).toMatch(/\.linked-card \.card-link \{\s*&::after \{\s*content: '';\s*position: absolute;\s*inset: 0;/);
     expect(css).not.toMatch(/^\s*\.card-link \{/m);
   });
@@ -374,11 +350,11 @@ describe('the shared components (docs/site/components.md#component-reference)', 
       '<div class="callout callout--read-aloud"><div class="callout__body">Read this.</div></div>',
     );
   });
-  it('renders the same slider from Preact and from Astro', async () => {
-    const container = await AstroContainer.create();
-    const props = { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] };
-    const preact = renderToString(h(Slider, props)).replace(/<input([^>]*)\/>/g, '<input$1>');
-    expect(await container.renderToString(SliderAstro, { props })).toBe(preact);
+  it('renders a slider: its label, its range input, and its ticks', () => {
+    const html = renderToString(h(Slider, { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] }));
+    expect(html).toBe(
+      '<div class="slider"><label class="slider__label" for="lvl">Level</label><div class="slider__control"><input id="lvl" class="slider__input" type="range" min="1" max="20" value="5"/><div class="slider__ticks" aria-hidden="true"><span>1</span><span>10</span><span>20</span></div></div></div>',
+    );
   });
 
   it('renders Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {

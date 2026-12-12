@@ -1,9 +1,9 @@
-// Gallery filtering, search, sort, and chips (docs/site.md#gallery).
+// Gallery filtering, search, sort, and chips (docs/site/gallery.md#gallery).
 import { beforeAll, describe, expect, it } from 'vitest';
-import { galleryConfig, sortChoices, type GalleryConfig, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
-import { bounds, chips, computeView, hasValues, sortRecords, withoutFilter } from '../../../site/src/lib/gallery/view.ts';
-import { displayValue } from '../../../site/src/lib/gallery/values.ts';
+import { galleryConfig, sortChoices, type GalleryConfig, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { parseQuery } from '#site/lib/gallery/state.ts';
+import { bounds, chips, computeView, hasValues, sortRecords, withoutFilter } from '#site/lib/gallery/view.ts';
+import { displayValue } from '#site/lib/gallery/values.ts';
 import { fixtureRecords, record, registry, whole } from './helpers.ts';
 
 let reg: Registry;
@@ -131,7 +131,7 @@ describe('a range facet over a span (docs/site.md#type-registry)', () => {
   });
 });
 
-describe('the spec cases for name search (docs/site.md#gallery "Search")', () => {
+describe('the spec cases for name search (docs/site/gallery.md#gallery "Search")', () => {
   it('finds the Barbarian by "barb" but not by "rage", a feature it names', () => {
     const barbarian = [record({ id: 'barbarian', type: 'class', name: 'Barbarian', summary: 'A fierce warrior fueled by Rage.' })];
     expect(view(barbarian, library, '?q=barb&f.type=class')).toEqual(['Barbarian']);

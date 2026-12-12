@@ -1,7 +1,7 @@
 // The preview pane in `npm run a11y` (docs/styling.md#accessibility): on a type's page, Enter on the
 // first row or card opens its preview, which axe then checks open, beside the results at a desktop's
 // width and as a sheet at a tablet's; Escape closes it and returns focus to the row
-// (docs/site.md#gallery "The preview pane", "Keyboard").
+// (docs/site/gallery.md#gallery "The preview pane", "Keyboard").
 
 import type { Page } from 'playwright';
 

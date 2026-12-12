@@ -1,4 +1,4 @@
-// The shared preview shell (docs/site.md#gallery "The preview pane", docs/site.md#rules-pages):
+// The shared preview shell (docs/site/gallery.md#gallery "The preview pane", docs/site/rules.md#rules-pages):
 // from 69rem (`PANE_QUERY`), a sticky pane beside the list with a sticky head, scrolling body, and
 // optional foot; below it, the shared Dialog risen from the bottom as a modal sheet. Escape and
 // closing restore focus via `returnFocus`.

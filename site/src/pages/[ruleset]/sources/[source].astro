@@ -1,10 +1,10 @@
 ---
-// A source's page (docs/site.md#source-pages): one per source in each ruleset's contents sidebar.
+// A source's page (docs/site/landing.md#source-pages): one per source in each ruleset's contents sidebar.
 import type { GetStaticPaths } from 'astro';
-import Base from '../../../layouts/Base.astro';
-import SourcePage from '../../../components/source/SourcePage.astro';
-import { loadSourcePages } from '../../../lib/landing-load';
-import type { Registry } from '../../../lib/gallery/config';
+import Base from '#site/layouts/Base.astro';
+import SourcePage from '#site/components/landing/SourcePage.astro';
+import { loadSourcePages } from '#site/lib/landing/load.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
 import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() => {

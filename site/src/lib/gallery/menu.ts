@@ -1,8 +1,8 @@
-// The Library's menu (docs/site.md#gallery "Filters"): the Type dropdown's options, Sources, with
+// The Library's menu (docs/site/gallery.md#gallery "Filters"): the Type dropdown's options, Sources, with
 // Official and Homebrew and the homebrew sources and authors, and the active type's filters, flat,
 // each in its registry control. Pure, so the island only renders it.
 
-import { HOMEBREW, PUBLISHER, isOfficial } from '../../../../rulesets/module.ts';
+import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { AUTHOR, SOURCE, activeType, filterDef, isScopePath, type FilterDef, type GalleryConfig, type LibraryRecord, type TypeInfo, typeKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, valueAt } from './values.ts';
@@ -136,7 +136,7 @@ function sourcesMenu(config: GalleryConfig, state: GalleryState, records: Librar
 }
 
 /**
- * The Library's menu (docs/site.md#gallery "Filters"). The Type dropdown lists the types with
+ * The Library's menu (docs/site/gallery.md#gallery "Filters"). The Type dropdown lists the types with
  * entries, and the active one, each counting its entries under the search and Sources. The
  * active type's filters follow its registry `filters`, each listing its own entries' values,
  * counted under the search and every other filter.

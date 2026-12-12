@@ -1,16 +1,16 @@
-// dnd-5e-2024 maps (docs/rulesets.md#maps) and their diagrams (docs/content-model.md#map-diagrams):
+// dnd-5e-2024 maps (docs/rulesets/dnd-5e-2024.md#maps) and their diagrams (docs/content-model.md#map-diagrams):
 // the spec's dungeon and town cases validate, and a broken diagram fails on each of its faults. The
-// index gives a map's card its diagram and scale (docs/site.md#gallery "Cards").
+// index gives a map's card its diagram and scale (docs/site/gallery.md#gallery "Cards").
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import { checkDiagram } from '../../../scripts/validate/diagram.ts';
-import { checkMapDiagram } from '../../../scripts/validate/library.ts';
-import { ruleset } from '../../../rulesets/dnd-5e-2024/index.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { checkDiagram } from '#lib/diagram/check.ts';
+import { checkMapDiagram } from '#scripts/validate/library.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

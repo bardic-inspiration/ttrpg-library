@@ -1,15 +1,15 @@
 ---
-// A type's page (docs/site.md#pages-and-navigation, docs/site.md#gallery): its chapter as an eyebrow,
+// A type's page (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery): its chapter as an eyebrow,
 // its plural as the h1, then the ruleset's list fixed to the type. One page per registered type; a former key of a renamed type builds a
 // redirect page to the current type's (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
-import Base from '../../../layouts/Base.astro';
-import GalleryIsland from '../../../components/gallery/GalleryIsland.astro';
-import { formerTypes } from '../../../lib/redirects';
-import { typePath } from '../../../lib/gallery/library-url';
-import type { Registry } from '../../../lib/gallery/config';
-import { url } from '../../../lib/url';
-import { MORE } from '../../../lib/contents';
+import Base from '#site/layouts/Base.astro';
+import GalleryIsland from '#site/components/gallery/GalleryIsland.astro';
+import { formerTypes } from '#site/lib/data/redirects.ts';
+import { typePath } from '#site/lib/gallery/library-url.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { url } from '#site/lib/url.ts';
+import { MORE } from '#site/lib/shell/sidebar.ts';
 import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() => {

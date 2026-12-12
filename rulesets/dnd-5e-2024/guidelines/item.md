@@ -1,7 +1,7 @@
 # Item guideline (dnd-5e-2024)
 
 How to write a `item` entry. The schema is
-`schemas/item.schema.json` and [Items](../../../docs/rulesets.md#items) lists every field. This file
+`schemas/item.schema.json` and [Items](../../../docs/rulesets/dnd-5e-2024.md#items) lists every field. This file
 covers what the schema can't: voice, names, balance, prose, and when an item
 needs a dependency entry.
 
@@ -53,7 +53,7 @@ Exemplar (summary, description, and effect):
   SRD item of nearly that name). An item that does what an SRD item does is a
   duplicate; ref or name the SRD item instead.
 - A weapon or armor item names its kind in `baseItem`, not only in its name:
-  links to equipment the template words ([Items](../../../docs/rulesets.md#items)).
+  links to equipment the template words ([Items](../../../docs/rulesets/dnd-5e-2024.md#items)).
   a `oneOf` list naming `equipment/longsword` reads "Longsword"; an `any`
   list naming `equipment/medium-armor` reads "Any Medium Armor"; `except`
   leaves out items of an `any` group. Name groups under `any` and single
@@ -64,7 +64,7 @@ Exemplar (summary, description, and effect):
 ## Balance targets
 
 These are this library's own targets, not SRD tables. CI doesn't enforce them;
-review does ([Consistency checks](../../../docs/rulesets.md#consistency-checks)). Choose `rarity` from what the item does, not the
+review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Choose `rarity` from what the item does, not the
 other way round.
 
 | Rarity | Flat bonus (attack, damage, AC, saves) | Spells it casts (highest level) | Spell save DC / spell attack bonus | Extra damage per hit | Charges |
@@ -102,7 +102,7 @@ More guidance:
 - **Modifiers.** An item with a flat, always-on effect on a character's
   numbers (Armor Class, saving throws, ability checks, a score, or its own
   attacks) declares it in `modifiers` as well as in `effect`
-  ([Item modifiers](../../../docs/rulesets.md#item-modifiers)). An effect
+  ([Item modifiers](../../../docs/rulesets/dnd-5e-2024.md#item-modifiers)). An effect
   used in play stays in `effect` only.
 - **Cursed.** A cursed item still has a real benefit, and the curse is a cost
   worth weighing. Set `cursed` and describe the curse in `effect`.
@@ -126,7 +126,7 @@ authored, so write them as numbers.
 - Markdown subset only ([Text fields](../../../docs/content-model.md#text-fields)): paragraphs, bold, italic, lists, and
   pipe tables. No headings or links. Italicize spell names: *Frost Lance*.
   A named property starts with a bold-italic inline heading:
-  `***Regaining Charges.***` ([Templates](../../../docs/site.md#templates)).
+  `***Regaining Charges.***` ([Templates](../../../docs/site/templates.md#templates)).
 - Don't use braces in item text except for a `{ref:<type>/<id>}` link
   ([References](../../../docs/content-model.md#references)). The derived-number tokens are a creature feature and don't
   render here.
@@ -159,7 +159,7 @@ string.
 ### Stat blocks the item prints
 
 Some items bring a creature into play. Decide where its stat block lives
-([Spells](../../../docs/rulesets.md#spells)):
+([Spells](../../../docs/rulesets/dnd-5e-2024.md#spells)):
 
 - **A creature that stands on its own** is its own creature entry. Link it
   from `effect` with `{ref:creature/<id>}`. If it's new, write it to

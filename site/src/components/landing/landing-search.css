@@ -1,6 +1,6 @@
 /*
- * The landing page's wide search (docs/site.md#landing-page): its form without JavaScript, then the
- * search field (header/search.css), resting on "Look up anything:" and a fading entry name.
+ * The landing page's wide search (docs/site/landing.md#landing-page): its form without JavaScript, then the
+ * search field (search/search.css), resting on "Look up anything:" and a fading entry name.
  */
 @layer components {
   .landing__search {

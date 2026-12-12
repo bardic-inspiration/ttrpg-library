@@ -1,24 +1,24 @@
-// dnd-5e-2024 encounters (docs/rulesets.md#encounters), built of an arrangement's parts
+// dnd-5e-2024 encounters (docs/rulesets/dnd-5e-2024.md#encounters), built of an arrangement's parts
 // (docs/content-model.md#arrangements): the spec's bandit attack, boss fight, and SRD budget rosters validate,
 // and a malformed part, roster, or spawn table fails. Refs in parts are inventory, labeled apart from rules refs.
-// Difficulty (docs/rulesets.md#encounter-difficulty) gives the spec's budget examples and mixed party.
+// Difficulty (docs/rulesets/dnd-5e-2024.md#encounter-difficulty) gives the spec's budget examples and mixed party.
 import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
-import { buildIndex } from '../../../scripts/build-index/index.ts';
-import { validateLibrary } from '../../../scripts/validate/index.ts';
-import Gallery from '../../../site/src/components/gallery/Gallery.tsx';
-import { galleryConfig, type LibraryRecord, type Registry } from '../../../site/src/lib/gallery/config.ts';
-import { parseQuery } from '../../../site/src/lib/gallery/state.ts';
-import { computeView } from '../../../site/src/lib/gallery/view.ts';
-import registryJson from '../../../config/types.json' with { type: 'json' };
-import { ruleset, tables } from '../../../rulesets/dnd-5e-2024/index.ts';
-import { countSpan, lowestCount } from '../../../rulesets/dnd-5e-2024/encounters.ts';
-import { difficultyOf, partyBudget } from '../../../rulesets/dnd-5e-2024/difficulty.ts';
-import { linkedLibrary, type LinkedEntry } from '../../../rulesets/module.ts';
-import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '../../helpers.ts';
+import { buildIndex } from '#scripts/build-index/index.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import Gallery from '#site/components/gallery/Gallery.tsx';
+import { galleryConfig, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
+import { parseQuery } from '#site/lib/gallery/state.ts';
+import { computeView } from '#site/lib/gallery/view.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { countSpan, lowestCount } from '#rulesets/dnd-5e-2024/encounters.ts';
+import { difficultyOf, partyBudget } from '#rulesets/dnd-5e-2024/difficulty.ts';
+import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
+import { FIXTURES, fixtureDependencies, libraryWithout, tempLibrary } from '#tests/support/helpers.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const CONTENT = join(ROOT, 'content/dnd-5e-2024');

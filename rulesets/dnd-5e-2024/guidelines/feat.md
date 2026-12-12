@@ -1,7 +1,7 @@
 # Feat guideline (dnd-5e-2024)
 
 How to write a `feat` entry. The schema is `schemas/feat.schema.json` and
-[Feats](../../../docs/rulesets.md#feats) describes it. This file covers what
+[Feats](../../../docs/rulesets/dnd-5e-2024.md#feats) describes it. This file covers what
 the schema can't: category, names, power, prose, and links.
 
 These rules are for custom feats. An SRD feat is reproduced faithfully

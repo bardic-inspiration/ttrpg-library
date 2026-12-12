@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { deriveCreature } from '../../rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
-import type { CreatureStats } from '../../rulesets/dnd-5e-2024/types.ts';
+import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { hpLine } from '#rulesets/dnd-5e-2024/lines.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import {
   abilityRows,
   actionBlock,
@@ -9,7 +10,6 @@ import {
   defenseLines,
   gearLine,
   formatCr,
-  hpLine,
   initiativeLine,
   languagesLine,
   sensesLine,
@@ -18,12 +18,12 @@ import {
   speedLine,
   spellcastingBlock,
   type ActionBlock,
-} from '../../site/src/lib/creature.ts';
-import { cinderHound } from '../helpers.ts';
+} from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
+import { cinderHound } from '#tests/support/helpers.ts';
 
 const plain = (block: ActionBlock) => `${block.name}. ${block.body}`;
 
-describe('creature stat block text (docs/rulesets.md#creatures)', () => {
+describe('creature stat block text (docs/rulesets/dnd-5e-2024.md#creatures)', () => {
   it('renders the cinder hound as the spec shows it', async () => {
     const s = (await cinderHound()).stats as CreatureStats;
     const d = deriveCreature(s, tables);
@@ -145,7 +145,7 @@ describe('creature stat block text (docs/rulesets.md#creatures)', () => {
     expect(plain(actionBlock(s.actions![0]!, d.actions[0], d))).toBe(
       'Slam. *Melee Attack Roll:* \u22121, reach 5 ft. *Hit:* 6 (2d8 \u2212 3) Bludgeoning damage.',
     );
-    // Display only: the derived values keep ASCII hyphens (docs/rulesets.md#creatures).
+    // Display only: the derived values keep ASCII hyphens (docs/rulesets/dnd-5e-2024.md#creatures).
     expect(d.hp.formula).toBe('5d8 - 5');
     expect(d.actions[0]!.damage[0]!.display).toBe('6 (2d8 - 3)');
   });
@@ -218,7 +218,7 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
       'The acolyte casts one of the following spells, using Wisdom as the spellcasting ability (+3 to hit with spell attacks):',
     );
   });
-  it('joins prose that starts with a dash straight onto the damage (docs/rulesets.md#creatures)', async () => {
+  it('joins prose that starts with a dash straight onto the damage (docs/rulesets/dnd-5e-2024.md#creatures)', async () => {
     const { s, d } = await build({
       actions: [{ name: 'Bite', kind: 'melee-attack', ability: 'str', reach: 5, damage: [{ dice: '1d8', ability: 'str', type: 'piercing' }], onHit: '—or {dmg:2d8+str:piercing} if the target is Grappled—plus {dmg:1d8:acid}.' }],
     });
@@ -290,7 +290,7 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
     expect(sizeTypeLine(s)).toBe('Medium Swarm of Tiny Beasts, Unaligned');
     expect(sizeTypeLine({ ...s, creatureType: 'undead', alignment: 'neutral evil' })).toBe('Medium Swarm of Tiny Undead, Neutral Evil');
   });
-  it('prints condition immunities as links, a qualifier as the ref’s note (#166, docs/rulesets.md#creatures)', async () => {
+  it('prints condition immunities as links, a qualifier as the ref’s note (#166, docs/rulesets/dnd-5e-2024.md#creatures)', async () => {
     const { s } = await build({
       immunities: { damage: ['poison'], conditions: [{ ref: 'condition/charmed', note: 'except from its vampire master' }, { ref: 'condition/poisoned' }] },
     });
@@ -298,7 +298,7 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
       { label: 'Immunities', value: 'Poison; {ref:condition/charmed} (except from its vampire master), {ref:condition/poisoned}', markdown: true },
     ]);
   });
-  it('prints gear refs as links, a count as a plural with the count in parentheses (docs/rulesets.md#creatures)', async () => {
+  it('prints gear refs as links, a count as a plural with the count in parentheses (docs/rulesets/dnd-5e-2024.md#creatures)', async () => {
     const { s } = await build({
       gear: ['Wand', { ref: 'equipment/breastplate' }, { ref: 'equipment/javelin', count: 6 }, { ref: 'equipment/shield', note: 'spiked' }],
     });

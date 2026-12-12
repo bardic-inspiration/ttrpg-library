@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/character.schema.json",
-  "title": "dnd-5e-2024 character stats (docs/rulesets.md#characters)",
+  "title": "dnd-5e-2024 character stats (docs/rulesets/dnd-5e-2024.md#characters)",
   "description": "A ready-made build at one level: refs to library entries plus the choices the build makes. Stored inputs only; the level, scores, saves, skills, Hit Points, Armor Class, attacks, spellcasting, features, and proficiencies are derived from them and the entries they name.",
   "type": "object",
   "additionalProperties": false,

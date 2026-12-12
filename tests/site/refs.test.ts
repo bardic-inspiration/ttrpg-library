@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ruleset } from '../../rulesets/dnd-5e-2024/index.ts';
-import { groupRefs, splitHomebrew, type RefTarget } from '../../site/src/lib/refs.ts';
+import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import { groupRefs, splitHomebrew, type RefTarget } from '#site/lib/entries/ref-groups.ts';
 
 const targets = new Map<string, RefTarget>([
   ['spell/frost-lance', { type: 'spell', name: 'Frost Lance', path: 'dnd-5e-2024/spell/frost-lance/', official: false }],
@@ -18,7 +18,7 @@ describe('dnd-5e-2024 ref labels (docs/content-model.md#references)', () => {
   });
 });
 
-describe('groupRefs (docs/site.md#detail-page)', () => {
+describe('groupRefs (docs/site/detail.md#detail-page)', () => {
   it('shows the wand casting Frost Lance, and Frost Lance cast by the wand and a creature', () => {
     expect(groupRefs('item', [{ path: 'stats.spells[0].spell', key: 'spell/frost-lance' }], [], targets, labels)).toEqual({
       forward: [{ label: 'Casts', targets: [targets.get('spell/frost-lance')] }],
@@ -73,7 +73,7 @@ describe('groupRefs (docs/site.md#detail-page)', () => {
   });
 });
 
-describe('splitHomebrew (docs/site.md#detail-page)', () => {
+describe('splitHomebrew (docs/site/detail.md#detail-page)', () => {
   it('keeps each group\'s official targets, moves its homebrew ones to a group of the same label, and drops an empty group', () => {
     const [lance, wand, witch] = ['spell/frost-lance', 'item/wand-of-frost-lances', 'creature/cinder-witch'].map((k) => targets.get(k)!);
     expect(splitHomebrew([

@@ -1,4 +1,4 @@
-// The Collection drawer's foot (docs/site.md#the-collection, docs/export.md#controls): export
+// The Collection drawer's foot (docs/site/collection.md#the-collection, docs/export.md#controls): export
 // and Clear, on the Collection alone. "Export <n> entries" names a group of one button per format:
 // Print first, as the primary button, then the configured download formats that offer the set
 // scope, in config order, two per row; a card-only format (PNG) shows while the Collection holds a
@@ -8,13 +8,13 @@
 // nothing runs and the status says so. A page type's entries are skipped by a card-only format
 // and listed in the report, below the status.
 import { useState } from 'preact/hooks';
-import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '../../exporters/index.ts';
-import { runSetExport } from '../../exporters/io.ts';
+import { configuredChoices, EntryError, type ExportReport as Report, type Exporter } from '#site/exporters/index.ts';
+import { runSetExport } from '#site/exporters/io.ts';
 import './set-actions.css';
-import { writeCart } from '../../lib/cart.ts';
-import { exportTitle } from '../../lib/collection.ts';
-import type { SetTarget, TargetEntry } from '../../lib/gallery/selection.ts';
-import { typeKey } from '../../lib/type-key.ts';
+import { writeCollection } from '#site/lib/collection/store.ts';
+import { exportTitle } from '#site/lib/collection/view.ts';
+import type { SetTarget, TargetEntry } from '#site/lib/collection/selection.ts';
+import { typeKey } from '#site/lib/data/type-key.ts';
 import Button from '../shared/Button.tsx';
 import ExportReport, { reportStatus } from './ExportReport.tsx';
 
@@ -77,7 +77,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
   };
 
   const clear = () => {
-    writeCart([]);
+    writeCollection([]);
     onClear?.();
   };
 

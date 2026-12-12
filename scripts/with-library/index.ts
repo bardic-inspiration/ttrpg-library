@@ -1,5 +1,5 @@
 // Running npm scripts with a variable set, without shell syntax, so `build:originals`,
-// `dev:originals` (docs/site.md#library-root), and `build:preview` (docs/workflow.md#deploy) work in
+// `dev:originals` (docs/site.md#library-root), and `build:next` (docs/workflow.md#deploy) work in
 // every shell npm uses, cmd.exe included.
 
 /** One npm script to run: the program, its arguments, and its environment. */

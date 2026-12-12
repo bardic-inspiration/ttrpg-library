@@ -5,10 +5,10 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { typedGroups } from '../../lib/rules.ts';
+import { typedGroups } from '#lib/rules.ts';
 import { validateLibrary, type ValidationError } from '../validate/index.ts';
 import { loadRuleset, PROJECT_ROOT } from '../validate/schema.ts';
-import { isOfficial } from '../../rulesets/module.ts';
+import { isOfficial } from '#rulesets/module.ts';
 
 export const TIERS = ['complex', 'simple'] as const;
 export type Tier = (typeof TIERS)[number];

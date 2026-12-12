@@ -1,0 +1,48 @@
+@layer components {
+  /*
+   * Buttons: primary for a place's one main action, secondary for every other, icon for an icon
+   * alone with an accessible name (docs/site/components.md#component-reference "Buttons"). Every variant takes
+   * one shape: a fixed height, an icon before the label, and Alegreya Sans at weight 500.
+   */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--button-gap);
+    block-size: var(--button-height);
+    padding-block: 0;
+    padding-inline: var(--button-padding-inline);
+    border-radius: var(--button-radius);
+    font-family: var(--font-ui);
+    font-size: var(--button-size);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .button--primary {
+    background: var(--button-primary-bg);
+    color: var(--button-primary-text);
+    border-color: var(--button-primary-bg);
+
+    &:hover:not(:disabled) {
+      background: var(--button-primary-hover-bg);
+      border-color: var(--button-primary-hover-bg);
+    }
+
+    /* Pressed ("In collection"): paper on the confirm green, hovered or not. */
+    &[aria-pressed='true'],
+    &[aria-pressed='true']:hover:not(:disabled) {
+      background: var(--button-primary-pressed-bg);
+      border-color: var(--button-primary-pressed-bg);
+    }
+  }
+
+  .button--icon {
+    justify-content: center;
+    inline-size: var(--button-height);
+    padding: 0;
+  }
+}

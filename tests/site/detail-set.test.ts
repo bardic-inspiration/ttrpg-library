@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 // The detail page's set, pager, set line, outside-the-set Reset, breadcrumb, swipe, and keys
-// (docs/site.md#detail-page, docs/site.md#breadcrumbs).
+// (docs/site/detail.md#detail-page, docs/site/shell.md#breadcrumbs).
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import registryJson from '../../config/types.json' with { type: 'json' };
-import EntrySetNav from '../../site/src/components/detail/EntrySetNav.tsx';
-import { isDetailPage } from '../../site/src/lib/breadcrumb.ts';
+import registryJson from '#config/types.json' with { type: 'json' };
+import EntrySetNav from '#site/components/detail/EntrySetNav.tsx';
+import { isDetailPage } from '#site/lib/shell/breadcrumb.ts';
 import {
   detailBreadcrumb,
   hasOpenOverlay,
@@ -18,9 +18,9 @@ import {
   summarizeFilters,
   swipeDirection,
   type DetailEntry,
-} from '../../site/src/lib/detail-set.ts';
-import type { FacetData, LibraryRecord, Registry } from '../../site/src/lib/gallery/config.ts';
-import { typeFacetData } from '../../site/src/lib/gallery/facet-data.ts';
+} from '#site/lib/detail/set.ts';
+import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
+import { typeFacetData } from '#site/lib/gallery/facet-data.ts';
 import {
   SET_STORAGE_KEY,
   clearSet,
@@ -32,10 +32,10 @@ import {
   saveSet,
   sourceSet,
   type SessionStore,
-} from '../../site/src/lib/gallery/preview.ts';
-import { TOAST_ID, TOAST_SHOWN } from '../../site/src/lib/toast.ts';
+} from '#site/lib/gallery/preview.ts';
+import { TOAST_ID, TOAST_SHOWN } from '#site/lib/shared/toast.ts';
 import { record } from './gallery/helpers.ts';
-import { fixtureLibrary } from './library-fixtures.ts';
+import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 
 const registry = registryJson as unknown as Registry;
 const BASE = '/ttrpg-library/';
