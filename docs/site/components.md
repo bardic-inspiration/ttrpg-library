@@ -49,11 +49,11 @@ configured for every place that job appears
   ([Hierarchy and standards](../styling.md#hierarchy-and-standards)), never a
   per-component alias.
 - **No twins.** A Preact component that needs no client behavior is rendered
-  statically from Astro, except `Button`, `Disclosure`, `EntryRow`, `Kbd`,
-  `Sheet`, `Slider`, and `SourceBand`, whose static render differs from their
-  Astro twin's built HTML: Preact renumbers the `data-preact-island-id` of later
-  islands on the page, and writes an apostrophe in text as `'` where Astro
-  writes `&#39;`. Each pair keeps the same markup.
+  statically from Astro, with slot content passed as `children` and a named slot
+  as the prop of the same name. A static render differs from an Astro
+  component's only in harmless ways: Preact renumbers the
+  `data-preact-island-id` of later islands, writes an apostrophe in text as `'`
+  where Astro writes `&#39;`, and closes a void element as `/>`.
 
 ### The component set
 
@@ -80,10 +80,10 @@ serve. Details of each are in [Component reference](#component-reference).
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
-| Row / RowList | `EntryRow.tsx`, `EntryRow.astro` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
+| Row / RowList | `EntryRow.tsx` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
-| Sheet, PageHero | `Sheet.astro`, `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
+| Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
 | Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
@@ -136,8 +136,8 @@ caller styles it.
   `--meta-size` in `--meta-color`, or with `meta--secondary` in the secondary
   ink for a summary. Both read the role tokens
   ([Hierarchy and standards](../styling.md#hierarchy-and-standards)).
-- **Disclosure** (`Disclosure.tsx`, and `Disclosure.astro` for Astro pages,
-  with the same markup). One toggle, with the chevron on its left, pointing
+- **Disclosure** (`Disclosure.tsx`; Astro pages render `Details` statically, its
+  `summary` the named slot). One toggle, with the chevron on its left, pointing
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
@@ -231,7 +231,7 @@ caller styles it.
   the row alone. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
   ([Parts](../site.md#parts)).
-- **Buttons** (`Button.tsx`, and `Button.astro` for Astro pages). A fixed set
+- **Buttons** (`Button.tsx`). A fixed set
   of variants, each with a fixed placement, all of one shape:
   `--button-height` (`2.4rem`) high, with `--button-radius`, Alegreya Sans at
   `--button-size` (`0.95rem`) weight 500, and an icon, if any, before the
@@ -279,8 +279,7 @@ caller styles it.
     with an arrow after it while its column is the sort (↑ ascending, ↓
     descending, hidden from assistive technology, since the header carries
     `aria-sort`).
-- **Slider** (`Slider.tsx`, and `Slider.astro` for Astro pages, with the same
-  markup). A native range input (`<input type="range">`) with its label,
+- **Slider** (`Slider.tsx`). A native range input (`<input type="range">`) with its label,
   optional `valueText`, and optional `ticks` marks, styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
 - **Tabs** (`Tabs.astro`, with progressive
@@ -298,7 +297,7 @@ caller styles it.
   previews, and a class's Multiclassing box, use it. `read-aloud` is the boxed
   text a module or encounter reads out, with an accent bar
   (`--read-aloud-*`), in italics on screen.
-- **Sheet** (`Sheet.astro`, and `Sheet.tsx` for islands). The raised page
+- **Sheet** (`Sheet.tsx`). The raised page
   surface (`--sheet-*`) under a detail page's entry and a rules chapter,
   `as` an `article`, `section`, or `div`.
 - **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
@@ -356,8 +355,7 @@ caller styles it.
   focus to its button. A type list's filter buttons use
   it ([Gallery](../site.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
-- **Source band** (`SourceBand.tsx`, and `SourceBand.astro` for Astro pages,
-  with the same markup; its data from `site/src/lib/shared/source-band.ts`). Whose an
+- **Source band** (`SourceBand.tsx`; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
   color with `--source-band-radius`, holding a solid status tag, the source's
@@ -396,8 +394,7 @@ caller styles it.
   `cell`: one level of the subclass track, a link when it has a target.
   `inline`: the number beside a line of text, in a subclass card or the
   Contents box.
-- **Entry row** (`EntryRow.astro`, and `EntryRow.tsx` for islands, with the
-  same markup). One link per entry or rule: its name in
+- **Entry row** (`EntryRow.tsx`). One link per entry or rule: its name in
   the body face at weight 500, ellipsized; its key line
   ([Key lines](../site.md#key-lines)) at the right in its type's accent, in
   Alegreya Sans at `--entry-row-key-size`; and an optional second line in the
@@ -477,8 +474,7 @@ caller styles it.
   region it does nothing. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide. `tests/site/toast.test.ts`
   checks the timing and replacement.
-- **Keyboard hint** (`Kbd.tsx`, and `Kbd.astro` for Astro pages, with the
-  same markup). One key as a `<kbd class="kbd">`: Alegreya Sans at
+- **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
   `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
   secondary ink. A page renders no `<kbd>` of its own; the scan above fails

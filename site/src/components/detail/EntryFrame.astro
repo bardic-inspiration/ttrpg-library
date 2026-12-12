@@ -11,7 +11,7 @@ import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import { url } from '#site/lib/url.ts';
 import PageHero from '../shared/PageHero.astro';
-import SourceBand from '../shared/SourceBand.astro';
+import SourceBand from '../shared/SourceBand.tsx';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -43,7 +43,7 @@ const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.rende
 const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
 ---
 <div class="entry-detail" data-type={entry.type}>
-  {band && <div class="entry-detail__source"><SourceBand band={band} /></div>}
+  {band && <div class="entry-detail__source"><SourceBand band={band} href={url(band.path)} /></div>}
   {hasWideHero && (
     <section class="entry-detail__hero" aria-label={entry.name}>
       <PageHero wide name={entry.name} eyebrow={eyebrow} subtitle={subtitle} summary={entry.summary} image={entry.image && url(entry.image)}>

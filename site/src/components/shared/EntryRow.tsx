@@ -1,5 +1,4 @@
-// An entry row (docs/site/components.md#component-reference "Entry row"), with the same markup as
-// EntryRow.astro: one link per entry, its name ellipsized, its key line at the right in its type's
+// An entry row (docs/site/components.md#component-reference "Entry row"): one link per entry, its name ellipsized, its key line at the right in its type's
 // accent, and an optional second line in the muted ink. An `action`, such as the Collection's
 // Remove, sits after the link, at the row's end.
 //
