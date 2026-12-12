@@ -94,7 +94,7 @@ export function firstOfEachType(records: IndexRecord[]): IndexRecord[] {
 
 /**
  * A record's detail page path under `base`, the site base its `url` starts with: this build's by
- * default, so a preview build is checked with SITE_BASE set as it was built.
+ * default, so a next build is checked with SITE_BASE set as it was built.
  */
 export function detailPath(record: IndexRecord, base: string = SITE_BASE): string {
   if (!record.url.startsWith(base)) throw new Error(`${record.url} is not under the site base ${base}; set SITE_BASE as the site was built`);
