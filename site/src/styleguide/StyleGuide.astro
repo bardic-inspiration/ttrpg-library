@@ -32,6 +32,7 @@ import Dialog from '../components/shared/Dialog.tsx';
 import Floating from '../components/shared/Floating.tsx';
 import PanelHead from '../components/shared/PanelHead.tsx';
 import { collectionTarget } from '../lib/collection/selection.ts';
+import { url } from '../lib/url.ts';
 import Bookmark from '../components/shared/Bookmark.tsx';
 import BookmarkIcon from '../icons/Bookmark.tsx';
 import PlusIcon from '../icons/Plus.tsx';
@@ -39,26 +40,23 @@ import CheckIcon from '../icons/Check.tsx';
 import CloseIcon from '../icons/Close.tsx';
 import MenuIcon from '../icons/Menu.tsx';
 import Button from '../components/shared/Button.tsx';
-import SourceBand from '../components/shared/SourceBand.astro';
-import ButtonAstro from '../components/shared/Button.astro';
-import Kbd from '../components/shared/Kbd.astro';
+import SourceBand from '../components/shared/SourceBand.tsx';
+import Kbd from '../components/shared/Kbd.tsx';
 import Toast from '../components/shared/Toast.astro';
 import SectionHeading from '../components/shared/SectionHeading.astro';
 import Contents from '../components/shared/Contents.astro';
 import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
 import LevelBadge from '../components/shared/LevelBadge.astro';
-import EntryRow from '../components/shared/EntryRow.astro';
-import EntryRowPreact, { RowList } from '../components/shared/EntryRow.tsx';
+import EntryRow, { RowList } from '../components/shared/EntryRow.tsx';
 import PageHero from '../components/shared/PageHero.astro';
-import Sheet from '../components/shared/Sheet.astro';
+import Sheet from '../components/shared/Sheet.tsx';
 import RulesText from '../components/templates/parts/RulesText.astro';
 import Timeline from '../components/templates/parts/Timeline.astro';
 import TimelineItem from '../components/templates/parts/TimelineItem.astro';
 import Tag from '../components/shared/Tag.tsx';
 import { Details, DisclosureButton } from '../components/shared/Disclosure.tsx';
-import Disclosure from '../components/shared/Disclosure.astro';
 import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls.tsx';
-import SliderAstro from '../components/shared/Slider.astro';
+import Slider from '../components/shared/Slider.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/shared/Card.tsx';
@@ -284,7 +282,7 @@ const modes = ['screen', 'capture'] as const;
         <li><DisclosureButton id="sg-disclosure-open" controls="sg-disclosure-open-panel" open onToggle={noop} label="Open" /><div id="sg-disclosure-open-panel">Its panel.</div><code>button, open</code></li>
         <li><DisclosureButton id="sg-disclosure-icon" controls="sg-disclosure-icon-panel" open={false} onToggle={noop} label="Groups in Evocation" iconOnly /><div id="sg-disclosure-icon-panel" hidden></div><code>icon only, named by its label</code></li>
         <li><Details summary="A details disclosure">Its panel, inside it.</Details><code>details, in an island</code></li>
-        <li><Disclosure><span slot="summary">An Astro details disclosure</span>Its panel, inside it.</Disclosure><code>details, on an Astro page</code></li>
+        <li><Details><span slot="summary">An Astro details disclosure</span>Its panel, inside it.</Details><code>details, on an Astro page</code></li>
       </ul>
 
       <h3>Buttons</h3>
@@ -347,7 +345,7 @@ const modes = ['screen', 'capture'] as const;
       <h3>Slider</h3>
       <p class="measure">A native range input with its label and optional tick marks, taking the enclosing type's accent.</p>
       <div data-type="class">
-        <SliderAstro id="sg-slider" label="Class level" min={1} max={20} value={5} ticks={[1, 5, 10, 15, 20]} />
+        <Slider id="sg-slider" label="Class level" min={1} max={20} value={5} ticks={[1, 5, 10, 15, 20]} />
       </div>
 
       <h3>Tabs</h3>
@@ -436,12 +434,12 @@ const modes = ['screen', 'capture'] as const;
       </ul>
       <p class="measure">A <code>ref</code> row is an object a part refers to, a line of inline Markdown after an optional thumbnail; an <code>option</code> row is a listbox option, the active one inverted, its match underlined.</p>
       <RowList variant="ref">
-        <EntryRowPreact variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
-        <EntryRowPreact variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
+        <EntryRow variant="ref" html="2 <a href=&quot;#sg-shared&quot;>Bandit Captain</a>" />
+        <EntryRow variant="ref" html="1 <a href=&quot;#sg-shared&quot;>Cinder Hound</a>" />
       </RowList>
       <div role="listbox" aria-label="Sample options">
-        <EntryRowPreact variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
-        <EntryRowPreact variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
+        <EntryRow variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
+        <EntryRow variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
       </div>
 
       <h3>Tag</h3>
@@ -472,7 +470,7 @@ const modes = ['screen', 'capture'] as const;
       <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
       <div class="cluster">
         <Toast sample="Added Aboleth to your collection" />
-        <ButtonAstro data-sg-toast="Link to Grappled copied">Show a toast</ButtonAstro>
+        <Button data-sg-toast="Link to Grappled copied">Show a toast</Button>
       </div>
 
       <h3>Keyboard hint</h3>
@@ -482,8 +480,8 @@ const modes = ['screen', 'capture'] as const;
       <h3>Source band</h3>
       <p class="measure">Whose an entry is: official in green, homebrew in brown, bordered in a mid tint, linking to its source's page. It sizes to its content; a long name wraps inside the band.</p>
       <div class="cluster">
-        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} />
-        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} />
+        <SourceBand band={{ official: true, name: 'SRD 5.2', author: 'Wizards of the Coast', path: 'dnd-5e-2024/sources/srd-5-2/' }} href={url('dnd-5e-2024/sources/srd-5-2/')} />
+        <SourceBand band={{ official: false, name: "Bardic's Compendium of Test Fixtures", author: 'bardic-inspiration', path: 'dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/' }} href={url('dnd-5e-2024/sources/bardic-s-compendium-of-test-fixtures/')} />
       </div>
     </div>
   </section>

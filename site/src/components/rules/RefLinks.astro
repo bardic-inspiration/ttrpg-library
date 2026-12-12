@@ -7,7 +7,7 @@ import { groupRefs, splitHomebrew } from '#site/lib/entries/ref-groups.ts';
 import type { RulesContext } from '#site/lib/rules/data.ts';
 import { url } from '#site/lib/url.ts';
 import { sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import Disclosure from '../shared/Disclosure.astro';
+import { Details } from '../shared/Disclosure.tsx';
 
 interface Props {
   ctx: RulesContext;
@@ -26,7 +26,7 @@ const allGroups = [
 const total = allGroups.reduce((sum, g) => sum + g.targets.length, 0);
 ---
 {total > 0 && (
-  <Disclosure class="rule-links-disclosure">
+  <Details class="rule-links-disclosure">
     <Fragment slot="summary">{sayText('rules.links', { count: total.toLocaleString('en') })}</Fragment>
     <dl class="rule-links">
       {allGroups.map((group) => (
@@ -36,7 +36,7 @@ const total = allGroups.reduce((sum, g) => sum + g.targets.length, 0);
         </>
       ))}
     </dl>
-  </Disclosure>
+  </Details>
 )}
 
 <style>
