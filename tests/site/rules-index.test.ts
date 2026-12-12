@@ -82,6 +82,15 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
     expect(JSON.parse(body).length).toBeGreaterThan(100);
   });
 
+  it('links a component to its anchor on its parent page in the served index', async () => {
+    // Wild Shape is a component of the Druid class (docs/content-model.md#components): it has no page of its own.
+    const response = await GET({ params: { ruleset: 'dnd-5e-2024' } } as unknown as Parameters<typeof GET>[0]);
+    const items = JSON.parse(await response.text()) as { id: string; html: string }[];
+    const html = items.find((item) => item.id === 'glossary-shape-shifting')!.html;
+    expect(html).toContain('href="/ttrpg-library/dnd-5e-2024/class/druid/#class-feature-druid-wild-shape"');
+    expect(items.some((item) => item.html.includes('/class-feature/'))).toBe(false);
+  });
+
   it('renders rule links with their page and anchor in href, and entry links to their detail page', () => {
     const names = new Map([
       ['glossary/disadvantage', 'Disadvantage'],
