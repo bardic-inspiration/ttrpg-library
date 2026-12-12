@@ -13,6 +13,7 @@ at the `v1.0.0` tag.
 
 | File | Covers | Read it when |
 |---|---|---|
+| [`../GUIDE.md`](../GUIDE.md) | A quick reference for people new to the site or the repo | Read it first, then the docs |
 | [`architecture.md`](architecture.md) | What the library is, the pipeline, technology, repo layout, npm scripts, and the shared terms | Starting out, or looking for where something lives |
 | [`content-model.md`](content-model.md) | Entries in every ruleset: envelope, IDs, meta, text, tables, images, refs, situational fields, SRD vs custom entries, validation | Writing or validating any entry, or changing what an entry is |
 | [`rulesets.md`](rulesets.md) | The ruleset module, derived values, tokens, and how each type in [`ruleset.json`](../rulesets/dnd-5e-2024/ruleset.json) prints | Working on `rulesets/`, a type's schema, or a stat block's wording |
