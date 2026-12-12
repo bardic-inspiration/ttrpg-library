@@ -1,0 +1,50 @@
+@layer components {
+  /* The number field (NumberField.tsx): a label and a short boxed input, in the control look. */
+  .number-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    cursor: ns-resize;
+
+    & > label {
+      font-weight: var(--font-weight-strong);
+    }
+
+    &[data-scrubbing] {
+      user-select: none;
+
+      & input {
+        outline: var(--focus-ring);
+        outline-offset: var(--focus-ring-offset);
+      }
+    }
+
+    & input {
+      /* On touch the page scrolls past the field until the box itself is tapped; a focused box scrubs. */
+      &:focus {
+        touch-action: none;
+      }
+
+      box-sizing: border-box;
+      inline-size: var(--number-field-width);
+      appearance: textfield;
+      cursor: inherit;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+
+      block-size: var(--filter-button-height);
+      padding-inline: var(--space-2xs);
+      border: var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--control-bg);
+      color: var(--control-text);
+      font: inherit;
+      text-align: center;
+    }
+  }
+}

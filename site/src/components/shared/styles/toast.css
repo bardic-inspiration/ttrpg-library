@@ -1,0 +1,49 @@
+@layer components {
+  /*
+   * The toast: one polite status region, fixed at the bottom center above the safe area, in paper on
+   * ink. It fades and rises in while shown; the duration tokens make that instant under reduced
+   * motion. Hidden, it leaves the accessibility tree once it has faded.
+   */
+  .toast {
+    position: fixed;
+    inset-block-end: calc(var(--toast-offset) + env(safe-area-inset-bottom, 0%));
+    inset-inline-start: 50%;
+    z-index: var(--toast-z);
+    max-inline-size: calc(100vw - 2 * var(--space-s));
+    margin: 0;
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--toast-radius);
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    box-shadow: var(--toast-shadow);
+    font-family: var(--font-ui);
+    font-size: var(--toast-size);
+    line-height: var(--leading-ui);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(var(--toast-rise));
+    transition:
+      opacity var(--duration-base),
+      transform var(--duration-base),
+      visibility var(--duration-base) step-end;
+  }
+
+  .toast--shown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%);
+    transition:
+      opacity var(--duration-base),
+      transform var(--duration-base);
+  }
+
+  /* The style guide's still sample: the toast's look, in place. */
+  .toast--sample {
+    position: static;
+    display: inline-block;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}

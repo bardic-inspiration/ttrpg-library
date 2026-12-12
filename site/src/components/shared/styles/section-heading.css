@@ -1,0 +1,47 @@
+@layer components {
+  /* Section heading: a small-caps title and its description, an action at the far end, ruled under; or in the margin, a label over a rule. */
+  .section-heading--page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-s);
+    padding-block-end: var(--space-2xs);
+    border-block-end: var(--section-heading-rule);
+  }
+
+  .section-heading__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+  }
+
+  /* A deeper heading keeps its level's size. */
+  .section-heading__title:is(h1, h2) {
+    font-size: var(--section-title-size);
+  }
+
+  .section-heading--margin {
+    margin: 0;
+    padding-block-end: var(--space-3xs);
+    border-block-end: var(--section-heading-rule);
+    line-height: var(--leading-ui);
+  }
+
+  .section-heading--accent .section-heading__title {
+    color: var(--accent);
+  }
+
+  .section-heading__description {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .section-heading__action {
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-label);
+  }
+}

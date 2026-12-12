@@ -315,7 +315,7 @@ describe('the shared components (docs/site/components.md#component-reference)', 
 
 
   it('covers the card with the card link only in a card with `linked-card`', () => {
-    const css = readFileSync(join(SRC, 'components/shared/shared.css'), 'utf8');
+    const css = readFileSync(join(SRC, 'components/shared/styles/card-link.css'), 'utf8');
     expect(css).toMatch(/\.linked-card \.card-link \{\s*&::after \{\s*content: '';\s*position: absolute;\s*inset: 0;/);
     expect(css).not.toMatch(/^\s*\.card-link \{/m);
   });

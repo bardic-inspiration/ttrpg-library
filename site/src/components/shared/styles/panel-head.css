@@ -1,0 +1,72 @@
+@layer components {
+  /* The panel head (PanelHead.tsx). */
+  .panel-head {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+
+    & > .source-band {
+      justify-self: start;
+    }
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  .panel-head__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .panel-head__eyebrow {
+    min-inline-size: 0;
+    margin: 0;
+    --label-color: var(--accent);
+  }
+
+  .panel-head--rule .panel-head__eyebrow {
+    --label-color: var(--accent-rule);
+  }
+
+  .panel-head__title {
+    font-family: var(--font-display);
+    font-size: var(--panel-title-size);
+    font-weight: var(--font-weight-display);
+    letter-spacing: var(--display-tracking);
+    line-height: var(--leading-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .panel-head__subtitle {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .preview-body__status {
+    color: var(--color-text-muted);
+  }
+
+  .preview-pane__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-block-start: var(--space-3xs);
+
+    & .button {
+      font-size: var(--text-small);
+    }
+  }
+
+  .preview-pane__foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--color-text-muted);
+  }
+}

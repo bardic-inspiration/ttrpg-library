@@ -17,7 +17,12 @@ on one page, and tests catch accessibility regressions.
   Preact island can't carry one, so its styles sit in one stylesheet beside its
   components, imported by the island (`components/gallery/gallery.css`, and
   `components/shared/shared.css`, `card.css`, and `media.css` for the shared
-  components) and linted like any other.
+  components) and linted like any other. `shared.css` is the ordered list of
+  `@import`s of the shared components' partials in `components/shared/styles/`.
+- `site/src/styles/` holds only the global layers (reset, tokens, base,
+  layout, utilities, overrides) and `diagram.css`, which is global because map
+  thumbnails show on every page. A component's styles go in its `<style>` block
+  (`.astro`) or in a sibling `.css` it imports (`.tsx`).
 - Global styles are a small, fixed set of files in `site/src/styles/`, loaded in
   this layer order:
 

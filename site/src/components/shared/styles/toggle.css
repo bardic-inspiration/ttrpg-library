@@ -1,0 +1,40 @@
+@layer components {
+  /* Toggle: a switch whose track fills when it's on. */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs);
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .toggle__track {
+    position: relative;
+    flex: none;
+    inline-size: var(--toggle-track-width);
+    block-size: var(--toggle-track-height);
+    border-radius: var(--chip-radius);
+    background: var(--toggle-off-bg);
+    transition: background-color var(--duration-quick);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: var(--border-width-strong);
+      inset-inline-start: var(--border-width-strong);
+      aspect-ratio: 1;
+      border-radius: var(--chip-radius);
+      background: var(--toggle-thumb-bg);
+      transition: transform var(--duration-quick);
+    }
+  }
+
+  .toggle[aria-checked='true'] > .toggle__track {
+    background: var(--toggle-on-bg);
+
+    &::after {
+      transform: translateX(calc(var(--toggle-track-width) - var(--toggle-track-height)));
+    }
+  }
+}

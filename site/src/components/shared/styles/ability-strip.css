@@ -1,0 +1,68 @@
+/* DataTable's ability-strip layout: the six ability scores as a strip of boxes on screen. */
+@layer components {
+  .ability-strip {
+    display: grid;
+    grid-template-columns: repeat(var(--ability-strip-columns), minmax(0, 1fr));
+    gap: var(--ability-strip-gap);
+    font-family: var(--font-ui);
+    break-inside: avoid;
+  }
+
+  .ability-strip__box {
+    text-align: center;
+    padding: var(--ability-box-padding);
+    border-radius: var(--statblock-box-radius);
+    background: var(--ability-box-bg);
+    border: var(--border-width) solid var(--color-rule);
+  }
+
+  .ability-strip__ability {
+    display: block;
+    font-family: var(--statblock-label-font);
+    font-size: var(--ability-label-size);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: var(--ability-label-tracking);
+    color: var(--accent);
+  }
+
+  .ability-strip__score {
+    font-size: var(--ability-score-size);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text);
+    line-height: var(--leading-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ability-strip__mod {
+    font-size: var(--ability-mod-size);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: var(--space-3xs);
+  }
+
+  .ability-strip__save {
+    display: block;
+    font-size: var(--ability-save-size);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ability-strip__save--proficient {
+    color: var(--accent);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .ability-table {
+    inline-size: 100%;
+    text-align: center;
+
+    & th {
+      font-family: var(--statblock-label-font);
+      font-weight: var(--font-weight-label);
+    }
+
+    & thead th {
+      color: var(--accent);
+    }
+  }
+}

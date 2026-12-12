@@ -34,7 +34,7 @@ configured for every place that job appears
 - **Create only when no component does the job.** Name the new component for
   the pattern, not the page or type that first needs it (`Card`, not
   `SpellCard`). If more than one place will use it, put it in
-  `components/shared/`, style it in `shared.css` (or a stylesheet beside it),
+  `components/shared/`, add a partial in `components/shared/styles/` and import it in `shared.css`,
   show it on `/styleguide/`, and extend `tests/site/shared-components.test.ts`
   so a copy of the pattern elsewhere fails.
 - **Keep a look separate only on purpose.** A component that looks different

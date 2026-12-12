@@ -1,0 +1,14 @@
+@layer components {
+  /* Keyboard hint: one key, its border the strong rule, thicker under it. */
+  .kbd {
+    padding: var(--kbd-padding);
+    border: var(--kbd-border);
+    border-block-end-width: var(--kbd-border-bottom);
+    border-radius: var(--kbd-radius);
+    background: var(--kbd-bg);
+    color: var(--kbd-text);
+    font-family: var(--font-ui);
+    font-size: var(--kbd-size);
+    white-space: nowrap;
+  }
+}

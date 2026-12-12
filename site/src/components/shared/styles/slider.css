@@ -1,0 +1,40 @@
+@layer components {
+  /* Slider: a native range input with its label and optional tick marks. */
+  .slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--slider-gap) var(--space-s);
+  }
+
+  .slider__label {
+    font-family: var(--slider-label-font);
+    font-size: var(--slider-label-size);
+    font-weight: var(--font-weight-label);
+    color: var(--slider-label-color);
+  }
+
+  .slider__control {
+    flex: 1 1 var(--slider-min-width);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .slider__input {
+    inline-size: 100%;
+    margin: 0;
+    accent-color: var(--slider-accent);
+    cursor: pointer;
+  }
+
+  .slider__ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--slider-label-font);
+    font-size: var(--slider-tick-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--slider-tick-color);
+  }
+}

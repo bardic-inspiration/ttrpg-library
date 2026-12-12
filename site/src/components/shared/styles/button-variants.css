@@ -1,0 +1,29 @@
+@layer components {
+  /* Ghost: no border or ground until hovered. */
+  .button--ghost {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--color-sheet-raised);
+    }
+  }
+
+  /* Link: reads as a link in running text, in ink underlined in the accent, with no border, ground, or inline padding. */
+  .button--link {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    text-decoration-line: underline;
+    text-decoration-color: var(--button-link-underline);
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: var(--space-3xs);
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: transparent;
+      text-decoration-color: currentcolor;
+    }
+  }
+}
