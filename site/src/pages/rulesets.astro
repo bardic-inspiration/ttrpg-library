@@ -11,6 +11,6 @@ import registryJson from '@library/config/types.json';
 const registry = registryJson as unknown as Registry;
 const moved = `${url(libraryPath(homeRuleset(registry)))}#rules`;
 ---
-<Base title="Rules · TTRPG Content Library" redirect={moved} redirectWith={`location.replace(${JSON.stringify(moved)});`}>
+<Base title="Rules" redirect={moved} redirectWith={`location.replace(${JSON.stringify(moved)});`}>
   <p>Each ruleset's rules pages are listed on its landing page: <a href={moved}>{registry[homeRuleset(registry)]?.label} rules</a>.</p>
 </Base>

@@ -9,13 +9,13 @@ import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() => {
   const registry = registryJson as unknown as Registry;
-  return Object.entries(registry).flatMap(([ruleset, config]) =>
-    loadSourcePages(registry, ruleset).map((page) => ({ params: { ruleset, source: page.source.slug }, props: { page, rulesetLabel: config.label } })),
+  return Object.entries(registry).flatMap(([ruleset]) =>
+    loadSourcePages(registry, ruleset).map((page) => ({ params: { ruleset, source: page.source.slug }, props: { page } })),
   );
 }) satisfies GetStaticPaths;
 
-const { page, rulesetLabel } = Astro.props;
+const { page } = Astro.props;
 ---
-<Base title={`${page.source.name} · ${rulesetLabel} · TTRPG Content Library`} crumb={page.source.name}>
+<Base title={page.source.name} crumb={page.source.name}>
   <SourcePage page={page} />
 </Base>

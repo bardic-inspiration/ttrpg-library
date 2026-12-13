@@ -63,12 +63,12 @@ export const getStaticPaths = (() => {
 const props = Astro.props;
 ---
 {props.moved ? (
-  <Base title={`${props.moved.name} · TTRPG Content Library`} redirect={props.moved.to}>
+  <Base title={props.moved.name} redirect={props.moved.to}>
     <p>{props.moved.name} has moved to <a href={props.moved.to}>{props.moved.to}</a>.</p>
   </Base>
 ) : (
   <Base
-    title={`${props.loaded.entry.name} · TTRPG Content Library`}
+    title={props.loaded.entry.name}
     crumb={props.loaded.entry.name}
     og={{
       title: props.loaded.entry.name,
