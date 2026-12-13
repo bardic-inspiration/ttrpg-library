@@ -21,7 +21,6 @@ export const getStaticPaths = (() => {
       plural: registry[ruleset]!.types[type]!.plural,
       // The chapter group the contents sidebar lists the type under, its list's eyebrow.
       chapter: registry[ruleset]!.chapters?.find((group) => group.types.includes(type))?.label ?? MORE,
-      rulesetLabel: registry[ruleset]!.label,
       ...(moved !== undefined && { moved }),
     },
   });
@@ -32,15 +31,14 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 
 const { ruleset } = Astro.params;
-const { type, plural, chapter, rulesetLabel, moved } = Astro.props;
-const title = `${plural} · ${rulesetLabel} · TTRPG Content Library`;
+const { type, plural, chapter, moved } = Astro.props;
 ---
 {moved ? (
-  <Base title={title} redirect={moved}>
+  <Base title={plural} redirect={moved}>
     <p>{plural} are at <a href={moved}>{plural}</a>.</p>
   </Base>
 ) : (
-  <Base title={title} crumb={plural}>
+  <Base title={plural} crumb={plural}>
     <header class="type-list__head" data-type={type}>
       <p class="type-list__eyebrow">{chapter}</p>
       <h1 class="type-list__title">{plural}</h1>

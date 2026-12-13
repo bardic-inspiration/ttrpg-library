@@ -29,7 +29,7 @@ import '../styles/layout.css';
 import '../styles/diagram.css';
 import '../styles/utilities.css';
 import '../styles/overrides.css';
-import { isNext } from '#lib/site.ts';
+import { isNext, SITE_NAME } from '#lib/site.ts';
 import NextNotice from '../components/shell/NextNotice.astro';
 import CaptureSource from '../components/detail/CaptureSource.astro';
 import HeaderActions from '../components/header/HeaderActions.tsx';
@@ -48,7 +48,8 @@ import { url } from '../lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 interface Props {
-  title: string;
+  /** The page's own name; the `<title>` is this and the site's name (`Name - Library 5e`), or the site's name alone with none. */
+  title?: string;
   /** Keep the page out of search indexes (the style guide, docs/styling.md#refinement-workflow). */
   noindex?: boolean;
   /** Open Graph tags for link previews (docs/site/detail.md#detail-page). `image` is a path under the site base. */
@@ -63,7 +64,8 @@ interface Props {
   crumb?: string;
 }
 
-const { title, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
+const { title: pageName, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
+const title = pageName ? `${pageName} - ${SITE_NAME}` : SITE_NAME;
 // Search opens the `defaultType` page of the page's ruleset, or of the home ruleset off every
 // ruleset's pages (docs/site/shell.md#page-header). A landing page leads with its own search, and a
 // type's page has its gallery's, so the top bar leaves search out on both; on a type's page it

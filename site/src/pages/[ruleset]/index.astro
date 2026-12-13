@@ -10,12 +10,11 @@ import { url } from '#site/lib/url.ts';
 import registryJson from '@library/config/types.json';
 
 export const getStaticPaths = (() =>
-  Object.entries(registryJson as unknown as Registry).map(([ruleset, config]) => ({ params: { ruleset }, props: { label: config.label } }))) satisfies GetStaticPaths;
+  Object.keys(registryJson).map((ruleset) => ({ params: { ruleset } }))) satisfies GetStaticPaths;
 
 const registry = registryJson as unknown as Registry;
 const { ruleset } = Astro.params;
-const { label } = Astro.props;
 ---
-<Base title={`${label} Library · TTRPG Content Library`} headScript={landingScript(url(), registry, ruleset)}>
+<Base headScript={landingScript(url(), registry, ruleset)}>
   <Landing registry={registry} ruleset={ruleset} />
 </Base>

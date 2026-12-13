@@ -1,6 +1,9 @@
 // Where the site is served (docs/architecture.md#technology, docs/workflow.md#deploy). Astro's
 // `base` and the URLs the index builder writes into library.json both come from here.
 
+/** The site's name, which ends every page's `<title>`. */
+export const SITE_NAME = 'Library 5e';
+
 /** The production site's base: the GitHub Pages project path, with leading and trailing slashes. */
 export const PRODUCTION_BASE = '/ttrpg-library/';
 
