@@ -63,22 +63,6 @@ export interface LandingRecord {
   keyLine: string;
 }
 
-/** How many of a chapter's entries its tile names. */
-export const TILE_NAMES = 3;
-
-/**
- * The names a chapter's tile shows: three of its entries and carded primitives, spread evenly
- * through them in name order, so a tile doesn't read as the start of the alphabet.
- */
-export function tileNames(ruleset: string, type: string, records: LandingRecord[]): string[] {
-  const names = records
-    .filter((r) => r.ruleset === ruleset && r.type === type)
-    .map((r) => r.name)
-    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-  if (names.length <= TILE_NAMES) return names;
-  return Array.from({ length: TILE_NAMES }, (_, i) => names[Math.floor((i * names.length) / TILE_NAMES)]!);
-}
-
 /** How many official names the landing search suggests, so its page carries a lean list. */
 export const SUGGESTIONS = 48;
 

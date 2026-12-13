@@ -1,0 +1,40 @@
+---
+// Volume (docs/site/components.md#component-reference "Volume"): a link drawn as the spine of an
+// antique reference book. Its gilt rules sit at the same heights on every spine, so they line up
+// along a shelf; its three panels (title, series, number) read bottom to top.
+//   type   the type whose accent colors its grounds (`tone="type"`)
+//   tone   `type`, `binding` (the binding all through), or `rule` (the rules pages' brown)
+//   width  xs | s | m | l | xl, in --volume-width-* units
+// The series and number are hidden from assistive technology; `label` is its accessible name.
+import './shared.css';
+import type { SpineLine, SpineTone, SpineWidth } from '#site/lib/shared/volume.ts';
+
+interface Props {
+  href: string;
+  type?: string;
+  tone?: SpineTone;
+  width?: SpineWidth;
+  title: SpineLine[];
+  series: SpineLine[];
+  number: SpineLine[];
+  label: string;
+}
+
+const { href, type, tone = 'type', width = 'm', title, series, number, label } = Astro.props;
+const panels = [
+  { part: 'title', lines: title, hidden: false },
+  { part: 'series', lines: series, hidden: true },
+  { part: 'number', lines: number, hidden: true },
+];
+---
+<a class:list={['volume', `volume--${width}`, tone !== 'type' && `volume--${tone}`]} href={href} data-type={type} aria-label={label} data-volume>
+  {panels.map(({ part, lines, hidden }) => (
+    <span class={`volume__${part}`} aria-hidden={hidden ? 'true' : undefined}>
+      <span class="volume__text">
+        {lines.map((line) => (
+          <span class="volume__line">{line.text}{line.sup !== undefined && <><sup>{line.sup}</sup>{line.rest}</>}</span>
+        ))}
+      </span>
+    </span>
+  ))}
+</a>

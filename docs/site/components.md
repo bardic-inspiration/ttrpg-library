@@ -71,12 +71,13 @@ serve. Details of each are in [Component reference](#component-reference).
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
-| Card | `Card.tsx` | `library`, `compact`, `tile`, `rule`, `source` | Library cards, subclass cards, landing tiles, source cards, rules-page cards, hover previews |
+| Card | `Card.tsx` | `library`, `compact`, `rule`, `source` | Library cards, subclass cards, source cards, rules-page cards, hover previews |
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
 | Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
 | Contents | `Contents.astro` | `box`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
+| Volume | `Volume.astro` | `width` `xs`–`xl`; `tone` `type`, `binding`, `rule` | The landing page's shelf of chapters and rules pages |
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
@@ -179,9 +180,7 @@ caller styles it.
   `library` is the Library's card (key line, bookmark, art, name, subtitle,
   summary, the type's ability strip and footer from `CardConfig`, and source).
   `compact` is a name (`--card-title-size-compact`), a Tag, and an italic
-  tagline, with room for rows under it; subclass cards use it. `tile` is the
-  name in the accent, a Meta line, and a Count; the landing page's Chapters
-  use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
+  tagline, with room for rows under it; subclass cards use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
   library card's arrangement: key line, name, subtitle, a summary that may draw
   dice, figures, and source; an equipment hover preview uses it. `source` is a spine label beside a `SourceSummary` (Tag, name,
   by-line, and TypeBar), which the source page's title block also uses. A
@@ -260,7 +259,7 @@ caller styles it.
 
 - **Count** (`Count.tsx`, rendered statically from Astro too). A number beside
   a label or on a control: the Collection button, a filter button's chosen
-  count, the sidebar, the landing tiles, the margin headings, a page's
+  count, the sidebar, the margin headings, a page's
   Contents box, and a Library group row. `variant` is `pill` (white on the
   accent red, tabular, muted at zero) or `plain` (tabular, at `--meta-size`
   in `--meta-color`). Zero is marked by `data-count="0"`. `hint` is a hidden
@@ -380,6 +379,23 @@ caller styles it.
   ([Source pages](../site/landing.md#source-pages)). It sizes to its content, never wider
   than its column, and wraps inside it. A detail page opens with it above the
   sheet and margin ([Detail page](../site/detail.md#detail-page)).
+- **Volume** (`Volume.astro`, styles in `styles/volume.css`, its words from
+  `site/src/lib/shared/volume.ts`). A link drawn as the spine of an antique
+  reference book, `415.22` units high at `--volume-unit` a unit, and its
+  `width` (`--volume-width-*`) wide, with `--volume-shadow`. Its grounds are
+  the binding and an accent in fixed bands, and its gilt rules sit at the same
+  heights on every spine, so they line up along a shelf. `tone` sets the
+  accent: `type`, the `data-type`'s; `binding`, the binding all through;
+  `rule`, `--volume-rule-bg`. Three panels hold its title (the heading face in
+  small caps), series, and number, each set from bottom to top in gilt at the
+  medium weight, an ordinal's suffix raised. A panel's words break into lines
+  (`spineLines`): "and" reads "&", each word is capitalized, "&" starts a line
+  with the word after it, and words share a line while it holds at most
+  `TITLE_LINE` characters in a title, `SERIES_LINE` in a series. The series and
+  number are hidden from assistive technology; `label` is the accessible name.
+  Hovered, it rises by `--volume-lift`. `.shelves` holds groups of volumes, each
+  a `.shelf`, that wrap as a whole, `--shelf-gap` apart, every row a recess
+  over a plank ([The shelf](landing.md#the-shelf)).
 - **SectionHeading** (`SectionHeading.astro`), the one section title, at the
   `level` the page gives it. `page`: a small-caps title at
   `--section-title-size`, a muted description beside it ("329"), an

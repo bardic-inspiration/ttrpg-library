@@ -30,6 +30,7 @@
       "background": {
         "label": "Background",
         "plural": "Backgrounds",
+        "spine": { "width": "s" },
         "template": "background-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/background.md",
         "facets": [
@@ -52,6 +53,7 @@
       "character": {
         "label": "Character",
         "plural": "Characters",
+        "spine": { "width": "s" },
         "template": "character-profile",
         "guideline": "rulesets/dnd-5e-2024/guidelines/character.md",
         "facets": [
@@ -78,6 +80,7 @@
       "class": {
         "label": "Class",
         "plural": "Classes",
+        "spine": { "width": "l" },
         "template": "class-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/class.md",
         "facets": [
@@ -114,6 +117,7 @@
       "condition": {
         "label": "Condition",
         "plural": "Conditions",
+        "spine": { "width": "s", "number": "5th Edition" },
         "template": "condition-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/condition.md",
         "facets": [],
@@ -125,6 +129,7 @@
       "creature": {
         "label": "Creature",
         "plural": "Creatures",
+        "spine": { "width": "xl" },
         "template": "creature-stat-block",
         "guideline": "rulesets/dnd-5e-2024/guidelines/creature.md",
         "facets": [
@@ -172,6 +177,7 @@
       "encounter": {
         "label": "Encounter",
         "plural": "Encounters",
+        "spine": { "width": "m" },
         "template": "encounter-page",
         "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/encounter.md",
@@ -193,6 +199,7 @@
       "equipment": {
         "label": "Equipment",
         "plural": "Equipment",
+        "spine": { "width": "s", "series": "Extended", "number": "5th Edition" },
         "template": "equipment-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/equipment.md",
         "facets": [
@@ -221,6 +228,7 @@
       "feat": {
         "label": "Feat",
         "plural": "Feats",
+        "spine": { "width": "s" },
         "template": "feat-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/feat.md",
         "facets": [
@@ -253,6 +261,7 @@
         "label": "Item",
         "formerly": ["magic-item"],
         "plural": "Magic Items",
+        "spine": { "width": "m" },
         "template": "item-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/item.md",
         "facets": [
@@ -287,6 +296,7 @@
       "map": {
         "label": "Map",
         "plural": "Maps",
+        "spine": { "width": "s" },
         "template": "map-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/map.md",
         "facets": [
@@ -304,6 +314,7 @@
       "module": {
         "label": "Module",
         "plural": "Modules",
+        "spine": { "width": "xl" },
         "template": "module-page",
         "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/module.md",
@@ -322,6 +333,7 @@
       "species": {
         "label": "Species",
         "plural": "Species",
+        "spine": { "width": "m" },
         "template": "species-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/species.md",
         "facets": [
@@ -350,6 +362,7 @@
       "spell": {
         "label": "Spell",
         "plural": "Spells",
+        "spine": { "width": "l" },
         "template": "spell-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/spell.md",
         "facets": [
@@ -391,6 +404,7 @@
       "subclass": {
         "label": "Subclass",
         "plural": "Subclasses",
+        "spine": { "width": "xl" },
         "template": "subclass-page",
         "guideline": "rulesets/dnd-5e-2024/guidelines/subclass.md",
         "facets": [

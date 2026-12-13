@@ -60,6 +60,8 @@ import Slider from '../components/shared/Slider.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
 import CalloutAstro from '../components/shared/Callout.astro';
 import Card from '../components/shared/Card.tsx';
+import Volume from '../components/shared/Volume.astro';
+import { SERIES_LINE, SPINE_WIDTHS, TITLE_LINE, spineLine, spineLines } from '../lib/shared/volume.ts';
 import CardGallery from '../components/shared/CardGallery.tsx';
 import { FilterButtons, FilterControl } from '../components/gallery/Filters.tsx';
 import { keyLine } from '../lib/entries/key-line.ts';
@@ -634,14 +636,6 @@ const modes = ['screen', 'capture'] as const;
           </Card>
         </li>
       </CardGallery>
-      <h4>Tile</h4>
-      <CardGallery>
-        <li>
-          <Card layout="tile" href="#" name="Sample chapter" type="spell" meta="First entry, second entry, third entry…">
-            <Fragment slot="count"><Count variant="plain" value="12" hint="entries" /></Fragment>
-          </Card>
-        </li>
-      </CardGallery>
       <h4>Source</h4>
       <CardGallery>
         <li>
@@ -650,6 +644,23 @@ const modes = ['screen', 'capture'] as const;
           </Card>
         </li>
       </CardGallery>
+      <h4>Volume</h4>
+      <p class="measure">A link drawn as a book's spine, on a shelf: a type's tone, the binding, and a rules page's brown, in each width.</p>
+      <ul class="shelves">
+        <li>
+          <ul class="shelf" aria-label="Sample group">
+            {SPINE_WIDTHS.map((width, i) => (
+              <li><Volume href="#" type="spell" width={width} title={spineLines(i % 2 ? 'Sample Pages' : 'Samples', TITLE_LINE)} series={spineLines('Sample group', SERIES_LINE)} number={[spineLine(`VOL. ${i + 1}`)]} label="Samples" /></li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <ul class="shelf" aria-label="Sample tones">
+            <li><Volume href="#" tone="binding" width="s" title={spineLines('Variants', TITLE_LINE)} series={spineLines('Variant Rules', SERIES_LINE)} number={[spineLine('5th Edition')]} label="Variants" /></li>
+            <li><Volume href="#" tone="rule" width="xs" title={spineLines('Glossary', TITLE_LINE)} series={spineLines('SRD 5.2', SERIES_LINE)} number={[spineLine('Chapter 1')]} label="Glossary" /></li>
+          </ul>
+        </li>
+      </ul>
       <h4>Media</h4>
       <p class="measure">The frame for art and thumbnails: art at the art ratio, a thumbnail beside a link.</p>
       <div class="cluster sg-row">

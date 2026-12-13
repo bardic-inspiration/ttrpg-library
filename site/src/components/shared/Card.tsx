@@ -173,33 +173,6 @@ function CompactCard({ href, name, tag, tagline, level, children, root }: Compac
   );
 }
 
-export interface TileCardProps {
-  href: string;
-  name: string;
-  /** Its Meta line. */
-  meta?: string;
-  /** Its Count. */
-  count?: ComponentChildren;
-  /** Its entry type, for the accent. */
-  type?: string;
-  level?: number;
-}
-
-function TileCard({ href, name, meta, count, type, level }: TileCardProps) {
-  const Name = level ? (`h${level}` as 'h2') : 'span';
-  return (
-    <article class={`card card--tile ${linkedCard}`} data-type={type}>
-      <div class="card__heading">
-        <Name class="card__name">
-          <CardLink href={href}>{name}</CardLink>
-        </Name>
-        {count}
-      </div>
-      {meta && <p class="card__meta-line">{meta}</p>}
-    </article>
-  );
-}
-
 export interface RuleCardProps {
   /** The rule's place on its rules page. */
   href: string;
@@ -271,7 +244,6 @@ function SourceCard({ spine, status, children }: SourceCardProps) {
 export type CardProps =
   | ({ layout?: 'library' } & LibraryCardProps)
   | ({ layout: 'compact' } & CompactCardProps)
-  | ({ layout: 'tile' } & TileCardProps)
   | ({ layout: 'rule' } & RuleCardProps)
   | ({ layout: 'source' } & SourceCardProps);
 
@@ -280,8 +252,6 @@ export default function Card(props: CardProps) {
   switch (props.layout) {
     case 'compact':
       return <CompactCard {...props} />;
-    case 'tile':
-      return <TileCard {...props} />;
     case 'rule':
       return <RuleCard {...props} />;
     case 'source':
