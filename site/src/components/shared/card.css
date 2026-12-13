@@ -1,5 +1,5 @@
 /*
- * The Card's layouts (docs/site/components.md#component-reference "Card"): library, compact, tile, rule, and source,
+ * The Card's layouts (docs/site/components.md#component-reference "Card"): library, compact, rule, and source,
  * on one surface. Preact islands can't carry a scoped <style> block, so Card.tsx imports this file.
  * Tokens only; knobs live in tokens/components.css.
  */
@@ -151,37 +151,6 @@
     font-size: var(--text-small);
     color: var(--color-text-secondary);
     line-height: var(--leading-snug);
-  }
-
-  /* Tile: the name in the accent, a Meta line, and a Count. */
-  .card--tile {
-    gap: var(--space-3xs);
-    transition:
-      transform var(--duration-quick) ease,
-      border-color var(--duration-quick);
-
-    &:hover {
-      border-color: var(--accent);
-      transform: translateY(calc(var(--border-width) * -1));
-    }
-
-    & .card__heading {
-      flex-wrap: nowrap;
-      align-items: baseline;
-    }
-
-    & .card__name {
-      color: var(--accent);
-    }
-
-    & .card__name .card-link {
-      color: var(--accent);
-    }
-  }
-
-  .card__meta-line {
-    font-size: var(--meta-size);
-    color: var(--color-text-secondary);
   }
 
   /* Source: a spine, then the source's summary. */

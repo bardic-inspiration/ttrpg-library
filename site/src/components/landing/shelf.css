@@ -1,0 +1,83 @@
+/*
+ * The shelf's motion (docs/site/landing.md#the-shelf). The script sets --shift on each book's item,
+ * so the books either side of the clicked one slide apart while the gaps between groups take up the
+ * difference, then data-tip: "fall" on the clicked book, which tips about its foot's right corner onto
+ * its neighbour and rebounds, and "hit" on the neighbour, which gives under the blow. Then it sets
+ * data-shelf-phase="open" on the page's landing: the book is pulled out toward the middle of the
+ * page as it grows, everything else fades, and the book fades last before its page opens.
+ */
+@layer components {
+  .shelf > li {
+    transform: translateX(var(--shift, 0));
+    transition: transform var(--shelf-slide-duration) var(--shelf-slide-ease);
+  }
+
+  .volume[data-tip='fall'] {
+    rotate: var(--tip-angle);
+    transition:
+      transform var(--duration-fast) ease-out,
+      rotate var(--tip-duration) var(--tip-ease) var(--tip-delay);
+    animation: volume-rebound var(--tip-rebound-duration) ease-out calc(var(--tip-delay) + var(--tip-duration)) both;
+  }
+
+  .volume[data-tip='hit'] {
+    animation: volume-hit var(--tip-rebound-duration) ease-out calc(var(--tip-delay) + var(--tip-duration));
+  }
+
+  @keyframes volume-rebound {
+    0% { transform: none; }
+    35% { transform: rotate(calc(-1 * var(--tip-rebound))); }
+    100% { transform: none; }
+  }
+
+  @keyframes volume-hit {
+    0% { transform: none; }
+    30% { transform: translateX(var(--tip-impact)); }
+    100% { transform: none; }
+  }
+
+  [data-shelf-phase] {
+    pointer-events: none;
+  }
+
+  /* Pulled out: the book's item rises above the rest, which fade; the shelves' rows fade with them. */
+  [data-shelf-phase='open'] :is(.shelves > li, .shelf > li):has([data-tip='fall']) {
+    z-index: 1;
+  }
+
+  [data-shelf-phase='open'] > :not(:has([data-tip='fall'])),
+  [data-shelf-phase='open'] :has(> .shelves) > :not(.shelves) {
+    opacity: 0;
+    transition: opacity var(--pull-others-duration) ease;
+  }
+
+  [data-shelf-phase='open'] .shelves {
+    background-size: 0 0;
+  }
+
+  [data-shelf-phase='open'] .volume:not([data-tip='fall']) {
+    opacity: 0;
+    scale: var(--pull-others-scale);
+    transition:
+      opacity var(--pull-others-duration) ease,
+      scale var(--pull-others-duration) ease;
+  }
+
+  [data-shelf-phase='open'] .volume[data-tip='fall'] {
+    opacity: 0;
+    translate: var(--pull-x) var(--pull-y);
+    rotate: var(--pull-angle);
+    scale: var(--pull-scale);
+    transition:
+      translate var(--pull-duration) var(--pull-ease),
+      rotate var(--pull-duration) var(--pull-ease),
+      scale var(--pull-duration) var(--pull-ease),
+      opacity calc(var(--pull-fade-duration) / 2) ease calc(var(--pull-fade-delay) + var(--pull-fade-duration) / 2);
+  }
+
+  /* Back from the opened page: the shelf as it was, at once. */
+  [data-shelf-phase='reset'] :is(.shelf > li, .volume, *) {
+    transition: none;
+    animation: none;
+  }
+}

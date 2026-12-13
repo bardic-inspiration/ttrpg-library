@@ -187,7 +187,6 @@
     --size-hero-search: 3.1rem;
     --size-hero-search-width: 34rem;
     --size-quick-reference-column: 17rem;
-    --size-tile-min: 15rem;
     --size-source-card-min: 20rem;
     --size-spine: 3.2rem;
     /* A button's height, a small button's height, a segmented control's height, a slider's minimum width, a pager button's widest, a count badge's least size, and the toast's lift off the bottom edge. */
@@ -276,6 +275,7 @@
     --tracking-margin: 0.12em;
 
     /* Line widths. */
+    --stroke-hair: 0.5px;
     --stroke-thin: 1px;
     --stroke-medium: 2px;
     --stroke-thick: 3px;
@@ -301,6 +301,8 @@
     --shadow-1: 0 1px 0 rgb(60 45 20 / 0.06), 0 10px 30px -18px rgb(60 45 20 / 0.35);
     --shadow-2: 0 18px 50px -12px rgb(30 22 10 / 0.38), 0 2px 6px rgb(30 22 10 / 0.12);
     --shadow-spell-seal: inset 0 0 0 4px rgb(255 255 255 / 0.25);
+    /* A book's spine on the shelf: a tight contact shadow and a soft one. */
+    --shadow-spine: 0 1px 1px rgb(30 22 10 / 0.22), 0 6px 12px -4px rgb(30 22 10 / 0.38);
 
     /* Durations. Every one becomes 0ms under reduced motion (docs/styling.md#accessibility). */
     --duration-fast: 120ms;

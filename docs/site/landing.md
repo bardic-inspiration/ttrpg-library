@@ -36,20 +36,10 @@ bottom:
    homebrew condition. A key the rules don't have, and a group left with none,
    are left out; a ruleset with no `quickReference` has no section.
 4. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
-   tiles' counts, and the sum of the rules pages' counts of sections. Then the
-   sidebar's chapter groups, each label a muted eyebrow over a grid of tiles at
-   `--tile-min-width`. A tile (the `tile` layout of the shared Card, carrying the type's `data-type`) is a sheet with
-   a thin-rule border, the card radius, and the sheet shadow: its `plural` in
-   the display face at `--tile-title-size` in the type's accent, its count at
-   the right in the muted ink, and under them three of its entries' names,
-   spread evenly through them in name order, in the secondary ink, ending with
-   "…" when the type has more. It links to the type's page. Hovered, its
-   border takes the accent and it rises by a thin rule's width, at once under
-   reduced motion.
-5. **Rules**, anchored at `#rules`: the sidebar's rules pages as entry rows
-   ([Components](components.md#component-reference) "Entry row"), each with
-   its count of sections as its key line ("142 sections") in the rules accent.
-6. **Sources**, anchored at `#sources`, its head reading "Official rules and
+   chapters' counts, and the sum of the rules pages' counts of sections. Then
+   [the shelf](#the-shelf): the sidebar's chapter groups, then its rules pages,
+   as books.
+5. **Sources**, anchored at `#sources`, its head reading "Official rules and
    homebrew, published as packages by their authors.": the sidebar's sources,
    in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
    shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
@@ -62,7 +52,7 @@ bottom:
    the same counts in words, "329 creatures · 339 spells", in chapter order. A
    card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
-7. **Recently added**: the twelve entries of the ruleset created most
+6. **Recently added**: the twelve entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
    have no creation date, are left out. Each is an entry row with its key line
    ([Key lines](gallery.md#key-lines)) and, under its name, the source it counts under,
@@ -71,6 +61,47 @@ bottom:
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](../site.md#redirects)); it isn't a redirect page, so it's indexed.
+
+### The shelf
+
+The landing page's chapters and rules pages as books on a shelf
+(`site/src/components/landing/Shelf.astro`, data in
+`site/src/lib/landing/shelf.ts`), each a
+[Volume](components.md#component-reference) that links to its page. A group
+of books per sidebar chapter group, its types in the group's order, then the
+rules pages as one group anchored at `#rules`, in `rules/pages.json` order.
+Groups wrap whole, centred, a new row only when the page is too narrow for the
+next; a group too wide for the page wraps onto the rows below.
+
+- **A type's book** sets its `plural` as its title, its group's label as its
+  series, and "VOL. <n>" as its number, counting from 1 through its group.
+  Its registry `spine` ([Type registry](../site.md#type-registry)) sets its
+  width, and may set a series and a number in their place. Its grounds take
+  its type's accent; the Variant Rules group's take the binding. Its
+  accessible name is its `plural` and count, "Creatures, 329 entries".
+- **A rules page's book** sets its title as its title, the ruleset's
+  official source ("SRD 5.2") as its series, and "Chapter <n>" as its
+  number. It is `xs` wide when its title takes one line, `s` when two, its
+  grounds brown. Its accessible name is its title and its count of sections,
+  "Glossary, 142 sections".
+
+A click on a book makes room for it on its row
+(`site/src/lib/landing/shelf-motion.ts`): the gap on its left inside its group
+widens by `--tip-spread`, the gap on its right opens to the room it needs to
+tip (its height times the sine of `--tip-angle`), and the gaps between the
+row's groups share the difference, closing no further than `--tip-min-gap`,
+so the row's first and last edges stay put. A book at the row's end gets its
+room from those gaps. The books slide over `--shelf-slide-duration`. Then the
+book tips about its foot's right corner onto its neighbour, which gives under
+the blow, and rebounds a little. After `--tip-pause`, it's pulled out: it
+turns to `--pull-angle` and grows to `--pull-scale` on its way to the middle
+of the landing page's visible part, while the other books shrink and fade and
+the rest of the page fades to the desk. The book fades last, and its page
+opens. A click while that runs does nothing. A modified click, and any click
+under reduced motion, opens the link at once. Back on the landing page from
+the page it opened, the shelf is as it was. The script is
+`site/src/lib/landing/shelf-client.ts`; its timings and distances are the
+shelf's tokens.
 
 ### Source pages
 

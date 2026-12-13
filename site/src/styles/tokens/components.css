@@ -508,10 +508,77 @@
     --landing-search-height: var(--size-hero-search);
     --landing-search-width: var(--size-hero-search-width);
     --quick-reference-min-width: var(--size-quick-reference-column);
-    --tile-min-width: var(--size-tile-min);
     --source-card-min-width: var(--size-source-card-min);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
+
+    /*
+     * The shelf (docs/site/landing.md#the-shelf): the chapters and rules pages as books, their groups
+     * wrapping whole, each row a recess a shade under the desk over a plank, with a rule between.
+     */
+    --shelf-gap: var(--space-xl);
+    --shelf-headroom: var(--space-m);
+    --shelf-plank: var(--space-xs);
+    --shelf-padding-inline: var(--space-m);
+    --shelf-recess: var(--color-rule);
+    --shelf-face: var(--color-desk);
+    --shelf-line: var(--color-rule-strong);
+    --shelf-radius: var(--radius-3);
+    /*
+     * A volume: a book's spine. One unit is one point of the drawing its rules are measured from;
+     * its width is a number of units. The text is gilt, the grounds the binding and the accent.
+     */
+    --volume-unit: 0.8px;
+    --volume-gap: var(--space-3xs);
+    --volume-width-xs: 44;
+    --volume-width-s: 52;
+    --volume-width-m: 60;
+    --volume-width-l: 68;
+    --volume-width-xl: 76;
+    --volume-binding: var(--color-binding);
+    --volume-gilt: var(--color-gilt);
+    --volume-text: var(--color-gilt);
+    --volume-rule-bg: var(--color-homebrew-spine);
+    --volume-weight: var(--weight-medium);
+    --volume-title-font: var(--family-serif-sc);
+    --volume-label-font: var(--family-serif);
+    --volume-title-size: calc(18 * var(--volume-unit));
+    --volume-label-size: calc(14 * var(--volume-unit));
+    --volume-leading: 1.2;
+    --volume-sup-size: 0.6em;
+    --volume-sup-leading: 0;
+    --volume-radius: var(--radius-3);
+    --volume-shadow: var(--shadow-spine);
+    --volume-lift: var(--space-3xs);
+    --volume-hair: var(--stroke-hair);
+    --volume-rule: var(--stroke-thin);
+    --volume-rule-heavy: var(--stroke-medium);
+    /*
+     * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
+     * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward
+     * the middle of the page as everything else fades, and its page opens. Under reduced motion,
+     * the link opens at once.
+     */
+    --shelf-slide-duration: 420ms;
+    --shelf-slide-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --tip-spread: 10px;
+    --tip-min-gap: 8px;
+    --tip-delay: 294ms;
+    --tip-duration: 380ms;
+    --tip-angle: 10deg;
+    --tip-ease: cubic-bezier(0.55, 0, 1, 0.45);
+    --tip-rebound: 1.5deg;
+    --tip-rebound-duration: 220ms;
+    --tip-impact: 3px;
+    --tip-pause: 250ms;
+    --pull-duration: 700ms;
+    --pull-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --pull-scale: 1.6;
+    --pull-angle: -3deg;
+    --pull-others-scale: 0.9;
+    --pull-others-duration: 450ms;
+    --pull-fade-delay: 350ms;
+    --pull-fade-duration: 450ms;
 
     /*
      * Type lists (docs/site/gallery.md#gallery): the head, the toolbar, the active filters bar, and the

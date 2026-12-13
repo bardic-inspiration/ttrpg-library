@@ -34,6 +34,16 @@ export interface CardConfig {
   footer?: string[];
 }
 
+/** A type's book on its landing page's shelf (docs/site.md#type-registry). */
+export interface SpineConfig {
+  /** The spine's width: `xs`, `s`, `m`, `l`, or `xl`. */
+  width: string;
+  /** The middle panel's words, in place of its chapter group's label. */
+  series?: string;
+  /** The foot panel's words, in place of its volume number. */
+  number?: string;
+}
+
 export interface TypeConfig {
   label: string;
   plural: string;
@@ -42,6 +52,7 @@ export interface TypeConfig {
   groupBy?: string;
   similar?: SimilarConfig;
   card?: CardConfig;
+  spine?: SpineConfig;
   [key: string]: unknown;
 }
 

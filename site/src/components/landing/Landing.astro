@@ -1,7 +1,7 @@
 ---
 // A ruleset's landing page (docs/site/landing.md#landing-page), static: the logo,
-// a wide search, the quick reference as term chips, the chapters as tiles, the rules pages (#rules)
-// as entry rows, the sources as books linking to their pages (#sources), and the entries added most
+// a wide search, the quick reference as term chips, the chapters and the rules pages (#rules) as
+// books on a shelf, the sources as books linking to their pages (#sources), and the entries added most
 // recently as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
 // item's data-type.
 import type { Registry } from '#site/lib/gallery/config.ts';
@@ -12,7 +12,6 @@ import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
 import { recentLine } from '#site/lib/landing/landing.ts';
 import SearchIcon from '#site/icons/Search.tsx';
-import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
 import { Chip } from '../shared/Controls.tsx';
@@ -20,6 +19,7 @@ import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
 import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch.tsx';
+import Shelf from './Shelf.astro';
 
 interface Props {
   registry: Registry;
@@ -33,7 +33,7 @@ const searchType = defaultType(registry, ruleset);
 const searchPlural = config.types[searchType]?.plural ?? '';
 const count = (n: number, one: string, many: string) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 ---
-<div class="landing">
+<div class="landing" data-shelf-scope>
   <header class="landing__hero">
     <h1 class="landing__title"><img class="landing__logo" src={logo.src} width={logo.width} height={logo.height} alt="Library 5e" /></h1>
     <form class="landing__search" data-landing-form role="search" action={url(typePath(ruleset, searchType))} method="get">
@@ -63,38 +63,8 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   <section class="landing__section" aria-labelledby="chapters">
     <SectionHeading id="chapters" title="Chapters" description={landing.chaptersLine} />
-    {landing.chapters.map((group) => (
-      <div class="landing__group">
-        <h3 class="label">{group.label}</h3>
-        <CardGallery class="landing__tiles">
-          {group.tiles.map((tile) => (
-            <li>
-              <Card
-                layout="tile"
-                href={url(typePath(ruleset, tile.type))}
-                name={tile.plural}
-                type={tile.type}
-                meta={tile.names.join(', ') + (tile.count > tile.names.length ? '…' : '')}
-              >
-                <Fragment slot="count"><Count variant="plain" value={tile.count.toLocaleString('en')} hint={tile.count === 1 ? 'entry' : 'entries'} /></Fragment>
-              </Card>
-            </li>
-          ))}
-        </CardGallery>
-      </div>
-    ))}
+    <Shelf groups={landing.shelf} />
   </section>
-
-  {landing.rules.length > 0 && (
-    <section class="landing__section" id="rules" aria-labelledby="rules-heading">
-      <SectionHeading id="rules-heading" title="Rules" />
-      <ul class="entry-rows landing__rules">
-        {landing.rules.map((link) => (
-          <EntryRow href={link.href} name={link.title} keyLine={link.sections !== undefined ? count(link.sections, 'section', 'sections') : undefined} />
-        ))}
-      </ul>
-    </section>
-  )}
 
   {landing.sources.length > 0 && (
     <section class="landing__section" id="sources" aria-labelledby="sources-heading">
@@ -183,18 +153,9 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       gap: var(--space-2xs);
     }
 
-    /* The chapters' tiles and the sources' cards are narrower and wider than the Library's. */
-    :global(.landing__tiles) {
-      --card-min-width: var(--tile-min-width);
-    }
-
+    /* The sources' cards are wider than the Library's. */
     :global(.landing__books) {
       --card-min-width: var(--source-card-min-width);
-    }
-
-    /* The rules pages' counts of sections, in the rules accent. */
-    .landing__rules {
-      --accent: var(--accent-rule);
     }
   }
 </style>

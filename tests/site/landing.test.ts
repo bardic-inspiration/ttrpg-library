@@ -8,9 +8,10 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { ruleNames } from '#lib/rules.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
-import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, tileNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing/landing.ts';
+import { chaptersLine, quickReference, recentLine, recentlyAdded, sourceParts, suggestionNames, SUGGESTIONS, RECENT, type LandingRecord } from '#site/lib/landing/landing.ts';
 import { landingRecords, loadLanding } from '#site/lib/landing/load.ts';
 import type { SourceItem } from '#site/lib/shell/sidebar.ts';
+import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -66,13 +67,6 @@ const rec = (type: string, name: string, createdAt: string | null = null, rulese
 });
 
 describe('the landing page’s data', () => {
-  it('names three of a chapter’s entries, spread through them by name', () => {
-    const records = ['F', 'b', 'A', 'e', 'C', 'D'].map((n) => rec('creature', n));
-    expect(tileNames('r', 'creature', records)).toEqual(['A', 'C', 'e']);
-    expect(tileNames('r', 'creature', records.slice(0, 2))).toEqual(['b', 'F']);
-    expect(tileNames('r', 'spell', records)).toEqual([]);
-  });
-
   it('suggests only official names, once each, and thins a long list evenly', () => {
     const homebrew = { ...rec('spell', 'Zap'), author: 'someone' };
     expect(suggestionNames('r', [rec('spell', 'b'), rec('creature', 'b'), rec('spell', 'A'), homebrew])).toEqual(['A', 'b']);
@@ -151,17 +145,18 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(main).toMatch(/<input id="landing-q" name="q" type="search"/);
   });
 
-  it('opens each section with a section head, in order, with Rules at #rules and Sources at #sources', () => {
+  it('opens each section with a section head, in order, with the rules pages at #rules and Sources at #sources', () => {
     const headings = [...main.matchAll(/<h2 class="section-heading__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
-    expect(headings).toEqual(['Quick reference', 'Chapters', 'Rules', 'Sources', 'Recently added']);
-    expect(main).toMatch(/<section[^>]*id="rules"/);
+    expect(headings).toEqual(['Quick reference', 'Chapters', 'Sources', 'Recently added']);
+    expect(main).toMatch(/<li id="rules"><ul class="shelf" aria-label="Rules">/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
   });
 
   it('heads Chapters with its entries and rules, and Sources with what they are', () => {
     const landing = loadLanding(registry, 'dnd-5e-2024');
-    const entries = landing.chapters.flatMap((g) => g.tiles).reduce((n, t) => n + t.count, 0);
-    const sections = landing.rules.reduce((n, r) => n + (r.sections ?? 0), 0);
+    const contents = loadContents(registry, 'dnd-5e-2024');
+    const entries = contents.groups.flatMap((g) => g.chapters).reduce((n, c) => n + c.count, 0);
+    const sections = contents.rules.reduce((n, r) => n + (r.sections ?? 0), 0);
     expect(landing.chaptersLine).toBe(`${entries.toLocaleString('en')} entries and ${sections.toLocaleString('en')} rules`);
     expect(main).toContain(`id="chapters">Chapters</h2><span class="section-heading__description">${landing.chaptersLine}</span>`);
   });
@@ -173,16 +168,14 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(quick).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
   });
 
-  it('links each chapter tile to its type’s page, its sample names ending with an ellipsis', () => {
-    expect(main).toMatch(/<article class="card card--tile linked-card"[^>]*data-type="creature"[^>]*>.*?<a class="card-link" href="\/dnd-5e-2024\/creature\/"/);
-    expect(main).toMatch(/<p class="card__meta-line"[^>]*>[^<]+…<\/p>/);
-  });
-
-  it('lists the rules pages as entry rows, each with its count of sections as its key line', () => {
-    const rules = main.slice(main.indexOf('id="rules"'), main.indexOf('id="sources"'));
-    expect(rules).toMatch(/<ul class="entry-rows landing__rules"/);
-    expect(rules).toMatch(/<li class="entry-row"[^>]*><a href="\/dnd-5e-2024\/rules\/conditions\/"[^>]*><span class="entry-row__name"[^>]*>Conditions<\/span><span class="entry-row__key"[^>]*>\d+ sections<\/span><\/a><\/li>/);
-    expect(rules).not.toContain('Extensions');
+  it('sets the chapters, then the rules pages, on one shelf, a group per sidebar group, each book linking to its page', () => {
+    const shelf = main.slice(main.indexOf('<ul class="shelves" data-shelf>'), main.indexOf('id="sources"'));
+    const groups = [...shelf.matchAll(/<ul class="shelf" aria-label="([^"]*)">/g)].map((m) => m[1]!.replaceAll('&amp;', '&'));
+    expect(groups).toEqual([...loadContents(registry, 'dnd-5e-2024').groups.map((g) => g.label), 'Rules']);
+    expect(shelf).toMatch(/<a class="volume volume--xl" href="\/dnd-5e-2024\/creature\/" data-type="creature" aria-label="Creatures, [\d,]+ entries" data-volume>/);
+    expect(shelf).toMatch(/<a class="volume volume--xs volume--rule" href="\/dnd-5e-2024\/rules\/conditions\/" aria-label="Conditions, \d+ sections" data-volume>/);
+    expect(shelf).toMatch(/<span class="volume__series" aria-hidden="true"><span class="volume__text"><span class="volume__line">SRD 5\.2<\/span>/);
+    expect(shelf).not.toContain('Extensions');
   });
 
   it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {
