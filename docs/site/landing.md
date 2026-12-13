@@ -70,7 +70,8 @@ The landing page's chapters and rules pages as books on a shelf
 [Volume](components.md#component-reference) that links to its page. A group
 of books per sidebar chapter group, its types in the group's order, then the
 rules pages as one group anchored at `#rules`, in `rules/pages.json` order.
-Groups wrap whole, a new row only when the page is too narrow for the next.
+Groups wrap whole, centred, a new row only when the page is too narrow for the
+next; a group too wide for the page wraps onto the rows below.
 
 - **A type's book** sets its `plural` as its title, its group's label as its
   series, and "VOL. <n>" as its number, counting from 1 through its group.

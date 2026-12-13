@@ -1,7 +1,7 @@
 @layer components {
   /*
    * Shelves (docs/site/components.md#component-reference "Volume"): groups of volumes that wrap as
-   * a whole. Every row is the same height (headroom, a spine, the plank), so one repeating
+   * a whole, centred. Every row is the same height (headroom, a spine, the plank), so one repeating
    * background draws a recess and a plank per row.
    */
   .shelves {
@@ -10,6 +10,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
+    justify-content: center;
     gap: 0 var(--shelf-gap);
     margin: 0;
     padding: 0 var(--shelf-padding-inline);
@@ -24,10 +25,13 @@
     );
   }
 
+  /* A group too wide for the page wraps onto the next row, a row's height below. */
   .shelf {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--volume-gap);
+    justify-content: center;
+    gap: calc(var(--shelf-headroom) + var(--shelf-plank)) var(--volume-gap);
     margin: 0;
     padding: var(--shelf-headroom) 0 var(--shelf-plank);
     list-style: none;

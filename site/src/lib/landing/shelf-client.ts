@@ -14,16 +14,15 @@ const read = (style: CSSStyleDeclaration, name: string): number => {
   return value.endsWith('ms') ? n : value.endsWith('s') && !value.endsWith('px') ? n * 1000 : n;
 };
 
-/** The books of the clicked book's row: the groups whose items share its group's top. */
+/** The books of the clicked book's row: those whose tops match its top, a group wrapping across rows. */
 function rowOf(shelf: HTMLElement, item: HTMLElement): { items: HTMLElement[]; books: RowBook[] } {
-  const groups = [...shelf.children] as HTMLElement[];
-  const top = item.closest<HTMLElement>('.shelves > li')!.offsetTop;
+  const top = Math.round(item.getBoundingClientRect().top);
   const items: HTMLElement[] = [];
   const books: RowBook[] = [];
-  groups.forEach((group, g) => {
-    if (group.offsetTop !== top) return;
+  ([...shelf.children] as HTMLElement[]).forEach((group, g) => {
     for (const li of group.querySelectorAll<HTMLElement>('.shelf > li')) {
       const rect = li.getBoundingClientRect();
+      if (Math.round(rect.top) !== top) continue;
       items.push(li);
       books.push({ left: rect.left, width: rect.width, group: g });
     }

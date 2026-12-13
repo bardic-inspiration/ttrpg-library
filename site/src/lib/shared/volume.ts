@@ -1,6 +1,8 @@
 // A volume's spine (docs/site/components.md#component-reference "Volume"): its widths, its grounds,
 // and how words break into its panels' lines.
 
+import { capitalize } from '#lib/wording/grammar.ts';
+
 export const SPINE_WIDTHS = ['xs', 's', 'm', 'l', 'xl'] as const;
 export type SpineWidth = (typeof SPINE_WIDTHS)[number];
 
@@ -37,7 +39,7 @@ export function spineLines(text: string, max: number): SpineLine[] {
   const words = text
     .split(/\s+/)
     .filter(Boolean)
-    .map((word) => (word.toLowerCase() === 'and' ? '&' : word.charAt(0).toUpperCase() + word.slice(1)));
+    .map((word) => (word.toLowerCase() === 'and' ? '&' : capitalize(word)));
   const tokens: string[] = [];
   for (let i = 0; i < words.length; i++) {
     if (words[i] === '&' && i + 1 < words.length) tokens.push(`& ${words[++i]}`);
