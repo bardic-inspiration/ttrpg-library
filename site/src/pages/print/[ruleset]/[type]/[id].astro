@@ -2,12 +2,12 @@
 // An entry's print fragment (docs/export.md#print): bare markup, with no page shell,
 // that the print view (`/print/`) fetches and inserts. Served at
 // `print/<ruleset>/<type>/<id>/`, so a print run loads only the entries it
-// names. A primitive with a gallery card has one too, in its type's template.
+// names.
 // The print view's page carries the styles.
 import type { GetStaticPaths } from 'astro';
 import PrintEntry from '#site/components/print/PrintEntry.astro';
 import { entryNames, loadEntries, refPaths, sampleEntries, type LoadedEntry } from '#site/lib/data/library.ts';
-import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
 
 export const partial = true;
 
@@ -16,7 +16,7 @@ export const getStaticPaths = (() => {
   const all = loadEntries(rules);
   const names = entryNames(all, rules);
   const paths = refPaths(rules, all);
-  return sampleEntries(fragmentEntries(all, rules)).map((loaded) => ({
+  return sampleEntries(all).map((loaded) => ({
     params: { ruleset: loaded.entry.ruleset, type: loaded.entry.type, id: loaded.entry.id },
     props: { loaded, names, paths },
   }));

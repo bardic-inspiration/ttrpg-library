@@ -250,32 +250,4 @@ describe('cards (docs/site/gallery.md#gallery "Cards")', () => {
     const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'A martial class'])) });
     expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+ · A martial class<\/p>/);
   });
-
-  describe('SRD equipment and conditions', () => {
-    let all: LibraryRecord[];
-    beforeAll(async () => {
-      all = await fixtureRecords({ primitives: true });
-    });
-    const fresh = (initialQuery = '') => renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: all, initialQuery }));
-
-    it('show on a fresh list as official content, under their type', () => {
-      const count = (type: string) => all.filter((r) => r.createdAt === null && r.type === type).length;
-      expect(cards(fresh('?f.type=condition'))).toBe(count('condition'));
-      expect(fresh('?f.type=condition')).toContain('>Blinded</a>');
-      expect(fresh('?f.type=equipment')).toContain('>Longsword</a>');
-    });
-
-    it('open their section on the rules page, with no summary', () => {
-      const blinded = card(fresh('?f.type=condition'), 'Blinded');
-      expect(blinded).toContain('href="/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-blinded"');
-      expect(blinded).not.toContain('card__summary');
-      expect(blinded).not.toContain('card__tag');
-      expect(blinded).toContain('aria-label="Add Blinded to collection"');
-    });
-
-    it('read their columns from their stats and derived values', () => {
-      const longsword = row(fresh('?f.type=equipment'), 'Longsword');
-      expect(longsword).toContain('list-table__number">15</td>');
-    });
-  });
 });

@@ -11,10 +11,10 @@ import { landingRecords } from '#site/lib/landing/load.ts';
 
 const registry = registryJson as unknown as Registry;
 const records = landingRecords(registry);
-/** A record by key: an entry's page, or a carded primitive's section. */
+/** A record by key, by its page. */
 const lineOf = (key: string) => {
   const [type, id] = key.split('/') as [string, string];
-  const record = records.find((r) => r.ruleset === 'dnd-5e-2024' && (r.path.endsWith(`/${type}/${id}/`) || r.path.endsWith(`#${type}-${id}`)));
+  const record = records.find((r) => r.ruleset === 'dnd-5e-2024' && r.path.endsWith(`/${type}/${id}/`));
   expect(record, key).toBeDefined();
   return record!.keyLine;
 };
@@ -27,7 +27,7 @@ describe('key lines (docs/site/gallery.md#key-lines)', () => {
     ['spell/fire-bolt', 'Evocation cantrip'],
     ['item/armor-of-resistance', 'Rare armor'],
     ['item/armor-1-2-or-3', 'Armor, rarity varies'],
-    ['equipment/acid', 'Adventuring Gear · 25 gp'],
+    ['equipment/hooked-glaive', 'Martial Melee Weapons · 25 gp'],
     ['feat/grappler', 'General feat'],
     ['subclass/champion', 'Fighter subclass'],
     ['class/wizard', 'd6 hit die'],
@@ -39,8 +39,8 @@ describe('key lines (docs/site/gallery.md#key-lines)', () => {
     expect(lineOf(key)).toBe(line);
   });
 
-  it('reads as the type’s label for a type with none, a carded primitive among them', () => {
-    expect(lineOf('condition/blinded')).toBe('Condition');
+  it('reads as the type’s label for a type with none', () => {
+    expect(lineOf('condition/fading')).toBe('Condition');
     for (const record of records.filter((r) => phrases.sentences[keyLineKey(r.type)] === undefined)) {
       expect(record.keyLine, record.path).toBe(registry[record.ruleset]!.types[record.type]!.label);
     }

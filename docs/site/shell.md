@@ -53,8 +53,7 @@ and transform, the menu button's display, the top bar's grid) are tokens in
 `site/src/components/shell/Sidebar.astro`, static, a `nav` labelled
 "Contents" on the binding colors. Its data is read once per build
 (`site/src/lib/shell/sidebar-load.ts`, rules in `site/src/lib/shell/sidebar.ts`) from the
-records `library.json` lists: every entry of a registered type and every
-carded primitive. It holds, in order:
+records `library.json` lists: every entry of a registered type. It holds, in order:
 
 1. **The logo** (`site/src/assets/logo.webp`), `--logo-contents-height` high,
    linking to the ruleset's landing page.
@@ -64,7 +63,7 @@ carded primitive. It holds, in order:
    `plural` with a swatch of its accent and its count of entries (every
    source), linking to `/<ruleset>/<type>/`. A type with entries that no group
    names goes under a last "Variant Rules" group in registry order, so a new type
-   always shows (`dnd-5e-2024`'s conditions do). A group with no type that has
+   always shows (`dnd-5e-2024`'s conditions and equipment do). A group with no type that has
    entries is left out.
 4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
    with its count of sections (the top-level items of its table of contents)
@@ -73,10 +72,9 @@ carded primitive. It holds, in order:
    by name, each by name with its count and, under it, "Official" or
    "Homebrew" and its author: the ruleset's publisher for official content. An
    entry with no `source` counts under "Uncollected homebrew" by its author.
-   An official one, as a primitive is, counts under the official source most
-   of the ruleset's official entries name (ties to the first by name), so the
-   SRD's conditions and equipment count under SRD 5.2, or under the ruleset's
-   `label` by its publisher when none names one. Each links to its page
+   An official one counts under the official source most
+   of the ruleset's official entries name (ties to the first by name), or
+   under the ruleset's `label` by its publisher when none names one. Each links to its page
    ([Source pages](landing.md#source-pages)).
 6. **Attribution and GitHub**, at its foot.
 

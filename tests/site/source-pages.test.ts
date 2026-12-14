@@ -57,7 +57,7 @@ describe('a source page’s data', () => {
     id: name.toLowerCase(),
     name,
     path: `dnd-5e-2024/${type}/${name.toLowerCase()}/`,
-    createdAt: null,
+    createdAt: '2026-01-01',
     source: 'S',
     sourceKey,
     author: 'publisher',

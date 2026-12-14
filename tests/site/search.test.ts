@@ -1,5 +1,5 @@
 // Search (docs/site/search.md#search): ranking, the dropdown's suggestions, the Recent Searches modal's
-// items, deduplication of carded primitives, accent-insensitive matching, highlight ranges, and
+// items, SRD rules as rule results, accent-insensitive matching, highlight ranges, and
 // recent storage.
 import { describe, expect, it } from 'vitest';
 import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
@@ -49,28 +49,12 @@ function makeRecord(overrides: Partial<LibraryRecord> & Pick<LibraryRecord, 'id'
 
 const entries: LibraryRecord[] = [
   makeRecord({
-    id: 'grappled',
-    type: 'condition',
-    name: 'Grappled',
-    summary: '',
-    url: '/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-grappled',
-    createdAt: null,
-  }),
-  makeRecord({
     id: 'fading',
     type: 'condition',
     name: 'Fading',
     author: 'bardic-inspiration',
     source: null,
     summary: 'Slowly slipping from the Material Plane.',
-  }),
-  makeRecord({
-    id: 'blinded',
-    type: 'condition',
-    name: 'Blinded',
-    summary: '',
-    url: '/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-blinded',
-    createdAt: null,
   }),
   makeRecord({ id: 'fireball', type: 'spell', name: 'Fireball' }),
   makeRecord({ id: 'fire-bolt', type: 'spell', name: 'Fire Bolt' }),
@@ -80,7 +64,6 @@ const entries: LibraryRecord[] = [
 ];
 
 const rules: RulesIndexItem[] = [
-  // Carded primitive duplicate — same URL as condition/grappled, should be deduplicated.
   { id: 'condition-grappled', page: 'conditions', pageTitle: 'Conditions', title: 'Grappled', html: '<p>Grappled text</p>' },
   { id: 'glossary-grappling', page: 'glossary', pageTitle: 'Glossary', title: 'Grappling', html: '<p>Grappling text</p>' },
   { id: 'glossary-attack', page: 'glossary', pageTitle: 'Glossary', title: 'Attack [Action]', html: '<p>Attack text</p>' },
@@ -99,8 +82,14 @@ describe('search ranking', () => {
     expect(items[0]!.label).toBe('Spell');
   });
 
-  it('ranks "grap" as Grappled condition, then the Grappling rule, then the Grappler feat, with no duplicates', () => {
-    expect(names(searchItems('grap', entries, rules, registry, undefined, opts))).toEqual(['Grappled', 'Grappling', 'Grappler']);
+  it('ranks "grap" as the Grappled condition, then the Grappling rule, then the Grappler feat', () => {
+    const items = searchItems('grap', entries, rules, registry, undefined, opts);
+    expect(names(items)).toEqual(['Grappled', 'Grappling', 'Grappler']);
+  });
+
+  it('finds an SRD condition as a rule, linking to its section on the rules page', () => {
+    const [grappled] = searchItems('grappled', entries, rules, registry, undefined, opts);
+    expect(grappled).toMatchObject({ kind: 'rule', label: 'Conditions', url: '/ttrpg-library/dnd-5e-2024/rules/conditions/#condition-grappled' });
   });
 
   it("searches only the page's ruleset, whose rules index it searches too", () => {

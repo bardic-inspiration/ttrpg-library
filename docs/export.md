@@ -118,8 +118,6 @@ computed numbers, so translators read `derived` rather than recomputing.
   `library-<YYYYMMDD>.json`, dated by the reader's clock. If any file fails to
   fetch, nothing downloads.
 - Raw files come from `data/<ruleset>/<type>/<id>.json` under the site base.
-  A primitive with a gallery card downloads its rules file as it's stored
-  ([Index build](site.md#index-build)).
 
 ### PNG
 
@@ -139,7 +137,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   `capture/<ruleset>/<type>/<id>/`, as it emits print fragments
   ([Print](#print)): bare markup (`components/detail/CaptureSource.astro`)
   holding the art when present, the template in `capture` mode, and the short
-  SRD attribution as a footer. A primitive with a gallery card has one too. At
+  SRD attribution as a footer. At
   export, `site/src/exporters/capture.ts` fetches only the Collection's fragments, puts
   each in an off-screen, inert host, waits for fonts and art, captures it,
   and removes the host; `html-to-image` loads only then. Every page carries
@@ -170,10 +168,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   targets' names ([site.md](site/gallery.md#gallery)).
 - **Print fragments.** The build emits each entry's print fragment at
   `print/<ruleset>/<type>/<id>/`: the template in `print` mode
-  (`components/print/PrintEntry.astro`) as bare markup. A primitive with a
-  gallery card ([site.md](site/gallery.md#gallery)) has one too, in its type's
-  template, as a custom one of its type prints (`fragmentEntries` in
-  `site/src/lib/rules/data.ts`). A type list's preview fragments, in `screen`
+  (`components/print/PrintEntry.astro`) as bare markup. A type list's preview fragments, in `screen`
   mode, are emitted for the same entries ([Gallery](site/gallery.md#gallery) "The
   preview pane"). The print view
   (`components/print/PrintView.tsx`, logic in `site/src/lib/print/urls.ts` and

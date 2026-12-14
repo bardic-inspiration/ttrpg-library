@@ -53,7 +53,7 @@ describe('the registry’s quickReference (docs/site.md#type-registry)', () => {
   });
 });
 
-const rec = (type: string, name: string, createdAt: string | null = null, ruleset = 'r'): LandingRecord => ({
+const rec = (type: string, name: string, createdAt = '2026-01-01', ruleset = 'r'): LandingRecord => ({
   ruleset,
   type,
   id: name.toLowerCase(),
@@ -89,17 +89,15 @@ describe('the landing page’s data', () => {
     ]);
   });
 
-  it('lists the twelve newest entries of the ruleset, then by name, and no primitive', () => {
+  it('lists the twelve newest entries of the ruleset, then by name', () => {
     const records = [
       ...Array.from({ length: 14 }, (_, i) => rec('creature', `C${String(i).padStart(2, '0')}`, `2026-01-${String(i + 1).padStart(2, '0')}`)),
       rec('creature', 'B', '2026-01-14'),
-      rec('condition', 'Blinded'),
       rec('creature', 'Other', '2027-01-01', 'other'),
     ];
     const recent = recentlyAdded('r', records);
     expect(recent).toHaveLength(RECENT);
     expect(recent.slice(0, 3).map((r) => r.name)).toEqual(['B', 'C13', 'C12']);
-    expect(recent.map((r) => r.name)).not.toContain('Blinded');
     expect(recent.map((r) => r.name)).not.toContain('Other');
   });
 

@@ -19,9 +19,9 @@ again when it has focus. It opens no modal.
   `library-view.ts`), and no rules. On every other page, the page's ruleset
   (the home ruleset off every ruleset's pages): its entries in `library.json`
   (shared via `loadLibrary`) and its rules index, `data/<ruleset>/rules.json`,
-  which Astro's endpoint writes (`loadRulesIndex`, fetched once per page load through `fetchFresh`). Carded
-  primitives (such as SRD conditions and equipment) are deduplicated by URL so
-  they appear once, as entries.
+  which Astro's endpoint writes (`loadRulesIndex`, fetched once per page load through `fetchFresh`). SRD
+  conditions and equipment, which have no records, come from the rules index
+  and open their sections on the rules pages.
 - **Suggestions:** up to six (`MAX_SUGGESTIONS`) matching the field's text,
   each its name, with the matched substring underlined in gilt, and its type's
   label in its accent (or a rule's page title in the rules accent). Matching

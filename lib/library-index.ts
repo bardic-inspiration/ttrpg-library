@@ -72,7 +72,7 @@ export interface LibraryRecord {
   /** A map's diagram as its card's thumbnail (docs/site/gallery.md#gallery "Cards"), checked and rewritten; null for any other type. */
   diagram: string | null;
   facets: Record<string, unknown>;
-  /** Null for a ruleset primitive, which has no `meta`. */
+  /** Null for an entry with no `meta`. */
   createdAt: string | null;
   refs: Link[];
   refBy: Link[];

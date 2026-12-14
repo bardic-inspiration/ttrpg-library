@@ -16,7 +16,7 @@ export interface SourceSection {
   type: string;
   plural: string;
   count: number;
-  /** Its first entries by name, each with its page or a primitive's section under the site base, and its key line. */
+  /** Its first entries by name, each with its page under the site base, and its key line. */
   entries: { name: string; path: string; keyLine: string }[];
   /** Every entry of this type in this source, by name, as `<ruleset>/<type>/<id>` keys, for the detail page's set. */
   keys: string[];
@@ -46,7 +46,7 @@ export function sourceLine(source: SourceItem): string {
 
 /**
  * A source's sections: one per type it has entries of, in the chapters' order, each naming its
- * first twelve entries and carded primitives by name, and carrying every key for the detail set.
+ * first twelve entries by name, and carrying every key for the detail set.
  */
 export function sourceSections(registry: Registry, ruleset: string, groups: ChapterGroup[], source: SourceItem, records: LandingRecord[]): SourceSection[] {
   const types = registry[ruleset]?.types ?? {};

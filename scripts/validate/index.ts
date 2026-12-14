@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type FileIssue } from './library.ts';
-import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type Links, type RefEntry } from '#lib/refs.ts';
+import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type RefEntry } from '#lib/refs.ts';
 import {
   PROJECT_ROOT,
   RULESETS_ROOT,
@@ -15,7 +15,7 @@ import {
   type LoadedRuleset,
 } from './schema.ts';
 import type { EntryBody, EntryHead } from '#lib/library-index.ts';
-import { ruleNames, type RulesData } from '#lib/rules.ts';
+import type { RulesData } from '#lib/rules.ts';
 import { checkExtensionLinks, checkRulesLinks, groupProblem, loadRules, type LinkEnds } from './rules.ts';
 import { termMatcher } from '#lib/text.ts';
 import { HOMEBREW, isOfficial, PUBLISHER } from '#rulesets/module.ts';
@@ -74,8 +74,6 @@ export interface ValidationResult {
   components: ValidComponent[];
   /** The rules data of each ruleset that has rules types (docs/rulesets.md#rules-data). */
   rules: RulesData[];
-  /** Forward refs and back-refs of every primitive and group, by `<type>/<id>`. */
-  ruleLinks: Map<string, Links>;
 }
 
 export interface ValidateOptions {
@@ -373,10 +371,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       const parent = listedBy.get(entryKey(c.entry))!.find((p) => parents.includes(p.type))!;
       return { ...c, ...linksOf(c), parent: entryKey(parent) };
     });
-  const ruleLinks = new Map(
-    rules.flatMap((data) => [...ruleNames(data).keys()]).map((key) => [key, links.get(key) ?? { refs: [], refBy: [] }] as const),
-  );
-  return { files, errors: pick('error'), warnings: pick('warning'), entries: withLinks, components: validComponents, rules, ruleLinks };
+  return { files, errors: pick('error'), warnings: pick('warning'), entries: withLinks, components: validComponents, rules };
 }
 
 /** config/licenses.json (docs/licensing.md#source-allowlist), checked. */

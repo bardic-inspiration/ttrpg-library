@@ -4,7 +4,7 @@
     "edition": "2024 rules",
     "defaultType": "creature",
     "chapters": [
-      { "label": "Bestiary & magic", "types": ["creature", "spell", "item", "equipment"] },
+      { "label": "Bestiary & magic", "types": ["creature", "spell", "item"] },
       { "label": "Character options", "types": ["class", "subclass", "species", "background", "feat"] },
       { "label": "Adventures", "types": ["module", "map", "encounter", "character"] }
     ],

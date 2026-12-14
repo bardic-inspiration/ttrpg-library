@@ -154,9 +154,9 @@ every source has its own page. Top to bottom, after the breadcrumb:
    (`f.author=<author>`). The Library has no filter for entries with no
    `source`, so the Uncollected group's link also shows that author's
    collected entries ([Gallery](gallery.md#gallery) "Filters"). Under it, its first
-   twelve entries and carded primitives by name, as entry rows with their key
+   twelve entries by name, as entry rows with their key
    lines ([Key lines](gallery.md#key-lines)) and no second line, each linking to its
-   page or section. Opening an entry from a source page hands all of that
+   page. Opening an entry from a source page hands all of that
    source's entries of the type, by name, to the detail page as its set
    ([Detail page](detail.md#detail-page)). A type with more than twelve ends with **See all <n>**, a
    link to the same place as Browse.

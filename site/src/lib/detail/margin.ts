@@ -15,7 +15,6 @@ import { keyLine } from '../entries/key-line.ts';
 import { allComponents, componentPath, entryNames, entryPath, refPaths, zoneTargets, type Entry, type LoadedEntry } from '../data/library.ts';
 import { phraseBook } from '../data/phrases.ts';
 import type { RefGroup, RefTarget } from '../entries/ref-groups.ts';
-import { primitiveCards } from '../rules/data.ts';
 import { SIMILAR_LIMIT, similarEntries, type SimilarCandidate } from './similar.ts';
 import { typeKey } from '../data/type-key.ts';
 
@@ -227,7 +226,6 @@ export function buildMarginIndex(
   const official = officialSources([
     ...all.map(({ entry }) => entry),
     ...allComponents(all).map(({ entry }) => entry),
-    ...primitiveCards(rules).map(({ loaded }) => loaded.entry),
   ]);
   const sourceOf = (entry: Pick<Entry, 'ruleset' | 'source' | 'author'>) => {
     const c = countedRecord(entry, official);

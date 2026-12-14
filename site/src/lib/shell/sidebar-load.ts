@@ -4,7 +4,7 @@
 import type { Registry } from '../gallery/config.ts';
 import { chapterGroups, countedRecord, officialSources, rulesetHeading, sourceKey, sourceList, type ChapterGroup, type ContentsRecord, type SourceItem } from './sidebar.ts';
 import { rawEntries } from '../data/library.ts';
-import { loadRules, pageContents, primitiveCards, rulesetPublishers } from '../rules/data.ts';
+import { loadRules, pageContents, rulesetPublishers } from '../rules/data.ts';
 import { url } from '../url.ts';
 
 export interface RulesLink {
@@ -24,9 +24,9 @@ export interface Contents {
 const cache = new Map<string, Contents>();
 let records: ContentsRecord[] | undefined;
 
-/** The library's entries and carded primitives, the records library.json lists. */
+/** The library's entries, the records library.json lists. */
 function libraryRecords(): ContentsRecord[] {
-  records ??= [...rawEntries(), ...primitiveCards(loadRules()).map(({ loaded }) => loaded.entry)].map(({ ruleset, type, source, author }) => ({
+  records ??= rawEntries().map(({ ruleset, type, source, author }) => ({
     ruleset,
     type,
     ...(source !== undefined && { source }),
