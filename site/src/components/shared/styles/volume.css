@@ -63,7 +63,9 @@
     /* The grounds, top to bottom: the head band, the accent, the title's label, the accent body, the foot band, the accent foot. The bands and the label are the accent's deep shade. */
     --deep: color-mix(in oklab, var(--accent), var(--volume-binding) var(--volume-depth));
 
-    background: linear-gradient(
+    background:
+      var(--volume-shade),
+      linear-gradient(
       to bottom,
       var(--deep) 0 calc(11.22 * var(--u)),
       var(--accent) 0 calc(42.9 * var(--u)),
@@ -98,7 +100,7 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* The gilt rules: each a layer at its centre line and width, the same on every spine. A double rule frames the title's label; one rule closes each band. */
+  /* The gilt rules: each a layer at its centre line and width, the same on every spine. A heavy rule closes the title's label above and below, a thin one each band, and a hair carries the lozenge. */
   .volume::before {
     content: '';
     position: absolute;
@@ -106,10 +108,8 @@
     pointer-events: none;
     background:
       var(--g) 0 calc(11.03 * var(--u) - var(--volume-rule) / 2) / 100% var(--volume-rule) no-repeat,
-      var(--g) 0 calc(42.77 * var(--u) - var(--volume-rule) / 2) / 100% var(--volume-rule) no-repeat,
-      var(--g) 0 calc(44.48 * var(--u) - var(--volume-hair) / 2) / 100% var(--volume-hair) no-repeat,
-      var(--g) 0 calc(170.19 * var(--u) - var(--volume-hair) / 2) / 100% var(--volume-hair) no-repeat,
-      var(--g) 0 calc(171.96 * var(--u) - var(--volume-rule) / 2) / 100% var(--volume-rule) no-repeat,
+      var(--g) 0 calc(42.9 * var(--u) - var(--volume-rule-heavy) / 2) / 100% var(--volume-rule-heavy) no-repeat,
+      var(--g) 0 calc(170.12 * var(--u) + var(--volume-rule-heavy) / 2) / 100% var(--volume-rule-heavy) no-repeat,
       var(--g) 0 calc(277.67 * var(--u) - var(--volume-hair) / 2) / 100% var(--volume-hair) no-repeat,
       var(--g) 0 calc(382.34 * var(--u) - var(--volume-rule) / 2) / 100% var(--volume-rule) no-repeat,
       var(--g) 0 calc(392.67 * var(--u) - var(--volume-rule) / 2) / 100% var(--volume-rule) no-repeat;
@@ -143,10 +143,28 @@
     text-align: center;
   }
 
+  /* The title's label: a raised leather label with a tooled gilt frame inside its rules. */
   .volume__title {
-    inset-block: calc(44.48 * var(--u)) calc(245.1 * var(--u));
+    inset-block: calc(42.9 * var(--u)) calc(245.1 * var(--u));
+    color: var(--volume-title-color);
     font-family: var(--volume-title-font);
     font-size: var(--volume-title-size);
+    text-shadow: var(--volume-title-shadow);
+    box-shadow: var(--volume-label-bevel);
+  }
+
+  .volume__title::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--volume-frame-inset) * var(--u));
+    border: var(--volume-hair) solid var(--volume-gilt);
+    border-radius: calc(2 * var(--u));
+    pointer-events: none;
+  }
+
+  .volume__series,
+  .volume__number {
+    color: color-mix(in oklab, var(--volume-gilt) var(--volume-label-mix), var(--accent));
   }
 
   .volume__series {

@@ -573,7 +573,7 @@
     --volume-title-font: var(--family-serif-sc);
     --volume-label-font: var(--family-serif);
     --volume-title-size: calc(18 * var(--volume-unit));
-    --volume-label-size: calc(14 * var(--volume-unit));
+    --volume-label-size: calc(13 * var(--volume-unit));
     --volume-leading: 1.2;
     --volume-sup-size: 0.6em;
     --volume-sup-leading: 0;
@@ -584,6 +584,23 @@
     --volume-rule: var(--stroke-thin);
     --volume-depth: 45%;
     --volume-lozenge: 7;
+    --volume-rule-heavy: var(--stroke-medium);
+    --volume-frame-inset: 4;
+    /* The title leads: brighter gilt, stamped into the label; the series and number are dimmer. */
+    --volume-title-color: color-mix(in oklab, var(--color-gilt), white 30%);
+    --volume-title-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
+    --volume-label-mix: 85%;
+    --volume-label-bevel: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 2px rgb(0 0 0 / 0.3);
+    /* A spine is round: shadow at its edges, a soft highlight left of centre. */
+    --volume-shade: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.32),
+      rgb(0 0 0 / 0) 14%,
+      rgb(255 255 255 / 0.13) 32%,
+      rgb(255 255 255 / 0) 52%,
+      rgb(0 0 0 / 0.1) 78%,
+      rgb(0 0 0 / 0.38)
+    );
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
      * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward

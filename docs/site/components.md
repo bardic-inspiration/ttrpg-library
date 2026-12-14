@@ -385,9 +385,13 @@ caller styles it.
   `width` (`--volume-width-*`) wide, with `--volume-shadow`. Its grounds are
   an accent and its deep shade (the accent mixed with the binding by
   `--volume-depth`) in fixed bands: the head band, the title's label, and the
-  foot band are the shade. Its gilt rules, a double rule framing the label and
-  one closing each band, and a gilt lozenge between the series and the number,
-  sit at the same heights on every spine, so they line up along a shelf. `tone` sets the
+  foot band are the shade. Its gilt rules, a heavy rule closing the label above
+  and below and a thin one each band, and a gilt lozenge between the series and
+  the number, sit at the same heights on every spine, so they line up along a
+  shelf. It's shaded as a round spine (`--volume-shade`). The label is raised
+  (`--volume-label-bevel`), with a tooled gilt frame inside its rules, and its
+  title is the brightest gilt, stamped in (`--volume-title-shadow`); the series
+  and number are a dimmer gilt. `tone` sets the
   accent: `type`, the `data-type`'s; `binding`, the binding all through;
   `rule`, `--volume-rule-bg`. Three panels hold its title (the heading face in
   small caps), series, and number, each set from bottom to top in gilt at the
