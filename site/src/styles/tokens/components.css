@@ -498,6 +498,31 @@
     --chip-rule-border: var(--border-width) solid var(--color-rule-slate);
     --chip-rule-color: var(--accent-rule);
     --chip-rule-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
+    /* The tag chip: raised card stock with a double rule, its end dyed (the rules accent unless set) over a gilt band. */
+    --chip-tag-height: var(--size-chip-tag-height);
+    --chip-tag-min-width: var(--size-chip-tag-min-width);
+    --chip-tag-card: var(--color-sheet-raised);
+    --chip-tag-card-hover: var(--color-sheet);
+    --chip-tag-edge: var(--color-border);
+    --chip-tag-rule: var(--color-rule);
+    --chip-tag-rules:
+      inset 0 0 0 var(--border-width) var(--chip-tag-edge),
+      inset 0 0 0 calc(var(--border-width) * 3) var(--chip-tag-card),
+      inset 0 0 0 calc(var(--border-width) * 4) var(--chip-tag-rule);
+    --chip-tag-dye: var(--accent-rule);
+    --chip-tag-band: var(--color-gilt-deep);
+    --chip-tag-band-width: var(--size-chip-tag-band);
+    --chip-tag-tail-bg: linear-gradient(90deg, var(--color-gilt), var(--color-gilt-deep));
+    --chip-tag-point: var(--size-chip-tag-point);
+    --chip-tag-notch: var(--size-chip-tag-notch);
+    --chip-tag-chevron: polygon(var(--chip-tag-point) 0, calc(100% - var(--chip-tag-point)) 0, 100% 50%, calc(100% - var(--chip-tag-point)) 100%, var(--chip-tag-point) 100%, 0 50%);
+    --chip-tag-end: var(--size-chip-tag-end);
+    --chip-tag-tail: var(--size-chip-tag-tail);
+    --chip-tag-tail-hover: var(--size-chip-tag-tail-hover);
+    --chip-tag-eyelet: var(--size-chip-tag-eyelet);
+    --chip-tag-eyelet-inset: var(--size-chip-tag-eyelet-inset);
+    --chip-tag-eyelet-color: var(--color-bg);
+    --chip-tag-eyelet-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
 
     /* The breadcrumb: muted Alegreya Sans, its separator in the strong rule's color. */
     --breadcrumb-size: var(--font-size-crumb);
@@ -508,6 +533,11 @@
     --landing-search-height: var(--size-hero-search);
     --landing-search-width: var(--size-hero-search-width);
     --quick-reference-min-width: var(--size-quick-reference-column);
+    /* The quick reference's groups dye their tags in turn: these three, then again from the first. */
+    --quick-reference-summary-height: var(--size-button);
+    --quick-reference-dye-1: var(--red-700);
+    --quick-reference-dye-2: var(--slate-700);
+    --quick-reference-dye-3: var(--pine-700);
     --source-card-min-width: var(--size-source-card-min);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);

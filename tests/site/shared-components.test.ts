@@ -320,6 +320,13 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(renderToString(h(Chip, { as: 'static', html: 'a <b>b</b>' }))).toBe('<span class="chip chip--neutral"><span>a <b>b</b></span></span>');
   });
 
+  it('draws a tag chip’s end and tail around its label, hidden from assistive technology, and names a removable tag by its label', () => {
+    expect(renderToString(h(Chip, { as: 'link', tone: 'rule', layout: 'tag', href: '/x/#dash', text: 'Dash' }))).toBe(
+      '<a class="chip chip--rule chip--tag" href="/x/#dash"><span class="chip__end" aria-hidden="true"></span><span class="chip__label">Dash</span><span class="chip__tail" aria-hidden="true"></span></a>',
+    );
+    expect(renderToString(h(Chip, { as: 'removable', layout: 'tag', onRemove: () => {}, children: 'Undead' }))).toContain('aria-label="Remove Undead"');
+  });
+
   it('renders a pressed button, active while it is pressed', () => {
     expect(renderToString(h(PressButton, { pressed: true, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="true" data-active="true">Ritual</button>');
     expect(renderToString(h(PressButton, { pressed: false, onChange: () => {}, class: 'x', children: 'Ritual' }))).toBe('<button type="button" class="x" aria-pressed="false">Ritual</button>');

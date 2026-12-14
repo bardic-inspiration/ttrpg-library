@@ -40,6 +40,8 @@
     --color-binding-muted: var(--binding-300);
     --color-binding-title: var(--parchment-50);
     --color-gilt: var(--gilt-400);
+    /* A deeper gilt, for gilt on paper: the tag chip's band and tail. */
+    --color-gilt-deep: var(--gilt-500);
     --color-binding-focus: var(--sky-300);
 
     /* Official and homebrew content: each color on its tinted ground. */

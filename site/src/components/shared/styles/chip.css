@@ -46,6 +46,103 @@
     }
   }
 
+  /*
+   * A tag (`layout="tag"`): a card-stock tag that fills its cell. Its card, drawn behind it with a
+   * pointed end and a notch, holds a double rule; its end is dyed in `--chip-tag-dye`, punched with an
+   * eyelet, and cut to a chevron over a gilt band; a slim gilt tail closes it. The shapes are clipped
+   * on the pieces, not the link, so the focus ring shows.
+   */
+  .chip.chip--tag {
+    position: relative;
+    isolation: isolate;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--chip-tag-height);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--chip-size);
+    line-height: var(--leading-tight);
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      clip-path: polygon(var(--chip-tag-point) 0, 100% 0, calc(100% - var(--chip-tag-notch)) 50%, 100% 100%, var(--chip-tag-point) 100%, 0 50%);
+      background: var(--chip-tag-card);
+      box-shadow: var(--chip-tag-rules);
+      content: '';
+      transition: background-color var(--duration-quick);
+    }
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: transparent;
+      background: none;
+      color: var(--color-text);
+
+      &::before {
+        background: var(--chip-tag-card-hover);
+      }
+
+      .chip__tail {
+        inline-size: var(--chip-tag-tail-hover);
+      }
+    }
+
+    .chip__end {
+      position: relative;
+      flex: none;
+      inline-size: var(--chip-tag-end);
+      clip-path: var(--chip-tag-chevron);
+      background: var(--chip-tag-band);
+
+      &::before {
+        position: absolute;
+        inset: 0 var(--chip-tag-band-width) 0 0;
+        clip-path: var(--chip-tag-chevron);
+        background: var(--chip-tag-dye);
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: var(--chip-tag-eyelet-inset);
+        inline-size: var(--chip-tag-eyelet);
+        block-size: var(--chip-tag-eyelet);
+        border-radius: 50%;
+        background: var(--chip-tag-eyelet-color);
+        box-shadow: var(--chip-tag-eyelet-shadow);
+        content: '';
+        translate: 0 -50%;
+      }
+    }
+
+    .chip__label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      padding: var(--space-3xs) var(--space-2xs);
+      text-align: center;
+    }
+
+    .chip__tail {
+      flex: none;
+      inline-size: var(--chip-tag-tail);
+      clip-path: polygon(0 0, 100% 0, calc(100% - var(--chip-tag-notch)) 50%, 100% 100%, 0 100%);
+      background: var(--chip-tag-tail-bg);
+      transition: inline-size var(--duration-quick);
+    }
+  }
+
   .chip--type {
     color: var(--accent);
 

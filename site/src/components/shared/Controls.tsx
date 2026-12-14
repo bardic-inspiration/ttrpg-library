@@ -57,6 +57,8 @@ export interface ChipProps {
   as?: 'toggle' | 'link' | 'removable' | 'static';
   /** Its color: `rule` for a rule's term, `type` in the nearest data-type accent, `neutral` in ink. */
   tone?: 'rule' | 'type' | 'neutral';
+  /** Its shape: `pill` (the default), or `tag`, a card-stock tag the width of its cell, its dyed end and tail drawn around the text. */
+  layout?: 'pill' | 'tag';
   href?: string;
   pressed?: boolean;
   onChange?: (pressed: boolean) => void;
@@ -78,9 +80,19 @@ export interface ChipProps {
  * A chip: one value as a pill. A toggle is `aria-pressed` while on; a removable chip is named
  * "Remove …" for a screen reader.
  */
-export function Chip({ as = 'toggle', tone = 'neutral', href, pressed, onChange, onRemove, onPress, count, html, text, class: extra, title, children, ...rest }: ChipProps) {
-  const cls = ['chip', `chip--${tone}`, extra].filter(Boolean).join(' ');
-  const body = html !== undefined ? <span dangerouslySetInnerHTML={{ __html: html }} /> : (children ?? text);
+export function Chip({ as = 'toggle', tone = 'neutral', layout = 'pill', href, pressed, onChange, onRemove, onPress, count, html, text, class: extra, title, children, ...rest }: ChipProps) {
+  const cls = ['chip', `chip--${tone}`, layout === 'tag' && 'chip--tag', extra].filter(Boolean).join(' ');
+  const content = html !== undefined ? <span dangerouslySetInnerHTML={{ __html: html }} /> : (children ?? text);
+  const body =
+    layout === 'tag' ? (
+      <>
+        <span class="chip__end" aria-hidden="true" />
+        <span class="chip__label">{content}</span>
+        <span class="chip__tail" aria-hidden="true" />
+      </>
+    ) : (
+      content
+    );
   const tail = count !== undefined && <Count value={count} variant="plain" />;
   if (as === 'link')
     return (
@@ -97,7 +109,7 @@ export function Chip({ as = 'toggle', tone = 'neutral', href, pressed, onChange,
       </span>
     );
   if (as === 'removable') {
-    const name = typeof body === 'string' ? body : (title ?? '');
+    const name = typeof content === 'string' ? content : (title ?? '');
     return (
       <button type="button" class={cls} aria-label={`Remove ${name}`} onClick={onRemove} {...passedAttrs(rest)}>
         {body}

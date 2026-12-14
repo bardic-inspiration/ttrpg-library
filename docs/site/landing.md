@@ -24,14 +24,20 @@ bottom:
    (`role="search"`, labelled "Search") that opens the `defaultType` page with
    the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
    out here ([Page header](shell.md#page-header)).
-3. **Quick reference**, headed with the description "Hover or tap a rule to read
-   it without leaving the page.": the registry's `quickReference` groups
-   ([Type registry](../site.md#type-registry)), side by side as columns, as many as fit
-   at `--quick-reference-min-width`, each under its label as a muted eyebrow,
-   its rules as rule chips
-   ([Components](components.md#component-reference) "Chip") that open rule
-   previews in place ([Rule and entry previews](search.md#rule-and-entry-previews)) and
-   link to their sections on the rules pages. A `type` group lists only the rules
+3. **Quick reference**, a disclosure
+   ([Components](components.md#component-reference) "Disclosure") whose
+   section head is its toggle, open when the page loads. Inside, the registry's
+   `quickReference` groups ([Type registry](../site.md#type-registry)), one
+   under another, each its own disclosure: its label as a muted eyebrow and its
+   count of rules, then its rules as tag chips
+   ([Components](components.md#component-reference) "Chip") in a grid of
+   equal cells, as many to a row as fit at `--chip-tag-min-width`, one to a row
+   on a phone. The groups dye their tags in turn with `--quick-reference-dye-1`
+   to `-3`. They start open, and closed on a screen under 40rem, where the page
+   would otherwise be a long run of tags; without JavaScript they stay open. The
+   chips open rule previews in place
+   ([Rule and entry previews](search.md#rule-and-entry-previews)) and link to
+   their sections on the rules pages. A `type` group lists only the rules
    type's primitives, so the Conditions group lists the SRD's conditions and no
    homebrew condition. A key the rules don't have, and a group left with none,
    are left out; a ruleset with no `quickReference` has no section.
