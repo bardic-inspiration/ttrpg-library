@@ -1,11 +1,11 @@
 // The landing page's shelf (docs/site/landing.md#the-shelf): how words break into a spine's lines,
-// the books the shelf holds, and how a row makes room for a book to tip.
+// the books the shelf holds, and how a row makes room for a book to tip, and a stack for a book to lift.
 import { describe, expect, it } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { SERIES_LINE, TITLE_LINE, spineLine, spineLines } from '#site/lib/shared/volume.ts';
 import { shelfGroups } from '#site/lib/landing/shelf.ts';
-import { tipReach, tipShifts, type RowBook } from '#site/lib/landing/shelf-motion.ts';
+import { stackShifts, tipReach, tipShifts, type RowBook } from '#site/lib/landing/shelf-motion.ts';
 import { MORE, type ChapterGroup } from '#site/lib/shell/sidebar.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -113,5 +113,20 @@ describe('making room on a row for a book to tip', () => {
 
   it('needs a book’s height × sin(angle) to tip', () => {
     expect(tipReach(100, 30)).toBeCloseTo(50);
+  });
+});
+
+describe('making room in a stack for a book to lift', () => {
+  it('leaves the books under it, lifts it a spread and those over it two, opening a spread either side', () => {
+    expect(stackShifts(5, 2, 10)).toEqual([-20, -20, -10, 0, 0]);
+  });
+
+  it('lifts the top book alone, and every book over the bottom one', () => {
+    expect(stackShifts(3, 0, 10)).toEqual([-10, 0, 0]);
+    expect(stackShifts(3, 2, 10)).toEqual([-20, -20, -10]);
+  });
+
+  it('moves nothing for a book not in the stack', () => {
+    expect(stackShifts(3, 3, 10)).toEqual([0, 0, 0]);
   });
 });

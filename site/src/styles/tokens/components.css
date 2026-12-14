@@ -609,6 +609,17 @@
     --pull-others-duration: 450ms;
     --pull-fade-delay: 350ms;
     --pull-fade-duration: 450ms;
+    /*
+     * Stacked (docs/site/landing.md#the-shelf): on a narrow shelf each group is a stack of books lying
+     * on their sides, head to the left. A spine stretches lengthwise to the column, up to its unit's
+     * maximum, its type sized in those units so its lines fit their panels; it keeps its thickness.
+     * A clicked book's stack opens a gap either side of it, and it's pulled out to a smaller scale.
+     */
+    --shelf-stack-gap: var(--space-l);
+    --volume-stack-unit-max: 1px;
+    --volume-stack-title: 16;
+    --volume-stack-label: 12.5;
+    --pull-stack-scale: 1.12;
 
     /*
      * Type lists (docs/site/gallery.md#gallery): the head, the toolbar, the active filters bar, and the

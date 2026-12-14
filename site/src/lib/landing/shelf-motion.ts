@@ -1,5 +1,6 @@
-// How the landing page's shelf makes room for a book to tip (docs/site/landing.md#the-shelf), as pure
-// geometry over one row of books measured on the page, so the script and its tests share it.
+// How the landing page's shelf makes room for a book (docs/site/landing.md#the-shelf), as pure
+// geometry over one row of books measured on the page, or one stack, so the script and its tests
+// share it.
 
 /** A book on a row, measured: its left edge and width in pixels, and its group's index. */
 export interface RowBook {
@@ -48,4 +49,14 @@ export function tipShifts(row: RowBook[], active: number, room: TipRoom): number
   }
   let moved = 0;
   return row.map((_, j) => (moved += gaps[j]! - rest[j]!));
+}
+
+/**
+ * How far each book of a stack moves up, in pixels (negative is up), when book `active` is lifted out:
+ * the books under it stay put, it rises `spread`, and those over it twice that, so a gap of `spread`
+ * opens either side of it.
+ */
+export function stackShifts(count: number, active: number, spread: number): number[] {
+  if (active < 0 || active >= count) return Array.from({ length: count }, () => 0);
+  return Array.from({ length: count }, (_, j) => (j < active ? -2 * spread : j === active ? -spread : 0));
 }

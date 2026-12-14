@@ -78,6 +78,12 @@ of books per sidebar chapter group, its types in the group's order, then the
 rules pages as one group anchored at `#rules`, in `rules/pages.json` order.
 Groups wrap whole, centred, a new row only when the page is too narrow for the
 next; a group too wide for the page wraps onto the rows below.
+On a narrow shelf (its container under 32rem), each group is instead a stack
+of books lying on their sides, head to the left, so a spine reads title,
+series, number from left to right. A spine stretches lengthwise to the
+column, up to `--volume-stack-unit-max` a unit, its type sized in those units
+so its lines fit their panels; it keeps its thickness. The stacks sit one
+under another, `--shelf-stack-gap` apart, with no shelf drawn.
 
 - **A type's book** sets its `plural` as its title, its group's label as its
   series, and "VOL. <n>" as its number, counting from 1 through its group.
@@ -99,8 +105,11 @@ row's groups share the difference, closing no further than `--tip-min-gap`,
 so the row's first and last edges stay put. A book at the row's end gets its
 room from those gaps. The books slide over `--shelf-slide-duration`. Then the
 book tips about its foot's right corner onto its neighbour, which gives under
-the blow, and rebounds a little. After `--tip-pause`, it's pulled out: it
-turns to `--pull-angle` and grows to `--pull-scale` on its way to the middle
+the blow, and rebounds a little. In a stack, a click opens a gap of `--tip-spread` either side of the book
+instead: the books under it stay put, it rises one spread, and those over it
+two. After `--tip-pause`, it's pulled out: it
+turns to `--pull-angle` and grows to `--pull-scale` (`--pull-stack-scale`
+lying down) on its way to the middle
 of the landing page's visible part, while the other books shrink and fade and
 the rest of the page fades to the desk. The book fades last, and its page
 opens. A click while that runs does nothing. A modified click, and any click
