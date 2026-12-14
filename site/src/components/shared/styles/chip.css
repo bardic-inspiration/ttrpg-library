@@ -54,6 +54,7 @@
    */
   .chip.chip--tag {
     position: relative;
+    display: flex;
     isolation: isolate;
     flex-wrap: nowrap;
     align-items: stretch;
