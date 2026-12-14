@@ -578,27 +578,23 @@
     --volume-sup-size: 0.6em;
     --volume-sup-leading: 0;
     --volume-radius: var(--radius-3);
-    --volume-shadow: var(--shadow-spine);
+    /* A crisp drop shadow, down and to the right; a stacked book's turns with it. */
+    --volume-shadow: 2px 2px 0 rgb(30 22 10 / 0.3);
+    --volume-stack-shadow: -2px 2px 0 rgb(30 22 10 / 0.3);
     --volume-lift: var(--space-3xs);
     --volume-hair: var(--stroke-hair);
     --volume-rule: var(--stroke-thin);
     --volume-lozenge: 7;
-    --volume-rule-heavy: var(--stroke-medium);
-    --volume-frame-inset: 4;
+    /* The raised bands: a cord in units, lit on top, its shadow below. */
+    --volume-cord: 6;
+    --volume-cord-color: var(--color-binding-rule);
+    --volume-cord-light: rgb(255 255 255 / 0.22);
+    --volume-cord-shadow: rgb(0 0 0 / 0.5);
+    --volume-cord-drop: var(--stroke-medium);
     /* The title leads: brighter gilt, stamped into the label; the series and number are dimmer. */
     --volume-title-color: color-mix(in oklab, var(--color-gilt), white 30%);
     --volume-title-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
     --volume-label-mix: 85%;
-    --volume-label-bevel: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 2px rgb(0 0 0 / 0.3);
-    /* A spine's edge is embossed: a light line down its left, a shadow down its right. */
-    --volume-shade: linear-gradient(
-      to right,
-      rgb(255 255 255 / 0.22) 0 var(--stroke-thin),
-      rgb(255 255 255 / 0.08) 0 calc(var(--stroke-thin) * 2),
-      rgb(0 0 0 / 0) 0 calc(100% - var(--stroke-thin) * 3),
-      rgb(0 0 0 / 0.18) 0 calc(100% - var(--stroke-thin) * 1.5),
-      rgb(0 0 0 / 0.36) 0
-    );
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
      * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward

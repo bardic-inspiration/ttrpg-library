@@ -127,6 +127,7 @@
 
     .shelves .volume {
       --u: var(--stack-unit);
+      --volume-shadow: var(--volume-stack-shadow);
       --volume-title-size: calc(var(--volume-stack-title) * var(--stack-unit));
       --volume-label-size: calc(var(--volume-stack-label) * var(--stack-unit));
 
