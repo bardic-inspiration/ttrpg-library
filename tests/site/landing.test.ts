@@ -183,6 +183,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     const sources = main.slice(main.indexOf('id="sources"'));
     expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="official"[^>]*>\s*<span class="card__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
     expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="source-summary__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/sources\/srd-5-2\/">SRD 5\.2<\/a><\/h3>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
+    expect(sources.slice(0, sources.indexOf('id="recently-added"'))).not.toContain('source-summary__bar');
     expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="homebrew"[^>]*>\s*<span class="card__spine"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
   });
 
@@ -190,6 +191,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
     const decodeHtml = (text: string): string => text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity);
     const recent = main.slice(main.indexOf('id="recently-added"'));
+    expect(recent).toMatch(/<ul class="entry-rows landing__recent"/);
     const rows = [...recent.matchAll(/<li class="entry-row" data-type="[^"]+"><a href="([^"]+)"><span class="entry-row__name">[^<]+<\/span><span class="entry-row__key">([^<]+)<\/span><span class="entry-row__line">([^<]+)<\/span><\/a><\/li>/g)];
     expect(rows).toHaveLength(RECENT);
     const first = loadLanding(registry, 'dnd-5e-2024').recent[0]!;

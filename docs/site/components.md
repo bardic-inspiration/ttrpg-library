@@ -183,7 +183,8 @@ caller styles it.
   tagline, with room for rows under it; subclass cards use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
   library card's arrangement: key line, name, subtitle, a summary that may draw
   dice, figures, and source; an equipment hover preview uses it. `source` is a spine label beside a `SourceSummary` (Tag, name,
-  by-line, and TypeBar), which the source page's title block also uses. A
+  by-line, TypeBar unless `bar={false}`, and the counts in words), which the
+  source page's title block also uses. A
   footer formatter for a type's `card.footer` path is an entry in
   `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
   Count as the `tag` and `count` slots.

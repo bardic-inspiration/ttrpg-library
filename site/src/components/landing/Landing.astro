@@ -50,14 +50,14 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
 
   {landing.quickReference.length > 0 && (
     <section class="landing__section" aria-labelledby="bookmarks">
-      <SectionHeading id="bookmarks" title="Bookmarks" description="Rules worth keeping a finger in." />
+      <SectionHeading id="bookmarks" title="Bookmarks" />
       <Bookmarks groups={landing.quickReference} />
     </section>
   )}
 
   {landing.sources.length > 0 && (
     <section class="landing__section" id="sources" aria-labelledby="sources-heading">
-      <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+      <SectionHeading id="sources-heading" title="Sources" />
       <CardGallery class="landing__books">
         {landing.sources.map((source) => (
           <li>
@@ -68,6 +68,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
                 line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
                 parts={source.parts}
                 level={3}
+                bar={false}
                 href={url(sourcePath(ruleset, source.slug))}
               />
             </Card>
@@ -80,7 +81,7 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
   {landing.recent.length > 0 && (
     <section class="landing__section" aria-labelledby="recently-added">
       <SectionHeading id="recently-added" title="Recently added" />
-      <ul class="entry-rows">
+      <ul class="entry-rows landing__recent">
         {landing.recent.map((record) => (
           <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
         ))}
@@ -119,6 +120,46 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     .landing__section {
       display: grid;
       gap: var(--space-s);
+    }
+
+    /*
+     * Recently added: its rows on a card, each led by a small spine in its type's accent, capped in
+     * the binding, as the shelf's books are.
+     */
+    .landing__recent {
+      overflow: hidden;
+      padding: var(--space-2xs) var(--space-s) 0;
+      background: var(--card-bg);
+      border: var(--border-width) solid var(--card-border-color);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Each row's rule overlaps the card's foot by its width, so the last rules are clipped. */
+    :global(.landing__recent .entry-row) {
+      margin-block-end: calc(-1 * var(--border-width));
+    }
+
+    :global(.landing__recent .entry-row > a) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    :global(.landing__recent .entry-row__line) {
+      grid-column: 2 / -1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :global(.landing__recent .entry-row > a::before) {
+      content: '';
+      grid-row: 1 / span 2;
+      align-self: stretch;
+      inline-size: var(--recent-spine-width);
+      margin-inline-end: var(--space-3xs);
+      background: var(--accent);
+      border-block: var(--recent-spine-cap) solid var(--color-binding);
+      border-radius: var(--recent-spine-radius);
     }
 
     /* The sources' cards are wider than the Library's. */

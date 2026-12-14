@@ -35,14 +35,20 @@ const { groups } = Astro.props;
     .bookmarks {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bookmarks-min-width)), 1fr));
-      gap: var(--space-m) var(--space-l);
+      gap: var(--space-s);
     }
 
+    /* Each group is a card, its ribbon hanging from the card's top edge. */
     .bookmarks__group {
       display: grid;
       align-content: start;
       gap: var(--space-xs);
       min-inline-size: 0;
+      padding: 0 var(--space-s) var(--space-s);
+      background: var(--card-bg);
+      border: var(--border-width) solid var(--card-border-color);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
     }
 
     /* The groups dye their ribbons in turn: three dyes, then again from the first. */
@@ -50,12 +56,11 @@ const { groups } = Astro.props;
     .bookmarks__group:nth-child(3n + 2) { --bookmark-dye: var(--bookmark-dye-2); }
     .bookmarks__group:nth-child(3n) { --bookmark-dye: var(--bookmark-dye-3); }
 
-    /* The ribbon hangs from the rule over the group, its tail notched. */
+    /* The ribbon's tail is notched. */
     .bookmarks__head {
       display: flex;
       align-items: flex-start;
       gap: var(--space-xs);
-      border-block-start: var(--border-width) solid var(--color-rule-strong);
 
       & > .label {
         flex: 1;

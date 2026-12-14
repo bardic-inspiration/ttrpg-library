@@ -28,20 +28,16 @@ bottom:
    chapters' counts, and the sum of the rules pages' counts of sections. Then
    [the shelf](#the-shelf): the sidebar's chapter groups, then its rules pages,
    as books.
-4. **Bookmarks**, its head reading "Rules worth keeping a finger in.", then
-   [the bookmarks](#bookmarks). A ruleset with no `quickReference` has no
-   section.
-5. **Sources**, anchored at `#sources`, its head reading "Official rules and
-   homebrew, published as packages by their authors.": the sidebar's sources,
-   in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
+4. **Bookmarks**, then [the bookmarks](#bookmarks). A ruleset with no
+   `quickReference` has no section.
+5. **Sources**, anchored at `#sources`: the sidebar's sources, in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
    shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
    caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
    ([Components](components.md#component-reference) "Tag"), its name
-   in the display face, "by <author> · <n> entries" in the muted ink, a bar of
-   its entries by type in their accents (hidden from assistive technology), and
-   the same counts in words, "329 creatures · 339 spells", in chapter order. A
+   in the display face, "by <author> · <n> entries" in the muted ink, and its
+   counts by type in words (it leaves out the type bar here, `bar={false}`), "329 creatures · 339 spells", in chapter order. A
    card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
 6. **Recently added**: the twelve entries of the ruleset created most
@@ -49,7 +45,12 @@ bottom:
    have no creation date, are left out. Each is an entry row with its key line
    ([Key lines](gallery.md#key-lines)) and, under its name, the source it counts under,
    then its author when it's homebrew ("Uncollected homebrew ·
-   bardic-inspiration"), the rows flowing in columns.
+   bardic-inspiration"), cut short with an ellipsis. The rows flow in columns
+   on a card (the shared Card's `--card-*` ground, border, radius, and shadow),
+   each led by a small spine in its type's accent, `--recent-spine-width` wide
+   and capped in the binding (`--recent-spine-cap`), as the shelf's books are.
+   The rule under each row overlaps the card's foot, so the last row's is
+   clipped.
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](../site.md#redirects)); it isn't a redirect page, so it's indexed.
@@ -59,7 +60,8 @@ The page's head runs the script that sends an old Library link on
 The landing page's quick reference (`site/src/components/landing/Bookmarks.astro`):
 the registry's `quickReference` groups ([Type registry](../site.md#type-registry)),
 side by side as many as fit at `--bookmarks-min-width`, one under another on a
-phone. A group's head, under a strong rule, is a ribbon hanging from that rule
+phone. Each group is a card (the shared Card's `--card-*` ground, border,
+radius, and shadow). Its head is a ribbon hanging from the card's top edge
 (`--bookmark-ribbon-width` by `--bookmark-ribbon-height`, its tail notched),
 its label as a muted eyebrow, and its count of rules. The groups dye their
 ribbons in turn with `--bookmark-dye-1` to `-3`. Its rules follow in two
@@ -139,10 +141,10 @@ every source has its own page. Top to bottom, after the breadcrumb:
    size.
 3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
    being a type it has entries of.
-4. **The type bar**, up to `--source-type-bar-width` wide, and its counts in
-   words, as the landing page's source card draws them
-   (`components/shared/TypeBar.astro`). Items 1 to 4 are the shared
-   `SourceSummary`, the body of the landing page's source card.
+4. **The type bar**, up to `--source-type-bar-width` wide
+   (`components/shared/TypeBar.astro`), and its counts in words. Items 1 to 4
+   are the shared `SourceSummary`, the body of the landing page's source card,
+   which leaves the bar out.
    **The gallery** closes the hero: a cycling `CardGallery`
    ([Components](components.md#component-reference) "CardGallery") of
    Library cards drawn from a pool of up to 24 of the source's entries, chosen
