@@ -795,6 +795,18 @@
 }
 
 /*
+ * Phone books: below 35rem the volumes are drawn at 0.9 of their size, so a shelf's group of eight
+ * chapters fits on one row.
+ */
+@layer tokens {
+  @media (width < 35rem) {
+    :root {
+      --volume-unit: 0.72px;
+    }
+  }
+}
+
+/*
  * Recent Searches phone breakpoint: from 35rem up, the modal floats 8vh from the top with rounded
  * corners, and the top bar's search field shows its `/` keyboard hint.
  */
