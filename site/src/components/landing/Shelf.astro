@@ -1,8 +1,9 @@
 ---
 // The landing page's shelf (docs/site/landing.md#the-shelf): its groups of volumes, each group
-// wrapping whole, its rows drawn as shelves. A click tips the book over and pulls it out before its
-// page opens (lib/landing/shelf-client.ts); without JavaScript, or under reduced motion, the books
-// are plain links.
+// wrapping whole, its rows drawn as shelves; on a narrow shelf, each group a stack of books lying on
+// their sides. A click makes room for the book and pulls it out before its page opens
+// (lib/landing/shelf-client.ts); without JavaScript, or under reduced motion, the books are plain
+// links. The frame is the container the stacked layout queries.
 import type { ShelfGroup } from '#site/lib/landing/shelf.ts';
 import Volume from '../shared/Volume.astro';
 import './shelf.css';
@@ -13,6 +14,7 @@ interface Props {
 
 const { groups } = Astro.props;
 ---
+<div class="shelf-frame">
 <ul class="shelves" data-shelf>
   {groups.map((group) => (
     <li id={group.id}>
@@ -24,6 +26,7 @@ const { groups } = Astro.props;
     </li>
   ))}
 </ul>
+</div>
 
 <script>
   import { initShelf } from '#site/lib/landing/shelf-client.ts';
