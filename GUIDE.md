@@ -18,7 +18,7 @@ More: [`README.md`](README.md), [`docs/architecture.md`](docs/architecture.md).
 
 | Page | How you get there | What it's for |
 |---|---|---|
-| Ruleset landing | The site's home, or a ruleset in the sidebar | Entry points: search, the ruleset's types, its rules chapters, and its sources |
+| Ruleset landing | The site's home, or a ruleset in the sidebar | Entry points: search, the ruleset's types and rules chapters as books on a shelf, bookmarked rules, and its sources |
 | Library | A type in the sidebar or on the landing page | A type's list: filters, table or cards, and a preview pane beside them (code name `gallery`) |
 | Entry detail | A row or card in the Library, or a link or search result | The entry's sheet, a margin with its references and similar entries, and a pager to its neighbors |
 | Rules pages | A chapter in the sidebar | The rules as reference, in list and table views, with Find |

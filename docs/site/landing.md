@@ -34,11 +34,12 @@ bottom:
    shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
    an official source and the homebrew spine for a homebrew one, holds the
    status word, "Official" or "Homebrew", set from bottom to top in gilt small
-   caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
-   ([Components](components.md#component-reference) "Tag"), its name
-   in the display face, "by <author> · <n> entries" in the muted ink, and its
-   counts by type in words (it leaves out the type bar here, `bar={false}`), "329 creatures · 339 spells", in chapter order. A
-   card links to the source's page ([Source pages](#source-pages)); hovered,
+   caps, hidden from assistive technology. The **body** is the shared
+   `SourceSummary`, which holds its status tag
+   ([Components](components.md#component-reference) "Tag"), its name in the
+   display face, "by <author> · <n> entries" in the muted ink, and its counts
+   by type in words, "329 creatures · 339 spells", in chapter order; it leaves
+   out the type bar here (`bar={false}`). A card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
 6. **Recently added**: the twelve entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
