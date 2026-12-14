@@ -6,13 +6,12 @@ import { FIXTURES } from '#tests/support/helpers.ts';
 
 /**
  * The example fixtures as library.json records: Cinder Hound, Frost Lance, Wand of Frost Lances, and
- * the two classes Frost Lance names. With `primitives`, the SRD condition and equipment primitives'
- * records too, as the index writes them (docs/site.md#index-build).
+ * the two classes Frost Lance names.
  */
-export async function fixtureRecords({ primitives = false } = {}): Promise<LibraryRecord[]> {
+export async function fixtureRecords(): Promise<LibraryRecord[]> {
   const { errors, records } = await buildIndex(join(FIXTURES, 'library/valid'));
   if (errors.length > 0) throw new Error(errors.map((e) => e.message).join('\n'));
-  return primitives ? records : records.filter((r) => r.createdAt !== null);
+  return records;
 }
 
 export const registry = (): Promise<Registry> => loadRegistry();

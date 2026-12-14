@@ -21,7 +21,7 @@ import { diagramSource } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
 import { samplePool } from '../shared/card-cycle.ts';
 import { phraseBook } from '../data/phrases.ts';
 import { typeKey } from '../data/type-key.ts';
-import { loadRules, primitiveCards } from '../rules/data.ts';
+import { loadRules } from '../rules/data.ts';
 import { sourceSections, type SourceSection } from './source-page.ts';
 
 export interface Landing {
@@ -41,7 +41,7 @@ let records: LandingRecord[] | undefined;
 const loadedOf = new Map<LandingRecord, LoadedEntry>();
 
 /**
- * The library's entries and carded primitives of registered types, the records library.json lists,
+ * The library's entries of registered types, the records library.json lists,
  * read once per build, each with its key line (docs/site/gallery.md#key-lines).
  */
 export function landingRecords(registry: Registry): LandingRecord[] {
@@ -50,10 +50,8 @@ export function landingRecords(registry: Registry): LandingRecord[] {
   const all = loadEntries(rules);
   const config = galleryConfig(registry, libraryFacetData(rules, all));
   const entries = all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt }));
-  const carded = primitiveCards(rules);
-  const primitives = carded.map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null }));
-  const loaded = new Map([...all, ...carded.map(({ loaded }) => loaded)].map((l) => [l.entry, l]));
-  records = [...entries, ...primitives].flatMap(({ entry, derived, path, createdAt }) => {
+  const loaded = new Map(all.map((l) => [l.entry, l]));
+  records = entries.flatMap(({ entry, derived, path, createdAt }) => {
     const info = config.types.get(typeKey(entry.ruleset, entry.type));
     if (!info) return [];
     const source = { stats: entry.stats, derived };

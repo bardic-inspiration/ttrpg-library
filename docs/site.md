@@ -155,16 +155,10 @@ an optional flag, which reads as `false`.
 A component ([content-model.md](content-model.md#components)) has no record,
 raw file, or export bundle.
 
-A primitive of a rules type that takes extensions and is in the registry, such
-as an SRD condition or piece of equipment, has a record too, so it gets a
-gallery card beside its type's custom entries (`cardedPrimitives` in
-`lib/rules.ts`). Its record reads as the ruleset's own: `source` `null`,
-`author` `"publisher"`, `summary` empty, `url` its section on its rules page,
-`image` `null`, and `createdAt` `null`, since a primitive has no `meta`. Its
-facets read its `stats` and its derived values as an extension's do, and its
-`refs` and `refBy` are its links. Its raw copy is its rules file, and its
-export bundle's `entry` is the primitive with its ruleset: `ruleset`, `type`,
-`id`, `name`, and `stats`.
+A rules primitive, such as an SRD condition or piece of equipment, has no
+record either, even of a type that takes extensions: it lives on its rules
+page, and search finds it through the rules index. A type that takes
+extensions lists only its extensions in the Library.
 
 Records are sorted by ruleset, type, then `id`, and the file is written without
 timestamps, so two builds of the same content are byte-identical. The index

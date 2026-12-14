@@ -213,8 +213,7 @@ const inRuleset = (entries: LibraryRecord[], ruleset: string) => entries.filter(
 /**
  * Ranks entries and rules matching a query, best first: exact > startsWith > word-prefix > contains
  * (conditions and rules a step ahead of entries at the same rank, then shorter names first).
- * Searches the page's ruleset alone and drops a rule whose URL an entry already carries (a carded
- * primitive). An empty query matches nothing.
+ * Searches the page's ruleset alone. An empty query matches nothing.
  */
 export function searchItems(
   query: string,
@@ -228,7 +227,6 @@ export function searchItems(
   if (!q) return [];
   const config = galleryConfig(registry, facetData);
   const scoped = inRuleset(entries, options.ruleset);
-  const entryUrls = new Set(scoped.map((r) => r.url));
 
   interface Scored {
     item: SearchItem;
@@ -253,8 +251,6 @@ export function searchItems(
   }
 
   for (const rule of rules) {
-    const url = `${options.base}${options.ruleset}/rules/${rule.page}/#${rule.id}`;
-    if (entryUrls.has(url)) continue;
     const clean = baseTitle(rule.title);
     const rank = matchRank(clean, q);
     if (rank === -1) continue;

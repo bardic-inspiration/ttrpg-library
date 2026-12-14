@@ -17,7 +17,7 @@ import {
   step,
   withoutNameHeader,
 } from '#site/lib/gallery/preview.ts';
-import { fragmentEntries, loadRules } from '#site/lib/rules/data.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
 import { FIXTURES } from '#tests/support/helpers.ts';
 import { fixtureLibrary } from '#tests/support/library-fixtures.ts';
 import { record } from './helpers.ts';
@@ -26,12 +26,12 @@ const BASE = '/ttrpg-library/';
 const lib = await fixtureLibrary();
 
 describe('preview fragments', () => {
-  it('are emitted for every record library.json holds: each entry and each primitive with a card', async () => {
+  it('are emitted for every record library.json holds, each an entry, and no rules primitive', async () => {
     const { records } = await buildIndex(join(FIXTURES, 'library/valid'));
-    const fragments = fragmentEntries(lib.all, loadRules()).map(({ entry }) => collectionKey(entry));
+    const fragments = lib.all.map(({ entry }) => collectionKey(entry));
     expect(new Set(fragments).size).toBe(fragments.length);
     expect([...fragments].sort()).toEqual(records.map(collectionKey).sort());
-    expect(records.some((r) => r.type === 'condition' && r.createdAt === null)).toBe(true);
+    expect(records.some((r) => r.url.includes('/rules/'))).toBe(false);
   });
 
   it('are served beside the print fragments', () => {

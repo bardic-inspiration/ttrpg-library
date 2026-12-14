@@ -12,11 +12,11 @@ import { diagramPath } from '#lib/diagram/check.ts';
 import { MAP_TYPE } from '../validate/library.ts';
 import { entryZones, type Link } from '#lib/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
-import { anchorId, cardedPrimitives, ruleKey, rulePaths, ruleNames, type Primitive } from '#lib/rules.ts';
+import { ruleNames } from '#lib/rules.ts';
 import { facetValues, type ExportBundle, type LibraryRecord } from '#lib/library-index.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { Schema, SchemaSet } from '#lib/schema-walk.ts';
-import { linkedLibrary, PUBLISHER, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
+import { linkedLibrary, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 
 export interface BuildResult {
   errors: ValidationError[];
@@ -53,7 +53,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  * whenever validation fails, so a broken library never produces an index.
  */
 export async function buildIndex(root: string, options: BuildOptions = {}): Promise<BuildResult> {
-  const { errors, warnings, entries, components, rules, ruleLinks } = await validateLibrary(root, options);
+  const { errors, warnings, entries, components, rules } = await validateLibrary(root, options);
   if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [] };
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
@@ -124,40 +124,6 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
       file: item.file,
       bundle: { entry, derived: item.derived, names: namesOf(item.refs) },
     });
-  }
-
-  // A rules type that takes extensions has a card for each primitive beside its custom entries (docs/site.md#index-build).
-  for (const data of rules) {
-    const config = registry[data.ruleset];
-    const carded = cardedPrimitives(data, (type) => config?.types[type] !== undefined);
-    if (carded.length === 0) continue;
-    const module = (await loadRuleset(data.ruleset, rulesetsRoot))?.module;
-    const paths = rulePaths(data);
-    for (const primitive of carded) {
-      const key = ruleKey(primitive);
-      const derived = module?.derive(primitive.type, primitive.stats, data) ?? {};
-      const links = ruleLinks.get(key) ?? { refs: [], refBy: [] };
-      rows.push({
-        record: {
-          id: primitive.id,
-          ruleset: data.ruleset,
-          source: null,
-          author: PUBLISHER,
-          type: primitive.type,
-          name: primitive.name,
-          summary: '',
-          url: `${SITE_BASE}${paths.get(key)}`,
-          image: null,
-          diagram: null,
-          facets: facetValues({ stats: primitive.stats, derived }, config!.types[primitive.type]!.facets, await schemasFor(data.ruleset, primitive.type)),
-          createdAt: null,
-          refs: links.refs,
-          refBy: links.refBy,
-        },
-        file: resolve(rulesetsRoot, data.ruleset, 'rules', primitive.type, `${primitive.id}.json`),
-        bundle: { entry: { ruleset: data.ruleset, ...primitive }, derived, names: namesOf(links.refs) },
-      });
-    }
   }
 
   rows.sort(

@@ -3,7 +3,7 @@
 // island fetches library.json once it runs, and is given each of the type's entries' subtitles and
 // source bands from the build. The page carries the templates' styles, which the preview pane's
 // fragments rely on (docs/site/gallery.md#gallery "The preview pane"). Without JavaScript, the table of every source's entries shows instead, in the type's
-// `defaultSort`, each name linking to its detail page, or a primitive's to its rules page section.
+// `defaultSort`, each name linking to its detail page.
 import Gallery from './Gallery.tsx';
 import DataTable from '../shared/DataTable.tsx';
 import { entryNames, entryPath, loadEntries } from '#site/lib/data/library.ts';
@@ -12,7 +12,7 @@ import { galleryConfig, type LibraryRecord, type Registry } from '#site/lib/gall
 import { rulesetRegistry } from '#site/lib/gallery/library-url.ts';
 import { sourceNames } from '#site/lib/gallery/list.ts';
 import { sortRecords } from '#site/lib/gallery/view.ts';
-import { loadRules, primitiveCards } from '#site/lib/rules/data.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
 import { entrySubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
 import { entrySource } from '#site/lib/shell/sidebar-load.ts';
 import { sourceBand, type SourceBandData } from '#site/lib/shared/source-band.ts';
@@ -38,10 +38,9 @@ const all = loadEntries(rules);
 const data = libraryFacetData(rules, all);
 const names = entryNames(all, rules);
 const schemas = loadSchemas()[ruleset] ?? new Map();
-const entries = [
-  ...all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt as string | null })),
-  ...primitiveCards(rules).map(({ loaded, path }) => ({ entry: loaded.entry, derived: loaded.derived, path, createdAt: null })),
-].filter(({ entry }) => entry.ruleset === ruleset && entry.type === type);
+const entries = all
+  .map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt as string | null }))
+  .filter(({ entry }) => entry.ruleset === ruleset && entry.type === type);
 
 void PreviewEntry;
 

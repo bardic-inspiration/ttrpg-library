@@ -133,15 +133,9 @@ rows nor cards show a type badge or an official star: a list holds one type,
 and the source column, the HB tag, and the Homebrew tag carry whose an entry
 is.
 
-- **SRD equipment and conditions.** Each primitive with a record
-  ([Index build](../site.md#index-build)) has a row or card under its type, filtered,
-  counted, and sorted with the type's custom entries: Condition counts the
-  SRD's 15 conditions and the custom ones. It's official, so it shows on a
-  fresh list; it has no summary, and sorting by date added puts it last. It
-  opens the primitive's section on its rules page, since a primitive has no
-  detail page, and refs to it still land there. The Collection and its export
-  take it like any other entry, and its print and capture fragments are its
-  type's template ([Print](../export.md#print), [PNG](../export.md#png)).
+- **Rules types.** A rules type that takes extensions, such as equipment or
+  conditions, lists only its extensions. The SRD's own primitives have no
+  record ([Index build](../site.md#index-build)) and live on the rules pages.
 
 **The preview pane** (`components/gallery/PreviewPane.tsx`, backed by the shared
 `PreviewShell` in `components/shared/PreviewShell.tsx`, logic in
@@ -180,8 +174,7 @@ radius, and the float shadow. The pane's knobs are tokens in
   mode as bare markup, without its name header, at
   `preview/<ruleset>/<type>/<id>/` (`pages/preview/`,
   `components/gallery/PreviewEntry.astro`), as it emits print fragments
-  ([Print](../export.md#print)); a primitive with a card has one too
-  (`fragmentEntries` in `site/src/lib/rules/data.ts`). Classes (`class-page`) render
+  ([Print](../export.md#print)). Classes (`class-page`) render
   `site/src/rulesets/dnd-5e-2024/previews/ClassPreview.astro` instead (7 trait tiles, a 20-level
   features table, and linked subclass cards), and spells (`spell-card`) render
   `site/src/rulesets/dnd-5e-2024/previews/SpellPreview.astro` (school seal, 4 trait tiles, effect
@@ -411,8 +404,7 @@ the last part of its path (`stats.creatureType` is `{creatureType}`).
   that facet's stored value matches: `keyLine.spell.level.0` reads a cantrip
   as "Evocation cantrip" rather than "Level 0 Evocation".
 - **A type without one**, or an entry missing a slot's facet, reads as the
-  type's label. So does a carded primitive of a type with none
-  ("Condition").
+  type's label ("Condition").
 
 `dnd-5e-2024`'s key lines:
 

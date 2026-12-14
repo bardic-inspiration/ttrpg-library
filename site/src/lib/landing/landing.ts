@@ -43,16 +43,15 @@ export function quickReference(registry: Registry, ruleset: string, data: RulesD
     .filter((group) => group.chips.length > 0);
 }
 
-/** What the landing page reads of one entry or carded primitive. */
+/** What the landing page reads of one entry. */
 export interface LandingRecord {
   ruleset: string;
   type: string;
   id: string;
   name: string;
-  /** Its page, or a primitive's section, under the site base. */
+  /** Its page, under the site base. */
   path: string;
-  /** Null for a primitive, which has no `meta`. */
-  createdAt: string | null;
+  createdAt: string;
   /** The name of the source it counts under in the sidebar (docs/site/shell.md#contents-sidebar). */
   source: string;
   /** That source's key (`sourceKey` in lib/shell/sidebar.ts). */
@@ -67,8 +66,7 @@ export interface LandingRecord {
 export const SUGGESTIONS = 48;
 
 /**
- * The names the landing search cycles through: official entries and carded primitives of the
- * ruleset, spread evenly through them in name order when there are more than `SUGGESTIONS`.
+ * The names the landing search cycles through: official entries of the ruleset, spread evenly through them in name order when there are more than `SUGGESTIONS`.
  */
 export function suggestionNames(ruleset: string, records: LandingRecord[]): string[] {
   const names = [...new Set(records.filter((r) => r.ruleset === ruleset && r.author === 'publisher').map((r) => r.name))].sort((a, b) =>
@@ -119,10 +117,10 @@ export const recentLine = (record: Pick<LandingRecord, 'source' | 'author'>): st
 /** How many entries Recently added lists. */
 export const RECENT = 12;
 
-/** A ruleset's twelve most recently created entries, newest first, then by name; primitives, with no creation date, are left out. */
+/** A ruleset's twelve most recently created entries, newest first, then by name. */
 export function recentlyAdded(ruleset: string, records: LandingRecord[]): LandingRecord[] {
   return records
-    .filter((r): r is LandingRecord & { createdAt: string } => r.ruleset === ruleset && r.createdAt !== null)
+    .filter((r) => r.ruleset === ruleset)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
     .slice(0, RECENT);
 }

@@ -33,8 +33,9 @@ describe('the registry’s chapters (docs/site.md#type-registry)', () => {
     const shown = groups.flatMap((group) => group.chapters.map((c) => c.type));
     expect(new Set(shown).size).toBe(shown.length);
     expect(shown.length).toBeGreaterThan(0);
-    // dnd-5e-2024's conditions are in no group, so they show under Variant Rules.
-    if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)).toMatchObject({ label: MORE, chapters: [{ type: 'condition', plural: 'Conditions' }] });
+    // dnd-5e-2024's conditions and equipment are in no group, so they show under Variant Rules.
+    if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)?.label).toBe(MORE);
+    if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)?.chapters.map((c) => c.type).sort()).toEqual(['condition', 'equipment']);
   });
 });
 
@@ -121,10 +122,11 @@ describe('sourceList', () => {
     );
   });
 
-  it('counts the SRD’s own conditions and equipment under SRD 5.2, not as a second official source', () => {
+  it('counts no SRD conditions or equipment, which are rules, not entries, and names SRD 5.2 as their source', () => {
     const official = loadContents(registry, 'dnd-5e-2024').sources.filter((s) => s.official);
     expect(official.map((s) => s.name)).toEqual(['SRD 5.2']);
-    expect(official[0]!.types).toMatchObject({ condition: expect.any(Number) });
+    expect(official[0]!.types).not.toHaveProperty('condition');
+    expect(official[0]!.types).not.toHaveProperty('equipment');
     expect(entrySource(registry, { ruleset: 'dnd-5e-2024', type: 'condition', author: 'publisher' })?.name).toBe('SRD 5.2');
   });
 
