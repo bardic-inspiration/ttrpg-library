@@ -1,7 +1,8 @@
 ---
 // A ruleset's landing page (docs/site/landing.md#landing-page), static: the logo,
 // a wide search, the chapters and the rules pages (#rules) as books on a shelf, the quick reference as
-// bookmarks, then side by side the sources (#sources) and the entries added most recently as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
+// bookmarks, the sources as books linking to their pages (#sources), and the entries added most recently
+// as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
 // item's data-type.
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { sourcePath } from '#site/lib/shell/sidebar.ts';
@@ -17,6 +18,8 @@ import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch.tsx';
 import Shelf from './Shelf.astro';
 import Bookmarks from './Bookmarks.astro';
+import Card from '../shared/Card.tsx';
+import CardGallery from '../shared/CardGallery.tsx';
 
 interface Props {
   registry: Registry;
@@ -52,46 +55,43 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     </section>
   )}
 
-  {(landing.sources.length > 0 || landing.recent.length > 0) && (
-    <div class="landing__pair">
-      {landing.sources.length > 0 && (
-        <section class="landing__section" id="sources" aria-labelledby="sources-heading">
-          <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
-          <ul class="landing__sources">
-            {landing.sources.map((source) => (
-              <li class="linked-card">
-                <SourceSummary
-                  official={source.official}
-                  name={source.name}
-                  line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
-                  parts={source.parts}
-                  level={3}
-                  href={url(sourcePath(ruleset, source.slug))}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+  {landing.sources.length > 0 && (
+    <section class="landing__section" id="sources" aria-labelledby="sources-heading">
+      <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+      <CardGallery class="landing__books">
+        {landing.sources.map((source) => (
+          <li>
+            <Card layout="source" spine={source.official ? 'Official' : 'Homebrew'} status={source.official ? 'official' : 'homebrew'}>
+              <SourceSummary
+                official={source.official}
+                name={source.name}
+                line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
+                parts={source.parts}
+                level={3}
+                href={url(sourcePath(ruleset, source.slug))}
+              />
+            </Card>
+          </li>
+        ))}
+      </CardGallery>
+    </section>
+  )}
 
-      {landing.recent.length > 0 && (
-        <section class="landing__section" aria-labelledby="recently-added">
-          <SectionHeading id="recently-added" title="Recently added" />
-          <ul class="entry-rows landing__recent">
-            {landing.recent.map((record) => (
-              <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+  {landing.recent.length > 0 && (
+    <section class="landing__section" aria-labelledby="recently-added">
+      <SectionHeading id="recently-added" title="Recently added" />
+      <ul class="entry-rows">
+        {landing.recent.map((record) => (
+          <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
+        ))}
+      </ul>
+    </section>
   )}
 </div>
 
 <style>
   @layer components {
     .landing {
-      container: landing / inline-size;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-section);
@@ -121,39 +121,9 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       gap: var(--space-s);
     }
 
-    /* Sources and Recently added sit side by side on a wide page, one under the other on a narrow one. */
-    .landing__pair {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--flow-section);
-    }
-
-    @container landing (width >= 56rem) {
-      .landing__pair {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: var(--space-xl);
-      }
-
-      /* Beside the sources, Recently added is one column. */
-      .landing__recent {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .landing__sources {
-      display: grid;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-
-      & > li {
-        padding-block: var(--space-s);
-        border-block-end: var(--border-width) solid var(--color-rule);
-      }
-
-      & > li:first-child {
-        padding-block-start: 0;
-      }
+    /* The sources' cards are wider than the Library's. */
+    :global(.landing__books) {
+      --card-min-width: var(--source-card-min-width);
     }
   }
 </style>

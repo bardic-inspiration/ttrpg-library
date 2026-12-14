@@ -539,6 +539,7 @@
     --bookmark-dye-1: var(--red-700);
     --bookmark-dye-2: var(--slate-700);
     --bookmark-dye-3: var(--pine-700);
+    --source-card-min-width: var(--size-source-card-min);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
 

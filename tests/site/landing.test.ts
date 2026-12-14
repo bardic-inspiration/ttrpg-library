@@ -179,10 +179,11 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(shelf).not.toContain('Extensions');
   });
 
-  it('lists each source as a row linking to its page: its status tag, name, author and count, and its types', () => {
-    const sources = main.slice(main.indexOf('id="sources"'), main.indexOf('id="recently-added"'));
-    expect(sources).toMatch(/<li class="linked-card"[^>]*>\s*<div class="source-summary"[^>]*>\s*<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="source-summary__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/sources\/srd-5-2\/">SRD 5\.2<\/a><\/h3>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
-    expect(sources).toMatch(/<span class="tag tag--status tag--homebrew"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
+  it('draws each source as a book: a spine reading its status, its status tag, name, author and count, and its types in words, linking to its page', () => {
+    const sources = main.slice(main.indexOf('id="sources"'));
+    expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="official"[^>]*>\s*<span class="card__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
+    expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="source-summary__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/sources\/srd-5-2\/">SRD 5\.2<\/a><\/h3>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
+    expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="homebrew"[^>]*>\s*<span class="card__spine"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
   });
 
   it('lists twelve recent entries as entry rows with their key lines and source lines', () => {
