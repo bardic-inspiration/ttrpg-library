@@ -190,9 +190,10 @@
     --size-quick-reference-column: 17rem;
     --size-source-card-min: 20rem;
     --size-spine: 3.2rem;
-    /* The tag chip: its height and least width (room for "Temporary Hit Points"), its dyed end, the gilt band behind the end's chevron, its points and notch, its tail, and its eyelet. */
+    /* The tag chip: its height and least width (room for "Temporary Hit Points", and a narrower one for two to a row on a phone), its dyed end, the gilt band behind the end's chevron, its points and notch, its tail, and its eyelet. */
     --size-chip-tag-height: 2.125rem;
     --size-chip-tag-min-width: 15rem;
+    --size-chip-tag-min-width-narrow: 9rem;
     --size-chip-tag-end: 2.6rem;
     --size-chip-tag-band: 0.25rem;
     --size-chip-tag-point: 0.6875rem;

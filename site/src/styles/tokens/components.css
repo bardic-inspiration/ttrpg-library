@@ -825,6 +825,18 @@
 }
 
 /*
+ * Phone tags: below 40rem the tag chip's least width narrows so two fit to a row; a long name wraps
+ * onto a second line.
+ */
+@layer tokens {
+  @media (width < 40rem) {
+    :root {
+      --chip-tag-min-width: var(--size-chip-tag-min-width-narrow);
+    }
+  }
+}
+
+/*
  * Phone books: below 35rem the volumes are drawn at 0.9 of their size, so a shelf's group of eight
  * chapters fits on one row.
  */
