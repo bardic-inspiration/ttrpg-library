@@ -61,18 +61,23 @@ export async function closeRulePreviewProblems(page: Page): Promise<string[]> {
   return stillOpen ? ['Escape did not close .hover-preview[role="dialog"]'] : [];
 }
 
-/** Uses the Find field on a rules page and verifies non-matching sections hide. */
+/**
+ * Uses a rules page's Find and verifies it narrows what shows: on a list page (docs/site/rules.md), the
+ * list's "Find a …" field and its rows; otherwise the page's "Find in …" field and its sections.
+ */
 export async function useRulesFind(page: Page): Promise<string[]> {
-  const find = page.locator('[data-rules-find]');
-  if ((await find.count()) === 0) return ['Rules page has no [data-rules-find] input'];
-  await find.fill('grap');
-  const counts = await page.evaluate(() => {
-    const all = [...document.querySelectorAll<HTMLElement>('[data-rules-section]')];
-    const visible = all.filter((s) => !s.hidden);
-    return { total: all.length, visible: visible.length };
-  });
-  if (counts.visible === 0 || counts.visible >= counts.total) {
-    return [`Find did not narrow sections (${counts.visible} visible of ${counts.total})`];
-  }
+  const pageFind = page.locator('[data-rules-find]');
+  const listFind = page.locator('.rules-list__search input').first();
+  const onList = (await pageFind.count()) === 0;
+  if (onList && (await listFind.count()) === 0) return ['Rules page has neither a [data-rules-find] input nor a list search'];
+  const items = onList ? '.rules-list__rows > li' : '[data-rules-section]';
+  const total = await page.locator(items).count();
+  await (onList ? listFind : pageFind).fill('grap');
+  // The list re-renders its rows after the input; give it a moment to narrow.
+  await page
+    .waitForFunction(([selector, before]) => [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.hidden).length < before, [items, total] as const, { timeout: 3000 })
+    .catch(() => {});
+  const visible = await page.evaluate((selector) => [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.hidden).length, items);
+  if (visible === 0 || visible >= total) return [`Find did not narrow ${onList ? 'rows' : 'sections'} (${visible} visible of ${total})`];
   return [];
 }
