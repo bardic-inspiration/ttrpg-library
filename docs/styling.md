@@ -92,7 +92,7 @@ on one page, and tests catch accessibility regressions.
 - **The frame's colors** ([The frame](site/shell.md#the-frame)): the **binding**,
   the contents sidebar's dark ground (`--color-binding`), its raised ground for
   hover and the current link, its rule, ink, muted ink, title ink, a focus color
-  that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar
+  that shows on it, and a **gilt** (`--color-gilt`) for the current link's bar (a deeper gilt, `--color-gilt-deep`, is gilt on paper: the tag chip's band and tail)
   and the ruleset line; the **desk** (`--color-desk`), the main column's
   ground, a step darker than the page surface; the **sheet**
   (`--color-sheet`, `#fdfbf6`), the lighter paper lists, detail pages, and

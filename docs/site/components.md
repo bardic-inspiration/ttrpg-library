@@ -66,7 +66,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Meta | `.meta` class, `styles/utilities.css` | muted (default), `secondary` | Card footers, preview footer, provenance, pager line |
 | Count | `Count.tsx` | `pill`, `plain` | Every count beside a label or on a control |
 | Tag | `Tag.tsx` | `status` (optional `solid`), `short`, `badge` | Official/Homebrew tags, "HB", class and type badges |
-| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral` | Filter chips, rule chips, Includes and Contents chips, active filters |
+| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
 | Dialog | `Dialog.tsx` | `center`, `right`, `bottom` | Recent Searches, the Collection, the phone preview sheet |
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
@@ -490,6 +490,12 @@ caller styles it.
   accent on a slate border, deepening on hover; rule links in Quick reference
   and detail page margins, opened in place by the hover preview), `type` (the
   nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
+  `layout`: `pill` (the default), or `tag`, a card-stock tag that fills its
+  cell: a pointed end dyed in `--chip-tag-dye` (the rules accent unless a
+  parent sets it) and punched with an eyelet, cut to a chevron over a gilt
+  band, the label centred on raised card with a double rule, and a slim gilt
+  tail; the end and tail are hidden from assistive technology (the landing
+  page's Quick reference).
   `count` shows a plain Count. Filter value chips, the active filters bar, the
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it

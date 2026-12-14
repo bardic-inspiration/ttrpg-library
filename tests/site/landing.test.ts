@@ -161,11 +161,24 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(main).toContain(`id="chapters">Chapters</h2><span class="section-heading__description">${landing.chaptersLine}</span>`);
   });
 
-  it('sets the quick reference’s groups as columns of term chips, each linking to its rule’s section', () => {
-    const quick = main.slice(main.indexOf('id="quick-reference"'), main.indexOf('id="chapters"'));
-    expect([...quick.matchAll(/<div class="landing__group"/g)]).toHaveLength(3);
-    expect(quick).toMatch(/<div class="landing__columns"/);
-    expect(quick).toContain('<a class="chip chip--rule" href="/dnd-5e-2024/rules/glossary/#glossary-dash"');
+  it('sets the quick reference as a disclosure, open, its groups disclosures of tag chips, each linking to its rule’s section', () => {
+    const quick = main.slice(main.indexOf('aria-labelledby="quick-reference"'), main.indexOf('aria-labelledby="chapters"'));
+    expect(quick).toMatch(/^aria-labelledby="quick-reference"[^>]*><details class="landing__quick" open><summary class="disclosure landing__quick-summary section-heading section-heading--page"><span class="chevron" aria-hidden="true"><\/span><h2 class="section-heading__title" id="quick-reference"[^>]*>Quick reference<\/h2><\/summary>/);
+    const groups = [...quick.matchAll(/<details class="landing__group" open><summary class="disclosure landing__group-summary"><span class="chevron" aria-hidden="true"><\/span><h3 class="label"[^>]*>([^<]+)<\/h3><span class="count count--plain">(\d+)<span class="visually-hidden"> rules<\/span><\/span><\/summary>/g)];
+    const data = quickReference(registry, 'dnd-5e-2024', rules.find((d) => d.ruleset === 'dnd-5e-2024'));
+    expect(groups.map((m) => [m[1], Number(m[2])])).toEqual(data.map((g) => [g.label, g.chips.length]));
+    expect(quick).toContain('<a class="chip chip--rule chip--tag" href="/dnd-5e-2024/rules/glossary/#glossary-dash"><span class="chip__end" aria-hidden="true"></span><span class="chip__label">Dash</span>');
+  });
+
+  it('closes the quick reference’s groups on a narrow screen as the page loads', () => {
+    const quick = main.slice(main.indexOf('aria-labelledby="quick-reference"'), main.indexOf('aria-labelledby="chapters"'));
+    const script = quick.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+    const groups = [{ open: true }, { open: true }];
+    for (const narrow of [false, true]) {
+      groups.forEach((g) => (g.open = true));
+      new Function('matchMedia', 'document', script)(() => ({ matches: narrow }), { querySelectorAll: (selector: string) => (quick.includes(`<details class="${selector.slice(1)}"`) ? groups : []) });
+      expect(groups.map((g) => g.open)).toEqual([!narrow, !narrow]);
+    }
   });
 
   it('sets the chapters, then the rules pages, on one shelf, a group per sidebar group, each book linking to its page', () => {

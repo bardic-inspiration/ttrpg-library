@@ -28,6 +28,7 @@
     --binding-300: #a3aba2;
     --binding-100: #e6dfd1;
     --gilt-400: #d9b56c;
+    --gilt-500: #c9a24f;
     --sky-300: #8ab4f8;
     /* The scrim over the page while a drawer is open. */
     --ink-scrim: rgb(28 22 14 / 0.42);
@@ -189,6 +190,17 @@
     --size-quick-reference-column: 17rem;
     --size-source-card-min: 20rem;
     --size-spine: 3.2rem;
+    /* The tag chip: its height and least width (room for "Temporary Hit Points"), its dyed end, the gilt band behind the end's chevron, its points and notch, its tail, and its eyelet. */
+    --size-chip-tag-height: 2.125rem;
+    --size-chip-tag-min-width: 15rem;
+    --size-chip-tag-end: 2.6rem;
+    --size-chip-tag-band: 0.25rem;
+    --size-chip-tag-point: 0.6875rem;
+    --size-chip-tag-notch: 0.3125rem;
+    --size-chip-tag-tail: 0.5625rem;
+    --size-chip-tag-tail-hover: 0.9375rem;
+    --size-chip-tag-eyelet: 0.5rem;
+    --size-chip-tag-eyelet-inset: 0.8rem;
     /* A button's height, a small button's height, a segmented control's height, a slider's minimum width, a pager button's widest, a count badge's least size, and the toast's lift off the bottom edge. */
     --size-button: 2.4rem;
     --size-button-small: 2rem;
