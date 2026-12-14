@@ -26,7 +26,7 @@ page search opens and an old Library link with no type goes to
 `chapters`, the contents sidebar's and the landing page's groups of types, in
 order, each `{ "label": …, "types": […] }`
 ([Contents sidebar](site/shell.md#contents-sidebar)); and an optional `quickReference`,
-the landing page's groups of rule chips, in order, each
+the landing page's groups of bookmarks, in order, each
 `{ "label": …, "type": … }`, every primitive of a rules type by name, or
 `{ "label": …, "refs": [ "glossary/dash", … ] }`, the named primitives and
 groups in order ([Landing page](site/landing.md#landing-page)). `dnd-5e-2024`'s are

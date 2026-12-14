@@ -60,7 +60,7 @@ the scrim (the shared `Dialog`, centered), with a field that narrows the list, a
 ### Rule and entry previews
 
 A link to a rule (`a.ref-link` pointing to `/rules/<page>/#<anchor>`, or a
-a rule `Chip` in Quick reference or a detail page's margin) opens an in-place
+a rule `Chip` in a detail page's margin) opens an in-place
 preview (`components/shell/HoverPreview.tsx`, logic in
 `site/src/lib/shell/hover-preview.ts`):
 

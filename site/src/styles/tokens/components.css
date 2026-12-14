@@ -532,13 +532,18 @@
     --landing-lede-size: var(--font-size-lede);
     --landing-search-height: var(--size-hero-search);
     --landing-search-width: var(--size-hero-search-width);
-    --quick-reference-min-width: var(--size-quick-reference-column);
-    /* The quick reference's groups dye their tags in turn: these three, then again from the first. */
-    --quick-reference-summary-height: var(--size-button);
-    --quick-reference-dye-1: var(--red-700);
-    --quick-reference-dye-2: var(--slate-700);
-    --quick-reference-dye-3: var(--pine-700);
+    /* Bookmarks (docs/site/landing.md#bookmarks): its groups' least width, and their ribbons, dyed in turn with these three. */
+    --bookmarks-min-width: var(--size-bookmarks-column);
+    --bookmark-ribbon-width: var(--size-ribbon-width);
+    --bookmark-ribbon-height: var(--size-ribbon-height);
+    --bookmark-dye-1: var(--red-700);
+    --bookmark-dye-2: var(--slate-700);
+    --bookmark-dye-3: var(--pine-700);
     --source-card-min-width: var(--size-source-card-min);
+    /* Recently added: each row's small spine, capped in the binding. */
+    --recent-spine-width: var(--size-recent-spine);
+    --recent-spine-cap: var(--stroke-medium);
+    --recent-spine-radius: var(--radius-1);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
 
@@ -568,21 +573,32 @@
     --volume-binding: var(--color-binding);
     --volume-gilt: var(--color-gilt);
     --volume-text: var(--color-gilt);
-    --volume-rule-bg: var(--color-homebrew-spine);
+    --volume-rule-bg: var(--walnut-700);
     --volume-weight: var(--weight-medium);
     --volume-title-font: var(--family-serif-sc);
     --volume-label-font: var(--family-serif);
     --volume-title-size: calc(18 * var(--volume-unit));
-    --volume-label-size: calc(14 * var(--volume-unit));
+    --volume-label-size: calc(13 * var(--volume-unit));
     --volume-leading: 1.2;
     --volume-sup-size: 0.6em;
     --volume-sup-leading: 0;
     --volume-radius: var(--radius-3);
-    --volume-shadow: var(--shadow-spine);
+    /* A crisp drop shadow, down and to the right; a stacked book's turns with it. */
+    --volume-shadow: 2px 2px 0 rgb(30 22 10 / 0.3);
+    --volume-stack-shadow: -2px 2px 0 rgb(30 22 10 / 0.3);
     --volume-lift: var(--space-3xs);
     --volume-hair: var(--stroke-hair);
     --volume-rule: var(--stroke-thin);
-    --volume-rule-heavy: var(--stroke-medium);
+    /* The raised bands: a cord in units, lit on top, its shadow below. */
+    --volume-cord: 6;
+    --volume-cord-color: var(--color-binding-rule);
+    --volume-cord-light: rgb(255 255 255 / 0.22);
+    --volume-cord-shadow: rgb(0 0 0 / 0.5);
+    --volume-cord-drop: var(--stroke-medium);
+    /* The title leads: brighter gilt, stamped into the label; the series and number are dimmer. */
+    --volume-title-color: color-mix(in oklab, var(--color-gilt), white 30%);
+    --volume-title-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
+    --volume-label-mix: 85%;
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
      * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward

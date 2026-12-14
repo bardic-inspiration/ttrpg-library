@@ -145,7 +145,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
 
   it('opens each section with a section head, in order, with the rules pages at #rules and Sources at #sources', () => {
     const headings = [...main.matchAll(/<h2 class="section-heading__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
-    expect(headings).toEqual(['Quick reference', 'Chapters', 'Sources', 'Recently added']);
+    expect(headings).toEqual(['Chapters', 'Bookmarks', 'Sources', 'Recently added']);
     expect(main).toMatch(/<li id="rules"><ul class="shelf" aria-label="Rules">/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
   });
@@ -159,24 +159,14 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(main).toContain(`id="chapters">Chapters</h2><span class="section-heading__description">${landing.chaptersLine}</span>`);
   });
 
-  it('sets the quick reference as a disclosure, open, its groups disclosures of tag chips, each linking to its rule’s section', () => {
-    const quick = main.slice(main.indexOf('aria-labelledby="quick-reference"'), main.indexOf('aria-labelledby="chapters"'));
-    expect(quick).toMatch(/^aria-labelledby="quick-reference"[^>]*><details class="landing__quick" open><summary class="disclosure landing__quick-summary section-heading section-heading--page"><span class="chevron" aria-hidden="true"><\/span><h2 class="section-heading__title" id="quick-reference"[^>]*>Quick reference<\/h2><\/summary>/);
-    const groups = [...quick.matchAll(/<details class="landing__group" open><summary class="disclosure landing__group-summary"><span class="chevron" aria-hidden="true"><\/span><h3 class="label"[^>]*>([^<]+)<\/h3><span class="count count--plain">(\d+)<span class="visually-hidden"> rules<\/span><\/span><\/summary>/g)];
+  it('sets the quick reference as bookmarks after the shelf: each group a ribbon, its label and count, then its rules as rule links', () => {
+    const marks = main.slice(main.indexOf('aria-labelledby="bookmarks"'), main.indexOf('id="sources"'));
+    expect(main.indexOf('aria-labelledby="chapters"')).toBeLessThan(main.indexOf('aria-labelledby="bookmarks"'));
+    expect(marks).toContain('id="bookmarks">Bookmarks</h2>');
+    const groups = [...marks.matchAll(/<section class="bookmarks__group"[^>]*aria-label="([^"]+)"[^>]*>\s*<div class="bookmarks__head"[^>]*>\s*<span class="bookmarks__ribbon"[^>]*aria-hidden="true"[^>]*><\/span>\s*<h3 class="label"[^>]*>[^<]+<\/h3>\s*<span class="count count--plain">(\d+)<span class="visually-hidden"> rules<\/span><\/span>/g)];
     const data = quickReference(registry, 'dnd-5e-2024', rules.find((d) => d.ruleset === 'dnd-5e-2024'));
     expect(groups.map((m) => [m[1], Number(m[2])])).toEqual(data.map((g) => [g.label, g.chips.length]));
-    expect(quick).toContain('<a class="chip chip--rule chip--tag" href="/dnd-5e-2024/rules/glossary/#glossary-dash"><span class="chip__end" aria-hidden="true"></span><span class="chip__label">Dash</span>');
-  });
-
-  it('closes the quick reference’s groups on a narrow screen as the page loads', () => {
-    const quick = main.slice(main.indexOf('aria-labelledby="quick-reference"'), main.indexOf('aria-labelledby="chapters"'));
-    const script = quick.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
-    const groups = [{ open: true }, { open: true }];
-    for (const narrow of [false, true]) {
-      groups.forEach((g) => (g.open = true));
-      new Function('matchMedia', 'document', script)(() => ({ matches: narrow }), { querySelectorAll: (selector: string) => (quick.includes(`<details class="${selector.slice(1)}"`) ? groups : []) });
-      expect(groups.map((g) => g.open)).toEqual([!narrow, !narrow]);
-    }
+    expect(marks).toMatch(/<a class="ref-link"[^>]*href="\/dnd-5e-2024\/rules\/glossary\/#glossary-dash"[^>]*>Dash<\/a>/);
   });
 
   it('sets the chapters, then the rules pages, on one shelf, a group per sidebar group, each book linking to its page', () => {
@@ -193,6 +183,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     const sources = main.slice(main.indexOf('id="sources"'));
     expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="official"[^>]*>\s*<span class="card__spine"[^>]*aria-hidden="true"[^>]*>Official<\/span>/);
     expect(sources).toMatch(/<span class="tag tag--status tag--official"[^>]*>Official<\/span>\s*<h3 class="source-summary__name"[^>]*><a class="card-link" href="\/dnd-5e-2024\/sources\/srd-5-2\/">SRD 5\.2<\/a><\/h3>\s*<p class="source-summary__line"[^>]*>by Wizards of the Coast · [\d,]+ entries<\/p>/);
+    expect(sources.slice(0, sources.indexOf('id="recently-added"'))).not.toContain('source-summary__bar');
     expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="homebrew"[^>]*>\s*<span class="card__spine"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
   });
 
@@ -200,6 +191,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
     const decodeHtml = (text: string): string => text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity);
     const recent = main.slice(main.indexOf('id="recently-added"'));
+    expect(recent).toMatch(/<ul class="entry-rows landing__recent"/);
     const rows = [...recent.matchAll(/<li class="entry-row" data-type="[^"]+"><a href="([^"]+)"><span class="entry-row__name">[^<]+<\/span><span class="entry-row__key">([^<]+)<\/span><span class="entry-row__line">([^<]+)<\/span><\/a><\/li>/g)];
     expect(rows).toHaveLength(RECENT);
     const first = loadLanding(registry, 'dnd-5e-2024').recent[0]!;

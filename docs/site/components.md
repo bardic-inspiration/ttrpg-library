@@ -183,7 +183,8 @@ caller styles it.
   tagline, with room for rows under it; subclass cards use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
   library card's arrangement: key line, name, subtitle, a summary that may draw
   dice, figures, and source; an equipment hover preview uses it. `source` is a spine label beside a `SourceSummary` (Tag, name,
-  by-line, and TypeBar), which the source page's title block also uses. A
+  by-line, TypeBar unless `bar={false}`, and the counts in words), which the
+  source page's title block also uses. A
   footer formatter for a type's `card.footer` path is an entry in
   `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
   Count as the `tag` and `count` slots.
@@ -383,8 +384,14 @@ caller styles it.
   `site/src/lib/shared/volume.ts`). A link drawn as the spine of an antique
   reference book, `415.22` units high at `--volume-unit` a unit, and its
   `width` (`--volume-width-*`) wide, with `--volume-shadow`. Its grounds are
-  the binding and an accent in fixed bands, and its gilt rules sit at the same
-  heights on every spine, so they line up along a shelf. `tone` sets the
+  the binding and an accent in fixed bands: the head band, the title's label,
+  and the foot band are the binding. Raised bands cross it at the head band, above and
+  below the title's label, and on the foot band (`--volume-cord-*`), each lit
+  along its top and casting a crisp shadow below, the label's two tooled with a gilt rule; a gilt hair
+  parts the series from the number. All sit at the same heights on every spine,
+  so they line up along a shelf. The title is the brightest gilt
+  (`--volume-title-shadow`); the series and number are a dimmer gilt. Stacked,
+  its shadow is `--volume-stack-shadow`, so it falls the same way. `tone` sets the
   accent: `type`, the `data-type`'s; `binding`, the binding all through;
   `rule`, `--volume-rule-bg`. Three panels hold its title (the heading face in
   small caps), series, and number, each set from bottom to top in gilt at the
@@ -487,15 +494,15 @@ caller styles it.
   `onPress` and no `pressed`, a button that acts when clicked), `link` (to
   `href`), `removable` (a value in force, its label then a ×, named "Remove
   <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
-  accent on a slate border, deepening on hover; rule links in Quick reference
-  and detail page margins, opened in place by the hover preview), `type` (the
+  accent on a slate border, deepening on hover; rule links in detail page
+  margins, opened in place by the hover preview), `type` (the
   nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
   `layout`: `pill` (the default), or `tag`, a card-stock tag that fills its
   cell: a pointed end dyed in `--chip-tag-dye` (the rules accent unless a
   parent sets it) and punched with an eyelet, cut to a chevron over a gilt
   band, the label centred on raised card with a double rule, and a slim gilt
-  tail; the end and tail are hidden from assistive technology (the landing
-  page's Quick reference).
+  tail; the end and tail are hidden from assistive technology (the style
+  guide shows it).
   `count` shows a plain Count. Filter value chips, the active filters bar, the
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it

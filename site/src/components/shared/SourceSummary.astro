@@ -18,16 +18,18 @@ interface Props {
   level: number;
   /** Where the name links, in a card. */
   href?: string;
+  /** Whether it draws the type bar; the landing page's cards leave it out. */
+  bar?: boolean;
 }
 
-const { official, name, line, parts, level, href } = Astro.props;
+const { official, name, line, parts, level, href, bar = true } = Astro.props;
 const Name = `h${level}` as 'h1';
 ---
 <div class="source-summary">
   <Tag official={official} />
   <Name class="source-summary__name">{href ? <CardLink href={href}>{name}</CardLink> : name}</Name>
   <p class="source-summary__line">{line}</p>
-  <div class="source-summary__bar"><TypeBar parts={parts} /></div>
+  {bar && <div class="source-summary__bar"><TypeBar parts={parts} /></div>}
   <p class="source-summary__types">{parts.map((part) => part.words).join(' · ')}</p>
 </div>
 

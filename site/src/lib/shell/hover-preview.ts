@@ -54,7 +54,7 @@ export function previewTargetFor(target: EventTarget | null, base = '/'): Previe
 
   const rule = extractRuleLink(anchor);
   if (rule) {
-    // Only rule links in rules text, margin chips, or quick-reference chips (not headings or navs).
+    // Only rule links in rules text and bookmarks, and margin chips (not headings or navs).
     const isChip = anchor.classList.contains('chip--rule');
     const isRef = anchor.classList.contains('ref-link');
     const inPreview = anchor.closest('.hover-preview') !== null;
