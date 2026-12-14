@@ -1,8 +1,7 @@
 ---
 // A ruleset's landing page (docs/site/landing.md#landing-page), static: the logo,
-// a wide search, the quick reference as tag chips in groups that fold, the chapters and the rules pages (#rules) as
-// books on a shelf, the sources as books linking to their pages (#sources), and the entries added most
-// recently as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
+// a wide search, the chapters and the rules pages (#rules) as books on a shelf, the quick reference as
+// bookmarks, then side by side the sources (#sources) and the entries added most recently as entry rows. Its data comes from lib/landing/load.ts; type accents come from each
 // item's data-type.
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { sourcePath } from '#site/lib/shell/sidebar.ts';
@@ -14,14 +13,10 @@ import { recentLine } from '#site/lib/landing/landing.ts';
 import SearchIcon from '#site/icons/Search.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
-import { Chip } from '../shared/Controls.tsx';
-import Card from '../shared/Card.tsx';
-import Count from '../shared/Count.tsx';
-import { Details } from '../shared/Disclosure.tsx';
-import CardGallery from '../shared/CardGallery.tsx';
 import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch.tsx';
 import Shelf from './Shelf.astro';
+import Bookmarks from './Bookmarks.astro';
 
 interface Props {
   registry: Registry;
@@ -45,70 +40,58 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     <LandingSearch client:load base={url()} ruleset={ruleset} suggestions={landing.suggestions} />
   </header>
 
-  {landing.quickReference.length > 0 && (
-    <section class="landing__section" aria-labelledby="quick-reference">
-      <Details class="landing__quick" summaryClass="landing__quick-summary section-heading section-heading--page" open>
-        <h2 slot="summary" class="section-heading__title" id="quick-reference">Quick reference</h2>
-        <div class="landing__groups">
-          {landing.quickReference.map((group) => (
-            <Details class="landing__group" summaryClass="landing__group-summary" open>
-              <Fragment slot="summary"><h3 class="label">{group.label}</h3><Count value={group.chips.length} variant="plain" hint={group.chips.length === 1 ? 'rule' : 'rules'} /></Fragment>
-              <ul class="landing__chips">
-                {group.chips.map((chip) => (
-                  <li><Chip as="link" tone="rule" layout="tag" href={url(chip.path)} text={chip.name} /></li>
-                ))}
-              </ul>
-            </Details>
-          ))}
-        </div>
-      </Details>
-      {/* On a narrow screen the groups start closed, so the page isn't a long run of tags. */}
-      <script is:inline set:html={`if (matchMedia('(max-width: 39.99rem)').matches) for (const group of document.querySelectorAll('.landing__group')) group.open = false;`} />
-    </section>
-  )}
-
   <section class="landing__section" aria-labelledby="chapters">
     <SectionHeading id="chapters" title="Chapters" description={landing.chaptersLine} />
     <Shelf groups={landing.shelf} />
   </section>
 
-  {landing.sources.length > 0 && (
-    <section class="landing__section" id="sources" aria-labelledby="sources-heading">
-      <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
-      <CardGallery class="landing__books">
-        {landing.sources.map((source) => (
-          <li>
-            <Card layout="source" spine={source.official ? 'Official' : 'Homebrew'} status={source.official ? 'official' : 'homebrew'}>
-              <SourceSummary
-                official={source.official}
-                name={source.name}
-                line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
-                parts={source.parts}
-                level={3}
-                href={url(sourcePath(ruleset, source.slug))}
-              />
-            </Card>
-          </li>
-        ))}
-      </CardGallery>
+  {landing.quickReference.length > 0 && (
+    <section class="landing__section" aria-labelledby="bookmarks">
+      <SectionHeading id="bookmarks" title="Bookmarks" description="Rules worth keeping a finger in." />
+      <Bookmarks groups={landing.quickReference} />
     </section>
   )}
 
-  {landing.recent.length > 0 && (
-    <section class="landing__section" aria-labelledby="recently-added">
-      <SectionHeading id="recently-added" title="Recently added" />
-      <ul class="entry-rows">
-        {landing.recent.map((record) => (
-          <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
-        ))}
-      </ul>
-    </section>
+  {(landing.sources.length > 0 || landing.recent.length > 0) && (
+    <div class="landing__pair">
+      {landing.sources.length > 0 && (
+        <section class="landing__section" id="sources" aria-labelledby="sources-heading">
+          <SectionHeading id="sources-heading" title="Sources" description="Official rules and homebrew, published as packages by their authors." />
+          <ul class="landing__sources">
+            {landing.sources.map((source) => (
+              <li class="linked-card">
+                <SourceSummary
+                  official={source.official}
+                  name={source.name}
+                  line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
+                  parts={source.parts}
+                  level={3}
+                  href={url(sourcePath(ruleset, source.slug))}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {landing.recent.length > 0 && (
+        <section class="landing__section" aria-labelledby="recently-added">
+          <SectionHeading id="recently-added" title="Recently added" />
+          <ul class="entry-rows landing__recent">
+            {landing.recent.map((record) => (
+              <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   )}
 </div>
 
 <style>
   @layer components {
     .landing {
+      container: landing / inline-size;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--flow-section);
@@ -138,57 +121,39 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       gap: var(--space-s);
     }
 
-    /* The quick reference folds from its heading, and each group from its label. */
-    :global(.landing__quick-summary) {
-      align-items: center;
-      min-block-size: var(--quick-reference-summary-height);
-      padding-block-start: 0;
-    }
-
-    .landing__groups {
+    /* Sources and Recently added sit side by side on a wide page, one under the other on a narrow one. */
+    .landing__pair {
       display: grid;
-      padding-block-start: var(--space-2xs);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--flow-section);
     }
 
-    :global(.landing__group) {
-      border-block-start: var(--border-width) solid var(--color-rule);
-    }
+    @container landing (width >= 56rem) {
+      .landing__pair {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: var(--space-xl);
+      }
 
-    :global(.landing__group:nth-child(3n + 1)) {
-      --chip-tag-dye: var(--quick-reference-dye-1);
-    }
-
-    :global(.landing__group:nth-child(3n + 2)) {
-      --chip-tag-dye: var(--quick-reference-dye-2);
-    }
-
-    :global(.landing__group:nth-child(3n)) {
-      --chip-tag-dye: var(--quick-reference-dye-3);
-    }
-
-    :global(.landing__group-summary) {
-      align-items: center;
-      min-block-size: var(--quick-reference-summary-height);
-      color: var(--label-color);
-
-      & > h3 {
-        flex: 1;
-        margin: 0;
+      /* Beside the sources, Recently added is one column. */
+      .landing__recent {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    .landing__chips {
+    .landing__sources {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--chip-tag-min-width)), 1fr));
-      gap: var(--space-3xs) var(--space-xs);
       margin: 0;
-      padding: 0 0 var(--space-s);
+      padding: 0;
       list-style: none;
-    }
 
-    /* The sources' cards are wider than the Library's. */
-    :global(.landing__books) {
-      --card-min-width: var(--source-card-min-width);
+      & > li {
+        padding-block: var(--space-s);
+        border-block-end: var(--border-width) solid var(--color-rule);
+      }
+
+      & > li:first-child {
+        padding-block-start: 0;
+      }
     }
   }
 </style>

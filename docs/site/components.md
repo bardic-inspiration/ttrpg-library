@@ -493,15 +493,15 @@ caller styles it.
   `onPress` and no `pressed`, a button that acts when clicked), `link` (to
   `href`), `removable` (a value in force, its label then a ×, named "Remove
   <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
-  accent on a slate border, deepening on hover; rule links in Quick reference
-  and detail page margins, opened in place by the hover preview), `type` (the
+  accent on a slate border, deepening on hover; rule links in detail page
+  margins, opened in place by the hover preview), `type` (the
   nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
   `layout`: `pill` (the default), or `tag`, a card-stock tag that fills its
   cell: a pointed end dyed in `--chip-tag-dye` (the rules accent unless a
   parent sets it) and punched with an eyelet, cut to a chevron over a gilt
   band, the label centred on raised card with a double rule, and a slim gilt
-  tail; the end and tail are hidden from assistive technology (the landing
-  page's Quick reference).
+  tail; the end and tail are hidden from assistive technology (the style
+  guide shows it).
   `count` shows a plain Count. Filter value chips, the active filters bar, the
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it

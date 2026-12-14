@@ -24,49 +24,54 @@ bottom:
    (`role="search"`, labelled "Search") that opens the `defaultType` page with
    the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
    out here ([Page header](shell.md#page-header)).
-3. **Quick reference**, a disclosure
-   ([Components](components.md#component-reference) "Disclosure") whose
-   section head is its toggle, open when the page loads. Inside, the registry's
-   `quickReference` groups ([Type registry](../site.md#type-registry)), one
-   under another, each its own disclosure: its label as a muted eyebrow and its
-   count of rules, then its rules as tag chips
-   ([Components](components.md#component-reference) "Chip") in a grid of
-   equal cells, as many to a row as fit at `--chip-tag-min-width`, two to a row
-   on a phone, where a long name wraps onto a second line. The groups dye their tags in turn with `--quick-reference-dye-1`
-   to `-3`. They start open, and closed on a screen under 40rem, where the page
-   would otherwise be a long run of tags; without JavaScript they stay open. The
-   chips open rule previews in place
-   ([Rule and entry previews](search.md#rule-and-entry-previews)) and link to
-   their sections on the rules pages. A `type` group lists only the rules
-   type's primitives, so the Conditions group lists the SRD's conditions and no
-   homebrew condition. A key the rules don't have, and a group left with none,
-   are left out; a ruleset with no `quickReference` has no section.
-4. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
+3. **Chapters**, its head reading "<n> entries and <m> rules": the sum of the
    chapters' counts, and the sum of the rules pages' counts of sections. Then
    [the shelf](#the-shelf): the sidebar's chapter groups, then its rules pages,
    as books.
-5. **Sources**, anchored at `#sources`, its head reading "Official rules and
-   homebrew, published as packages by their authors.": the sidebar's sources,
-   in its order, as cards in a grid at `--source-card-min-width`. A card (the `source` layout of the
-   shared Card) is a sheet in two columns. The **spine**, `--spine-width` wide, the binding for
-   an official source and the homebrew spine for a homebrew one, holds the
-   status word, "Official" or "Homebrew", set from bottom to top in gilt small
-   caps, hidden from assistive technology. The **body** is the shared `SourceSummary`, which holds its status tag
-   ([Components](components.md#component-reference) "Tag"), its name
-   in the display face, "by <author> · <n> entries" in the muted ink, a bar of
-   its entries by type in their accents (hidden from assistive technology), and
-   the same counts in words, "329 creatures · 339 spells", in chapter order. A
-   card links to the source's page ([Source pages](#source-pages)); hovered,
-   its border darkens to the strong rule.
-6. **Recently added**: the twelve entries of the ruleset created most
-   recently (`meta.createdAt`), newest first, then by name; primitives, which
-   have no creation date, are left out. Each is an entry row with its key line
-   ([Key lines](gallery.md#key-lines)) and, under its name, the source it counts under,
-   then its author when it's homebrew ("Uncollected homebrew ·
-   bardic-inspiration"), the rows flowing in columns.
+4. **Bookmarks**, its head reading "Rules worth keeping a finger in.", then
+   [the bookmarks](#bookmarks). A ruleset with no `quickReference` has no
+   section.
+5. **Sources** and **Recently added**, side by side when the page is at least
+   56rem wide (Sources the wider, 7 to 5), one under the other when it's
+   narrower.
+   - **Sources**, anchored at `#sources`, its head reading "Official rules and
+     homebrew, published as packages by their authors.": the sidebar's
+     sources, in its order, as rows between rules. A row is the shared
+     `SourceSummary`, which holds its status tag
+     ([Components](components.md#component-reference) "Tag"), its name in the
+     display face, "by <author> · <n> entries" in the muted ink, a bar of its
+     entries by type in their accents (hidden from assistive technology), and
+     the same counts in words, "329 creatures · 339 spells", in chapter order.
+     The whole row links to the source's page
+     ([Source pages](#source-pages)).
+   - **Recently added**: the twelve entries of the ruleset created most
+     recently (`meta.createdAt`), newest first, then by name; primitives,
+     which have no creation date, are left out. Each is an entry row with its
+     key line ([Key lines](gallery.md#key-lines)) and, under its name, the
+     source it counts under, then its author when it's homebrew ("Uncollected
+     homebrew · bardic-inspiration"). Beside Sources they're one column; under
+     them, they flow in columns.
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](../site.md#redirects)); it isn't a redirect page, so it's indexed.
+
+### Bookmarks
+
+The landing page's quick reference (`site/src/components/landing/Bookmarks.astro`):
+the registry's `quickReference` groups ([Type registry](../site.md#type-registry)),
+side by side as many as fit at `--bookmarks-min-width`, one under another on a
+phone. A group's head, under a strong rule, is a ribbon hanging from that rule
+(`--bookmark-ribbon-width` by `--bookmark-ribbon-height`, its tail notched),
+its label as a muted eyebrow, and its count of rules. The groups dye their
+ribbons in turn with `--bookmark-dye-1` to `-3`. Its rules follow in two
+columns, indented past the ribbon, as plain links in the body ink that turn to
+the accent and underline on hover. They're rule links (`a.ref-link`), so they
+open rule previews in place
+([Rule and entry previews](search.md#rule-and-entry-previews)) and link to
+their sections on the rules pages. A `type` group lists only the rules type's
+primitives, so the Conditions group lists the SRD's conditions and no homebrew
+condition. A key the rules don't have, and a group left with none, are left
+out.
 
 ### The shelf
 

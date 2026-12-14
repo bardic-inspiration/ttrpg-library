@@ -532,13 +532,13 @@
     --landing-lede-size: var(--font-size-lede);
     --landing-search-height: var(--size-hero-search);
     --landing-search-width: var(--size-hero-search-width);
-    --quick-reference-min-width: var(--size-quick-reference-column);
-    /* The quick reference's groups dye their tags in turn: these three, then again from the first. */
-    --quick-reference-summary-height: var(--size-button);
-    --quick-reference-dye-1: var(--red-700);
-    --quick-reference-dye-2: var(--slate-700);
-    --quick-reference-dye-3: var(--pine-700);
-    --source-card-min-width: var(--size-source-card-min);
+    /* Bookmarks (docs/site/landing.md#bookmarks): its groups' least width, and their ribbons, dyed in turn with these three. */
+    --bookmarks-min-width: var(--size-bookmarks-column);
+    --bookmark-ribbon-width: var(--size-ribbon-width);
+    --bookmark-ribbon-height: var(--size-ribbon-height);
+    --bookmark-dye-1: var(--red-700);
+    --bookmark-dye-2: var(--slate-700);
+    --bookmark-dye-3: var(--pine-700);
     --source-card-detail-size: var(--font-size-detail);
     --spine-width: var(--size-spine);
 

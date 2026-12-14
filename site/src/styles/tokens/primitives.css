@@ -187,8 +187,9 @@
     /* The landing page: its search's height and widest, and its grids' least column widths. */
     --size-hero-search: 3.1rem;
     --size-hero-search-width: 34rem;
-    --size-quick-reference-column: 17rem;
-    --size-source-card-min: 20rem;
+    --size-bookmarks-column: 17rem;
+    --size-ribbon-width: 1.25rem;
+    --size-ribbon-height: 2.125rem;
     --size-spine: 3.2rem;
     /* The tag chip: its height and least width (room for "Temporary Hit Points", and a narrower one for two to a row on a phone), its dyed end, the gilt band behind the end's chevron, its points and notch, its tail, and its eyelet. */
     --size-chip-tag-height: 2.125rem;
