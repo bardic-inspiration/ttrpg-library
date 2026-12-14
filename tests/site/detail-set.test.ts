@@ -336,6 +336,18 @@ describe('swipe and keyboard navigation', () => {
     expect(inSideScroller(item)).toBe(false);
   });
 
+  it("ignores swipes starting in a subclass level track that scrolls sideways", () => {
+    const scroll = document.createElement('div');
+    scroll.className = 'subclass-track__scroll';
+    const cell = document.createElement('a');
+    scroll.appendChild(cell);
+    Object.defineProperty(scroll, 'scrollWidth', { value: 900, configurable: true });
+    Object.defineProperty(scroll, 'clientWidth', { value: 300, configurable: true });
+    expect(inSideScroller(cell)).toBe(true);
+    Object.defineProperty(scroll, 'scrollWidth', { value: 300, configurable: true });
+    expect(inSideScroller(cell)).toBe(false);
+  });
+
   it('reads ArrowLeft and ArrowRight unless focus is in a field or an overlay is open', () => {
     const body = document.body;
     expect(pagerKeyDirection({ key: 'ArrowLeft', target: body }, document)).toBe('prev');
