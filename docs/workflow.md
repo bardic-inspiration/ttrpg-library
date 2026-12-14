@@ -44,7 +44,8 @@ Dev-lane PRs may change any path; when they change content or images,
 ### CI checks
 
 `validate.yml` runs on `pull_request` to `main` (`opened`, `synchronize`,
-`reopened`):
+`reopened`, and `edited`, so retitling a PR `release:` reruns it with the full
+build):
 
 1. **`guard`** (every PR, no `npm ci`): runs `scripts/lane/cli.ts` (enforces
    the lane rules and classifies `lane`, `content-changed`, `docs-only`, and

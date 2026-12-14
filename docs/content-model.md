@@ -65,6 +65,8 @@ every entry says where it sits within the ruleset:
   (`"bardic-inspiration"`). The publisher is never written by name, so the
   validator fails an `author` equal to the ruleset's `publisher`. `"homebrew"`
   is reserved for the Library's Homebrew filter, so the validator fails it too.
+  The filters match authors without regard to case, so it also fails any other
+  casing of `"homebrew"` or `"publisher"`.
 
 **Official content** is an entry whose `author` is `"publisher"`; every other
 entry is **homebrew**. `isOfficial` in `rulesets/module.ts` is the one place

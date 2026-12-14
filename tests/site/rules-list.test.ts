@@ -496,4 +496,9 @@ describe('tableListItems', () => {
   it('keeps ids unique when names repeat', () => {
     expect(tableListItems(body, refs).map((i) => i.id)).toEqual(['the-dash', 'the-dash-2']);
   });
+
+  it('reads a name with an apostrophe or ampersand as plain text', () => {
+    const [item] = tableListItems("| Name | Effect |\n|---|---|\n| Thieves' Tools & Kits | Opens locks. |", refs);
+    expect(item).toMatchObject({ id: 'thieves-tools-kits', name: "Thieves' Tools & Kits" });
+  });
 });

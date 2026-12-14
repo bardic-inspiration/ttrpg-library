@@ -28,7 +28,7 @@ function parseOptions(rest: string, line: number, problems: string[]): Record<st
       break;
     }
     const [whole, key, value] = match as unknown as [string, string, string | undefined];
-    if (key in options) problems.push(`line ${line}: the option "${key}" is given twice`);
+    if (Object.hasOwn(options, key)) problems.push(`line ${line}: the option "${key}" is given twice`);
     else options[key] = value ?? true;
     remaining = remaining.slice(whole.length);
   }

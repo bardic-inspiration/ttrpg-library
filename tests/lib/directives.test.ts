@@ -109,6 +109,7 @@ describe('checkMarkdown with directives', () => {
     ['an unknown directive', ':::sparkle\nx\n:::', /directive "sparkle".*not a known directive/],
     ['a disallowed directive', ':::callout\nx\n:::', /directive "callout".*not allowed/, new Set(['timeline'])],
     ['an unknown option', ':::callout size="big"\nx\n:::', /unknown option "size"/],
+    ['an option named like an object property', ':::callout constructor\nx\n:::', /unknown option "constructor"/],
     ['a flag given a value', ':::timeline numbers="yes"\n- a\n:::', /"numbers" is a flag and takes no value/],
     ['a text option as a flag', ':::callout title\nx\n:::', /"title" needs a value/],
     ['an unclosed directive', ':::callout\nx', /never closed/],

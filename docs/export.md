@@ -172,7 +172,7 @@ computed numbers, so translators read `derived` rather than recomputing.
   mode, are emitted for the same entries ([Gallery](site/gallery.md#gallery) "The
   preview pane"). The print view
   (`components/print/PrintView.tsx`, logic in `site/src/lib/print/urls.ts` and
-  `print-run.ts`) resolves its entries against `library.json`, fetches only
+  `run.ts`) resolves its entries against `library.json`, fetches only
   their fragments, and inserts them. Page weight follows the selection, not the
   library. If an id names no entry, a fragment fails to load, or nothing
   matches, the page shows a message and the print dialog doesn't open.
@@ -347,7 +347,7 @@ module.
   module per exporter.
 - `lib/translators/`: the translator interface (`types.ts`) and one
   folder per target; `site/src/components/export/ExportReport.tsx`.
-- `site/src/exporters/capture.ts`, `zip.ts`, `print.ts`, `print-run.ts`;
+- `site/src/exporters/capture.ts`, `zip.ts`, `print.ts`; `site/src/lib/print/`;
   `site/src/components/export/` (Export and the report),
   `site/src/components/detail/CaptureSource.astro`, `site/src/components/print/`,
   and the fragment pages under `site/src/pages/print/` and
