@@ -309,8 +309,8 @@ export function swipeDirection(dx: number, dy: number, dt: number): 'prev' | 'ne
   return dx < 0 ? 'next' : 'prev';
 }
 
-/** The boxes that may scroll sideways under a swipe or arrow key: tables, and a carousel's row. */
-const SIDE_SCROLL_BOX = '.md-table, table, .carousel__track';
+/** The boxes that may scroll sideways under a swipe or arrow key: tables, a carousel's row, and a subclass level track. */
+const SIDE_SCROLL_BOX = '.md-table, table, .carousel__track, .subclass-track__scroll';
 
 /**
  * Whether a touch or key event is inside a box that scrolls sideways: a table, or a carousel's row.
