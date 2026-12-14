@@ -28,12 +28,10 @@ far:
 
 - **The full SRD 5.2 rules base**, as linked data that your own content can
   build on.
-- **A redesigned interface** for fast lookup and one-button export.
+- **A sourcebook-style site** for fast lookup: a contents sidebar, landing
+  and source pages, filterable type tables with an inline preview pane, a
+  Collection drawer for printing and export, and search.
 - **Import and export with Open5e.**
-
-Built on `main` for the next release, v1.3.0: a sourcebook redesign of the
-site, with a contents sidebar, landing and source pages, filterable type
-tables with an inline preview pane, a Collection drawer, and a search field.
 
 Three development tracks carry on ([`spec/tracks/`](spec/tracks/README.md)):
 

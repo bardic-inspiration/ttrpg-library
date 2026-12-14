@@ -105,6 +105,11 @@
     }
   }
 
+  /* The skills' table cell holds their list, so the list keeps its semantics; it adds no box. */
+  .ability-strip__skills-cell {
+    display: contents;
+  }
+
   .ability-strip__skills {
     flex: 1;
     display: grid;

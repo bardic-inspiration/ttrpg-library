@@ -171,6 +171,7 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
     .page-contents__links li {
       break-inside: avoid;
       padding-block: calc(var(--contents-pad) - var(--contents-link-trim));
+      min-block-size: var(--contents-link-min-height);
     }
 
     .page-contents__links li::marker {

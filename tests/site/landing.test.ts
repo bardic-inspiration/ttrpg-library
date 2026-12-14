@@ -173,8 +173,8 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     const shelf = main.slice(main.indexOf('<ul class="shelves" data-shelf>'), main.indexOf('id="sources"'));
     const groups = [...shelf.matchAll(/<ul class="shelf" aria-label="([^"]*)">/g)].map((m) => m[1]!.replaceAll('&amp;', '&'));
     expect(groups).toEqual([...loadContents(registry, 'dnd-5e-2024').groups.map((g) => g.label), 'Rules']);
-    expect(shelf).toMatch(/<a class="volume volume--xl" href="\/dnd-5e-2024\/creature\/" data-type="creature" aria-label="Creatures, [\d,]+ entries" data-volume>/);
-    expect(shelf).toMatch(/<a class="volume volume--xs volume--rule" href="\/dnd-5e-2024\/rules\/conditions\/" aria-label="Conditions, \d+ sections" data-volume>/);
+    expect(shelf).toMatch(/<a class="volume volume--xl" href="\/dnd-5e-2024\/creature\/" data-type="creature" data-volume><span class="visually-hidden">Creatures, [\d,]+ entries<\/span>/);
+    expect(shelf).toMatch(/<a class="volume volume--xs volume--rule" href="\/dnd-5e-2024\/rules\/conditions\/" data-volume><span class="visually-hidden">Conditions, \d+ sections<\/span>/);
     expect(shelf).toMatch(/<span class="volume__series" aria-hidden="true"><span class="volume__text"><span class="volume__line">SRD 5\.2<\/span>/);
     expect(shelf).not.toContain('Extensions');
   });

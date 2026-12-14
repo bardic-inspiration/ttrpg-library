@@ -412,18 +412,20 @@ function AbilityStrip({ rows, mode = 'screen', skills = false }: AbilityStripPro
               Save {row.save}
             </span>
             {skills && (
-              <ul class="ability-strip__skills" role="cell">
-                {(row.skills ?? []).map((skill) => (
-                  <li key={skill.name} class="ability-strip__skill" data-proficiency={skill.proficiency}>
-                    <span class="ability-strip__pip" aria-hidden="true" />
-                    <span class="ability-strip__skill-name">
-                      {skill.name}
-                      {skill.mark && <span class="visually-hidden"> ({skill.mark})</span>}
-                    </span>
-                    <span class="ability-strip__skill-bonus">{skill.bonus}</span>
-                  </li>
-                ))}
-              </ul>
+              <div class="ability-strip__skills-cell" role="cell">
+                <ul class="ability-strip__skills">
+                  {(row.skills ?? []).map((skill) => (
+                    <li key={skill.name} class="ability-strip__skill" data-proficiency={skill.proficiency}>
+                      <span class="ability-strip__pip" aria-hidden="true" />
+                      <span class="ability-strip__skill-name">
+                        {skill.name}
+                        {skill.mark && <span class="visually-hidden"> ({skill.mark})</span>}
+                      </span>
+                      <span class="ability-strip__skill-bonus">{skill.bonus}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         );

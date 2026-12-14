@@ -5,7 +5,8 @@
 //   type   the type whose accent colors its grounds (`tone="type"`)
 //   tone   `type`, `binding` (the binding all through), or `rule` (the rules pages' brown)
 //   width  xs | s | m | l | xl, in --volume-width-* units
-// The series and number are hidden from assistive technology; `label` is its accessible name.
+// Its panels are hidden from assistive technology; `label`, in visually hidden text, is its accessible
+// name, so no aria-label differs from the text drawn on the spine.
 import './shared.css';
 import type { SpineLine, SpineTone, SpineWidth } from '#site/lib/shared/volume.ts';
 
@@ -22,14 +23,15 @@ interface Props {
 
 const { href, type, tone = 'type', width = 'm', title, series, number, label } = Astro.props;
 const panels = [
-  { part: 'title', lines: title, hidden: false },
-  { part: 'series', lines: series, hidden: true },
-  { part: 'number', lines: number, hidden: true },
+  { part: 'title', lines: title },
+  { part: 'series', lines: series },
+  { part: 'number', lines: number },
 ];
 ---
-<a class:list={['volume', `volume--${width}`, tone !== 'type' && `volume--${tone}`]} href={href} data-type={type} aria-label={label} data-volume>
-  {panels.map(({ part, lines, hidden }) => (
-    <span class={`volume__${part}`} aria-hidden={hidden ? 'true' : undefined}>
+<a class:list={['volume', `volume--${width}`, tone !== 'type' && `volume--${tone}`]} href={href} data-type={type} data-volume>
+  <span class="visually-hidden">{label}</span>
+  {panels.map(({ part, lines }) => (
+    <span class={`volume__${part}`} aria-hidden="true">
       <span class="volume__text">
         {lines.map((line) => (
           <span class="volume__line">{line.text}{line.sup !== undefined && <><sup>{line.sup}</sup>{line.rest}</>}</span>

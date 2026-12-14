@@ -398,8 +398,9 @@ caller styles it.
   medium weight, an ordinal's suffix raised. A panel's words break into lines
   (`spineLines`): "and" reads "&", each word is capitalized, "&" starts a line
   with the word after it, and words share a line while it holds at most
-  `TITLE_LINE` characters in a title, `SERIES_LINE` in a series. The series and
-  number are hidden from assistive technology; `label` is the accessible name.
+  `TITLE_LINE` characters in a title, `SERIES_LINE` in a series. The panels
+  are hidden from assistive technology; `label`, in visually hidden text, is
+  the accessible name.
   Hovered, it rises by `--volume-lift`. `.shelves` holds groups of volumes, each
   a `.shelf`, that wrap as a whole, `--shelf-gap` apart, every row a recess
   over a plank ([The shelf](landing.md#the-shelf)).

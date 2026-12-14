@@ -101,6 +101,7 @@
     --contents-mark-size: 1.75rem;
     --contents-mark-overhang: 0.13rem;
     --contents-link-trim: 0.1rem;
+    --contents-link-min-height: 1.5rem; /* WCAG 2.5.8: 24px between link rows */
     --contents-pad-narrow: 0.4rem;
     --contents-pad-wide: 0.15rem;
     --contents-chip-height-narrow: 2.25rem;
