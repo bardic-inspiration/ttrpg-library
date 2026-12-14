@@ -31,8 +31,8 @@ bottom:
    under another, each its own disclosure: its label as a muted eyebrow and its
    count of rules, then its rules as tag chips
    ([Components](components.md#component-reference) "Chip") in a grid of
-   equal cells, as many to a row as fit at `--chip-tag-min-width`, one to a row
-   on a phone. The groups dye their tags in turn with `--quick-reference-dye-1`
+   equal cells, as many to a row as fit at `--chip-tag-min-width`, two to a row
+   on a phone, where a long name wraps onto a second line. The groups dye their tags in turn with `--quick-reference-dye-1`
    to `-3`. They start open, and closed on a screen under 40rem, where the page
    would otherwise be a long run of tags; without JavaScript they stay open. The
    chips open rule previews in place
