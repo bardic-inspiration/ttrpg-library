@@ -128,7 +128,7 @@ export default function HeaderActions({
             registry={registry}
             loadEntries={loadScope}
             withRules={filtered === undefined}
-            placeholder="Search creatures, spells, items, rules…"
+            placeholder="Search…"
             hint={<Kbd>/</Kbd>}
           />
         ) : (
