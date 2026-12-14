@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Num</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div data-scrubbing="{{scrubAttr}}" onPointerDown="{{down}}" style="display: flex; flex-direction: column; gap: 4px; min-width: 0; font-family: 'Alegreya Sans', sans-serif; color: #1f1c18; cursor: ns-resize; user-select: {{select}}">
+<sc-if value="{{hasLabel}}" hint-placeholder-val="{{ true }}"><label for="{{id}}" style="font: 700 12px 'Alegreya Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #554f46; cursor: ns-resize">{{label}}<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"> <span style="font-weight: 400; letter-spacing: 0; color: #6b6458">{{note}}</span></sc-if></label></sc-if>
+<input class="nf-in" ref="{{inRef}}" id="{{id}}" type="number" inputmode="numeric" min="{{min}}" max="{{max}}" step="{{step}}" aria-label="{{aria}}" value="{{value}}" onChange="{{typed}}" onBlur="{{settle}}" style="{{inStyle}}">
+</div>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":320,"height":100},"label":{"editor":"text","default":"AC"},"value":{"editor":null},"min":{"editor":null},"max":{"editor":null},"step":{"editor":null},"onSet":{"editor":null},"ariaLabel":{"editor":null},"compact":{"editor":null},"note":{"editor":null}}'>
+let numSeq = 0;
+// The site's scrub (lib/shared/scrub.ts): short ranges move a step per fixed distance, sped up by a quick drag;
+// wide ranges (over 100 steps) move by a table of steps, 1/10/100/1000, growing with the stroke.
+const SCRUB_THRESHOLD = 3, TRAVEL = 200, MIN_PX = 10, MAX_PX = 30, ACCEL = 0.3, MAX_SPEED = 3, TABLE_SPAN = 100, TABLE_PX = 10;
+const TIER_STEPS = [1, 10, 100, 1000], TIER_STARTS = [100, 250, 500], FINE = 0.25, COARSE = 10;
+const clampInt = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
+const pixelsPerStep = (span) => Math.min(MAX_PX, Math.max(MIN_PX, TRAVEL / span));
+const tierStep = (d) => TIER_STEPS[TIER_STARTS.filter((s) => d >= s).length] || 1;
+const fallStep = (v) => TIER_STEPS.slice().reverse().find((s) => s === 1 || v > s) || 1;
+function startScrub(min, max, value, y, time) {
+ const span = max - min;
+ let current = clampInt(value, min, max), lastY = y, lastTime = time, rising = null, anchorY = y, step = 1, carry = 0;
+ const apply = (next, whole) => { carry -= whole; const held = clampInt(next, min, max); if (held === min || held === max) carry = 0; current = held; };
+ return { move(py, now, keys) {
+  keys = keys || {};
+  const moved = lastY - py;
+  if (moved === 0) return current;
+  if (span > TABLE_SPAN) {
+   const up = moved > 0;
+   if (up !== rising) { anchorY = lastY; rising = up; carry = 0; }
+   const reach = tierStep(Math.abs(anchorY - py));
+   const next = keys.fine ? 1 : up ? reach : Math.min(reach, fallStep(current));
+   if (next !== step) { step = next; carry = 0; }
+   carry += moved / TABLE_PX; lastY = py;
+   const whole = Math.trunc(carry);
+   if (whole !== 0) { let t = current + whole * step; if (step > 1) t = (whole > 0 ? Math.floor(t / step) : Math.ceil(t / step)) * step; apply(t, whole); }
+   return current;
+  }
+  const speed = Math.min(MAX_SPEED, Math.abs(moved) / Math.max(1, now - lastTime));
+  carry += (moved / pixelsPerStep(span)) * (1 + ACCEL * speed) * (keys.fine ? FINE : 1) * (keys.coarse ? COARSE : 1);
+  lastY = py; lastTime = now;
+  const whole = Math.trunc(carry);
+  if (whole !== 0) apply(current + whole, whole);
+  return current;
+ } };
+}
+class Component extends DCLogic {
+ constructor(props) {
+  super(props);
+  this.uid = 'nf' + (++numSeq);
+  this.inRef = { current: null };
+  this.state = { scrubbing: false, own: 14 };
+ }
+ componentWillUnmount() { if (this.stop) this.stop(); }
+ renderVals() {
+  const p = this.props, s = this.state;
+  const demo = !p.onSet;
+  const min = p.min != null ? +p.min : 0, max = p.max != null ? +p.max : 999, step = p.step != null ? +p.step : 1;
+  const value = demo ? s.own : p.value;
+  const label = p.label == null ? (demo ? 'AC' : '') : p.label;
+  const emit = (v) => { if (demo) this.setState({ own: v }); else p.onSet({ target: { value: String(v) } }); };
+  const down = (e) => {
+   if (e.button !== 0) return;
+   const input = this.inRef.current;
+   if (!input) return;
+   // Touch scrolls past the field until its box is focused; a focused box scrubs.
+   if (e.pointerType === 'touch' && document.activeElement !== input) return;
+   const startY = e.clientY;
+   const base = value === '' || value == null || isNaN(+value) ? min : +value;
+   // The scrub works in steps: a field that steps by 5 scrubs 0, 5, 10…
+   const sc = startScrub(Math.ceil(min / step), Math.floor(max / step), Math.round(base / step), startY, e.timeStamp);
+   let live = false, last = base;
+   const move = (m) => {
+    if (!live) { if (Math.abs(m.clientY - startY) < SCRUB_THRESHOLD) return; live = true; this.setState({ scrubbing: true }); }
+    m.preventDefault();
+    const v = sc.move(m.clientY, m.timeStamp, { fine: m.shiftKey, coarse: m.altKey }) * step;
+    if (v !== last) { last = v; emit(v); }
+   };
+   const up = () => { this.stop(); if (live) { this.setState({ scrubbing: false }); input.focus(); } };
+   this.stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.stop = null; };
+   window.addEventListener('pointermove', move, { passive: false });
+   window.addEventListener('pointerup', up);
+   window.addEventListener('pointercancel', up);
+  };
+  const compact = !!p.compact;
+  return {
+   inRef: this.inRef, id: this.uid, note: p.note || '', hasNote: !!p.note, label, hasLabel: !!label && !compact, aria: p.ariaLabel || label,
+   value: value == null ? '' : value, min, max, step,
+   scrubAttr: s.scrubbing ? 'true' : 'false', select: s.scrubbing ? 'none' : 'auto',
+   inStyle: 'font: 16px \'Alegreya Sans\', sans-serif; color: #1f1c18; background: #fdfbf6; border: 1px solid #857865; border-radius: 7px; padding: 0 6px; min-height: ' + (compact ? '36px' : '44px') + '; box-sizing: border-box; width: 100%; min-width: 0; text-align: center; cursor: inherit; appearance: textfield; -moz-appearance: textfield' + (s.scrubbing ? '; outline: 2px solid #2b67a8; outline-offset: 2px' : ''),
+   down,
+   typed: (e) => emit(e.target.value),
+   settle: (e) => { const t = e.target.value; if (t === '' || isNaN(+t)) return; const n = clampInt(+t / step, Math.ceil(min / step), Math.floor(max / step)) * step; if (String(n) !== t) emit(n); },
+  };
+ }
+}
+</script>
+</x-dc>
+</body>
+</html>

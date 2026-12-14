@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create a spell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Alegreya+SC:wght@500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#ece6da}
+.ui{font-family:'Alegreya Sans',sans-serif}
+.in{font:16px 'Alegreya Sans',sans-serif;color:#1f1c18;background:#fdfbf6;border:1px solid #857865;border-radius:7px;padding:0 10px;min-height:44px;box-sizing:border-box;width:100%;min-width:0}
+textarea.in{padding:10px;line-height:1.45;resize:vertical}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.sug:focus-visible,.x:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lab{font:700 12px 'Alegreya Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#554f46}
+.sec{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid #cdc2ad}
+.sec h2{font:700 20px 'Alegreya SC',serif;color:#1f5f8b;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.btn{font:500 15px 'Alegreya Sans',sans-serif;border-radius:7px;border:1px solid #857865;background:#fdfbf6;color:#1f1c18;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn:hover{background:#f5f0e5}.btn.pri,.btn[aria-pressed=true]{background:#1f1c18;color:#fff;border-color:#1f1c18}
+.chip{font:14px 'Alegreya Sans',sans-serif;border-radius:999px;border:1px solid #cdc2ad;background:#fdfbf6;color:#1f1c18;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.chip:hover{border-color:#857865}.chip.on{background:#1f5f8b;border-color:#1f5f8b;color:#fff}.chip.add{border-style:dashed;color:#554f46}
+.sug{font:500 14px 'Alegreya Sans',sans-serif;border-radius:999px;border:1px dashed #3b4e69;background:#eef1f5;color:#3b4e69;padding:0 10px;min-height:36px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}.sug:hover{background:#dde3ec}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.x{border:0;background:transparent;color:#554f46;cursor:pointer;min-width:36px;min-height:36px;border-radius:6px;font:500 14px 'Alegreya Sans',sans-serif}.x:hover{background:#ede6d7;color:#1f1c18}
+.card{border:1px solid #e4dccd;border-radius:6px;background:#f5f0e5;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.seg{display:none}
+.rg-mark:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}.rg-in:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}
+.nf-in::-webkit-inner-spin-button,.nf-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.nf-in:focus{touch-action:none;outline:2px solid #2b67a8;outline-offset:2px}
+.pk-btn:hover{background:#f5f0e5 !important}.pk-btn:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}.pk-opt:hover{background:#f5f0e5 !important}.pk-opt:has(input:focus-visible){outline:2px solid #2b67a8;outline-offset:-2px}.pk-opt input:focus-visible{outline:none}
+@media (max-width:899px){.seg{display:flex}.nh{display:none !important}.pv{position:static !important;max-height:none !important}}
+</style>
+</helmet>
+<div class="ui" style="color: #1f1c18; font-size: 16px; line-height: 1.45; padding: 16px 16px 48px; box-sizing: border-box; min-height: 100vh">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font: 500 32px 'Alegreya', serif; letter-spacing: -.01em">New spell</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn" type="button" aria-pressed="{{hints}}" onClick="{{toggleHints}}">Suggestions</button>
+<button class="btn" type="button" onClick="{{openJson}}">JSON <span style="font-size: 13px; padding: 1px 8px; border-radius: 999px; background: {{statusBg}}; color: #fff">{{statusShort}}</span></button>
+<button class="btn pri" type="button" onClick="{{save}}">Save</button>
+</div>
+</header>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #1f1c18; color: #fdfbf6; border-radius: 7px; padding: 10px 14px">{{toast}}</div></sc-if>
+
+<div class="seg" role="group" aria-label="View" style="border: 1px solid #857865; border-radius: 7px; overflow: hidden">
+<button type="button" class="btn" aria-pressed="{{isForm}}" onClick="{{showForm}}" style="flex: 1; justify-content: center; border: 0; border-radius: 0">Form</button>
+<button type="button" class="btn" aria-pressed="{{isPreview}}" onClick="{{showPreview}}" style="flex: 1; justify-content: center; border: 0; border-radius: 0">Preview</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<form class="{{formCls}}" aria-label="Spell" onSubmit="{{noSubmit}}" style="flex: 1 1 560px; min-width: 0; background: #fdfbf6; border-radius: 4px; box-shadow: 0 1px 2px rgba(31,28,24,.08), 0 2px 10px rgba(31,28,24,.06); padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<section class="sec" style="border-top: 0; padding-top: 0">
+<h2>Entry</h2>
+<label class="fld"><span class="lab">Name</span><input class="in" value="{{name}}" onChange="{{setName}}"></label>
+<label class="fld"><span class="lab">Summary</span><input class="in" maxlength="160" value="{{summary}}" onChange="{{setSummary}}"></label>
+<label class="fld"><span class="lab">Lore</span><textarea class="in" rows="2" value="{{description}}" onChange="{{setDescription}}"></textarea></label>
+</section>
+
+<section class="sec">
+<h2>Basics</h2>
+<dc-import name="Range" label="Level" value="{{level}}" stops="{{levelStops}}" on-pick="{{setLevel}}" markers="{{sLevel}}" accent="#1f5f8b" hint-size="100%,96px"></dc-import>
+<div class="grid">
+<dc-import name="Pick" label="School" value="{{school}}" options="{{schoolOptions}}" on-pick="{{setSchool}}" hint-size="100%,66px"></dc-import>
+</div>
+<div class="fld" role="group" aria-label="Spell lists"><span class="lab">Spell lists</span><div class="sugs"><sc-for list="{{classes}}" as="c" hint-placeholder-count="8"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+</section>
+
+<section class="sec">
+<h2>Casting time</h2>
+<div class="grid">
+<dc-import name="Num" label="Amount" value="{{castAmount}}" min="1" max="100" on-set="{{setCastAmount}}" hint-size="100%,66px"></dc-import>
+<dc-import name="Pick" label="Unit" value="{{castUnit}}" options="{{pick.o2}}" on-pick="{{setCastUnit}}" hint-size="100%,66px"></dc-import>
+<label class="fld"><span class="lab">Ritual</span><span style="min-height: 44px; display: flex; align-items: center"><input type="checkbox" checked="{{ritual}}" onChange="{{toggleRitual}}" style="width: 20px; height: 20px; accent-color: #1f5f8b"></span></label>
+</div>
+<sc-if value="{{isReaction}}" hint-placeholder-val="{{ false }}"><label class="fld"><span class="lab">Trigger</span><input class="in" value="{{trigger}}" onChange="{{setTrigger}}"></label></sc-if>
+</section>
+
+<section class="sec">
+<h2>Range</h2>
+<div class="grid">
+<dc-import name="Pick" label="Kind" value="{{rangeKind}}" options="{{pick.o3}}" on-pick="{{setRangeKind}}" hint-size="100%,66px"></dc-import>
+<sc-if value="{{isDistance}}" hint-placeholder-val="{{ true }}"><dc-import name="Num" label="Feet" value="{{feet}}" min="1" max="5280" on-set="{{setFeet}}" hint-size="100%,66px"></dc-import></sc-if>
+<sc-if value="{{areaOn}}" hint-placeholder-val="{{ false }}"><dc-import name="Pick" label="Area shape" value="{{areaShape}}" options="{{pick.o4}}" on-pick="{{setAreaShape}}" hint-size="100%,66px"></dc-import><dc-import name="Num" label="Area size (ft.)" value="{{areaSize}}" min="5" max="500" on-set="{{setAreaSize}}" hint-size="100%,66px"></dc-import></sc-if>
+</div>
+<div><button type="button" class="chip add" onClick="{{toggleArea}}">{{areaToggleLabel}}</button></div>
+</section>
+
+<section class="sec">
+<h2>Components</h2>
+<div class="sugs"><sc-for list="{{comps}}" as="c" hint-placeholder-count="3"><label class="chip" style="gap: 8px"><input type="checkbox" checked="{{c.on}}" onChange="{{c.pick}}" style="width: 18px; height: 18px; accent-color: #1f5f8b">{{c.label}}</label></sc-for></div>
+<sc-if value="{{mOn}}" hint-placeholder-val="{{ false }}">
+<label class="fld"><span class="lab">Material</span><input class="in" value="{{mText}}" onChange="{{setMText}}"></label>
+<div class="grid"><dc-import name="Num" label="Cost (GP)" value="{{mCost}}" min="0" max="50000" on-set="{{setMCost}}" hint-size="100%,66px"></dc-import><label class="fld"><span class="lab">Consumed</span><span style="min-height: 44px; display: flex; align-items: center"><input type="checkbox" checked="{{mConsumed}}" onChange="{{toggleConsumed}}" style="width: 20px; height: 20px; accent-color: #1f5f8b"></span></label></div>
+</sc-if>
+</section>
+
+<section class="sec">
+<h2>Duration</h2>
+<div class="grid">
+<dc-import name="Pick" label="Kind" value="{{durKind}}" options="{{pick.o5}}" on-pick="{{setDurKind}}" hint-size="100%,66px"></dc-import>
+<sc-if value="{{isTimed}}" hint-placeholder-val="{{ false }}"><dc-import name="Num" label="Amount" value="{{durAmount}}" min="1" max="100" on-set="{{setDurAmount}}" hint-size="100%,66px"></dc-import><dc-import name="Pick" label="Unit" value="{{durUnit}}" options="{{pick.o6}}" on-pick="{{setDurUnit}}" hint-size="100%,66px"></dc-import></sc-if>
+<label class="fld"><span class="lab">Concentration</span><span style="min-height: 44px; display: flex; align-items: center"><input type="checkbox" checked="{{conc}}" onChange="{{toggleConc}}" style="width: 20px; height: 20px; accent-color: #1f5f8b"></span></label>
+</div>
+</section>
+
+<section class="sec">
+<h2>Effect</h2>
+<label class="fld"><span class="lab">Text</span><textarea class="in" rows="7" value="{{effect}}" onChange="{{setEffect}}"></textarea></label>
+<sc-if value="{{isCantrip}}" hint-placeholder-val="{{ false }}"><label class="fld"><span class="lab">Cantrip upgrade</span><textarea class="in" rows="2" value="{{cantripUp}}" onChange="{{setCantripUp}}"></textarea></label></sc-if>
+<sc-if value="{{isLeveled}}" hint-placeholder-val="{{ true }}"><label class="fld"><span class="lab">Using a higher-level spell slot</span><textarea class="in" rows="2" value="{{higher}}" onChange="{{setHigher}}"></textarea></label></sc-if>
+<sc-if value="{{sScaleOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{sScale}}" as="g" hint-placeholder-count="1"><button type="button" class="sug" style="white-space: normal; text-align: left; padding: 6px 10px" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</section>
+</form>
+
+<aside class="{{previewCls}}" aria-label="Preview" style="flex: 1 1 420px; min-width: 0; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: #fdfbf6; border-radius: 4px; box-shadow: 0 1px 2px rgba(31,28,24,.08), 0 2px 10px rgba(31,28,24,.06); padding: 28px 28px 24px; box-sizing: border-box; font-family: 'Alegreya', Georgia, serif; font-size: 17px; line-height: 1.5">
+<div class="ui" style="font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #1f5f8b">{{pv.kicker}}</div>
+<div style="font-weight: 500; font-size: 36px; line-height: 1.1; letter-spacing: -.01em; margin: 4px 0">{{pv.name}}</div>
+<div style="font-style: italic; color: #554f46">{{pv.line}}</div>
+<sc-if value="{{pv.summary}}" hint-placeholder-val="{{ false }}"><div style="color: #554f46; margin-top: 6px">{{pv.summary}}</div></sc-if>
+<div style="height: 3px; width: 56px; background: #1f5f8b; margin-top: 14px"></div>
+<div style="height: 1px; background: #cdc2ad; margin-bottom: 12px"></div>
+<div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 4px 10px">
+<sc-for list="{{pv.rows}}" as="r" hint-placeholder-count="4"><span style="font: 700 16px 'Alegreya SC', serif; color: #1f5f8b">{{r.label}}</span><span>{{r.value}}</span></sc-for>
+</div>
+<div style="height: 1px; background: #e4dccd; margin: 12px 0"></div>
+<sc-for list="{{pv.paras}}" as="pp" hint-placeholder-count="2"><p style="margin: 0 0 8px; white-space: pre-line"><strong><em>{{pp.lead}}</em></strong> {{pp.text}}</p></sc-for>
+<sc-if value="{{pv.lore}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 16px"><div style="font: 700 20px 'Alegreya SC', serif; color: #1f5f8b; border-bottom: 1px solid #b5cadb; padding-bottom: 2px; margin-bottom: 6px">Lore</div><p style="margin: 0; color: #554f46">{{pv.lore}}</p></div></sc-if>
+</aside>
+</div>
+</div>
+
+<sc-if value="{{jsonOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{scrimClick}}" onKeyDown="{{panelKey}}" style="position: fixed; inset: 0; z-index: 20; background: rgba(28,22,14,.42); backdrop-filter: blur(2px); display: flex; justify-content: flex-end">
+<aside role="dialog" aria-modal="true" aria-labelledby="json-h" style="width: min(25rem, 100%); height: 100%; background: #fdfbf6; box-shadow: 0 18px 50px -12px rgba(30,22,10,.38), 0 2px 6px rgba(30,22,10,.12); display: flex; flex-direction: column; box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e4dccd"><h2 id="json-h" style="font: 700 22px 'Alegreya SC', serif; margin: 0">JSON</h2><button type="button" class="x" ref="{{closeRef}}" onClick="{{closePanel}}">Close</button></div>
+<div style="flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="color: {{statusBg}}; font-weight: 700">{{statusShort}}</div>
+<sc-for list="{{problems}}" as="p" hint-placeholder-count="2"><div style="color: #8a1c1c">{{p}}</div></sc-for>
+<pre style="margin: 0; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #f5f0e5; border: 1px solid #e4dccd; border-radius: 6px; padding: 12px; white-space: pre-wrap; word-break: break-word">{{json}}</pre>
+</div>
+<div style="padding: 12px 16px; border-top: 1px solid #e4dccd; background: #f5f0e5; display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="btn" onClick="{{copyJson}}">Copy</button><button type="button" class="btn" onClick="{{downloadJson}}">Download</button></div>
+</aside>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startWithHints":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1300}}'>
+const PICK = {"o1":[{"v":"0","l":"Cantrip"},{"v":"1","l":"1"},{"v":"2","l":"2"},{"v":"3","l":"3"},{"v":"4","l":"4"},{"v":"5","l":"5"},{"v":"6","l":"6"},{"v":"7","l":"7"},{"v":"8","l":"8"},{"v":"9","l":"9"}],"o2":[{"v":"action","l":"Action"},{"v":"bonus-action","l":"Bonus Action"},{"v":"reaction","l":"Reaction"},{"v":"minute","l":"Minute"},{"v":"hour","l":"Hour"}],"o3":[{"v":"self","l":"Self"},{"v":"touch","l":"Touch"},{"v":"distance","l":"Distance"},{"v":"sight","l":"Sight"},{"v":"unlimited","l":"Unlimited"},{"v":"special","l":"Special"}],"o4":[{"v":"cone","l":"Cone"},{"v":"cube","l":"Cube"},{"v":"cylinder","l":"Cylinder"},{"v":"emanation","l":"Emanation"},{"v":"line","l":"Line"},{"v":"sphere","l":"Sphere"}],"o5":[{"v":"instantaneous","l":"Instantaneous"},{"v":"timed","l":"Timed"},{"v":"until-dispelled","l":"Until dispelled"},{"v":"until-dispelled-or-triggered","l":"Until dispelled or triggered"},{"v":"special","l":"Special"}],"o6":[{"v":"round","l":"Round"},{"v":"minute","l":"Minute"},{"v":"hour","l":"Hour"},{"v":"day","l":"Day"}]};
+const SCHOOLS = ['abjuration','conjuration','divination','enchantment','evocation','illusion','necromancy','transmutation'];
+const CLASSES = ['bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'];
+// Placeholder: typical average damage of an area spell by level; one target about 1.3x. Stands in for the tuned SRD fit.
+const AREA_AVG = [5.5, 11, 15, 28, 31, 36, 42, 49, 56, 70];
+const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const title = (s) => s.split('-').map(cap).join(' ');
+const slug = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const num = (v) => (v === '' || v == null || isNaN(+v)) ? null : +v;
+
+class Component extends DCLogic {
+ constructor(p) {
+  super(p);
+  this.closeRef = { current: null };
+  this.state = { hints: p.startWithHints ?? true, view: 'form', panel: null, toast: '', name: '', summary: '', description: '', level: 1, school: '', classes: [],
+   castAmount: '1', castUnit: 'action', trigger: '', ritual: false, rangeKind: 'distance', feet: '60', areaOn: false, areaShape: 'sphere', areaSize: '20',
+   v: true, s: true, m: false, mText: '', mCost: '', mConsumed: false, durKind: 'instantaneous', durAmount: '1', durUnit: 'minute', conc: false, effect: '', higher: '', cantripUp: '' };
+ }
+ ev(k) { return (e) => this.setState({ [k]: e.target.value }); }
+ flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+ damage() { const m = /(\d+)d(\d+)\s+([A-Z][a-z]+)\s+damage/.exec(this.state.effect); return m ? { n: +m[1], d: +m[2], type: m[3], avg: Math.floor(+m[1] * (+m[2] + 1) / 2) } : null; }
+ suggestLevel() { const d = this.damage(); if (!d) return null; const area = this.state.areaOn || /(\d+)-foot|Cone|Sphere|Cube|Line|Emanation|Cylinder/.test(this.state.effect); const eff = area ? d.avg : d.avg / 1.3; let best = 0; AREA_AVG.forEach((v, i) => { if (Math.abs(v - eff) < Math.abs(AREA_AVG[best] - eff)) best = i; }); return { level: best, d }; }
+ entry() {
+  const s = this.state, st = { level: +s.level };
+  if (s.school) st.school = s.school;
+  st.classes = s.classes.map((c) => ({ ref: 'class/' + c }));
+  st.castingTime = Object.assign({ amount: num(s.castAmount) || 1, unit: s.castUnit }, s.castUnit === 'reaction' && s.trigger.trim() ? { trigger: s.trigger.trim() } : {});
+  st.ritual = s.ritual;
+  st.range = { kind: s.rangeKind }; if (s.rangeKind === 'distance') st.range.feet = num(s.feet) || undefined; if (s.areaOn) st.range.area = { shape: s.areaShape, size: num(s.areaSize) || undefined };
+  st.components = { v: s.v, s: s.s }; if (s.m) { st.components.m = { text: s.mText.trim() || undefined }; if (num(s.mCost) > 0) st.components.m.costGp = num(s.mCost); if (s.mConsumed) st.components.m.consumed = true; }
+  st.duration = { kind: s.durKind, concentration: s.conc }; if (s.durKind === 'timed') { st.duration.amount = num(s.durAmount) || 1; st.duration.unit = s.durUnit; }
+  st.effect = s.effect.trim() || undefined;
+  if (+s.level > 0 && s.higher.trim()) st.higherLevels = s.higher.trim();
+  if (+s.level === 0 && s.cantripUp.trim()) st.cantripUpgrade = s.cantripUp.trim();
+  const e = { ruleset: 'dnd-5e-2024', author: 'your-handle', type: 'spell', id: slug(s.name) || undefined, name: s.name.trim() || undefined, summary: s.summary.trim() || undefined };
+  if (s.description.trim()) e.description = s.description.trim();
+  e.stats = st; e.meta = { createdAt: new Date().toISOString().slice(0, 10), source: { kind: 'manual' } };
+  return JSON.parse(JSON.stringify(e));
+ }
+ problems(e) {
+  const p = [], st = e.stats;
+  if (!e.name) p.push('Name is required.'); else if ((e.id || '').length < 3) p.push('Name must make an id of 3+ characters.');
+  if (!e.summary || e.summary.length < 10 || e.summary.length > 160) p.push('Summary must be 10–160 characters.');
+  if (!st.school) p.push('Choose a school.'); if (!st.classes.length) p.push('Choose a spell list.');
+  if (st.range.kind === 'distance' && !st.range.feet) p.push('Range needs feet.');
+  if (st.range.area && !st.range.area.size) p.push('Area needs a size.');
+  if (st.components.m && !st.components.m.text) p.push('Material needs text.');
+  if (!st.effect) p.push('Effect is required.');
+  if (st.duration.concentration && st.duration.kind !== 'timed') p.push('Concentration needs a timed duration.');
+  return p;
+ }
+ openPanel(k, e) { this.opener = e && e.currentTarget; this.setState({ panel: k }, () => { if (this.closeRef.current) this.closeRef.current.focus(); }); }
+ closePanel() { this.setState({ panel: null }, () => { if (this.opener && this.opener.focus) this.opener.focus(); }); }
+ renderVals() {
+  const s = this.state, hints = s.hints, lv = +s.level, e = this.entry(), probs = this.problems(e), ok = !probs.length, sug = this.suggestLevel();
+  const sLevel = hints && sug && sug.level !== lv ? [{ v: String(sug.level), label: sug.level === 0 ? 'Cantrip' : 'Level ' + sug.level, aria: 'Use ' + (sug.level === 0 ? 'cantrip' : 'level ' + sug.level), apply: () => this.setState({ level: sug.level }) }] : [];
+  const scaleText = sug ? (lv === 0 ? 'The damage increases by 1d' + sug.d.d + ' when you reach levels 5 (' + (sug.d.n + 1) + 'd' + sug.d.d + '), 11 (' + (sug.d.n + 2) + 'd' + sug.d.d + '), and 17 (' + (sug.d.n + 3) + 'd' + sug.d.d + ').' : 'The damage increases by 1d' + sug.d.d + ' for each spell slot level above ' + lv + '.') : '';
+  const sScale = hints && sug && !(lv === 0 ? s.cantripUp : s.higher) ? [{ label: scaleText, aria: 'Use: ' + scaleText, apply: () => this.setState(lv === 0 ? { cantripUp: scaleText } : { higher: scaleText }) }] : [];
+  const cls = s.classes.map(cap).join(', ');
+  const levelLine = (lv === 0 ? (s.school ? cap(s.school) + ' Cantrip' : 'Cantrip') : 'Level ' + lv + (s.school ? ' ' + cap(s.school) : '')) + (cls ? ' (' + cls + ')' : '');
+  const unitWord = { action: 'Action', 'bonus-action': 'Bonus Action', reaction: 'Reaction', minute: 'Minute', hour: 'Hour' }[s.castUnit];
+  const cast = (+s.castAmount > 1 ? s.castAmount + ' ' + unitWord + 's' : unitWord) + (s.castUnit === 'reaction' && s.trigger.trim() ? ', which you take ' + s.trigger.trim() : '') + (s.ritual ? ' or Ritual' : '');
+  const range = ({ self: 'Self', touch: 'Touch', distance: (s.feet || '—') + ' feet', sight: 'Sight', unlimited: 'Unlimited', special: 'Special' })[s.rangeKind] + (s.areaOn ? ' (' + s.areaSize + '-foot ' + cap(s.areaShape) + ')' : '');
+  const comps = ['v', 's', 'm'].filter((k) => s[k]).map((k) => k.toUpperCase()).join(', ') + (s.m && s.mText.trim() ? ' (' + s.mText.trim() + ')' : '');
+  const dur = s.durKind === 'timed' ? (s.conc ? 'Concentration, up to ' : '') + s.durAmount + ' ' + s.durUnit + (+s.durAmount > 1 ? 's' : '') : (s.conc ? 'Concentration, ' : '') + ({ instantaneous: 'Instantaneous', 'until-dispelled': 'Until dispelled', 'until-dispelled-or-triggered': 'Until dispelled or triggered', special: 'Special' })[s.durKind];
+  const paras = s.effect.trim() ? s.effect.trim().split(/\n\s*\n/).map((t) => ({ lead: '', text: t })) : [{ lead: '', text: '—' }];
+  if (lv > 0 && s.higher.trim()) paras.push({ lead: 'Using a Higher-Level Spell Slot.', text: s.higher.trim() });
+  if (lv === 0 && s.cantripUp.trim()) paras.push({ lead: 'Cantrip Upgrade.', text: s.cantripUp.trim() });
+  return {
+   pick: PICK,
+   hints, toggleHints: () => this.setState({ hints: !hints }), toast: s.toast, noSubmit: (ev) => ev.preventDefault(),
+   isForm: s.view === 'form', isPreview: s.view === 'preview', showForm: () => this.setState({ view: 'form' }), showPreview: () => this.setState({ view: 'preview' }), formCls: s.view === 'preview' ? 'nh' : '', previewCls: 'pv' + (s.view === 'form' ? ' nh' : ''),
+   openJson: (e) => this.openPanel('json', e), closePanel: () => this.closePanel(), closeRef: this.closeRef, scrimClick: (e) => { if (e.target === e.currentTarget) this.closePanel(); }, panelKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); this.closePanel(); } }, jsonOpen: s.panel === 'json',
+   save: () => this.flash(ok ? 'Saved ' + e.id + '.json (stub).' : probs.length + ' to fix. See JSON.'),
+   statusShort: ok ? 'Valid' : probs.length + ' to fix', statusBg: ok ? '#24563a' : '#8a1c1c', problems: probs, json: JSON.stringify(e, null, 2),
+   copyJson: () => { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(e, null, 2)); this.flash('Copied.'); },
+   downloadJson: () => { const b = new Blob([JSON.stringify(e, null, 2) + '\n'], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = (e.id || 'spell') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); },
+   name: s.name, setName: this.ev('name'), summary: s.summary, setSummary: this.ev('summary'), description: s.description, setDescription: this.ev('description'),
+   level: String(lv), levelStops: PICK.o1.map((o) => o.v === '0' ? Object.assign({ t: 'C' }, o) : o), setLevel: (ev) => this.setState({ level: +ev.target.value }), school: s.school, setSchool: this.ev('school'), schoolOptions: SCHOOLS.map((x) => ({ v: x, l: cap(x) })), sLevel, sLevelOn: sLevel.length > 0,
+   classes: CLASSES.map((x) => { const on = s.classes.includes(x); return { on, label: cap(x), cls: on ? 'chip on' : 'chip', pick: () => this.setState({ classes: on ? s.classes.filter((c) => c !== x) : s.classes.concat(x) }) }; }),
+   castAmount: s.castAmount, setCastAmount: this.ev('castAmount'), castUnit: s.castUnit, setCastUnit: this.ev('castUnit'), isReaction: s.castUnit === 'reaction', trigger: s.trigger, setTrigger: this.ev('trigger'), ritual: s.ritual, toggleRitual: () => this.setState({ ritual: !s.ritual }),
+   rangeKind: s.rangeKind, setRangeKind: this.ev('rangeKind'), isDistance: s.rangeKind === 'distance', feet: s.feet, setFeet: this.ev('feet'),
+   areaOn: s.areaOn, toggleArea: () => this.setState({ areaOn: !s.areaOn }), areaToggleLabel: s.areaOn ? 'Remove area' : '+ Area', areaShape: s.areaShape, setAreaShape: this.ev('areaShape'), areaSize: s.areaSize, setAreaSize: this.ev('areaSize'),
+   comps: [['v', 'Verbal'], ['s', 'Somatic'], ['m', 'Material']].map(([k, l]) => ({ on: s[k], label: l, pick: () => this.setState({ [k]: !s[k] }) })), mOn: s.m, mText: s.mText, setMText: this.ev('mText'), mCost: s.mCost, setMCost: this.ev('mCost'), mConsumed: s.mConsumed, toggleConsumed: () => this.setState({ mConsumed: !s.mConsumed }),
+   durKind: s.durKind, setDurKind: this.ev('durKind'), isTimed: s.durKind === 'timed', durAmount: s.durAmount, setDurAmount: this.ev('durAmount'), durUnit: s.durUnit, setDurUnit: this.ev('durUnit'), conc: s.conc, toggleConc: () => this.setState({ conc: !s.conc, durKind: !s.conc ? 'timed' : s.durKind }),
+   effect: s.effect, setEffect: this.ev('effect'), isCantrip: lv === 0, isLeveled: lv > 0, cantripUp: s.cantripUp, setCantripUp: this.ev('cantripUp'), higher: s.higher, setHigher: this.ev('higher'), sScale, sScaleOn: sScale.length > 0,
+   pv: { kicker: 'Spell · ' + (lv === 0 ? 'Cantrip' : 'Level ' + lv) + (s.school ? ' · ' + s.school : ''), name: s.name.trim() || 'Unnamed spell', line: levelLine, summary: s.summary.trim(), lore: s.description.trim(),
+    rows: [{ label: 'Casting Time', value: cast }, { label: 'Range', value: range }, { label: 'Components', value: comps || '—' }, { label: 'Duration', value: dur }], paras }
+  };
+ }
+}
+</script>
+</body>
+</html>

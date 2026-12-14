@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create a creature</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Alegreya+SC:wght@500;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#ece6da}
+.ui{font-family:'Alegreya Sans',sans-serif}
+.in{font:16px 'Alegreya Sans',sans-serif;color:#1f1c18;background:#fdfbf6;border:1px solid #857865;border-radius:7px;padding:0 10px;min-height:44px;box-sizing:border-box;width:100%;min-width:0}
+textarea.in{padding:10px;line-height:1.45;resize:vertical}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.sug:focus-visible,.x:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lab{font:700 12px 'Alegreya Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#554f46}
+.sec{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid #cdc2ad}
+.sec h2{font:700 20px 'Alegreya SC',serif;color:#8a1c1c;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.btn{font:500 15px 'Alegreya Sans',sans-serif;border-radius:7px;border:1px solid #857865;background:#fdfbf6;color:#1f1c18;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn:hover{background:#f5f0e5}.btn.pri,.btn[aria-pressed=true]{background:#1f1c18;color:#fff;border-color:#1f1c18}
+.chip{font:14px 'Alegreya Sans',sans-serif;border-radius:999px;border:1px solid #cdc2ad;background:#fdfbf6;color:#1f1c18;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.chip:hover{border-color:#857865}.chip.on{background:#8a1c1c;border-color:#8a1c1c;color:#fff}.chip.add{border-style:dashed;color:#554f46}
+.sug{font:500 14px 'Alegreya Sans',sans-serif;border-radius:999px;border:1px dashed #3b4e69;background:#eef1f5;color:#3b4e69;padding:0 10px;min-height:36px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}.sug:hover{background:#dde3ec}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.x{border:0;background:transparent;color:#554f46;cursor:pointer;min-width:36px;min-height:36px;border-radius:6px;font:500 14px 'Alegreya Sans',sans-serif}.x:hover{background:#ede6d7;color:#1f1c18}
+.card{border:1px solid #e4dccd;border-radius:6px;background:#f5f0e5;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.seg{display:none}
+.segb{font:500 14px 'Alegreya Sans',sans-serif;border:0;background:#fdfbf6;color:#1f1c18;min-height:36px;padding:0 10px;cursor:pointer}.segb+.segb{border-left:1px solid #cdc2ad}.segb[aria-pressed=true]{background:#1f1c18;color:#fff}.segb:focus-visible{outline:2px solid #2b67a8;outline-offset:-2px}.rg-mark:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}.rg-in:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}
+.nf-in::-webkit-inner-spin-button,.nf-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.nf-in:focus{touch-action:none;outline:2px solid #2b67a8;outline-offset:2px}
+.pk-btn:hover{background:#f5f0e5 !important}.pk-btn:focus-visible{outline:2px solid #2b67a8;outline-offset:2px}.pk-opt:hover{background:#f5f0e5 !important}.pk-opt:has(input:focus-visible){outline:2px solid #2b67a8;outline-offset:-2px}.pk-opt input:focus-visible{outline:none}
+@media (max-width:899px){.seg{display:flex}.nh{display:none !important}.pv{position:static !important;max-height:none !important}}
+</style>
+</helmet>
+<div class="ui" style="color: #1f1c18; font-size: 16px; line-height: 1.45; padding: 16px 16px 48px; box-sizing: border-box; min-height: 100vh">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font: 500 32px 'Alegreya', serif; letter-spacing: -.01em">New creature</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn" type="button" aria-pressed="{{hints}}" onClick="{{toggleHints}}">Suggestions</button>
+<button class="btn" type="button" onClick="{{openRef}}">Reference</button>
+<button class="btn" type="button" onClick="{{autoFill}}">Auto-fill</button>
+<button class="btn" type="button" onClick="{{openJson}}">JSON <span style="font-size: 13px; padding: 1px 8px; border-radius: 999px; background: {{statusBg}}; color: #fff">{{statusShort}}</span></button>
+<button class="btn pri" type="button" onClick="{{save}}">Save</button>
+</div>
+</header>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #1f1c18; color: #fdfbf6; border-radius: 7px; padding: 10px 14px">{{toast}}</div></sc-if>
+
+<div class="seg" role="group" aria-label="View" style="border: 1px solid #857865; border-radius: 7px; overflow: hidden">
+<button type="button" class="btn" aria-pressed="{{isForm}}" onClick="{{showForm}}" style="flex: 1; justify-content: center; border: 0; border-radius: 0">Form</button>
+<button type="button" class="btn" aria-pressed="{{isPreview}}" onClick="{{showPreview}}" style="flex: 1; justify-content: center; border: 0; border-radius: 0">Preview</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<form class="{{formCls}}" aria-label="Creature" onSubmit="{{noSubmit}}" style="flex: 1 1 560px; min-width: 0; background: #fdfbf6; border-radius: 4px; box-shadow: 0 1px 2px rgba(31,28,24,.08), 0 2px 10px rgba(31,28,24,.06); padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<section class="sec" style="border-top: 0; padding-top: 0">
+<h2>Entry</h2>
+<label class="fld"><span class="lab">Name</span><input class="in" value="{{name}}" onChange="{{setName}}"></label>
+<label class="fld"><span class="lab">Summary</span><input class="in" maxlength="160" value="{{summary}}" onChange="{{setSummary}}"></label>
+<label class="fld"><span class="lab">Lore</span><textarea class="in" rows="3" value="{{description}}" onChange="{{setDescription}}"></textarea></label>
+</section>
+
+<section class="sec">
+<h2>Basics</h2>
+<div class="grid">
+<dc-import name="Pick" label="Size" value="{{size}}" options="{{pick.o1}}" on-pick="{{setSize}}" hint-size="100%,66px"></dc-import>
+<dc-import name="Pick" label="Type" value="{{type}}" options="{{typeOptions}}" on-pick="{{setType}}" columns="{{ 2 }}" hint-size="100%,66px"></dc-import>
+</div>
+<dc-import name="Range" label="CR" value="{{cr}}" stops="{{crOptions}}" on-pick="{{setCr}}" ticks="{{crTicks}}" markers="{{crMarkers}}" detail="{{crDetail}}" accent="#8a1c1c" hint-size="100%,96px"></dc-import>
+<label class="fld"><span class="lab">Alignment</span><input class="in" value="{{alignment}}" onChange="{{setAlignment}}"></label>
+<sc-if value="{{sAlignOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{sAlign}}" as="g" hint-placeholder-count="1"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</section>
+
+<section class="sec">
+<h2>Defense</h2>
+<div class="grid">
+<dc-import name="Num" label="AC" value="{{ac}}" min="1" max="30" on-set="{{setAc}}" hint-size="100%,66px"></dc-import>
+<label class="fld" style="grid-column: span 2"><span class="lab">Armor</span><input class="in" value="{{acNote}}" onChange="{{setAcNote}}"></label>
+</div>
+<sc-if value="{{sAcOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{sAc}}" as="g" hint-placeholder-count="2"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+<div class="grid">
+<dc-import name="Num" label="Hit dice" value="{{hitDice}}" min="1" max="99" on-set="{{setHitDice}}" hint-size="100%,66px"></dc-import>
+<div class="fld"><span class="lab">HP</span><output style="min-height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums">{{hpLine}}</output></div>
+</div>
+<sc-if value="{{sHdOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{sHd}}" as="g" hint-placeholder-count="1"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</section>
+
+<section class="sec">
+<h2>Speed</h2>
+<div class="grid">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="1"><div style="display: flex; gap: 4px; align-items: flex-end; min-width: 0"><div style="flex: 1; min-width: 0"><dc-import name="Num" label="{{sp.label}}" value="{{sp.value}}" min="0" max="120" step="5" on-set="{{sp.set}}" hint-size="100%,66px"></dc-import></div><sc-if value="{{sp.removable}}" hint-placeholder-val="{{ false }}"><button type="button" class="x" aria-label="{{sp.removeLabel}}" onClick="{{sp.remove}}" style="min-height: 44px">✕</button></sc-if></div></sc-for>
+</div>
+<sc-if value="{{hasSpeedAdds}}" hint-placeholder-val="{{ true }}"><div class="sugs"><sc-for list="{{speedAdds}}" as="sa" hint-placeholder-count="4"><button type="button" class="chip add" onClick="{{sa.add}}">+ {{sa.label}}</button></sc-for></div></sc-if>
+</section>
+
+<section class="sec">
+<h2>Abilities<sc-if value="{{hints}}" hint-placeholder-val="{{ true }}"><dc-import name="Pick" compact="{{ true }}" label="Primary" value="{{primary}}" options="{{primaryOpts}}" on-pick="{{setPrimary}}" hint-size="150px,36px"></dc-import></sc-if></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px">
+<sc-for list="{{abilities}}" as="ab" hint-placeholder-count="6">
+<div class="fld">
+<dc-import name="Num" label="{{ab.label}}" note="{{ab.mod}}" value="{{ab.value}}" min="1" max="30" on-set="{{ab.set}}" hint-size="100%,66px"></dc-import>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 14px; min-height: 32px"><input type="checkbox" checked="{{ab.saveOn}}" onChange="{{ab.toggleSave}}" style="width: 18px; height: 18px; accent-color: #8a1c1c">Save {{ab.save}}</label>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{sAbilOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><button type="button" class="sug" title="{{sAbil.title}}" aria-label="{{sAbil.aria}}" onClick="{{sAbil.apply}}">{{sAbil.label}}</button></div></sc-if>
+</section>
+
+<sc-if value="{{skillOn}}" hint-placeholder-val="{{ true }}">
+<section class="sec">
+<h2>Skills<button type="button" class="x" onClick="{{skillRemoveSec}}">Remove</button></h2>
+<sc-if value="{{hasSkillRows}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{skillRows}}" as="sk" hint-placeholder-count="2">
+<div class="card" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px">
+<div style="flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><span style="font-weight: 700">{{sk.name}}</span> <span style="font-size: 13px; color: #554f46">{{sk.abil}}</span></div><sc-if value="{{sk.overridden}}" hint-placeholder-val="{{ false }}"><button type="button" class="x" aria-label="{{sk.resetLabel}}" onClick="{{sk.reset}}">{{sk.resetText}}</button></sc-if><button type="button" class="x" aria-label="{{sk.removeLabel}}" onClick="{{sk.remove}}">✕</button></div>
+<div role="group" aria-label="{{sk.profLabel}}" style="display: flex; border: 1px solid #cdc2ad; border-radius: 7px; overflow: hidden"><sc-for list="{{sk.levels}}" as="lv" hint-placeholder-count="2"><button type="button" class="segb" aria-pressed="{{lv.on}}" onClick="{{lv.pick}}">{{lv.l}}</button></sc-for></div>
+<div style="width: 72px"><dc-import name="Num" compact="{{ true }}" aria-label="{{sk.numLabel}}" value="{{sk.value}}" min="-5" max="30" on-set="{{sk.setOver}}" hint-size="72px,36px"></dc-import></div>
+</div>
+</sc-for>
+</div></sc-if>
+<dc-import name="Pick" trigger="Add skill" options="{{skillOptions}}" on-pick="{{addSkill}}" hint-size="120px,36px"></dc-import>
+<sc-if value="{{skillSugOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{skillSugs}}" as="g" hint-placeholder-count="2"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</section>
+</sc-if>
+
+<sc-for list="{{listSecs}}" as="ls" hint-placeholder-count="2">
+<section class="sec">
+<h2>{{ls.title}}<sc-if value="{{ls.removable}}" hint-placeholder-val="{{ true }}"><button type="button" class="x" onClick="{{ls.remove}}">Remove</button></sc-if></h2>
+<sc-if value="{{ls.hasValues}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{ls.values}}" as="v" hint-placeholder-count="2"><span class="chip on" style="cursor: default; padding-right: 2px">{{v.label}}<button type="button" class="x" aria-label="{{v.removeLabel}}" onClick="{{v.remove}}" style="color: #fff; min-width: 30px; min-height: 30px">✕</button></span></sc-for></div></sc-if>
+<sc-if value="{{ls.hasPicker}}" hint-placeholder-val="{{ true }}"><dc-import name="Pick" trigger="{{ls.addLabel}}" options="{{ls.options}}" on-pick="{{ls.addPick}}" hint-size="140px,36px"></dc-import></sc-if>
+<sc-if value="{{ls.hasText}}" hint-placeholder-val="{{ false }}"><label class="fld"><span class="lab">{{ls.textLabel}}</span><input class="in" value="{{ls.text}}" onChange="{{ls.setText}}"></label></sc-if>
+<sc-if value="{{ls.sugOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{ls.sugs}}" as="g" hint-placeholder-count="2"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</section>
+</sc-for>
+
+<sc-for list="{{actSecs}}" as="rs" hint-placeholder-count="1">
+<section class="sec">
+<h2>{{rs.title}}<button type="button" class="x" onClick="{{rs.remove}}">Remove</button></h2>
+<sc-if value="{{rs.isLegendary}}" hint-placeholder-val="{{ false }}"><div class="grid"><dc-import name="Num" label="Uses" value="{{legUses}}" min="1" max="5" on-set="{{setLegUses}}" hint-size="100%,66px"></dc-import></div><label class="fld"><span class="lab">Intro</span><textarea class="in" rows="3" value="{{legIntro}}" onChange="{{setLegIntro}}"></textarea></label></sc-if>
+<sc-if value="{{rs.isSpell}}" hint-placeholder-val="{{ false }}"><div class="grid"><dc-import name="Pick" label="Ability" value="{{spAbility}}" options="{{pick.o2}}" on-pick="{{setSpAbility}}" hint-size="100%,66px"></dc-import><div class="fld"><span class="lab">Save DC</span><output style="min-height: 44px; display: flex; align-items: center">{{spDc}}</output></div></div><label class="fld"><span class="lab">At will</span><input class="in" value="{{spAtWill}}" onChange="{{setSpAtWill}}"></label><label class="fld"><span class="lab">1/day each</span><input class="in" value="{{spDay}}" onChange="{{setSpDay}}"></label></sc-if>
+<sc-for list="{{rs.items}}" as="it" hint-placeholder-count="1">
+<div class="card">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><strong style="font: italic 700 17px 'Alegreya', serif">{{it.cardTitle}}</strong><span style="display: flex; gap: 4px"><button type="button" class="x" aria-expanded="{{it.open}}" onClick="{{it.toggle}}">{{it.toggleLabel}}</button><button type="button" class="x" onClick="{{it.remove}}">Remove</button></span></div>
+<sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}">
+<div class="grid">
+<label class="fld" style="grid-column: span 2"><span class="lab">Name</span><input class="in" value="{{it.name}}" onChange="{{it.setName}}"></label>
+<dc-import name="Pick" label="Kind" value="{{it.kind}}" options="{{pick.o3}}" on-pick="{{it.setKind}}" hint-size="100%,66px"></dc-import>
+<sc-if value="{{it.hasAbility}}" hint-placeholder-val="{{ true }}"><dc-import name="Pick" label="Ability" value="{{it.ability}}" options="{{pick.o4}}" on-pick="{{it.setAbility}}" hint-size="100%,66px"></dc-import></sc-if>
+<sc-if value="{{it.isMelee}}" hint-placeholder-val="{{ true }}"><dc-import name="Num" label="Reach (ft.)" value="{{it.reach}}" min="5" max="30" step="5" on-set="{{it.setReach}}" hint-size="100%,66px"></dc-import></sc-if>
+<sc-if value="{{it.isRanged}}" hint-placeholder-val="{{ false }}"><dc-import name="Num" label="Range (ft.)" value="{{it.range}}" min="5" max="600" step="5" on-set="{{it.setRange}}" hint-size="100%,66px"></dc-import><dc-import name="Num" label="Long range (ft.)" value="{{it.long}}" min="5" max="1200" step="5" on-set="{{it.setLong}}" hint-size="100%,66px"></dc-import></sc-if>
+<sc-if value="{{it.isSave}}" hint-placeholder-val="{{ false }}"><label class="fld" style="grid-column: 1 / -1"><span class="lab">Targets</span><input class="in" value="{{it.targets}}" onChange="{{it.setTargets}}"></label></sc-if>
+<sc-if value="{{it.hasDamage}}" hint-placeholder-val="{{ true }}"><label class="fld"><span class="lab">Damage dice</span><input class="in" value="{{it.dice}}" onChange="{{it.setDice}}"></label><dc-import name="Pick" label="Damage type" value="{{it.dtype}}" options="{{damageOptions}}" on-pick="{{it.setDtype}}" columns="{{ 2 }}" hint-size="100%,66px"></dc-import></sc-if>
+<dc-import name="Pick" label="Recharge" value="{{it.recharge}}" options="{{pick.o5}}" on-pick="{{it.setRecharge}}" hint-size="100%,66px"></dc-import>
+<sc-if value="{{it.isOther}}" hint-placeholder-val="{{ false }}"><label class="fld" style="grid-column: 1 / -1"><span class="lab">Text</span><textarea class="in" rows="3" value="{{it.text}}" onChange="{{it.setText}}"></textarea></label></sc-if>
+</div>
+<sc-if value="{{it.sugOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{it.sugs}}" as="g" hint-placeholder-count="1"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">{{g.label}}</button></sc-for></div></sc-if>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{rs.sugOn}}" hint-placeholder-val="{{ false }}"><div class="sugs"><sc-for list="{{rs.sugs}}" as="g" hint-placeholder-count="2"><button type="button" class="sug" aria-label="{{g.aria}}" onClick="{{g.apply}}">+ {{g.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{rs.canAdd}}" hint-placeholder-val="{{ true }}"><div><button type="button" class="chip add" onClick="{{rs.addItem}}">+ {{rs.addLabel}}</button></div></sc-if>
+</section>
+</sc-for>
+
+<sc-if value="{{hasAdds}}" hint-placeholder-val="{{ true }}">
+<section class="sec"><h2>Add section</h2><div class="sugs"><sc-for list="{{adds}}" as="a" hint-placeholder-count="8"><button type="button" class="chip add" onClick="{{a.add}}">+ {{a.label}}</button></sc-for></div></section>
+</sc-if>
+</form>
+
+<aside class="{{previewCls}}" aria-label="Preview" style="flex: 1 1 420px; min-width: 0; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: #fdfbf6; border-radius: 4px; box-shadow: 0 1px 2px rgba(31,28,24,.08), 0 2px 10px rgba(31,28,24,.06); padding: 28px 28px 24px; box-sizing: border-box; font-family: 'Alegreya', Georgia, serif; font-size: 17px; line-height: 1.5">
+<div class="ui" style="font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8a1c1c">{{pv.kicker}}</div>
+<div style="font-weight: 500; font-size: 36px; line-height: 1.1; letter-spacing: -.01em; margin: 4px 0">{{pv.name}}</div>
+<div style="font-style: italic; color: #554f46">{{pv.line}}</div>
+<sc-if value="{{pv.summary}}" hint-placeholder-val="{{ false }}"><div style="color: #554f46; margin-top: 6px">{{pv.summary}}</div></sc-if>
+<div style="height: 3px; width: 56px; background: #8a1c1c; margin-top: 14px"></div>
+<div style="height: 1px; background: #cdc2ad; margin-bottom: 12px"></div>
+<div style="display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 10px">
+<sc-for list="{{pv.top}}" as="r" hint-placeholder-count="4"><span style="font: 700 16px 'Alegreya SC', serif; color: #8a1c1c">{{r.label}}</span><span>{{r.value}}</span></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0; padding: 12px 0; border-top: 1px solid #e4dccd; border-bottom: 1px solid #e4dccd">
+<sc-for list="{{pv.abilities}}" as="ab" hint-placeholder-count="6"><div style="background: #f5f0e5; border: 1px solid #e4dccd; border-radius: 6px; padding: 6px; text-align: center"><div style="font: 700 13px 'Alegreya SC', serif; color: #8a1c1c">{{ab.label}}</div><div><strong>{{ab.score}}</strong> <span class="ui" style="font-size: 13px; color: #554f46">{{ab.mod}}</span></div><div class="ui" style="font-size: 12px; color: {{ab.saveColor}}; font-weight: {{ab.saveWeight}}">Save {{ab.save}}</div></div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 10px">
+<sc-for list="{{pv.props}}" as="r" hint-placeholder-count="3"><span style="font: 700 16px 'Alegreya SC', serif; color: #8a1c1c">{{r.label}}</span><span>{{r.value}}</span></sc-for>
+</div>
+<sc-for list="{{pv.secs}}" as="ps" hint-placeholder-count="1">
+<div style="margin-top: 16px">
+<div style="font: 700 20px 'Alegreya SC', serif; color: #8a1c1c; border-bottom: 1px solid #d9b7b0; padding-bottom: 2px; margin-bottom: 6px">{{ps.title}}</div>
+<sc-for list="{{ps.items}}" as="it" hint-placeholder-count="1"><p style="margin: 0 0 6px"><strong><em>{{it.title}}</em></strong> <em>{{it.lead}}</em> {{it.mid}} <em>{{it.hitLabel}}</em> {{it.tail}}</p></sc-for>
+</div>
+</sc-for>
+<sc-if value="{{pv.lore}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 16px"><div style="font: 700 20px 'Alegreya SC', serif; color: #8a1c1c; border-bottom: 1px solid #d9b7b0; padding-bottom: 2px; margin-bottom: 6px">Lore</div><p style="margin: 0; color: #554f46">{{pv.lore}}</p></div></sc-if>
+</aside>
+</div>
+</div>
+
+<sc-if value="{{refOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{scrimClick}}" onKeyDown="{{panelKey}}" style="position: fixed; inset: 0; z-index: 20; background: rgba(28,22,14,.42); backdrop-filter: blur(2px); display: flex; justify-content: flex-end">
+<aside role="dialog" aria-modal="true" aria-labelledby="ref-h" style="width: min(25rem, 100%); height: 100%; background: #fdfbf6; box-shadow: 0 18px 50px -12px rgba(30,22,10,.38), 0 2px 6px rgba(30,22,10,.12); display: flex; flex-direction: column; box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e4dccd"><h2 id="ref-h" style="font: 700 22px 'Alegreya SC', serif; margin: 0">Reference</h2><button type="button" class="x" ref="{{closeRef}}" onClick="{{closePanel}}">Close</button></div>
+<div style="flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<label class="fld"><span class="lab">Search</span><input class="in" type="search" value="{{refQuery}}" onChange="{{setRefQuery}}"></label>
+<sc-for list="{{refList}}" as="r" hint-placeholder-count="5">
+<div style="border: 1px solid #e4dccd; border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<div><div style="font: 700 18px 'Alegreya SC', serif">{{r.name}}</div><div style="font-size: 14px; color: #554f46">{{r.line}} <span style="padding: 1px 6px; border-radius: 3px; font-size: 12px; background: {{r.tagBg}}; color: {{r.tagFg}}">{{r.tag}}</span></div></div>
+<button type="button" class="btn" onClick="{{r.use}}">Use</button>
+</div>
+</sc-for>
+</div>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{jsonOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{scrimClick}}" onKeyDown="{{panelKey}}" style="position: fixed; inset: 0; z-index: 20; background: rgba(28,22,14,.42); backdrop-filter: blur(2px); display: flex; justify-content: flex-end">
+<aside role="dialog" aria-modal="true" aria-labelledby="json-h" style="width: min(25rem, 100%); height: 100%; background: #fdfbf6; box-shadow: 0 18px 50px -12px rgba(30,22,10,.38), 0 2px 6px rgba(30,22,10,.12); display: flex; flex-direction: column; box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e4dccd"><h2 id="json-h" style="font: 700 22px 'Alegreya SC', serif; margin: 0">JSON</h2><button type="button" class="x" ref="{{closeRef}}" onClick="{{closePanel}}">Close</button></div>
+<div style="flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="color: {{statusBg}}; font-weight: 700">{{statusLong}}</div>
+<sc-for list="{{problems}}" as="p" hint-placeholder-count="2"><div style="color: #8a1c1c">{{p}}</div></sc-for>
+<pre style="margin: 0; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; background: #f5f0e5; border: 1px solid #e4dccd; border-radius: 6px; padding: 12px; white-space: pre-wrap; word-break: break-word">{{json}}</pre>
+</div>
+<div style="padding: 12px 16px; border-top: 1px solid #e4dccd; background: #f5f0e5; display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="btn" onClick="{{copyJson}}">Copy</button><button type="button" class="btn" onClick="{{downloadJson}}">Download</button></div>
+</aside>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startWithHints":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1500}}'>
+const PICK = {"o1":[{"v":"tiny","l":"Tiny"},{"v":"small","l":"Small"},{"v":"medium","l":"Medium"},{"v":"large","l":"Large"},{"v":"huge","l":"Huge"},{"v":"gargantuan","l":"Gargantuan"}],"o2":[{"v":"str","l":"Strength"},{"v":"dex","l":"Dexterity"},{"v":"con","l":"Constitution"},{"v":"int","l":"Intelligence"},{"v":"wis","l":"Wisdom"},{"v":"cha","l":"Charisma"}],"o3":[{"v":"melee-attack","l":"Melee attack"},{"v":"ranged-attack","l":"Ranged attack"},{"v":"save","l":"Saving throw"},{"v":"other","l":"Other"}],"o4":[{"v":"str","l":"STR"},{"v":"dex","l":"DEX"},{"v":"con","l":"CON"},{"v":"int","l":"INT"},{"v":"wis","l":"WIS"},{"v":"cha","l":"CHA"}],"o5":[{"v":"","l":"None"},{"v":"5-6","l":"5–6"},{"v":"6","l":"6"},{"v":"4-6","l":"4–6"},{"v":"short-or-long-rest","l":"Short or Long Rest"},{"v":"long-rest","l":"Long Rest"}]};
+const CR = [[0,'0',10,12,1,6,0,1,0,2],[0.125,'1/8',11,12,7,20,2,3,25,2],[0.25,'1/4',11,13,15,35,4,5,50,2],[0.5,'1/2',12,13,25,50,6,8,100,2],[1,'1',13,13,35,70,9,14,200,2],[2,'2',13,13,50,85,15,20,450,2],[3,'3',13,14,65,100,21,26,700,2],[4,'4',14,14,80,115,27,32,1100,2],[5,'5',15,15,100,135,33,38,1800,3],[6,'6',15,15,115,150,39,44,2300,3],[7,'7',15,15,135,170,45,50,2900,3],[8,'8',16,16,150,185,51,56,3900,3],[9,'9',16,16,165,200,57,62,5000,4],[10,'10',17,17,180,215,63,68,5900,4],[11,'11',17,17,195,230,69,74,7200,4],[12,'12',17,17,210,245,75,80,8400,4],[13,'13',18,18,225,260,81,86,10000,5],[14,'14',18,18,240,275,87,92,11500,5],[15,'15',18,18,255,290,93,98,13000,5],[16,'16',18,18,270,305,99,104,15000,5],[17,'17',19,19,285,320,105,110,18000,6],[18,'18',19,19,300,335,111,116,20000,6],[19,'19',19,19,315,350,117,122,22000,6],[20,'20',19,19,330,400,123,140,25000,6],[21,'21',19,19,400,445,141,158,33000,7],[22,'22',19,19,445,490,159,176,41000,7],[23,'23',19,19,490,535,177,194,50000,7],[24,'24',19,19,535,580,195,212,62000,7],[25,'25',19,19,580,625,213,230,75000,8],[26,'26',19,19,625,670,231,248,90000,8],[27,'27',19,19,670,715,249,266,105000,8],[28,'28',19,19,715,760,267,284,120000,8],[29,'29',19,19,760,805,285,302,135000,9],[30,'30',19,19,805,850,303,320,155000,9]];
+const AB = ['str','dex','con','int','wis','cha'];
+const ABN = {str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
+const DIE = {tiny:4,small:6,medium:8,large:10,huge:12,gargantuan:20};
+const DMG = ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'];
+const CONDS = ['blinded','charmed','deafened','exhaustion','frightened','grappled','incapacitated','invisible','paralyzed','petrified','poisoned','prone','restrained','stunned','unconscious'];
+const SKILLS = {acrobatics:'dex','animal-handling':'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int','sleight-of-hand':'dex',stealth:'dex',survival:'wis'};
+const SENSES = ['darkvision','blindsight','tremorsense','truesight'];
+// Placeholder profiles: counts are the library's real creature counts; the patterns stand in for the tuned formulas.
+const PROFILE = {
+ beast:{n:129,off:{str:3,dex:1,con:2,int:-4,wis:1,cha:-3},align:'unaligned',acNote:'natural armor',attacks:[['Bite','piercing'],['Claw','slashing']],skills:['perception','stealth'],senses:['darkvision'],resist:[],immune:[],conds:[],text:'SRD beasts: STR and CON lead, INT 2–3, CHA 4–8, natural armor, bite and claw.'},
+ humanoid:{n:95,off:{str:1,dex:1,con:1,int:0,wis:0,cha:0},align:'any alignment',acNote:'leather armor',attacks:[['Longsword','slashing'],['Shortbow','piercing']],skills:['perception','athletics'],senses:[],resist:[],immune:[],conds:[],text:'SRD humanoids: even scores, worn armor, weapon attacks, Common.'},
+ undead:{n:71,off:{str:1,dex:1,con:2,int:-2,wis:0,cha:-2},align:'chaotic evil',acNote:'natural armor',attacks:[['Claw','slashing'],['Bite','piercing']],skills:['perception'],senses:['darkvision'],resist:['necrotic'],immune:['poison'],conds:['exhaustion','poisoned'],text:'SRD undead: high CON, low INT and CHA, Poison immunity, Darkvision.'},
+ dragon:{n:54,off:{str:3,dex:0,con:3,int:1,wis:1,cha:2},align:'chaotic evil',acNote:'natural armor',attacks:[['Rend','slashing'],['Bite','piercing']],skills:['perception','stealth'],senses:['blindsight','darkvision'],resist:[],immune:['fire'],conds:[],text:'SRD dragons: STR, CON and CHA lead, one damage immunity, Blindsight.'},
+ _:{n:0,off:{str:1,dex:1,con:1,int:-1,wis:0,cha:-1},align:'unaligned',acNote:'natural armor',attacks:[['Slam','bludgeoning']],skills:['perception'],senses:['darkvision'],resist:[],immune:[],conds:[],text:'Pattern for this type: placeholder until the formulas are tuned.'}
+};
+const TYPE_N = {monstrosity:40,fey:34,fiend:30,construct:17,elemental:17,celestial:13,aberration:11,giant:11,plant:8,ooze:5};
+const TYPES = ['aberration','beast','celestial','construct','dragon','elemental','fey','fiend','giant','humanoid','monstrosity','ooze','plant','undead'];
+const REFS = [["Wolf","beast",0.25,"medium",12,"",2,[14,15,12,3,12,6],1],["Brown Bear","beast",1,"large",11,"",3,[17,12,15,2,13,7],1],["Dire Wolf","beast",1,"large",14,"",3,[17,15,15,3,12,7],1],["Rhinoceros","beast",2,"large",13,"",6,[21,8,15,2,12,6],1],["Polar Bear","beast",2,"large",12,"",5,[20,14,16,2,13,7],1],["Saber-Toothed Tiger","beast",2,"large",13,"",7,[18,17,15,3,12,8],1],["Shagmane Yak","beast",2,"large",12,"thick coat",8,[18,9,16,2,11,5],0],["Berserker","humanoid",2,"medium",13,"",9,[16,12,17,9,11,9],1],["Bandit Captain","humanoid",2,"medium",15,"",8,[15,16,14,14,11,14],1],["Orc Reaver","humanoid",2,"medium",14,"chain shirt",9,[18,13,16,8,11,10],0],["Knight","humanoid",3,"medium",18,"",8,[16,11,14,11,11,15],1],["Ghoul","undead",1,"medium",12,"",5,[13,15,10,7,10,6],1],["Ghast","undead",2,"medium",13,"",8,[16,17,10,11,10,8],1],["Marrow Ghoul","undead",2,"medium",13,"natural armor",6,[14,16,12,7,11,6],0],["Wight","undead",3,"medium",14,"",11,[15,14,16,10,13,15],1]];
+const LEFT = [['skills','Skills','on'],['senses','Senses','on'],['vulnerabilities','Vulnerabilities'],['resistances','Resistances'],['immunities','Immunities'],['conditions','Condition Imm.'],['gear','Gear']];
+const RIGHT = [['traits','Traits'],['actions','Actions','on'],['bonusActions','Bonus Actions'],['reactions','Reactions'],['legendaryActions','Legendary Actions'],['spellcasting','Spellcasting']];
+const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const title = (s) => s.split('-').map(cap).join(' ');
+const mod = (n) => Math.floor((n - 10) / 2);
+const sgn = (n) => (n >= 0 ? '+' : '−') + Math.abs(n);
+const slug = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const num = (v) => (v === '' || v == null || isNaN(+v)) ? null : +v;
+let uid = 1;
+const bestDice = (want) => { let best = null; [4, 6, 8, 10, 12].forEach((d) => { for (let n = 1; n <= 20; n++) { const avg = Math.floor(n * (d + 1) / 2); if (!best || Math.abs(avg - want) < Math.abs(best.avg - want)) best = { dice: n + 'd' + d, avg }; } }); return best; };
+const newAct = (o) => Object.assign({ id: uid++, name: '', kind: 'melee-attack', ability: 'str', reach: '5', range: '30', long: '120', targets: '', dice: '', dtype: 'slashing', text: '', recharge: '' }, o || {});
+
+class Component extends DCLogic {
+ constructor(p) {
+  super(p);
+  this.closeRef = { current: null };
+  this.state = { hints: p.startWithHints ?? true, view: 'form', panel: null, toast: '', open: null, touched: {},
+   name: '', summary: '', description: '', size: 'medium', type: '', alignment: '', primary: '', ac: '', acNote: '', hitDice: '',
+   speed: { walk: '30' }, str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, saves: [], cr: '',
+   on: { skills: true, senses: true, actions: true }, skills: [], skillProf: {}, skillOver: {}, senses: {}, languages: '', vulnerabilities: [], resistances: [], immunities: [], conditions: [], gear: '',
+   traits: [], actions: [newAct()], bonusActions: [], reactions: [], legendaryActions: [], legUses: '3', legIntro: 'Immediately after another creature’s turn, the creature can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.',
+   spAbility: 'int', spAtWill: '', spDay: '', refQuery: '' };
+ }
+ set(k, v) { this.setState((s) => ({ [k]: v, touched: Object.assign({}, s.touched, { [k]: true }) })); }
+ ev(k) { return (e) => this.set(k, e.target.value); }
+ flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+ row() { const c = num(this.state.cr); return c == null ? null : CR.find((r) => r[0] === c); }
+ prof() { return PROFILE[this.state.type] || PROFILE._; }
+ pb() { const r = this.row(); return r ? r[9] : 2; }
+ hp() { const s = this.state, hd = num(s.hitDice); if (!hd) return null; const d = DIE[s.size]; return Math.max(1, Math.floor(hd * (d / 2 + 0.5)) + hd * mod(+s.con)); }
+ avgDmg(a) { const m = /^(\d+)d(\d+)$/.exec(a.dice || ''); if (!m) return null; const base = Math.floor(+m[1] * (+m[2] + 1) / 2); return a.kind === 'save' ? base : base + mod(+this.state[a.ability]); }
+ dpr() { const acts = this.state.actions.filter((a) => a.kind !== 'other' && this.avgDmg(a) != null); if (!acts.length) return null; const multi = this.state.actions.find((a) => /multiattack/i.test(a.name)); const n = multi ? (+(/(two|three|four)/i.exec(multi.text || '') || [0, 'two'])[1].replace(/two/i, 2).replace(/three/i, 3).replace(/four/i, 4)) : 1; return Math.max(...acts.map((a) => this.avgDmg(a))) * n; }
+ estimate() {
+  const s = this.state, ac = num(s.ac), hp = this.hp(); if (ac == null || hp == null) return null;
+  let i = CR.findIndex((r) => hp <= r[5]); if (i < 0) i = CR.length - 1;
+  i = Math.max(0, Math.min(CR.length - 1, i + Math.trunc((ac - CR[i][2]) / 2)));
+  const d = this.dpr(); if (d != null) { let o = CR.findIndex((r) => d <= r[7]); if (o < 0) o = CR.length - 1; i = Math.round((i + o) / 2); }
+  return CR[i];
+ }
+ lineFor(a, s) {
+  const pb = this.pb(), m = mod(+s[a.ability]), name = a.name || 'Unnamed', rc = a.recharge ? ' (' + ({ '5-6': 'Recharge 5–6', '6': 'Recharge 6', '4-6': 'Recharge 4–6', 'short-or-long-rest': 'Recharge after a Short or Long Rest', 'long-rest': 'Recharge after a Long Rest' })[a.recharge] + ')' : '';
+  const avg = this.avgDmg(a), dmg = avg == null ? '— damage.' : avg + ' (' + a.dice + (a.kind === 'save' ? '' : (m ? ' ' + (m > 0 ? '+ ' : '− ') + Math.abs(m) : '')) + ') ' + cap(a.dtype) + ' damage.';
+  if (a.kind === 'other') return { title: name + rc + '.', lead: '', mid: a.text || '—', hitLabel: '', tail: '' };
+  if (a.kind === 'save') return { title: name + rc + '.', lead: ABN[a.ability] + ' Saving Throw:', mid: 'DC ' + (8 + m + pb) + ', ' + (a.targets || 'each creature in …') + '.', hitLabel: 'Failure:', tail: dmg + ' Success: Half damage.' };
+  const reach = a.kind === 'melee-attack' ? 'reach ' + (a.reach || 5) + ' ft.' : 'range ' + (a.range || 30) + '/' + (a.long || 120) + ' ft.';
+  return { title: name + rc + '.', lead: (a.kind === 'melee-attack' ? 'Melee' : 'Ranged') + ' Attack Roll:', mid: sgn(m + pb) + ', ' + reach, hitLabel: 'Hit:', tail: dmg };
+ }
+ applyProfile(onlyUntouched) {
+  const s = this.state, p = this.prof(), r = this.row() || CR[6], prim = s.primary || Object.keys(p.off).sort((a, b) => p.off[b] - p.off[a])[0];
+  const boost = Math.floor(CR.indexOf(r) / 5), up = {};
+  AB.forEach((k) => { if (onlyUntouched && s.touched[k]) return; let v = 10 + 2 * p.off[k] + (p.off[k] > 0 ? boost : 0); if (k === prim) v = Math.max(v, 14 + boost * 2); up[k] = Math.max(1, Math.min(30, v)); });
+  return up;
+ }
+ autoFill() {
+  const s = this.state, t = s.touched; let crv = s.cr; const est = this.estimate();
+  if (crv === '' && est) crv = String(est[0]);
+  if (crv === '') crv = '2';
+  this.setState({ cr: crv }, () => {
+   const r = this.row(), p = this.prof(), up = this.applyProfile(true), st = this.state;
+   if (!t.type && !st.type) up.type = 'beast';
+   if (!t.ac) { up.ac = String(r[2]); if (!t.acNote) up.acNote = p.acNote; }
+   const conm = mod(up.con ?? +st.con), die = DIE[st.size], target = (r[4] + r[5]) / 2;
+   if (!t.hitDice) up.hitDice = String(Math.max(1, Math.round(target / (die / 2 + 0.5 + conm))));
+   if (!t.alignment && !st.alignment) up.alignment = p.align;
+   if (!st.saves.length) up.saves = [s.primary || 'con'];
+   if (!st.skills.length) up.skills = p.skills.slice(0, 1);
+   if (!Object.keys(st.senses).length && p.senses.length) up.senses = { [p.senses[0]]: '60' };
+   const dpr = (r[6] + r[7]) / 2, multi = r[0] >= 2 ? 2 : 1, perHit = dpr / multi;
+   up.actions = st.actions.map((a, i) => { if (i > 0 || (a.dice && a.name)) return a; const atk = p.attacks[0]; const am = mod(up[a.ability] ?? +st[a.ability]); const bd = bestDice(perHit - am); return Object.assign({}, a, { name: a.name || atk[0], dice: a.dice || bd.dice, dtype: a.dice ? a.dtype : atk[1] }); });
+   if (multi > 1 && !up.actions.some((a) => /multiattack/i.test(a.name))) up.actions.unshift(newAct({ name: 'Multiattack', kind: 'other', text: 'The creature makes two ' + up.actions[0].name + ' attacks.' }));
+   this.setState(up); this.flash('Filled empty fields for CR ' + r[1] + '.');
+  });
+ }
+ useRef(r) {
+  const s = this.state, t = s.touched, up = {};
+  if (!t.type && !s.type) up.type = r[1]; if (!t.size) up.size = r[3]; if (!t.cr && s.cr === '') up.cr = String(r[2]);
+  if (!t.ac) { up.ac = String(r[4]); if (r[5]) up.acNote = r[5]; } if (!t.hitDice) up.hitDice = String(r[6]);
+  AB.forEach((k, i) => { if (!t[k]) up[k] = r[7][i]; });
+  up.panel = null; this.setState(up); this.flash('Used ' + r[0] + ' stats.');
+ }
+ entry() {
+  const s = this.state, st = { size: [s.size], creatureType: s.type || undefined }, hd = num(s.hitDice);
+  const sn = (s.name.trim().split(/\s+/).pop() || '').toLowerCase();
+  st.alignment = s.alignment || undefined;
+  st.ac = num(s.ac) == null ? undefined : Object.assign({ value: num(s.ac) }, s.acNote ? { note: s.acNote } : {});
+  st.hitDice = hd || undefined;
+  const sp = {}; Object.keys(s.speed).forEach((k) => { const v = num(s.speed[k]); if (v != null) sp[k] = v; }); if (sp.walk == null) sp.walk = 0; st.speed = sp;
+  st.abilities = {}; AB.forEach((k) => st.abilities[k] = +s[k]);
+  if (s.saves.length) st.saveProficiencies = AB.filter((k) => s.saves.includes(k));
+  if (s.on.skills && s.skills.length) { st.skills = {}; const pbE = this.pb(); s.skills.forEach((k) => { const lvl = s.skillProf[k] === 'expertise' ? 'expertise' : 'proficient', base = mod(+s[SKILLS[k]]) + (lvl === 'expertise' ? 2 * pbE : pbE), o = num(s.skillOver[k]); st.skills[k] = o != null && o !== base ? { proficiency: lvl, adjust: o - base } : lvl; }); }
+  if (s.on.vulnerabilities && s.vulnerabilities.length) st.vulnerabilities = s.vulnerabilities;
+  if (s.on.resistances && s.resistances.length) st.resistances = s.resistances;
+  const im = {}; if (s.on.immunities && s.immunities.length) im.damage = s.immunities; if (s.on.conditions && s.conditions.length) im.conditions = s.conditions.map((c) => ({ ref: 'condition/' + c })); if (Object.keys(im).length) st.immunities = im;
+  if (s.on.gear && s.gear.trim()) st.gear = s.gear.split(',').map((x) => x.trim()).filter(Boolean);
+  if (s.on.senses) { const se = {}; Object.keys(s.senses).forEach((k) => { const v = num(s.senses[k]); if (v) se[k] = v; }); if (Object.keys(se).length) st.senses = se; }
+  const langs = s.languages.split(',').map((x) => x.trim()).filter(Boolean); st.languages = { spoken: langs };
+  st.cr = num(s.cr) == null ? undefined : num(s.cr);
+  const act = (a) => { const o = { name: a.name, kind: a.kind }; if (a.kind === 'other') { o.text = a.text; } else { o.ability = a.ability; if (a.kind === 'melee-attack') o.reach = num(a.reach) || 5; if (a.kind === 'ranged-attack') o.range = Object.assign({ normal: num(a.range) || 30 }, num(a.long) ? { long: num(a.long) } : {}); if (a.kind === 'save') o.save = { ability: a.ability, targets: a.targets }; if (a.dice) o.damage = [Object.assign({ dice: a.dice }, a.kind === 'save' ? {} : { ability: a.ability }, { type: a.dtype })]; if (a.kind === 'save') o.onSuccess = 'Half damage.'; } if (a.recharge) o.recharge = a.recharge; return o; };
+  ['traits', 'actions', 'bonusActions', 'reactions'].forEach((k) => { if (s.on[k] && s[k].length) st[k] = s[k].map(act); });
+  if (s.on.legendaryActions && s.legendaryActions.length) st.legendaryActions = { uses: num(s.legUses) || 3, intro: s.legIntro, items: s.legendaryActions.map(act) };
+  if (s.on.spellcasting) { const sc = { ability: s.spAbility }; const aw = s.spAtWill.split(',').map((x) => x.trim()).filter(Boolean); const pd = s.spDay.split(',').map((x) => x.trim()).filter(Boolean); if (aw.length) sc.atWill = aw.map((x) => ({ ref: 'spell/' + slug(x) })); if (pd.length) sc.perDay = { 1: pd.map((x) => ({ ref: 'spell/' + slug(x) })) }; st.spellcasting = sc; }
+  const e = { ruleset: 'dnd-5e-2024', author: 'your-handle', type: 'creature', id: slug(s.name) || undefined, name: s.name.trim() || undefined, summary: s.summary.trim() || undefined };
+  if (s.description.trim()) e.description = s.description.trim();
+  e.stats = st; e.meta = { createdAt: new Date().toISOString().slice(0, 10), source: { kind: 'manual' } };
+  return JSON.parse(JSON.stringify(e));
+ }
+ problems(e) {
+  const p = [], st = e.stats, s = this.state;
+  if (!e.name) p.push('Name is required.'); else if ((e.id || '').length < 3) p.push('The name must make an id of at least 3 characters.');
+  if (!e.summary || e.summary.length < 10 || e.summary.length > 160) p.push('Summary must be 10–160 characters.');
+  if (!st.creatureType) p.push('Choose a creature type.'); if (!st.alignment) p.push('Alignment is required.');
+  if (!st.ac || st.ac.value < 1 || st.ac.value > 30) p.push('AC must be 1–30.'); if (!st.hitDice || st.hitDice > 99) p.push('Hit dice must be 1–99.');
+  if (st.cr == null) p.push('Choose a CR.');
+  Object.keys(st.speed).forEach((k) => { if (st.speed[k] % 5) p.push(cap(k) + ' speed must be a multiple of 5.'); });
+  AB.forEach((k) => { const v = st.abilities[k]; if (!(v >= 1 && v <= 30)) p.push(k.toUpperCase() + ' must be 1–30.'); });
+  ['traits', 'actions', 'bonusActions', 'reactions', 'legendaryActions'].forEach((k) => (k === 'legendaryActions' ? (st.legendaryActions || {}).items || [] : st[k] || []).forEach((a, i) => { if (!a.name) p.push(title(k.replace(/A/, '-a')) + ' ' + (i + 1) + ' needs a name.'); if (a.kind === 'other' && !a.text) p.push((a.name || 'An action') + ' needs text.'); if (a.kind === 'save' && !a.save.targets) p.push((a.name || 'A save') + ' needs targets.'); if (a.damage && !/^[1-9]\d*d(4|6|8|10|12|20|100)$/.test(a.damage[0].dice)) p.push((a.name || 'An action') + ': dice like 2d6.'); }));
+  if (s.on.legendaryActions && !s.legendaryActions.length) p.push('Legendary Actions is empty.');
+  return p;
+ }
+
+ openPanel(k, e) { this.opener = e && e.currentTarget; this.setState({ panel: k }, () => { if (this.closeRef.current) this.closeRef.current.focus(); }); }
+ closePanel() { this.setState({ panel: null }, () => { if (this.opener && this.opener.focus) this.opener.focus(); }); }
+ renderVals() {
+  const s = this.state, pb = this.pb(), r = this.row(), p = this.prof(), hints = s.hints, est = this.estimate(), hp = this.hp();
+  const sug = (label, apply, aria) => ({ label, apply, aria: aria || 'Use ' + label });
+  const onSec = (k, v) => this.setState((st) => ({ on: Object.assign({}, st.on, { [k]: v }) }));
+  const toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : list.concat(v);
+  const typeN = s.type ? (PROFILE[s.type] ? PROFILE[s.type].n : TYPE_N[s.type]) : 535;
+  const share = { str: .45, dex: .3, con: .06, int: .07, wis: .07, cha: .05 };
+  let poolN = typeN; if (s.primary) poolN = Math.max(1, Math.round(poolN * share[s.primary])); if (r) poolN = Math.max(1, Math.round(poolN * 0.16));
+  // Suggestions: values only.
+  const sCr = hints && est && (!r || est[0] !== r[0]) ? [Object.assign(sug('Est. ' + est[1], () => this.set('cr', String(est[0])), 'Use estimated CR ' + est[1]), { v: String(est[0]) })] : [];
+  const sAlign = hints && s.type && !s.alignment ? [sug(p.align, () => this.set('alignment', p.align))] : [];
+  const sAc = [];
+  const band = (v, lo, hi) => v == null ? '' : v < lo ? 'Low · ' : v > hi ? 'High · ' : null;
+  if (hints && r) { const b = band(num(s.ac), r[2], r[3]), t = num(s.ac) != null && num(s.ac) > r[3] ? r[3] : r[2]; if (b != null) sAc.push(sug(b + 'AC ' + t, () => this.set('ac', String(t)), (b ? 'AC is ' + b.slice(0, -3).toLowerCase() + ' for CR ' + r[1] + '. ' : '') + 'Use AC ' + t)); }
+  if (hints && s.type && s.acNote !== p.acNote) sAc.push(sug(p.acNote, () => this.set('acNote', p.acNote)));
+  const die = DIE[s.size], hdFit = r ? Math.max(1, Math.round(((r[4] + r[5]) / 2) / (die / 2 + 0.5 + mod(+s.con)))) : null;
+  const hpOf = (hd) => Math.max(1, Math.floor(hd * (die / 2 + 0.5)) + hd * mod(+s.con));
+  const hpNow = num(s.hitDice) == null ? null : hpOf(num(s.hitDice)), hdB = r ? band(hpNow, r[4], r[5]) : null;
+  const sHd = hints && hdFit && hdB != null ? [sug(hdB + hdFit + ' HD (' + hpOf(hdFit) + ' HP)', () => this.set('hitDice', String(hdFit)), (hdB ? 'HP is ' + hdB.slice(0, -3).toLowerCase() + ' for CR ' + r[1] + '. ' : '') + 'Use ' + hdFit + ' hit dice')] : [];
+  const prof = this.applyProfile(false);
+  const sAbil = { label: AB.map((k) => k.toUpperCase() + ' ' + prof[k]).join(' · '), title: 'From ' + poolN + ' library creatures', aria: 'Use ability scores ' + AB.map((k) => k.toUpperCase() + ' ' + prof[k]).join(', '), apply: () => this.setState(Object.assign({}, prof, { touched: Object.assign({}, s.touched, { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }) })) };
+  const sAbilOn = hints && !!s.type && AB.some((k) => +s[k] !== prof[k]);
+  // List sections (left-column data in the stat block).
+  const listSecs = [];
+  const listSec = (k, title, field, all, labelOf, sugs, addLabel) => {
+   const vals = s[field];
+   const sg = hints && s.type ? sugs.filter((v) => !vals.includes(v)).map((v) => sug(labelOf(v), () => this.set(field, vals.concat(v)), 'Add ' + labelOf(v))) : [];
+   listSecs.push({ title, removable: true, remove: () => onSec(k, false), hasValues: vals.length > 0, values: vals.map((v) => ({ label: labelOf(v), removeLabel: 'Remove ' + labelOf(v), remove: () => this.set(field, vals.filter((x) => x !== v)) })),
+    hasPicker: true, addLabel, options: all.filter((v) => !vals.includes(v)).map((v) => ({ v, l: labelOf(v) })), addPick: (e) => { if (e.target.value) this.set(field, vals.concat(e.target.value)); }, hasText: false, sugOn: sg.length > 0, sugs: sg });
+  };
+  const skillBase = (v) => mod(+s[SKILLS[v]]) + (s.skillProf[v] === 'expertise' ? 2 * pb : pb);
+  const skillVal = (v) => { const o = num(s.skillOver[v]); return o != null ? o : skillBase(v); };
+  const skillLabel = (v) => title(v) + ' ' + sgn(skillVal(v));
+  const setMap = (f, v, x) => this.setState((st) => ({ [f]: Object.assign({}, st[f], { [v]: x }) }));
+  const skillRows = s.skills.map((v) => { const lvl = s.skillProf[v] === 'expertise' ? 'expertise' : 'proficient', base = skillBase(v), o = num(s.skillOver[v]), over = o != null && o !== base;
+   return { name: title(v), abil: ABN[SKILLS[v]], profLabel: title(v) + ' proficiency',
+    levels: [['proficient', 'Proficient'], ['expertise', 'Expertise']].map(([k, l]) => ({ l, on: lvl === k ? 'true' : 'false', pick: () => setMap('skillProf', v, k) })),
+    value: o != null ? o : base, numLabel: title(v) + ' bonus', setOver: (e) => setMap('skillOver', v, e.target.value),
+    overridden: over, resetText: 'Use ' + sgn(base), resetLabel: 'Use the derived ' + title(v) + ' bonus, ' + sgn(base), reset: () => setMap('skillOver', v, ''),
+    removeLabel: 'Remove ' + title(v), remove: () => this.set('skills', s.skills.filter((x) => x !== v)) }; });
+  const skillSugs = hints && s.type ? p.skills.filter((v) => !s.skills.includes(v)).map((v) => sug(title(v) + ' ' + sgn(mod(+s[SKILLS[v]]) + pb), () => this.set('skills', s.skills.concat(v)), 'Add ' + title(v))) : [];
+  if (s.on.senses) {
+   const ks = Object.keys(s.senses), sg = hints && s.type ? p.senses.filter((v) => !ks.includes(v)).map((v) => sug(cap(v) + ' 60 ft.', () => this.set('senses', Object.assign({}, s.senses, { [v]: '60' })), 'Add ' + v + ' 60 feet')) : [];
+   listSecs.push({ title: 'Senses', removable: true, remove: () => onSec('senses', false), hasValues: ks.length > 0, values: ks.map((v) => ({ label: cap(v) + ' ' + s.senses[v] + ' ft.', removeLabel: 'Remove ' + v, remove: () => { const n = Object.assign({}, s.senses); delete n[v]; this.set('senses', n); } })),
+    hasPicker: true, addLabel: 'Add sense', options: SENSES.filter((v) => !ks.includes(v)).map((v) => ({ v, l: cap(v) + ' 60 ft.' })), addPick: (e) => { if (e.target.value) this.set('senses', Object.assign({}, s.senses, { [e.target.value]: '60' })); }, hasText: false, sugOn: sg.length > 0, sugs: sg });
+  }
+  const langSug = hints && !s.languages && s.type === 'humanoid' ? [sug('Common', () => this.set('languages', 'Common'))] : [];
+  listSecs.push({ title: 'Languages', removable: false, hasValues: false, values: [], hasPicker: false, options: [], hasText: true, textLabel: 'Languages, comma-separated', text: s.languages, setText: this.ev('languages'), sugOn: langSug.length > 0, sugs: langSug });
+  if (s.on.vulnerabilities) listSec('vulnerabilities', 'Vulnerabilities', 'vulnerabilities', DMG, cap, [], 'Add damage type');
+  if (s.on.resistances) listSec('resistances', 'Resistances', 'resistances', DMG, cap, p.resist, 'Add damage type');
+  if (s.on.immunities) listSec('immunities', 'Damage immunities', 'immunities', DMG, cap, p.immune, 'Add damage type');
+  if (s.on.conditions) listSec('conditions', 'Condition immunities', 'conditions', CONDS, cap, p.conds, 'Add condition');
+  if (s.on.gear) listSecs.push({ title: 'Gear', removable: true, remove: () => onSec('gear', false), hasValues: false, values: [], hasPicker: false, options: [], hasText: true, textLabel: 'Gear, comma-separated', text: s.gear, setText: this.ev('gear'), sugOn: false, sugs: [] });
+  // Action sections.
+  const items = (k) => s[k].map((a) => {
+   const upd = (f, v) => (e) => this.setState((st) => ({ [k]: st[k].map((x) => x.id === a.id ? Object.assign({}, x, { [f]: v !== undefined ? v : e.target.value }) : x) }));
+   const open = s.open === a.id, avg = this.avgDmg(a);
+   let isug = [];
+   if (hints && r && a.kind !== 'other' && k === 'actions') {
+    const multi = s.actions.some((x) => /multiattack/i.test(x.name)) ? 2 : 1, want = ((r[6] + r[7]) / 2) / multi, am = a.kind === 'save' ? 0 : mod(+s[a.ability]);
+    const bd = bestDice(want - am), d = bd.dice, lo = r[6] / multi, hi = r[7] / multi, b = band(avg, lo, hi);
+    if (b != null && a.dice !== d) isug.push(sug(b + d + ' (' + (bd.avg + am) + ')', upd('dice', d), (b ? 'Damage is ' + b.slice(0, -3).toLowerCase() + ' for CR ' + r[1] + '. ' : '') + 'Use ' + d + ' damage'));
+   }
+   return Object.assign({}, a, { open, cardTitle: (a.name || 'Unnamed') + (a.kind === 'other' ? '' : ' · ' + ({ 'melee-attack': 'Melee', 'ranged-attack': 'Ranged', save: 'Save' })[a.kind] + (avg != null ? ' · ' + avg + ' ' + a.dtype : '')),
+    toggleLabel: open ? 'Done' : 'Edit', toggle: () => this.setState({ open: open ? null : a.id }), remove: () => this.setState((st) => ({ [k]: st[k].filter((x) => x.id !== a.id), open: null })),
+    isMelee: a.kind === 'melee-attack', isRanged: a.kind === 'ranged-attack', isSave: a.kind === 'save', isOther: a.kind === 'other', hasAbility: a.kind !== 'other', hasDamage: a.kind !== 'other',
+    setName: upd('name'), setKind: upd('kind'), setAbility: upd('ability'), setReach: upd('reach'), setRange: upd('range'), setLong: upd('long'), setTargets: upd('targets'), setDice: upd('dice'), setDtype: upd('dtype'), setText: upd('text'), setRecharge: upd('recharge'),
+    sugOn: isug.length > 0, sugs: isug });
+  });
+  const add = (k, o) => () => { const a = newAct(o); this.setState((st) => ({ [k]: st[k].concat(a), open: a.id })); };
+  const addLabels = { traits: 'Trait', actions: 'Action', bonusActions: 'Bonus action', reactions: 'Reaction', legendaryActions: 'Legendary action' };
+  const actSecs = RIGHT.filter((d) => s.on[d[0]]).map(([k, t]) => {
+   const sec = { title: t, remove: () => onSec(k, false), isLegendary: k === 'legendaryActions', isSpell: k === 'spellcasting', items: k === 'spellcasting' ? [] : items(k), canAdd: k !== 'spellcasting', addLabel: addLabels[k], addItem: add(k, k === 'actions' ? {} : { kind: 'other' }), sugOn: false, sugs: [] };
+   if (k === 'actions' && hints && s.type) { const have = s.actions.map((a) => a.name); const g = p.attacks.filter((x) => !have.includes(x[0])).map((x) => sug(x[0], add('actions', { name: x[0], dtype: x[1] }), 'Add ' + x[0])); if (r && r[0] >= 2 && !have.some((n) => /multiattack/i.test(n))) g.unshift(sug('Multiattack', add('actions', { name: 'Multiattack', kind: 'other', text: 'The ' + ((s.name.trim().split(/\s+/).pop() || 'creature').toLowerCase()) + ' makes two ' + ((s.actions[0] && s.actions[0].name) || 'Bite') + ' attacks.' }), 'Add Multiattack')); sec.sugs = g; sec.sugOn = g.length > 0; }
+   if (k === 'legendaryActions' && hints && !s.legendaryActions.length) { sec.sugs = [sug('Move', add(k, { name: 'Move', kind: 'other', text: 'The creature moves up to half its Speed.' }), 'Add Move'), sug('Strike', add(k, { name: 'Strike', kind: 'other', text: 'The creature makes one attack.' }), 'Add Strike')]; sec.sugOn = true; }
+   return sec;
+  });
+  const adds = LEFT.concat(RIGHT).filter((d) => !s.on[d[0]]).map(([k, t]) => ({ label: t === 'Condition Imm.' ? 'Condition immunities' : t === 'Immunities' ? 'Damage immunities' : t, add: () => { onSec(k, true); if (s[k] && Array.isArray(s[k]) && s[k].length === 0 && RIGHT.some((d) => d[0] === k) && k !== 'spellcasting') add(k, { kind: 'other' })(); } }));
+  const speeds = Object.keys(s.speed).map((k) => ({ label: cap(k) + ' (ft.)', value: s.speed[k], set: (e) => this.set('speed', Object.assign({}, s.speed, { [k]: e.target.value })), removable: k !== 'walk', removeLabel: 'Remove ' + k + ' speed', remove: () => { const n = Object.assign({}, s.speed); delete n[k]; this.set('speed', n); } }));
+  const speedAdds = ['climb', 'fly', 'swim', 'burrow'].filter((k) => !(k in s.speed)).map((k) => ({ label: cap(k), add: () => this.set('speed', Object.assign({}, s.speed, { [k]: '30' })) }));
+  const abilities = AB.map((k) => { const v = +s[k], m = mod(v), on = s.saves.includes(k); return { id: 'ab-' + k, label: k.toUpperCase(), value: s[k], mod: sgn(m), save: sgn(m + (on ? pb : 0)), saveOn: on, set: (e) => this.set(k, e.target.value === '' ? '' : +e.target.value), toggleSave: () => this.set('saves', toggle(s.saves, k)) }; });
+  const e = this.entry(), probs = this.problems(e), ok = probs.length === 0;
+  const q = s.refQuery.trim().toLowerCase();
+  const refs = REFS.filter((x) => q ? x[0].toLowerCase().includes(q) : (!s.type || x[1] === s.type)).sort((a, b) => Math.abs(a[2] - (num(s.cr) ?? 2)) - Math.abs(b[2] - (num(s.cr) ?? 2))).slice(0, 8);
+  const crl = (c) => (CR.find((x) => x[0] === c) || [0, String(c)])[1];
+  const dm = mod(+s.dex), conm = mod(+s.con), hd = num(s.hitDice);
+  // Preview.
+  const shortName = (s.name.trim().split(/\s+/).pop() || 'creature').toLowerCase();
+  const sp = Object.keys(s.speed).map((k) => (k === 'walk' ? '' : cap(k) + ' ') + (s.speed[k] || 0) + ' ft.').join(', ');
+  const props = [];
+  if (s.on.skills && s.skills.length) props.push({ label: 'Skills', value: s.skills.map(skillLabel).join(', ') });
+  if (s.on.vulnerabilities && s.vulnerabilities.length) props.push({ label: 'Vulnerabilities', value: s.vulnerabilities.map(cap).join(', ') });
+  if (s.on.resistances && s.resistances.length) props.push({ label: 'Resistances', value: s.resistances.map(cap).join(', ') });
+  const imm = [(s.on.immunities ? s.immunities : []).map(cap).join(', '), (s.on.conditions ? s.conditions : []).map(cap).join(', ')].filter(Boolean).join('; ');
+  if (imm) props.push({ label: 'Immunities', value: imm });
+  if (s.on.gear && s.gear.trim()) props.push({ label: 'Gear', value: s.gear });
+  const pp = 10 + (s.skills.includes('perception') && s.on.skills ? skillVal('perception') : mod(+s.wis));
+  props.push({ label: 'Senses', value: (s.on.senses ? Object.keys(s.senses).map((k) => cap(k) + ' ' + s.senses[k] + ' ft.').join(', ') : '') + (s.on.senses && Object.keys(s.senses).length ? '; ' : '') + 'Passive Perception ' + pp });
+  props.push({ label: 'Languages', value: s.languages.trim() || 'None' });
+  props.push({ label: 'CR', value: r ? r[1] + ' (XP ' + r[8].toLocaleString('en-US') + '; PB ' + sgn(r[9]) + ')' : '—' });
+  const pvSecs = RIGHT.filter((d) => s.on[d[0]] && d[0] !== 'spellcasting').map(([k, t]) => {
+   const its = s[k].map((a) => this.lineFor(a, s));
+   if (k === 'legendaryActions') its.unshift({ title: '', lead: 'Legendary Action Uses: ' + (s.legUses || 3) + '.', mid: s.legIntro, hitLabel: '', tail: '' });
+   if (k === 'actions' && s.on.spellcasting) its.push({ title: 'Spellcasting.', lead: '', mid: 'The ' + shortName + ' casts one of the following spells, using ' + ABN[s.spAbility] + ' as the spellcasting ability (spell save DC ' + (8 + pb + mod(+s[s.spAbility])) + '):' + (s.spAtWill.trim() || s.spDay.trim() ? ' ' : '') + [s.spAtWill.trim() ? 'At will: ' + s.spAtWill.trim() : '', s.spDay.trim() ? '1/Day Each: ' + s.spDay.trim() : ''].filter(Boolean).join('. ') + (s.spAtWill.trim() || s.spDay.trim() ? '.' : ''), hitLabel: '', tail: '' });
+   return { title: t, items: its };
+  }).filter((x) => x.items.length);
+  const pv = {
+   kicker: 'Creature · CR ' + (r ? r[1] : '—') + (s.type ? ' · ' + s.type : ''), name: s.name.trim() || 'Unnamed creature',
+   line: cap(s.size) + ' ' + (s.type ? cap(s.type) : 'Creature') + (s.alignment ? ', ' + s.alignment.split(' ').map(cap).join(' ') : ''), summary: s.summary.trim(), lore: s.description.trim(),
+   top: [{ label: 'AC', value: (s.ac || '—') + (s.acNote ? ' (' + s.acNote + ')' : '') }, { label: 'Initiative', value: sgn(dm) + ' (' + (10 + dm) + ')' }, { label: 'HP', value: hp == null ? '—' : hp + ' (' + hd + 'd' + die + (conm ? (conm > 0 ? ' + ' : ' − ') + Math.abs(conm * hd) : '') + ')' }, { label: 'Speed', value: sp }],
+   abilities: abilities.map((a) => ({ label: a.label, score: a.value, mod: a.mod, save: a.save, saveColor: a.saveOn ? '#8a1c1c' : '#6b6458', saveWeight: a.saveOn ? 700 : 400 })),
+   props, secs: pvSecs
+  };
+  return {
+   pick: PICK,
+   hints, toggleHints: () => this.setState({ hints: !hints }), toast: s.toast, noSubmit: (ev) => ev.preventDefault(),
+   isForm: s.view === 'form', isPreview: s.view === 'preview', showForm: () => this.setState({ view: 'form' }), showPreview: () => this.setState({ view: 'preview' }), formCls: s.view === 'preview' ? 'nh' : '', previewCls: 'pv' + (s.view === 'form' ? ' nh' : ''),
+   openRef: (e) => this.openPanel('ref', e), openJson: (e) => this.openPanel('json', e), closePanel: () => this.closePanel(), closeRef: this.closeRef, scrimClick: (e) => { if (e.target === e.currentTarget) this.closePanel(); }, panelKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); this.closePanel(); } }, refOpen: s.panel === 'ref', jsonOpen: s.panel === 'json', autoFill: () => this.autoFill(),
+   save: () => this.flash(ok ? 'Saved ' + e.id + '.json (stub).' : probs.length + ' to fix. See JSON.'),
+   statusShort: ok ? 'Valid' : probs.length + ' to fix', statusLong: ok ? 'Valid' : probs.length + ' to fix', statusBg: ok ? '#24563a' : '#8a1c1c', problems: probs, json: JSON.stringify(e, null, 2),
+   copyJson: () => { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(e, null, 2)); this.flash('Copied.'); },
+   downloadJson: () => { const b = new Blob([JSON.stringify(e, null, 2) + '\n'], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = (e.id || 'creature') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); },
+   name: s.name, setName: this.ev('name'), summary: s.summary, setSummary: this.ev('summary'), description: s.description, setDescription: this.ev('description'),
+   size: s.size, setSize: this.ev('size'), type: s.type, setType: this.ev('type'), typeOptions: TYPES.map((t) => ({ v: t, l: cap(t) })), alignment: s.alignment, setAlignment: this.ev('alignment'),
+   cr: s.cr, setCr: this.ev('cr'), crOptions: CR.map((x) => ({ v: String(x[0]), l: x[1] })), crTicks: [0, 4, 8, 13, 18, 23, 28, 33], crMarkers: sCr.map((g) => ({ v: g.v, label: g.label, aria: g.aria, apply: g.apply })), crDetail: r ? r[8].toLocaleString('en-US') + ' XP · PB +' + r[9] : '', sCr, sCrOn: sCr.length > 0, sAlign, sAlignOn: sAlign.length > 0,
+   ac: s.ac, setAc: this.ev('ac'), acNote: s.acNote, setAcNote: this.ev('acNote'), sAc, sAcOn: sAc.length > 0,
+   hitDice: s.hitDice, setHitDice: this.ev('hitDice'), hpLine: hp == null ? '—' : hp + ' (' + hd + 'd' + die + (conm ? (conm > 0 ? ' + ' : ' − ') + Math.abs(conm * hd) : '') + ')', sHd, sHdOn: sHd.length > 0,
+   speeds, speedAdds, hasSpeedAdds: speedAdds.length > 0, abilities, primary: s.primary, primaryOpts: [{ v: '', l: 'Any' }].concat(AB.map((k) => ({ v: k, l: k.toUpperCase() }))), setPrimary: (ev) => this.setState({ primary: ev.target.value }), sAbil, sAbilOn,
+   skillOn: !!s.on.skills, skillRemoveSec: () => onSec('skills', false), skillRows, hasSkillRows: skillRows.length > 0, skillOptions: Object.keys(SKILLS).filter((v) => !s.skills.includes(v)).map((v) => ({ v, l: title(v) + ' ' + sgn(mod(+s[SKILLS[v]]) + pb) })), addSkill: (e) => { if (e.target.value) this.set('skills', s.skills.concat(e.target.value)); }, skillSugs, skillSugOn: skillSugs.length > 0,
+   listSecs, actSecs, adds, hasAdds: adds.length > 0, damageOptions: DMG.map((d) => ({ v: d, l: cap(d) })),
+   legUses: s.legUses, setLegUses: this.ev('legUses'), legIntro: s.legIntro, setLegIntro: this.ev('legIntro'),
+   spAbility: s.spAbility, setSpAbility: this.ev('spAbility'), spDc: 8 + pb + mod(+s[s.spAbility]), spAtWill: s.spAtWill, setSpAtWill: this.ev('spAtWill'), spDay: s.spDay, setSpDay: this.ev('spDay'),
+   refQuery: s.refQuery, setRefQuery: (ev) => this.setState({ refQuery: ev.target.value }),
+   refList: refs.map((x) => ({ name: x[0], line: cap(x[3]) + ' ' + x[1] + ' · CR ' + crl(x[2]) + ' · AC ' + x[4] + ' · ' + x[6] + ' HD', tag: x[8] ? 'Official' : 'Homebrew', tagBg: x[8] ? '#eef4ef' : '#f8eee1', tagFg: x[8] ? '#24563a' : '#7a4719', use: () => this.useRef(x) })),
+   pv
+  };
+ }
+}
+</script>
+</body>
+</html>

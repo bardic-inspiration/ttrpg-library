@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div ref="{{rootRef}}" onKeyDown="{{onKey}}" style="position: relative; display: flex; flex-direction: {{dir}}; align-items: {{align}}; gap: {{gap}}; min-width: 0; font-family: 'Alegreya Sans', sans-serif; color: #1f1c18">
+<sc-if value="{{hasLabel}}" hint-placeholder-val="{{ true }}"><span id="{{labelId}}" style="font: 700 12px 'Alegreya Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #554f46">{{label}}</span></sc-if>
+<button type="button" class="{{btnCls}}" ref="{{btnRef}}" aria-expanded="{{openStr}}" aria-controls="{{panelId}}" aria-labelledby="{{btnLabelledBy}}" data-active="{{activeStr}}" onClick="{{toggle}}" style="{{btnStyle}}"><span id="{{valueId}}" style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{current}}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="flex: none; transform: {{caretTurn}}"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+<div id="{{panelId}}" role="group" aria-labelledby="{{panelLabelId}}" onPointerDown="{{panelDown}}" style="{{panelStyle}}">
+<span id="{{panelLabelId}}" style="font: 700 12px 'Alegreya Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #554f46; padding: 2px 6px 4px">{{panelLabel}}</span>
+<div style="display: grid; grid-template-columns: {{cols}}; gap: 0 4px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4"><label class="pk-opt" style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: 6px; cursor: pointer; font-size: 15px; white-space: nowrap; background: {{o.bg}}"><input type="radio" name="{{panelId}}" value="{{o.v}}" checked="{{o.checked}}" onChange="{{o.pick}}" style="margin: 0; width: 16px; height: 16px; accent-color: #1f1c18">{{o.l}}</label></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":320,"height":420},"label":{"editor":"text","default":"Size"},"value":{"editor":null},"options":{"editor":null},"onPick":{"editor":null},"trigger":{"editor":null},"placeholder":{"editor":null},"columns":{"editor":null},"compact":{"editor":null}}'>
+let pickSeq = 0;
+const DEMO = [{ v: 'tiny', l: 'Tiny' }, { v: 'small', l: 'Small' }, { v: 'medium', l: 'Medium' }, { v: 'large', l: 'Large' }, { v: 'huge', l: 'Huge' }, { v: 'gargantuan', l: 'Gargantuan' }];
+class Component extends DCLogic {
+ constructor(props) {
+  super(props);
+  this.uid = 'pk' + (++pickSeq);
+  this.rootRef = { current: null };
+  this.btnRef = { current: null };
+  this.state = { open: false, right: false, own: 'medium' };
+  this.byPointer = false;
+  this.onDoc = (e) => { const r = this.rootRef.current; if (this.state.open && r && !r.contains(e.target)) this.setState({ open: false }); };
+ }
+ componentDidMount() { document.addEventListener('pointerdown', this.onDoc, true); }
+ componentWillUnmount() { document.removeEventListener('pointerdown', this.onDoc, true); }
+ close(focus) { this.setState({ open: false }); if (focus && this.btnRef.current) this.btnRef.current.focus(); }
+ renderVals() {
+  const p = this.props, s = this.state;
+  const options = p.options || DEMO;
+  const demo = !p.onPick;
+  const value = demo ? s.own : (p.value == null ? '' : String(p.value));
+  const trigger = p.trigger || '';
+  const label = p.label == null ? (demo ? 'Size' : '') : p.label;
+  const hit = options.find((o) => String(o.v) === value);
+  const current = trigger || (hit ? hit.l : (p.placeholder || 'Choose'));
+  const pick = (v) => { if (demo) this.setState({ own: v }); else p.onPick({ target: { value: v } }); };
+  const opts = options.map((o) => { const on = !trigger && String(o.v) === value; return { v: String(o.v), l: o.l, checked: on, bg: on ? '#ede6d7' : 'transparent', pick: () => { pick(String(o.v)); if (this.byPointer || trigger) this.close(true); } }; });
+  const isAdd = !!trigger;
+  const compact = !!p.compact;
+  const btnStyle = isAdd
+   ? 'font: 14px \'Alegreya Sans\', sans-serif; border-radius: 999px; border: 1px dashed #857865; background: #fdfbf6; color: #554f46; padding: 0 12px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; align-self: flex-start'
+   : 'font: 16px \'Alegreya Sans\', sans-serif; border-radius: 7px; border: 1px solid ' + (s.open ? '#1f1c18' : '#857865') + '; background: #fdfbf6; color: ' + (hit ? '#1f1c18' : '#6b6255') + '; padding: 0 10px 0 12px; min-height: ' + (compact ? '36px' : '44px') + '; display: flex; align-items: center; gap: 8px; cursor: pointer; width: ' + (compact ? 'auto' : '100%') + '; box-sizing: border-box; min-width: 0';
+  const panelStyle = 'position: absolute; top: calc(100% + 6px); ' + (s.right ? 'right' : 'left') + ': 0; z-index: 9; display: grid; align-content: start; gap: 2px; width: max-content; min-width: 10rem; max-width: min(20rem, calc(100vw - 24px)); max-height: min(26rem, 80vh); overflow-y: auto; padding: 8px; box-sizing: border-box; background: #fdfbf6; border: 1px solid #cdc2ad; border-radius: 9px; box-shadow: 0 18px 50px -12px rgba(30,22,10,.38), 0 2px 6px rgba(30,22,10,.12)';
+  return {
+   rootRef: this.rootRef, btnRef: this.btnRef,
+   hasLabel: !!label && !isAdd, dir: compact ? 'row' : 'column', align: compact ? 'center' : 'stretch', gap: compact ? '8px' : '4px', label, labelId: this.uid + '-l', valueId: this.uid + '-v',
+   btnLabelledBy: (label && !isAdd) ? this.uid + '-l ' + this.uid + '-v' : this.uid + '-v',
+   panelId: this.uid + '-p', panelLabelId: this.uid + '-h', panelLabel: label || trigger,
+   btnCls: isAdd ? 'pk-btn pk-add' : 'pk-btn', btnStyle, panelStyle,
+   open: s.open, openStr: s.open ? 'true' : 'false', activeStr: hit && !isAdd ? 'true' : 'false', caretTurn: s.open ? 'rotate(180deg)' : 'none',
+   current, opts, cols: 'repeat(' + (p.columns || 1) + ', auto)',
+   toggle: () => { const b = this.btnRef.current; const right = !!b && b.getBoundingClientRect().left > window.innerWidth / 2; this.setState({ open: !s.open, right }); },
+   panelDown: () => { this.byPointer = true; setTimeout(() => { this.byPointer = false; }, 400); },
+   onKey: (e) => {
+    if (!s.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(true); }
+    else if (e.key === 'Enter' && e.target && e.target.type === 'radio') { e.preventDefault(); this.close(true); }
+   },
+  };
+ }
+}
+</script>
+</x-dc>
+</body>
+</html>

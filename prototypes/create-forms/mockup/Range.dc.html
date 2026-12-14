@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Range</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; font-family: 'Alegreya Sans', sans-serif; color: #1f1c18">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+<label for="{{id}}" style="font: 700 12px 'Alegreya Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #554f46">{{label}}</label>
+<output for="{{id}}" style="font-size: 15px; font-variant-numeric: tabular-nums"><strong style="font-size: 18px; color: {{readColor}}">{{shown}}</strong><span style="color: #554f46">{{detail}}</span></output>
+</div>
+<div style="position: relative; height: {{markH}}">
+<sc-for list="{{markers}}" as="m" hint-placeholder-count="0"><button type="button" class="sug rg-mark" aria-label="{{m.aria}}" onClick="{{m.apply}}" style="position: absolute; bottom: 0; left: {{m.left}}; transform: translateX(-50%); min-height: 24px; padding: 0 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; border: 1px dashed #3b4e69; background: #eef1f5; color: #3b4e69; cursor: pointer; white-space: nowrap">{{m.label}}<svg aria-hidden="true" width="8" height="6" viewBox="0 0 8 6"><path d="M0 0h8L4 6z" fill="currentColor"/></svg></button></sc-for>
+</div>
+<input id="{{id}}" class="rg-in" type="range" min="0" max="{{maxI}}" step="1" value="{{index}}" aria-valuetext="{{valueText}}" onInput="{{slide}}" onChange="{{slide}}" style="width: 100%; margin: 0; height: 28px; cursor: pointer; accent-color: {{accent}}; opacity: {{opacity}}">
+<div aria-hidden="true" style="position: relative; height: 18px; font-size: 13px; font-variant-numeric: tabular-nums; color: #554f46">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="5"><span style="position: absolute; top: 0; left: {{t.left}}; transform: {{t.shift}}; white-space: nowrap">{{t.l}}</span></sc-for>
+</div>
+</div>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":110},"label":{"editor":"text","default":"CR"},"value":{"editor":null},"stops":{"editor":null},"onPick":{"editor":null},"ticks":{"editor":null},"markers":{"editor":null},"accent":{"editor":null},"detail":{"editor":null},"readColor":{"editor":null}}'>
+let rangeSeq = 0;
+const DEMO = ['0', '1/8', '1/4', '1/2'].concat(Array.from({ length: 30 }, (_, i) => String(i + 1))).map((l) => ({ v: l, l }));
+// The thumb's center at a stop: inset half a thumb (16px) at either end, as the site's markerPosition.
+const at = (i, n) => 'calc(8px + ' + (n > 1 ? i / (n - 1) : 0) + ' * (100% - 16px))';
+class Component extends DCLogic {
+ constructor(props) { super(props); this.uid = 'rg' + (++rangeSeq); this.state = { own: '5' }; }
+ renderVals() {
+  const p = this.props, s = this.state, demo = !p.onPick;
+  const stops = p.stops || DEMO, n = stops.length;
+  const value = demo ? s.own : (p.value == null ? '' : String(p.value));
+  const i = stops.findIndex((o) => String(o.v) === value);
+  const set = i >= 0;
+  const tickIdx = p.ticks || (demo ? [0, 4, 8, 13, 18, 23, 28, 33] : stops.map((_, k) => k));
+  const ticks = tickIdx.map((k) => ({ l: stops[k].t || stops[k].l, left: at(k, n), shift: k === 0 ? 'translateX(-8px)' : k === n - 1 ? 'translateX(calc(-100% + 8px))' : 'translateX(-50%)' }));
+  const markers = (p.markers || []).map((m) => { const k = stops.findIndex((o) => String(o.v) === String(m.v)); return k < 0 ? null : { label: m.label, aria: m.aria || 'Use ' + m.label, apply: m.apply, left: at(k, n) }; }).filter(Boolean);
+  return {
+   id: this.uid, label: p.label == null ? 'CR' : p.label,
+   markH: markers.length ? '30px' : '4px', maxI: n - 1, index: set ? i : 0, opacity: set ? 1 : 0.45,
+   shown: set ? stops[i].l : '—', detail: set && p.detail ? ' · ' + p.detail : '', readColor: p.readColor || '#1f1c18',
+   valueText: set ? stops[i].l : 'Not set', accent: p.accent || '#1f1c18', ticks, markers,
+   slide: (e) => { const k = +e.target.value, v = String(stops[k].v); if (v === value) return; if (demo) this.setState({ own: v }); else p.onPick({ target: { value: v } }); },
+  };
+ }
+}
+</script>
+</x-dc>
+</body>
+</html>
