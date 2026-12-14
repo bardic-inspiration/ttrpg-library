@@ -99,7 +99,7 @@
   /*
    * The raised bands: a cord across the spine at the head band's foot, above and below the title's
    * label, and on the foot band, each lit along its top and casting a crisp shadow below it. The
-   * label's two are tooled with a gilt rule, and a gilt hair carries the lozenge. Each is a layer at its centre line, the same on every spine.
+   * label's two are tooled with a gilt rule, and a gilt hair parts the series from the number. Each is a layer at its centre line, the same on every spine.
    */
   .volume::before {
     --cord: calc(var(--volume-cord) * var(--u));
@@ -127,21 +127,6 @@
       var(--cord-shadow) 0 calc(170.12 * var(--u) + var(--cord) / 2) / 100% var(--volume-cord-drop) no-repeat,
       var(--cord-shadow) 0 calc(387.4 * var(--u) + var(--cord) / 2) / 100% var(--volume-cord-drop) no-repeat,
       var(--g) 0 calc(277.67 * var(--u) - var(--volume-hair) / 2) / 100% var(--volume-hair) no-repeat;
-  }
-
-  /* A gilt lozenge on the rule between the series and the number. */
-  .volume::after {
-    content: '';
-    position: absolute;
-    inset-block-start: calc(277.67 * var(--u) - (var(--volume-lozenge) + 4) * var(--u) / 2);
-    inset-inline-start: calc(50% - (var(--volume-lozenge) + 4) * var(--u) / 2);
-    inline-size: calc(var(--volume-lozenge) * var(--u));
-    block-size: calc(var(--volume-lozenge) * var(--u));
-    pointer-events: none;
-    background: var(--volume-gilt);
-    border: calc(2 * var(--u)) solid var(--accent);
-    box-sizing: content-box;
-    rotate: 45deg;
   }
 
   /* Panels: fixed bands between the rules, their lines set bottom to top and centred. */

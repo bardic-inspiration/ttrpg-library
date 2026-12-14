@@ -584,7 +584,6 @@
     --volume-lift: var(--space-3xs);
     --volume-hair: var(--stroke-hair);
     --volume-rule: var(--stroke-thin);
-    --volume-lozenge: 7;
     /* The raised bands: a cord in units, lit on top, its shadow below. */
     --volume-cord: 6;
     --volume-cord-color: var(--color-binding-rule);

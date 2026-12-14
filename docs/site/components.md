@@ -386,7 +386,7 @@ caller styles it.
   the binding and an accent in fixed bands: the head band, the title's label,
   and the foot band are the binding. Raised bands cross it at the head band, above and
   below the title's label, and on the foot band (`--volume-cord-*`), each lit
-  along its top and casting a crisp shadow below, the label's two tooled with a gilt rule; a gilt hair with a lozenge
+  along its top and casting a crisp shadow below, the label's two tooled with a gilt rule; a gilt hair
   parts the series from the number. All sit at the same heights on every spine,
   so they line up along a shelf. The title is the brightest gilt
   (`--volume-title-shadow`); the series and number are a dimmer gilt. Stacked,
