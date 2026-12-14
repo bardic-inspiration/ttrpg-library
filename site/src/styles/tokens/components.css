@@ -582,7 +582,6 @@
     --volume-lift: var(--space-3xs);
     --volume-hair: var(--stroke-hair);
     --volume-rule: var(--stroke-thin);
-    --volume-depth: 45%;
     --volume-lozenge: 7;
     --volume-rule-heavy: var(--stroke-medium);
     --volume-frame-inset: 4;
@@ -591,15 +590,14 @@
     --volume-title-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
     --volume-label-mix: 85%;
     --volume-label-bevel: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 2px rgb(0 0 0 / 0.3);
-    /* A spine is round: shadow at its edges, a soft highlight left of centre. */
+    /* A spine's edge is embossed: a light line down its left, a shadow down its right. */
     --volume-shade: linear-gradient(
       to right,
-      rgb(0 0 0 / 0.32),
-      rgb(0 0 0 / 0) 14%,
-      rgb(255 255 255 / 0.13) 32%,
-      rgb(255 255 255 / 0) 52%,
-      rgb(0 0 0 / 0.1) 78%,
-      rgb(0 0 0 / 0.38)
+      rgb(255 255 255 / 0.22) 0 var(--stroke-thin),
+      rgb(255 255 255 / 0.08) 0 calc(var(--stroke-thin) * 2),
+      rgb(0 0 0 / 0) 0 calc(100% - var(--stroke-thin) * 3),
+      rgb(0 0 0 / 0.18) 0 calc(100% - var(--stroke-thin) * 1.5),
+      rgb(0 0 0 / 0.36) 0
     );
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it

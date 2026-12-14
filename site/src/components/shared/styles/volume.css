@@ -60,18 +60,17 @@
     transform-origin: 100% 100%;
     transition: transform var(--duration-fast) ease-out;
 
-    /* The grounds, top to bottom: the head band, the accent, the title's label, the accent body, the foot band, the accent foot. The bands and the label are the accent's deep shade. */
-    --deep: color-mix(in oklab, var(--accent), var(--volume-binding) var(--volume-depth));
+    /* The grounds, top to bottom: the head band, the accent, the title's label, the accent body, the foot band, the accent foot. The bands and the label are the binding, which every spine shares; an embossed edge over them. */
 
     background:
       var(--volume-shade),
       linear-gradient(
       to bottom,
-      var(--deep) 0 calc(11.22 * var(--u)),
+      var(--volume-binding) 0 calc(11.22 * var(--u)),
       var(--accent) 0 calc(42.9 * var(--u)),
-      var(--deep) 0 calc(170.12 * var(--u)),
+      var(--volume-binding) 0 calc(170.12 * var(--u)),
       var(--accent) 0 calc(382.34 * var(--u)),
-      var(--deep) 0 calc(392.51 * var(--u)),
+      var(--volume-binding) 0 calc(392.51 * var(--u)),
       var(--accent) 0
     );
   }
