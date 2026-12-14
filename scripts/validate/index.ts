@@ -153,7 +153,11 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       if (!textDirectives) continue;
       for (const message of textDirectivesProblems(`${id}.types.${type}`, textDirectives)) error('config/types.json', message);
       const parts = (ruleset?.stats.get(type)?.schema as { $defs?: { Part?: { properties?: { part?: { enum?: string[] } } } } } | undefined)?.$defs?.Part?.properties?.part?.enum;
-      if (!parts || !Array.isArray(textDirectives.lists)) continue;
+      if (!Array.isArray(textDirectives.lists)) continue;
+      if (!parts) {
+        error('config/types.json', `${id}.types.${type}.textDirectives.lists: ${type} has no part types to take a list default`);
+        continue;
+      }
       for (const name of textDirectives.lists) {
         if (!parts.includes(name)) error('config/types.json', `${id}.types.${type}.textDirectives.lists: "${name}" isn't a part type of ${type}`);
       }
@@ -249,7 +253,10 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       error(file, `author: "${entry.author}" is the ruleset's publisher; write "${PUBLISHER}" for official content`);
     }
     // "homebrew" is the author filter's value for all homebrew, so no entry may take it as a name.
-    if (entry.author === HOMEBREW) error(file, `author: "${HOMEBREW}" is reserved for the Library's Homebrew filter; credit a name`);
+    // The Library's filters fold author keys to lowercase, so any casing of a reserved value collides with it.
+    const folded = typeof entry.author === 'string' ? entry.author.toLowerCase() : undefined;
+    if (folded === HOMEBREW) error(file, `author: "${entry.author}" is reserved for the Library's Homebrew filter; credit a name`);
+    if (folded === PUBLISHER && entry.author !== PUBLISHER) error(file, `author: "${entry.author}" is reserved for official content, written "${PUBLISHER}"; credit a name`);
     if (license && entry.author !==(entry.meta as { source: { license: { author: string } } }).source.license.author) {
       error(file, `author: an imported entry's author is its license's, "${(entry.meta as { source: { license: { author: string } } }).source.license.author}"`);
     }

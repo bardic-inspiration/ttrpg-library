@@ -153,7 +153,7 @@ export function checkMarkdown(path: string, text: string, allowed: ReadonlySet<s
     }
     if (!allowed.has(segment.name)) messages.push(`${where} is not allowed in this field; only some types allow it in their stats text`);
     for (const [option, value] of Object.entries(segment.options)) {
-      const kind = def.options[option];
+      const kind = Object.hasOwn(def.options, option) ? def.options[option] : undefined;
       if (!kind) messages.push(`${where} has an unknown option "${option}"`);
       else if (kind === 'flag' && value !== true) messages.push(`${where}: the option "${option}" is a flag and takes no value`);
       else if (kind === 'text' && value === true) messages.push(`${where}: the option "${option}" needs a value, as ${option}="…"`);

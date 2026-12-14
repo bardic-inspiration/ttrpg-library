@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
+import { loadRegistry } from '#scripts/validate/schema.ts';
 import { editDistance, normalizeName } from '#scripts/validate/library.ts';
 import { listEntryFiles } from '#scripts/validate/walk.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from '#tests/support/helpers.ts';
@@ -48,6 +49,21 @@ describe('validateLibrary', () => {
     expect({ ...result, rules: undefined }).toEqual({ files: [], errors: [], warnings: [], entries: [], components: [], rules: undefined });
     // The ruleset's rules data is validated whether or not any entry uses it (docs/rulesets.md#rules-data).
     expect(result.rules.map((r) => r.ruleset)).toEqual(['dnd-5e-2024']);
+  });
+
+  it('checks a type\'s textDirectives.lists against its schema\'s part types', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'ttrpg-empty-'));
+    temps.push(empty);
+    const registry = structuredClone(await loadRegistry()) as Record<string, { types: Record<string, Record<string, unknown>> }>;
+    registry['dnd-5e-2024']!.types.encounter!.textDirectives = { allow: ['timeline'], lists: ['dm-guid'] };
+    registry['dnd-5e-2024']!.types.creature!.textDirectives = { allow: ['timeline'], lists: ['dm-guide'] };
+    const { errors } = await validateLibrary(empty, { registry: registry as never });
+    expect(errors.map((e) => e.message)).toEqual(
+      expect.arrayContaining([
+        'dnd-5e-2024.types.encounter.textDirectives.lists: "dm-guid" isn\'t a part type of encounter',
+        'dnd-5e-2024.types.creature.textDirectives.lists: creature has no part types to take a list default',
+      ]),
+    );
   });
 
   it('passes the example entries with no warnings, and returns their derived values', async () => {
@@ -338,6 +354,13 @@ describe('situational fields (docs/content-model.md#situational-fields)', () => 
     it('rejects "homebrew" as author, which the Library\'s Homebrew filter reserves', async () => {
       const reserved = Object.assign(await cinderHound(), { author: 'homebrew' });
       expect(await messages(reserved)).toContainEqual('author: "homebrew" is reserved for the Library\'s Homebrew filter; credit a name');
+    });
+
+    it('rejects any casing of the Library\'s reserved author values, which its filters fold together', async () => {
+      const homebrew = Object.assign(await cinderHound(), { author: 'Homebrew' });
+      expect(await messages(homebrew)).toContainEqual('author: "Homebrew" is reserved for the Library\'s Homebrew filter; credit a name');
+      const publisher = Object.assign(await cinderHound(), { author: 'Publisher' });
+      expect(await messages(publisher)).toContainEqual('author: "Publisher" is reserved for official content, written "publisher"; credit a name');
     });
 
     it('rejects the retired SRD marker', async () => {

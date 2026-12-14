@@ -84,13 +84,18 @@ export function rulesListConfig(type: string, rail: boolean, heading?: RulesList
   return { type, noun, nouns: pluralOf(noun), a: `${article(noun, phrases.articles)} ${noun}`, rail, ...(heading && { heading }) };
 }
 
-/** The first sentence of a markdown text as plain words, for a row's summary line. */
-export function firstSentence(text: string, refs: TextRefs): string {
-  const plain = renderInlineMarkdown(text.split(/\n\s*\n/)[0] ?? '', { ...refs, plain: true })
+/** Inline Markdown as plain text: rendered with refs as names, tags stripped, entities decoded, spaces collapsed. */
+function plainText(text: string, refs: TextRefs): string {
+  return renderInlineMarkdown(text, { ...refs, plain: true })
     .replace(/<[^>]+>/g, '')
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' })[e] ?? '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** The first sentence of a markdown text as plain words, for a row's summary line. */
+export function firstSentence(text: string, refs: TextRefs): string {
+  const plain = plainText(text.split(/\n\s*\n/)[0] ?? '', refs);
   return /^(.+?[.!?])(\s|$)/.exec(plain)?.[1] ?? plain;
 }
 
@@ -233,7 +238,7 @@ export function tableListItems(body: string, refs: TextRefs): RulesListItem[] {
   const used = new Set<string>();
   return table.rows.map((row) => {
     const plain = (text: string) => firstSentence(text, refs);
-    const name = renderInlineMarkdown(row[0]?.text ?? '', { ...refs, plain: true }).replace(/<[^>]+>/g, '');
+    const name = plainText(row[0]?.text ?? '', refs);
     const summary = row[1] ? plain(row[1].text) : undefined;
     return {
       id: itemId(name, used),
