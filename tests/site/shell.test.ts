@@ -190,10 +190,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
 
     expect(layout).toMatch(/html\s*\{[^}]*scroll-padding-block-start:\s*var\(--header-scroll-padding\)/);
     const decls = readTokens(tokens).filter((d) => d.name === '--header-scroll-padding');
-    expect(decls.map((d) => d.value)).toEqual([
-      'calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s))',
-      'calc(var(--top-bar-block-size) + var(--space-s))',
-    ]);
+    expect(decls.map((d) => d.value)).toEqual(['calc(var(--top-bar-block-size) + var(--space-s))']);
     expect(rulesPage).not.toMatch(/scroll-margin[^;]*--top-bar-block-size/);
     expect(entrySheet).not.toMatch(/scroll-margin[^;]*--top-bar-block-size/);
   });

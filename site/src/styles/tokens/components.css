@@ -57,17 +57,17 @@
     --contents-swatch-radius: var(--radius-1);
     --contents-swatch-ring: var(--color-binding-muted);
     --contents-current-width: var(--stroke-thick);
-    /* The top bar's grid: below the breakpoint, the menu button and the Collection, then search full width on a row of its own when the page has it. */
-    --header-columns: auto minmax(0, 1fr);
-    --header-areas: 'menu collection';
-    --header-search-area: 2 / 1 / 3 / -1;
+    /* The top bar's grid: below the breakpoint, one row: the menu button, search between it and the Collection. */
+    --header-columns: auto minmax(0, 1fr) auto;
+    --header-areas: 'menu search collection';
+    --header-search-area: search;
     --header-search-max-width: none;
     /* Rows of controls in a bar with search, each of which gets its own shelf of books. */
-    --header-search-rows: 2;
+    --header-search-rows: 1;
     /* The top bar's least height: one row of controls, which a type list's sticky toolbar sits under. */
     --top-bar-block-size: var(--size-top-bar);
-    /* Anchor scroll offset below the sticky top bar: two rows below 56rem, one row from 56rem up. */
-    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--header-search-height) + var(--space-s));
+    /* Anchor scroll offset below the sticky top bar: one row at every width. */
+    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --next-notice-bg: var(--color-bg);
     --next-notice-rule: var(--border-width-strong) solid var(--color-accent);
@@ -871,7 +871,6 @@
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
       --header-search-rows: 1;
-      --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
       --collection-word-position: static;
       --collection-word-size: auto;
       --collection-word-clip: none;
