@@ -568,7 +568,7 @@
     --volume-binding: var(--color-binding);
     --volume-gilt: var(--color-gilt);
     --volume-text: var(--color-gilt);
-    --volume-rule-bg: var(--color-homebrew-spine);
+    --volume-rule-bg: var(--walnut-700);
     --volume-weight: var(--weight-medium);
     --volume-title-font: var(--family-serif-sc);
     --volume-label-font: var(--family-serif);
@@ -582,7 +582,8 @@
     --volume-lift: var(--space-3xs);
     --volume-hair: var(--stroke-hair);
     --volume-rule: var(--stroke-thin);
-    --volume-rule-heavy: var(--stroke-medium);
+    --volume-depth: 45%;
+    --volume-lozenge: 7;
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
      * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward
