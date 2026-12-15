@@ -195,7 +195,8 @@ element for:
   `"textDirectives": { "allow": [...], "lists": [...] }`. `allow` names the
   directives the type's `stats` text may use, and `lists` the part types whose
   text gets the list default: a top-level list of two or more items shows as a
-  timeline, as if written `:::timeline`. Encounters, modules, and variant rules have it.
+  timeline, as if written `:::timeline`. Encounters and modules have both;
+  variant rules configure `allow` without `lists`.
   In an arrangement's parts, only the `text` of a `prose`, `dm-guide`, or
   `hook` part takes them (`DIRECTIVE_PARTS` in `lib/directives/registry.ts`),
   not a `description` part or a sequence's fields. Directives are never
