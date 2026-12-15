@@ -212,7 +212,7 @@ shows.
   `--font-heading` (small caps) at the label weight and the tight leading,
   but an `h1`, which is in the display face.
 - **Stat block sections.** Every section heading inside a stat block carries
-  the `statblock-heading` class, which `StatBlock.astro` styles once: the
+  the `statblock-heading` class, which `statblock.css` styles once: the
   stat block heading font, the entry's accent, and `--statblock-heading-size`.
   That covers a creature's Traits and Actions, an item's Spells, a class's,
   subclass's, or species' sections (an `Accordion`'s `headingClass`), and the

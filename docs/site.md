@@ -138,7 +138,10 @@ Two flags change what a facet's values are:
    writes each ruleset's rules index to `data/<ruleset>/rules.json`: for every
    primitive, group, and titled top-level prose section on a rules page, its
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
-   markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`).
+   markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`). Its
+   endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers, and
+   category nouns of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
+   a stat block rendered in the browser reads. Only the create pages fetch it.
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored
