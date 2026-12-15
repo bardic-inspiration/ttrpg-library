@@ -129,7 +129,10 @@ Two flags change what a facet's values are:
    library's own folder for another library; [Library root](#library-root)),
    writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
    [export.md](export.md#exporter-interface); `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`).
+   entry and rule the entry links to, by `<type>/<id>`). For each type whose
+   ruleset module implements `calibrate`, it writes
+   `data/<ruleset>/calibration/<type>.json`: `{ "rows": [...], "profiles": {...} }`,
+   the per-entry numbers and group profiles the create forms read.
 3. Astro builds static pages, reading the full entries and derived values at
    build time. Its endpoint `site/src/pages/data/[ruleset]/rules.json.ts`
    writes each ruleset's rules index to `data/<ruleset>/rules.json`: for every
