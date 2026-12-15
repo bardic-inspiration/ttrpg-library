@@ -5,6 +5,13 @@ validator's own rules. Nothing runs on a server: a draft is an entry file in the
 JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): creature, spell,
 and item, at `<ruleset>/create/<type>/`.
 
+## Entry points
+
+Both links render only for a type whose registry entry has a `form`, and `createPath` (`lib/gallery/library-url.ts`) builds them:
+
+- a type's page: a primary **Create** button at the end of the toolbar, linking to `<ruleset>/create/<type>/`;
+- a detail page: **Make a copy** in the entry's actions ([Detail page](detail.md#detail-page)), linking to `<ruleset>/create/<type>/?from=<id>`.
+
 ## The create page
 
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
@@ -15,7 +22,7 @@ and item, at `<ruleset>/create/<type>/`.
 - the **form column**: an Author field, then the form module's fields;
 - the **preview**: `StatBlockView` ([Templates](templates.md#templates)) rendered from the draft's entry, with `derived` from the ruleset module.
 
-At 820px and below, the Form | Preview bar shows one at a time.
+At 820px and below, the Form | Preview bar follows the header and shows one at a time, the preview first; the header's buttons and the neighbours strip scroll sideways in one row, so the preview stays near the top.
 
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
 (rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).

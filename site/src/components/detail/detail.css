@@ -12,6 +12,7 @@
     & > .button {
       flex: var(--detail-action-flex);
       justify-content: center;
+      text-decoration-line: none;
     }
   }
 }

@@ -20,8 +20,13 @@
   }
   .create-header__actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: var(--create-header-wrap);
     gap: var(--space-xs);
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .create-header__actions > .button {
+    flex: none;
   }
   .create-drafts {
     flex-basis: 100%;
@@ -181,7 +186,10 @@
   }
   .neighbours__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    grid-template-columns: var(--create-neighbours-columns);
+    grid-auto-flow: var(--create-neighbours-flow);
+    grid-auto-columns: minmax(var(--neighbour-width), 1fr);
+    overflow-x: auto;
     gap: var(--space-s);
     margin: 0;
     padding: 0;

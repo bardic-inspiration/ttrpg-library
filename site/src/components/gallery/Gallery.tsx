@@ -24,7 +24,7 @@ import { collectionKey, pruneCollection } from '#site/lib/collection/store.ts';
 import { collect, collectAll } from '#site/lib/collection/view.ts';
 import { publishView } from '#site/lib/data/library-view.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
-import Button from '../shared/Button.tsx';
+import Button, { LinkButton } from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import ActiveFilters from './ActiveFilters.tsx';
 import Card from '../shared/Card.tsx';
@@ -56,6 +56,8 @@ export interface GalleryProps {
   tableSubtitles?: Record<string, string>;
   /** Each entry's source band by URL, from the build, for the preview pane's head. */
   bands?: Record<string, SourceBandData>;
+  /** The type's create page, when its registry entry has a `form`: a Create button in the toolbar links to it. */
+  createHref?: string;
   /** The screen's width as the preview reads it, for tests; else read from the browser. */
   media?: Media;
 }
@@ -84,7 +86,7 @@ function useMatches(query: string, given: boolean | undefined): boolean {
 
 const registry = registryJson as unknown as Registry;
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, media }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, createHref, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -340,6 +342,11 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             >
               <span aria-hidden="true">{state.sort.dir === 'asc' ? '↑' : '↓'}</span>
             </Button>
+            {createHref !== undefined && (
+              <LinkButton variant="primary" class="toolbar__create" href={createHref}>
+                Create
+              </LinkButton>
+            )}
           </div>
         </div>
 
