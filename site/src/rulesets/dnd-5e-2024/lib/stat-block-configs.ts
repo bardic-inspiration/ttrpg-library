@@ -1,5 +1,5 @@
 // The configs of the simple entry templates (docs/site/templates.md#templates): each names the stat block's
-// label and type, its subtitle, and an ordered list of parts. `StatBlockTemplate` renders the
+// label and type, its subtitle, and an ordered list of parts. `StatBlockView` renders the
 // shared opening, then each part in order. A new simple type's sheet is one entry here; a new part
 // is one entry in `StatBlockParts`' map.
 
@@ -39,7 +39,7 @@ import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE, featHeading } from './feat.ts';
 import { chargesLine, spellLine, subtitleMarkdown } from './item.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
-import { baseLookup, loadRules } from '#site/lib/rules/data.ts';
+import type { Lookups } from '#site/lib/rules/lookups.ts';
 import { cantripUpgradeLabel, higherLevelsLabel, levelLine, spellLines } from './spell.ts';
 import { abilityRows as blockAbilityRows, coreLines, detailLines, itemSections } from './stat-block.ts';
 import type { PropertyLine, TemplateMode, TemplateProps } from '#site/lib/entries/template.ts';
@@ -69,6 +69,8 @@ export interface PartContext {
   level: number;
   /** The ruleset module that renders the entry's text tokens. */
   module?: TemplateProps['module'];
+  /** The rules data's names, passed in so the browser can supply them from the served rules index. */
+  lookups: Lookups;
 }
 
 /** One part of a sheet. `props` may return a list to render the part once per item. */
@@ -106,7 +108,7 @@ const equipment: StatBlockConfig = {
   block: ({ entry }) => ({ name: `${entry.name} equipment`, type: 'equipment' }),
   subtitle: (ctx) => {
     const s = stats<EquipmentStats>(ctx);
-    const group = loadRules().find((r) => r.ruleset === ctx.entry.ruleset)?.groups.get('equipment')?.byId.get(s.group);
+    const group = ctx.lookups.equipmentGroup(s.group);
     const key = `equipment/${s.group}`;
     return [{ text: group?.name ?? s.group, ...(ctx.paths?.has(key) ? { href: ctx.paths.get(key) } : {}) }];
   },
@@ -191,7 +193,7 @@ const spell: StatBlockConfig = {
 const item: StatBlockConfig = {
   block: (ctx) => ({ name: `${ctx.entry.name} magic item`, type: 'item', rarity: stats<ItemStats>(ctx).rarity }),
   // The base item's targets link to their anchors on the equipment pages.
-  subtitle: (ctx) => ({ markdown: subtitleMarkdown(stats<ItemStats>(ctx), baseLookup(loadRules())), refs: ctx.refs }),
+  subtitle: (ctx) => ({ markdown: subtitleMarkdown(stats<ItemStats>(ctx), ctx.lookups.base), refs: ctx.refs }),
   parts: [
     { part: 'rules-text', props: (ctx) => ({ text: stats<ItemStats>(ctx).effect, refs: ctx.refs }) },
     {
