@@ -44,13 +44,15 @@ describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
     expect(five.startsWith('5<span class="die"')).toBe(true);
   });
 
-  it('renders dice icons in pipe-table cells when tableDice is true while keeping body prose plain', () => {
-    const md = 'Roll 3d6 on the table.\n\n| d6 | Effect |\n|---|---|\n| 1 | Take 2d6 fire |\n| 2 | Gain 5d6 GP |';
+  it('renders dice icons in pipe-table cells and multi-die headers when tableDice is true while keeping body prose plain', () => {
+    const md = 'Roll 3d6 on the table.\n\n| 3d6 | Effect |\n|---|---|\n| 1 | Take 2d6 fire |\n| 2 | Gain 5d6 GP or 1d12 SP |';
     const html = renderMarkdown(md, undefined, { tableDice: true });
     const [prose, table] = html.split('<div class="md-table"');
     expect(prose).toContain('<p>Roll 3d6 on the table.</p>');
     expect(prose).not.toContain('class="die"');
+    expect(table).toContain('3<span class="die"');
     expect(table).toContain('data-die="d6"');
+    expect(table).toContain('data-die="d12"');
     expect(table).toContain('5<span class="die"');
   });
 });
