@@ -76,9 +76,11 @@ function BaseItemFields({ base, library, onChange }: { base: BaseItem | undefine
   };
   return (
     <>
-      <Checkbox id="create-base-on" checked={base !== undefined} onChange={(on) => onChange(on ? { oneOf: [] } : undefined)}>
-        Built on equipment
-      </Checkbox>
+      <div class="create-optional">
+        <Checkbox id="create-base-on" checked={base !== undefined} onChange={(on) => onChange(on ? { oneOf: [] } : undefined)}>
+          Built on equipment
+        </Checkbox>
+      </div>
       {base && (
         <>
           <SelectField
@@ -218,9 +220,11 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
       </Section>
 
       <Section id="charges" title="Charges">
-        <Checkbox id="create-charges-on" checked={charges !== undefined} onChange={(on) => update({ charges: on ? { max: 3 } : undefined })}>
-          Has charges
-        </Checkbox>
+        <div class="create-optional">
+          <Checkbox id="create-charges-on" checked={charges !== undefined} onChange={(on) => update({ charges: on ? { max: 3 } : undefined })}>
+            Has charges
+          </Checkbox>
+        </div>
         {charges && (
           <>
             <Toggle checked={maxIsDice} onChange={(dice) => update({ charges: { ...charges, max: dice ? '1d4' : 3 } })}>A rolled count</Toggle>

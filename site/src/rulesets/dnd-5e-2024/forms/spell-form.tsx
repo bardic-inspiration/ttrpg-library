@@ -78,9 +78,11 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
             <NumberField id="create-range" label="Distance" value={range.feet ?? range.miles ?? 60} min={1} max={9999} onChange={(value) => update({ range: { ...range, [distance]: value } })} />
           </>
         )}
-        <Checkbox id="create-area-on" checked={range.area !== undefined} onChange={(on) => update({ range: { ...range, area: on ? { shape: 'sphere', size: 20 } : undefined } })}>
-          Has an area of effect
-        </Checkbox>
+        <div class="create-optional">
+          <Checkbox id="create-area-on" checked={range.area !== undefined} onChange={(on) => update({ range: { ...range, area: on ? { shape: 'sphere', size: 20 } : undefined } })}>
+            Has an area of effect
+          </Checkbox>
+        </div>
         {range.area && (
           <>
             <SelectField label="Area shape" value={range.area.shape} options={SHAPES} onChange={(shape) => shape && update({ range: { ...range, area: { ...range.area!, shape } } })} />
@@ -90,9 +92,11 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
 
         <Toggle checked={components.v} onChange={(v) => update({ components: { ...components, v } })}>Verbal</Toggle>
         <Toggle checked={components.s} onChange={(s) => update({ components: { ...components, s } })}>Somatic</Toggle>
-        <Checkbox id="create-material-on" checked={components.m !== undefined} onChange={(on) => update({ components: { v: components.v, s: components.s, ...(on && { m: { text: '' } }) } })}>
-          Material
-        </Checkbox>
+        <div class="create-optional">
+          <Checkbox id="create-material-on" checked={components.m !== undefined} onChange={(on) => update({ components: { v: components.v, s: components.s, ...(on && { m: { text: '' } }) } })}>
+            Material
+          </Checkbox>
+        </div>
         {components.m && (
           <>
             <TextField label="Material component" hint="As printed, including any cost wording" value={components.m.text} onChange={(text) => update({ components: { ...components, m: { ...components.m!, text: text ?? '' } } })} />

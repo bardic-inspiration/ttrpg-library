@@ -29,7 +29,7 @@ export default function RescaleDialog({ open, onClose, crs, current, locked, pre
     onClose();
   };
   return (
-    <Dialog id="create-rescale" label="Rescale" open={open} onClose={close} {...(returnFocus && { returnFocus })}>
+    <Dialog id="create-rescale" class="create-dialog" label="Rescale" open={open} onClose={close} {...(returnFocus && { returnFocus })}>
       <div class="rescale">
         <h2>Rescale to another challenge rating</h2>
         {locked ? <p>The challenge rating is locked. Unlock it to rescale.</p> : (

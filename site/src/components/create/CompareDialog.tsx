@@ -76,7 +76,7 @@ export default function CompareDialog({ open, onClose, phone, options, load, ren
   }, [entries, shown, phone]);
 
   return (
-    <Dialog id="create-compare" label="Compare" open={open} onClose={onClose}>
+    <Dialog id="create-compare" class="create-dialog" label="Compare" open={open} onClose={onClose}>
       <h2>Compare</h2>
       <div class="create-compare__pickers">
         <SidePicker label="Left" value={a} options={options} onChange={(value) => setSides([value, b])} />

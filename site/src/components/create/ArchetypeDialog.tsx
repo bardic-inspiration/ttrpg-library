@@ -27,7 +27,7 @@ export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, 
   const roles = choices.find((c) => c.type === chosenType)?.roles ?? [];
   const chosenRole = role && roles.includes(role) ? role : roles[0];
   return (
-    <Dialog id="create-archetype" label="Start from" open={open} onClose={onClose}>
+    <Dialog id="create-archetype" class="create-dialog" label="Start from" open={open} onClose={onClose}>
       <div class="archetype">
         <h2>Start from a creature type</h2>
         <p>Fills the abilities, senses, immunities, and actions from the library's creatures of that type and role, with numbers placed in the challenge rating's row. Locked fields stay as they are, and everything stays editable.</p>

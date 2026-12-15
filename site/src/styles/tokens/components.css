@@ -1010,6 +1010,7 @@
     --create-preview-when-form: block;
     --create-drafts-width: 20rem;
     --create-json-height: 20rem;
+    --create-dialog-width: 40rem;
     --suggest-strip-height: 0.75rem;
     --suggest-dot-size: 0.25rem;
     --suggest-you-size: 0.5rem;
