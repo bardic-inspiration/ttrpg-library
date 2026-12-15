@@ -91,20 +91,6 @@
     font-weight: var(--font-weight-label);
     border-block-end: var(--table-header-rule);
   }
-  /* A roll shows as its dice; its text is hidden until the caret enters it. */
-  .rte-roll {
-    display: inline-block;
-    inline-size: 0;
-    overflow: hidden;
-    vertical-align: bottom;
-    white-space: nowrap;
-  }
-  .rte-dice {
-    display: inline;
-  }
-  .rte__content th .die {
-    --die-size: var(--table-die-size);
-  }
   .rte__content .selectedCell {
     background: color-mix(in srgb, var(--accent, var(--color-accent)) 14%, transparent);
   }
