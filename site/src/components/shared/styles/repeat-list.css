@@ -1,0 +1,38 @@
+/* The repeat list (docs/site/components.md#component-reference "Repeat list"). */
+@layer components {
+  .repeat-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .repeat-list__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .repeat-list__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-xs);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--card-radius);
+    padding: var(--space-xs);
+  }
+  .repeat-list__tools {
+    display: flex;
+  }
+  .repeat-list__line :where(p) {
+    display: inline;
+    margin: 0;
+  }
+  .repeat-list__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+  }
+}

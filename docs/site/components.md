@@ -294,6 +294,11 @@ caller styles it.
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
   at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
+- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items for the create forms: `items`,
+  `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
+  Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
+  buttons beside it move it up and down and remove it, and the list adds one that opens at once. A create
+  form builds no reorderable list of its own.
 - **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving

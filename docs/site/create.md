@@ -29,6 +29,21 @@ A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by tha
 the form's fields, and two pure functions: `toDraft(entry)` and `toEntry(draft, meta)`. A draft holds the fields a form edits and
 carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
 
+## The creature form
+
+`forms/creature.ts` holds the model and `forms/creature-form.tsx` the fields. The draft's `stats` are the creature's stored stats,
+each property of `creature.schema.json` and of its `Action` copied by name (`CREATURE_FIELDS`, `ACTION_FIELDS`), so the model passes nothing
+through: a property it doesn't list is lost, and the round-trip test over every creature in the library says so. A blank draft is
+`blankStats()`. `toEntry` leaves out what the form left empty (blank text, an empty list or object), which the schema rejects;
+`languages.spoken` may stay empty.
+
+The sections, in rail order: Basics (name, summary, size, type, descriptors, swarm, alignment, short name, CR, lair), Defense (AC and
+its note, hit dice, initiative, resistances, vulnerabilities, immunities), Speed, Abilities and saves, Skills, Senses and languages,
+Gear, Traits, Actions, Bonus actions, Reactions, Legendary actions, Spellcasting, and Description. An action's fields follow its
+kind: changing the kind drops the fields the new kind forbids and starts the ones it requires. Each list is a
+[RepeatList](components.md#component-reference) whose collapsed line is the stat block's own rendering of the action. A ref field
+picks from the library by name, and a field that allows plain text takes it. Prose fields are plain text areas.
+
 ## Drafts
 
 `lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
@@ -54,4 +69,4 @@ For a draft opened from an entry, **round-trip loss** is also a problem: any val
 ## Round trip
 
 `tests/fixtures/create/set-1.json` lists the set-1 fixtures by type. `tests/site/create/roundtrip.test.ts` opens each through its
-form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. Each form's part keeps the test green as it takes over fields.
+form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature form is also run over every creature in `content/`. Each form's part keeps the test green as it takes over fields.

@@ -125,7 +125,7 @@ export default function CreatePage(props: CreatePageProps) {
         records,
       };
       setLoaded(next);
-      setOpen((await openFrom(next, props)) ?? { draft: { name: '', summary: '', stats: {}, rest: {} } });
+      setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
     })().catch(() => setFailed(true));
   }, [base, ruleset, type]);
 
@@ -220,7 +220,7 @@ export default function CreatePage(props: CreatePageProps) {
           <span class="create-field__label">Author</span>
           <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
         </label>
-        <form.Form draft={open.draft} onChange={change} />
+        <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
       </div>
       <div class="create-preview">
         <PreviewBoundary key={JSON.stringify(entry)}>
