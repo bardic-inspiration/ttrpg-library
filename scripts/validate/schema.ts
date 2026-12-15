@@ -33,7 +33,7 @@ const readJson = async (path: string): Promise<unknown> => JSON.parse(await read
 /** Markdown-subset strings seen by the validation in progress, by JSON pointer. */
 let markdownTexts: Map<string, string> | undefined;
 
-function newAjv(): Ajv2020 {
+export function newAjv(): Ajv2020 {
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
   addFormats(ajv, ['date']);
   // `"markdownSubset": true` marks a string as markdown-subset text (docs/content-model.md#text-fields). It

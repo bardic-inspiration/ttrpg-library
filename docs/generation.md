@@ -316,9 +316,11 @@ section. Each guideline has these `##` sections, in this order:
 2. **Naming**: evocative and original; no real-world trademarks or non-SRD
    proper nouns; no SRD entry's exact name or SRD proper noun. Building on
    common SRD words ("Fire Zombie") is fine.
-3. **Balance targets**, as tables written for this library: for creatures by
-   CR (AC, HP, attack bonus, damage per round, save DC), met by choosing inputs;
-   for items, power by rarity; for spells, damage by level and area.
+3. **Balance targets**, written for this library and held in the ruleset's
+   `balance.json`, which the section links: for creatures by CR (AC, HP,
+   attack bonus, damage per round, save DC), met by choosing inputs; for
+   items, power by rarity; for spells, damage by level and area. The section
+   keeps the prose on how to meet them.
 4. **Prose style** for rules text in 5.2 phrasing, with derived numbers as
    tokens. Attack and save lines are generated, never written.
 5. **Dependencies and SRD references**: when to create a dependency entry and
