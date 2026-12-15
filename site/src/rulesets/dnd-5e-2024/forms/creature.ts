@@ -4,6 +4,7 @@
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import CreatureForm from './creature-form.tsx';
+import { TARGETS, sectionOfMessage } from './targets.ts';
 import type { Draft, DraftMeta, FormModule } from './types.ts';
 
 /** Every property of the creature's stats, as `creature.schema.json` lists them. */
@@ -122,6 +123,8 @@ const module: FormModule = {
   blank: () => ({ name: '', summary: '', stats: blankStats(), rest: {} }),
   toDraft,
   toEntry,
+  target: TARGETS.creature!,
+  sectionOf: (message) => sectionOfMessage('creature', message),
   Form: CreatureForm,
 };
 

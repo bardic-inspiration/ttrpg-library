@@ -125,6 +125,7 @@ function ActionSection({ id, title, list, stats, ctx, update }: { id: string; ti
     <Section id={id} title={title}>
       <RepeatList
         label={title}
+        field={list}
         noun={title.toLowerCase().replace(/s$/, '')}
         items={stats[list] ?? []}
         create={() => blankAction(list === 'traits' ? 'other' : 'melee-attack')}
@@ -307,6 +308,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
             <TextField label="Intro" rows={3} value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
             <RepeatList
               label="Legendary actions"
+              field="legendary"
               noun="legendary action"
               items={legendary.items}
               create={() => blankAction()}

@@ -237,6 +237,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
       <Section id="spells" title="Spells">
         <RepeatList<ItemSpell>
           label="Spells"
+          field="spells"
           noun="spell"
           items={spells}
           create={() => ({ spell: '' })}
@@ -261,6 +262,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
       <Section id="modifiers" title="Modifiers">
         <RepeatList<Modifier>
           label="Modifiers"
+          field="modifiers"
           noun="modifier"
           items={(stats.modifiers ?? []) as Modifier[]}
           create={() => ({ kind: 'attack-bonus', value: 1 }) as Modifier}

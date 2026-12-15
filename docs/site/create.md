@@ -23,10 +23,26 @@ The page loads its own data, so no other page pays for it: the form module, the 
 `?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
 unchanged, and `meta.source` becomes `{ "kind": "user" }`. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
+## Editing from the preview
+
+The preview is the way in. `StatBlockView` takes an optional `target` (`lib/create/preview-target.ts`) that the form module supplies
+(`target(entry)`, from `forms/targets.ts`): a path on the name and type line, on each part, and on each line or item a part prints. A
+path is a form section's id (`defense`), or one item of a RepeatList (`legendary.2`, the `data-target` on its list item). The detail page
+passes no target, so its HTML carries no path.
+
+- **Desktop**: clicking a line, or pressing Enter on it, opens its item, scrolls to it, and focuses its first control. Focusing any control marks
+  the lines of its section or item in the preview (`data-active`) and scrolls the preview to them.
+- **Phone (820px and below)**: the preview shows first. Tapping a line opens a bottom [Dialog](components.md#component-reference) holding the
+  form for that section alone, with the tapped item open and focused. Done returns focus to the line.
+- **Rail**: each section's link shows how many problems the draft has in it (`sectionOf` in the form module reads the path a message opens
+  with); on a phone the rail is a row of chips. The bar above it stays at the top, with Form | Preview, the problems count, and Save.
+- **Undo and redo**: the header's buttons, Ctrl/Cmd+Z, and Shift+Z step through the last 50 states of the draft (`lib/create/history.ts`);
+  edits within a moment of each other are one step. Inside a text field the key is the field's own.
+
 ## Form modules
 
 A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds the section list,
-the form's fields, and two pure functions: `toDraft(entry)` and `toEntry(draft, meta)`. A draft holds the fields a form edits and
+the form's fields, the preview's paths, and two pure functions: `toDraft(entry)` and `toEntry(draft, meta)`. A draft holds the fields a form edits and
 carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
 
 ## The creature form
