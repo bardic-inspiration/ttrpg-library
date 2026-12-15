@@ -56,6 +56,7 @@ export const PAGE_TEMPLATES = [
   'module-page',
   'species-page',
   'subclass-page',
+  'variant-rule-page',
 ] as const;
 
 /** Templates that place a page type's components themselves; any other gets them after it (docs/site/templates.md#templates). */

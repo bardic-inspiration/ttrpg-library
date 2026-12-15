@@ -28,6 +28,7 @@ body:
         - species
         - spell
         - subclass
+        - variant-rule
     validations:
       required: true
   - type: dropdown

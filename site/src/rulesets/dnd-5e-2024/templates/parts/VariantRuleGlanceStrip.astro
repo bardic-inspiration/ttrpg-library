@@ -1,0 +1,18 @@
+---
+// At-a-glance strip under a variant-rule detail hero, using shared `Facts` tiles.
+import type { VariantRuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { variantRuleLines } from '#site/rulesets/dnd-5e-2024/lib/variant-rule.ts';
+import Facts from '#site/components/shared/Facts.astro';
+
+interface Props {
+  entry: Entry;
+  names: Map<string, string>;
+  paths?: Map<string, string>;
+}
+
+const { entry, names, paths } = Astro.props;
+const lines = variantRuleLines(entry.stats as VariantRuleStats, entry.requires);
+const refs = { names, ruleset: entry.ruleset, paths };
+---
+<Facts layout="tiles" type={entry.type} class="variant-rule-glance" lines={lines} refs={refs} />

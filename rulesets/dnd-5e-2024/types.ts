@@ -836,3 +836,31 @@ export interface DerivedModule {
   maps: number;
   contents: ModuleContent[];
 }
+
+export type VariantRuleMode = 'replaces' | 'modifies' | 'expands';
+export type VariantRuleDomain = 'combat' | 'exploration' | 'downtime' | 'environment' | 'magic' | 'character' | 'social';
+export type VariantRuleComplexity = 'light' | 'moderate' | 'crunchy';
+export type VariantRuleSectionKind = 'rule' | 'procedure' | 'options' | 'dm-guide' | 'example';
+
+export interface VariantRuleSectionEntry {
+  ref: string;
+  show?: 'link' | 'card';
+  note?: string;
+}
+
+export interface VariantRuleSection {
+  id: string;
+  title: string;
+  kind?: VariantRuleSectionKind;
+  text: string;
+  entries?: VariantRuleSectionEntry[];
+}
+
+export interface VariantRuleStats {
+  mode: VariantRuleMode;
+  domain: VariantRuleDomain;
+  complexity?: VariantRuleComplexity;
+  affects?: RefOrText[];
+  sections: VariantRuleSection[];
+}
+

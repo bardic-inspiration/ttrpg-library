@@ -23,6 +23,8 @@ export interface RefEntry {
   stats?: unknown;
   /** Searched for `{ref:…}` tokens, before `stats`. */
   description?: string;
+  /** Optional variant-rule dependencies from the entry envelope. */
+  requires?: { ref: string; note?: string }[];
   /** Where `stats` sits in the file, for link paths. Default `stats`; a group's text is `text`. */
   statsPath?: string;
 }
@@ -215,9 +217,10 @@ export function linkEntries(entries: RefEntry[]): { links: Map<string, Links>; i
     if (entry.stats === undefined) continue;
     const from = entryKey(entry);
     const malformed: MalformedRef[] = [];
-    const found = [
+    const found: FoundRef[] = [
       ...(entry.description === undefined ? [] : collectRefs(entry.description, 'description', malformed)),
       ...collectRefs(entry.stats, entry.statsPath ?? 'stats', malformed),
+      ...(entry.requires ?? []).map((req, i) => ({ path: `requires[${i}]`, ref: req.ref })),
     ];
     for (const { path, raw } of malformed) {
       issues.push({ file: entry.file, message: `${path}: ref token ${raw} is malformed; write {ref:<type>/<id>} or {ref:<type>/<id> <text>}, such as {ref:spell/fireball}, and add #<zone-id> to name a map's zone` });
@@ -228,7 +231,8 @@ export function linkEntries(entries: RefEntry[]): { links: Map<string, Links>; i
       const target = byKey.get(ref);
       const other = byId.get(id);
       let problem: string | undefined;
-      if (!target && other) problem = `no ${type} has id "${id}"; "${id}" is a ${other.type}`;
+      if (path.startsWith('requires[') && type !== 'variant-rule') problem = `requires can only reference a variant-rule entry, not ${type}`;
+      else if (!target && other) problem = `no ${type} has id "${id}"; "${id}" is a ${other.type}`;
       else if (!target) problem = `no ${type} has id "${id}"`;
       else if (target.ruleset !== entry.ruleset) problem = `"${id}" is in ${target.ruleset}; refs can't cross rulesets`;
       // A target that failed its own schema has no stats to read zones from; its schema error stands.
@@ -244,6 +248,30 @@ export function linkEntries(entries: RefEntry[]): { links: Map<string, Links>; i
       const at = zone === undefined ? {} : { zone };
       linksOf(from).refs.push({ path, key: ref, ...at });
       linksOf(ref).refBy.push({ path, key: from, ...at });
+    }
+    if (entry.requires?.length) {
+      const pathBack = (current: string, target: string, seen: Set<string>): string[] | undefined => {
+        if (current === target) return [current];
+        if (seen.has(current)) return undefined;
+        seen.add(current);
+        const node = byKey.get(current);
+        if (!node || node.ruleset !== entry.ruleset) return undefined;
+        for (const req of node.requires ?? []) {
+          const rest = pathBack(req.ref, target, seen);
+          if (rest) return [current, ...rest];
+        }
+        return undefined;
+      };
+      entry.requires.forEach((req, i) => {
+        if (req.ref === from) {
+          issues.push({ file: entry.file, message: `requires[${i}]: "${from}" cannot require itself` });
+          return;
+        }
+        const chain = pathBack(req.ref, from, new Set());
+        if (chain) {
+          issues.push({ file: entry.file, message: `requires[${i}]: circular requires dependency: ${[from, ...chain].join(' › ')}` });
+        }
+      });
     }
   }
   return { links, issues };

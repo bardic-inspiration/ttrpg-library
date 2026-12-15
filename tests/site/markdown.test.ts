@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from '#site/lib/entries/markdown.ts';
+import { renderMarkdown, withDice } from '#site/lib/entries/markdown.ts';
 
 describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
   it('renders the subset: paragraphs, bold, italic, and lists', () => {
@@ -27,5 +27,30 @@ describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
     const html = renderMarkdown('- ***Term.*** a\n- b\n\n1. c', undefined, { throughline: true });
     expect(html).toContain('<ul class="throughline">');
     expect(html).toContain('<ol>');
+  });
+
+  it('caps withDice at 2 repeated die icons and prefixes 3+ with the count', () => {
+    const countIcons = (html: string) => (html.match(/class="die"/g) ?? []).length;
+    expect(countIcons(withDice('d6'))).toBe(1);
+    expect(countIcons(withDice('1d6'))).toBe(1);
+    expect(countIcons(withDice('2d6'))).toBe(2);
+
+    const three = withDice('3d6');
+    expect(countIcons(three)).toBe(1);
+    expect(three.startsWith('3<span class="die"')).toBe(true);
+
+    const five = withDice('5d6');
+    expect(countIcons(five)).toBe(1);
+    expect(five.startsWith('5<span class="die"')).toBe(true);
+  });
+
+  it('renders dice icons in pipe-table cells when tableDice is true while keeping body prose plain', () => {
+    const md = 'Roll 3d6 on the table.\n\n| d6 | Effect |\n|---|---|\n| 1 | Take 2d6 fire |\n| 2 | Gain 5d6 GP |';
+    const html = renderMarkdown(md, undefined, { tableDice: true });
+    const [prose, table] = html.split('<div class="md-table"');
+    expect(prose).toContain('<p>Roll 3d6 on the table.</p>');
+    expect(prose).not.toContain('class="die"');
+    expect(table).toContain('data-die="d6"');
+    expect(table).toContain('5<span class="die"');
   });
 });
