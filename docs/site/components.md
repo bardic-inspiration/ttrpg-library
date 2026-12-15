@@ -299,6 +299,12 @@ caller styles it.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
   buttons beside it move it up and down and remove it, and the list adds one that opens at once. A create
   form builds no reorderable list of its own.
+- **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
+  ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
+  shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
+  `refLabel`, and `tokens` (what `/` offers). Its document is `lib/create/rules-text-schema.ts`, read and written
+  by `lib/create/markdown-subset.ts`. Menus are `Floating` panels that leave focus in the text. It loads only on
+  the style guide and the create pages ([the editor's interaction](create.md#the-rules-text-editor)).
 - **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
@@ -345,9 +351,10 @@ caller styles it.
   `--floating-viewport-margin` inside the viewport and `--floating-gap` from
   the anchor, on `--z-floating`, and follows the anchor as the page scrolls
   or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
-  `click` (a popover) keeps to the room below its anchor, scrolling on its own up
+  `click` (a popover) keeps to the room below its anchor (`placement="auto"` opens above it when there is more
+  room there), scrolling on its own up
   to `--popover-width` wide and `--popover-height` high, and takes focus
-  itself, never a field in it, so a phone's keyboard stays down until the
+  itself (`focus={false}` leaves it where it is, for a menu over a text editor), never a field in it, so a phone's keyboard stays down until the
   reader touches one. `hover` (a preview in place) flips above the anchor when
   there is more room there, and is a manual popover, in the top layer, so no
   ancestor (the page header's backdrop blur) can offset its fixed position.
