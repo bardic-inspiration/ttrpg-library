@@ -1,0 +1,57 @@
+/* The stat block's leaf parts: rules text, action and reference lists, the ability legend. Tokens only. */
+@layer components {
+  .rules-text > * + * {
+    margin-block-start: var(--flow-text);
+  }
+
+  .rules-text ul,
+  .rules-text ol {
+    padding-inline-start: var(--space-m);
+  }
+
+  .rules-text em strong,
+  .rules-text strong em {
+    color: var(--color-text);
+  }
+
+  .action-list .action-list__heading {
+    margin-block-end: var(--flow-line);
+  }
+
+  .action-list > * + * {
+    margin-block-start: var(--flow-line);
+  }
+
+  .ref-list .ref-list__heading {
+    margin-block-end: var(--flow-line);
+  }
+
+  .ref-list ul {
+    padding-inline-start: var(--space-m);
+  }
+
+  .ability-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-m);
+    margin-block-start: var(--space-xs);
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--color-text-secondary);
+  }
+
+  .ability-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .ability-legend__save {
+    padding-inline: var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--color-on-accent);
+    font-weight: var(--font-weight-strong);
+  }
+}

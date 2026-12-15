@@ -205,7 +205,7 @@ shows.
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
   stat block's name and section headings) take their level from where the
-  component nests (`Heading.astro`), so their size comes from a component
+  component nests (`Heading.tsx`), so their size comes from a component
   token instead: `--card-title-size`, `--statblock-title-size`,
   `--statblock-heading-size`. The site title and a detail page's summary line
   read `--site-title-size` and `--entry-summary-size`. Headings use

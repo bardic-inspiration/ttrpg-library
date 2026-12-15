@@ -2,7 +2,7 @@
 // schemas and checks, a background's link to its feat, labels, and the cards.
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from '#tests/support/container.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
@@ -175,7 +175,7 @@ describe('cards', async () => {
   const paths = refPaths([data], all);
   const render = async (id: string) => {
     const loaded = all.find(({ entry }) => entry.id === id)!;
-    return (await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
+    return (await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths } })).replace(/ data-astro-cid-\w+/g, '');
   };
 
   it('render a feat’s benefits, then Repeatable', async () => {

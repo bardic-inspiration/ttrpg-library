@@ -206,7 +206,7 @@ describe('detail page (docs/site/detail.md#detail-page)', () => {
   // so at 320px the values column couldn't fit its longest word. The label column now starts at
   // its min-content width and grows to max-content only while the values still fit.
   it('lets property-line labels wrap before the values overflow', () => {
-    const source = readFileSync(new URL('../../site/src/components/shared/Facts.astro', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../site/src/components/shared/styles/facts.css', import.meta.url), 'utf8');
     const rule = source.match(/\.facts\[data-layout='lines'\] \{([^}]*)/)?.[1] ?? '';
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(min-content,\s*max-content\)\s+minmax\(min-content,\s*1fr\);/);
   });

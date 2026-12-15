@@ -3,16 +3,16 @@
 // Consecutive parts with the same `group` sit in one `.flow` wrapper. The map below is where a new
 // part is added.
 import type { PartName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
-import AbilityTable from './AbilityTable.astro';
-import ActionList from './ActionList.astro';
-import CalloutText from './CalloutText.astro';
+import AbilityTable from './AbilityTable.tsx';
+import ActionList from './ActionList.tsx';
+import CalloutText from './CalloutText.tsx';
 import ConditionEffects from '#site/rulesets/dnd-5e-2024/templates/parts/ConditionEffects.astro';
 import EmbeddedStatBlock from '#site/rulesets/dnd-5e-2024/templates/parts/EmbeddedStatBlock.astro';
 import EquipmentBody from '#site/rulesets/dnd-5e-2024/templates/parts/EquipmentBody.astro';
-import Paragraph from './Paragraph.astro';
-import RefList from './RefList.astro';
+import Paragraph from './Paragraph.tsx';
+import RefList from './RefList.tsx';
 import RulesText from './RulesText.astro';
-import Facts from '#site/components/shared/Facts.astro';
+import Facts from '#site/components/shared/Facts.tsx';
 
 interface Props {
   parts: { part: PartName; props: object; group?: string }[];

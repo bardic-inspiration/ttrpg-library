@@ -27,7 +27,9 @@ The templates that render every entry, their parts, and the difficulty calculato
   and consecutive parts with the same `group` share one `.flow` wrapper. The parts are `facts`,
   `paragraph`, `rules-text`, `ability-strip`, `actions`, `callout`, `embedded-stat-block`,
   `condition-effects`, `equipment-body`, and `ref-list`, mapped to components in
-  `StatBlockParts.astro`. To add a simple type's template, add a config entry and name it in the
+  `StatBlockParts.astro`. The leaf parts (`Facts`, `Paragraph`, `AbilityTable`, `ActionList`,
+  `CalloutText`, `RefList`) are Preact components in `templates/parts/*.tsx`, rendered statically
+  and runnable with no Astro runtime. To add a simple type's template, add a config entry and name it in the
   registry; to add a part, add it to that map. An embedded stat block (a spell's or a magic item's)
   renders the creature's part names one level down through `embeddedParts`.
 - **Character profile** (`character-profile`). On its detail page, a character is laid out on
@@ -140,7 +142,9 @@ a pipe table); and an `arrangement` under its contained entry's name.
 Headings and other composed text come from the phrase book's `part.`
 sentences and its `coin` vocabulary, through `site/src/rulesets/dnd-5e-2024/lib/arrangement.ts`.
 
-Text parts render through `RulesText`. Where the arrangement's type allows
+Text parts render through `RulesText`, which splits the text into directive segments (below) and
+plain markdown; a text with no directives is `RulesTextBody`, a Preact component that every plain
+rules-text field renders through, `ActionList` included. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](../content-model.md#directives)), a
 `:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
 `numbers`, a `:::callout` is a note `Callout` with its title, and a `:::rules-list`

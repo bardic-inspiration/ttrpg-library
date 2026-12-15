@@ -1,5 +1,7 @@
 import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import type { Entry } from '#site/lib/data/library.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
@@ -90,7 +92,7 @@ describe('type templates render the example entries (docs/site/templates.md#temp
   });
 
   it('renders AbilityTable with proficient save class on screen and table in print/capture', async () => {
-    const AbilityTable = (await import('#site/components/templates/parts/AbilityTable.astro')).default;
+    const AbilityTable = (await import('#site/components/templates/parts/AbilityTable.tsx')).default;
     const rows = [
       { ability: 'STR', score: 16, mod: '+3', save: '+3' },
       { ability: 'DEX', score: 14, mod: '+2', save: '+5' },
@@ -98,7 +100,7 @@ describe('type templates render the example entries (docs/site/templates.md#temp
       { ability: 'INT', score: 10, mod: '+0', save: '+0', proficient: true },
     ];
     const container = await createContainer();
-    const screen = await container.renderToString(AbilityTable, { props: { rows, mode: 'screen' } });
+    const screen = renderToString(h(AbilityTable, { rows, mode: 'screen' }));
     expect(screen).toContain('class="ability-strip"');
     const boxes = [...screen.matchAll(/<div class="ability-strip__box"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]!);
     expect(boxes[0]).not.toContain('ability-strip__save--proficient');
@@ -106,7 +108,7 @@ describe('type templates render the example entries (docs/site/templates.md#temp
     expect(boxes[2]).not.toContain('ability-strip__save--proficient');
     expect(boxes[3]).toContain('ability-strip__save--proficient');
 
-    const print = await container.renderToString(AbilityTable, { props: { rows, mode: 'print' } });
+    const print = renderToString(h(AbilityTable, { rows, mode: 'print' }));
     expect(print).toContain('class="ability-table"');
     expect(print).not.toContain('ability-strip');
   });
