@@ -80,7 +80,7 @@ the ruleset ([Inputs and derived values](../../../docs/rulesets.md#inputs-and-de
   lands in the row's range; change CON before changing size.
 - **Damage per round** is the average damage of what the creature does in a
   typical round: its Multiattack, or its best action, plus any bonus action it
-  can use every round. A damage roll's average is the dice average plus the
+  can use every round and its best legendary action. A damage roll's average is the dice average plus the
   ability modifier when `ability` is set. A recharge action counts at its full
   value for the first round only; use the routine round to judge the row.
 - **Save DC column** applies to the creature's save actions and to
