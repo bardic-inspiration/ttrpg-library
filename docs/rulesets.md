@@ -44,6 +44,7 @@ adding a ruleset is adding a folder:
 |---|---|
 | `ruleset.json` | ID, `publisher` ([Source and author](content-model.md#source-and-author)), list of types, the `rules` types ([Rules data](#rules-data)), and the `components` types with their parent types ([Components](content-model.md#components)) |
 | `tables.json` | Rules tables (CR to XP and PB, size to hit die, skill to ability, point-buy costs, XP budgets by level) and the enums the schemas share |
+| `balance.json` | The library's own balance targets: creature stats by CR, spell damage by level, and item power by rarity, checked against `schemas/balance.schema.json`. The guidelines link it; the generate routine reads it through them |
 | `phrases.json` | The phrase book: the fixed sentences templates fill, the display name of each enum value, and irregular plurals and articles ([Wording](site.md#wording)) |
 | `derive.ts` | Pure functions, one per type, computing derived values from `stats` (equipment's in `equipment.ts`, classes' in `classes.ts`, characters' in `characters.ts`) |
 | `tokens.ts` | Text tokens that render derived values inside prose |
