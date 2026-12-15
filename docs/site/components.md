@@ -75,7 +75,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
-| Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
+| Facts | `Facts.tsx`, `FactsCell.tsx` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
 | Contents | `Contents.astro` | `box`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
 | Volume | `Volume.astro` | `width` `xs`–`xl`; `tone` `type`, `binding`, `rule` | The landing page's shelf of chapters and rules pages |
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
@@ -83,7 +83,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
 | Row / RowList | `EntryRow.tsx` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
-| Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
+| Callout | `Callout.tsx` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
 | Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site/templates.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
@@ -151,10 +151,10 @@ caller styles it.
   dots on a thin line, each item's lead-in term (bold or bold italic) over its
   text: smaller and lighter than the timeline. A rules page's markdown bullet
   lists render as one (`renderMarkdown`'s `throughline` option).
-- **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
+- **Facts** (`Facts.tsx`, `FactsCell.tsx`). The one label/value display, from
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
-  auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
-  rows of its own content.
+  auto-fit grid of cells (hero strips, preview traits, module facts). Its children are
+  rows of its own content. It renders from Astro and from Preact alike.
 - **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
   `layout` picks one of three: `list` is the Library's table (sortable,
   selectable rows, bookmarks, grouping; columns are the registry's
@@ -302,7 +302,7 @@ caller styles it.
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class and character spell lists (`SpellListTabs`) and detail margin `Referenced by` sections use it.
-- **Callout** (`Callout.astro`). `variant` is `note` or `read-aloud`. `note` is
+- **Callout** (`Callout.tsx`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
   an optional uppercase title in `--accent` (`<p class="callout__title">`,
   using no heading tags so detail-page outlines stay clean); spell cards and

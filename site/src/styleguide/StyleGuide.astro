@@ -58,7 +58,7 @@ import { Details, DisclosureButton } from '../components/shared/Disclosure.tsx';
 import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls.tsx';
 import Slider from '../components/shared/Slider.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
-import CalloutAstro from '../components/shared/Callout.astro';
+import Callout from '../components/shared/Callout.tsx';
 import Card from '../components/shared/Card.tsx';
 import Volume from '../components/shared/Volume.astro';
 import { SERIES_LINE, SPINE_WIDTHS, TITLE_LINE, spineLine, spineLines } from '../lib/shared/volume.ts';
@@ -79,7 +79,7 @@ import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import { readTokens, resolveToken, tokensIn, type TokenDecl } from './design-tokens.ts';
 import { entryNames as namesOf, loadLibrary, type Entry } from '../lib/data/library.ts';
 import { readFileSync } from 'node:fs';
-import Facts from '../components/shared/Facts.astro';
+import Facts from '../components/shared/Facts.tsx';
 import DataTable from '../components/shared/DataTable.tsx';
 import { escapeHtml } from '../lib/entries/markdown.ts';
 import primitivesCss from '../styles/tokens/primitives.css?raw';
@@ -365,15 +365,15 @@ const modes = ['screen', 'capture'] as const;
       <h3>Callout</h3>
       <p class="measure">A tinted inset box with an uppercase title in the entry's accent and no heading tags.</p>
       <div data-type="spell">
-        <CalloutAstro title="Using a higher-level spell slot">
+        <Callout title="Using a higher-level spell slot">
           <p>The damage increases by 1d6 for each spell slot level above 3.</p>
-        </CalloutAstro>
+        </Callout>
       </div>
       <p class="measure"><code>read-aloud</code> is the italic boxed text a part reads out, with an accent bar.</p>
       <div data-type="encounter">
-        <CalloutAstro variant="read-aloud">
+        <Callout variant="read-aloud">
           <p>Torchlight gutters on the cistern's green water. Something below shifts.</p>
-        </CalloutAstro>
+        </Callout>
       </div>
 
       <h3>Sheet and PageHero</h3>

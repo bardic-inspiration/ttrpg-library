@@ -3,7 +3,7 @@
 // what points into each, its parent and child maps, and in print the diagram and then the zones.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { createContainer } from '#tests/support/container.ts';
 import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, refTargets, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
@@ -41,7 +41,7 @@ const targets = refTargets(all, [rules]);
 const strip = (html: string) => html.replace(/ data-astro-cid-\w+/g, '');
 const map = (id: string) => all.find(({ entry }) => entry.type === 'map' && entry.id === id)!;
 const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen') =>
-  strip(await (await AstroContainer.create()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagram: diagrams.get(loaded.entry.id) } }));
+  strip(await (await createContainer()).renderToString(EntryTemplate, { props: { ...loaded, names, paths, mode, diagram: diagrams.get(loaded.entry.id) } }));
 
 describe('a dungeon map with a room map within its third zone', async () => {
   const cistern = map('sunken-cistern');

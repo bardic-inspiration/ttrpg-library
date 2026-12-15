@@ -23,7 +23,7 @@ import Toast from '#site/components/shared/Toast.astro';
 import { Chip, PressButton, Segmented, SortButton } from '#site/components/shared/Controls.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
 import Count from '#site/components/shared/Count.tsx';
-import CalloutAstro from '#site/components/shared/Callout.astro';
+import Callout from '#site/components/shared/Callout.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
 
@@ -347,13 +347,12 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 
-  it('renders a callout with and without a title, and a read-aloud one', async () => {
-    const container = await AstroContainer.create();
-    expect(await container.renderToString(CalloutAstro, { props: { title: 'At higher levels' }, slots: { default: '<p>More damage.</p>' } })).toBe(
+  it('renders a callout with and without a title, and a read-aloud one', () => {
+    expect(renderToString(h(Callout, { title: 'At higher levels' }, h('p', null, 'More damage.')))).toBe(
       '<div class="callout"><p class="callout__title">At higher levels</p><div class="callout__body"><p>More damage.</p></div></div>',
     );
-    expect(await container.renderToString(CalloutAstro, { slots: { default: 'Plain note.' } })).toBe('<div class="callout"><div class="callout__body">Plain note.</div></div>');
-    expect(await container.renderToString(CalloutAstro, { props: { variant: 'read-aloud' }, slots: { default: 'Read this.' } })).toBe(
+    expect(renderToString(h(Callout, {}, 'Plain note.'))).toBe('<div class="callout"><div class="callout__body">Plain note.</div></div>');
+    expect(renderToString(h(Callout, { variant: 'read-aloud' }, 'Read this.'))).toBe(
       '<div class="callout callout--read-aloud"><div class="callout__body">Read this.</div></div>',
     );
   });
