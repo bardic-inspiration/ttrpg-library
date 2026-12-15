@@ -6,13 +6,10 @@ import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, ty
 import {
   PROJECT_ROOT,
   RULESETS_ROOT,
-  formatErrors,
-  loadComponentValidator,
   loadEnvelopeValidator,
   loadRegistry,
   loadRuleset,
   loadRulesValidators,
-  validateWithText,
   type LoadedRuleset,
 } from './schema.ts';
 import type { EntryBody, EntryHead } from '#lib/library-index.ts';
@@ -22,7 +19,9 @@ import { termMatcher } from '#lib/text.ts';
 import { HOMEBREW, isOfficial, PUBLISHER } from '#rulesets/module.ts';
 import { accepts, checkLicenses, type Licenses } from '#lib/licenses.ts';
 import { directivesAt, textDirectivesProblems, typeDirectives } from '#lib/directives/registry.ts';
-import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, stringsIn } from './text.ts';
+import { runChecks, type CheckContext, type EntryChecks } from '#lib/check/index.ts';
+import { formatErrors, validateWithText } from '#lib/check/schema.ts';
+import { defaultBlocklist, loadCheckContext } from './context.ts';
 import { listEntryFiles } from './walk.ts';
 
 export interface ValidationError {
@@ -86,9 +85,6 @@ export interface ValidateOptions {
   registry?: Record<string, { types: Record<string, unknown> }>;
 }
 
-let defaultBlocklistCache: Promise<ReturnType<typeof termMatcher>> | undefined;
-const defaultBlocklist = () => (defaultBlocklistCache ??= loadBlocklist(PROJECT_ROOT).then(termMatcher));
-
 let defaultLicensesCache: Promise<Licenses> | undefined;
 const defaultLicenses = () => (defaultLicensesCache ??= loadLicenses(PROJECT_ROOT));
 
@@ -125,7 +121,6 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
   const issues: FileIssue[] = [];
   const error = (file: string, message: string) => issues.push({ level: 'error', file, message });
   const envelope = await loadEnvelopeValidator();
-  const componentEnvelope = await loadComponentValidator();
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
   const blocklist = await defaultBlocklist();
@@ -173,6 +168,17 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     rulesLinks.push({ data: loaded.data, linkable: loaded.linkable, rel: `rulesets/${id}` });
   }
 
+  // One check context per ruleset (lib/check/index.ts), built when its first entry needs it.
+  const contexts = new Map<string, CheckContext>();
+  const checkContext = async (id: string, ruleset: LoadedRuleset): Promise<CheckContext> => {
+    let context = contexts.get(id);
+    if (!context) {
+      context = (await loadCheckContext(id, { rulesetsRoot, registry: registry as CheckContext['registry'], ruleset, rules: rules.find((r) => r.ruleset === id) }))!;
+      contexts.set(id, context);
+    }
+    return context;
+  };
+
   for (const contentFile of files) {
     const file = repoPath(contentFile);
     let data: unknown;
@@ -182,31 +188,30 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
       error(file, `invalid JSON: ${(e as Error).message}`);
       continue;
     }
-    // A component has its own envelope (docs/content-model.md#components), chosen by its ruleset's definition.
-    const head = (typeof data === 'object' && data !== null ? data : {}) as { ruleset?: unknown; type?: unknown };
+    const head = (typeof data === 'object' && data !== null ? data : {}) as { ruleset?: unknown };
     if (typeof head.ruleset === 'string' && !rulesets.has(head.ruleset)) {
       rulesets.set(head.ruleset, registry[head.ruleset] ? await loadRuleset(head.ruleset, rulesetsRoot) : undefined);
     }
-    const componentType =
-      typeof head.ruleset === 'string' && typeof head.type === 'string'
-        ? rulesets.get(head.ruleset)?.module.definition.components?.find((c) => c.type === head.type)
-        : undefined;
-    const validateEnvelope = componentType ? componentEnvelope : envelope;
-    const envelopeResult = validateWithText(validateEnvelope, data);
-    if (!envelopeResult.valid) {
-      for (const message of formatErrors(validateEnvelope.errors)) error(file, message);
-      continue;
+    const loadedRuleset = typeof head.ruleset === 'string' ? rulesets.get(head.ruleset) : undefined;
+    let checks: EntryChecks;
+    if (loadedRuleset) {
+      checks = runChecks(data, await checkContext(head.ruleset as string, loadedRuleset));
+    } else {
+      // No ruleset to check against: the entry's envelope is still checked, then the ruleset is reported unknown.
+      const result = validateWithText(envelope, data);
+      checks = { issues: formatErrors(envelope.errors).map((message) => ({ level: 'error', message })), texts: [], stage: result.valid ? 'unknown' : 'envelope' };
+      if (!result.valid) checks.stage = 'envelope';
     }
+    for (const { level, message } of checks.issues) issues.push({ level, file, message });
+    if (checks.stage === 'envelope') continue;
     const entry = data as ValidComponent['entry'] & { summary?: string };
-    for (const { path, text } of envelopeResult.texts) for (const message of checkMarkdown(path, text)) error(file, message);
-    for (const message of checkBlocklist(entry, blocklist)) error(file, message);
-    for (const message of checkPlaceholders(entry)) error(file, message);
     // An imported entry's license is one the source allowlist accepts for imports (docs/licensing.md#source-allowlist).
     const license = (entry.meta as { source?: { license?: { id: string } } }).source?.license;
     if (license && !accepts(licenses, 'import', license.id)) {
       error(file, `meta.source.license.id: "${license.id}" isn't a license config/licenses.json accepts for imports (${licenses.kinds.import?.join(', ')})`);
     }
     const official = isOfficial(entry);
+    const componentType = loadedRuleset?.module.definition.components?.find((c) => c.type === entry.type);
     heads.push({
       file,
       ruleset: entry.ruleset,
@@ -225,67 +230,17 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     if (pathError) error(file, pathError);
     issues.push(...(await checkImage({ ...entry, file }, assetsRoot)));
 
-    if (!rulesets.has(entry.ruleset)) {
-      rulesets.set(entry.ruleset, registry[entry.ruleset] ? await loadRuleset(entry.ruleset, rulesetsRoot) : undefined);
-    }
-    const ruleset = rulesets.get(entry.ruleset);
-    if (!ruleset) {
+    if (!loadedRuleset) {
       error(file, `ruleset: unknown ruleset "${entry.ruleset}"; it needs a rulesets/${entry.ruleset}/ folder and a config/types.json entry`);
       continue;
     }
-    const validateStats = ruleset.stats.get(entry.type);
-    // An extension is an entry of a rules type that takes them (docs/rulesets.md#rules-data).
+    const ruleset = loadedRuleset;
     const rulesType = ruleset.module.definition.rules?.find((r) => r.type === entry.type);
-    if (rulesType && !rulesType.extensions) {
-      error(file, `type: "${entry.type}" is a rules type that takes no extensions; its rules are kept in rulesets/${entry.ruleset}/rules/`);
-      continue;
-    }
-    const known = componentType ? true : (ruleset.module.definition.types.includes(entry.type) || rulesType) && registry[entry.ruleset]?.types[entry.type];
-    if (componentType && !validateStats) {
-      error(file, `type: component type "${entry.type}" for ${entry.ruleset} has no schema; it needs schemas/${entry.type}.schema.json`);
-      continue;
-    }
-    if (!known || !validateStats) {
-      error(file, `type: unknown type "${entry.type}" for ${entry.ruleset}; it must be listed in ruleset.json, have a schema, and have a config/types.json entry`);
-      continue;
-    }
-    if (rulesType && official) error(file, `author: an extension is homebrew; the ruleset's official rules are kept in rulesets/${entry.ruleset}/rules/ as primitives`);
-    // The publisher is named by "publisher", so official content is told apart in one way (docs/content-model.md#source-and-author).
-    if (entry.author === ruleset.module.definition.publisher) {
-      error(file, `author: "${entry.author}" is the ruleset's publisher; write "${PUBLISHER}" for official content`);
-    }
-    // "homebrew" is the author filter's value for all homebrew, so no entry may take it as a name.
-    // The Library's filters fold author keys to lowercase, so any casing of a reserved value collides with it.
-    const folded = typeof entry.author === 'string' ? entry.author.toLowerCase() : undefined;
-    if (folded === HOMEBREW) error(file, `author: "${entry.author}" is reserved for the Library's Homebrew filter; credit a name`);
-    if (folded === PUBLISHER && entry.author !== PUBLISHER) error(file, `author: "${entry.author}" is reserved for official content, written "${PUBLISHER}"; credit a name`);
     if (license && entry.author !==(entry.meta as { source: { license: { author: string } } }).source.license.author) {
       error(file, `author: an imported entry's author is its license's, "${(entry.meta as { source: { license: { author: string } } }).source.license.author}"`);
     }
-    const statsResult = validateWithText(validateStats, entry.stats, 'stats');
-    if (!statsResult.valid) {
-      for (const message of formatErrors(validateStats.errors, 'stats')) error(file, message);
-      continue;
-    }
-    const { allow } = typeDirectives(registry as Parameters<typeof typeDirectives>[0], entry.ruleset, entry.type);
-    for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text, directivesAt(path, entry.stats, allow))) error(file, message);
-    // A {ref:…} token renders only in text fields (docs/content-model.md#references); anywhere else it would show as typed.
-    const textPaths = new Set(statsResult.texts.map((t) => t.path));
-    const plain = [
-      { path: 'name', text: entry.name },
-      ...(entry.summary === undefined ? [] : [{ path: 'summary', text: entry.summary }]),
-      ...stringsIn(entry.stats, 'stats').filter((s) => !textPaths.has(s.path)),
-    ];
-    for (const { path } of plain.filter(({ text }) => new RegExp(REF_TOKEN.source).test(text))) {
-      error(file, `${path}: a {ref:…} token works only in text fields (rules text and description)`);
-    }
-    // Official content is literal (docs/content-model.md#srd-and-custom-entries): its deviations and authored
-    // numbers match the published text, so the ruleset's review warnings are skipped.
+    if (checks.stage !== 'done') continue;
     const rulesData = rules.find((r) => r.ruleset === entry.ruleset);
-    for (const issue of ruleset.module.check(entry.type, entry.stats, rulesData, { official })) {
-      if (official && issue.level === 'warning') continue;
-      issues.push({ level: issue.level, file, message: `${issue.path}: ${issue.message}` });
-    }
     // A map's diagram is checked against its zones, so only once its stats pass (docs/content-model.md#map-diagrams).
     if (entry.type === MAP_TYPE) {
       const zones = (entryZones(entry.stats) ?? []).map((zone) => zone.id);
@@ -300,7 +255,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     const valid = {
       file: contentFile,
       derived: ruleset.module.derive(entry.type, entry.stats, rulesData),
-      texts: [...envelopeResult.texts, ...statsResult.texts],
+      texts: checks.texts,
     };
     if (componentType) components.push({ ...valid, entry, parents: componentType.parents });
     else entries.push({ ...valid, entry: entry as ValidEntry['entry'] });
