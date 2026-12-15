@@ -259,3 +259,53 @@
     display: none;
   }
 }
+
+/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
+@layer components {
+  .create-lock[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  .parts-bin,
+  .rescale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .parts-bin__results,
+  .parts-bin__parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .parts-bin__parts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .parts-bin__title {
+    margin: 0;
+  }
+  .parts-bin__type,
+  .parts-bin__why,
+  .parts-bin__empty,
+  .neighbours__why {
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .parts-bin__status {
+    margin: 0;
+    min-block-size: var(--space-m);
+  }
+  .rescale__changes {
+    margin: 0;
+    padding-inline-start: var(--space-m);
+  }
+  .rescale__actions {
+    display: flex;
+    gap: var(--space-xs);
+  }
+}

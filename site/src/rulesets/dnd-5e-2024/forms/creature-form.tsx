@@ -9,6 +9,7 @@ import RepeatList from '#site/components/shared/RepeatList.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
+import LockToggle, { lockItem } from '#site/components/create/LockToggle.tsx';
 import { actionBlock } from '../lib/creature.ts';
 import { blankAction } from './creature.ts';
 import type { FormProps } from './types.ts';
@@ -126,6 +127,7 @@ function ActionSection({ id, title, list, stats, ctx, update }: { id: string; ti
       <RepeatList
         label={title}
         field={list}
+        lock={lockItem(list, title.toLowerCase().replace(/s$/, ''))}
         noun={title.toLowerCase().replace(/s$/, '')}
         items={stats[list] ?? []}
         create={() => blankAction(list === 'traits' ? 'other' : 'melee-attack')}
@@ -192,6 +194,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
         <TextField label="Alignment" value={stats.alignment} onChange={(alignment) => update({ alignment: alignment ?? '' })} />
         <TextField label="Short name" hint="What prose calls it after “The”" value={stats.shortName} onChange={(shortName) => update({ shortName })} />
         <Slider id="create-cr" label="Challenge rating" min={0} max={CRS.length - 1} value={crIndex} valueText={crLabel(stats.cr)} onChange={(i) => update({ cr: CRS[i]! })} />
+        <LockToggle path="cr" label="challenge rating" />
         <Suggest field="dpr" />
         <Suggest field="attackBonus" />
         <Suggest field="saveDc" />
@@ -200,9 +203,11 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
 
       <Section id="defense" title="Defense">
         <NumberField id="create-ac" label="Armor Class" value={stats.ac?.value ?? 10} min={1} max={30} onChange={(value) => update({ ac: { ...stats.ac, value } })} />
+        <LockToggle path="ac" label="Armor Class" />
         <Suggest field="ac" />
         <TextField label="Armor note" hint="Such as natural armor" value={stats.ac?.note} onChange={(note) => update({ ac: { value: stats.ac?.value ?? 10, note } })} />
         <NumberField id="create-hd" label="Hit dice" value={stats.hitDice ?? 1} min={1} max={99} onChange={(hitDice) => update({ hitDice })} />
+        <LockToggle path="hitDice" label="hit dice" />
         <Suggest field="hp" />
         <SelectField label="Initiative proficiency" value={stats.initiative?.proficiency} options={['proficient', 'expertise'] as Proficiency[]} none="None" onChange={(proficiency) => update({ initiative: { ...stats.initiative, proficiency } })} />
         <OptionalNumber id="create-init-adjust" label="Initiative adjust" value={stats.initiative?.adjust} min={-20} max={20} start={1} onChange={(adjust) => update({ initiative: { ...stats.initiative, adjust: adjust === 0 ? undefined : adjust } })} />
@@ -232,6 +237,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
       </Section>
 
       <Section id="abilities" title="Abilities and saves">
+        <LockToggle path="abilities" label="ability scores" />
         {ABILITIES.map((ability) => (
           <NumberField key={ability} id={`create-${ability}`} label={abilityName(ability)} value={stats.abilities?.[ability] ?? 10} min={1} max={30} onChange={(value) => update({ abilities: { ...stats.abilities, [ability]: value } })} />
         ))}
@@ -309,6 +315,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
             <RepeatList
               label="Legendary actions"
               field="legendary"
+              lock={lockItem('legendary', 'legendary action')}
               noun="legendary action"
               items={legendary.items}
               create={() => blankAction()}
@@ -322,6 +329,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
 
       <Section id="spellcasting" title="Spellcasting">
         <Toggle checked={spell !== undefined} onChange={(on) => update({ spellcasting: on ? { ability: 'wis' } : undefined })}>Casts spells</Toggle>
+        <LockToggle path="spellcasting" label="spellcasting" />
         {spell && (
           <>
             <SelectField label="Spellcasting ability" value={spell.ability} options={ABILITIES} format={abilityName} onChange={(ability) => ability && update({ spellcasting: { ...spell, ability } })} />

@@ -22,9 +22,15 @@ import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
 import Neighbours, { type BorrowOption } from './Neighbours.tsx';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { suggestionsFor, type Row } from '#site/lib/create/suggestions.ts';
-import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { ACTION_LISTS } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
+import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part } from '#site/lib/create/tools.ts';
+import { rescale, type Rescaled } from '#site/lib/create/rescale.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
+import PartsBin from './PartsBin.tsx';
+import { whyNotText } from './part-reasons.ts';
+import RescaleDialog from './RescaleDialog.tsx';
+import { LockContext, type LockEnv } from './lock-env.ts';
 import { deleteDraft, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { AUTHOR_STORAGE_KEY, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
@@ -107,6 +113,9 @@ const isPhone = (): boolean => {
   }
 };
 
+const CR_FRACTIONS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
+const crText = (cr: number): string => CR_FRACTIONS[cr] ?? String(cr);
+
 const today = () => new Date().toISOString().slice(0, 10);
 const readAuthor = (): string => {
   try {
@@ -165,6 +174,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [dialog, setDialog] = useState(false);
   const [menu, setMenu] = useState(false);
   const [, bump] = useState(0);
+  const [bin, setBin] = useState(false);
+  const [rescaling, setRescaling] = useState(false);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
@@ -303,10 +314,15 @@ export default function CreatePage(props: CreatePageProps) {
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
   const { form } = loaded;
-  const change = (draft: Draft) => {
+  const commit = (draft: Draft) => {
     setHistory((now) => record(now, open.draft, Date.now()));
     setOpen({ ...open, draft });
   };
+  // An edit can move or remove a locked item, which the lock follows.
+  const change = (draft: Draft) => commit(remapLocks(open.draft, draft));
+  // A tool's change leaves every locked field and item as it was.
+  const changeByTool = (draft: Draft) => commit(keepLocked(open.draft, draft));
+  const lockEnv: LockEnv = { has: (path) => isLocked(open.draft, path), toggle: (path) => commit(toggleLock(open.draft, path)) };
   const stepBack = () => {
     const step = undoStep(history, open.draft);
     if (!step) return;
@@ -328,9 +344,9 @@ export default function CreatePage(props: CreatePageProps) {
       return {};
     }
   })();
-  const deriveFor = (stats: unknown): Record<string, unknown> => {
+  const deriveFor = (stats: unknown, ofType = type): Record<string, unknown> => {
     try {
-      return loaded.module.derive(type, stats) as Record<string, unknown>;
+      return loaded.module.derive(ofType, stats) as Record<string, unknown>;
     } catch {
       return {};
     }
@@ -357,11 +373,13 @@ export default function CreatePage(props: CreatePageProps) {
     if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
   }
   const formElement = (
-    <SuggestContext.Provider value={suggestEnv}>
-      <EditorEnvContext.Provider value={env}>
-        <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
-      </EditorEnvContext.Provider>
-    </SuggestContext.Provider>
+    <LockContext.Provider value={lockEnv}>
+      <SuggestContext.Provider value={suggestEnv}>
+        <EditorEnvContext.Provider value={env}>
+          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+        </EditorEnvContext.Provider>
+      </SuggestContext.Provider>
+    </LockContext.Provider>
   );
 
   const save = () => {
@@ -400,6 +418,8 @@ export default function CreatePage(props: CreatePageProps) {
           <Button variant="primary" onClick={save}>Save</Button>
           <Button onClick={() => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) })}>Download</Button>
           <Button onClick={copy}>Copy JSON</Button>
+          <Button onClick={() => setBin(true)}>Parts</Button>
+          {type === 'creature' && loaded.tables && <Button onClick={() => setRescaling(true)}>Rescale</Button>}
           <Button onClick={() => setMenu(!menu)}>Drafts</Button>
         </div>
         {menu && (
@@ -425,18 +445,13 @@ export default function CreatePage(props: CreatePageProps) {
             <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
           )}
           draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
-          {...(type === 'creature' && {
-            borrowable: (other: Entry): BorrowOption[] =>
-              ACTION_LISTS.flatMap((list) =>
-                ((other.stats as CreatureStats)[list] ?? []).map((item: Action) => ({
-                  label: `${item.name} (${list === 'traits' ? 'trait' : list.replace(/([A-Z])/g, ' $1').toLowerCase()})`,
-                  take: () => {
-                    const stats = open.draft.stats as CreatureStats;
-                    change({ ...open.draft, stats: { ...stats, [list]: [...(stats[list] ?? []), structuredClone(item)] } });
-                  },
-                })),
-              ),
-          })}
+          borrowable={(other: Entry): BorrowOption[] =>
+            partsOf(other)
+              .filter((part) => takes(type, part))
+              .map((part) => {
+                const reason = whyNot(open.draft, type, part);
+                return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
+              })}
         />
       )}
       <div class="create-bar">
@@ -495,6 +510,41 @@ export default function CreatePage(props: CreatePageProps) {
           {sheet !== undefined && formElement}
         </div>
       </Dialog>
+      <PartsBin
+        open={bin}
+        onClose={() => setBin(false)}
+        phone={phone}
+        records={loaded.records.filter((r) => r.ruleset === ruleset)}
+        typeLabel={(t) => (registryJson as unknown as Registry)[ruleset]?.types[t]?.label ?? t}
+        load={async (t, id) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/${t}/${id}.json`);
+          return response.ok ? ((await response.json()) as Entry) : undefined;
+        }}
+        render={(other) => {
+          const otherTemplate = templateFor((registryJson as unknown as Registry)[ruleset]?.types[other.type]?.template) as StatBlockName | undefined;
+          return otherTemplate && partsOf(other).length > 0 ? (
+            <PreviewBoundary>
+              <StatBlockView template={otherTemplate} entry={other} derived={deriveFor(other.stats, other.type)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+            </PreviewBoundary>
+          ) : null;
+        }}
+        whyNot={(part) => whyNot(open.draft, type, part)}
+        reasonText={(why) => whyNotText(why, type)}
+        takes={(part) => takes(type, part)}
+        take={(part: Part) => changeByTool(takePart(open.draft, type, part))}
+      />
+      {loaded.tables && type === 'creature' && (
+        <RescaleDialog
+          open={rescaling}
+          onClose={() => setRescaling(false)}
+          crs={balance.creature.map((row) => row.cr)}
+          current={(open.draft.stats as CreatureStats).cr}
+          locked={isLocked(open.draft, 'cr')}
+          label={crText}
+          preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path))}
+          apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
+        />
+      )}
       <Dialog id="create-problems" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
         {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (

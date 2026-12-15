@@ -12,6 +12,8 @@ export interface Draft {
   stats: unknown;
   /** The entry's other content fields (an `image`, a `source`), carried through unchanged. */
   rest: Record<string, unknown>;
+  /** Fields and repeat items the tools leave alone (docs/site/create.md#locks): `ac`, `actions.1`. Kept with the draft on the page, never in the entry. */
+  locks?: string[];
 }
 
 /** The envelope fields a save writes (`lib/create/meta.ts`). */

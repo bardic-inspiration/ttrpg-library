@@ -7,6 +7,7 @@ import { OptionalNumber, RefField, SelectField, TextField, cap, type LibraryReco
 import { StatBlockList } from '#site/components/create/StatBlockEditor.tsx';
 import { Checkbox, Toggle } from '#site/components/shared/Controls.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
+import { lockItem } from '#site/components/create/LockToggle.tsx';
 import RepeatList from '#site/components/shared/RepeatList.tsx';
 import type { FormProps } from './types.ts';
 
@@ -238,6 +239,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
         <RepeatList<ItemSpell>
           label="Spells"
           field="spells"
+          lock={lockItem('spells', 'spell')}
           noun="spell"
           items={spells}
           create={() => ({ spell: '' })}
@@ -263,6 +265,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
         <RepeatList<Modifier>
           label="Modifiers"
           field="modifiers"
+          lock={lockItem('modifiers', 'modifier')}
           noun="modifier"
           items={(stats.modifiers ?? []) as Modifier[]}
           create={() => ({ kind: 'attack-bonus', value: 1 }) as Modifier}

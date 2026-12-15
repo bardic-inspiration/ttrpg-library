@@ -1,6 +1,6 @@
 // The neighbours strip (docs/site/create.md#suggestions): the three library entries nearest the draft, each with its numbers
 // beside the draft's, the ones that differ marked. Compare opens the draft and the neighbour side by side; Borrow takes one
-// of a creature's traits or actions into the draft.
+// of its parts into the draft.
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import Button from '#site/components/shared/Button.tsx';
@@ -11,6 +11,8 @@ import type { Entry } from '#site/lib/data/library.ts';
 export interface BorrowOption {
   /** "Trait: Regeneration". */
   label: string;
+  /** Why it can't be taken into the draft, when it can't. */
+  disabled?: string;
   take: () => void;
 }
 
@@ -70,7 +72,8 @@ export default function Neighbours({ neighbours, load, render, draft, borrowable
               <ul class="neighbours__borrow">
                 {options.map((option) => (
                   <li key={option.label}>
-                    <Button onClick={() => { option.take(); setOpen(undefined); }}>{option.label}</Button>
+                    <Button disabled={option.disabled !== undefined} onClick={() => { option.take(); setOpen(undefined); }}>{option.label}</Button>
+                    {option.disabled && <span class="neighbours__why"> {option.disabled}</span>}
                   </li>
                 ))}
               </ul>

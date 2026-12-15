@@ -3,6 +3,7 @@
 import type { Ability, StatBlock, StatBlockItem } from '#rulesets/dnd-5e-2024/types.ts';
 import { TextField } from '#site/components/create/fields.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
+import { lockItem } from './LockToggle.tsx';
 import RepeatList from '#site/components/shared/RepeatList.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
 import { STAT_BLOCK_LINES, STAT_BLOCK_LISTS, blankStatBlock } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
@@ -88,6 +89,7 @@ export function StatBlockList({ id, blocks, onChange }: ListProps) {
     <RepeatList<StatBlock>
       label="Stat blocks"
       field="statBlocks"
+      lock={lockItem('statBlocks', 'stat block')}
       noun="stat block"
       items={blocks ?? []}
       create={blankStatBlock}

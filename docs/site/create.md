@@ -10,7 +10,7 @@ and item, at `<ruleset>/create/<type>/`.
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`. The page has:
 
-- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Save, Download, Copy JSON, and a Drafts menu;
+- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), and a Drafts menu;
 - a **section rail** from the form module's section list;
 - the **form column**: an Author field, then the form module's fields;
 - the **preview**: `StatBlockView` ([Templates](templates.md#templates)) rendered from the draft's entry, with `derived` from the ruleset module.
@@ -136,10 +136,39 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
   was opened from, and the draft itself, aren't counted.
 - **Neighbours**, a strip under the header: the 3 nearest rows by CR then HP (creature), level then school (spell), or category then
   rarity (item), with the numbers that differ from the draft's marked. Compare opens the draft's stat block and the neighbour's side by
-  side. Borrow, for a creature, copies one of the neighbour's traits or actions into the draft's list of the same name.
+  side. Borrow lists the neighbour's parts the draft can hold and takes the one picked, as the [parts bin](#the-parts-bin) does.
 
 The damage dice, area, save, and riders a spell or item reads as come from its prose through `hints.ts`, the same parser the calibration
 rows use.
+
+## Tools
+
+Three tools act on a draft, and none is required: every field stays editable by hand.
+
+### Locks
+
+A **Lock** toggle sits on a creature's challenge rating, Armor Class, hit dice, ability scores, and spellcasting, and on every item of a
+[RepeatList](components.md#component-reference) (`<field>.<index>`, such as `actions.1`; a legendary action is `legendary.0`). The locks are the draft's `locks`
+list (`lib/create/tools.ts`): they live with the draft on the page, are never written to the entry, and are lost on reload. A tool's change goes
+through `keepLocked`, which puts every locked field and item back as it was. A lock follows its item when the item is moved, goes with it when it is removed, and
+stays at its place when the item is edited (`remapLocks`).
+
+### The parts bin
+
+**Parts** opens a dialog (a drawer on a desktop, a bottom sheet on a phone) with a search over every entry of the library by name. An entry picked shows
+its stat block and the parts of it the draft can hold, each with a **Take** button: a creature's traits, actions, bonus actions, reactions, legendary actions, and
+spellcasting; an item's spells; and the stat blocks of a spell or an item. A creature draft takes the creature kinds, a spell draft stat blocks, and an item draft stat
+blocks and spells. Take copies the part into the end of the draft's list unchanged (`takePart`). A draft that already has spellcasting, or has it locked, can't take
+another; the button says why. A part from an SRD entry is checked like anything the author types: a proper noun it carries shows in the problems count, as the
+[originality checks](#the-editor-in-the-forms) report it.
+
+### Rescale
+
+**Rescale** (a creature) moves the draft toward another challenge rating's row of `balance.json` (`lib/create/rescale.ts`). It changes inputs only: the
+ability scores that drive the main attack and save, Armor Class, hit dice, and the dice of the damage rolls that always apply, each stepped by a die more or fewer or one
+size up or down toward the middle of the row's damage per round. A value already inside its row stays. A Multiattack's text isn't rewritten. The dialog lists each change
+with its value now and after, and says what challenge rating `estimateCr` reads the result as; Apply writes it and Cancel changes nothing. A locked field or item is left as it is, and a
+locked challenge rating keeps Rescale from running.
 
 ## Drafts
 

@@ -22,6 +22,8 @@ export interface RepeatListProps<T> {
   class?: string;
   /** The create page's path for the list; item `i` is `<field>.<i>`, which a preview line names to reach it. */
   field?: string;
+  /** A lock per item, which the create page's tools respect; none shows without it. */
+  lock?: (item: T, index: number) => ComponentChildren;
 }
 
 /** `items` with the one at `from` moved to `to`. */
@@ -32,7 +34,7 @@ export function move<T>(items: T[], from: number, to: number): T[] {
   return next;
 }
 
-export default function RepeatList<T>({ label, noun, items, render, summary, onChange, create, class: extra, field }: RepeatListProps<T>) {
+export default function RepeatList<T>({ label, noun, items, render, summary, onChange, create, class: extra, field, lock }: RepeatListProps<T>) {
   // The index of the item just added, which opens so its fields can be filled.
   const [fresh, setFresh] = useState<number | undefined>();
   return (
@@ -44,6 +46,7 @@ export default function RepeatList<T>({ label, noun, items, render, summary, onC
               <div class="repeat-list__body">{render(item, i)}</div>
             </Details>
             <div class="repeat-list__tools">
+              {lock?.(item, i)}
               <Button variant="ghost" label={`Move ${noun} ${i + 1} up`} disabled={i === 0} onClick={() => onChange(move(items, i, i - 1))}>↑</Button>
               <Button variant="ghost" label={`Move ${noun} ${i + 1} down`} disabled={i === items.length - 1} onClick={() => onChange(move(items, i, i + 1))}>↓</Button>
               <Button variant="ghost" label={`Remove ${noun} ${i + 1}`} onClick={() => onChange(items.filter((_, at) => at !== i))}>×</Button>
