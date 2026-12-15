@@ -609,7 +609,7 @@ export default function CreatePage(props: CreatePageProps) {
           start={startFromChoice}
         />
       )}
-      <Dialog id="create-problems" label="Problems" open={dialog} onClose={() => setDialog(false)}>
+      <Dialog id="create-problems" class="create-dialog" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
         {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
           <ul class="create-problems">

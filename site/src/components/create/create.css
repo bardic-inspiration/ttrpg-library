@@ -93,8 +93,18 @@
     align-items: center;
     gap: var(--space-xs);
   }
+  .create-field__notes li {
+    padding: var(--space-3xs) var(--space-xs);
+    border-inline-start: var(--space-3xs) solid var(--color-rule-strong);
+    background: var(--color-sheet-inset);
+  }
   .create-field__notes [data-level='error'] {
     color: var(--color-text);
+    border-inline-start-color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
+  }
+  .create-field__notes {
+    margin-block-start: var(--space-3xs);
   }
   .create-chips,
   .create-add,
@@ -113,10 +123,28 @@
     gap: var(--space-s);
   }
 
+  /* The create page's dialogs: the raised sheet, in the dialog's centre placement. */
+  .dialog.create-dialog {
+    margin: auto;
+    inline-size: min(var(--create-dialog-width), 100vw - var(--space-m));
+    max-block-size: 90dvb;
+    overflow: auto;
+    padding: var(--space-m);
+    border-radius: var(--radius-4);
+    background: var(--color-sheet);
+    box-shadow: var(--shadow-float);
+  }
+  .dialog.create-dialog h2 {
+    margin-block: 0 var(--space-s);
+  }
+  .create-problems {
+    padding-inline-start: var(--space-m);
+  }
   .create-problems li[data-level='error'] {
     font-weight: var(--font-weight-strong);
   }
   .create-json {
+    margin-block: var(--space-s);
     max-height: var(--create-json-height);
     overflow: auto;
   }
@@ -207,12 +235,15 @@
   .neighbours__facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-xs);
+    gap: var(--space-3xs) var(--space-s);
     margin: 0;
   }
   .neighbours__facts dt {
     display: inline;
     color: var(--color-text-secondary);
+  }
+  .neighbours__facts dt {
+    margin-inline-end: var(--space-2xs);
   }
   .neighbours__facts dd {
     display: inline;

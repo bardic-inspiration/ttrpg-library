@@ -58,7 +58,7 @@ export default function Neighbours({ neighbours, load, render, draft, borrowable
           </li>
         ))}
       </ul>
-      <Dialog id="create-neighbour" label={open?.mode === 'borrow' ? 'Borrow' : 'Compare'} open={open !== undefined} onClose={() => setOpen(undefined)}>
+      <Dialog id="create-neighbour" class="create-dialog" label={open?.mode === 'borrow' ? 'Borrow' : 'Compare'} open={open !== undefined} onClose={() => setOpen(undefined)}>
         {open?.mode === 'compare' && (
           <div class="neighbours__compare">
             <div>{draft}</div>
