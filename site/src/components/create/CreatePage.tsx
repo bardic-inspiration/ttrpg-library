@@ -462,7 +462,7 @@ export default function CreatePage(props: CreatePageProps) {
         <div class="create-header__actions">
           <Button variant="ghost" onClick={stepBack} disabled={history.past.length === 0}>Undo</Button>
           <Button variant="ghost" onClick={stepForward} disabled={history.future.length === 0}>Redo</Button>
-          <Button variant="primary" onClick={save}>Save</Button>
+          <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
           <Button onClick={() => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) })}>Download</Button>
           <Button onClick={copy}>Copy JSON</Button>
           <Button onClick={() => setBin(true)}>Parts</Button>
@@ -533,7 +533,10 @@ export default function CreatePage(props: CreatePageProps) {
         ref={previewRef}
         onClick={(event) => {
           const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-          if (line) select(line);
+          if (!line) return;
+          // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
+          if ((event.target as Element).closest('a')) event.preventDefault();
+          select(line);
         }}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return;

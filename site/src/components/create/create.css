@@ -23,10 +23,11 @@
     flex-wrap: var(--create-header-wrap);
     gap: var(--space-xs);
     max-inline-size: 100%;
-    overflow-x: auto;
   }
-  .create-header__actions > .button {
-    flex: none;
+  /* The phone's Form | Preview bar holds Problems and Save, so the header drops its copies there. */
+  .create-header .create-header__problems,
+  .create-header .create-header__save {
+    display: var(--create-header-repeat-display);
   }
   .create-drafts {
     flex-basis: 100%;
