@@ -58,6 +58,24 @@ describe('chapterGroups', () => {
     expect(groups).toEqual([{ label: MORE, chapters: [{ type: 'creature', plural: 'Creatures', count: 2 }] }]);
     expect(chapterGroups(fixture, 'missing', [rec('creature')])).toEqual([]);
   });
+
+  it('orders variant-rule first in the dnd-5e-2024 Variant Rules group ahead of condition and equipment', () => {
+    const groups = chapterGroups(registry, 'dnd-5e-2024', [
+      { ruleset: 'dnd-5e-2024', type: 'equipment', author: 'publisher' },
+      { ruleset: 'dnd-5e-2024', type: 'condition', author: 'publisher' },
+      { ruleset: 'dnd-5e-2024', type: 'variant-rule', author: 'ann' },
+    ]);
+    expect(groups).toEqual([
+      {
+        label: MORE,
+        chapters: [
+          { type: 'variant-rule', plural: 'Variant Rules', count: 1 },
+          { type: 'condition', plural: 'Conditions', count: 1 },
+          { type: 'equipment', plural: 'Equipment', count: 1 },
+        ],
+      },
+    ]);
+  });
 });
 
 describe('sourceList', () => {

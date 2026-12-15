@@ -160,6 +160,35 @@ describe('marginLinkSections (docs/site/detail.md#detail-page)', () => {
     expect(sections[0]!.tabs).toBeUndefined();
     expect(sections[0]!.entries.map((e) => e.name)).toEqual(['Wand of Frost Lances']);
   });
+
+  it('tabs Required by across multiple entry categories while keeping its label and source-first order, and renders Affects as rule chips', () => {
+    const travel = ruleTarget('travel', 'Travel');
+    const hexCrawl = entryTarget('3d6-hex-crawl', '3D6 Hex Crawl', 'hb-a', 'Homebrew A', false, 'variant-rule');
+    const stalker = entryTarget('frost-stalker', 'Frost Stalker', 'hb-b', 'Homebrew B', false, 'creature');
+    const ambush = entryTarget('blizzard-ambush', 'Blizzard Ambush', 'hb-a', 'Homebrew A', false, 'encounter');
+    const hexMap = entryTarget('whispering-pines', 'Whispering Pines', 'hb-a', 'Homebrew A', false, 'map');
+
+    const sections = marginLinkSections(
+      [
+        { label: 'Affects', targets: [travel] },
+        { label: 'Requires', targets: [hexCrawl] },
+      ],
+      [{ label: 'Required by', targets: [stalker, ambush, hexMap] }],
+      hbA,
+      'References',
+    );
+    expect(sections.map((s) => s.label)).toEqual(['Affects', 'Requires', 'Required by']);
+    expect(sections[0]!.rules.map((r) => r.name)).toEqual(['Travel']);
+    expect(sections[1]!.entries.map((e) => isDifferentSource(e, hbA))).toEqual([false]);
+    const requiredBy = sections[2]!;
+    expect(requiredBy.entries).toEqual([]);
+    expect(requiredBy.tabs?.map((t) => ({ id: t.id, label: t.label, names: t.entries.map((e) => e.name) }))).toEqual([
+      { id: 'creatures', label: 'Creatures', names: ['Frost Stalker'] },
+      { id: 'adventures', label: 'Adventures', names: ['Blizzard Ambush', 'Whispering Pines'] },
+    ]);
+    expect(isDifferentSource(requiredBy.tabs![0]!.entries[0]!, hbA)).toBe(true);
+    expect(requiredBy.tabs![1]!.entries.map((e) => isDifferentSource(e, hbA))).toEqual([false, false]);
+  });
 });
 
 describe('initMarginMore (docs/site/detail.md#detail-page)', () => {

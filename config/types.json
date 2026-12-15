@@ -6,7 +6,8 @@
     "chapters": [
       { "label": "Bestiary & magic", "types": ["creature", "spell", "item"] },
       { "label": "Character options", "types": ["class", "subclass", "species", "background", "feat"] },
-      { "label": "Adventures", "types": ["module", "map", "encounter", "character"] }
+      { "label": "Adventures", "types": ["module", "map", "encounter", "character"] },
+      { "label": "Variant Rules", "types": ["variant-rule", "condition", "equipment"] }
     ],
     "quickReference": [
       { "label": "Conditions", "type": "condition" },
@@ -459,7 +460,7 @@
         "view": "cards",
         "filters": [
           { "path": "stats.mode", "control": "chips" },
-          { "path": "stats.domain", "control": "checkboxes" },
+          { "path": "stats.domain", "control": "chips" },
           { "path": "stats.complexity", "control": "chips" }
         ],
         "summaryField": "stats.mode",
