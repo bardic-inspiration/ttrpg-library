@@ -1,5 +1,6 @@
-// A test aid for the create forms' /evaluate rounds (docs/site/create.md#round-trip), not an npm script:
-// `EVAL_OUT=out.json npx vitest run --config scripts/evaluate-create/vitest.config.ts` measures the forms over set 1 and the SRD corpus
+// A test aid for the create forms' /evaluate rounds (docs/site/create.md#round-trip), not an npm script. It lives under tests/ because it
+// imports site code, which scripts/ may not:
+// `EVAL_OUT=out.json npx vitest run --config tests/evaluate-create/vitest.config.ts` measures the forms over set 1 and the SRD corpus
 // and writes the numbers a round scores from (default `snapshots/evaluate/round-1.json`). It runs under vitest because the forms import CSS.
 import { it } from 'vitest';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
