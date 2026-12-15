@@ -11,6 +11,7 @@ import { currentLink, sourcePath } from '#site/lib/shell/sidebar.ts';
 import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
+import DrawerAccount from '../auth/DrawerAccount.tsx';
 import Count from '../shared/Count.tsx';
 
 interface Props {
@@ -31,6 +32,9 @@ const here = (link: string) => (link === current ? 'page' : undefined);
   <a class="contents__brand" href={url(landing)}>
     <img class="contents__logo" src={logo.src} width={logo.width} height={logo.height} alt="Library 5e" />
   </a>
+  <div class="contents__account">
+    <DrawerAccount client:load base={url()} />
+  </div>
   <ul class="contents__list">
     <li><a class="contents__link" href={url(landing)} aria-current={here(landing)}>Library home</a></li>
   </ul>

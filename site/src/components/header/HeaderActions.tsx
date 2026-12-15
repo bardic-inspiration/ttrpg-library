@@ -14,8 +14,11 @@ import { phraseBook } from '#site/lib/data/phrases.ts';
 import { typeKey } from '#site/lib/data/type-key.ts';
 import { collectionTarget, setTarget, type TargetEntry } from '#site/lib/collection/selection.ts';
 import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/data/library-view.ts';
+import { OPEN_AUTH_DIALOG_EVENT, type AuthDialogMode, type OpenAuthDialogDetail } from '#site/lib/auth/dialog-event.ts';
 import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/search/search.ts';
 import SearchIcon from '#site/icons/Search.tsx';
+import AccountMenu from '../auth/AccountMenu.tsx';
+import AuthDialog from '../auth/AuthDialog.tsx';
 import CollectionDrawer, { type CollectionEntry } from '../collection/CollectionDrawer.tsx';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
 import SetActions from '../export/SetActions.tsx';
@@ -64,7 +67,10 @@ export default function HeaderActions({
   const [ready, setReady] = useState(initial);
   const [view, setView] = useState<LibraryView | undefined>(() => (library ? currentView() : undefined));
   const [recentOpen, setRecentOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthDialogMode>('signin');
   const lastTrigger = useRef<HTMLElement | null>(null);
+  const authTrigger = useRef<HTMLElement | null>(null);
   const collection = useCollection();
 
   useEffect(() => {
@@ -91,11 +97,23 @@ export default function HeaderActions({
       lastTrigger.current = detail?.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       setRecentOpen(true);
     };
+    const onOpenAuth = (event: Event) => {
+      const detail = (event as CustomEvent<OpenAuthDialogDetail>).detail;
+      const candidate = detail?.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      // If opened from inside the mobile contents drawer, return focus to the menu button once closed.
+      authTrigger.current = candidate?.closest('#contents')
+        ? document.querySelector<HTMLElement>('.site-header__menu')
+        : candidate;
+      setAuthMode(detail?.mode ?? 'signin');
+      setAuthOpen(true);
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener(OPEN_RECENT_EVENT, onOpenRecent);
+    window.addEventListener(OPEN_AUTH_DIALOG_EVENT, onOpenAuth);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener(OPEN_RECENT_EVENT, onOpenRecent);
+      window.removeEventListener(OPEN_AUTH_DIALOG_EVENT, onOpenAuth);
     };
   }, []);
 
@@ -150,8 +168,15 @@ export default function HeaderActions({
           />
         </div>
       )}
+      {ready && <AccountMenu base={base} />}
       {ready && (
         <>
+          <AuthDialog
+            open={authOpen}
+            initialMode={authMode}
+            onClose={() => setAuthOpen(false)}
+            returnFocus={() => authTrigger.current}
+          />
           <RecentSearches
             open={recentOpen}
             onClose={() => setRecentOpen(false)}
