@@ -1,0 +1,44 @@
+{
+  "creature": {
+    "jackal": "SRD · simplest beast",
+    "swarm-of-rats": "SRD · swarm",
+    "troll": "SRD · regeneration, bonus action, loathsome limbs",
+    "gelatinous-cube": "SRD · ooze, prose-heavy engulf",
+    "mage": "SRD · spellcaster",
+    "adult-bronze-dragon": "SRD · legendary, lair, breath weapon",
+    "coffin-rat": "Homebrew · simplest",
+    "goblin-cutthroat": "Homebrew · gear, descriptors",
+    "goblin-warren-king": "Homebrew · reactions, short name",
+    "bonewright-colossus": "Homebrew · construct, vulnerabilities",
+    "blossom-regent": "Homebrew · fey spellcaster",
+    "elder-nightlord": "Homebrew · most complex entry in the library"
+  },
+  "spell": {
+    "fire-bolt": "SRD · cantrip, cantrip upgrade",
+    "shield": "SRD · reaction trigger",
+    "fog-cloud": "SRD · concentration, area, higher levels",
+    "tiny-hut": "SRD · ritual, material",
+    "summon-dragon": "SRD · embedded stat block",
+    "teleport": "SRD · longest, table",
+    "echo-step": "Homebrew · cantrip",
+    "silverflare": "Homebrew · higher levels",
+    "turn-aside": "Homebrew · reaction trigger",
+    "grave-warden": "Homebrew · concentration, material",
+    "mass-wither": "Homebrew · level 8",
+    "capricious-pranks": "Homebrew · long, concentration"
+  },
+  "item": {
+    "ring-of-swimming": "SRD · simplest",
+    "wand-of-fireballs": "SRD · charges, spells",
+    "weapon-1-2-or-3": "SRD · rarity variants, modifiers, any base",
+    "vorpal-sword": "SRD · weapon, prose-heavy",
+    "berserker-axe": "SRD · cursed",
+    "figurine-of-wondrous-power": "SRD · embedded stat blocks, varies",
+    "elixir-of-brief-courage": "Homebrew · potion",
+    "gravekeeper-candle": "Homebrew · common wondrous",
+    "stalwart-breastplate": "Homebrew · armor",
+    "garrote-of-mourning-silk": "Homebrew · weapon, modifiers",
+    "crown-of-the-blood-cathedral": "Homebrew · charges, spells, modifiers",
+    "fang-of-the-first-night": "Homebrew · cursed, spells, modifiers"
+  }
+}

@@ -1,0 +1,1604 @@
+{
+  "fixtures": [
+    {
+      "tag": "SRD · simplest beast",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "jackal",
+        "name": "Jackal",
+        "summary": "A small wild dog that hunts in packs.",
+        "stats": {
+          "size": [
+            "small"
+          ],
+          "creatureType": "beast",
+          "alignment": "unaligned",
+          "ac": {
+            "value": 12
+          },
+          "hitDice": 1,
+          "speed": {
+            "walk": 40
+          },
+          "abilities": {
+            "str": 8,
+            "dex": 15,
+            "con": 11,
+            "int": 3,
+            "wis": 12,
+            "cha": 6
+          },
+          "skills": {
+            "perception": "expertise",
+            "stealth": "proficient"
+          },
+          "senses": {
+            "darkvision": 90
+          },
+          "languages": {
+            "spoken": []
+          },
+          "cr": 0,
+          "actions": [
+            {
+              "name": "Bite",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "1d4",
+                  "ability": "str",
+                  "type": "piercing"
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              133
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "SRD · swarm",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "swarm-of-rats",
+        "name": "Swarm of Rats",
+        "summary": "A swarm of rats that bites anything in its space.",
+        "stats": {
+          "size": [
+            "medium"
+          ],
+          "creatureType": "beast",
+          "swarm": "tiny",
+          "alignment": "unaligned",
+          "ac": {
+            "value": 10
+          },
+          "hitDice": 4,
+          "speed": {
+            "walk": 30,
+            "climb": 30
+          },
+          "abilities": {
+            "str": 9,
+            "dex": 11,
+            "con": 9,
+            "int": 2,
+            "wis": 10,
+            "cha": 3
+          },
+          "saveProficiencies": [
+            "dex"
+          ],
+          "resistances": [
+            "bludgeoning",
+            "piercing",
+            "slashing"
+          ],
+          "immunities": {
+            "conditions": [
+              {
+                "ref": "condition/charmed"
+              },
+              {
+                "ref": "condition/frightened"
+              },
+              {
+                "ref": "condition/grappled"
+              },
+              {
+                "ref": "condition/paralyzed"
+              },
+              {
+                "ref": "condition/petrified"
+              },
+              {
+                "ref": "condition/prone"
+              },
+              {
+                "ref": "condition/restrained"
+              },
+              {
+                "ref": "condition/stunned"
+              }
+            ]
+          },
+          "senses": {
+            "darkvision": 30
+          },
+          "languages": {
+            "spoken": []
+          },
+          "cr": 0.25,
+          "traits": [
+            {
+              "name": "Swarm",
+              "kind": "other",
+              "text": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny rat. The swarm can't regain {ref:glossary/hit-points} or gain {ref:glossary/temporary-hit-points}."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Bites",
+              "kind": "melee-attack",
+              "ability": "dex",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "2d4",
+                  "type": "piercing"
+                }
+              ],
+              "onHit": "or {dmg:1d4:piercing} if the swarm is {ref:glossary/bloodied}."
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              133
+            ]
+          },
+          "updatedAt": "2026-11-09"
+        }
+      }
+    },
+    {
+      "tag": "SRD · regeneration, bonus action, loathsome limbs",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "troll",
+        "name": "Troll",
+        "summary": "A hulking giant that regenerates its wounds unless burned or dissolved, and whose severed limbs keep fighting.",
+        "stats": {
+          "size": [
+            "large"
+          ],
+          "creatureType": "giant",
+          "alignment": "chaotic evil",
+          "ac": {
+            "value": 15
+          },
+          "hitDice": 9,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 18,
+            "dex": 13,
+            "con": 20,
+            "int": 7,
+            "wis": 9,
+            "cha": 7
+          },
+          "skills": {
+            "perception": "expertise"
+          },
+          "senses": {
+            "darkvision": 60
+          },
+          "languages": {
+            "spoken": [
+              "Giant"
+            ]
+          },
+          "cr": 5,
+          "traits": [
+            {
+              "name": "Loathsome Limbs",
+              "kind": "other",
+              "text": "If the troll ends any turn {ref:glossary/bloodied} and took 15+ Slashing damage during that turn, one of the troll's limbs is severed, falls into the troll's space, and becomes a **{ref:creature/troll-limb}**. The limb acts immediately after the troll's turn. The troll has 1 {ref:condition/exhaustion} level for each missing limb, and it grows replacement limbs the next time it regains {ref:glossary/hit-points}.",
+              "uses": "4/day"
+            },
+            {
+              "name": "Regeneration",
+              "kind": "other",
+              "text": "The troll regains 15 {ref:glossary/hit-points} at the start of each of its turns. If the troll takes Acid or Fire damage, this trait doesn't function on the troll's next turn.\n\nThe troll dies only if it starts its turn with 0 Hit Points and doesn't regenerate."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The troll makes three Rend attacks."
+            },
+            {
+              "name": "Rend",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 10,
+              "damage": [
+                {
+                  "dice": "2d6",
+                  "ability": "str",
+                  "type": "slashing"
+                }
+              ]
+            }
+          ],
+          "bonusActions": [
+            {
+              "name": "Charge",
+              "kind": "other",
+              "text": "The troll moves up to half its {ref:glossary/speed} straight toward an enemy it can see."
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-02",
+          "updatedAt": "2026-11-09",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "SRD · ooze, prose-heavy engulf",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "gelatinous-cube",
+        "name": "Gelatinous Cube",
+        "summary": "A transparent ooze that engulfs and dissolves creatures in its path.",
+        "stats": {
+          "size": [
+            "large"
+          ],
+          "creatureType": "ooze",
+          "alignment": "unaligned",
+          "ac": {
+            "value": 6
+          },
+          "hitDice": 6,
+          "speed": {
+            "walk": 15
+          },
+          "abilities": {
+            "str": 14,
+            "dex": 3,
+            "con": 20,
+            "int": 1,
+            "wis": 6,
+            "cha": 1
+          },
+          "immunities": {
+            "damage": [
+              "acid"
+            ],
+            "conditions": [
+              {
+                "ref": "condition/blinded"
+              },
+              {
+                "ref": "condition/charmed"
+              },
+              {
+                "ref": "condition/deafened"
+              },
+              {
+                "ref": "condition/exhaustion"
+              },
+              {
+                "ref": "condition/frightened"
+              },
+              {
+                "ref": "condition/prone"
+              }
+            ]
+          },
+          "senses": {
+            "blindsight": 60
+          },
+          "languages": {
+            "spoken": []
+          },
+          "cr": 2,
+          "traits": [
+            {
+              "name": "Ooze Cube",
+              "kind": "other",
+              "text": "The cube fills its entire space and is transparent. Other creatures can enter that space, but a creature that does so is subjected to the cube's Engulf and has {ref:glossary/disadvantage} on the saving throw.\n\nCreatures inside the cube have Total Cover, and the cube can hold one Large creature or up to four Medium or Small creatures inside itself at a time.\n\nAs an action, a creature within 5 feet of the cube can pull a creature or an object out of the cube by succeeding on a {dc=12} Strength (Athletics) check, and the puller takes {dmg:3d6:acid}."
+            },
+            {
+              "name": "Transparent",
+              "kind": "other",
+              "text": "Even when the cube is in plain sight, a creature must succeed on a {dc=15} Wisdom (Perception) check to notice the cube if the creature hasn't witnessed the cube move or otherwise act."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Pseudopod",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "3d6",
+                  "ability": "str",
+                  "type": "acid"
+                }
+              ]
+            },
+            {
+              "name": "Engulf",
+              "kind": "other",
+              "text": "The cube moves up to its {ref:glossary/speed} without provoking {ref:glossary/opportunity-attacks}. The cube can move through the spaces of Large or smaller creatures if it has room inside itself to contain them (see the Ooze Cube trait). *Dexterity Saving Throw:* {dc:str}, each creature whose space the cube enters for the first time during this move. *Failure:* {dmg:3d6:acid}, and the target is engulfed. An engulfed target is suffocating, can't cast spells with a Verbal component, has the {ref:condition/restrained} condition, and takes {dmg:3d6:acid} at the start of each of the cube's turns. When the cube moves, the engulfed target moves with it. An engulfed target can try to escape by taking an action to make a {dc=12} Strength (Athletics) check. On a successful check, the target escapes and enters the nearest unoccupied space. *Success:* Half damage, and the target moves to an unoccupied space within 5 feet of the cube. If there is no unoccupied space, the target fails the save instead."
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              133
+            ]
+          },
+          "updatedAt": "2026-11-09"
+        }
+      }
+    },
+    {
+      "tag": "SRD · spellcaster",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "mage",
+        "name": "Mage",
+        "summary": "A spellcasting humanoid that blasts foes with arcane bursts and wizard spells and wards itself with counterspells and shields.",
+        "stats": {
+          "size": [
+            "medium",
+            "small"
+          ],
+          "creatureType": "humanoid",
+          "descriptors": [
+            "Wizard"
+          ],
+          "alignment": "neutral",
+          "ac": {
+            "value": 15
+          },
+          "hitDice": 18,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 9,
+            "dex": 14,
+            "con": 11,
+            "int": 17,
+            "wis": 12,
+            "cha": 11
+          },
+          "saveProficiencies": [
+            "int",
+            "wis"
+          ],
+          "skills": {
+            "arcana": "proficient",
+            "history": "proficient",
+            "perception": "proficient"
+          },
+          "gear": [
+            "Wand"
+          ],
+          "languages": {
+            "spoken": [
+              "Common plus three other languages"
+            ]
+          },
+          "cr": 6,
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The mage makes three Arcane Burst attacks."
+            },
+            {
+              "name": "Arcane Burst",
+              "kind": "melee-or-ranged-attack",
+              "ability": "int",
+              "reach": 5,
+              "range": {
+                "normal": 120
+              },
+              "damage": [
+                {
+                  "dice": "3d8",
+                  "ability": "int",
+                  "type": "force"
+                }
+              ]
+            }
+          ],
+          "spellcasting": {
+            "ability": "int",
+            "atWill": [
+              {
+                "ref": "spell/detect-magic"
+              },
+              {
+                "ref": "spell/light"
+              },
+              {
+                "ref": "spell/mage-armor",
+                "note": "included in AC"
+              },
+              {
+                "ref": "spell/mage-hand"
+              },
+              {
+                "ref": "spell/prestidigitation"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "ref": "spell/cone-of-cold"
+                },
+                {
+                  "ref": "spell/fly"
+                }
+              ],
+              "2": [
+                {
+                  "ref": "spell/fireball",
+                  "note": "level 4 version"
+                },
+                {
+                  "ref": "spell/invisibility"
+                }
+              ]
+            }
+          },
+          "bonusActions": [
+            {
+              "name": "Misty Step",
+              "kind": "other",
+              "text": "The mage casts *{ref:spell/misty-step}*, using the same spellcasting ability as Spellcasting.",
+              "uses": "3/day"
+            }
+          ],
+          "reactions": [
+            {
+              "name": "Protective Magic",
+              "kind": "other",
+              "text": "The mage casts *{ref:spell/counterspell}* or *{ref:spell/shield}* in response to the spell's trigger, using the same spellcasting ability as Spellcasting.",
+              "uses": "3/day"
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-03",
+          "updatedAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              132
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "SRD · legendary, lair, breath weapon",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "creature",
+        "id": "adult-bronze-dragon",
+        "name": "Adult Bronze Dragon",
+        "summary": "A huge metallic dragon that breathes lightning or a repulsion blast, casts sea and storm spells, and takes legendary actions.",
+        "stats": {
+          "size": [
+            "huge"
+          ],
+          "creatureType": "dragon",
+          "descriptors": [
+            "Metallic"
+          ],
+          "alignment": "lawful good",
+          "ac": {
+            "value": 18
+          },
+          "initiative": {
+            "proficiency": "expertise"
+          },
+          "hitDice": 17,
+          "speed": {
+            "walk": 40,
+            "fly": 80,
+            "swim": 40
+          },
+          "abilities": {
+            "str": 25,
+            "dex": 10,
+            "con": 23,
+            "int": 16,
+            "wis": 15,
+            "cha": 20
+          },
+          "saveProficiencies": [
+            "dex",
+            "wis"
+          ],
+          "skills": {
+            "insight": "proficient",
+            "perception": "expertise",
+            "stealth": "proficient"
+          },
+          "immunities": {
+            "damage": [
+              "lightning"
+            ]
+          },
+          "senses": {
+            "blindsight": 60,
+            "darkvision": 120
+          },
+          "languages": {
+            "spoken": [
+              "Common",
+              "Draconic"
+            ]
+          },
+          "cr": 15,
+          "lair": true,
+          "traits": [
+            {
+              "name": "Amphibious",
+              "kind": "other",
+              "text": "The dragon can breathe air and water."
+            },
+            {
+              "name": "Legendary Resistance",
+              "kind": "other",
+              "text": "If the dragon fails a saving throw, it can choose to succeed instead.",
+              "uses": "3/day, or 4/day in lair"
+            }
+          ],
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The dragon makes three Rend attacks. It can replace one attack with a use of (A) Repulsion Breath or (B) Spellcasting to cast *{ref:spell/guiding-bolt}* (level 2 version)."
+            },
+            {
+              "name": "Rend",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 10,
+              "damage": [
+                {
+                  "dice": "2d8",
+                  "ability": "str",
+                  "type": "slashing"
+                },
+                {
+                  "dice": "1d10",
+                  "type": "lightning"
+                }
+              ]
+            },
+            {
+              "name": "Lightning Breath",
+              "kind": "save",
+              "ability": "con",
+              "save": {
+                "ability": "dex",
+                "targets": "each creature in a 90-foot-long, 5-foot-wide Line"
+              },
+              "damage": [
+                {
+                  "dice": "10d10",
+                  "type": "lightning"
+                }
+              ],
+              "onSuccess": "Half damage.",
+              "recharge": "5-6"
+            },
+            {
+              "name": "Repulsion Breath",
+              "kind": "save",
+              "ability": "con",
+              "save": {
+                "ability": "str",
+                "targets": "each creature in a 30-foot Cone"
+              },
+              "onFailure": "The target is pushed up to 60 feet straight away from the dragon and has the {ref:condition/prone} condition."
+            }
+          ],
+          "spellcasting": {
+            "ability": "cha",
+            "noComponents": "Material",
+            "includeAttack": true,
+            "atWill": [
+              {
+                "ref": "spell/detect-magic"
+              },
+              {
+                "ref": "spell/guiding-bolt",
+                "note": "level 2 version"
+              },
+              {
+                "ref": "spell/shapechange",
+                "note": "Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell"
+              },
+              {
+                "ref": "spell/speak-with-animals"
+              },
+              {
+                "ref": "spell/thaumaturgy"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "ref": "spell/detect-thoughts"
+                },
+                {
+                  "ref": "spell/water-breathing"
+                }
+              ]
+            }
+          },
+          "legendaryActions": {
+            "uses": 3,
+            "usesInLair": 4,
+            "intro": "Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns.",
+            "items": [
+              {
+                "name": "Guiding Light",
+                "kind": "other",
+                "text": "The dragon uses Spellcasting to cast *{ref:spell/guiding-bolt}* (level 2 version)."
+              },
+              {
+                "name": "Pounce",
+                "kind": "other",
+                "text": "The dragon moves up to half its {ref:glossary/speed}, and it makes one Rend attack."
+              },
+              {
+                "name": "Thunderclap",
+                "kind": "save",
+                "ability": "con",
+                "adjust": -2,
+                "save": {
+                  "ability": "con",
+                  "targets": "each creature in a 20-foot-radius Sphere centered on a point the dragon can see within 90 feet"
+                },
+                "damage": [
+                  {
+                    "dice": "3d6",
+                    "type": "thunder"
+                  }
+                ],
+                "onFailure": "and the target has the {ref:condition/deafened} condition until the end of its next turn."
+              }
+            ]
+          }
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "updatedAt": "2026-11-09",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              180
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · simplest",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Volume of Vampires",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "coffin-rat",
+        "name": "Coffin Rat",
+        "summary": "A pale, red-eyed tomb rat whose bite leaves festering necrotic scratches.",
+        "description": "Nesting inside velvet coffin linings and forgotten reliquary drawers, these bloated white rats grow nearly as large as terriers. Tomb robbers dread their quiet chewing behind bricked-up walls.",
+        "stats": {
+          "size": [
+            "small"
+          ],
+          "creatureType": "beast",
+          "alignment": "unaligned",
+          "ac": {
+            "value": 12
+          },
+          "hitDice": 4,
+          "speed": {
+            "walk": 30,
+            "climb": 20
+          },
+          "abilities": {
+            "str": 7,
+            "dex": 14,
+            "con": 12,
+            "int": 2,
+            "wis": 11,
+            "cha": 4
+          },
+          "resistances": [
+            "necrotic"
+          ],
+          "senses": {
+            "darkvision": 60
+          },
+          "languages": {
+            "spoken": []
+          },
+          "cr": 0.25,
+          "traits": [
+            {
+              "name": "Keen Smell",
+              "kind": "other",
+              "text": "The rat has {ref:glossary/advantage} on Wisdom (Perception) checks that rely on smell."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Grave Bite",
+              "kind": "melee-attack",
+              "ability": "dex",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "1d4",
+                  "ability": "dex",
+                  "type": "piercing"
+                },
+                {
+                  "amount": 1,
+                  "type": "necrotic"
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-12-03",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              596
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · gear, descriptors",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "goblin-cutthroat",
+        "name": "Goblin Cutthroat",
+        "summary": "A goblin knifeman who prefers to strike a distracted foe from behind.",
+        "description": "Cutthroats are the warren's assassins, and they are paid in whatever they can carry away. A warband's chiefs sleep with their backs to a wall, and not out of habit.",
+        "stats": {
+          "size": [
+            "small"
+          ],
+          "creatureType": "fey",
+          "descriptors": [
+            "Goblinoid"
+          ],
+          "alignment": "chaotic evil",
+          "ac": {
+            "value": 14,
+            "note": "leather armor"
+          },
+          "hitDice": 8,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 9,
+            "dex": 16,
+            "con": 11,
+            "int": 10,
+            "wis": 9,
+            "cha": 8
+          },
+          "skills": {
+            "stealth": "expertise"
+          },
+          "gear": [
+            {
+              "ref": "equipment/scimitar"
+            },
+            {
+              "ref": "equipment/dagger"
+            },
+            {
+              "ref": "equipment/leather-armor"
+            }
+          ],
+          "senses": {
+            "darkvision": 60
+          },
+          "languages": {
+            "spoken": [
+              "Common",
+              "Goblin"
+            ]
+          },
+          "cr": 0.5,
+          "actions": [
+            {
+              "name": "Scimitar",
+              "kind": "melee-attack",
+              "ability": "dex",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "1d6",
+                  "ability": "dex",
+                  "type": "slashing"
+                },
+                {
+                  "dice": "1d4",
+                  "type": "slashing",
+                  "condition": "if the attack roll had Advantage"
+                }
+              ]
+            }
+          ],
+          "bonusActions": [
+            {
+              "name": "Nimble Escape",
+              "kind": "other",
+              "text": "The cutthroat takes the {ref:glossary/disengage} or {ref:glossary/hide} action."
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-23",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · reactions, short name",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "goblin-warren-king",
+        "name": "Goblin Warren-King",
+        "summary": "A cunning goblin chieftain who rules by cruelty and sends the rabble in first.",
+        "description": "The warren-king has survived every coup, which is the only qualification that counts. They keep a few loyal bodyguards, many disloyal ones, and a very good sense of when to look the other way.",
+        "stats": {
+          "size": [
+            "small"
+          ],
+          "creatureType": "fey",
+          "shortName": "king",
+          "descriptors": [
+            "Goblinoid"
+          ],
+          "alignment": "chaotic evil",
+          "ac": {
+            "value": 16,
+            "note": "chain shirt, shield"
+          },
+          "hitDice": 15,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 10,
+            "dex": 16,
+            "con": 14,
+            "int": 12,
+            "wis": 10,
+            "cha": 16
+          },
+          "saveProficiencies": [
+            "dex",
+            "cha"
+          ],
+          "skills": {
+            "intimidation": "proficient",
+            "stealth": "expertise"
+          },
+          "gear": [
+            {
+              "ref": "equipment/scimitar"
+            },
+            {
+              "ref": "equipment/chain-shirt"
+            },
+            {
+              "ref": "equipment/shield"
+            }
+          ],
+          "senses": {
+            "darkvision": 60
+          },
+          "languages": {
+            "spoken": [
+              "Common",
+              "Goblin"
+            ]
+          },
+          "cr": 4,
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The king makes two Scimitar attacks."
+            },
+            {
+              "name": "Scimitar",
+              "kind": "melee-attack",
+              "ability": "dex",
+              "reach": 5,
+              "damage": [
+                {
+                  "dice": "1d6",
+                  "ability": "dex",
+                  "type": "slashing"
+                },
+                {
+                  "dice": "3d4",
+                  "type": "poison"
+                }
+              ]
+            }
+          ],
+          "bonusActions": [
+            {
+              "name": "Rabble Rush",
+              "kind": "other",
+              "text": "Up to three Goblinoid allies the king can see within 30 feet can each use its {ref:glossary/reaction} to move up to half its Speed without provoking {ref:glossary/opportunity-attacks}."
+            }
+          ],
+          "reactions": [
+            {
+              "name": "Shove an Underling",
+              "kind": "other",
+              "text": "*Trigger:* A creature the king can see makes an attack roll against it. *Response:* The king chooses a Small or Medium ally within 5 feet of it. The king and that ally swap places, and the ally becomes the target of the attack instead."
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-23",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · construct, vulnerabilities",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Compendium of Test Fixtures",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "bonewright-colossus",
+        "name": "Bonewright Colossus",
+        "summary": "A hulking construct of stacked femurs and skulls that rebuilds itself from the dead around it.",
+        "description": "No one admits to building the first. Bonewrights are found where a battle was lost badly, standing in the middle of the field with the dead arranged around them in tidy piles.",
+        "stats": {
+          "size": [
+            "large"
+          ],
+          "creatureType": "construct",
+          "alignment": "unaligned",
+          "ac": {
+            "value": 15,
+            "note": "natural armor"
+          },
+          "hitDice": 12,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 20,
+            "dex": 8,
+            "con": 18,
+            "int": 3,
+            "wis": 10,
+            "cha": 1
+          },
+          "vulnerabilities": [
+            "bludgeoning"
+          ],
+          "resistances": [
+            "piercing",
+            "slashing"
+          ],
+          "immunities": {
+            "damage": [
+              "poison",
+              "psychic"
+            ],
+            "conditions": [
+              {
+                "ref": "condition/charmed"
+              },
+              {
+                "ref": "condition/exhaustion"
+              },
+              {
+                "ref": "condition/frightened"
+              },
+              {
+                "ref": "condition/paralyzed"
+              },
+              {
+                "ref": "condition/poisoned"
+              }
+            ]
+          },
+          "senses": {
+            "darkvision": 60
+          },
+          "languages": {
+            "spoken": []
+          },
+          "cr": 5,
+          "traits": [
+            {
+              "name": "Scavenge Bone",
+              "kind": "other",
+              "text": "As a Bonus Action, the colossus absorbs a pile of bones or a corpse within 5 feet of it, destroying that remains. The colossus regains 10 Hit Points."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The colossus makes two Bone Fist attacks."
+            },
+            {
+              "name": "Bone Fist",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 10,
+              "damage": [
+                {
+                  "dice": "2d8",
+                  "ability": "str",
+                  "type": "bludgeoning"
+                }
+              ],
+              "onHit": "If the target is a Large or smaller creature, it has the {ref:condition/prone} condition."
+            },
+            {
+              "name": "Splinter Burst",
+              "kind": "save",
+              "ability": "str",
+              "save": {
+                "ability": "dex",
+                "targets": "each creature in a 15-foot Cone"
+              },
+              "damage": [
+                {
+                  "dice": "4d8",
+                  "type": "piercing"
+                }
+              ],
+              "onSuccess": "Half damage.",
+              "recharge": "5-6"
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-21",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              327
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · fey spellcaster",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Of Faeries and Shadows",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "blossom-regent",
+        "name": "Blossom Regent",
+        "summary": "A fey sovereign crowned in living blossoms whose beauty and charm are weapons of their own.",
+        "description": "The regent rules a court of flowers that bloom and fall on the regent's mood, and each season their gardens shift in color and cruelty. Those who please the regent are given gifts, and those who displease the regent are given the garden.",
+        "stats": {
+          "size": [
+            "medium"
+          ],
+          "creatureType": "fey",
+          "alignment": "chaotic neutral",
+          "ac": {
+            "value": 17,
+            "note": "living bark and blossom"
+          },
+          "hitDice": 24,
+          "speed": {
+            "walk": 30
+          },
+          "abilities": {
+            "str": 12,
+            "dex": 18,
+            "con": 18,
+            "int": 18,
+            "wis": 18,
+            "cha": 20
+          },
+          "saveProficiencies": [
+            "dex",
+            "wis",
+            "cha"
+          ],
+          "skills": {
+            "deception": "proficient",
+            "insight": "proficient",
+            "persuasion": "expertise"
+          },
+          "resistances": [
+            "poison"
+          ],
+          "immunities": {
+            "conditions": [
+              {
+                "ref": "condition/charmed"
+              },
+              {
+                "ref": "condition/frightened"
+              }
+            ]
+          },
+          "senses": {
+            "darkvision": 120
+          },
+          "languages": {
+            "spoken": [
+              "Common",
+              "Elvish",
+              "Sylvan"
+            ]
+          },
+          "cr": 11,
+          "traits": [
+            {
+              "name": "Magic Resistance",
+              "kind": "other",
+              "text": "The regent has {ref:glossary/advantage} on saving throws against spells and other magical effects."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The regent makes three Thorn Scepter attacks."
+            },
+            {
+              "name": "Thorn Scepter",
+              "kind": "melee-attack",
+              "ability": "dex",
+              "reach": 10,
+              "damage": [
+                {
+                  "dice": "2d8",
+                  "ability": "dex",
+                  "type": "piercing"
+                },
+                {
+                  "dice": "2d8",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Euphoric Bloom",
+              "kind": "save",
+              "ability": "cha",
+              "recharge": "5-6",
+              "save": {
+                "ability": "wis",
+                "targets": "each creature in a 20-foot Emanation originating from the regent"
+              },
+              "damage": [
+                {
+                  "dice": "6d8",
+                  "type": "psychic"
+                }
+              ],
+              "onFailure": ", and the target has the {ref:condition/charmed} condition until the end of its next turn and gains 1 stage of the {ref:condition/fey-touched} condition.",
+              "onSuccess": "Half damage."
+            }
+          ],
+          "bonusActions": [
+            {
+              "name": "Bloom Step",
+              "kind": "other",
+              "text": "The regent teleports up to 30 feet to an unoccupied space it can see, leaving a burst of blossoms where it stood."
+            }
+          ],
+          "spellcasting": {
+            "ability": "cha",
+            "noComponents": "Material",
+            "atWill": [
+              {
+                "ref": "spell/mirthful-pollen"
+              },
+              {
+                "ref": "spell/faerie-fire"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "ref": "spell/conjure-woodland-beings"
+                }
+              ],
+              "3": [
+                {
+                  "ref": "spell/capricious-pranks"
+                }
+              ]
+            }
+          }
+        },
+        "meta": {
+          "createdAt": "2026-12-08",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · most complex entry in the library",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Volume of Vampires",
+        "author": "bardic-inspiration",
+        "type": "creature",
+        "id": "elder-nightlord",
+        "name": "Elder Nightlord",
+        "summary": "A primordial progenitor vampire commanding night skies, blood magic, and legions of thralls.",
+        "description": "Elder nightlords predate the kingdoms that raise stone walls against them. When one wakes from a century-long slumber beneath a mountain citadel, storms blot out the stars and whole provinces bar their shutters.",
+        "stats": {
+          "size": [
+            "medium",
+            "large"
+          ],
+          "creatureType": "undead",
+          "shortName": "vampire",
+          "alignment": "lawful evil",
+          "ac": {
+            "value": 19,
+            "note": "natural armor"
+          },
+          "initiative": {
+            "proficiency": "expertise"
+          },
+          "hitDice": 45,
+          "speed": {
+            "walk": 45,
+            "climb": 45,
+            "fly": 45,
+            "hover": true
+          },
+          "abilities": {
+            "str": 22,
+            "dex": 20,
+            "con": 22,
+            "int": 18,
+            "wis": 18,
+            "cha": 22
+          },
+          "saveProficiencies": [
+            "str",
+            "dex",
+            "con",
+            "wis",
+            "cha"
+          ],
+          "skills": {
+            "deception": "expertise",
+            "perception": "expertise",
+            "persuasion": "proficient",
+            "stealth": "expertise"
+          },
+          "resistances": [
+            "cold",
+            "necrotic"
+          ],
+          "immunities": {
+            "conditions": [
+              {
+                "ref": "condition/charmed"
+              },
+              {
+                "ref": "condition/exhaustion"
+              },
+              {
+                "ref": "condition/frightened"
+              }
+            ]
+          },
+          "senses": {
+            "truesight": 60,
+            "darkvision": 120
+          },
+          "languages": {
+            "spoken": [
+              "Common plus five other languages"
+            ],
+            "telepathy": 120
+          },
+          "cr": 22,
+          "lair": true,
+          "traits": [
+            {
+              "name": "Legendary Resistance",
+              "kind": "other",
+              "text": "If the vampire fails a saving throw, it can choose to succeed instead.",
+              "uses": "3/day, or 4/day in lair"
+            },
+            {
+              "name": "Night Regeneration",
+              "kind": "other",
+              "text": "The vampire regains 20 {ref:glossary/hit-points} at the start of its turn if it has at least 1 Hit Point and isn’t in sunlight or running water."
+            },
+            {
+              "name": "Misty Escape",
+              "kind": "other",
+              "text": "If the vampire drops to 0 {ref:glossary/hit-points} outside its resting place, it uses Shape-Shift to become mist (no action required) instead of falling unconscious, provided it isn’t in sunlight or running water. While it has 0 Hit Points in mist form, it can’t return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once there, it returns to its vampire form, has the {ref:condition/paralyzed} condition until it regains any Hit Points, and regains 1 Hit Point after 1 hour."
+            },
+            {
+              "name": "Spider Climb",
+              "kind": "other",
+              "text": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+            },
+            {
+              "name": "Vampire Weakness",
+              "kind": "other",
+              "text": "The vampire has these weaknesses:\n\n**Forbiddance.** It can’t enter a residence without an invitation from an occupant.\n\n**Running Water.** It takes 20 Acid damage if it ends its turn in running water.\n\n**Stake to the Heart.** It has the {ref:condition/paralyzed} condition (or is destroyed if it lacks Misty Escape) if a weapon that deals Piercing damage is driven into its heart while it has the {ref:condition/incapacitated} condition in its resting place.\n\n**Sunlight.** It takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has {ref:glossary/disadvantage} on attack rolls and ability checks."
+            }
+          ],
+          "actions": [
+            {
+              "name": "Multiattack",
+              "kind": "other",
+              "text": "The vampire makes three Sovereign Claw attacks and uses Sovereign Bite."
+            },
+            {
+              "name": "Sovereign Claw",
+              "kind": "melee-attack",
+              "ability": "str",
+              "reach": 10,
+              "damage": [
+                {
+                  "dice": "3d8",
+                  "ability": "str",
+                  "type": "slashing"
+                },
+                {
+                  "dice": "4d8",
+                  "type": "necrotic"
+                }
+              ],
+              "onHit": "If the target is Huge or smaller, it has the {ref:condition/grappled} condition (escape {dc:str})."
+            },
+            {
+              "name": "Sovereign Bite",
+              "kind": "save",
+              "ability": "con",
+              "save": {
+                "ability": "con",
+                "targets": "one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition"
+              },
+              "damage": [
+                {
+                  "dice": "2d8",
+                  "ability": "str",
+                  "type": "piercing"
+                },
+                {
+                  "dice": "8d8",
+                  "type": "necrotic"
+                }
+              ],
+              "onFailure": "The target’s {ref:glossary/hit-points} maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount. A Humanoid reduced to 0 Hit Points by this damage and buried rises the next sunset as a {ref:creature/vampire-spawn}."
+            }
+          ],
+          "bonusActions": [
+            {
+              "name": "Sovereign Charm",
+              "kind": "other",
+              "text": "The vampire casts *{ref:spell/dominate-person}* (spell save {dc:cha}) without spell components, lasting 24 hours. A {ref:condition/charmed} target is a willing recipient of Sovereign Bite.",
+              "recharge": "5-6"
+            },
+            {
+              "name": "Shape-Shift",
+              "kind": "other",
+              "text": "If the vampire isn’t in sunlight or running water, it shape-shifts into a {ref:creature/giant-bat}, a Huge cloud of crimson mist (Fly Speed 60 ft. [hover]), or back into its vampire form."
+            }
+          ],
+          "spellcasting": {
+            "ability": "cha",
+            "includeAttack": true,
+            "noComponents": "Material",
+            "atWill": [
+              {
+                "ref": "spell/command"
+              },
+              {
+                "ref": "spell/misty-step"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "ref": "spell/crimson-eclipse"
+                }
+              ],
+              "2": [
+                {
+                  "ref": "spell/bloodcurdle"
+                },
+                {
+                  "ref": "spell/sanguine-flood"
+                }
+              ]
+            }
+          },
+          "legendaryActions": {
+            "uses": 3,
+            "usesInLair": 4,
+            "intro": "Immediately after another creature’s turn, the vampire can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.",
+            "items": [
+              {
+                "name": "Night Strike",
+                "kind": "other",
+                "text": "The vampire moves up to half its {ref:glossary/speed} and makes one Sovereign Claw attack."
+              },
+              {
+                "name": "Command the Weak",
+                "kind": "other",
+                "text": "The vampire casts *{ref:spell/command}* (spell save {dc:cha}) without spell components."
+              },
+              {
+                "name": "Drain Essence",
+                "kind": "other",
+                "text": "The vampire uses Sovereign Bite on a creature within 5 feet."
+              }
+            ]
+          }
+        },
+        "meta": {
+          "createdAt": "2026-12-03",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              596
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "refNames": {
+    "condition/blinded": "Blinded",
+    "condition/charmed": "Charmed",
+    "condition/deafened": "Deafened",
+    "condition/exhaustion": "Exhaustion",
+    "condition/fey-touched": "Fey-Touched",
+    "condition/frightened": "Frightened",
+    "condition/grappled": "Grappled",
+    "condition/incapacitated": "Incapacitated",
+    "condition/paralyzed": "Paralyzed",
+    "condition/petrified": "Petrified",
+    "condition/poisoned": "Poisoned",
+    "condition/prone": "Prone",
+    "condition/restrained": "Restrained",
+    "condition/stunned": "Stunned",
+    "creature/giant-bat": "Giant Bat",
+    "creature/troll-limb": "Troll Limb",
+    "creature/vampire-spawn": "Vampire Spawn",
+    "equipment/chain-shirt": "Chain Shirt",
+    "equipment/dagger": "Dagger",
+    "equipment/leather-armor": "Leather Armor",
+    "equipment/scimitar": "Scimitar",
+    "equipment/shield": "Shield",
+    "glossary/advantage": "Advantage",
+    "glossary/bloodied": "Bloodied",
+    "glossary/disadvantage": "Disadvantage",
+    "glossary/disengage": "Disengage",
+    "glossary/hide": "Hide",
+    "glossary/hit-points": "Hit Points",
+    "glossary/opportunity-attacks": "Opportunity Attacks",
+    "glossary/reaction": "Reaction",
+    "glossary/speed": "Speed",
+    "glossary/temporary-hit-points": "Temporary Hit Points",
+    "spell/bloodcurdle": "Bloodcurdle",
+    "spell/capricious-pranks": "Capricious Pranks",
+    "spell/command": "Command",
+    "spell/cone-of-cold": "Cone of Cold",
+    "spell/conjure-woodland-beings": "Conjure Woodland Beings",
+    "spell/counterspell": "Counterspell",
+    "spell/crimson-eclipse": "Crimson Eclipse",
+    "spell/detect-magic": "Detect Magic",
+    "spell/detect-thoughts": "Detect Thoughts",
+    "spell/dominate-person": "Dominate Person",
+    "spell/faerie-fire": "Faerie Fire",
+    "spell/fireball": "Fireball",
+    "spell/fly": "Fly",
+    "spell/guiding-bolt": "Guiding Bolt",
+    "spell/invisibility": "Invisibility",
+    "spell/light": "Light",
+    "spell/mage-armor": "Mage Armor",
+    "spell/mage-hand": "Mage Hand",
+    "spell/mirthful-pollen": "Mirthful Pollen",
+    "spell/misty-step": "Misty Step",
+    "spell/prestidigitation": "Prestidigitation",
+    "spell/sanguine-flood": "Sanguine Flood",
+    "spell/shapechange": "Shapechange",
+    "spell/shield": "Shield",
+    "spell/speak-with-animals": "Speak with Animals",
+    "spell/thaumaturgy": "Thaumaturgy",
+    "spell/water-breathing": "Water Breathing"
+  }
+}

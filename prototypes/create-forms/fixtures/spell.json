@@ -1,0 +1,739 @@
+{
+  "fixtures": [
+    {
+      "tag": "SRD · cantrip, cantrip upgrade",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "fire-bolt",
+        "name": "Fire Bolt",
+        "summary": "A cantrip that hurls a mote of fire at a creature or object, setting loose flammables alight.",
+        "stats": {
+          "level": 0,
+          "school": "evocation",
+          "classes": [
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 120
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "instantaneous",
+            "concentration": false
+          },
+          "effect": "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn't being worn or carried.",
+          "cantripUpgrade": "The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+        },
+        "meta": {
+          "createdAt": "2026-11-03",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "SRD · reaction trigger",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "shield",
+        "name": "Shield",
+        "summary": "A reaction that wraps you in an invisible barrier, raising your AC until your next turn.",
+        "stats": {
+          "level": 1,
+          "school": "abjuration",
+          "classes": [
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "reaction",
+            "trigger": "when you are hit by an attack roll or targeted by the *{ref:spell/magic-missile}* spell"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "self"
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "round",
+            "concentration": false
+          },
+          "effect": "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from *{ref:spell/magic-missile}*."
+        },
+        "meta": {
+          "createdAt": "2026-11-03",
+          "updatedAt": "2026-11-04",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    },
+    {
+      "tag": "SRD · concentration, area, higher levels",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "fog-cloud",
+        "name": "Fog Cloud",
+        "summary": "Creates a 20-foot-radius Sphere of fog that Heavily Obscures the area.",
+        "stats": {
+          "level": 1,
+          "school": "conjuration",
+          "classes": [
+            {
+              "ref": "class/druid"
+            },
+            {
+              "ref": "class/ranger"
+            },
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 120
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "hour",
+            "concentration": true
+          },
+          "effect": "You create a 20-foot-radius {ref:glossary/sphere} of fog centered on a point within range. The Sphere is {ref:glossary/heavily-obscured}. It lasts for the duration or until a strong wind (such as one created by *{ref:spell/gust-of-wind}*) disperses it.",
+          "higherLevels": "The fog's radius increases by 20 feet for each spell slot level above 1."
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              133
+            ]
+          },
+          "updatedAt": "2026-11-09"
+        }
+      }
+    },
+    {
+      "tag": "SRD · ritual, material",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "tiny-hut",
+        "name": "Tiny Hut",
+        "summary": "Creates a stationary dome of force that shelters you and your companions for 8 hours.",
+        "stats": {
+          "level": 3,
+          "school": "evocation",
+          "classes": [
+            {
+              "ref": "class/bard"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "minute"
+          },
+          "ritual": true,
+          "range": {
+            "kind": "self"
+          },
+          "components": {
+            "v": true,
+            "s": true,
+            "m": {
+              "text": "a crystal bead"
+            }
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 8,
+            "unit": "hour",
+            "concentration": false
+          },
+          "effect": "A 10-foot {ref:glossary/emanation} springs into existence around you and remains stationary for the duration. The spell fails when you cast it if the Emanation isn't big enough to fully encapsulate all creatures in its area.\n\nCreatures and objects within the Emanation when you cast the spell can move through it freely. All other creatures and objects are barred from passing through it. Spells of level 3 or lower can't be cast through it, and the effects of such spells can't extend into it.\n\nThe atmosphere inside the Emanation is comfortable and dry, regardless of the weather outside. Until the spell ends, you can command the interior to have {ref:glossary/dim-light} or {ref:glossary/darkness} (no action required). The Emanation is opaque from the outside and of any color you choose, but it's transparent from the inside.\n\nThe spell ends early if you leave the Emanation or if you cast it again."
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              133
+            ]
+          },
+          "updatedAt": "2026-11-09"
+        }
+      }
+    },
+    {
+      "tag": "SRD · embedded stat block",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "summon-dragon",
+        "name": "Summon Dragon",
+        "summary": "Calls a Draconic Spirit ally whose defenses, attacks, and breath scale with the spell's level.",
+        "stats": {
+          "level": 5,
+          "school": "conjuration",
+          "classes": [
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 60
+          },
+          "components": {
+            "v": true,
+            "s": true,
+            "m": {
+              "text": "an object with the image of a dragon engraved on it worth 500+ GP",
+              "costGp": 500
+            }
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "hour",
+            "concentration": true
+          },
+          "effect": "You call forth a Dragon spirit. It manifests in an unoccupied space that you can see within range and uses the Draconic Spirit stat block. The creature disappears when it drops to 0 {ref:glossary/hit-points} or when the spell ends.\n\nThe creature is an ally to you and your allies. In combat, the creature shares your {ref:glossary/initiative} count, but it takes its turn immediately after yours. It obeys your verbal commands (no action required by you). If you don't issue any, it takes the {ref:glossary/dodge} action and uses its movement to avoid danger.",
+          "higherLevels": "Use the spell slot's level for the spell's level in the stat block.",
+          "statBlocks": [
+            {
+              "name": "Draconic Spirit",
+              "typeLine": "Large Dragon, Neutral",
+              "ac": "14 + the spell's level",
+              "hp": "50 + 10 for each spell level above 5",
+              "speed": "30 ft., Fly 60 ft., Swim 30 ft.",
+              "abilities": {
+                "str": 19,
+                "dex": 14,
+                "con": 17,
+                "int": 10,
+                "wis": 14,
+                "cha": 14
+              },
+              "resistances": "Acid, Cold, Fire, Lightning, Poison",
+              "immunities": "Charmed, Frightened, Poisoned",
+              "senses": "Blindsight 30 ft., Darkvision 60 ft.; Passive Perception 12",
+              "languages": "Draconic, understands the languages you know",
+              "cr": "None (XP 0; PB equals your Proficiency Bonus)",
+              "traits": [
+                {
+                  "name": "Shared Resistances",
+                  "text": "When you summon the spirit, choose one of its Resistances. You have {ref:glossary/resistance} to the chosen damage type until the spell ends."
+                }
+              ],
+              "actions": [
+                {
+                  "name": "Multiattack",
+                  "text": "The spirit makes a number of Rend attacks equal to half the spell's level (round down), and it uses Breath Weapon."
+                },
+                {
+                  "name": "Rend",
+                  "text": "*Melee Attack Roll:* Bonus equals your spell attack modifier, reach 10 feet. *Hit:* 1d6 + 4 + the spell's level Piercing damage."
+                },
+                {
+                  "name": "Breath Weapon",
+                  "text": "*Dexterity Saving Throw:* DC equals your spell save DC, each creature in a 30-foot {ref:glossary/cone}. *Failure:* 2d6 damage of a type this spirit has {ref:glossary/resistance} to (your choice when you cast the spell). *Success:* Half damage."
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "createdAt": "2026-11-03",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              141
+            ]
+          },
+          "updatedAt": "2026-11-09"
+        }
+      }
+    },
+    {
+      "tag": "SRD · longest, table",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "SRD 5.2",
+        "author": "publisher",
+        "type": "spell",
+        "id": "teleport",
+        "name": "Teleport",
+        "summary": "Instantly transports you and up to eight willing creatures, or one object, to a destination you know on the same plane.",
+        "stats": {
+          "level": 7,
+          "school": "conjuration",
+          "classes": [
+            {
+              "ref": "class/bard"
+            },
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 10
+          },
+          "components": {
+            "v": true,
+            "s": false
+          },
+          "duration": {
+            "kind": "instantaneous",
+            "concentration": false
+          },
+          "effect": "This spell instantly transports you and up to eight willing creatures that you can see within range, or a single object that you can see within range, to a destination you select. If you target an object, it must be Large or smaller, and it can't be held or carried by an unwilling creature.\n\nThe destination you choose must be known to you, and it must be on the same plane of existence as you. Your familiarity with the destination determines whether you arrive there successfully. The GM rolls 1d100 and consults the Teleportation Outcome table and the explanations after it.\n\n**Teleportation Outcome**\n\n| Familiarity | Mishap | Similar Area | Off Target | On Target |\n|---|---|---|---|---|\n| Permanent circle | — | — | — | 01–00 |\n| Linked object | — | — | — | 01–00 |\n| Very familiar | 01–05 | 06–13 | 14–24 | 25–00 |\n| Seen casually | 01–33 | 34–43 | 44–53 | 54–00 |\n| Viewed once or described | 01–43 | 44–53 | 54–73 | 74–00 |\n| False destination | 01–50 | 51–00 | — | — |\n\n***Familiarity.*** Here are the meanings of the terms in the table's Familiarity column:\n\n- \"Permanent circle\" means a permanent teleportation circle whose sigil sequence you know.\n- \"Linked object\" means you possess an object taken from the desired destination within the last six months, such as a book from a wizard's library.\n- \"Very familiar\" is a place you have visited often, a place you have carefully studied, or a place you can see when you cast the spell.\n- \"Seen casually\" is a place you have seen more than once but with which you aren't very familiar.\n- \"Viewed once or described\" is a place you have seen once, possibly using magic, or a place you know through someone else's description, perhaps from a map.\n- \"False destination\" is a place that doesn't exist. Perhaps you tried to scry an enemy's sanctum but instead viewed an illusion, or you are attempting to teleport to a location that no longer exists.\n\n***Mishap.*** The spell's unpredictable magic results in a difficult journey. Each teleporting creature (or the target object) takes 3d10 Force damage, and the GM rerolls on the table to see where you wind up (multiple mishaps can occur, dealing damage each time).\n\n***Similar Area.*** You and your group (or the target object) appear in a different area that's visually or thematically similar to the target area. You appear in the closest similar place. If you are heading for your home laboratory, for example, you might appear in another person's laboratory in the same city.\n\n***Off Target.*** You and your group (or the target object) appear 2d12 miles away from the destination in a random direction. Roll 1d8 for the direction: 1, east; 2, southeast; 3, south; 4, southwest; 5, west; 6, northwest; 7, north; or 8, northeast.\n\n***On Target.*** You and your group (or the target object) appear where you intended."
+        },
+        "meta": {
+          "createdAt": "2026-11-04",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              174
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · cantrip",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Compendium of Test Fixtures",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "echo-step",
+        "name": "Echo Step",
+        "summary": "Leaves a faint echo of yourself behind where you stood.",
+        "stats": {
+          "level": 0,
+          "school": "illusion",
+          "classes": [
+            {
+              "ref": "class/bard"
+            },
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "bonus-action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "self"
+          },
+          "components": {
+            "v": false,
+            "s": true
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "round",
+            "concentration": false
+          },
+          "effect": "You move up to 10 feet without provoking Opportunity Attacks, and leave an illusory echo of yourself in the space you left. The echo lasts until the end of your turn, and a creature that makes an attack against it learns it is an illusion."
+        },
+        "meta": {
+          "createdAt": "2026-11-21",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              336
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · higher levels",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Volume of Vampires",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "silverflare",
+        "name": "Silverflare",
+        "summary": "Hurls a cold bolt of silver light that strips away invisibility and false shapes.",
+        "description": "The spell snaps with the sharp ring of struck silver and leaves pale moon-motes drifting in the air.",
+        "stats": {
+          "level": 1,
+          "school": "evocation",
+          "classes": [
+            {
+              "ref": "class/cleric"
+            },
+            {
+              "ref": "class/paladin"
+            },
+            {
+              "ref": "class/ranger"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 60
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "instantaneous",
+            "concentration": false
+          },
+          "effect": "Make a ranged spell attack against a creature within range. On a hit, the target takes 2d8 Radiant damage, and until the end of your next turn it sheds {ref:glossary/dim-light} in a 5-foot radius, can’t benefit from the {ref:condition/invisible} condition, and has {ref:glossary/disadvantage} on Constitution saving throws to maintain {ref:glossary/concentration} on a shape-shifting effect.",
+          "higherLevels": "The damage increases by 1d8 for each spell slot level above 1."
+        },
+        "meta": {
+          "createdAt": "2026-12-03",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              596
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · reaction trigger",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Compendium of Test Fixtures",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "turn-aside",
+        "name": "Turn Aside",
+        "summary": "Deflects an incoming attack onto a different creature.",
+        "stats": {
+          "level": 1,
+          "school": "abjuration",
+          "classes": [
+            {
+              "ref": "class/cleric"
+            },
+            {
+              "ref": "class/paladin"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "reaction",
+            "trigger": "a creature you can see within range hits an ally with an attack"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 60
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "instantaneous",
+            "concentration": false
+          },
+          "effect": "You take this action when a creature you can see hits an ally within range with an attack. The ally takes only half the damage, and the attacker takes the other half as Force damage."
+        },
+        "meta": {
+          "createdAt": "2026-11-21",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              336
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · concentration, material",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Compendium of Test Fixtures",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "grave-warden",
+        "name": "Grave Warden",
+        "summary": "Raises a skeletal guard that attacks anything that moves.",
+        "stats": {
+          "level": 6,
+          "school": "necromancy",
+          "classes": [
+            {
+              "ref": "class/cleric"
+            },
+            {
+              "ref": "class/wizard"
+            },
+            {
+              "ref": "class/warlock"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 60
+          },
+          "components": {
+            "v": true,
+            "s": true,
+            "m": {
+              "text": "a bone fragment"
+            }
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "minute",
+            "concentration": true
+          },
+          "effect": "You conjure a skeletal warden in an unoccupied space within range. It acts on your initiative, taking the Attack action on each of its turns. It has AC 17 and 60 Hit Points, with melee attacks that deal 2d10 Necrotic damage."
+        },
+        "meta": {
+          "createdAt": "2026-11-21",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              336
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · level 8",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Bardic's Compendium of Test Fixtures",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "mass-wither",
+        "name": "Mass Wither",
+        "summary": "Drains life from a group, leaving them aged and frail.",
+        "stats": {
+          "level": 8,
+          "school": "necromancy",
+          "classes": [
+            {
+              "ref": "class/cleric"
+            },
+            {
+              "ref": "class/warlock"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 120
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "instantaneous",
+            "concentration": false
+          },
+          "effect": "Up to ten creatures within range make a Constitution saving throw, taking 12d8 Necrotic damage and reducing their maximum Hit Points by half the damage on a failed save, or taking half as much damage on a success."
+        },
+        "meta": {
+          "createdAt": "2026-11-21",
+          "source": {
+            "kind": "routine",
+            "issues": [
+              336
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tag": "Homebrew · long, concentration",
+      "entry": {
+        "ruleset": "dnd-5e-2024",
+        "source": "Of Faeries and Shadows",
+        "author": "bardic-inspiration",
+        "type": "spell",
+        "id": "capricious-pranks",
+        "name": "Capricious Pranks",
+        "summary": "Fills one creature with fey whims that trip, tickle, and tangle it from turn to turn.",
+        "description": "Spoken in a sing-song voice with a smile that never reaches the eyes. The victim's shoelaces, hat, and dignity are the first to go.",
+        "stats": {
+          "level": 2,
+          "school": "enchantment",
+          "classes": [
+            {
+              "ref": "class/bard"
+            },
+            {
+              "ref": "class/sorcerer"
+            },
+            {
+              "ref": "class/warlock"
+            },
+            {
+              "ref": "class/wizard"
+            }
+          ],
+          "castingTime": {
+            "amount": 1,
+            "unit": "action"
+          },
+          "ritual": false,
+          "range": {
+            "kind": "distance",
+            "feet": 60
+          },
+          "components": {
+            "v": true,
+            "s": true
+          },
+          "duration": {
+            "kind": "timed",
+            "amount": 1,
+            "unit": "minute",
+            "concentration": true
+          },
+          "effect": "Choose a creature you can see within range. The target makes a Wisdom saving throw. On a failed save, a fey whim seizes it for the duration. At the start of each of its turns, the target rolls 1d6, and the result in the Prank table applies until the start of its next turn. At the end of each of its turns, the target repeats the saving throw, ending the spell on itself on a success.\n\n**Prank**\n\n| 1d6 | Prank |\n|---|---|\n| 1 | ***Tied Laces.*** The target's {ref:glossary/speed} is halved, and it has {ref:glossary/disadvantage} on Dexterity saving throws. |\n| 2 | ***Giggles.*** The target has Disadvantage on attack rolls. |\n| 3 | ***Dizzy Spin.*** The target can't take a {ref:glossary/bonus-action} or a {ref:glossary/reaction}. |\n| 4 | ***Yawns.*** The target can take either an action or a Bonus Action on its turn, not both. |\n| 5 | ***Itchy Thistles.*** The target has Disadvantage on Constitution saving throws and takes 1d6 Piercing damage. |\n| 6 | ***Whim.*** The target gains 1 stage of the {ref:condition/fey-touched} condition. |",
+          "higherLevels": "When you cast this spell using a spell slot of level 4 or higher, you can target one additional creature for each slot level above 2. Each target rolls on the Prank table separately."
+        },
+        "meta": {
+          "createdAt": "2026-12-08",
+          "source": {
+            "kind": "routine"
+          }
+        }
+      }
+    }
+  ],
+  "refNames": {
+    "class/bard": "Bard",
+    "class/cleric": "Cleric",
+    "class/druid": "Druid",
+    "class/paladin": "Paladin",
+    "class/ranger": "Ranger",
+    "class/sorcerer": "Sorcerer",
+    "class/warlock": "Warlock",
+    "class/wizard": "Wizard",
+    "condition/fey-touched": "Fey-Touched",
+    "condition/invisible": "Invisible",
+    "glossary/bonus-action": "Bonus Action",
+    "glossary/concentration": "Concentration",
+    "glossary/cone": "Cone",
+    "glossary/darkness": "Darkness",
+    "glossary/dim-light": "Dim Light",
+    "glossary/disadvantage": "Disadvantage",
+    "glossary/dodge": "Dodge",
+    "glossary/emanation": "Emanation",
+    "glossary/heavily-obscured": "Heavily Obscured",
+    "glossary/hit-points": "Hit Points",
+    "glossary/initiative": "Initiative",
+    "glossary/reaction": "Reaction",
+    "glossary/resistance": "Resistance",
+    "glossary/speed": "Speed",
+    "glossary/sphere": "Sphere",
+    "spell/gust-of-wind": "Gust of Wind",
+    "spell/magic-missile": "Magic Missile"
+  }
+}

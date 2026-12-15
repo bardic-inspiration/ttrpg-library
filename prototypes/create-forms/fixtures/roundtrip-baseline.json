@@ -1,0 +1,717 @@
+{
+  "creature": [
+    {
+      "id": "jackal",
+      "name": "Jackal",
+      "tag": "SRD · simplest beast",
+      "n": 26,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "1/8",
+        "actual": "0"
+      }
+    },
+    {
+      "id": "swarm-of-rats",
+      "name": "Swarm of Rats",
+      "tag": "SRD · swarm",
+      "n": 41,
+      "pct": 95,
+      "lost": [
+        "stats.swarm",
+        "stats.actions[0].onHit"
+      ],
+      "changed": [],
+      "added": [
+        "stats.actions[0].damage[0].ability: \"dex\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "1/4",
+        "actual": "1/4"
+      }
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "tag": "SRD · regeneration, bonus action, loathsome limbs",
+      "n": 38,
+      "pct": 97,
+      "lost": [
+        "stats.traits[0].uses"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "5",
+        "actual": "5"
+      }
+    },
+    {
+      "id": "gelatinous-cube",
+      "name": "Gelatinous Cube",
+      "tag": "SRD · ooze, prose-heavy engulf",
+      "n": 40,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "1/2",
+        "actual": "2"
+      }
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "tag": "SRD · spellcaster",
+      "n": 55,
+      "pct": 82,
+      "lost": [
+        "stats.size[1]",
+        "stats.descriptors[0]",
+        "stats.actions[1].reach",
+        "stats.actions[1].range.normal",
+        "stats.spellcasting.atWill[2].note",
+        "stats.spellcasting.perDay.2[0].ref",
+        "stats.spellcasting.perDay.2[0].note",
+        "stats.spellcasting.perDay.2[1].ref",
+        "stats.bonusActions[0].uses",
+        "stats.reactions[0].uses"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "5",
+        "actual": "6"
+      }
+    },
+    {
+      "id": "adult-bronze-dragon",
+      "name": "Adult Bronze Dragon",
+      "tag": "SRD · legendary, lair, breath weapon",
+      "n": 94,
+      "pct": 83,
+      "lost": [
+        "stats.descriptors[0]",
+        "stats.initiative.proficiency",
+        "stats.lair",
+        "stats.traits[1].uses",
+        "stats.actions[1].damage[1].dice",
+        "stats.actions[1].damage[1].type",
+        "stats.actions[3].onFailure",
+        "stats.spellcasting.noComponents",
+        "stats.spellcasting.includeAttack",
+        "stats.spellcasting.atWill[1].note",
+        "stats.spellcasting.atWill[2].note",
+        "stats.legendaryActions.usesInLair",
+        "stats.legendaryActions.items[2].adjust",
+        "stats.legendaryActions.items[2].onFailure"
+      ],
+      "changed": [
+        "stats.actions[2].ability: \"con\" → \"dex\"",
+        "stats.actions[3].ability: \"con\" → \"str\""
+      ],
+      "added": [
+        "stats.actions[3].onSuccess: \"Half damage.\"",
+        "stats.legendaryActions.items[2].onSuccess: \"Half damage.\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "16",
+        "actual": "15"
+      }
+    },
+    {
+      "id": "coffin-rat",
+      "name": "Coffin Rat",
+      "tag": "Homebrew · simplest",
+      "n": 32,
+      "pct": 94,
+      "lost": [
+        "stats.actions[0].damage[1].amount",
+        "stats.actions[0].damage[1].type"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "1/4",
+        "actual": "1/4"
+      }
+    },
+    {
+      "id": "goblin-cutthroat",
+      "name": "Goblin Cutthroat",
+      "tag": "Homebrew · gear, descriptors",
+      "n": 38,
+      "pct": 82,
+      "lost": [
+        "stats.descriptors[0]",
+        "stats.gear[0].ref",
+        "stats.gear[1].ref",
+        "stats.gear[2].ref",
+        "stats.actions[0].damage[1].dice",
+        "stats.actions[0].damage[1].type",
+        "stats.actions[0].damage[1].condition"
+      ],
+      "changed": [],
+      "added": [
+        "stats.gear[0]: \"Scimitar\"",
+        "stats.gear[1]: \"Dagger\"",
+        "stats.gear[2]: \"Leather Armor\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "1/2",
+        "actual": "1/2"
+      }
+    },
+    {
+      "id": "goblin-warren-king",
+      "name": "Goblin Warren-King",
+      "tag": "Homebrew · reactions, short name",
+      "n": 47,
+      "pct": 85,
+      "lost": [
+        "stats.shortName",
+        "stats.descriptors[0]",
+        "stats.gear[0].ref",
+        "stats.gear[1].ref",
+        "stats.gear[2].ref",
+        "stats.actions[1].damage[1].dice",
+        "stats.actions[1].damage[1].type"
+      ],
+      "changed": [],
+      "added": [
+        "stats.gear[0]: \"Scimitar\"",
+        "stats.gear[1]: \"Chain Shirt\"",
+        "stats.gear[2]: \"Shield\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "2",
+        "actual": "4"
+      }
+    },
+    {
+      "id": "bonewright-colossus",
+      "name": "Bonewright Colossus",
+      "tag": "Homebrew · construct, vulnerabilities",
+      "n": 52,
+      "pct": 96,
+      "lost": [
+        "stats.actions[1].onHit"
+      ],
+      "changed": [
+        "stats.actions[2].ability: \"str\" → \"dex\""
+      ],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "5",
+        "actual": "5"
+      }
+    },
+    {
+      "id": "blossom-regent",
+      "name": "Blossom Regent",
+      "tag": "Homebrew · fey spellcaster",
+      "n": 64,
+      "pct": 91,
+      "lost": [
+        "stats.actions[1].damage[1].dice",
+        "stats.actions[1].damage[1].type",
+        "stats.actions[2].onFailure",
+        "stats.spellcasting.noComponents",
+        "stats.spellcasting.perDay.3[0].ref"
+      ],
+      "changed": [
+        "stats.actions[2].ability: \"cha\" → \"wis\""
+      ],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "12",
+        "actual": "11"
+      }
+    },
+    {
+      "id": "elder-nightlord",
+      "name": "Elder Nightlord",
+      "tag": "Homebrew · most complex entry in the library",
+      "n": 109,
+      "pct": 83,
+      "lost": [
+        "stats.size[1]",
+        "stats.shortName",
+        "stats.initiative.proficiency",
+        "stats.speed.hover",
+        "stats.languages.telepathy",
+        "stats.lair",
+        "stats.traits[0].uses",
+        "stats.actions[1].damage[1].dice",
+        "stats.actions[1].damage[1].type",
+        "stats.actions[1].onHit",
+        "stats.actions[2].damage[0].ability",
+        "stats.actions[2].damage[1].dice",
+        "stats.actions[2].damage[1].type",
+        "stats.actions[2].onFailure",
+        "stats.spellcasting.includeAttack",
+        "stats.spellcasting.noComponents",
+        "stats.spellcasting.perDay.2[0].ref",
+        "stats.spellcasting.perDay.2[1].ref",
+        "stats.legendaryActions.usesInLair"
+      ],
+      "changed": [],
+      "added": [
+        "stats.actions[2].onSuccess: \"Half damage.\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "16",
+        "actual": "22"
+      }
+    }
+  ],
+  "spell": [
+    {
+      "id": "fire-bolt",
+      "name": "Fire Bolt",
+      "tag": "SRD · cantrip, cantrip upgrade",
+      "n": 17,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 0,
+        "actual": 0
+      }
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "tag": "SRD · reaction trigger",
+      "n": 18,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 1
+      }
+    },
+    {
+      "id": "fog-cloud",
+      "name": "Fog Cloud",
+      "tag": "SRD · concentration, area, higher levels",
+      "n": 21,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 1
+      }
+    },
+    {
+      "id": "tiny-hut",
+      "name": "Tiny Hut",
+      "tag": "SRD · ritual, material",
+      "n": 18,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 3
+      }
+    },
+    {
+      "id": "summon-dragon",
+      "name": "Summon Dragon",
+      "tag": "SRD · embedded stat block",
+      "n": 44,
+      "pct": 45,
+      "lost": [
+        "stats.statBlocks[0].name",
+        "stats.statBlocks[0].typeLine",
+        "stats.statBlocks[0].ac",
+        "stats.statBlocks[0].hp",
+        "stats.statBlocks[0].speed",
+        "stats.statBlocks[0].abilities.str",
+        "stats.statBlocks[0].abilities.dex",
+        "stats.statBlocks[0].abilities.con",
+        "stats.statBlocks[0].abilities.int",
+        "stats.statBlocks[0].abilities.wis",
+        "stats.statBlocks[0].abilities.cha",
+        "stats.statBlocks[0].resistances",
+        "stats.statBlocks[0].immunities",
+        "stats.statBlocks[0].senses",
+        "stats.statBlocks[0].languages",
+        "stats.statBlocks[0].cr",
+        "stats.statBlocks[0].traits[0].name",
+        "stats.statBlocks[0].traits[0].text",
+        "stats.statBlocks[0].actions[0].name",
+        "stats.statBlocks[0].actions[0].text",
+        "stats.statBlocks[0].actions[1].name",
+        "stats.statBlocks[0].actions[1].text",
+        "stats.statBlocks[0].actions[2].name",
+        "stats.statBlocks[0].actions[2].text"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 5
+      }
+    },
+    {
+      "id": "teleport",
+      "name": "Teleport",
+      "tag": "SRD · longest, table",
+      "n": 17,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 1,
+        "actual": 7
+      }
+    },
+    {
+      "id": "echo-step",
+      "name": "Echo Step",
+      "tag": "Homebrew · cantrip",
+      "n": 18,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 0
+      }
+    },
+    {
+      "id": "silverflare",
+      "name": "Silverflare",
+      "tag": "Homebrew · higher levels",
+      "n": 19,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 1,
+        "actual": 1
+      }
+    },
+    {
+      "id": "turn-aside",
+      "name": "Turn Aside",
+      "tag": "Homebrew · reaction trigger",
+      "n": 18,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": 1
+      }
+    },
+    {
+      "id": "grave-warden",
+      "name": "Grave Warden",
+      "tag": "Homebrew · concentration, material",
+      "n": 20,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 1,
+        "actual": 6
+      }
+    },
+    {
+      "id": "mass-wither",
+      "name": "Mass Wither",
+      "tag": "Homebrew · level 8",
+      "n": 17,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 6,
+        "actual": 8
+      }
+    },
+    {
+      "id": "capricious-pranks",
+      "name": "Capricious Pranks",
+      "tag": "Homebrew · long, concentration",
+      "n": 22,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": 0,
+        "actual": 2
+      }
+    }
+  ],
+  "item": [
+    {
+      "id": "ring-of-swimming",
+      "name": "Ring of Swimming",
+      "tag": "SRD · simplest",
+      "n": 6,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "uncommon"
+      }
+    },
+    {
+      "id": "wand-of-fireballs",
+      "name": "Wand of Fireballs",
+      "tag": "SRD · charges, spells",
+      "n": 14,
+      "pct": 93,
+      "lost": [
+        "stats.spells[0].maxChargeCost"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "rare",
+        "actual": "rare"
+      }
+    },
+    {
+      "id": "weapon-1-2-or-3",
+      "name": "Weapon, +1, +2, or +3",
+      "tag": "SRD · rarity variants, modifiers, any base",
+      "n": 22,
+      "pct": 36,
+      "lost": [
+        "stats.rarityVariants[0].rarity",
+        "stats.rarityVariants[0].variant",
+        "stats.rarityVariants[1].rarity",
+        "stats.rarityVariants[1].variant",
+        "stats.rarityVariants[2].rarity",
+        "stats.rarityVariants[2].variant",
+        "stats.modifiers[0].kind",
+        "stats.modifiers[0].byVariant.+1",
+        "stats.modifiers[0].byVariant.+2",
+        "stats.modifiers[0].byVariant.+3",
+        "stats.modifiers[1].kind",
+        "stats.modifiers[1].byVariant.+1",
+        "stats.modifiers[1].byVariant.+2",
+        "stats.modifiers[1].byVariant.+3"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "varies"
+      }
+    },
+    {
+      "id": "vorpal-sword",
+      "name": "Vorpal Sword",
+      "tag": "SRD · weapon, prose-heavy",
+      "n": 10,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "legendary"
+      }
+    },
+    {
+      "id": "berserker-axe",
+      "name": "Berserker Axe",
+      "tag": "SRD · cursed",
+      "n": 10,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "rare"
+      }
+    },
+    {
+      "id": "figurine-of-wondrous-power",
+      "name": "Figurine of Wondrous Power",
+      "tag": "SRD · embedded stat blocks, varies",
+      "n": 21,
+      "pct": 29,
+      "lost": [
+        "stats.statBlocks[0].name",
+        "stats.statBlocks[0].typeLine",
+        "stats.statBlocks[0].ac",
+        "stats.statBlocks[0].initiative",
+        "stats.statBlocks[0].hp",
+        "stats.statBlocks[0].speed",
+        "stats.statBlocks[0].abilities.str",
+        "stats.statBlocks[0].abilities.dex",
+        "stats.statBlocks[0].abilities.con",
+        "stats.statBlocks[0].abilities.int",
+        "stats.statBlocks[0].abilities.wis",
+        "stats.statBlocks[0].abilities.cha",
+        "stats.statBlocks[0].senses",
+        "stats.statBlocks[0].languages",
+        "stats.statBlocks[0].cr"
+      ],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "varies"
+      }
+    },
+    {
+      "id": "elixir-of-brief-courage",
+      "name": "Elixir of Brief Courage",
+      "tag": "Homebrew · potion",
+      "n": 7,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "uncommon"
+      }
+    },
+    {
+      "id": "gravekeeper-candle",
+      "name": "Gravekeeper Candle",
+      "tag": "Homebrew · common wondrous",
+      "n": 7,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "common"
+      }
+    },
+    {
+      "id": "stalwart-breastplate",
+      "name": "Stalwart Breastplate",
+      "tag": "Homebrew · armor",
+      "n": 8,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": null,
+        "actual": "uncommon"
+      }
+    },
+    {
+      "id": "garrote-of-mourning-silk",
+      "name": "Garrote of Mourning Silk",
+      "tag": "Homebrew · weapon, modifiers",
+      "n": 12,
+      "pct": 100,
+      "lost": [],
+      "changed": [],
+      "added": [],
+      "problems": [],
+      "suggestion": {
+        "guess": "uncommon",
+        "actual": "uncommon"
+      }
+    },
+    {
+      "id": "crown-of-the-blood-cathedral",
+      "name": "Crown of the Blood Cathedral",
+      "tag": "Homebrew · charges, spells, modifiers",
+      "n": 18,
+      "pct": 83,
+      "lost": [
+        "stats.spells[0].spell.ref",
+        "stats.spells[1].spell.ref",
+        "stats.modifiers[0].ability"
+      ],
+      "changed": [],
+      "added": [
+        "stats.spells[0].spell: \"Dominate Person\"",
+        "stats.spells[1].spell: \"Crimson Eclipse\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "very-rare",
+        "actual": "legendary"
+      }
+    },
+    {
+      "id": "fang-of-the-first-night",
+      "name": "Fang of the First Night",
+      "tag": "Homebrew · cursed, spells, modifiers",
+      "n": 16,
+      "pct": 94,
+      "lost": [
+        "stats.spells[0].spell.ref"
+      ],
+      "changed": [],
+      "added": [
+        "stats.spells[0].spell: \"Crimson Eclipse\""
+      ],
+      "problems": [],
+      "suggestion": {
+        "guess": "very-rare",
+        "actual": "legendary"
+      }
+    }
+  ]
+}

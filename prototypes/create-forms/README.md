@@ -24,6 +24,25 @@ its problems (`problems()`); the JSON drawer shows both. Entries built from all
 three forms were checked against `schemas/envelope.schema.json` and the type
 schemas.
 
+## Fixtures and the round trip
+
+[`fixtures/`](fixtures/) holds 12 library entries per type (6 SRD, 6
+homebrew, simple to complex), chosen in [`pick.json`](fixtures/pick.json).
+Each form's **Load fixture** menu loads one, and the JSON drawer then shows
+what the form writes back compared with the entry: values kept, lost, changed,
+and added by the form.
+
+- `node prototypes/create-forms/fixtures/build.mjs` copies the entries, with
+  their refs' names, and inlines them into the forms between the
+  `fixtures:begin` and `fixtures:end` markers.
+- `node prototypes/create-forms/fixtures/roundtrip.mjs [--detail]` runs the
+  round trip and the suggestion checks in Node for all 36.
+  [`roundtrip-baseline.json`](fixtures/roundtrip-baseline.json) is the
+  baseline.
+
+[`PLAN.md`](PLAN.md) is the re-evaluation against these fixtures and the plan
+to bring every form to 8+.
+
 ## Who the forms are for
 
 Authors span a range of effort, and these are paths through one form, not
