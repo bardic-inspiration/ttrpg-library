@@ -41,6 +41,7 @@ function creatureRows(entries: LinkedEntry[]) {
       attackBonus: kind === 'attack' && roll !== undefined ? roll : null,
       dpr,
       saveDc: kind === 'save' && roll !== undefined ? roll : null,
+      spellcasting: stats.spellcasting !== undefined,
       abilities: stats.abilities,
     };
   });
