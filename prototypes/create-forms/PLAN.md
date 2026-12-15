@@ -172,6 +172,10 @@ Constraints for that pass:
 - **What you see is the card.** Text reads as the detail page renders it:
   tables as tables, lists as lists, tokens as their values. The stored form is
   the markdown subset with tokens, and is never shown unless asked for.
+- **Run-in headings, not headings.** Sub-sections are the SRD's run-in
+  headings, a bold-italic lead such as "***Using a Higher-Level Spell
+  Slot.***", which the markdown subset already allows. The content model
+  doesn't change.
 - **Tables are edited as grids**, with row and column handles. They are stored
   as the pipe tables the content model allows
   ([Tables in text](../../docs/content-model.md#tables-in-text)).
@@ -306,8 +310,23 @@ Settled by the owner on this plan:
 2. **The guideline targets drive the chips**, with SRD and library data as
    context.
 3. **Borrowing SRD parts into custom entries is allowed.** The library extends
-   the SRD. The repo's rules on proper nouns still apply: a borrowed part
-   brings no SRD entry name or proper noun into a custom entry.
+   the SRD, and the rules in
+   [SRD and custom entries](../../docs/content-model.md#srd-and-custom-entries)
+   and the [Blocklist](../../docs/licensing.md#blocklist) still apply:
+   - **Referencing SRD content is fine.** A custom entry may mention or link an
+     SRD entry by its SRD name: a Zombie, a Bandit, a Blue Dragon, Fireball. In
+     the editor, `@` offers SRD entries like any other, and an SRD name not in
+     the library is written as a plain string spelled as the SRD spells it
+     ([creature guideline](../../rulesets/dnd-5e-2024/guidelines/creature.md#dependencies-and-srd-references)).
+   - **What stays out:** a custom entry's own name can't be an SRD entry's
+     exact name ("Fire Zombie" is fine, "Zombie" isn't), and its text can't hold
+     an SRD proper noun (a specific person, place or thing the SRD names) or
+     any non-SRD intellectual property (the blocklist: "Beholder", "Mind
+     Flayer", named characters, settings). A borrowed part is checked the same
+     way: its text comes along, a proper noun in it doesn't.
+   - **The editor checks as you type.** It runs the blocklist and the
+     SRD-name rule live, with the validator's own messages, so the author
+     learns of a problem in the field rather than in CI.
 4. **App-made entries get `meta.source.kind: "user"`.** Until profiles exist,
    `author` is a placeholder. Profiles will replace it with the user's
    username, and once submittal and publishing exist, that unique username
