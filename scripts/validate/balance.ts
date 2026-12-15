@@ -49,3 +49,32 @@ export async function checkBalance(dir: string, rel: string): Promise<FileIssue[
   }
   return (await balanceProblems(data)).map((message) => ({ level: 'error' as const, file, message }));
 }
+
+let skeletonValidator: ReturnType<ReturnType<typeof newAjv>['compile']> | undefined;
+
+/** The problems in a parsed `skeletons.json`. */
+export async function skeletonProblems(data: unknown): Promise<string[]> {
+  skeletonValidator ??= newAjv().compile((await readJson(join(PROJECT_ROOT, 'schemas/skeletons.schema.json'))) as object);
+  if (!skeletonValidator(data)) return formatErrors(skeletonValidator.errors);
+  const ids = new Set<string>();
+  const problems: string[] = [];
+  (data as { id: string }[]).forEach((row, i) => {
+    if (ids.has(row.id)) problems.push(`[${i}].id: "${row.id}" is used twice`);
+    ids.add(row.id);
+  });
+  return problems;
+}
+
+/** Checks `<dir>/skeletons.json` when the ruleset has one. */
+export async function checkSkeletons(dir: string, rel: string): Promise<FileIssue[]> {
+  const path = join(dir, 'skeletons.json');
+  if (!existsSync(path)) return [];
+  const file = `${rel}/skeletons.json`;
+  let data: unknown;
+  try {
+    data = await readJson(path);
+  } catch (e) {
+    return [{ level: 'error', file, message: `invalid JSON: ${(e as Error).message}` }];
+  }
+  return (await skeletonProblems(data)).map((message) => ({ level: 'error' as const, file, message }));
+}

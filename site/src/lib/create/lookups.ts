@@ -5,16 +5,19 @@
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { lookupsFrom, type LookupEntry, type Lookups } from '#site/lib/rules/lookups.ts';
 
-const cache = new Map<string, Promise<Lookups>>();
+const cache = new Map<string, Promise<LookupEntry[]>>();
 
-/** Fetches a ruleset's lookups; an unavailable file reads as no lookups. */
-export function loadLookups(base: string, ruleset: string): Promise<Lookups> {
+/** Fetches a ruleset's lookup entries, which the editor's `@` search and rule mentions read too; an unavailable file reads as none. */
+export function loadLookupEntries(base: string, ruleset: string): Promise<LookupEntry[]> {
   const key = `${base}:${ruleset}`;
   let loading = cache.get(key);
   if (!loading) {
-    loading = fetchFresh(`${base}data/${ruleset}/lookups.json`).then(async (response) => lookupsFrom(response.ok ? ((await response.json()) as LookupEntry[]) : []));
+    loading = fetchFresh(`${base}data/${ruleset}/lookups.json`).then(async (response) => (response.ok ? ((await response.json()) as LookupEntry[]) : []));
     cache.set(key, loading);
     loading.catch(() => cache.delete(key));
   }
   return loading;
 }
+
+/** A ruleset's lookups. */
+export const loadLookups = async (base: string, ruleset: string): Promise<Lookups> => lookupsFrom(await loadLookupEntries(base, ruleset));

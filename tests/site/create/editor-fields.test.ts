@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+// The editor inside a form field (docs/site/create.md#the-editor-in-the-forms): the validator's message under the field, Convert to token, a
+// mention link by click, and a skeleton's slots.
+import { afterEach, describe, expect, it } from 'vitest';
+import { h, render } from 'preact';
+import { act } from 'preact/test-utils';
+import { TextSelection } from 'prosemirror-state';
+import { termMatcher } from '#lib/text.ts';
+import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
+import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
+import { TextField } from '#site/components/create/fields.tsx';
+import { nextSlot } from '#site/components/shared/RulesTextEditor.tsx';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { docFrom } from '#site/lib/create/rules-text-schema.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { lookupEntries } from '#site/lib/rules/lookups.ts';
+import { fixtures, RULESET } from './helpers.ts';
+
+const rules = lookupEntries(loadRules().filter((r) => r.ruleset === RULESET));
+const troll = fixtures.find((f) => f.id === 'troll')!.entry;
+const derived = ruleset.derive('creature', troll.stats as unknown as CreatureStats) as unknown as DerivedCreature;
+const env: EditorEnv = {
+  type: 'creature',
+  tables,
+  derived,
+  tokenText: (body) => {
+    const { token } = parseToken(body, tables);
+    return token ? renderToken(token, derived) : undefined;
+  },
+  tokens: CREATURE_TOKENS,
+  refs: (q) => refChoices(q, [], rules),
+  refLabel: refNames([], rules),
+  mentions: mentionFinder(mentionTerms(rules)),
+  snippets: [],
+  blocklist: termMatcher(['Waterdeep']),
+};
+
+const host = document.createElement('div');
+document.body.append(host);
+afterEach(() => act(() => render(null, host)));
+
+function mount(initial: string, props: { lore?: boolean } = {}) {
+  const values: (string | undefined)[] = [];
+  const Field = ({ value }: { value: string }) => h(EditorEnvContext.Provider, { value: env }, h(TextField, { label: 'Text', rows: 4, value, onChange: (v) => values.push(v), ...props }));
+  return act(() => render(h(Field, { value: initial }), host)).then(() => values);
+}
+
+describe('a prose field', () => {
+  it('is the rules-text editor, never a text area', async () => {
+    await mount('Plain.');
+    expect(host.querySelector('textarea')).toBeNull();
+    expect(host.querySelector('.rte__content')).toBeTruthy();
+  });
+
+  it('shows the validator\'s message for a blocklisted word', async () => {
+    await mount('A road to Waterdeep.');
+    expect(host.querySelector('.create-field__notes')?.textContent).toMatch(/"Waterdeep" is on the blocklist/);
+  });
+
+  it('offers to convert "DC 15" to a token', async () => {
+    const values = await mount('Make a DC 15 saving throw.');
+    expect(host.querySelector('.create-field__notes')?.textContent).toMatch(/"DC 15" writes a derived number/);
+    await act(() => (host.querySelector('.create-field__notes button') as HTMLElement).click());
+    expect(values[values.length - 1]).toMatch(/^Make a \{dc[:=]\w+\} saving throw\.$/);
+  });
+
+  it('does not check literal numbers in lore', async () => {
+    await mount('Make a DC 15 saving throw.', { lore: true });
+    expect(host.querySelector('.create-field__notes')).toBeNull();
+  });
+
+  it('underlines "Poisoned" and links it on a click', async () => {
+    const values = await mount('The target has the Poisoned condition.');
+    const mention = host.querySelector<HTMLElement>('.rte-mention');
+    expect(mention?.textContent).toBe('Poisoned');
+    await act(() => void mention!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    expect(values[values.length - 1]).toBe('The target has the {ref:condition/poisoned} condition.');
+  });
+});
+
+describe('slots', () => {
+  it('finds the next slot from the caret', () => {
+    const doc = docFrom('Make a ‹Ability› save, taking ‹Damage› damage.');
+    const first = nextSlot(doc, 1)!;
+    expect(doc.textBetween(first.from, first.to)).toBe('‹Ability›');
+    const second = nextSlot(doc, first.to)!;
+    expect(doc.textBetween(second.from, second.to)).toBe('‹Damage›');
+    expect(nextSlot(doc, second.to)).toBeNull();
+    expect(TextSelection.create(doc, first.from, first.to).empty).toBe(false);
+  });
+});

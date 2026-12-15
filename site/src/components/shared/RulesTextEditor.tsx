@@ -9,6 +9,7 @@ import { history, redo, undo } from 'prosemirror-history';
 import { InputRule, inputRules, undoInputRule, wrappingInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import type { Node as PMNode } from 'prosemirror-model';
+import { Fragment, Slice } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
 import { EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import {
@@ -38,6 +39,21 @@ export interface TokenItem {
   body: string;
 }
 
+/** A phrase the `/` menu inserts as text. Each `‹slot›` in it is a field to fill: the first is selected on insert and Tab moves to the next. */
+export interface SnippetItem {
+  id: string;
+  label: string;
+  hint?: string;
+  /** The markdown-subset text, with `‹slot›` placeholders. */
+  text: string;
+}
+
+/** The mark of a slot to fill in a snippet's text. */
+export const SLOT = /‹[^›\n]+›/;
+
+/** Finds the rules names in one block of text (`lib/create/editor-support.ts`'s `mentionFinder`). */
+export type MentionFinder = (text: string, seen: Set<string>) => { from: number; to: number; term: { name: string; body: string } }[];
+
 export interface RulesTextEditorProps {
   label: string;
   /** The stored markdown-subset text. */
@@ -51,6 +67,10 @@ export interface RulesTextEditorProps {
   refLabel?: (body: string) => string | undefined;
   /** The tokens `/` offers. */
   tokens?: TokenItem[];
+  /** Phrases `/` offers. */
+  snippets?: SnippetItem[];
+  /** Underlines the rules names a click links. */
+  mentions?: MentionFinder;
   class?: string;
   /** Filled with the editor's view while it is mounted, for a form that moves focus into it and for tests. */
   viewRef?: { current: EditorView | null };
@@ -93,21 +113,39 @@ function chipView(node: PMNode, props: () => Pick<RulesTextEditorProps, 'tokenTe
   return { dom, ignoreMutation: () => true, stopEvent: (event) => event.type === 'keydown' || event.type === 'click' };
 }
 
+/** The next `‹slot›` at or after `from`, as a range of the document. */
+export function nextSlot(doc: PMNode, from: number): { from: number; to: number } | null {
+  let found: { from: number; to: number } | null = null;
+  doc.descendants((node, pos) => {
+    if (found || !node.isText) return !found;
+    const re = new RegExp(SLOT.source, 'g');
+    for (const m of (node.text ?? '').matchAll(re)) {
+      const start = pos + m.index;
+      if (start >= from) {
+        found = { from: start, to: start + m[0].length };
+        break;
+      }
+    }
+    return !found;
+  });
+  return found;
+}
+
 function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
   const { from, to, empty } = state.selection;
   const type = schema.marks[name]!;
   return empty ? false : state.doc.rangeHasMark(from, to, type);
 }
 
-export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], class: extra, viewRef }: RulesTextEditorProps) {
+export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], mentions, class: extra, viewRef }: RulesTextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const view = useRef<EditorView | null>(null);
   // The texts the editor has sent and the parent has not yet handed back, oldest first: a value that comes back is an echo of one of them, however late.
   const pending = useRef<string[]>([]);
-  const latest = useRef({ onChange, tokenText, refLabel });
-  latest.current = { onChange, tokenText, refLabel };
+  const latest = useRef({ onChange, tokenText, refLabel, mentions });
+  latest.current = { onChange, tokenText, refLabel, mentions };
   const [snap, setSnap] = useState<EditorState | null>(null);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -138,7 +176,16 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       keymap({
         Backspace: undoInputRule,
         Enter: splitListItem(q('list_item')),
-        Tab: chainCommands(goToNextCell(1), sinkListItem(q('list_item'))),
+        Tab: chainCommands(
+          (state, dispatch) => {
+            const next = nextSlot(state.doc, state.selection.to);
+            if (!next) return false;
+            dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, next.from, next.to)).scrollIntoView());
+            return true;
+          },
+          goToNextCell(1),
+          sinkListItem(q('list_item')),
+        ),
         'Shift-Tab': chainCommands(goToNextCell(-1), liftListItem(q('list_item'))),
         'Shift-Enter': (state, dispatch) => {
           dispatch?.(state.tr.replaceSelectionWith(q('hard_break').create({ soft: false })).scrollIntoView());
@@ -160,6 +207,25 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             state.doc.descendants((node, pos, parent, i) => {
               if (isCaption(node, parent?.maybeChild(i + 1))) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: 'rte-caption' }));
             });
+            const find = latest.current.mentions;
+            if (find) {
+              // A first-mention term already linked in the field counts as seen.
+              const seen = new Set<string>();
+              state.doc.descendants((node) => {
+                if (node.type.name === 'ref') seen.add(String(node.attrs.body));
+              });
+              state.doc.descendants((node, pos) => {
+                if (!node.isTextblock) return true;
+                const text = node.textBetween(0, node.content.size, undefined, '\uFFFC');
+                for (const m of find(text, seen)) {
+                  const from = pos + 1 + m.from;
+                  decorations.push(
+                    Decoration.inline(from, pos + 1 + m.to, { class: 'rte-mention', title: `Link ${m.term.name} to the library`, 'data-body': m.term.body, 'data-from': String(from), 'data-to': String(pos + 1 + m.to) }),
+                  );
+                }
+                return false;
+              });
+            }
             const { $from, empty } = state.selection;
             if (empty && $from.parent.type.name === 'paragraph' && $from.parent.content.size === 0 && $from.depth <= 3 && !['table_cell', 'table_header'].includes($from.node(Math.max(0, $from.depth - 1)).type.name)) {
               decorations.push(Decoration.node($from.before(), $from.after(), { class: 'rte-empty', 'data-hint': HINT }));
@@ -201,6 +267,14 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         focus: () => (setFocused(true), false),
         blur: () => (setFocused(false), false),
         mousedown: () => (setDragging(true), false),
+        click: (v, event) => {
+          const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-mention');
+          if (!target) return false;
+          const from = Number(target.dataset.from);
+          const to = Number(target.dataset.to);
+          v.dispatch(v.state.tr.replaceWith(from, to, schema.nodes.ref!.create({ body: target.dataset.body })).scrollIntoView());
+          return true;
+        },
       },
       dispatchTransaction(tr: Transaction) {
         const next = editor.state.apply(tr);
@@ -320,6 +394,21 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         tr.insert(from, lead);
         tr.setSelection(TextSelection.create(tr.doc, from, from + 'Heading.'.length));
       }),
+      ...snippets.map((snippet) => ({
+        id: `snippet-${snippet.id}`,
+        label: snippet.label,
+        hint: snippet.hint ?? 'Skeleton',
+        run: () => {
+          const content = docFrom(snippet.text).content;
+          // A single paragraph goes in as its inline content, so the phrase lands where the caret is.
+          const inline = content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content;
+          const tr = clear().replace(from, from, new Slice(Fragment.from(inline), 0, 0));
+          const slot = nextSlot(tr.doc, from);
+          if (slot) tr.setSelection(TextSelection.create(tr.doc, slot.from, slot.to));
+          editor.dispatch(tr.scrollIntoView());
+          editor.focus();
+        },
+      })),
       ...tokens.map((token) => ({
         id: token.id,
         label: token.label,

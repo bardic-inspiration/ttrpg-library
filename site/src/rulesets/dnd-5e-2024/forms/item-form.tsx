@@ -185,8 +185,8 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
   return (
     <>
       <Section id="basics" title="Basics">
-        <TextField label="Name" value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
-        <TextField label="Summary" rows={3} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
+        <TextField label="Name" isName maxLength={80} value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
+        <TextField label="Summary" maxLength={160} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
         <SelectField label="Category" value={stats.category as (typeof CATEGORIES)[number]} options={CATEGORIES} onChange={(category) => category && update({ category })} />
         <BaseItemFields base={stats.baseItem} library={library} onChange={(baseItem) => update({ baseItem })} />
         <Toggle checked={stats.cursed === true} onChange={(on) => update({ cursed: on ? true : undefined })}>Cursed</Toggle>
@@ -275,7 +275,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
       </Section>
 
       <Section id="description" title="Description">
-        <TextField label="Description" rows={5} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
+        <TextField label="Description" lore rows={5} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
       </Section>
     </>
   );

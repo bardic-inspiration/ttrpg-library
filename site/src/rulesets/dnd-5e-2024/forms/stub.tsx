@@ -39,7 +39,7 @@ function StubForm({ draft, onChange }: FormProps) {
       </label>
       <label class="create-field">
         <span class="create-field__label">Summary</span>
-        <textarea rows={3} value={draft.summary} onInput={(event) => onChange({ ...draft, summary: event.currentTarget.value })} />
+        <input type="text" maxLength={160} value={draft.summary} onInput={(event) => onChange({ ...draft, summary: event.currentTarget.value })} />
       </label>
     </div>
   );

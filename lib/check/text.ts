@@ -166,6 +166,9 @@ export function checkMarkdown(path: string, text: string, allowed: ReadonlySet<s
 
 export const BLOCKLIST_FILE = 'config/blocklist.json';
 
+/** What a blocklist match says, without the path of the field it is in. */
+export const blocklistMessage = (match: string): string => `"${match}" is on the blocklist (${BLOCKLIST_FILE}); use an SRD or original name`;
+
 /** Every string under `value` with its path, such as `stats.actions[0].text`. */
 export function stringsIn(value: unknown, path: string): { path: string; text: string }[] {
   if (typeof value === 'string') return [{ path, text: value }];
@@ -210,7 +213,5 @@ export function checkPlaceholders(entry: TextEntry): string[] {
  * blocklist. One message per match.
  */
 export function checkBlocklist(entry: TextEntry, matches: TermMatcher): string[] {
-  return textFields(entry).flatMap(({ path, text }) =>
-    matches(text).map((match) => `${path}: "${match}" is on the blocklist (${BLOCKLIST_FILE}); use an SRD or original name`),
-  );
+  return textFields(entry).flatMap(({ path, text }) => matches(text).map((match) => `${path}: ${blocklistMessage(match)}`));
 }

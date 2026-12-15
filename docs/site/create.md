@@ -42,7 +42,7 @@ its note, hit dice, initiative, resistances, vulnerabilities, immunities), Speed
 Gear, Traits, Actions, Bonus actions, Reactions, Legendary actions, Spellcasting, and Description. An action's fields follow its
 kind: changing the kind drops the fields the new kind forbids and starts the ones it requires. Each list is a
 [RepeatList](components.md#component-reference) whose collapsed line is the stat block's own rendering of the action. A ref field
-picks from the library by name, and a field that allows plain text takes it. Prose fields are plain text areas.
+picks from the library by name, and a field that allows plain text takes it. Prose fields are the [rules-text editor](#the-editor-in-the-forms).
 
 ## The spell form
 
@@ -86,6 +86,25 @@ in the library, a test). There is no toolbar:
   reads it, or removes either. Typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
 - **An empty line** shows a faint hint of `/` and `@`.
 - **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
+
+## The editor in the forms
+
+Every prose field of the three forms, and of the stat block editor, is the rules-text editor; the name and the summary stay one plain line. The
+create page builds one environment (`components/create/editor-env.ts`) from the ruleset, the library, and the draft's derived values, and
+`components/create/RulesField.tsx` reads it:
+
+- **`@`** searches the library's entries and the ruleset's rules by name (`refChoices` in `lib/create/editor-support.ts`) and inserts a
+  `{ref:<type>/<id>}`. Text that names SRD content missing from the library stays plain.
+- **`/`** offers, in creature prose only, the tokens `{atk:}`, `{dc:}`, `{dc=}`, `{dmg:}`, `{mod:}`, and `{pb}`; every type's prose also gets the
+  ruleset's skeletons. A chip's value edits the token. The chips follow the draft a beat behind the typing, from `derive`.
+- **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
+  of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
+  links at its first mention.
+- **Literal numbers:** in creature prose, text the ruleset's `LITERALS` check rejects ("DC 15") shows the validator's message under the field, with
+  **Convert to token** when a token reads the same.
+- **Originality:** the blocklist's message shows under any field that matches, and the SRD-name rule's under the name.
+- **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases whose `{slot:<label>}` holes become
+  `‹label›` text; `/` inserts one with the first hole selected, Tab moves to the next, and a hole left in the text is flagged.
 
 ## Drafts
 

@@ -49,8 +49,8 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
   return (
     <>
       <Section id="basics" title="Basics">
-        <TextField label="Name" value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
-        <TextField label="Summary" rows={3} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
+        <TextField label="Name" isName maxLength={80} value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
+        <TextField label="Summary" maxLength={160} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
         <NumberField id="create-level" label="Level (0 is a cantrip)" value={stats.level} min={0} max={9} onChange={(level) => update({ level })} />
         <SelectField label="School" value={stats.school} options={SCHOOLS} onChange={(school) => school && update({ school })} />
         <ChipList
@@ -121,7 +121,7 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
       </Section>
 
       <Section id="description" title="Description">
-        <TextField label="Description" rows={5} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
+        <TextField label="Description" lore rows={5} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
       </Section>
     </>
   );
