@@ -46,6 +46,7 @@ adding a ruleset is adding a folder:
 | `tables.json` | Rules tables (CR to XP and PB, size to hit die, skill to ability, point-buy costs, XP budgets by level) and the enums the schemas share |
 | `balance.json` | The library's own balance targets: creature stats by CR, spell damage by level, and item power by rarity, checked against `schemas/balance.schema.json`. The guidelines link it; the generate routine reads it through them |
 | `balance.ts` | `balance.json`'s types, and the estimators over it ([Balance](#balance)) |
+| `skeletons.json` | Phrase skeletons the create forms' editor inserts at `/`: `id`, `label`, the `types` that offer it, and `text` in the markdown subset with `{slot:<label>}` holes, checked against `schemas/skeletons.schema.json` |
 | `calibrate.ts` | `calibrate(type, entries, rules)`: for creature, spell, and item, a row of numbers per library entry and, for creatures, a profile per creature type of 3 or more creatures. The index build writes them to `data/<ruleset>/calibration/<type>.json`; a ruleset without `calibrate` writes none |
 | `phrases.json` | The phrase book: the fixed sentences templates fill, the display name of each enum value, and irregular plurals and articles ([Wording](site.md#wording)) |
 | `derive.ts` | Pure functions, one per type, computing derived values from `stats` (equipment's in `equipment.ts`, classes' in `classes.ts`, characters' in `characters.ts`) |

@@ -10,7 +10,15 @@ import type { Registry } from '#lib/registry.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
 import registryJson from '@library/config/types.json';
 import { downloadFile } from '#site/exporters/io.ts';
-import { loadLookups } from '#site/lib/create/lookups.ts';
+import { loadLookupEntries } from '#site/lib/create/lookups.ts';
+import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
+import { termMatcher } from '#lib/text.ts';
+import { srdNamesOf } from '#lib/check/names.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
+import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { deleteDraft, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { AUTHOR_STORAGE_KEY, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
@@ -27,7 +35,8 @@ import Dialog from '#site/components/shared/Dialog.tsx';
 import { Segmented } from '#site/components/shared/Controls.tsx';
 import './create.css';
 
-const rulesetModules = import.meta.glob<{ ruleset: RulesetModule }>('@library/rulesets/*/index.ts');
+const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
+const skeletonFiles = import.meta.glob<{ default: Skeleton[] }>('@library/rulesets/*/skeletons.json');
 const formModules = import.meta.glob<{ forms: Record<string, FormModule> }>('../../rulesets/*/forms/index.ts');
 const find = <T,>(globbed: Record<string, T>, ruleset: string, tail: string): T | undefined => Object.entries(globbed).find(([path]) => path.includes(`/${ruleset}/${tail}`))?.[1];
 
@@ -46,6 +55,9 @@ interface Loaded {
   module: RulesetModule;
   form: FormModule;
   lookups: Lookups;
+  rules: LookupEntry[];
+  tables: Tables | undefined;
+  skeletons: Skeleton[];
   bundle: CheckBundle;
   records: { ruleset: string; type: string; id: string; name: string }[];
 }
@@ -109,18 +121,22 @@ export default function CreatePage(props: CreatePageProps) {
 
   useEffect(() => {
     (async () => {
-      const [moduleFile, formFile, lookups, bundleResponse, records] = await Promise.all([
+      const [moduleFile, formFile, rules, bundleResponse, records, skeletons] = await Promise.all([
         find(rulesetModules, ruleset, 'index.ts')!(),
         find(formModules, ruleset, 'forms/index.ts')!(),
-        loadLookups(base, ruleset),
+        loadLookupEntries(base, ruleset),
         fetchFresh(`${base}data/${ruleset}/check.json`),
         loadLibrary(base),
+        find(skeletonFiles, ruleset, 'skeletons.json')?.().then((file) => file.default) ?? Promise.resolve([] as Skeleton[]),
       ]);
       if (!bundleResponse.ok) throw new Error('check bundle unavailable');
       const next: Loaded = {
         module: moduleFile.ruleset,
         form: formFile.forms[props.form]!,
-        lookups,
+        lookups: lookupsFrom(rules),
+        rules,
+        tables: moduleFile.tables,
+        skeletons,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
       };
@@ -139,6 +155,43 @@ export default function CreatePage(props: CreatePageProps) {
     const names = new Set(loaded.records.filter((r) => r.ruleset === ruleset && r.type === type && r.id !== entry.id).map((r) => r.name));
     return draftProblems(entry, contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, names), loss);
   }, [loaded, entry, loss]);
+
+  // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
+  const [settled, setSettled] = useState<Entry>();
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(entry), 200);
+    return () => clearTimeout(timer);
+  }, [entry]);
+  const env = useMemo<EditorEnv | null>(() => {
+    if (!loaded) return null;
+    const records = loaded.records.filter((r) => r.ruleset === ruleset);
+    const { tables, rules, bundle } = loaded;
+    let derived: DerivedCreature | undefined;
+    if (type === 'creature' && settled) {
+      try {
+        derived = loaded.module.derive(type, settled.stats) as unknown as DerivedCreature;
+      } catch {
+        derived = undefined;
+      }
+    }
+    const tokenText = tables && derived ? (body: string) => {
+      const { token } = parseToken(body, tables);
+      return token ? renderToken(token, derived!) : undefined;
+    } : undefined;
+    return {
+      type,
+      ...(tables && { tables }),
+      ...(derived && { derived }),
+      ...(tokenText && { tokenText }),
+      tokens: tables ? CREATURE_TOKENS : [],
+      refs: (query) => refChoices(query, records, rules),
+      refLabel: refNames(records, rules),
+      mentions: mentionFinder(mentionTerms(rules)),
+      snippets: snippetsFor(loaded.skeletons, type),
+      blocklist: termMatcher(bundle.blocklist),
+      srdNames: srdNamesOf(bundle.manifest),
+    };
+  }, [loaded, settled, type]);
 
   if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
@@ -220,7 +273,9 @@ export default function CreatePage(props: CreatePageProps) {
           <span class="create-field__label">Author</span>
           <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
         </label>
-        <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+        <EditorEnvContext.Provider value={env}>
+          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+        </EditorEnvContext.Provider>
       </div>
       <div class="create-preview">
         <PreviewBoundary key={JSON.stringify(entry)}>

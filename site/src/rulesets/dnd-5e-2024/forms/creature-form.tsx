@@ -180,8 +180,8 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
   return (
     <>
       <Section id="basics" title="Basics">
-        <TextField label="Name" value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
-        <TextField label="Summary" rows={3} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
+        <TextField label="Name" isName maxLength={80} value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
+        <TextField label="Summary" maxLength={160} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
         <SelectField label="Size" value={sizes[0]} options={SIZES} onChange={(size) => size && update({ size: [size, ...sizes.slice(1)] })} />
         <SelectField label="Or size" value={sizes[1]} options={SIZES.filter((s) => s !== sizes[0])} none="None" onChange={(size) => update({ size: size ? [sizes[0]!, size] : [sizes[0]!] })} />
         <SelectField label="Type" value={stats.creatureType} options={TYPES} onChange={(creatureType) => creatureType && update({ creatureType })} />
@@ -331,7 +331,7 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
       </Section>
 
       <Section id="description" title="Description">
-        <TextField label="Description" rows={6} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
+        <TextField label="Description" lore rows={6} value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
       </Section>
     </>
   );

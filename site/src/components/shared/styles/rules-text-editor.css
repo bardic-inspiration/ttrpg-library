@@ -70,6 +70,13 @@
     color: var(--color-text-muted);
   }
 
+  /* A rules name a click links to the library. */
+  .rte__content .rte-mention {
+    text-decoration: underline dotted;
+    text-underline-offset: var(--space-3xs);
+    cursor: pointer;
+  }
+
   /* Tables as grids, in the detail page's table look. */
   .rte__content table {
     border-collapse: collapse;

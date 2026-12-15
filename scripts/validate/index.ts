@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import { checkBalance } from './balance.ts';
+import { checkBalance, checkSkeletons } from './balance.ts';
 import { checkComponents, checkImage, checkMapDiagram, checkPath, MAP_TYPE, checkUniqueness, type ComponentListing, type FileIssue } from './library.ts';
 import { entryKey, entryZones, linkEntries, objectRefs, REF_TOKEN, type Link, type RefEntry } from '#lib/refs.ts';
 import {
@@ -141,6 +141,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     rulesets.set(id, ruleset);
     for (const { file, message } of ruleset?.schemaIssues ?? []) error(`rulesets/${id}/schemas/${file}`, message);
     issues.push(...(await checkBalance(join(rulesetsRoot, id), `rulesets/${id}`)));
+    issues.push(...(await checkSkeletons(join(rulesetsRoot, id), `rulesets/${id}`)));
     // Every ruleset names its publisher, whose entries are official (docs/rulesets.md#the-ruleset-module).
     const publisher: unknown = ruleset?.module.definition.publisher;
     if (ruleset && (typeof publisher !== 'string' || publisher.trim() === '')) error(`rulesets/${id}/ruleset.json`, 'publisher: missing; name who publishes the ruleset');

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "saving-throw-effect",
+    "label": "Saving throw effect",
+    "types": ["creature", "spell", "item"],
+    "text": "Each creature in the area must make a {slot:Ability} saving throw, taking {slot:Damage} {slot:Damage type} damage on a failed save, or half as much damage on a successful one."
+  },
+  {
+    "id": "attack-with-rider",
+    "label": "Attack with a rider",
+    "types": ["creature"],
+    "text": "***{slot:Attack name}.*** *Melee Attack Roll:* {slot:Bonus}, reach {slot:Reach} ft. *Hit:* {slot:Damage} {slot:Damage type} damage. If the target is a Large or smaller creature, it has the {slot:Condition} condition until the end of its next turn."
+  },
+  {
+    "id": "recharge-breath",
+    "label": "Recharge breath",
+    "types": ["creature"],
+    "text": "***{slot:Breath name} (Recharge 5-6).*** Each creature in a {slot:Size}-foot {slot:Cone or Line} must make a {slot:Ability} saving throw, taking {slot:Damage} {slot:Damage type} damage on a failed save, or half as much damage on a successful one."
+  },
+  {
+    "id": "area-spell",
+    "label": "Area spell",
+    "types": ["spell"],
+    "text": "Each creature in a {slot:Size}-foot-radius Sphere centered on a point you choose within range must make a {slot:Ability} saving throw. On a failed save, a target takes {slot:Damage} {slot:Damage type} damage, or half as much damage on a successful one."
+  },
+  {
+    "id": "higher-level-slot",
+    "label": "Higher-level slot",
+    "types": ["spell"],
+    "text": "***Using a Higher-Level Spell Slot.*** The damage increases by {slot:Dice} for each spell slot level above {slot:Level}."
+  },
+  {
+    "id": "charges-and-recharge",
+    "label": "Charges and recharge",
+    "types": ["item"],
+    "text": "This item has {slot:Number} charges. While holding it, you can expend 1 or more of its charges to {slot:Effect}. The item regains {slot:Dice} expended charges daily at dawn. If you expend the last charge, roll a d20. On a 1, the item {slot:Consequence}."
+  }
+]

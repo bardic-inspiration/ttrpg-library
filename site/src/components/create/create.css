@@ -72,6 +72,24 @@
   .create-field__hint {
     color: var(--color-text-muted);
   }
+  .create-field__notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    color: var(--color-text-muted);
+  }
+  .create-field__notes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .create-field__notes [data-level='error'] {
+    color: var(--color-text);
+  }
   .create-chips,
   .create-add,
   .create-optional {

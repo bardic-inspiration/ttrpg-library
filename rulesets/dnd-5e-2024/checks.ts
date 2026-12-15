@@ -34,11 +34,14 @@ const MAX_ATTACK_BONUS = 17;
 const MAX_SAVE_DC = 30;
 
 /** Literal numbers in creature prose that look derived, and the token to use instead (docs/rulesets.md#text-tokens). */
-const LITERALS: { pattern: RegExp; token: string }[] = [
+export const LITERALS: { pattern: RegExp; token: string }[] = [
   { pattern: /\bDC\s*\d+/i, token: '{dc:<ability>}' },
   { pattern: /\+\s*\d+\s+to\s+hit\b/i, token: '{atk:<ability>}' },
   { pattern: /\b\d+\s*\(\s*\d+\s*d\s*\d+(\s*[-+−–]\s*\d+)?\s*\)/i, token: '{dmg:<dice>}' },
 ];
+
+/** What the check says of a literal number and the token that replaces it. */
+export const literalMessage = (written: string, token: string): string => `"${written}" writes a derived number; use the token ${token} instead`;
 
 const PROSE_FIELDS = ['text', 'onHit', 'onFailure', 'onSuccess', 'onFailureOrSuccess'] as const;
 
@@ -112,7 +115,7 @@ export function checkCreature(stats: CreatureStats, tables: Tables): Issue[] {
     const prose = text.replace(/\{[^{}]*\}/g, ' ');
     for (const { pattern, token } of LITERALS) {
       const literal = pattern.exec(prose);
-      if (literal) error(path, `"${literal[0]}" writes a derived number; use the token ${token} instead`);
+      if (literal) error(path, literalMessage(literal[0], token));
     }
   }
 
