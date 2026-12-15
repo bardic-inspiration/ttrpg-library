@@ -52,7 +52,7 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Components](components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/shared/copy-link.ts`). Below `40rem` they share the
+     (`copyLink` in `site/src/lib/shared/copy-link.ts`). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` they share the
      row's width. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](../export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via

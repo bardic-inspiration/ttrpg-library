@@ -20,6 +20,7 @@ import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
 import { url } from '#site/lib/url.ts';
 import type { FacetData, Registry } from '#site/lib/gallery/config.ts';
 import { typeFacetData } from '#site/lib/gallery/facet-data.ts';
+import { createPath } from '#site/lib/gallery/library-url.ts';
 import registry from '@library/config/types.json';
 
 type Props =
@@ -96,6 +97,7 @@ const props = Astro.props;
         slot="actions"
         client:load
         entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
+        copyHref={typeof (registry as unknown as Registry)[props.loaded.entry.ruleset]?.types[props.loaded.entry.type]?.form === 'string' ? url(createPath(props.loaded.entry.ruleset, props.loaded.entry.type, props.loaded.entry.id)) : undefined}
       />
       {hasCalculator(props.loaded.entry) && (
         <EncounterDifficulty stats={props.loaded.entry.stats as EncounterStats} derived={props.loaded.derived as unknown as DerivedEncounter} characters={props.characters} />

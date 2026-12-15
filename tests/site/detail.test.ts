@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import { createPath } from '#site/lib/gallery/library-url.ts';
 import EntryActions from '#site/components/detail/EntryActions.tsx';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import EntryMargin from '#site/components/detail/EntryMargin.astro';
@@ -771,6 +772,14 @@ describe('detail helpers and actions (docs/site/detail.md#detail-page)', () => {
     expect(html).toContain('Add to collection');
     expect(html).toContain('button--ghost');
     expect(html).toContain('Copy link');
+  });
+
+  it('links Make a copy to the create page with the entry, when the type has a form', () => {
+    const entry = { ruleset: 'dnd-5e-2024', type: 'creature', id: 'cinder-hound', name: 'Cinder Hound' };
+    const copyHref = createPath('dnd-5e-2024', 'creature', 'cinder-hound');
+    expect(copyHref).toBe('dnd-5e-2024/create/creature/?from=cinder-hound');
+    expect(renderToString(h(EntryActions, { entry, copyHref, ready: true }))).toContain(`href="${copyHref}"`);
+    expect(renderToString(h(EntryActions, { entry, ready: true }))).not.toContain('Make a copy');
   });
 
   it('passes type-scoped facetData to detail pages instead of the full library facetData', async () => {
