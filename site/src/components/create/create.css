@@ -1,0 +1,82 @@
+/* The create page (docs/site/create.md#the-create-page): header, rail, form, and preview, in the design system's tokens. */
+@layer components {
+  .create-page {
+    display: grid;
+    grid-template-columns: var(--create-columns);
+    grid-template-areas: var(--create-areas);
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+  }
+  .create-header {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .create-header__name {
+    margin: 0;
+    flex: 1 1 var(--create-drafts-width);
+  }
+  .create-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .create-drafts {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .create-bar {
+    display: var(--create-bar-display);
+    grid-area: bar;
+  }
+  .create-rail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .create-form {
+    grid-area: form;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+  .create-preview {
+    grid-area: preview;
+  }
+  .create-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .create-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .create-field__label {
+    font-weight: var(--font-weight-strong);
+  }
+  .create-problems li[data-level='error'] {
+    font-weight: var(--font-weight-strong);
+  }
+  .create-json {
+    max-height: var(--create-json-height);
+    overflow: auto;
+  }
+  .create-page__status {
+    padding-block: var(--space-xl);
+  }
+
+  .create-page[data-pane='form'] .create-preview {
+    display: var(--create-preview-when-form);
+  }
+  .create-page[data-pane='preview'] .create-form,
+  .create-page[data-pane='preview'] .create-rail {
+    display: var(--create-form-when-preview);
+  }
+}

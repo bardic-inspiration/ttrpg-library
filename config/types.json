@@ -128,6 +128,7 @@
       },
       "creature": {
         "label": "Creature",
+        "form": "creature",
         "plural": "Creatures",
         "spine": { "width": "xl" },
         "template": "creature-stat-block",
@@ -259,6 +260,7 @@
       },
       "item": {
         "label": "Item",
+        "form": "item",
         "formerly": ["magic-item"],
         "plural": "Magic Items",
         "spine": { "width": "m" },
@@ -361,6 +363,7 @@
       },
       "spell": {
         "label": "Spell",
+        "form": "spell",
         "plural": "Spells",
         "spine": { "width": "l" },
         "template": "spell-card",

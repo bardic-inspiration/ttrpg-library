@@ -35,3 +35,13 @@ export const takesSrdName = (name: string, srdNames: ReadonlySet<string>): boole
 /** The error for a custom entry that takes an SRD name. */
 export const SRD_NAME_MESSAGE = (name: string): string =>
   `name: "${name}" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)`;
+
+/** A name as an id: lowercase words joined by hyphens, without punctuation (docs/content-model.md#ids-and-names). */
+export const slug = (name: string): string =>
+  name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
