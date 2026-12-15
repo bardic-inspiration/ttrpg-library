@@ -14,8 +14,10 @@ import { EditorState, Plugin, TextSelection, type Transaction } from 'prosemirro
 import {
   addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, deleteColumn, deleteRow, deleteTable, goToNextCell, tableEditing,
 } from 'prosemirror-tables';
+import { renderToString } from 'preact-render-to-string';
+import { dieNode } from '#site/icons/die.ts';
 import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view';
-import { blankTable, docFrom, DICE, isCaption, isDie, menuTrigger, schema, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
+import { blankTable, diceIn, docFrom, DICE, isCaption, menuTrigger, schema, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import Button from './Button.tsx';
 import Floating from './Floating.tsx';
 import './shared.css';
@@ -158,7 +160,28 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             const decorations: Decoration[] = [];
             state.doc.descendants((node, pos, parent, i) => {
               if (isCaption(node, parent?.maybeChild(i + 1))) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: 'rte-caption' }));
-              if (node.type.name === 'table_header' && isDie(node.textContent)) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: 'rte-die' }));
+              // A roll such as "2d6" reads as the detail page draws it: the die's icon, once per die. The text
+              // comes back while the caret is in it, so it can be edited.
+              if (!node.isText) return;
+              for (const roll of diceIn(node.text ?? '')) {
+                const from = pos + roll.from;
+                const to = pos + roll.to;
+                if (state.selection.from <= to && state.selection.to >= from) continue;
+                decorations.push(Decoration.inline(from, to, { class: 'rte-roll' }));
+                decorations.push(
+                  Decoration.widget(
+                    from,
+                    () => {
+                      const span = document.createElement('span');
+                      span.className = 'rte-dice';
+                      span.contentEditable = 'false';
+                      span.innerHTML = renderToString(dieNode({ die: roll.die, label: roll.die.toUpperCase() })).repeat(roll.count);
+                      return span;
+                    },
+                    { side: -1, key: `die-${from}-${roll.count}${roll.die}` },
+                  ),
+                );
+              }
             });
             const { $from, empty } = state.selection;
             if (empty && $from.parent.type.name === 'paragraph' && $from.parent.content.size === 0 && $from.depth <= 3 && !['table_cell', 'table_header'].includes($from.node(Math.max(0, $from.depth - 1)).type.name)) {
@@ -479,7 +502,9 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           </span>
           <span class="rte-tools__group" role="group" aria-label="Roll die">
             {DICE.map((die) => (
-              <Button key={die} variant="ghost" aria-pressed={table.node.child(0).child(0).textContent === die} onMouseDown={keep} onClick={() => setDie(die)}>{die}</Button>
+              <Button key={die} variant="ghost" label={die.toUpperCase()} aria-pressed={table.node.child(0).child(0).textContent === die} onMouseDown={keep} onClick={() => setDie(die)}>
+                {dieNode({ die, label: die.toUpperCase() })}
+              </Button>
             ))}
           </span>
           <span class="rte-tools__group" role="group" aria-label="Table">

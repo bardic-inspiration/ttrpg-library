@@ -118,6 +118,18 @@ describe('the editor', () => {
   });
 });
 
+describe('dice', () => {
+  it('draws each die of a roll as the site does, and shows the text under the caret', async () => {
+    const { view } = await mount('Roll 2d8 and 1d6, not 3d7.');
+    expect(host.querySelectorAll('.die')).toHaveLength(3);
+    expect([...host.querySelectorAll('.die')].map((d) => d.getAttribute('data-die'))).toEqual(['d8', 'd8', 'd6']);
+    await act(() => {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 8)));
+    });
+    expect(host.querySelectorAll('.die')).toHaveLength(1);
+  });
+});
+
 describe('the document helpers', () => {
   it('finds a menu trigger only at a line start or after a space', () => {
     const at = (text: string) => {

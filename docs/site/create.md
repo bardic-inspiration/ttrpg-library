@@ -84,9 +84,9 @@ in the library, a test). There is no toolbar:
   with its current value. **At `@`:** a search over the library, inserting a `{ref:…}`.
 - **Chips:** a token shows its value through `renderToken`, a ref its name. Clicking one edits a token's value, checked as the ruleset
   reads it, or removes either. Typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
+- **Dice:** a roll such as "2d6" is drawn as the site draws it, one icon per die, and shows its text while the caret is in it.
 - **An empty line** shows a faint hint of `/` and `@`.
-- **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die
-  (drawn as on the detail page), and adds or removes the table's title (a bold paragraph above it).
+- **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die (icons), and adds or removes the table's title (a bold paragraph above it).
 
 ## Drafts
 

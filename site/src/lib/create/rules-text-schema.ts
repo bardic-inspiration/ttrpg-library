@@ -4,7 +4,7 @@
 import { Schema, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 import type { EditorState } from 'prosemirror-state';
-import { dieNames, dieOf } from '#site/icons/die.ts';
+import { dieNames } from '#site/icons/die.ts';
 import { parse, serialize, type DocNode } from './markdown-subset.ts';
 
 const atom = (kind: 'token' | 'ref'): NodeSpec => ({
@@ -73,7 +73,24 @@ export function menuTrigger(state: EditorState): MenuTrigger | null {
 
 /** The dice a table's header cell can name: the ones the site draws (`icons/die.ts`), so a die cell here is a die cell there. */
 export const DICE: string[] = dieNames();
-export const isDie = (text: string): boolean => dieOf(text) !== undefined;
+export interface Roll {
+  from: number;
+  to: number;
+  die: string;
+  /** How many dice: the number written before it, or one. */
+  count: number;
+}
+
+/** The rolls in a text ("d6", "2d8"): a die the site draws, with an optional count before it, as the detail page reads them. */
+export function diceIn(text: string): Roll[] {
+  const rolls: Roll[] = [];
+  for (const match of text.matchAll(/\b(\d*)(d\d+)\b/gi)) {
+    const die = match[2]!.toLowerCase();
+    if (!DICE.includes(die)) continue;
+    rolls.push({ from: match.index, to: match.index + match[0].length, die, count: Math.max(1, Number(match[1]) || 1) });
+  }
+  return rolls;
+}
 
 /** The table the selection is in, and the cell under it. */
 export function tableAt(state: EditorState): { pos: number; node: PMNode; cellPos: number } | null {
