@@ -83,3 +83,7 @@ the session's context ([`AGENTS.md`](AGENTS.md) "Dev workflow").
   built site, scores each component against five criteria, and files one
   `ui` issue per page type for the owner to direct
   ([Refinement workflow](docs/styling.md#refinement-workflow)).
+- [`evaluate`](.claude/skills/evaluate/SKILL.md) scores a prototype, page,
+  or feature against the owner's criteria, using real entries as fixtures
+  and measurements. It records each round as a baseline with checkable goals,
+  and moves to a larger fixture set once every goal passes.
