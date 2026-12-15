@@ -15,7 +15,8 @@ Every entry is one JSON file at `content/<ruleset>/<type>/<id>.json`, and the
 path must match the entry's `ruleset`, `type`, and `id`. Every entry, in every
 ruleset, has the same envelope, written in this order: `ruleset`, `source`
 (optional), `author`, `type`, `id`, `name`, `summary`, `description`
-(optional), `stats`, and `meta`, plus an optional `image`.
+(optional), `stats`, and `meta`, plus an optional `image` and optional `requires`
+(`[{ ref: "variant-rule/<id>", note? }]`, variant rules the entry depends on).
 Unknown top-level keys are rejected, `tags` among them: organization comes
 from typed fields, not free-form tags.
 
@@ -136,7 +137,9 @@ The type of giant determines the score (see the table below).
 
 **Dice.** A header cell that is only a die (`d4`, `d6`, `d8`, `d10`, `d12`,
 `d20`, or `1d8` for one) renders as that die's icon, so a roll table's first
-column reads as the die the DM rolls. Body cells stay text.
+column reads as the die the DM rolls. Body cells stay text unless a template
+enables table-cell dice icons (such as `variant-rule-page`,
+[Templates](site/templates.md#templates)).
 
 **Titles.** A paragraph that is only one bold run, directly above a table, is
 the table's title, rendered as its caption. The title is plain text only, with
@@ -192,7 +195,7 @@ element for:
   `"textDirectives": { "allow": [...], "lists": [...] }`. `allow` names the
   directives the type's `stats` text may use, and `lists` the part types whose
   text gets the list default: a top-level list of two or more items shows as a
-  timeline, as if written `:::timeline`. Encounters and modules have it.
+  timeline, as if written `:::timeline`. Encounters, modules, and variant rules have it.
   In an arrangement's parts, only the `text` of a `prose`, `dm-guide`, or
   `hook` part takes them (`DIRECTIVE_PARTS` in `lib/directives/registry.ts`),
   not a `description` part or a sequence's fields. Directives are never
@@ -275,6 +278,11 @@ never changes and is unique within its type:
   ([Arrangements](#arrangements)).
 - **A text token**, `{ref:<type>/<id>}`, valid in any markdown-subset field in
   every ruleset and type. It is the one way text links to another entry.
+- **Envelope `requires`**, an optional array of `{ "ref": "variant-rule/<id>",
+  "note"?: "…" }` objects on the entry envelope itself, declaring variant rules
+  the entry depends on. Its refs resolve only to `variant-rule` entries in the
+  same ruleset, with no self- or circular dependencies, and feed back-references
+  ("Requires" / "Required by") and Source-page dependency tracking.
 
 **A map's zones.** A ref may point into a map ([Maps](rulesets/dnd-5e-2024.md#maps)) by
 naming one of its zones: a ref object adds a `zone`,
@@ -640,6 +648,7 @@ Checks for every type and ruleset:
 | `author` isn't the ruleset's `publisher` by name or `"homebrew"`; an import's `author` is its license's | error |
 | Near-duplicate names, unless both entries are official | warning |
 | Every ref resolves and its type matches | error |
+| Envelope `requires` targets only `variant-rule` entries, with no self- or circular dependencies | error |
 | Text fields use only the markdown subset | error |
 | Blocklist match in any text-bearing field ([licensing.md](licensing.md#blocklist)) | error |
 | Placeholder text in any text-bearing field: `TODO`, `TBD`, `FIXME`, or `XXX` as a whole word in capitals, or "lorem ipsum" in any case | error |

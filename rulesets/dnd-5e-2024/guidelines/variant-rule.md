@@ -25,4 +25,5 @@ How to write a `variant-rule` entry. The schema is `schemas/variant-rule.schema.
 ## Dependencies and SRD references
 
 - Declare dependencies on other variant rules via envelope `requires` (referencing `variant-rule/<id>`), never via circular chains.
+- Keep companion content (creatures, items, spells, encounters, etc.) as standalone entries that declare envelope `requires` on the variant rule (and link them from `section.entries` where helpful) rather than embedding definitions inside the rule.
 - Reference core SRD rules and primitives via `{ref:...}` tokens or `stats.affects` rather than restating core rules text.
