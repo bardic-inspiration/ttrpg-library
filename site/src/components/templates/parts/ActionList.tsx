@@ -5,6 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import type { ActionBlock } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
+import { fieldAttrs, type PreviewTarget } from '#site/lib/create/preview-target.ts';
 import Heading from './Heading.tsx';
 import RulesTextBody from './RulesTextBody.tsx';
 import './parts.css';
@@ -18,10 +19,13 @@ interface Props {
   nested?: boolean;
   /** Text before the blocks, such as the legendary-action intro. */
   intro?: string;
+  /** The create page's path for each item, by its index, and the target that marks the active one. */
+  fieldOf?: (index: number) => string | undefined;
+  target?: PreviewTarget;
   children?: ComponentChildren;
 }
 
-export default function ActionList({ title, items, level, refs, nested = false, intro, children }: Props) {
+export default function ActionList({ title, items, level, refs, nested = false, intro, fieldOf, target, children }: Props) {
   return (
     <section class="action-list">
       <Heading level={level} class={`statblock-heading${nested ? ' statblock-heading--nested' : ''} action-list__heading`}>
@@ -29,9 +33,16 @@ export default function ActionList({ title, items, level, refs, nested = false, 
       </Heading>
       {intro !== undefined && <RulesTextBody text={intro} refs={refs} />}
       {children}
-      {items.map((item) => (
-        <RulesTextBody class="action-list__item" label={item.name} text={item.body} refs={refs} />
-      ))}
+      {items.map((item, i) => {
+        const attrs = fieldAttrs(target, fieldOf?.(i));
+        return 'data-field' in attrs ? (
+          <div class="action-list__target" {...attrs}>
+            <RulesTextBody class="action-list__item" label={item.name} text={item.body} refs={refs} />
+          </div>
+        ) : (
+          <RulesTextBody class="action-list__item" label={item.name} text={item.body} refs={refs} />
+        );
+      })}
     </section>
   );
 }

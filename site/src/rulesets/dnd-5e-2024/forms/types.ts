@@ -2,6 +2,7 @@
 // `toDraft` and `toEntry`, which the round-trip test runs over the fixtures, and the form's fields.
 import type { ComponentType } from 'preact';
 import type { Entry } from '#site/lib/data/library.ts';
+import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 
 /** What an entry's own parts are, as the form edits them. Every field of the entry that isn't the envelope's identity rides in `rest` until a form takes it over. */
 export interface Draft {
@@ -36,5 +37,9 @@ export interface FormModule {
   blank?(): Draft;
   toDraft(entry: Entry): Draft;
   toEntry(draft: Draft, meta: DraftMeta): Entry;
+  /** The paths of the preview's parts and lines for `entry`, which a click on the preview follows to a control. */
+  target?(entry: Entry): Omit<PreviewTarget, 'active'>;
+  /** The section a problem's message belongs to, for the rail's counts. */
+  sectionOf?(message: string): string | undefined;
   Form: ComponentType<FormProps>;
 }

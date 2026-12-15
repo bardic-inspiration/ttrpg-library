@@ -20,6 +20,8 @@ export interface RepeatListProps<T> {
   /** A new item; add is hidden without it. */
   create?: () => T;
   class?: string;
+  /** The create page's path for the list; item `i` is `<field>.<i>`, which a preview line names to reach it. */
+  field?: string;
 }
 
 /** `items` with the one at `from` moved to `to`. */
@@ -30,14 +32,14 @@ export function move<T>(items: T[], from: number, to: number): T[] {
   return next;
 }
 
-export default function RepeatList<T>({ label, noun, items, render, summary, onChange, create, class: extra }: RepeatListProps<T>) {
+export default function RepeatList<T>({ label, noun, items, render, summary, onChange, create, class: extra, field }: RepeatListProps<T>) {
   // The index of the item just added, which opens so its fields can be filled.
   const [fresh, setFresh] = useState<number | undefined>();
   return (
     <div class={['repeat-list', extra].filter(Boolean).join(' ')} role="group" aria-label={label}>
       <ol class="repeat-list__items">
         {items.map((item, i) => (
-          <li key={i} class="repeat-list__item">
+          <li key={i} class="repeat-list__item" {...(field && { 'data-target': `${field}.${i}` })}>
             <Details open={i === fresh} summaryClass="repeat-list__summary" summary={<span class="repeat-list__line">{summary(item, i)}</span>}>
               <div class="repeat-list__body">{render(item, i)}</div>
             </Details>

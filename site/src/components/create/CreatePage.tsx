@@ -3,7 +3,7 @@
 // draft. On a phone a Form | Preview bar picks which shows. The form module, the check bundle, the lookups, and the
 // library's names load here, so only the create pages carry them.
 import { Component, type ComponentChildren } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
@@ -38,7 +38,10 @@ import type { Draft, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.t
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
-import { Segmented } from '#site/components/shared/Controls.tsx';
+import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
+import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
+import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
+import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 import './create.css';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
@@ -94,6 +97,16 @@ async function loadCalibration(base: string, ruleset: string, type: string): Pro
   return Object.fromEntries(entries);
 }
 
+/** The one-column layout's width, in the page's tokens (`--create-columns`). */
+const PHONE = '(width <= 51.25rem)';
+const isPhone = (): boolean => {
+  try {
+    return window.matchMedia(PHONE).matches;
+  } catch {
+    return false;
+  }
+};
+
 const today = () => new Date().toISOString().slice(0, 10);
 const readAuthor = (): string => {
   try {
@@ -138,7 +151,17 @@ export default function CreatePage(props: CreatePageProps) {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<Open>();
   const [author, setAuthor] = useState(readAuthor);
-  const [pane, setPane] = useState<'form' | 'preview'>('form');
+  const [pane, setPane] = useState<'form' | 'preview'>(() => (isPhone() ? 'preview' : 'form'));
+  const [phone, setPhone] = useState(isPhone);
+  const [history, setHistory] = useState<History<Draft>>(emptyHistory);
+  /** The path of the form control being edited, which the preview marks. */
+  const [active, setActive] = useState<string>();
+  /** The path a tap on the preview opened in the phone's bottom sheet. */
+  const [sheet, setSheet] = useState<string>();
+  const formRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [dialog, setDialog] = useState(false);
   const [menu, setMenu] = useState(false);
   const [, bump] = useState(0);
@@ -171,6 +194,14 @@ export default function CreatePage(props: CreatePageProps) {
       setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
     })().catch(() => setFailed(true));
   }, [base, ruleset, type]);
+
+  useEffect(() => {
+    const query = window.matchMedia?.(PHONE);
+    if (!query) return;
+    const update = () => setPhone(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   const entry = useMemo(
     () => (loaded && open ? loaded.form.toEntry(open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
@@ -233,11 +264,63 @@ export default function CreatePage(props: CreatePageProps) {
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
   }), [suggestions, dismissed]);
 
+  // Undo and redo by keyboard, except inside a field, whose own history it keeps.
+  const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z' || event.altKey) return;
+      const at = event.target as Element | null;
+      if (at?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      if (event.shiftKey) steps.current?.forward();
+      else steps.current?.back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // The preview follows the control being edited: its lines scroll into view when the preview shows.
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview || !active) return;
+    const [line] = previewLines(preview, active);
+    if (line && preview.offsetParent !== null) line.scrollIntoView?.({ block: 'nearest' });
+  }, [active]);
+
+  // A tap on the preview opens the bottom sheet on that part: its section alone, with the tapped item open and focused.
+  useEffect(() => {
+    const body = sheetRef.current;
+    if (!body || sheet === undefined) return;
+    const section = `create-${sheet.split('.')[0]}`;
+    for (const found of body.querySelectorAll<HTMLElement>('.create-section')) {
+      if (found.id === section) found.removeAttribute('data-sheet-hidden');
+      else found.setAttribute('data-sheet-hidden', '');
+    }
+    reveal(body, sheet);
+  }, [sheet]);
+
   if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
   const { form } = loaded;
-  const change = (draft: Draft) => setOpen({ ...open, draft });
+  const change = (draft: Draft) => {
+    setHistory((now) => record(now, open.draft, Date.now()));
+    setOpen({ ...open, draft });
+  };
+  const stepBack = () => {
+    const step = undoStep(history, open.draft);
+    if (!step) return;
+    setHistory(step.history);
+    setOpen({ ...open, draft: step.value });
+  };
+  const stepForward = () => {
+    const step = redoStep(history, open.draft);
+    if (!step) return;
+    setHistory(step.history);
+    setOpen({ ...open, draft: step.value });
+  };
+  steps.current = { back: stepBack, forward: stepForward };
+
   const derived = (() => {
     try {
       return loaded.module.derive(type, entry.stats) as Record<string, unknown>;
@@ -253,6 +336,33 @@ export default function CreatePage(props: CreatePageProps) {
     }
   };
   const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
+
+  // The paths of the preview's lines, which a tap follows to the control that edits them.
+  const target: PreviewTarget | undefined = form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
+  const select = (line: HTMLElement) => {
+    const path = line.dataset.field;
+    if (!path) return;
+    if (phone) {
+      opener.current = line;
+      setSheet(path);
+    } else {
+      setActive(path);
+      reveal(formRef.current ?? document, path);
+    }
+  };
+  // Problems by section, for the rail.
+  const perSection = new Map<string, number>();
+  for (const issue of problems) {
+    const section = form.sectionOf?.(issue.message);
+    if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+  }
+  const formElement = (
+    <SuggestContext.Provider value={suggestEnv}>
+      <EditorEnvContext.Provider value={env}>
+        <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+      </EditorEnvContext.Provider>
+    </SuggestContext.Provider>
+  );
 
   const save = () => {
     const key = saveDraft(entry);
@@ -285,6 +395,8 @@ export default function CreatePage(props: CreatePageProps) {
           {problems.length === 0 ? 'No problems' : 'Problems'}
         </Button>
         <div class="create-header__actions">
+          <Button variant="ghost" onClick={stepBack} disabled={history.past.length === 0}>Undo</Button>
+          <Button variant="ghost" onClick={stepForward} disabled={history.future.length === 0}>Redo</Button>
           <Button variant="primary" onClick={save}>Save</Button>
           <Button onClick={() => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) })}>Download</Button>
           <Button onClick={copy}>Copy JSON</Button>
@@ -334,28 +446,55 @@ export default function CreatePage(props: CreatePageProps) {
           onChange={setPane}
           options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
         />
+        <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
+        <Button variant="primary" onClick={save}>Save</Button>
       </div>
       <nav class="create-rail" aria-label="Sections">
         {form.sections.map((section) => (
-          <a key={section.id} href={`#create-${section.id}`}>{section.label}</a>
+          <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
+            {section.label}
+          </Chip>
         ))}
       </nav>
-      <div class="create-form">
+      <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
         <label class="create-field">
           <span class="create-field__label">Author</span>
           <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
         </label>
-        <SuggestContext.Provider value={suggestEnv}>
-          <EditorEnvContext.Provider value={env}>
-            <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
-          </EditorEnvContext.Provider>
-        </SuggestContext.Provider>
+        {sheet === undefined && formElement}
       </div>
-      <div class="create-preview">
+      <div
+        class="create-preview"
+        ref={previewRef}
+        onClick={(event) => {
+          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+          if (line) select(line);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+          if (!line || line !== event.target) return;
+          event.preventDefault();
+          select(line);
+        }}
+      >
         <PreviewBoundary key={JSON.stringify(entry)}>
-          <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+          <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
         </PreviewBoundary>
       </div>
+      <Dialog
+        id="create-sheet"
+        placement="bottom"
+        label="Edit this part"
+        open={sheet !== undefined}
+        onClose={() => setSheet(undefined)}
+        returnFocus={() => opener.current}
+        head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
+      >
+        <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+          {sheet !== undefined && formElement}
+        </div>
+      </Dialog>
       <Dialog id="create-problems" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
         {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (

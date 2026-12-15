@@ -6,6 +6,7 @@ import type { ItemModifier, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
 import ItemForm from './item-form.tsx';
 import { pickStatBlocks } from './stat-block.ts';
+import { TARGETS, sectionOfMessage } from './targets.ts';
 import type { Draft, DraftMeta, FormModule } from './types.ts';
 
 /** Every property of the item's stats, as `item.schema.json` lists them. */
@@ -99,6 +100,8 @@ const module: FormModule = {
   blank: () => ({ name: '', summary: '', stats: blankItem(), rest: {} }),
   toDraft,
   toEntry,
+  target: TARGETS.item!,
+  sectionOf: (message) => sectionOfMessage('item', message),
   Form: ItemForm,
 };
 

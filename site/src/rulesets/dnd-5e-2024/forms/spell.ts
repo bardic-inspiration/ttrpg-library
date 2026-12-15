@@ -6,6 +6,7 @@ import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
 import SpellForm from './spell-form.tsx';
 import { pickStatBlocks } from './stat-block.ts';
+import { TARGETS, sectionOfMessage } from './targets.ts';
 import type { Draft, DraftMeta, FormModule } from './types.ts';
 
 /** Every property of the spell's stats, as `spell.schema.json` lists them. */
@@ -69,6 +70,8 @@ const module: FormModule = {
   blank: () => ({ name: '', summary: '', stats: blankSpell(), rest: {} }),
   toDraft,
   toEntry,
+  target: TARGETS.spell!,
+  sectionOf: (message) => sectionOfMessage('spell', message),
   Form: SpellForm,
 };
 

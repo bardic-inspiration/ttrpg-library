@@ -7,6 +7,7 @@
 import type { ComponentChildren } from 'preact';
 import { escapeHtml, renderInlineMarkdown, withDice, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
+import { fieldAttrs, type PreviewTarget } from '#site/lib/create/preview-target.ts';
 import FactsCell from './FactsCell.tsx';
 import './shared.css';
 
@@ -21,10 +22,13 @@ interface Props {
   /** The entry type the tiles take their accent from. */
   type?: string;
   class?: string;
+  /** The create page's path for each line, by its label, and the target that marks the active one. */
+  fieldOf?: (label: string) => string | undefined;
+  target?: PreviewTarget;
   children?: ComponentChildren;
 }
 
-export default function Facts({ lines = [], refs, dice = false, layout = 'lines', separator, type, class: className, children }: Props) {
+export default function Facts({ lines = [], refs, dice = false, layout = 'lines', separator, type, class: className, fieldOf, target, children }: Props) {
   const html = (line: PropertyLine) => {
     const rendered = line.markdown ? renderInlineMarkdown(line.value, refs) : escapeHtml(line.value);
     return dice ? withDice(rendered) : rendered;
@@ -43,12 +47,15 @@ export default function Facts({ lines = [], refs, dice = false, layout = 'lines'
     );
   return (
     <dl class={classes} data-layout="lines" style={separator ? `--facts-separator: '${separator}'` : undefined}>
-      {lines.map((line) => (
-        <>
-          <dt>{line.label}</dt>
-          {line.markdown || dice ? <dd dangerouslySetInnerHTML={{ __html: html(line) }} /> : <dd>{line.value}</dd>}
-        </>
-      ))}
+      {lines.map((line) => {
+        const attrs = fieldAttrs(target, fieldOf?.(line.label));
+        return (
+          <>
+            <dt {...attrs} {...('data-field' in attrs && { tabIndex: -1 })}>{line.label}</dt>
+            {line.markdown || dice ? <dd {...attrs} dangerouslySetInnerHTML={{ __html: html(line) }} /> : <dd {...attrs}>{line.value}</dd>}
+          </>
+        );
+      })}
       {children}
     </dl>
   );

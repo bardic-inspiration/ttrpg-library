@@ -224,3 +224,38 @@
     list-style: none;
   }
 }
+
+/* Editing from the preview (docs/site/create.md#editing-from-the-preview): lines that open their control, the part being edited,
+   the phone's sticky bar and bottom sheet. */
+@layer components {
+  .create-preview [data-field] {
+    cursor: pointer;
+    border-radius: var(--radius-1);
+  }
+  .create-preview [data-field]:hover,
+  .create-preview [data-field]:focus-visible {
+    outline: var(--border-width) solid var(--color-rule-strong);
+    outline-offset: var(--space-3xs);
+  }
+  .create-preview [data-active='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .create-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-floating);
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+    background: var(--color-surface);
+  }
+  .create-rail {
+    flex-direction: var(--create-rail-direction);
+    flex-wrap: wrap;
+  }
+  [data-sheet-hidden] {
+    display: none;
+  }
+}

@@ -1016,7 +1016,7 @@
     :root {
       --create-columns: minmax(0, 1fr);
       --create-areas: 'head' 'neighbours' 'bar' 'rail' 'form' 'preview';
-      --create-bar-display: block;
+      --create-bar-display: flex;
       --create-rail-direction: row;
       --create-form-when-preview: none;
       --create-preview-when-form: none;

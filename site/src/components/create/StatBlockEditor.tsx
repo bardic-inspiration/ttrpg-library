@@ -87,6 +87,7 @@ export function StatBlockList({ id, blocks, onChange }: ListProps) {
   return (
     <RepeatList<StatBlock>
       label="Stat blocks"
+      field="statBlocks"
       noun="stat block"
       items={blocks ?? []}
       create={blankStatBlock}
