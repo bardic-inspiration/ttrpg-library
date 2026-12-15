@@ -53,6 +53,17 @@ note, ritual, range and its area, components with the material's cost and consum
 text for a leveled spell or the cantrip upgrade for a cantrip), Stat blocks, and Description. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires.
 
+## The item form
+
+`forms/item.ts` holds the model and `forms/item-form.tsx` the fields. The draft's `stats` copy each property of `item.schema.json` by name,
+and of its parts (`ITEM_FIELDS`, `CHARGES_FIELDS`, `ITEM_SPELL_FIELDS`, `MODIFIER_FIELDS`, and the rest), so a property the model doesn't list
+is lost and the round-trip test over every library item says so. The sections, in rail order: Basics (name, summary, category, base item,
+cursed), Rarity and attunement, Charges, Spells, Effect, Modifiers, Stat blocks, and Description. The base item is a list of equipment
+refs or an `any` list with an `except` list. Choosing the `varies` rarity starts two rarity variants, a RepeatList whose line reads "Rare (+2)"; any other rarity
+writes none. A rolled charge count is text as printed. A spell is a library ref or plain text, with its charge cost, most charges,
+save DC, and attack bonus. A modifier is one effect: a single value or one per variant, with the ability, weapon, and conditions its kind uses.
+The Stat blocks section is the [stat block editor](#the-stat-block-editor).
+
 ## The stat block editor
 
 `components/create/StatBlockEditor.tsx` edits the `StatBlock` shape of `common.schema.json`, as printed: the name and type line, each
@@ -86,4 +97,4 @@ For a draft opened from an entry, **round-trip loss** is also a problem: any val
 ## Round trip
 
 `tests/fixtures/create/set-1.json` lists the set-1 fixtures by type. `tests/site/create/roundtrip.test.ts` opens each through its
-form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature and spell forms are also run over every creature and spell in `content/`. Each form's part keeps the test green as it takes over fields.
+form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature, spell, and item forms are also run over every creature, spell, and item in `content/`. Each form's part keeps the test green as it takes over fields.

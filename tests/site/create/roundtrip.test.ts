@@ -25,17 +25,18 @@ describe('set 1 round-trips through the forms', () => {
 describe.each([
   ['creature', 500],
   ['spell', 400],
+  ['item', 400],
 ] as const)('every library %s round-trips through its form', (type, floor) => {
   const dir = join(process.cwd(), 'content', 'dnd-5e-2024', type);
-  const creatures = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
+  const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
 
   it('covers the whole library', () => {
-    expect(creatures.length).toBeGreaterThan(floor);
+    expect(entries.length).toBeGreaterThan(floor);
   });
 
   it('loses nothing in any of them', () => {
     const form = forms[type]!;
-    const lost = creatures.flatMap((entry) => {
+    const lost = entries.flatMap((entry) => {
       const meta = { ruleset: entry.ruleset, type: entry.type, id: entry.id, author: entry.author, meta: entry.meta };
       const back = form.toEntry(form.toDraft(entry), meta);
       return [...roundTripLoss(entry, form).map((issue) => `${entry.id}: ${issue.message}`), ...(JSON.stringify(Object.keys(back.stats as object).sort()) === JSON.stringify(Object.keys(entry.stats as object).sort()) ? [] : [`${entry.id}: stat keys differ`])];
