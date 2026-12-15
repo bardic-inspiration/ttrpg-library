@@ -61,9 +61,11 @@ records `library.json` lists: every entry of a registered type. It holds, in ord
 3. **The chapters**: the ruleset's types with entries, under the registry's
    `chapters` groups, each heading in letter-spaced capitals, each type by its
    `plural` with a swatch of its accent and its count of entries (every
-   source), linking to `/<ruleset>/<type>/`. A type with entries that no group
-   names goes under a last "Variant Rules" group in registry order, so a new type
-   always shows (`dnd-5e-2024`'s conditions and equipment do). A group with no type that has
+   source), linking to `/<ruleset>/<type>/`. A ruleset's `chapters` may place
+   `variant-rule` alongside rules extensions (`dnd-5e-2024` defines **Variant Rules**
+   with `variant-rule`, `condition`, and `equipment`), and any type with entries
+   that no group names goes under a last "Variant Rules" group in registry
+   order, so a new type always shows. A group with no type that has
    entries is left out.
 4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
    with its count of sections (the top-level items of its table of contents)

@@ -18,6 +18,8 @@ const WITHIN: RefLabels = { forward: 'Within', back: 'Child maps' };
 const INCLUDES: RefLabels = { forward: 'Includes', back: 'Appears in' };
 const SET_IN: RefLabels = { forward: 'Set in', back: 'Set here' };
 const CONTAINS: RefLabels = { forward: 'Contains', back: 'Part of' };
+const REQUIRES: RefLabels = { forward: 'Requires', back: 'Required by' };
+const AFFECTS: RefLabels = { forward: 'Affects', back: 'Affected by' };
 const OTHER: RefLabels = { forward: 'References', back: 'Referenced by', generic: true };
 
 /**
@@ -30,6 +32,7 @@ const OTHER: RefLabels = { forward: 'References', back: 'Referenced by', generic
  * (docs/rulesets/dnd-5e-2024.md#modules). Any other field gets a generic label.
  */
 export function refLabels(type: string, path: string): RefLabels {
+  if (path.startsWith('requires[')) return REQUIRES;
   if (type === 'creature' && path.startsWith('stats.spellcasting.')) return CASTS;
   if (type === 'creature' && path.startsWith('stats.gear[')) return GEAR;
   if (type === 'creature' && path.startsWith('stats.immunities.conditions[')) return IMMUNE;
@@ -49,5 +52,7 @@ export function refLabels(type: string, path: string): RefLabels {
   if (type === 'encounter' && path === 'stats.setIn') return SET_IN;
   if (type === 'module' && /^stats\.parts\[\d+\]\.arrangement$/.test(path)) return CONTAINS;
   if (type === 'module' && path.startsWith('stats.parts[')) return INCLUDES;
+  if (type === 'variant-rule' && path.startsWith('stats.affects[')) return AFFECTS;
+  if (type === 'variant-rule' && /^stats\.sections\[\d+\]\.entries\[\d+\]$/.test(path)) return INCLUDES;
   return OTHER;
 }

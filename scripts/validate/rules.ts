@@ -307,10 +307,15 @@ export function checkRulesLinks(data: RulesData, linkable: RefEntry[], rel: stri
  * An extension links only to rules data, official entries, and entries that share its source
  * (docs/rulesets.md#rules-data). An extension with no `source` shares none.
  */
-export function checkExtensionLinks(entry: { ruleset: string; source?: string; description?: unknown; stats: unknown }, file: string, ends: LinkEnds): FileIssue[] {
+export function checkExtensionLinks(
+  entry: { ruleset: string; source?: string; description?: unknown; stats: unknown; requires?: { ref: string; note?: string }[] },
+  file: string,
+  ends: LinkEnds,
+): FileIssue[] {
   const refs = [
     ...(typeof entry.description === 'string' ? collectRefs(entry.description, 'description') : []),
     ...collectRefs(entry.stats),
+    ...(entry.requires ?? []).map((req, i) => ({ path: `requires[${i}]`, ref: req.ref })),
   ];
   return refs.flatMap(({ path, ref }) => {
     const end = ends.get(`${entry.ruleset}:${ref}`);

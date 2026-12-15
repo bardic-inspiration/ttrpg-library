@@ -21,6 +21,7 @@ export interface Entry {
   description?: string;
   stats: unknown;
   image?: string;
+  requires?: { ref: string; note?: string }[];
   meta: {
     createdAt: string;
     updatedAt?: string;

@@ -167,6 +167,14 @@ every source has its own page. Top to bottom, after the breadcrumb:
    source's entries of the type, by name, to the detail page as its set
    ([Detail page](detail.md#detail-page)). A type with more than twelve ends with **See all <n>**, a
    link to the same place as Browse.
+6. **Variant-rule dependency sections** (`sourceDependencies` in
+   `site/src/lib/landing/source-page.ts`, omitted when empty): derived at build
+   time from entry-level `requires` links:
+   - **Variant Rules in this Source**: variant rules belonging to the source,
+     sorted by name, each showing its total library dependent count.
+   - **External Variant Rule Dependencies**: variant rules outside the source
+     required by entries in this source, each with its source tag and the
+     entries in this source that require it.
 
 
 ## Where the rules live

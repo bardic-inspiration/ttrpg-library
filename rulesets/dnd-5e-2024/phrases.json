@@ -221,7 +221,11 @@
     "cardLine.creature": "CR {cr}",
     "keyLine.encounter": "{xp} XP",
     "keyLine.module": "Levels {levels}",
-    "keyLine.character": "{class} {level}"
+    "keyLine.character": "{class} {level}",
+    "keyLine.variant-rule": "{mode} · {domain}",
+    "keyLine.variant-rule.complexity.light": "{mode} · {domain} · {complexity}",
+    "keyLine.variant-rule.complexity.moderate": "{mode} · {domain} · {complexity}",
+    "keyLine.variant-rule.complexity.crunchy": "{mode} · {domain} · {complexity}"
   },
   "vocabulary": {
     "ability": {
@@ -439,6 +443,32 @@
       "condition": "condition",
       "mastery-property": "weapon mastery",
       "weapon-property": "weapon property"
+    },
+    "variantRuleMode": {
+      "replaces": "Replaces",
+      "modifies": "Modifies",
+      "expands": "Expands"
+    },
+    "variantRuleDomain": {
+      "combat": "Combat",
+      "exploration": "Exploration",
+      "downtime": "Downtime",
+      "environment": "Environment",
+      "magic": "Magic",
+      "character": "Character",
+      "social": "Social"
+    },
+    "variantRuleComplexity": {
+      "light": "Light",
+      "moderate": "Moderate",
+      "crunchy": "Crunchy"
+    },
+    "variantRuleSectionKind": {
+      "rule": "Rule",
+      "procedure": "Procedure",
+      "options": "Options",
+      "dm-guide": "DM Guide",
+      "example": "Example"
     }
   },
   "plurals": {

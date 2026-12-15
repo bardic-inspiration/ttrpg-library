@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const { source, parts, sections, pool } = page;
+const { source, parts, sections, dependencies, pool } = page;
 const number = (n: number) => n.toLocaleString('en');
 ---
 <div class="source-page" data-source-name={source.name}>
@@ -45,6 +45,61 @@ const number = (n: number) => n.toLocaleString('en');
       )}
     </section>
   ))}
+
+  {dependencies.included.length > 0 && (
+    <section class="source-page__section" data-type="variant-rule" aria-labelledby="section-included-variant-rules">
+      <SectionHeading
+        id="section-included-variant-rules"
+        title="Variant Rules in this Source"
+        description={number(dependencies.included.length)}
+        accent
+      />
+      <ul class="entry-rows">
+        {dependencies.included.map((rule) => (
+          <EntryRow
+            href={url(rule.path)}
+            name={rule.name}
+            keyLine={rule.keyLine}
+            line={rule.dependentCount === 1 ? '1 dependent' : `${number(rule.dependentCount)} dependents`}
+          />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {dependencies.external.length > 0 && (
+    <section class="source-page__section" data-type="variant-rule" aria-labelledby="section-external-variant-rules">
+      <SectionHeading
+        id="section-external-variant-rules"
+        title="External Variant Rule Dependencies"
+        description={number(dependencies.external.length)}
+        accent
+      />
+      <ul class="source-page__deps">
+        {dependencies.external.map((dep) => (
+          <li class="source-page__dep">
+            <ul class="entry-rows">
+              <EntryRow
+                href={url(dep.path)}
+                name={dep.name}
+                keyLine={dep.keyLine}
+                source={{ official: dep.official, name: dep.source }}
+              />
+            </ul>
+            <p class="source-page__dep-by">
+              Required by{' '}
+              {dep.requiredBy.map((entry, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={url(entry.path)}>{entry.name}</a>
+                </>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </div>
 
 <script>
@@ -97,6 +152,26 @@ const number = (n: number) => n.toLocaleString('en');
       justify-self: start;
       font-family: var(--font-ui);
       font-weight: var(--font-weight-label);
+    }
+
+    .source-page__deps {
+      display: grid;
+      gap: var(--space-s);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .source-page__dep {
+      display: grid;
+      gap: var(--space-3xs);
+    }
+
+    .source-page__dep-by {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      color: var(--ink-muted);
     }
   }
 </style>

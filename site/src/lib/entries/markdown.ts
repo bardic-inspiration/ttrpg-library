@@ -41,6 +41,8 @@ export function parseRulePath(path: string): { ruleset: string; page: string; id
 
 /** The links for the text being rendered now; parsing is synchronous, so one at a time. */
 let current: TextRefs | undefined;
+/** Whether pipe-table cells in the text being rendered now draw dice icons (`withDice`). */
+let currentTableDice = false;
 
 interface RefToken {
   type: 'ref';
@@ -111,7 +113,8 @@ const marked = new Marked({
         // A one-word cell, such as a die range "9–10", never breaks at its dash.
         const classes = [c.align && `md-table__cell--${c.align}`, !/\s/.test(c.text.trim()) && 'md-table__cell--nowrap'].filter(Boolean);
         const die = tag === 'th' ? dieOf(plain(c.tokens)) : undefined;
-        const content = die ? renderToString(dieNode({ die, label: die.toUpperCase() })) : this.parser.parseInline(c.tokens);
+        const inline = this.parser.parseInline(c.tokens);
+        const content = die ? renderToString(dieNode({ die, label: die.toUpperCase() })) : currentTableDice ? withDice(inline) : inline;
         const attrs = (tag === 'th' ? ' scope="col"' : '') + (classes.length ? ` class="${classes.join(' ')}"` : '');
         return `<${tag}${attrs}>${content}</${tag}>`;
       };
@@ -142,9 +145,10 @@ export function withDice(html: string): string {
     .map((part) =>
       part.startsWith('<')
         ? part
-        : part.replace(/\b(\d*)(d(?:4|6|8|10|12|20))\b/gi, (match, count: string, die: string) => {
+        : part.replace(/\b(\d*)(d(?:4|6|8|10|12|20))\b/gi, (_match, count: string, die: string) => {
+            const n = Math.max(1, Number(count) || 1);
             const node = renderToString(dieNode({ die: die.toLowerCase(), label: die.toUpperCase() }));
-            return node.repeat(Math.max(1, Number(count) || 1));
+            return n >= 3 ? `${n}${node}` : node.repeat(n);
           }),
     )
     .join('');
@@ -153,13 +157,16 @@ export function withDice(html: string): string {
 export { escapeMarkdown } from '#lib/wording/phrase.ts';
 
 /** Renders with `refs` as the current link context, restoring the previous one after. */
-function withRefs(refs: TextRefs | undefined, render: () => string): string {
+function withRefs(refs: TextRefs | undefined, render: () => string, tableDice = false): string {
   const previous = current;
+  const previousTableDice = currentTableDice;
   current = refs;
+  currentTableDice = tableDice;
   try {
     return render();
   } finally {
     current = previous;
+    currentTableDice = previousTableDice;
   }
 }
 
@@ -185,6 +192,8 @@ export interface MarkdownOptions {
   throughline?: boolean;
   /** Render each top-level list as numbered (`true`) or bulleted (`false`), whichever way it's written; nested lists stay as written. */
   ordered?: boolean;
+  /** Draw dice icons (`withDice`) inside pipe-table cells, leaving body prose as plain text. */
+  tableDice?: boolean;
 }
 
 /** HTML for a markdown-subset text field. `refs` turns `{ref:…}` tokens into links. */
@@ -198,6 +207,6 @@ export const renderMarkdown = (text: string, refs?: TextRefs, options: MarkdownO
       }
     }
   }
-  const html = withRefs(refs, () => marked.parser(attachTableTitles(tokens)));
+  const html = withRefs(refs, () => marked.parser(attachTableTitles(tokens)), options.tableDice === true);
   return options.throughline ? html.replaceAll('<ul>', '<ul class="throughline">') : html;
 };

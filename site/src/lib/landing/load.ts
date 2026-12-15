@@ -22,7 +22,8 @@ import { samplePool } from '../shared/card-cycle.ts';
 import { phraseBook } from '../data/phrases.ts';
 import { typeKey } from '../data/type-key.ts';
 import { loadRules } from '../rules/data.ts';
-import { sourceSections, type SourceSection } from './source-page.ts';
+import { collectionKey } from '../collection/store.ts';
+import { sourceDependencies, sourceSections, type SourceDependencies, type SourceSection } from './source-page.ts';
 
 export interface Landing {
   quickReference: QuickReferenceGroup[];
@@ -100,6 +101,7 @@ export interface SourcePage {
   source: SourceItem;
   parts: SourcePart[];
   sections: SourceSection[];
+  dependencies: SourceDependencies;
   /** Library cards for a sample of the source's entries, the pool its page's gallery cycles through. */
   pool: EntryCardData[];
 }
@@ -108,10 +110,19 @@ export interface SourcePage {
 export function loadSourcePages(registry: Registry, ruleset: string): SourcePage[] {
   const { groups, sources } = loadContents(registry, ruleset);
   const records = landingRecords(registry);
+  const allLinks = new Map(
+    records
+      .filter((r) => r.ruleset === ruleset)
+      .flatMap((r) => {
+        const loaded = loadedOf.get(r);
+        return loaded ? [[collectionKey(r), { refs: loaded.refs, refBy: loaded.refBy }] as const] : [];
+      }),
+  );
   return sources.map((source) => ({
     source,
     parts: sourceParts(registry, ruleset, groups, source),
     sections: sourceSections(registry, ruleset, groups, source, records),
+    dependencies: sourceDependencies(source, ruleset, records, allLinks),
     pool: sourcePool(ruleset, source, records),
   }));
 }

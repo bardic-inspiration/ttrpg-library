@@ -72,6 +72,7 @@ const BACK_CONSOLIDATED = new Set(['Cast by', 'Referenced by']);
 const CHARACTER_CATEGORY = 'Character';
 const ADVENTURES_CATEGORY = 'Adventures';
 const REFERENCED_BY = 'Referenced by';
+const REQUIRED_BY = 'Required by';
 
 const dedupeTargets = (targets: RefTarget[]): RefTarget[] => {
   const seen = new Set<string>();
@@ -110,6 +111,22 @@ function categoryOrder(config: RulesetConfig | undefined): Map<string, number> {
     if (!order.has(id)) order.set(id, order.size);
   }
   return order;
+}
+
+/** Groups back-reference entries into category tabs when they span at least two display categories. */
+function tabbedCategories(entries: RefTarget[], page: PageSource, config: RulesetConfig | undefined): MarginTab[] | undefined {
+  const buckets = new Map<string, MarginTab>();
+  for (const entry of entries) {
+    const cat = refCategory(entry.type, config);
+    const bucket = buckets.get(cat.id);
+    if (bucket) bucket.entries.push(entry);
+    else buckets.set(cat.id, { id: cat.id, label: cat.label, entries: [entry] });
+  }
+  if (buckets.size < 2) return undefined;
+  const order = categoryOrder(config);
+  return [...buckets.values()]
+    .sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER))
+    .map((tab) => ({ ...tab, entries: orderSourceFirst(tab.entries, page) }));
 }
 
 /**
@@ -167,18 +184,8 @@ export function marginLinkSections(
   const consolidated = raw.filter((s) => s.fromBack && BACK_CONSOLIDATED.has(s.label));
   if (consolidated.length > 0) {
     const allEntries = dedupeTargets(consolidated.flatMap((s) => s.entries));
-    const buckets = new Map<string, MarginTab>();
-    for (const entry of allEntries) {
-      const cat = refCategory(entry.type, config);
-      const bucket = buckets.get(cat.id);
-      if (bucket) bucket.entries.push(entry);
-      else buckets.set(cat.id, { id: cat.id, label: cat.label, entries: [entry] });
-    }
-    if (buckets.size >= 2) {
-      const order = categoryOrder(config);
-      const tabs = [...buckets.values()]
-        .sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER))
-        .map((tab) => ({ ...tab, entries: orderSourceFirst(tab.entries, page) }));
+    const tabs = tabbedCategories(allEntries, page, config);
+    if (tabs) {
       const allRules = dedupeTargets(consolidated.flatMap((s) => s.rules));
       const firstIndex = raw.indexOf(consolidated[0]!);
       const merged: RawSection = { label: REFERENCED_BY, rules: allRules, entries: [], tabs, fromBack: true };
@@ -186,6 +193,15 @@ export function marginLinkSections(
       const insertAt = Math.min(firstIndex, kept.length);
       kept.splice(insertAt, 0, merged);
       raw.splice(0, raw.length, ...kept);
+    }
+  }
+
+  for (const section of raw) {
+    if (!section.fromBack || section.label !== REQUIRED_BY) continue;
+    const tabs = tabbedCategories(section.entries, page, config);
+    if (tabs) {
+      section.tabs = tabs;
+      section.entries = [];
     }
   }
 

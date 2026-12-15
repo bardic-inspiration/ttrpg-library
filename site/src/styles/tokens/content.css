@@ -24,6 +24,7 @@
     --accent-species: var(--rust-700);
     --accent-spell: var(--sea-700);
     --accent-subclass: var(--brick-700);
+    --accent-variant-rule: var(--moss-700);
     /* The rules accent: rule links, term chips, and rules pages (the condition slate). */
     --accent-rule: var(--slate-700);
     --rarity-common: var(--ink-600);
@@ -64,6 +65,7 @@
   [data-type='species'] { --accent: var(--accent-species); }
   [data-type='spell'] { --accent: var(--accent-spell); }
   [data-type='subclass'] { --accent: var(--accent-subclass); }
+  [data-type='variant-rule'] { --accent: var(--accent-variant-rule); }
 
   [data-rarity='common'] { --accent: var(--rarity-common); }
   [data-rarity='uncommon'] { --accent: var(--rarity-uncommon); }

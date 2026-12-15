@@ -3,7 +3,7 @@
 // standard hero: its name, summary, and actions.
 
 /** The parts a wide hero can hold. */
-export type HeroPart = 'subclass-parent' | 'subclass-text' | 'subclass-siblings' | 'subclass-track' | 'class-glance' | 'module-glance' | 'character-glance';
+export type HeroPart = 'subclass-parent' | 'subclass-text' | 'subclass-siblings' | 'subclass-track' | 'class-glance' | 'module-glance' | 'character-glance' | 'variant-rule-glance';
 
 export interface HeroSlots {
   /** Above the title stack. */
@@ -25,4 +25,5 @@ export const HERO_SLOTS: Record<string, HeroSlots> = {
   'character-profile': { footer: 'character-glance', loreLink: true },
   'subclass-page': { top: 'subclass-parent', intro: 'subclass-text', aside: 'subclass-siblings', footer: 'subclass-track', omitIntro: true },
   'module-page': { footer: 'module-glance', omitIntro: true },
+  'variant-rule-page': { footer: 'variant-rule-glance' },
 };
