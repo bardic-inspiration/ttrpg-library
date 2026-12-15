@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { loadRegistry } from '#scripts/validate/schema.ts';
-import { editDistance, normalizeName } from '#scripts/validate/library.ts';
+import { editDistance, normalizeName } from '#lib/check/names.ts';
 import { listEntryFiles } from '#scripts/validate/walk.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from '#tests/support/helpers.ts';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
@@ -131,7 +131,7 @@ const INVALID: Record<string, RegExp> = {
   'bad-id': /^id: must match pattern/,
   'short-summary': /^summary: must NOT have fewer than 10 characters/,
   'bad-date': /^meta\.createdAt: must match format "date"/,
-  'bad-source-kind': /^meta\.source\.kind: must be one of "routine", "revise", "manual", "import"/,
+  'bad-source-kind': /^meta\.source\.kind: must be one of "routine", "revise", "manual", "import", "user"/,
   'tags-key': /^tags: unknown key$/,
   'unknown-ruleset': /unknown ruleset "pathfinder-2e"/,
   'unknown-type': /unknown type "vehicle"/,

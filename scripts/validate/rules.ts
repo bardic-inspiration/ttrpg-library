@@ -10,8 +10,9 @@ import { GroupTree, placeRules, ruleKey, type Primitive, type RulesData, type Ru
 import type { EntryHead } from '#lib/library-index.ts';
 import type { FileIssue } from './library.ts';
 import { REF_TOKEN, collectRefs, textRefs, type RefEntry } from '#lib/refs.ts';
-import { formatErrors, validateWithText, type LoadedRuleset, type RulesValidators } from './schema.ts';
-import { checkBlocklist, checkMarkdown, checkPlaceholders, stringsIn } from './text.ts';
+import type { LoadedRuleset, RulesValidators } from './schema.ts';
+import { formatErrors, validateWithText } from '#lib/check/schema.ts';
+import { checkBlocklist, checkMarkdown, checkPlaceholders, stringsIn } from '#lib/check/text.ts';
 
 export interface LoadedRules {
   data: RulesData;

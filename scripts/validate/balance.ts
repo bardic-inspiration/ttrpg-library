@@ -3,7 +3,8 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { PROJECT_ROOT, formatErrors, newAjv, readJson } from './schema.ts';
+import { PROJECT_ROOT, readJson } from './schema.ts';
+import { formatErrors, newAjv } from '#lib/check/schema.ts';
 import type { FileIssue } from './library.ts';
 
 let validator: ReturnType<ReturnType<typeof newAjv>['compile']> | undefined;
