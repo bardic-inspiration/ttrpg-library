@@ -1002,6 +1002,7 @@
     --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
     --create-bar-display: none;
     --create-header-wrap: wrap;
+    --create-header-repeat-display: inline-flex;
     --create-neighbours-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
     --create-neighbours-flow: row;
     --create-rail-direction: column;
@@ -1019,7 +1020,7 @@
     :root {
       --create-columns: minmax(0, 1fr);
       --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
-      --create-header-wrap: nowrap;
+      --create-header-repeat-display: none;
       --create-neighbours-columns: none;
       --create-neighbours-flow: column;
       --create-bar-display: flex;
