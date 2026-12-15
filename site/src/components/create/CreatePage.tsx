@@ -31,7 +31,7 @@ import PartsBin from './PartsBin.tsx';
 import { whyNotText } from './part-reasons.ts';
 import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
-import { deleteDraft, forkDraft, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { deleteDraft, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
@@ -88,6 +88,8 @@ interface Open {
   draft: Draft;
   /** The id and creation date a draft keeps once opened from a copy or a save. */
   saved?: { id: string; createdAt: string };
+  /** The draft store key the draft is saved under, once it is; until then a save takes a free id. */
+  key?: string;
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
 }
@@ -147,7 +149,7 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
   const draftKey = params.get('draft');
   if (draftKey) {
     const saved = loadDraft(draftKey);
-    if (saved) return { draft: loaded.form.toDraft(saved.entry), saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt } };
+    if (saved) return { draft: loaded.form.toDraft(saved.entry), saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt }, key: draftKey };
   }
   const from = params.get('from');
   if (from) {
@@ -391,11 +393,14 @@ export default function CreatePage(props: CreatePageProps) {
     </LockContext.Provider>
   );
 
-  const save = () => {
-    const key = saveDraft(entry);
-    setOpen({ ...open, saved: { id: entry.id, createdAt: entry.meta.createdAt } });
-    showToast(`Saved ${key.split('/').pop()}`);
+  // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
+  const store = (): string => {
+    const stored = open.key ? entry : { ...entry, id: freeId(entry) };
+    const key = saveDraft(stored);
+    setOpen({ ...open, key, saved: { id: stored.id, createdAt: stored.meta.createdAt } });
+    return key;
   };
+  const save = () => showToast(`Saved ${store().split('/').pop()}`);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(entryJson(entry));
@@ -414,7 +419,7 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const drafts = groupForks(listDrafts(ruleset, type));
   const fork = () => {
-    const forked = forkDraft(saveDraft(entry));
+    const forked = forkDraft(store());
     if (forked) window.location.assign(`?draft=${encodeURIComponent(forked)}`);
   };
   const compareOptions: CompareOption[] = [

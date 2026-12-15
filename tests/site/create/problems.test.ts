@@ -9,7 +9,8 @@ import { draftProblems, lostPaths, roundTripLoss } from '#site/lib/create/proble
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
-import { checkBundle, fixtures, RULESET } from './helpers.ts';
+import { checkBundle, fixtures, read, RULESET } from './helpers.ts';
+import type { Entry } from '#site/lib/data/library.ts';
 
 const registry = registryJson as unknown as Registry;
 const context = (names: string[] = []) => contextFromBundle(checkBundle(), rulesetModule(RULESET), registry, new Set(names));
@@ -32,6 +33,14 @@ describe('problems', () => {
     const custom = { ...troll, author: 'Someone', meta: { ...troll.meta, source: { kind: 'user' } } };
     expect(draftProblems(custom, context()).map((i) => i.message).join('\n')).toMatch(/SRD name/);
     expect(draftProblems({ ...custom, name: 'Cave Troll' }, context(['Cave Troll'])).map((i) => i.message).join('\n')).toMatch(/Cave Troll/);
+  });
+
+  it('runs the checks that read the rules data, as the validator does', () => {
+    const armor = read('content', RULESET, 'item', 'adamantine-armor.json') as Entry;
+    const custom = { ...armor, name: 'Glassteel Armor', id: 'glassteel-armor', author: 'Someone', meta: { ...armor.meta, source: { kind: 'user' } } };
+    expect(draftProblems(custom, context())).toEqual([]);
+    const grouped = { ...custom, stats: { ...(custom.stats as object), baseItem: { oneOf: [{ ref: 'equipment/medium-armor' }] } } };
+    expect(draftProblems(grouped, context()).map((i) => i.message)).toEqual(['stats.baseItem.oneOf[0]: equipment/medium-armor is a group; name groups under "any"']);
   });
 
   it('counts a field the form drops as a problem', () => {

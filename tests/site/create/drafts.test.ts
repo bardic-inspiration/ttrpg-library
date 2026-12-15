@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The create page's draft store (docs/site/create.md#drafts).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DRAFTS_STORAGE_KEY, deleteDraft, draftKey, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
+import { DRAFTS_STORAGE_KEY, deleteDraft, draftKey, freeId, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { fixtures } from './helpers.ts';
 
@@ -27,6 +27,16 @@ describe('drafts', () => {
     deleteDraft(key, store);
     expect(loadDraft(key, store)).toBeUndefined();
     expect(listDrafts('dnd-5e-2024', 'creature', store).map((d) => d.entry.id)).toEqual(['jackal']);
+  });
+
+  it('gives a first save a free id, so it never replaces another draft', () => {
+    const store = memory();
+    expect(freeId(troll, store)).toBe('troll');
+    saveDraft(troll, new Date(), store);
+    expect(freeId(troll, store)).toBe('troll-2');
+    saveDraft({ ...troll, id: 'troll-2' }, new Date(), store);
+    expect(freeId(troll, store)).toBe('troll-3');
+    expect(freeId({ ...troll, type: 'spell' }, store)).toBe('troll');
   });
 
   it('keeps a draft across a page load', () => {

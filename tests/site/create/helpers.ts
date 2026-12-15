@@ -1,10 +1,10 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CheckBundle } from '#lib/check/bundle.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 
 const ROOT = process.cwd();
-const read = (...path: string[]): unknown => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8'));
+export const read = (...path: string[]): unknown => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8'));
 
 export const RULESET = 'dnd-5e-2024';
 
@@ -29,5 +29,21 @@ export function checkBundle(): CheckBundle {
     stats,
     blocklist: read('config/blocklist.json') as string[],
     manifest: read('rulesets', RULESET, 'srd-manifest.json') as CheckBundle['manifest'],
+    rules: rulesOf(RULESET),
   };
+}
+
+/** A ruleset's rules primitives and groups, read from `rulesets/<ruleset>/rules/` as the bundle carries them. */
+function rulesOf(ruleset: string): NonNullable<CheckBundle['rules']> {
+  const dir = join(ROOT, 'rulesets', ruleset, 'rules');
+  const types = ((read('rulesets', ruleset, 'ruleset.json') as { rules?: { type: string }[] }).rules ?? []).map((r) => r.type);
+  const groups = Object.fromEntries(
+    types.filter((type) => existsSync(join(dir, `${type}-groups.json`))).map((type) => [type, read('rulesets', ruleset, 'rules', `${type}-groups.json`)]),
+  ) as NonNullable<CheckBundle['rules']>['groups'];
+  const primitives = types.flatMap((type) =>
+    (existsSync(join(dir, type)) ? readdirSync(join(dir, type)) : [])
+      .filter((file) => file.endsWith('.json'))
+      .map((file) => read('rulesets', ruleset, 'rules', type, file)),
+  ) as NonNullable<CheckBundle['rules']>['primitives'];
+  return { primitives, groups };
 }

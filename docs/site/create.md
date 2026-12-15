@@ -200,7 +200,8 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 `lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
 `<ruleset>/<type>/<id>`, as the [Collection's store](collection.md#the-collection) does: every read and write is wrapped, storage
-that is blocked leaves drafts for the page only, and a store that can't be read is reset to none.
+that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. A draft's first save never replaces another
+saved draft: when its id is taken, it gets `-2`, then `-3`, and so on.
 
 ## Saving
 
@@ -211,9 +212,9 @@ save and fixed after, `author` is the Author field (remembered in local storage)
 ## Problems
 
 The count in the header is the validator's `checkEntry` ([content-model.md](../content-model.md#validation)) run on the draft's entry
-with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`): the schemas, the ruleset module's checks, the text rules, the
-blocklist, the SRD-name rule, and the uniqueness of the name among the library's other entries of the type. A rules data lookup the ruleset's checks
-may read isn't loaded in the browser.
+with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`): the schemas, the ruleset module's checks with the rules
+data's primitives and groups they read (an item's base item, for one), the text rules, the blocklist, the SRD-name rule, and the uniqueness of
+the name among the library's other entries of the type.
 
 For a draft opened from an entry, **round-trip loss** is also a problem: any value of the original that
 `toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the form loses data.
