@@ -14,6 +14,7 @@ import PageComponents from './parts/PageComponents.astro';
 import SpeciesPage from '#site/rulesets/dnd-5e-2024/templates/SpeciesPage.astro';
 import StatBlockTemplate from './StatBlockTemplate.astro';
 import SubclassPage from '#site/rulesets/dnd-5e-2024/templates/SubclassPage.astro';
+import VariantRulePage from '#site/rulesets/dnd-5e-2024/templates/VariantRulePage.astro';
 
 type Props = TemplateProps;
 
@@ -27,6 +28,7 @@ const pages = {
   'module-page': ModulePage,
   'species-page': SpeciesPage,
   'subclass-page': SubclassPage,
+  'variant-rule-page': VariantRulePage,
 };
 const name = templateFor(types?.[entry.type]?.template);
 const Page = name in pages ? pages[name as keyof typeof pages] : undefined;

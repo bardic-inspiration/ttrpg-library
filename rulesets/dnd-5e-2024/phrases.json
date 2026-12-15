@@ -439,6 +439,32 @@
       "condition": "condition",
       "mastery-property": "weapon mastery",
       "weapon-property": "weapon property"
+    },
+    "variantRuleMode": {
+      "replaces": "Replaces",
+      "modifies": "Modifies",
+      "expands": "Expands"
+    },
+    "variantRuleDomain": {
+      "combat": "Combat",
+      "exploration": "Exploration",
+      "downtime": "Downtime",
+      "environment": "Environment",
+      "magic": "Magic",
+      "character": "Character",
+      "social": "Social"
+    },
+    "variantRuleComplexity": {
+      "light": "Light",
+      "moderate": "Moderate",
+      "crunchy": "Crunchy"
+    },
+    "variantRuleSectionKind": {
+      "rule": "Rule",
+      "procedure": "Procedure",
+      "options": "Options",
+      "dm-guide": "DM Guide",
+      "example": "Example"
     }
   },
   "plurals": {

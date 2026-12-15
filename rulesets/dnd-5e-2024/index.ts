@@ -2,7 +2,7 @@
 
 import type { RulesetModule } from '../module.ts';
 import type { PhraseBook } from '#lib/wording/book.ts';
-import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell } from './checks.ts';
+import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell, checkVariantRule } from './checks.ts';
 import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked, deriveSubclassLinked } from './classes.ts';
 import { characterShownRefs, deriveCharacter, deriveCharacterLinked } from './characters.ts';
 import { checkMap, checkMapLinks } from './maps.ts';
@@ -15,7 +15,7 @@ import { renderTokens } from './tokens.ts';
 import definition from './ruleset.json' with { type: 'json' };
 import phrasesJson from './phrases.json' with { type: 'json' };
 import tablesJson from './tables.json' with { type: 'json' };
-import type { BackgroundStats, CharacterStats, ClassFeatureStats, ClassStats, CreatureStats, DerivedCreature, EncounterStats, EquipmentStats, FeatStats, ItemStats, MapStats, ModuleStats, SpeciesStats, SpellStats, SubclassStats, Tables } from './types.ts';
+import type { BackgroundStats, CharacterStats, ClassFeatureStats, ClassStats, CreatureStats, DerivedCreature, EncounterStats, EquipmentStats, FeatStats, ItemStats, MapStats, ModuleStats, SpeciesStats, SpellStats, SubclassStats, Tables, VariantRuleStats } from './types.ts';
 
 export const tables = tablesJson as Tables;
 export const phrases = phrasesJson as unknown as PhraseBook;
@@ -50,6 +50,7 @@ export const ruleset: RulesetModule = {
     if (type === 'map') return checkMap(stats as MapStats);
     if (type === 'encounter') return checkEncounter(stats as EncounterStats);
     if (type === 'module') return checkModule(stats as ModuleStats);
+    if (type === 'variant-rule') return checkVariantRule(stats as VariantRuleStats);
     return [];
   },
   checkLinks(type, stats, target, named, key) {
@@ -71,7 +72,12 @@ export const ruleset: RulesetModule = {
     return {};
   },
   shownRefs(type, stats) {
-    return type === 'character' ? characterShownRefs(stats as CharacterStats) : [];
+    if (type === 'character') return characterShownRefs(stats as CharacterStats);
+    if (type === 'variant-rule') {
+      const s = stats as VariantRuleStats;
+      return [...new Set(s.sections.flatMap((sec) => (sec.entries ?? []).filter((e) => e.show === 'card').map((e) => e.ref)))];
+    }
+    return [];
   },
   renderTokens(type, text, derived) {
     return type === 'creature' ? renderTokens(text, derived as unknown as DerivedCreature, tables) : text;
