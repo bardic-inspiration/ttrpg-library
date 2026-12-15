@@ -44,6 +44,23 @@ kind: changing the kind drops the fields the new kind forbids and starts the one
 [RepeatList](components.md#component-reference) whose collapsed line is the stat block's own rendering of the action. A ref field
 picks from the library by name, and a field that allows plain text takes it. Prose fields are plain text areas.
 
+## The spell form
+
+`forms/spell.ts` holds the model and `forms/spell-form.tsx` the fields. As with the creature, the draft's `stats` copy each property of
+`spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
+spell says so. The sections, in rail order: Basics (name, summary, level, school, classes), Casting (casting time and its trigger and
+note, ritual, range and its area, components with the material's cost and consumption, duration), Effect (effect, and the higher-level
+text for a leveled spell or the cantrip upgrade for a cantrip), Stat blocks, and Description. Changing the range or duration kind drops the
+fields the new kind forbids and starts the ones it requires.
+
+## The stat block editor
+
+`components/create/StatBlockEditor.tsx` edits the `StatBlock` shape of `common.schema.json`, as printed: the name and type line, each
+printed line (AC, Initiative, HP, Speed, Skills, the damage lines, Gear, Senses, Languages, CR) as text, the six ability scores as numbers,
+and Traits, Actions, Bonus actions, and Reactions as [RepeatLists](components.md#component-reference) whose collapsed line is the item's
+own rendering. `forms/stat-block.ts` copies each property by name (`STAT_BLOCK_FIELDS`). Spells use it for their Stat blocks section, and the
+item form will. The preview is the stat block's own `EmbeddedStatBlock` part, rendered with the rest of the entry.
+
 ## Drafts
 
 `lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
@@ -69,4 +86,4 @@ For a draft opened from an entry, **round-trip loss** is also a problem: any val
 ## Round trip
 
 `tests/fixtures/create/set-1.json` lists the set-1 fixtures by type. `tests/site/create/roundtrip.test.ts` opens each through its
-form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature form is also run over every creature in `content/`. Each form's part keeps the test green as it takes over fields.
+form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature and spell forms are also run over every creature and spell in `content/`. Each form's part keeps the test green as it takes over fields.

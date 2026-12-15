@@ -81,6 +81,7 @@
     gap: var(--space-xs);
   }
   .create-ref,
+  .create-abilities,
   .create-skill {
     display: flex;
     flex-wrap: wrap;

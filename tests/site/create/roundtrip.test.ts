@@ -22,16 +22,19 @@ describe('set 1 round-trips through the forms', () => {
   });
 });
 
-describe('every library creature round-trips through the creature form', () => {
-  const dir = join(process.cwd(), 'content', 'dnd-5e-2024', 'creature');
+describe.each([
+  ['creature', 500],
+  ['spell', 400],
+] as const)('every library %s round-trips through its form', (type, floor) => {
+  const dir = join(process.cwd(), 'content', 'dnd-5e-2024', type);
   const creatures = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
 
   it('covers the whole library', () => {
-    expect(creatures.length).toBeGreaterThan(500);
+    expect(creatures.length).toBeGreaterThan(floor);
   });
 
   it('loses nothing in any of them', () => {
-    const form = forms.creature!;
+    const form = forms[type]!;
     const lost = creatures.flatMap((entry) => {
       const meta = { ruleset: entry.ruleset, type: entry.type, id: entry.id, author: entry.author, meta: entry.meta };
       const back = form.toEntry(form.toDraft(entry), meta);
