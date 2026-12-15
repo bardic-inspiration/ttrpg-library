@@ -309,3 +309,28 @@
     gap: var(--space-xs);
   }
 }
+
+/* Fork and compare, and archetype starts (docs/site/create.md#fork-and-compare). */
+@layer components {
+  .create-drafts [data-fork='true'] {
+    padding-inline-start: var(--space-m);
+  }
+  .create-compare__pickers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-s);
+  }
+  .create-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-m);
+  }
+  .create-compare[data-stacked='true'] {
+    grid-template-columns: 1fr;
+  }
+  .create-compare [data-differs='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+}

@@ -31,7 +31,10 @@ import PartsBin from './PartsBin.tsx';
 import { whyNotText } from './part-reasons.ts';
 import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
-import { deleteDraft, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { deleteDraft, forkDraft, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
+import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
+import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
@@ -75,6 +78,8 @@ interface Loaded {
   skeletons: Skeleton[];
   /** Each type's calibration rows, for the percentiles and neighbours. */
   calibration: Record<string, Row[]>;
+  /** The creature type profiles, for archetype starts. */
+  profiles: Record<string, Profile>;
   bundle: CheckBundle;
   records: { ruleset: string; type: string; id: string; name: string }[];
 }
@@ -89,18 +94,19 @@ interface Open {
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
 const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
-async function loadCalibration(base: string, ruleset: string, type: string): Promise<Record<string, Row[]>> {
-  const entries = await Promise.all(
-    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[]]> => {
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile> }> {
+  const files = await Promise.all(
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>]> => {
       try {
         const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
-        return [name, response.ok ? ((await response.json()) as { rows: Row[] }).rows : []];
+        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile> }) : undefined;
+        return [name, file?.rows ?? [], file?.profiles ?? {}];
       } catch {
-        return [name, []];
+        return [name, [], {}];
       }
     }),
   );
-  return Object.fromEntries(entries);
+  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {} };
 }
 
 /** The one-column layout's width, in the page's tokens (`--create-columns`). */
@@ -176,6 +182,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [, bump] = useState(0);
   const [bin, setBin] = useState(false);
   const [rescaling, setRescaling] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
@@ -197,7 +205,8 @@ export default function CreatePage(props: CreatePageProps) {
         rules,
         tables: moduleFile.tables,
         skeletons,
-        calibration,
+        calibration: calibration.rows,
+        profiles: calibration.profiles,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
       };
@@ -403,7 +412,45 @@ export default function CreatePage(props: CreatePageProps) {
       // Storage is blocked: the author lasts only for the page.
     }
   };
-  const drafts = listDrafts(ruleset, type);
+  const drafts = groupForks(listDrafts(ruleset, type));
+  const fork = () => {
+    const forked = forkDraft(saveDraft(entry));
+    if (forked) window.location.assign(`?draft=${encodeURIComponent(forked)}`);
+  };
+  const compareOptions: CompareOption[] = [
+    { value: 'current', label: open.draft.name || `This ${label.toLowerCase()}`, group: 'This draft' },
+    ...drafts.map(({ draft }) => ({ value: `draft:${draft.key}`, label: draft.entry.name || draft.entry.id, group: 'Saved drafts' })),
+    ...loaded.records.filter((r) => r.ruleset === ruleset && r.type === type).map((r) => ({ value: `library:${r.id}`, label: r.name, group: 'Library' })),
+  ];
+  const loadSide = async (value: string): Promise<Entry | undefined> => {
+    if (value === 'current') return entry;
+    if (value.startsWith('draft:')) return loadDraft(value.slice(6))?.entry;
+    const response = await fetchFresh(`${base}data/${ruleset}/${type}/${value.slice(8)}.json`);
+    return response.ok ? ((await response.json()) as Entry) : undefined;
+  };
+  const renderSide = (other: Entry) => {
+    const sideTarget = form.target?.(other);
+    return (
+      <PreviewBoundary>
+        <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
+      </PreviewBoundary>
+    );
+  };
+  const canStart = type === 'creature' && loaded.tables !== undefined && !open.original && !open.saved && Object.keys(loaded.profiles).length > 0;
+  const startFromChoice = async ({ type: creatureType, role, cr }: { type: string; role: Role; cr: number }) => {
+    const rows = (loaded.calibration.creature ?? []) as unknown as CreatureRow[];
+    const found = donorRows(rows, balance as Balance, creatureType, role, cr);
+    const donors = (
+      await Promise.all(
+        found.map(async (row) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/creature/${row.id}.json`);
+          return response.ok ? (((await response.json()) as Entry).stats as CreatureStats) : undefined;
+        }),
+      )
+    ).filter((stats): stats is CreatureStats => stats !== undefined);
+    const stats = startFrom({ type: creatureType, cr, profile: loaded.profiles[creatureType]!, donors, balance: balance as Balance, tables: loaded.tables! });
+    changeByTool({ ...open.draft, stats });
+  };
 
   return (
     <div class="create-page" data-type={type} data-pane={pane}>
@@ -419,15 +466,18 @@ export default function CreatePage(props: CreatePageProps) {
           <Button onClick={() => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) })}>Download</Button>
           <Button onClick={copy}>Copy JSON</Button>
           <Button onClick={() => setBin(true)}>Parts</Button>
+          <Button onClick={fork}>Fork</Button>
+          <Button onClick={() => setComparing(true)}>Compare</Button>
+          {canStart && <Button onClick={() => setStarting(true)}>Start from</Button>}
           {type === 'creature' && loaded.tables && <Button onClick={() => setRescaling(true)}>Rescale</Button>}
           <Button onClick={() => setMenu(!menu)}>Drafts</Button>
         </div>
         {menu && (
           <ul class="create-drafts" aria-label="Saved drafts">
             {drafts.length === 0 && <li>No saved drafts</li>}
-            {drafts.map((saved) => (
-              <li key={saved.key}>
-                <a href={`?draft=${encodeURIComponent(saved.key)}`}>{saved.entry.name || saved.entry.id}</a>
+            {drafts.map(({ draft: saved, fork: isFork }) => (
+              <li key={saved.key} data-fork={isFork ? 'true' : undefined}>
+                <a href={`?draft=${encodeURIComponent(saved.key)}`}>{isFork ? 'Fork: ' : ''}{saved.entry.name || saved.entry.id}</a>
                 <Button variant="ghost" onClick={() => { deleteDraft(saved.key); bump((n) => n + 1); }}>Delete</Button>
               </li>
             ))}
@@ -543,6 +593,17 @@ export default function CreatePage(props: CreatePageProps) {
           label={crText}
           preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path))}
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
+        />
+      )}
+      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} />
+      {canStart && (
+        <ArchetypeDialog
+          open={starting}
+          onClose={() => setStarting(false)}
+          choices={startChoices((loaded.calibration.creature ?? []) as unknown as CreatureRow[], loaded.profiles, balance as Balance)}
+          crs={balance.creature.map((row) => row.cr)}
+          crLabel={crText}
+          start={startFromChoice}
         />
       )}
       <Dialog id="create-problems" label="Problems" open={dialog} onClose={() => setDialog(false)}>

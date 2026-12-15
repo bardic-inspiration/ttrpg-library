@@ -10,7 +10,7 @@ and item, at `<ruleset>/create/<type>/`.
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`. The page has:
 
-- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), and a Drafts menu;
+- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and a Drafts menu;
 - a **section rail** from the form module's section list;
 - the **form column**: an Author field, then the form module's fields;
 - the **preview**: `StatBlockView` ([Templates](templates.md#templates)) rendered from the draft's entry, with `derived` from the ruleset module.
@@ -169,6 +169,25 @@ ability scores that drive the main attack and save, Armor Class, hit dice, and t
 size up or down toward the middle of the row's damage per round. A value already inside its row stays. A Multiattack's text isn't rewritten. The dialog lists each change
 with its value now and after, and says what challenge rating `estimateCr` reads the result as; Apply writes it and Cancel changes nothing. A locked field or item is left as it is, and a
 locked challenge rating keeps Rescale from running.
+
+## Fork and compare
+
+**Fork** saves the draft, then opens a copy of it as a draft of its own: the id gets `-fork` (then `-fork-2`, and so on), and the draft store
+keeps `forkOf`, the key of the draft it came from, beside the entry (`forkDraft` in `lib/create/drafts.ts`). `forkOf` is never in the entry. The
+two edit independently, and the Drafts menu lists each draft with its forks under it.
+
+**Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
+library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
+matches the preview's lines by their `data-field` path).
+
+## Archetype starts
+
+**Start from** on a blank creature page opens a dialog: a creature type, a role, and a challenge rating. It fills the draft's unlocked fields
+from `calibration/creature.json` (`lib/create/archetype.ts`): the type's profile gives the median ability scores and the senses and immunities
+at least half of its creatures have, the nearest library creature of the type and role (by challenge rating) gives its size, alignment,
+speed, and actions, and `rescale` places the numbers in the target row of `balance.json`. Nothing is written by hand: a role is read from each
+calibration row, as caster (it has spellcasting), controller (its damage comes from saves), brute (its damage per round is further above its
+row than its Armor Class is), or skirmisher. A type with no creature of a role doesn't offer it.
 
 ## Drafts
 
