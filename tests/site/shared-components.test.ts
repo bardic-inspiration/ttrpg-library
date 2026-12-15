@@ -25,6 +25,7 @@ import Popover from '#site/components/shared/Popover.tsx';
 import Count from '#site/components/shared/Count.tsx';
 import Callout from '#site/components/shared/Callout.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
+import RepeatList, { move } from '#site/components/shared/RepeatList.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
@@ -380,5 +381,26 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(astro).toContain('<p class="tabs__fallback-label">Cantrip</p><p>Acid Splash</p>');
     expect(astro).toContain('<p class="tabs__fallback-label">Level · 1</p><p>Magic Missile</p>');
     expect(astro).not.toMatch(/role="tabpanel"[^>]*hidden/);
+  });
+
+  it('renders RepeatList items as disclosures with summaries, and reorders and removes them', () => {
+    const changes: string[][] = [];
+    const list = (items: string[]) => h(RepeatList<string>, { label: 'Actions', noun: 'action', items, summary: (item) => item, render: (item) => `Fields of ${item}`, create: () => 'New', onChange: (next) => changes.push(next) });
+    const html = renderToString(list(['Bite', 'Claw']));
+    expect(html).toContain('role="group" aria-label="Actions"');
+    expect(html.match(/<details/g)).toHaveLength(2);
+    expect(html).toContain('<span class="repeat-list__line">Bite</span>');
+    expect(html).toContain('aria-label="Move action 1 up"');
+    expect(html).toContain('Add action');
+    expect(move(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+    expect(move(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
+    expect(move(['a', 'b'], 1, 2)).toEqual(['a', 'b']);
+  });
+
+  it('fails a create form that builds its own reorderable list', () => {
+    const own = (name: string, text: string) => (/Move .*\b(?:up|down)\b/.test(text) ? [`${name} builds a reorderable list`] : []);
+    expect(own('x.tsx', '<Button label={`Move action ${i} up`} />')).toEqual(['x.tsx builds a reorderable list']);
+    const files = [...sources(join(SRC, 'components/create')), ...sources(join(SRC, 'rulesets/dnd-5e-2024/forms'))];
+    expect(files.flatMap((file) => own(relative(SRC, file), readFileSync(file, 'utf8')))).toEqual([]);
   });
 });

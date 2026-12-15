@@ -1,5 +1,8 @@
 // The create forms' round trip (docs/site/create.md#round-trip): an entry opened and written back keeps every content field.
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { Entry } from '#site/lib/data/library.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import { roundTripLoss } from '#site/lib/create/problems.ts';
 import { fixtures, set1 } from './helpers.ts';
@@ -16,5 +19,24 @@ describe('set 1 round-trips through the forms', () => {
     const back = form.toEntry(form.toDraft(entry), meta);
     for (const field of ['name', 'summary', 'description', 'stats'] as const) expect(back[field]).toEqual(entry[field]);
     expect(roundTripLoss(entry, form)).toEqual([]);
+  });
+});
+
+describe('every library creature round-trips through the creature form', () => {
+  const dir = join(process.cwd(), 'content', 'dnd-5e-2024', 'creature');
+  const creatures = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
+
+  it('covers the whole library', () => {
+    expect(creatures.length).toBeGreaterThan(500);
+  });
+
+  it('loses nothing in any of them', () => {
+    const form = forms.creature!;
+    const lost = creatures.flatMap((entry) => {
+      const meta = { ruleset: entry.ruleset, type: entry.type, id: entry.id, author: entry.author, meta: entry.meta };
+      const back = form.toEntry(form.toDraft(entry), meta);
+      return [...roundTripLoss(entry, form).map((issue) => `${entry.id}: ${issue.message}`), ...(JSON.stringify(Object.keys(back.stats as object).sort()) === JSON.stringify(Object.keys(entry.stats as object).sort()) ? [] : [`${entry.id}: stat keys differ`])];
+    });
+    expect(lost).toEqual([]);
   });
 });

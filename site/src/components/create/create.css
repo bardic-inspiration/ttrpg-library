@@ -61,6 +61,33 @@
   .create-field__label {
     font-weight: var(--font-weight-strong);
   }
+  .create-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .create-section__title {
+    margin: 0;
+  }
+  .create-field__hint {
+    color: var(--color-text-muted);
+  }
+  .create-chips,
+  .create-add,
+  .create-optional {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .create-ref,
+  .create-skill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
   .create-problems li[data-level='error'] {
     font-weight: var(--font-weight-strong);
   }

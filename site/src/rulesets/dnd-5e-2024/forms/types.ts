@@ -18,6 +18,10 @@ export type DraftMeta = Pick<Entry, 'ruleset' | 'type' | 'id' | 'author' | 'meta
 
 export interface FormProps {
   draft: Draft;
+  /** The ruleset's derived values for the draft's entry, for what a form shows beside an input. */
+  derived?: Record<string, unknown>;
+  /** The library's entries by type, id, and name, for a field that picks one. */
+  library?: { type: string; id: string; name: string }[];
   onChange: (draft: Draft) => void;
 }
 
@@ -28,6 +32,8 @@ export interface FormSection {
 
 export interface FormModule {
   sections: FormSection[];
+  /** A new entry's draft, when the type's blank is more than empty stats. */
+  blank?(): Draft;
   toDraft(entry: Entry): Draft;
   toEntry(draft: Draft, meta: DraftMeta): Entry;
   Form: ComponentType<FormProps>;
