@@ -11,7 +11,7 @@ import type { ChapterGroup, SourceItem } from '#site/lib/shell/sidebar.ts';
 import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
 import type { LandingRecord } from '#site/lib/landing/landing.ts';
-import { SECTION_ENTRIES, browseQuery, sourceLine, sourceSections } from '#site/lib/landing/source-page.ts';
+import { SECTION_ENTRIES, browseQuery, sourceDependencies, sourceLine, sourceSections, type SourceDependencies } from '#site/lib/landing/source-page.ts';
 import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -92,6 +92,57 @@ describe('a source page’s data', () => {
     expect(sourceLine(source({ author: 'Wizards of the Coast', count: 1200, types: { creature: 1000, spell: 200 } }))).toBe('by Wizards of the Coast · 1,200 entries in 2 chapters');
     expect(sourceLine(source({ count: 1, types: { spell: 1 } }))).toBe('by ann · 1 entry in 1 chapter');
   });
+
+  it('computes included variant rules and external dependencies from requires links', () => {
+    const empty = sourceDependencies(source({ key: 'empty' }), 'dnd-5e-2024', [rec('creature', 'Goblin', 'empty')], new Map());
+    expect(empty).toEqual({ included: [], external: [] });
+
+    const records: LandingRecord[] = [
+      { ...rec('variant-rule', 'Hex Crawl', 'src-a'), keyLine: 'Replaces · Exploration · Moderate', source: 'Source A', author: 'ann' },
+      { ...rec('variant-rule', 'Weather', 'src-b'), keyLine: 'Expands · Environment · Light', source: 'Source B', author: 'publisher' },
+      { ...rec('encounter', 'Ambush', 'src-a'), source: 'Source A', author: 'ann' },
+      { ...rec('map', 'Whispering Pines', 'src-a'), source: 'Source A', author: 'ann' },
+      { ...rec('creature', 'Stalker', 'src-b'), source: 'Source B', author: 'publisher' },
+    ];
+    const links = new Map([
+      ['dnd-5e-2024/variant-rule/hex crawl', {
+        refs: [],
+        refBy: [
+          { path: 'requires[0]', key: 'encounter/ambush' },
+          { path: 'requires[0]', key: 'creature/stalker' },
+          { path: 'description', key: 'map/whispering pines' },
+        ],
+      }],
+      ['dnd-5e-2024/encounter/ambush', {
+        refs: [{ path: 'requires[0]', key: 'variant-rule/hex crawl' }, { path: 'requires[1]', key: 'variant-rule/weather' }],
+        refBy: [],
+      }],
+      ['dnd-5e-2024/map/whispering pines', {
+        refs: [{ path: 'requires[0]', key: 'variant-rule/weather' }],
+        refBy: [],
+      }],
+    ]);
+
+    const deps = sourceDependencies(source({ key: 'src-a' }), 'dnd-5e-2024', records, links);
+    expect(deps).toEqual({
+      included: [
+        { name: 'Hex Crawl', path: 'dnd-5e-2024/variant-rule/hex crawl/', keyLine: 'Replaces · Exploration · Moderate', dependentCount: 2 },
+      ],
+      external: [
+        {
+          name: 'Weather',
+          path: 'dnd-5e-2024/variant-rule/weather/',
+          keyLine: 'Expands · Environment · Light',
+          source: 'Source B',
+          official: true,
+          requiredBy: [
+            { name: 'Ambush', path: 'dnd-5e-2024/encounter/ambush/', type: 'encounter', keyLine: 'encounter' },
+            { name: 'Whispering Pines', path: 'dnd-5e-2024/map/whispering pines/', type: 'map', keyLine: 'map' },
+          ],
+        },
+      ],
+    });
+  });
 });
 
 describe('a rendered source page', async () => {
@@ -148,5 +199,48 @@ describe('a rendered source page', async () => {
       const part = main.slice(main.indexOf(`<section class="source-page__section" data-type="${type}"`));
       expect(part.slice(0, part.indexOf('</section>')).includes('class="source-page__all"'), type).toBe(count > SECTION_ENTRIES);
     }
+  });
+
+  it('omits variant-rule dependency sections when a source has none, and renders them when present', async () => {
+    const srd = await render('srd-5-2');
+    expect(srd).not.toContain('Variant Rules in this Source');
+    expect(srd).not.toContain('External Variant Rule Dependencies');
+
+    const SourcePageComponent = (await import('#site/components/landing/SourcePage.astro')).default;
+    const dependencies: SourceDependencies = {
+      included: [
+        { name: '3D6 Hex Crawl', path: 'dnd-5e-2024/variant-rule/3d6-hex-crawl/', keyLine: 'Replaces · Exploration · Moderate', dependentCount: 3 },
+      ],
+      external: [
+        {
+          name: 'Extreme Weather',
+          path: 'dnd-5e-2024/variant-rule/extreme-weather/',
+          keyLine: 'Expands · Environment · Light',
+          source: 'Wilderness Supplement',
+          official: false,
+          requiredBy: [
+            { name: 'Blizzard Ambush', path: 'dnd-5e-2024/encounter/blizzard-ambush/', type: 'encounter', keyLine: '500 XP' },
+          ],
+        },
+      ],
+    };
+    const page: SourcePage = {
+      source: source({ name: 'Campaign Source', slug: 'campaign-source', count: 1, types: { 'variant-rule': 1 } }),
+      parts: [],
+      sections: [],
+      dependencies,
+      pool: [],
+    };
+    const html = await container.renderToString(SourcePageComponent, {
+      props: { page },
+      request: new Request('https://bardic-inspiration.github.io/dnd-5e-2024/sources/campaign-source/'),
+    });
+    expect(html).toContain('Variant Rules in this Source');
+    expect(html).toContain('3D6 Hex Crawl');
+    expect(html).toContain('3 dependents');
+    expect(html).toContain('External Variant Rule Dependencies');
+    expect(html).toContain('Extreme Weather');
+    expect(html).toContain('Wilderness Supplement');
+    expect(html).toContain('Blizzard Ambush');
   });
 });

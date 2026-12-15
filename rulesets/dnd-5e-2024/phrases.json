@@ -221,7 +221,11 @@
     "cardLine.creature": "CR {cr}",
     "keyLine.encounter": "{xp} XP",
     "keyLine.module": "Levels {levels}",
-    "keyLine.character": "{class} {level}"
+    "keyLine.character": "{class} {level}",
+    "keyLine.variant-rule": "{mode} · {domain}",
+    "keyLine.variant-rule.complexity.light": "{mode} · {domain} · {complexity}",
+    "keyLine.variant-rule.complexity.moderate": "{mode} · {domain} · {complexity}",
+    "keyLine.variant-rule.complexity.crunchy": "{mode} · {domain} · {complexity}"
   },
   "vocabulary": {
     "ability": {
