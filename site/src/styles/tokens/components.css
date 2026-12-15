@@ -987,3 +987,32 @@
   }
 }
 
+
+/*
+ * The create page (docs/site/create.md#the-create-page): a section rail, the form, and the preview in three
+ * columns. At 820px and below, one column, a Form | Preview bar, and one of the two showing.
+ */
+@layer tokens {
+  :root {
+    --create-rail-width: 10rem;
+    --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
+    --create-areas: 'head head head' 'rail form preview';
+    --create-bar-display: none;
+    --create-rail-direction: column;
+    --create-form-when-preview: block;
+    --create-preview-when-form: block;
+    --create-drafts-width: 20rem;
+    --create-json-height: 20rem;
+  }
+
+  @media (width <= 51.25rem) {
+    :root {
+      --create-columns: minmax(0, 1fr);
+      --create-areas: 'head' 'bar' 'rail' 'form' 'preview';
+      --create-bar-display: block;
+      --create-rail-direction: row;
+      --create-form-when-preview: none;
+      --create-preview-when-form: none;
+    }
+  }
+}

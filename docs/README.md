@@ -28,6 +28,7 @@ at the `v1.0.0` tag.
 | [`site/collection.md`](site/collection.md) | The Collection | Working on the drawer, print, or export actions |
 | [`site/detail.md`](site/detail.md) | The detail page | Working on an entry's page |
 | [`site/templates.md`](site/templates.md) | Templates, parts, the difficulty calculator | Working on how an entry renders |
+| [`site/create.md`](site/create.md) | The create page: drafts, opening entries, problems, form modules | Working on the create forms |
 | [`site/components.md`](site/components.md) | The standard UI components, their layouts, the ones kept separate, and when to reuse, extend, or create one | Building or changing any UI in `site/src/components/` |
 | [`styling.md`](styling.md) | The styling system, tokens, palette, visual direction, accessibility, refinement workflow | Changing how anything looks, or checking accessibility |
 | [`export.md`](export.md) | Exporters, JSON, PNG, print, `config/export.json` | Working on exports or adding a translator |

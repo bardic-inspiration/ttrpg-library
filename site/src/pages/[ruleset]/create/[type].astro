@@ -1,0 +1,28 @@
+---
+// A type's create page (docs/site/create.md#the-create-page): one static page for each type whose registry entry names a
+// `form`. `?from=<id>` opens a library entry as a new draft, `?draft=<key>` a saved one.
+import type { GetStaticPaths } from 'astro';
+import Base from '#site/layouts/Base.astro';
+import CreatePage from '#site/components/create/CreatePage.tsx';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
+import { url } from '#site/lib/url.ts';
+import registryJson from '@library/config/types.json';
+
+export const getStaticPaths = (() => {
+  const registry = registryJson as unknown as Registry;
+  return Object.entries(registry).flatMap(([ruleset, config]) =>
+    Object.entries(config.types).flatMap(([type, typeConfig]) =>
+      typeof typeConfig.form === 'string'
+        ? [{ params: { ruleset, type }, props: { form: typeConfig.form, template: typeConfig.template as StatBlockName, label: typeConfig.label } }]
+        : [],
+    ),
+  );
+}) satisfies GetStaticPaths;
+
+const { ruleset, type } = Astro.params;
+const { form, template, label } = Astro.props;
+---
+<Base title={`Create ${label.toLowerCase()}`} crumb={`Create ${label.toLowerCase()}`}>
+  <CreatePage client:load base={url()} ruleset={ruleset!} type={type!} form={form} template={template} label={label} />
+</Base>

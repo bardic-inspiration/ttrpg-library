@@ -16,7 +16,7 @@ export const LIBRARY = 'Library';
 /**
  * The breadcrumb of the page at `path` under the site base, `current` naming the page: a type's
  * page, Library › <Plural>; a detail page, Library › <Plural> › <name>; a rules page, Library ›
- * Rules › <page>; a source page, Library › Sources › <source>. Rules and Sources link to the landing
+ * Rules › <page>; a source page, Library › Sources › <source>; a create page, Library › <type's plural> › <the page>. Rules and Sources link to the landing
  * page's sections. Undefined for a page that isn't below a ruleset's landing page.
  */
 export function breadcrumbTrail(registry: Registry, path: string, current: string): Crumb[] | undefined {
@@ -27,6 +27,10 @@ export function breadcrumbTrail(registry: Registry, path: string, current: strin
   const here: Crumb = { label: current };
   if (second === 'rules' || second === 'sources') {
     return third === undefined ? undefined : [library, { label: second === 'rules' ? 'Rules' : 'Sources', path: `${libraryPath(ruleset)}#${second}` }, here];
+  }
+  if (second === 'create') {
+    const created = third === undefined ? undefined : config.types[third];
+    return created && third !== undefined ? [library, { label: created.plural, path: typePath(ruleset, third) }, here] : undefined;
   }
   const type = config.types[second];
   if (!type) return undefined;

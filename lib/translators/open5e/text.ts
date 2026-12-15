@@ -110,15 +110,7 @@ export function tokenizeCreatureText(text: string, basis: CreatureBasis, skips: 
   });
 }
 
-/** A name as an id: lowercase words joined by hyphens, without punctuation. */
-export const slug = (name: string): string =>
-  name
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+export { slug } from '#lib/check/names.ts';
 
 /** The key of the entry or primitive of `type` named exactly `name`, if exactly one is. */
 export function resolveName(type: string, name: string, names: Map<string, string>): string | undefined {
