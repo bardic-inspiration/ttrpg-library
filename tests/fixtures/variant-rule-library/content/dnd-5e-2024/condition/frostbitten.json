@@ -1,0 +1,33 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Frostbound Compendium",
+  "author": "bardic-inspiration",
+  "type": "condition",
+  "id": "frostbitten",
+  "name": "Frostbitten",
+  "summary": "Numbing cold stiffens your fingers and slows your reaction.",
+  "requires": [
+    {
+      "ref": "variant-rule/extreme-weather-rules",
+      "note": "applied on failed exposure saves"
+    }
+  ],
+  "stats": {
+    "effects": [
+      {
+        "name": "Stiffened",
+        "text": "You have Disadvantage on Dexterity checks and attack rolls made with Ranged weapons."
+      },
+      {
+        "name": "Chilled",
+        "text": "Your Speed decreases by 5 feet until you finish a Short or Long Rest in a warm shelter."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

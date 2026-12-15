@@ -69,4 +69,78 @@ describe('VariantRulePage and VariantRuleGlanceStrip', () => {
     expect(text).toContain('Affects Core Rules Wilderness travel pace and navigation, Long Rest (only in safe havens)');
     expect(text).toContain('Requires 3D6 Hex Crawl (base crawl)');
   });
+
+  it('renders all three contrasting mini-library variant rules including companion cards and optional-field omissions', async () => {
+    const miniRoot = join(FIXTURES, 'variant-rule-library/content/dnd-5e-2024');
+    const loadJson = async (rel: string) => JSON.parse(await readFile(join(miniRoot, rel), 'utf8')) as Entry;
+    const hexCrawl = await loadJson('variant-rule/3d6-hex-crawl.json');
+    const extremeWeather = await loadJson('variant-rule/extreme-weather-rules.json');
+    const herbalism = await loadJson('variant-rule/advanced-herbalism-and-alchemy.json');
+    const stormCloak = await loadJson('equipment/storm-cloak.json');
+
+    const miniNames = new Map<string, string>([
+      ['glossary/long-rest', 'Long Rest'],
+      ['condition/exhaustion', 'Exhaustion'],
+      ['condition/frostbitten', 'Frostbitten'],
+      ['equipment/storm-cloak', 'Storm Cloak'],
+      ['equipment/herbalism-kit', "Herbalist's Kit"],
+      ['equipment/alchemists-supplies', "Alchemist's Supplies"],
+      ['feat/field-botanist', 'Field Botanist'],
+      ['item/aetherial-tincture', 'Aetherial Tincture'],
+      ['variant-rule/3d6-hex-crawl', '3D6 Hex Crawl'],
+      ['variant-rule/extreme-weather-rules', 'Extreme Weather Rules'],
+      ['variant-rule/advanced-herbalism-and-alchemy', 'Advanced Herbalism and Alchemy'],
+    ]);
+
+    const container = await createContainer();
+    for (const entry of [hexCrawl, extremeWeather, herbalism]) {
+      const html = await container.renderToString(EntryTemplate, {
+        props: {
+          entry,
+          derived: {},
+          names: miniNames,
+          paths,
+          shown: entry.id === 'extreme-weather-rules' ? [{ entry: stormCloak, derived: {}, refs: [], refBy: [] }] : [],
+          mode: 'screen',
+          level: 1,
+        },
+      });
+      expect(html).toContain('data-type="variant-rule"');
+      expect(textOf(html)).toContain(entry.name);
+      if (entry.id === 'extreme-weather-rules') {
+        expect(html).toContain('class="part-card"');
+        expect(textOf(html)).toContain('Storm Cloak');
+      }
+
+      const stripHtml = await container.renderToString(VariantRuleGlanceStrip, {
+        props: { entry, names: miniNames, paths },
+      });
+      expect(textOf(stripHtml)).toContain('Relationship');
+    }
+
+    // Minimal entry omitting complexity, affects, entries, description, requires, and section.kind
+    const minimal: Entry = {
+      ruleset: 'dnd-5e-2024',
+      author: 'bardic-inspiration',
+      type: 'variant-rule',
+      id: 'minimal-rule',
+      name: 'Minimal Rule',
+      summary: 'A minimal expansion rule omitting every optional field.',
+      stats: {
+        mode: 'expands',
+        domain: 'social',
+        sections: [{ id: 'core', title: 'Core Rule', text: 'Roll a Persuasion check.' }],
+      },
+      meta: { createdAt: '2026-12-15', source: { kind: 'manual' } },
+    };
+    const minimalHtml = await container.renderToString(EntryTemplate, {
+      props: { entry: minimal, derived: {}, names: miniNames, paths, mode: 'print', level: 1 },
+    });
+    expect(minimalHtml).toContain('data-type="variant-rule"');
+    expect(textOf(minimalHtml)).toContain('Minimal Rule');
+    expect(textOf(minimalHtml)).not.toContain('Complexity');
+    expect(textOf(minimalHtml)).not.toContain('Affects Core Rules');
+    expect(textOf(minimalHtml)).not.toContain('Requires');
+  });
 });
+
