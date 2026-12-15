@@ -153,6 +153,29 @@ when the form loses nothing. The round trip becomes a test gate.
 Most of an entry is prose, so the prose editor is where the forms can beat
 every other builder. One editor serves every text field.
 
+The author should never need to know how a stat block is written in Markdown,
+or the site's conventions for it. Today a table must be typed as a pipe table,
+and the preview doesn't render it. Links, live values, lists, run-in headings
+and tables must be within arm's reach, without a wall of buttons. Balancing
+convention (Data, Library) against freedom and ease (Freedom, Intuitive)
+without hurting Looks is the main design effort of this plan, and gets its own
+design pass before it's built.
+
+Constraints for that pass:
+
+- **No toolbar wall.** Formatting appears where it's needed: on selection, at
+  `@` and `/`, and at the start of an empty line. It is never a permanent row
+  of buttons.
+- **Convention by default, freedom on request.** The editor writes the house
+  style (SRD phrasing, run-in headings, token use) unless the author chooses
+  otherwise, and never blocks plain prose.
+- **What you see is the card.** Text reads as the detail page renders it:
+  tables as tables, lists as lists, tokens as their values. The stored form is
+  the markdown subset with tokens, and is never shown unless asked for.
+- **Tables are edited as grids**, with row and column handles. They are stored
+  as the pipe tables the content model allows
+  ([Tables in text](../../docs/content-model.md#tables-in-text)).
+
 - **Live token chips.** `{dmg:2d6+str:fire}` shows as "10 (2d6 + 3) Fire
   damage" and recomputes as STR changes; `{dc:con}` shows "DC 15". They render
   through the ruleset's own `tokens.ts`, the code the site uses, never a copy.
@@ -176,8 +199,12 @@ every other builder. One editor serves every text field.
 ### 3. Calibrated by the library
 
 - **One balance table.** The guidelines' balance tables move into ruleset data,
-  read by the guideline, the generate routine and the forms alike (P3). This
-  changes `docs/` and the ruleset, so it needs your decision (below).
+  read by the guideline, the generate routine and the forms alike (P3). They
+  become standard references that tests check and that are refined over time.
+  Later, the owner's playtesting engine ("core") will run stat blocks through
+  thousands of simulated encounters, and its results will feed the refinement.
+- **The guideline targets drive the chips**; SRD and library distributions
+  supply percentiles and neighbours as context.
 - **CR as a composite.** Following the guideline ("missing one column is fine
   when another makes up for it"), the form estimates a defensive CR from AC
   and HP and an offensive CR from damage per round and attack bonus or DC, and
@@ -269,19 +296,19 @@ Expected scores once all phases are done:
 | Spell | 9 | 8 | 8 | 8 | 8 | 8 |
 | Item | 9 | 8 | 8 | 8 | 8 | 8 |
 
-## Decisions for the owner
+## Decisions
 
-1. **One balance table.** Move the guidelines' balance tables into ruleset data
-   (for example `tables.json`), read by the guideline text, the routine and the
-   forms. This changes `docs/` and ruleset data.
-2. **Which target drives the chips.** The guideline tables are "this library's
-   own targets, not SRD tables", while the handoff says to calibrate to the
-   SRD. The proposal: the guideline drives chips, and the SRD and the library
-   supply percentiles and neighbours as context.
-3. **Borrowing SRD parts into custom entries.** The parts bin could copy an
-   SRD trait or action into a homebrew creature. P5 bars custom entries from
-   SRD entry names and non-SRD IP, but says nothing on reusing SRD rules text
-   inside a custom entry. Allow it, allow it only with renaming, or limit
-   borrowing to homebrew sources.
-4. **Source kind for app-made entries** (open from the handoff): a new
-   `meta.source.kind` such as `"app"` changes stored data.
+Settled by the owner on this plan:
+
+1. **One balance table.** Yes: the guidelines' balance tables move into
+   ruleset data, as standard references to test and refine. A playtesting
+   engine ("core") will later calibrate them by simulation.
+2. **The guideline targets drive the chips**, with SRD and library data as
+   context.
+3. **Borrowing SRD parts into custom entries is allowed.** The library extends
+   the SRD. The repo's rules on proper nouns still apply: a borrowed part
+   brings no SRD entry name or proper noun into a custom entry.
+4. **App-made entries get `meta.source.kind: "user"`.** Until profiles exist,
+   `author` is a placeholder. Profiles will replace it with the user's
+   username, and once submittal and publishing exist, that unique username
+   becomes the `source` of those entries in the public library.

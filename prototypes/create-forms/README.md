@@ -151,16 +151,16 @@ The forms write inputs only; derived values are computed by the ruleset.
   all six.
 - **Spells in items**: a name that matches a known spell is stored as
   `{ "ref": "spell/<slug>" }`; anything else is stored as plain text.
-- `meta.source.kind` is `"manual"` and `author` is a placeholder.
+- `meta.source.kind` is `"manual"` in the mockup; the port writes `"user"`
+  ([PLAN.md](PLAN.md#decisions)). `author` is a placeholder until profiles
+  supply the username.
 
 ## Open questions for the owner
 
 - **The formulas.** Every suggestion value in the mockup is a placeholder: the
   CR targets, the type profiles, the CR estimate, the spell-level and rarity
-  rules. Deciding what each formula does, and calibrating the CR table to the
-  SRD creatures, is the main work still to do.
-- **Source kind.** Should app-made entries get a new `meta.source.kind` (such
-  as `"app"`)? That changes stored data, so it is the owner's call.
+  rules. They are replaced by the guidelines' balance tables, moved into
+  ruleset data ([PLAN.md](PLAN.md#decisions)).
 - **Signed values in number fields.** The skill bonus field shows "2", not
   "+2", because it is a number input.
 
