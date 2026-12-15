@@ -1,4 +1,4 @@
-// The markdown subset as an editor document (docs/site/create.md#rules-text-editor): `parse` reads a text field
+// The markdown subset as an editor document (docs/site/create.md#the-rules-text-editor): `parse` reads a text field
 // with the `marked` lexer the validator and the site use, and `serialize` writes it back in the form the
 // library's own text takes, so `serialize(parse(text))` is `text`. The document is ProseMirror's JSON
 // shape (`RulesTextEditor`'s schema), so the editor loads it with `Node.fromJSON`. Pure and Node-free.

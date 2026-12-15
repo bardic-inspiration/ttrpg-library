@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The rules-text editor's interaction (docs/site/create.md#rules-text-editor): `/` inserts a table that serializes as a valid pipe
+// The rules-text editor's interaction (docs/site/create.md#the-rules-text-editor): `/` inserts a table that serializes as a valid pipe
 // table, a bold-italic lead is a run-in heading, and a token chip shows the ruleset's own text.
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render } from 'preact';

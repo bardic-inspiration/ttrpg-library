@@ -1,4 +1,4 @@
-// The editor's markdown subset reader and writer (docs/site/create.md#rules-text-editor): every prose field of the library survives
+// The editor's markdown subset reader and writer (docs/site/create.md#the-rules-text-editor): every prose field of the library survives
 // `serialize(parse())`, so the editor never changes text it only opened.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

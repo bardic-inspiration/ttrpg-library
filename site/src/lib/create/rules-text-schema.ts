@@ -1,4 +1,4 @@
-// The rules-text editor's document model (docs/site/create.md#rules-text-editor): ProseMirror's schema for exactly the
+// The rules-text editor's document model (docs/site/create.md#the-rules-text-editor): ProseMirror's schema for exactly the
 // markdown subset's nodes, plus the `token` and `ref` atoms, and the pure helpers the editor's menus and
 // table tools build on. No DOM here, so the tests run it without a browser.
 import { Schema, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
