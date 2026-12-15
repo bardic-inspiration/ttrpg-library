@@ -19,7 +19,8 @@ export interface FloatingProps {
   id?: string;
   /** What the panel is placed against. */
   anchor?: RefObject<HTMLElement | null>;
-  placement?: 'below';
+  /** `below` always opens under the anchor; `auto` opens above it when there is more room there and the panel does not fit below. */
+  placement?: 'below' | 'auto';
   open: boolean;
   /** A sample for the style guide: set in the flow, placing and closing nothing. */
   sample?: boolean;
@@ -32,6 +33,8 @@ export interface FloatingProps {
   type?: string;
   /** `panel` is the floating surface with its own parts; `card` holds one Card, which is the surface. */
   layout?: 'panel' | 'card';
+  /** `false` leaves focus where it is when a click panel opens, for a menu over a text editor that keeps the caret. */
+  focus?: boolean;
   /** The panel itself, for a caller that tracks the pointer over it. */
   panelRef?: RefObject<HTMLDivElement | null>;
   children: ComponentChildren;
@@ -46,7 +49,7 @@ function spacing(): Spacing {
   return { margin: read('--floating-viewport-margin', PREVIEW_MARGIN), gap: read('--floating-gap', PREVIEW_GAP) };
 }
 
-export default function Floating({ id, anchor: given, open, sample = false, onClose, trigger, label, class: extra, type, layout = 'panel', panelRef, children }: FloatingProps) {
+export default function Floating({ id, anchor: given, placement = 'below', open, sample = false, onClose, trigger, label, class: extra, type, layout = 'panel', focus = true, panelRef, children }: FloatingProps) {
   const own = useRef<HTMLDivElement>(null);
   const none = useRef<HTMLElement>(null);
   const anchor = given ?? none;
@@ -80,10 +83,17 @@ export default function Floating({ id, anchor: given, open, sample = false, onCl
         el.style.left = `${pos.left}px`;
         return;
       }
-      el.style.maxBlockSize = `${Math.max(0, view.height - rect.bottom - room.gap - room.margin)}px`;
       const left = Math.min(Math.max(room.margin, rect.left), Math.max(room.margin, view.width - el.offsetWidth - room.margin));
-      el.style.top = `${rect.bottom + room.gap}px`;
       el.style.left = `${left}px`;
+      const below = Math.max(0, view.height - rect.bottom - room.gap - room.margin);
+      const above = Math.max(0, rect.top - room.gap - room.margin);
+      el.style.maxBlockSize = `${below}px`;
+      if (placement === 'auto' && el.scrollHeight > below && above > below) {
+        el.style.maxBlockSize = `${above}px`;
+        el.style.top = `${rect.top - room.gap - Math.min(el.scrollHeight, above)}px`;
+        return;
+      }
+      el.style.top = `${rect.bottom + room.gap}px`;
     };
     place();
     window.addEventListener('scroll', place, true);
@@ -97,7 +107,7 @@ export default function Floating({ id, anchor: given, open, sample = false, onCl
       window.removeEventListener('resize', place);
       resized?.disconnect();
     };
-  }, [open, sample, trigger, anchor.current]);
+  }, [open, sample, trigger, placement, anchor.current]);
 
   useEffect(() => {
     if (!open || sample) return;
@@ -111,8 +121,8 @@ export default function Floating({ id, anchor: given, open, sample = false, onCl
 
   // A button's popover takes focus itself; a hover preview does only when the caller pins it.
   useEffect(() => {
-    if (open && trigger === 'click' && !sample) panel.current?.focus();
-  }, [open, sample, trigger]);
+    if (open && trigger === 'click' && !sample && focus) panel.current?.focus();
+  }, [open, sample, trigger, focus]);
 
   if (!open) return null;
   return (

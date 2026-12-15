@@ -1,0 +1,166 @@
+/* The rules-text editor (docs/site/components.md#component-reference "Rules-text editor"). Text reads as the detail page's rules text; the surfaces are Floating's. */
+@layer components {
+  .rte {
+    position: relative;
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .rte__label {
+    font-family: var(--font-ui);
+    font-size: var(--meta-size);
+    color: var(--color-text-muted);
+  }
+  .rte__box {
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--card-radius);
+    background: var(--sheet-bg);
+    padding: var(--space-xs) var(--space-s);
+    min-block-size: calc(var(--space-xl) * 2);
+    &:focus-within {
+      border-color: var(--color-accent);
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+  .rte__content {
+    outline: none;
+    min-block-size: inherit;
+    overflow-wrap: anywhere;
+  }
+  .rte__content > * + * {
+    margin-block-start: var(--flow-text);
+  }
+  .rte__content ul,
+  .rte__content ol {
+    padding-inline-start: var(--space-m);
+  }
+  .rte__content em strong,
+  .rte__content strong em {
+    color: var(--color-text);
+  }
+  .rte__anchor {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* A faint hint on the empty line the caret is on. */
+  .rte__content .rte-empty::before {
+    content: attr(data-hint);
+    float: inline-start;
+    block-size: 0;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+  .rte__content:not(:focus) .rte-empty::before {
+    content: none;
+  }
+
+  /* Chips: a token shows its value, a ref shows its name; both are atoms. */
+  .rte-chip {
+    cursor: pointer;
+    user-select: none;
+    margin-inline: var(--space-3xs);
+    &.ProseMirror-selectednode {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+  .rte-chip--invalid {
+    border-style: dashed;
+    color: var(--color-text-muted);
+  }
+
+  /* Tables as grids, in the detail page's table look. */
+  .rte__content table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--statblock-box-radius);
+  }
+  .rte__content th,
+  .rte__content td {
+    padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
+    text-align: start;
+    vertical-align: top;
+    border: var(--border-width) dashed var(--color-rule);
+    position: relative;
+    min-inline-size: var(--space-xl);
+  }
+  .rte__content th {
+    font-family: var(--table-header-font);
+    font-weight: var(--font-weight-label);
+    border-block-end: var(--table-header-rule);
+  }
+  .rte__content .selectedCell {
+    background: color-mix(in srgb, var(--accent, var(--color-accent)) 14%, transparent);
+  }
+  .rte__content .rte-caption {
+    font-family: var(--table-caption-font);
+    font-weight: var(--font-weight-strong);
+    margin-block-end: var(--space-3xs);
+  }
+
+  /* Menus: Floating's panel, kept off the caret's focus. */
+  .rte-menu {
+    min-inline-size: calc(var(--popover-width) / 1.5);
+  }
+  .rte-menu__title {
+    margin: 0;
+    font-size: var(--meta-size);
+    color: var(--color-text-muted);
+  }
+  .rte-menu__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .rte-menu__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .rte-menu__item {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    inline-size: 100%;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 0;
+    border-radius: var(--radius-1);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    &:hover,
+    &[data-active] {
+      background: color-mix(in srgb, var(--accent, var(--color-accent)) 14%, transparent);
+    }
+  }
+  .rte-menu__hint {
+    color: var(--color-text-muted);
+    font-size: var(--meta-size);
+  }
+  /* The table's tools sit in the flow under the box, so they never cover the cell being edited. */
+  .rte-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    font-family: var(--font-ui);
+  }
+  .rte-tools__group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+  .rte-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+  .rte-chip-edit {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+}

@@ -72,6 +72,21 @@ and Traits, Actions, Bonus actions, and Reactions as [RepeatLists](components.md
 own rendering. `forms/stat-block.ts` copies each property by name (`STAT_BLOCK_FIELDS`). Spells use it for their Stat blocks section, and the
 item form will. The preview is the stat block's own `EmbeddedStatBlock` part, rendered with the rest of the entry.
 
+## The rules-text editor
+
+`components/shared/RulesTextEditor.tsx` is the one editor for prose. It shows the text as the detail page renders it, and stores the
+[markdown subset](../content-model.md#text-fields) (`lib/create/markdown-subset.ts`; `serialize(parse(text))` is `text` for every prose field
+in the library, a test). There is no toolbar:
+
+- **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
+  selection for a library ref.
+- **At `/` at a line start or after a space:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
+  with its current value. **At `@`:** a search over the library, inserting a `{ref:…}`.
+- **Chips:** a token shows its value through `renderToken`, a ref its name. Clicking one edits a token's value, checked as the ruleset
+  reads it, or removes either. Typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
+- **An empty line** shows a faint hint of `/` and `@`.
+- **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
+
 ## Drafts
 
 `lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed

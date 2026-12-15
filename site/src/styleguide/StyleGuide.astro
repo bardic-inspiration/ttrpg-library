@@ -58,6 +58,7 @@ import { Details, DisclosureButton } from '../components/shared/Disclosure.tsx';
 import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/Controls.tsx';
 import Slider from '../components/shared/Slider.tsx';
 import RepeatListDemo from './RepeatListDemo.tsx';
+import RulesTextEditorDemo from './RulesTextEditorDemo.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
 import Callout from '../components/shared/Callout.tsx';
 import Card from '../components/shared/Card.tsx';
@@ -346,9 +347,13 @@ const modes = ['screen', 'capture'] as const;
       </div>
 
       <h3>Repeat list</h3>
-      <p class="measure">An ordered list of editable items. Each is a disclosure whose summary is its own line; it opens to its fields, and moves, removes, and adds by buttons.</p>
       <div data-type="creature">
         <RepeatListDemo client:visible />
+      </div>
+
+      <h3>Rules-text editor</h3>
+      <div data-type="creature">
+        <RulesTextEditorDemo client:visible />
       </div>
 
       <h3>Tabs</h3>
