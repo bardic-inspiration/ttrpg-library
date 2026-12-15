@@ -66,7 +66,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Meta | `.meta` class, `styles/utilities.css` | muted (default), `secondary` | Card footers, preview footer, provenance, pager line |
 | Count | `Count.tsx` | `pill`, `plain` | Every count beside a label or on a control |
 | Tag | `Tag.tsx` | `status` (optional `solid`), `short`, `badge` | Official/Homebrew tags, "HB", class and type badges |
-| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
+| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`, `suggestion`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
 | Dialog | `Dialog.tsx` | `center`, `right`, `bottom` | Recent Searches, the Collection, the phone preview sheet |
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
@@ -509,7 +509,9 @@ caller styles it.
   <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
   accent on a slate border, deepening on hover; rule links in detail page
   margins, opened in place by the hover preview), `type` (the
-  nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
+  nearest `data-type` accent), `neutral` (ink on the strong-rule border), or
+  `suggestion` (the type accent as an outline over a tint of it: what the create
+  forms suggest, which the author may dismiss).
   `layout`: `pill` (the default), or `tag`, a card-stock tag that fills its
   cell: a pointed end dyed in `--chip-tag-dye` (the rules accent unless a
   parent sets it) and punched with an eyelet, cut to a chevron over a gilt

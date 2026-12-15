@@ -6,6 +6,7 @@ import type { Calibration, LinkedEntry } from '../module.ts';
 import type { RulesData } from '#lib/rules.ts';
 import { creatureDpr } from './balance.ts';
 import { deriveCreature } from './derive.ts';
+import { itemHints, spellHints } from './hints.ts';
 import { PUBLISHER } from '../module.ts';
 import tablesJson from './tables.json' with { type: 'json' };
 import type { Ability, CreatureStats, ItemStats, SpellStats, Tables } from './types.ts';
@@ -81,7 +82,7 @@ function spellRows(entries: LinkedEntry[]) {
       ...head(e),
       level: stats.level,
       school: stats.school,
-      damageHints: { area: stats.range.area !== undefined, statBlock: (stats.statBlocks ?? []).length > 0 },
+      damageHints: { ...spellHints(stats), statBlock: (stats.statBlocks ?? []).length > 0 },
     };
   });
 }
@@ -104,6 +105,7 @@ function itemRows(entries: LinkedEntry[], resolve: (key: string) => LinkedEntry 
       bonus: bonuses.length ? Math.max(...bonuses) : null,
       charges: typeof stats.charges?.max === 'number' ? stats.charges.max : null,
       spellLevels: levels,
+      hints: itemHints(stats),
     };
   });
 }

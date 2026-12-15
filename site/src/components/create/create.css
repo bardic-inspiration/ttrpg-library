@@ -126,3 +126,101 @@
     display: var(--create-form-when-preview);
   }
 }
+
+/* Suggestions (docs/site/create.md#suggestions): chips, the percentile strip, and the neighbours strip. */
+@layer components {
+  .suggest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .suggest__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+  .suggest__detail {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .suggest-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .suggest-strip__track {
+    position: relative;
+    block-size: var(--suggest-strip-height);
+    border-block-end: var(--border-width) solid var(--color-rule-strong);
+  }
+  .suggest-strip__dot,
+  .suggest-strip__you {
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: var(--suggest-dot-size);
+    block-size: var(--suggest-dot-size);
+    border-radius: 50%;
+    translate: -50% 50%;
+    background: var(--color-rule-strong);
+  }
+  .suggest-strip__you {
+    inline-size: var(--suggest-you-size);
+    block-size: var(--suggest-you-size);
+    background: var(--accent);
+  }
+  .neighbours {
+    grid-area: neighbours;
+  }
+  .neighbours__title {
+    margin: 0;
+    font-size: var(--text-small);
+  }
+  .neighbours__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .neighbours__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .neighbours__name {
+    font-weight: var(--font-weight-strong);
+  }
+  .neighbours__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+  .neighbours__facts dt {
+    display: inline;
+    color: var(--color-text-secondary);
+  }
+  .neighbours__facts dd {
+    display: inline;
+    margin: 0;
+  }
+  .neighbours__facts [data-differs='true'] dd {
+    color: var(--accent);
+    font-weight: var(--font-weight-strong);
+  }
+  .neighbours__compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-m);
+  }
+  .neighbours__borrow {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

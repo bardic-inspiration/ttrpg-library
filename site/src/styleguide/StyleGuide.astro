@@ -465,12 +465,13 @@ const modes = ['screen', 'capture'] as const;
       </div>
 
       <h3>Chip</h3>
-      <p class="measure">One value as a pill. <code>as</code> sets how it behaves: <code>toggle</code> presses, <code>link</code> goes to a page, <code>removable</code> is a value in force, <code>static</code> is a mark. <code>tone</code> sets its color: <code>rule</code>, <code>type</code>, or <code>neutral</code>.</p>
+      <p class="measure">One value as a pill. <code>as</code> sets how it behaves: <code>toggle</code> presses, <code>link</code> goes to a page, <code>removable</code> is a value in force, <code>static</code> is a mark. <code>tone</code> sets its color: <code>rule</code>, <code>type</code>, <code>neutral</code>, or <code>suggestion</code>.</p>
       <ul class="cluster sg-chips">
         <li><Chip as="link" tone="rule" href="#sg-shared" text="Grappled" /></li>
         <li><Chip as="link" tone="rule" href="#sg-shared" text="Opportunity Attack" /></li>
         <li><Chip as="link" tone="type" href="#sg-shared" data-type="spell" text="Wizard" /></li>
         <li><Chip as="static" tone="neutral" text="Static" /></li>
+        <li><Chip tone="suggestion" data-type="creature" onPress={noop} text="HP is off for CR 5" /></li>
         <li><Chip as="removable" tone="neutral" onRemove={noop} text="Undead" /></li>
       </ul>
 

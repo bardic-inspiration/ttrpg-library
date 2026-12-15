@@ -498,6 +498,9 @@
     --chip-hover: var(--color-accent);
     --chip-rule-border: var(--border-width) solid var(--color-rule-slate);
     --chip-rule-color: var(--accent-rule);
+    --chip-suggestion-border: var(--border-width) solid var(--accent);
+    --chip-suggestion-bg: color-mix(in srgb, var(--accent) 10%, var(--sheet-bg));
+    --chip-suggestion-hover-bg: color-mix(in srgb, var(--accent) 18%, var(--sheet-bg));
     --chip-rule-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
     /* The tag chip: raised card stock with a double rule, its end dyed (the rules accent unless set) over a gilt band. */
     --chip-tag-height: var(--size-chip-tag-height);
@@ -996,19 +999,23 @@
   :root {
     --create-rail-width: 10rem;
     --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
-    --create-areas: 'head head head' 'rail form preview';
+    --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
     --create-bar-display: none;
     --create-rail-direction: column;
     --create-form-when-preview: block;
     --create-preview-when-form: block;
     --create-drafts-width: 20rem;
     --create-json-height: 20rem;
+    --suggest-strip-height: 0.75rem;
+    --suggest-dot-size: 0.25rem;
+    --suggest-you-size: 0.5rem;
+    --neighbour-width: 14rem;
   }
 
   @media (width <= 51.25rem) {
     :root {
       --create-columns: minmax(0, 1fr);
-      --create-areas: 'head' 'bar' 'rail' 'form' 'preview';
+      --create-areas: 'head' 'neighbours' 'bar' 'rail' 'form' 'preview';
       --create-bar-display: block;
       --create-rail-direction: row;
       --create-form-when-preview: none;

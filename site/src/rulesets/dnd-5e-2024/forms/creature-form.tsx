@@ -8,6 +8,7 @@ import NumberField from '#site/components/shared/NumberField.tsx';
 import RepeatList from '#site/components/shared/RepeatList.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import Suggest from '#site/components/create/Suggest.tsx';
 import { actionBlock } from '../lib/creature.ts';
 import { blankAction } from './creature.ts';
 import type { FormProps } from './types.ts';
@@ -190,13 +191,18 @@ export default function CreatureForm({ draft, onChange, derived, library = [] }:
         <TextField label="Alignment" value={stats.alignment} onChange={(alignment) => update({ alignment: alignment ?? '' })} />
         <TextField label="Short name" hint="What prose calls it after “The”" value={stats.shortName} onChange={(shortName) => update({ shortName })} />
         <Slider id="create-cr" label="Challenge rating" min={0} max={CRS.length - 1} value={crIndex} valueText={crLabel(stats.cr)} onChange={(i) => update({ cr: CRS[i]! })} />
+        <Suggest field="dpr" />
+        <Suggest field="attackBonus" />
+        <Suggest field="saveDc" />
         <Toggle checked={stats.lair === true} onChange={(on) => update({ lair: on ? true : undefined })}>Has a lair</Toggle>
       </Section>
 
       <Section id="defense" title="Defense">
         <NumberField id="create-ac" label="Armor Class" value={stats.ac?.value ?? 10} min={1} max={30} onChange={(value) => update({ ac: { ...stats.ac, value } })} />
+        <Suggest field="ac" />
         <TextField label="Armor note" hint="Such as natural armor" value={stats.ac?.note} onChange={(note) => update({ ac: { value: stats.ac?.value ?? 10, note } })} />
         <NumberField id="create-hd" label="Hit dice" value={stats.hitDice ?? 1} min={1} max={99} onChange={(hitDice) => update({ hitDice })} />
+        <Suggest field="hp" />
         <SelectField label="Initiative proficiency" value={stats.initiative?.proficiency} options={['proficient', 'expertise'] as Proficiency[]} none="None" onChange={(proficiency) => update({ initiative: { ...stats.initiative, proficiency } })} />
         <OptionalNumber id="create-init-adjust" label="Initiative adjust" value={stats.initiative?.adjust} min={-20} max={20} start={1} onChange={(adjust) => update({ initiative: { ...stats.initiative, adjust: adjust === 0 ? undefined : adjust } })} />
         <ChipList label="Resistances" values={stats.resistances} options={DAMAGE_TYPES} onChange={(resistances) => update({ resistances })} />

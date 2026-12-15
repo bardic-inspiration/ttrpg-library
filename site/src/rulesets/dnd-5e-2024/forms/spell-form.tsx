@@ -1,5 +1,6 @@
 // The spell form's fields (docs/site/create.md#the-spell-form): one section per rail entry, each property of the spell
 // schema a control.
+import Suggest from '#site/components/create/Suggest.tsx';
 import type { ComponentChildren } from 'preact';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { ChipList, OptionalNumber, SelectField, TextField } from '#site/components/create/fields.tsx';
@@ -52,6 +53,7 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
         <TextField label="Name" isName maxLength={80} value={draft.name} onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
         <TextField label="Summary" maxLength={160} value={draft.summary} onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })} />
         <NumberField id="create-level" label="Level (0 is a cantrip)" value={stats.level} min={0} max={9} onChange={(level) => update({ level })} />
+        <Suggest field="level" />
         <SelectField label="School" value={stats.school} options={SCHOOLS} onChange={(school) => school && update({ school })} />
         <ChipList
           label="Classes"

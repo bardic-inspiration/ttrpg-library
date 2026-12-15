@@ -55,8 +55,8 @@ export function Radio({ id, name, checked, onChange, children }: RadioProps) {
 export interface ChipProps {
   /** How it behaves: `toggle` presses on and off, `link` goes to `href`, `removable` is a value in force a click removes, `static` is a plain mark. */
   as?: 'toggle' | 'link' | 'removable' | 'static';
-  /** Its color: `rule` for a rule's term, `type` in the nearest data-type accent, `neutral` in ink. */
-  tone?: 'rule' | 'type' | 'neutral';
+  /** Its color: `rule` for a rule's term, `type` in the nearest data-type accent, `neutral` in ink, `suggestion` an outline and tint in the type accent, for what the create forms suggest. */
+  tone?: 'rule' | 'type' | 'neutral' | 'suggestion';
   /** Its shape: `pill` (the default), or `tag`, a card-stock tag the width of its cell, its dyed end and tail drawn around the text. */
   layout?: 'pill' | 'tag';
   href?: string;
