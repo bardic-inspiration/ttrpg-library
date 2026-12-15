@@ -132,6 +132,11 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   page, the drawer loads `library.json` when it first needs the Collection's
   entries, so entries the library no longer has drop out of it. It needs
   JavaScript, so it renders once the island hydrates.
+- **The Account control** ([Accounts and Profiles](auth.md#shell-controls-and-profile-page))
+  sits beside the Collection button in the top bar from `56rem` up (`AccountMenu`)
+  and moves into the contents hamburger drawer below `56rem` (`DrawerAccount`) so
+  the mobile top bar stays uncrowded. It needs JavaScript, so it renders once its
+  island hydrates.
 - The gallery and the header talk through a window event
   (`site/src/lib/data/library-view.ts`): the gallery publishes the records it
   loaded, and the header reads the Collection's entries from them.

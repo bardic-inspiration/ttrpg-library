@@ -80,6 +80,8 @@
     --auth-dialog-width: var(--size-hover-preview-width);
     --auth-dialog-max-width: 94vw;
     --auth-dialog-max-height: 90dvb;
+    --profile-avatar-size: var(--size-7);
+    --profile-max-width: var(--size-detail-summary-width);
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);

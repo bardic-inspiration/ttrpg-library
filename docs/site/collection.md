@@ -13,12 +13,15 @@ print and export set (`site/src/lib/collection/store.ts`, with its
 wording, grouping, and toggle in `site/src/lib/collection/view.ts`). Its storage
 key keeps its original value, `ttrpg-library:cart`, so a saved Collection survives.
 
-- **Storage.** The Collection lives in the browser's local storage under
-  `ttrpg-library:cart`, as a list of `<ruleset>/<type>/<id>` keys in the order
-  they were added, so it survives page changes and reloads in that browser,
-  and every open tab follows it. Every read and write is wrapped: with
-  storage blocked or unreadable, it lasts only for the page. It isn't in the
-  URL. Its controls need JavaScript, so they show only once their island runs.
+- **Storage.** The Collection lives in the browser's local storage as a list of
+  `<ruleset>/<type>/<id>` keys in the order they were added, so it survives page
+  changes and reloads in that browser, and every open tab follows it. Signed-out
+  readers keep the legacy key `ttrpg-library:cart`; signed-in profiles are
+  partitioned under `ttrpg-library:user:<userId>:cart` and swap live when the
+  active profile changes ([Partitioned storage](auth.md#partitioned-storage)).
+  Every read and write is wrapped: with storage blocked or unreadable, it lasts
+  only for the page. It isn't in the URL. Its controls need JavaScript, so they
+  show only once their island runs.
 - When the Library loads `library.json`, or the header loads it on another
   page, entries it no longer has drop out of the Collection. A detail page's
   count can include them until then.
