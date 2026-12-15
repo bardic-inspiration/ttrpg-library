@@ -1,5 +1,6 @@
 // The item form's fields (docs/site/create.md#the-item-form): one section per rail entry, each property of the item
 // schema a control. The draft's stats are edited in place, so what the form shows is what is written.
+import Suggest from '#site/components/create/Suggest.tsx';
 import type { ComponentChildren } from 'preact';
 import type { Ability, BaseItem, ItemModifier, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import { OptionalNumber, RefField, SelectField, TextField, cap, type LibraryRecord, type RefValue } from '#site/components/create/fields.tsx';
@@ -194,6 +195,7 @@ export default function ItemForm({ draft, onChange, library = [] }: FormProps) {
 
       <Section id="rarity" title="Rarity and attunement">
         <SelectField label="Rarity" value={stats.rarity as (typeof RARITIES)[number] | 'varies'} options={[...RARITIES, 'varies'] as const} onChange={(rarity) => rarity && update({ rarity, ...(rarity === 'varies' && !variants.length && { rarityVariants: [{ rarity: 'uncommon', variant: '+1' }, { rarity: 'rare', variant: '+2' }] }) })} />
+        <Suggest field="rarity" />
         {stats.rarity === 'varies' && (
           <RepeatList<{ rarity: string; variant: string }>
             label="Rarity variants"

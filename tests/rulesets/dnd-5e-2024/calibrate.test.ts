@@ -39,6 +39,13 @@ describe('calibrate', () => {
     for (const [type, profile] of Object.entries(profiles!)) expect((profile as { count: number }).count).toBe(counts.get(type));
   });
 
+  it('gives a spell and an item the hints their prose reads as', () => {
+    const spells = calibrate('spell', library)!.rows;
+    expect(spells.find((r) => r.id === 'fireball')!.damageHints).toMatchObject({ dice: '8d6', area: true, save: true });
+    const items = calibrate('item', library)!.rows;
+    expect(items.every((r) => typeof r.hints === 'object')).toBe(true);
+  });
+
   it('writes nothing for other types', () => {
     expect(calibrate('feat', library)).toBeUndefined();
   });

@@ -321,6 +321,10 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(renderToString(h(Chip, { as: 'static', html: 'a <b>b</b>' }))).toBe('<span class="chip chip--neutral"><span>a <b>b</b></span></span>');
   });
 
+  it('renders a suggestion chip as a button in the suggestion tone', () => {
+    expect(renderToString(h(Chip, { tone: 'suggestion', onPress: () => {}, children: 'HP is off for CR 5' }))).toBe('<button type="button" class="chip chip--suggestion">HP is off for CR 5</button>');
+  });
+
   it('draws a tag chip’s end and tail around its label, hidden from assistive technology, and names a removable tag by its label', () => {
     expect(renderToString(h(Chip, { as: 'link', tone: 'rule', layout: 'tag', href: '/x/#dash', text: 'Dash' }))).toBe(
       '<a class="chip chip--rule chip--tag" href="/x/#dash"><span class="chip__end" aria-hidden="true"></span><span class="chip__label">Dash</span><span class="chip__tail" aria-hidden="true"></span></a>',

@@ -19,6 +19,12 @@ import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
+import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
+import Neighbours, { type BorrowOption } from './Neighbours.tsx';
+import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import { suggestionsFor, type Row } from '#site/lib/create/suggestions.ts';
+import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { ACTION_LISTS } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { deleteDraft, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { AUTHOR_STORAGE_KEY, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
@@ -58,6 +64,8 @@ interface Loaded {
   rules: LookupEntry[];
   tables: Tables | undefined;
   skeletons: Skeleton[];
+  /** Each type's calibration rows, for the percentiles and neighbours. */
+  calibration: Record<string, Row[]>;
   bundle: CheckBundle;
   records: { ruleset: string; type: string; id: string; name: string }[];
 }
@@ -68,6 +76,22 @@ interface Open {
   saved?: { id: string; createdAt: string };
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
+}
+
+/** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
+const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<Record<string, Row[]>> {
+  const entries = await Promise.all(
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[]]> => {
+      try {
+        const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
+        return [name, response.ok ? ((await response.json()) as { rows: Row[] }).rows : []];
+      } catch {
+        return [name, []];
+      }
+    }),
+  );
+  return Object.fromEntries(entries);
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -118,16 +142,18 @@ export default function CreatePage(props: CreatePageProps) {
   const [dialog, setDialog] = useState(false);
   const [menu, setMenu] = useState(false);
   const [, bump] = useState(0);
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     (async () => {
-      const [moduleFile, formFile, rules, bundleResponse, records, skeletons] = await Promise.all([
+      const [moduleFile, formFile, rules, bundleResponse, records, skeletons, calibration] = await Promise.all([
         find(rulesetModules, ruleset, 'index.ts')!(),
         find(formModules, ruleset, 'forms/index.ts')!(),
         loadLookupEntries(base, ruleset),
         fetchFresh(`${base}data/${ruleset}/check.json`),
         loadLibrary(base),
         find(skeletonFiles, ruleset, 'skeletons.json')?.().then((file) => file.default) ?? Promise.resolve([] as Skeleton[]),
+        loadCalibration(base, ruleset, type),
       ]);
       if (!bundleResponse.ok) throw new Error('check bundle unavailable');
       const next: Loaded = {
@@ -137,6 +163,7 @@ export default function CreatePage(props: CreatePageProps) {
         rules,
         tables: moduleFile.tables,
         skeletons,
+        calibration,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
       };
@@ -193,6 +220,19 @@ export default function CreatePage(props: CreatePageProps) {
     };
   }, [loaded, settled, type]);
 
+  // Suggestions follow the settled draft, so a long edit works them out once.
+  const suggestions = useMemo(() => {
+    if (!loaded || !settled) return undefined;
+    return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+  }, [loaded, settled, open?.original, type]);
+  const suggestEnv = useMemo<SuggestEnv>(() => ({
+    field: (name) => {
+      const found = suggestions?.fields[name];
+      return { chips: (found?.chips ?? []).filter((chip) => !dismissed.has(chip.id)), ...(found?.percentile && { percentile: found.percentile }) };
+    },
+    dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
+  }), [suggestions, dismissed]);
+
   if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
@@ -205,6 +245,13 @@ export default function CreatePage(props: CreatePageProps) {
       return {};
     }
   })();
+  const deriveFor = (stats: unknown): Record<string, unknown> => {
+    try {
+      return loaded.module.derive(type, stats) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  };
   const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
 
   const save = () => {
@@ -255,6 +302,31 @@ export default function CreatePage(props: CreatePageProps) {
           </ul>
         )}
       </header>
+      {suggestions && suggestions.neighbours.length > 0 && (
+        <Neighbours
+          neighbours={suggestions.neighbours}
+          load={async (id) => {
+            const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
+            return response.ok ? ((await response.json()) as Entry) : undefined;
+          }}
+          render={(other) => (
+            <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+          )}
+          draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
+          {...(type === 'creature' && {
+            borrowable: (other: Entry): BorrowOption[] =>
+              ACTION_LISTS.flatMap((list) =>
+                ((other.stats as CreatureStats)[list] ?? []).map((item: Action) => ({
+                  label: `${item.name} (${list === 'traits' ? 'trait' : list.replace(/([A-Z])/g, ' $1').toLowerCase()})`,
+                  take: () => {
+                    const stats = open.draft.stats as CreatureStats;
+                    change({ ...open.draft, stats: { ...stats, [list]: [...(stats[list] ?? []), structuredClone(item)] } });
+                  },
+                })),
+              ),
+          })}
+        />
+      )}
       <div class="create-bar">
         <Segmented
           label="Show"
@@ -273,9 +345,11 @@ export default function CreatePage(props: CreatePageProps) {
           <span class="create-field__label">Author</span>
           <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
         </label>
-        <EditorEnvContext.Provider value={env}>
-          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
-        </EditorEnvContext.Provider>
+        <SuggestContext.Provider value={suggestEnv}>
+          <EditorEnvContext.Provider value={env}>
+            <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+          </EditorEnvContext.Provider>
+        </SuggestContext.Provider>
       </div>
       <div class="create-preview">
         <PreviewBoundary key={JSON.stringify(entry)}>

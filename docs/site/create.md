@@ -106,6 +106,25 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 - **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases whose `{slot:<label>}` holes become
   `‹label›` text; `/` inserts one with the first hole selected, Tab moves to the next, and a hole left in the text is flagged.
 
+## Suggestions
+
+The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spells', for their levels) and the ruleset's
+`balance.json`, and `lib/create/suggestions.ts` turns them into three things. None changes a value; each can be ignored.
+
+- **Chips**, beside the field they concern, in the `suggestion` [Chip](components.md#component-reference) tone. A creature's chip
+  shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC). A spell's shows when the level its damage
+  reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
+  chosen one. Clicking a chip shows the target range and why; Dismiss hides it until the page is reloaded.
+- **Percentiles**, a dot strip under the number: among the library's entries at the same CR (creature), level (spell, by average
+  damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows none. The entry the draft
+  was opened from, and the draft itself, aren't counted.
+- **Neighbours**, a strip under the header: the 3 nearest rows by CR then HP (creature), level then school (spell), or category then
+  rarity (item), with the numbers that differ from the draft's marked. Compare opens the draft's stat block and the neighbour's side by
+  side. Borrow, for a creature, copies one of the neighbour's traits or actions into the draft's list of the same name.
+
+The damage dice, area, save, and riders a spell or item reads as come from its prose through `hints.ts`, the same parser the calibration
+rows use.
+
 ## Drafts
 
 `lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
