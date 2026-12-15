@@ -71,6 +71,15 @@
     /* The preview notice above the header (docs/workflow.md#deploy). */
     --next-notice-bg: var(--color-bg);
     --next-notice-rule: var(--border-width-strong) solid var(--color-accent);
+    /* Account controls: in the mobile contents drawer below 56rem, in the top bar from 56rem up. */
+    --header-account-display: none;
+    --drawer-account-display: block;
+    --auth-avatar-size: var(--size-badge);
+    --auth-trigger-max-width: var(--size-filters);
+    --auth-popover-min-width: var(--size-filters);
+    --auth-dialog-width: var(--size-hover-preview-width);
+    --auth-dialog-max-width: 94vw;
+    --auth-dialog-max-height: 90dvb;
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
@@ -927,6 +936,8 @@
     :root {
       --shell-columns: var(--contents-width) minmax(0, 1fr);
       --menu-button-display: none;
+      --header-account-display: flex;
+      --drawer-account-display: none;
       --contents-order: 0;
       --contents-position: sticky;
       --contents-block-size: 100dvb;
@@ -936,8 +947,8 @@
       --drawer-closed-visibility: visible;
       --drawer-shadow: none;
       --scrim-display: none;
-      --header-columns: minmax(0, 1fr) auto;
-      --header-areas: 'search collection';
+      --header-columns: minmax(0, 1fr) auto auto;
+      --header-areas: 'search collection account';
       --header-search-area: search;
       --header-search-max-width: var(--size-header-search-width);
       --header-search-rows: 1;

@@ -3,6 +3,8 @@
 // following a link close it, and focus returns to the button. While it's open, the main column is
 // inert. Without JavaScript the button stays hidden and the sidebar follows the page.
 
+import { OPEN_AUTH_DIALOG_EVENT } from '#site/lib/auth/dialog-event.ts';
+
 export interface DrawerParts {
   /** The frame; `data-drawer` on it turns the sidebar into a drawer. */
   shell: HTMLElement;
@@ -41,6 +43,9 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
   const onLink = (event: MouseEvent) => {
     if (isOpen() && (event.target as Element).closest('a[href]')) set(false, false);
   };
+  const onAuthDialog = () => {
+    if (isOpen()) set(false, false);
+  };
   const onResize = () => {
     if (!shown()) {
       if (isOpen()) set(false, false, false);
@@ -62,6 +67,7 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
   contents.addEventListener('click', onLink);
   contents.addEventListener('transitionend', onTransitionEnd);
   window.addEventListener('resize', onResize);
+  window.addEventListener(OPEN_AUTH_DIALOG_EVENT, onAuthDialog);
   return () => {
     set(false, false, false);
     contents.removeAttribute('data-closing');
@@ -73,5 +79,6 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     contents.removeEventListener('click', onLink);
     contents.removeEventListener('transitionend', onTransitionEnd);
     window.removeEventListener('resize', onResize);
+    window.removeEventListener(OPEN_AUTH_DIALOG_EVENT, onAuthDialog);
   };
 }
