@@ -1,7 +1,8 @@
-// A ruleset's check bundle at `data/<ruleset>/check.json` (docs/site/create.md#problems): the schemas, blocklist, and SRD
-// names the create page compiles into the validator's own checks (lib/check/bundle.ts). A file of its own, so only the create pages load it.
+// A ruleset's check bundle at `data/<ruleset>/check.json` (docs/site/create.md#problems): the schemas, blocklist, SRD
+// names, and rules primitives and groups the create page compiles into the validator's own checks (lib/check/bundle.ts). A file of its own, so only the create pages load it.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import type { CheckBundle } from '#lib/check/bundle.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
 import blocklist from '@library/config/blocklist.json' with { type: 'json' };
 import component from '@library/schemas/component.schema.json' with { type: 'json' };
 import envelope from '@library/schemas/envelope.schema.json' with { type: 'json' };
@@ -21,6 +22,14 @@ export const GET: APIRoute = ({ params }) => {
       .map(([path, schema]) => [/([^/]+)\.schema\.json$/.exec(path)![1]!, schema]),
   );
   const manifest = Object.entries(manifests).find(([path]) => path.includes(`/rulesets/${id}/`))?.[1] ?? {};
-  const bundle: CheckBundle = { envelope, component, stats, blocklist: blocklist as string[], manifest };
+  const rules = loadRules().find((data) => data.ruleset === id);
+  const bundle: CheckBundle = {
+    envelope,
+    component,
+    stats,
+    blocklist: blocklist as string[],
+    manifest,
+    ...(rules && { rules: { primitives: rules.primitives, groups: Object.fromEntries([...rules.groups].map(([type, tree]) => [type, tree.groups])) } }),
+  };
   return new Response(`${JSON.stringify(bundle)}\n`, { headers: { 'Content-Type': 'application/json' } });
 };

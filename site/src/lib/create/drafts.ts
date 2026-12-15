@@ -86,6 +86,14 @@ export function loadDraft(key: string, store: DraftStore | null = browserStore()
   return read(store)[key];
 }
 
+/** The id a draft's first save takes: its own, or with `-2`, `-3`, and so on when a saved draft already has it, so a first save never replaces another draft. */
+export function freeId(entry: { ruleset: string; type: string; id: string }, store: DraftStore | null = browserStore()): string {
+  const drafts = read(store);
+  let id = entry.id;
+  for (let n = 2; drafts[draftKey({ ...entry, id })]; n++) id = `${entry.id}-${n}`;
+  return id;
+}
+
 /** Saves `entry` under its own key, and returns the key. A draft that was forked keeps its link unless `forkOf` says otherwise. */
 export function saveDraft(entry: Entry, now: Date = new Date(), store: DraftStore | null = browserStore(), forkOf?: string): string {
   const key = draftKey(entry);

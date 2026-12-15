@@ -143,8 +143,8 @@ Two flags change what a facet's values are:
    endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers, and
    category nouns of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
    a stat block rendered in the browser reads. Its endpoint `check.json.ts` writes
-   `data/<ruleset>/check.json`, the schemas, blocklist, and SRD names the create page
-   compiles into the validator's checks. Only the create pages fetch either.
+   `data/<ruleset>/check.json`, the schemas, blocklist, SRD names, and rules primitives and
+   groups the create page compiles into the validator's checks. Only the create pages fetch either.
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored
