@@ -107,8 +107,13 @@ type's registry `columns`, **Rating** for a type with a homebrew entry
   column ascending, and again descending; the sorted column carries
   `aria-sort` and reads in ink with an arrow after its label.
 - **Narrow tables** hide priority 2 columns below a `46rem` results
-  container, then priority 1 columns and Source below `34rem`, so the table
-  never scrolls sideways; the subtitle ellipsizes.
+  container. Below `34rem` the table shows the bookmark, Name, and one other
+  column, so it never scrolls sideways; the subtitle ellipsizes. That
+  column's header is a menu ("Show column") of the type's columns and
+  Source, in place of its sort button. It shows the reader's pick until the
+  sort moves to another column, else the sorted column, else the first;
+  choosing one keeps focus on the menu's button. Without JavaScript it's the
+  first column.
 - **No results:** "No <plural> match", "Try removing a filter.", and a
   **Clear filters** button, which does what Clear all does.
 

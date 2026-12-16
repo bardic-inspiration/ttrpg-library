@@ -436,7 +436,7 @@
 
 
   .list-table__name {
-    inline-size: 40%;
+    inline-size: var(--list-name-inline-size);
     max-inline-size: 0;
     font-weight: normal;
 
@@ -467,21 +467,64 @@
     text-align: end;
   }
 
-  .list-table__bookmark {
+  .list-table td.list-table__bookmark,
+  .list-table th.list-table__bookmark {
     inline-size: var(--bookmark-size);
-    padding-inline-end: 0;
+    padding-inline: var(--list-bookmark-padding) 0;
+  }
+
+  .list-table tbody th.list-table__name {
+    padding-inline-start: var(--list-bookmark-padding);
   }
 
   .list-table__missing {
     color: var(--color-text-muted);
   }
 
+  /*
+   * Each column shows by its priority, unless the narrow table sets which shows: the one picked
+   * (`--shown`) or the rest.
+   */
   .list-table__col--p1 {
-    display: var(--list-p1-display);
+    --list-own-display: var(--list-p1-display);
   }
 
   .list-table__col--p2 {
-    display: var(--list-p2-display);
+    --list-own-display: var(--list-p2-display);
+  }
+
+  .list-table__col--rest {
+    display: var(--list-rest-display, var(--list-own-display, table-cell));
+  }
+
+  .list-table__col--shown {
+    display: var(--list-shown-display, var(--list-own-display, table-cell));
+    white-space: var(--list-shown-white-space);
+  }
+
+  .list-table__wide-head {
+    display: var(--list-wide-head-display);
+  }
+
+  .list-table__narrow-head {
+    display: var(--list-narrow-head-display);
+  }
+
+  .list-table__picker-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    white-space: nowrap;
+  }
+
+  /* The menu's choices read as body text, not as the header they open from. */
+  .list-table__picker .menu__values {
+    font-weight: normal;
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+    color: var(--color-text);
+    white-space: nowrap;
   }
 
   .list-table td.list-table__source {

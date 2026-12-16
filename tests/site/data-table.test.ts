@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import DataTable from '#site/components/shared/DataTable.tsx';
+import DataTable, { narrowColumn } from '#site/components/shared/DataTable.tsx';
 
 const render = (props: Record<string, unknown>) => renderToString(h(DataTable as never, props as never));
 
@@ -74,5 +74,31 @@ describe('ability-strip layout', () => {
     const html = render({ layout: 'ability-strip', rows, mode: 'print' });
     expect(html).toContain('<table class="ability-table">');
     expect(html).not.toContain('ability-strip__box');
+  });
+});
+
+describe('narrowColumn: the column a narrow list shows beside Name', () => {
+  const choices = [
+    { path: 'cr', label: 'CR' },
+    { path: 'type', label: 'Type' },
+    { path: 'source', label: 'Source' },
+  ];
+
+  it('shows the sorted column, else the first', () => {
+    expect(narrowColumn(choices, 'type')).toBe('type');
+    expect(narrowColumn(choices, 'name')).toBe('cr');
+  });
+
+  it('shows the reader’s pick until the sort moves to another column', () => {
+    expect(narrowColumn(choices, 'cr', { path: 'type', sort: 'cr' })).toBe('type');
+    expect(narrowColumn(choices, 'source', { path: 'type', sort: 'cr' })).toBe('source');
+  });
+
+  it('keeps the pick when the sort moves to a column it can’t show', () => {
+    expect(narrowColumn(choices, 'name', { path: 'type', sort: 'cr' })).toBe('type');
+  });
+
+  it('shows nothing for a table with no columns', () => {
+    expect(narrowColumn([], 'name')).toBeUndefined();
   });
 });

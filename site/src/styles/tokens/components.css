@@ -684,6 +684,12 @@
     /* Priority columns show until their container narrows (below). */
     --list-p1-display: table-cell;
     --list-p2-display: table-cell;
+    /* The narrow table (below) shows Name beside one picked column, whose header's menu stands in for its sort button. */
+    --list-wide-head-display: inline;
+    --list-narrow-head-display: none;
+    --list-shown-white-space: normal;
+    --list-name-inline-size: 40%;
+    --list-bookmark-padding: var(--space-3xs);
     --flag-size: var(--font-size-tag);
     --list-flag-size: 1.6em;
     /* The toolbar's height, which the island sets on its sheet, for the sticky header row under it. */
@@ -833,7 +839,7 @@
 
 /*
  * A type list's narrow tables (docs/site/gallery.md#gallery "The table"): below a 46rem container, priority 2
- * columns hide; below 34rem, priority 1 and Source too, so the table never scrolls sideways.
+ * columns hide; below 34rem, every column but Name and the one picked, so the table never scrolls sideways.
  */
 @layer tokens {
   @container type-list (width < 46rem) {
@@ -844,7 +850,12 @@
 
   @container type-list (width < 34rem) {
     .list-table {
-      --list-p1-display: none;
+      --list-rest-display: none;
+      --list-shown-display: table-cell;
+      --list-shown-white-space: nowrap;
+      --list-name-inline-size: 100%;
+      --list-wide-head-display: none;
+      --list-narrow-head-display: inline;
     }
   }
 }

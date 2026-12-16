@@ -75,7 +75,9 @@ on one page, and tests catch accessibility regressions.
   and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
-  which set `--list-p2-display` and `--list-p1-display`
+  which set `--list-p2-display`, then the narrow table's
+  `--list-rest-display`, `--list-shown-display`, `--list-name-inline-size`,
+  and its header knobs
   ([Gallery](site/gallery.md#gallery) "The table"), and a detail sheet switches
   creatures to two columns from `42rem` (`--creature-columns`,
   `--creature-column-rule`, `--ability-strip-columns`) and narrow sheets to
