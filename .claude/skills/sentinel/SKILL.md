@@ -91,6 +91,12 @@ If the parent or worker skill is missing, ask one plain question.
    merge it.
 7. **Report** the PR link in one line, with what needs the owner. Schedule
    nothing further.
+8. **Clean up after close.** Once the final PR merges and `#<parent>` is
+   closed, delete any remaining worker, review, and integration branches from
+   the run on `origin` (for any ref still in `git ls-remote --heads origin`,
+   `git push origin --delete <branch>`) and locally (`git checkout main`,
+   `git branch -D <branch>`, and `git branch -rd origin/<branch>` for stale
+   remote-tracking refs).
 
 ## Stop conditions
 
