@@ -396,6 +396,10 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(html).toContain('<span class="repeat-list__line">Bite</span>');
     expect(html).toContain('aria-label="Move action 1 up"');
     expect(html).toContain('Add action');
+    // The tools follow the item's line, each keeping its name.
+    const item = html.slice(html.indexOf('<li'), html.indexOf('</li>'));
+    expect(item.indexOf('repeat-list__line')).toBeLessThan(item.indexOf('repeat-list__tools'));
+    for (const name of ['Move action 1 up', 'Move action 1 down', 'Remove action 1']) expect(item.indexOf(`aria-label="${name}"`)).toBeGreaterThan(item.indexOf('repeat-list__tools'));
     expect(move(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
     expect(move(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
     expect(move(['a', 'b'], 1, 2)).toEqual(['a', 'b']);
