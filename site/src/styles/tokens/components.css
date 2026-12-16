@@ -1008,6 +1008,12 @@
     --create-rail-direction: column;
     --create-form-when-preview: block;
     --create-preview-when-form: block;
+    --create-label-width: 7rem;
+    --create-label-align: start;
+    --create-prose-min: 20rem;
+    --create-preview-bg: var(--color-sheet);
+    --create-preview-padding: var(--space-s);
+    --create-preview-radius: var(--radius-card);
     --create-drafts-width: 20rem;
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
@@ -1028,6 +1034,7 @@
       --create-rail-direction: row;
       --create-form-when-preview: none;
       --create-preview-when-form: none;
+      --create-preview-padding: var(--space-xs);
     }
   }
 }

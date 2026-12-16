@@ -27,9 +27,9 @@ export default function RulesField({ label, hint, value, onChange, lore }: Rules
     ...(SLOT.test(text) ? [{ level: 'warning', message: 'A ‹slot› is still to fill; Tab moves to the next one' }] : []),
   ];
   return (
-    <div class="create-field" role="group" aria-label={label}>
+    <div class="create-field create-field--prose" role="group" aria-label={label}>
       <span class="create-field__label">{label}</span>
-      {hint && <span class="create-field__hint">{hint}</span>}
+      <div class="create-field__body">
       <RulesTextEditor
         label={label}
         value={text}
@@ -42,6 +42,7 @@ export default function RulesField({ label, hint, value, onChange, lore }: Rules
           ...(rules && env.tokenText && { tokenText: env.tokenText, tokens: env.tokens }),
         })}
       />
+      {hint && <span class="create-field__hint">{hint}</span>}
       {(notes.length > 0 || literals.length > 0) && (
         <ul class="create-field__notes" aria-label={`${label} checks`}>
           {notes.map((note) => (
@@ -55,6 +56,7 @@ export default function RulesField({ label, hint, value, onChange, lore }: Rules
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

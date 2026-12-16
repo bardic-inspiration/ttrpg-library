@@ -53,6 +53,10 @@
   }
   .create-preview {
     grid-area: preview;
+    align-self: start;
+    background: var(--create-preview-bg);
+    padding: var(--create-preview-padding);
+    border-radius: var(--create-preview-radius);
   }
   .create-fields {
     display: flex;
@@ -60,12 +64,45 @@
     gap: var(--space-s);
   }
   .create-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
+    display: grid;
+    grid-template-columns: var(--create-label-width) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    row-gap: var(--space-2xs);
+    align-items: baseline;
+  }
+  .create-field > * {
+    grid-column: 2;
+  }
+  .create-field > .create-field__label {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: var(--create-label-align);
+  }
+  .create-field > .create-field__hint {
+    order: 1;
+  }
+  .create-field > .create-field__notes {
+    order: 2;
   }
   .create-field__label {
     font-weight: var(--font-weight-strong);
+  }
+  /* A prose field: the label beside the editor while the editor keeps its minimum width, above it when the column is narrower. */
+  .create-field--prose {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-s);
+    align-items: flex-start;
+  }
+  .create-field--prose > .create-field__label {
+    flex: 0 0 var(--create-label-width);
+  }
+  .create-field__body {
+    flex: 1 1 var(--create-prose-min);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
   }
   .create-section {
     display: flex;
