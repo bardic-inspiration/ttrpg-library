@@ -165,7 +165,9 @@ directives (`textDirectives`, [Directives](../content-model.md#directives)), a
 `:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
 `numbers`, a `:::callout` is a note `Callout` with its title, and a `:::rules-list`
 is a `RulesList` ([Rules pages](rules.md#rules-pages) "List view") of its table's rows,
-without the A–Z rail, in print and capture the table itself. A `dm-guide`
+without the A–Z rail, and the table itself in print and capture and in an
+embedded template (a preview fragment or a card), where a list would open its
+own preview inside the one it sits in. A `dm-guide`
 also shows each list of two or more items as a dot timeline. In print and
 capture, a timeline is its list (an ordered one with `numbers`, else a
 bulleted one) and a callout is its bold title then its body. Only `prose`,

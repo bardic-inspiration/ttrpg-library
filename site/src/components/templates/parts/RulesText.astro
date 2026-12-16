@@ -7,6 +7,8 @@
 // With `directives`, `:::name` blocks render as their components on screen and their plain
 // fallbacks in print and capture (`refs.plain`), and with `lists`, a list of two or more items
 // is a dot timeline (docs/content-model.md#directives). Without either, the output is the markdown alone.
+// With `embedded`, the text sits in an embedded template (a preview fragment or a card), so a
+// `:::rules-list` is its table: a list there would open its own preview inside the one it sits in.
 import { Lexer, type Tokens } from 'marked';
 import { listTimelines, splitDirectives, type Segment } from '#lib/directives/parse.ts';
 import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
@@ -30,9 +32,11 @@ interface Props {
   lists?: boolean;
   /** Draw dice icons inside pipe-table cells, leaving body prose as plain text. */
   tableDice?: boolean;
+  /** The text sits in an embedded template, so a `:::rules-list` renders as its table. */
+  embedded?: boolean;
 }
 
-const { text, label, class: className, refs, directives = false, lists = false, tableDice = false } = Astro.props;
+const { text, label, class: className, refs, directives = false, lists = false, tableDice = false, embedded = false } = Astro.props;
 const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
 const plain = refs?.plain === true;
 
@@ -61,7 +65,7 @@ if (directives || lists) {
     } else if (segment.name === 'rules-list') {
       const noun = typeof segment.options.noun === 'string' ? segment.options.noun : 'item';
       const html = renderMarkdown(segment.body, refs, { tableDice });
-      if (plain) views.push({ kind: 'html', html });
+      if (plain || embedded) views.push({ kind: 'html', html });
       else views.push({ kind: 'rules-list', items: tableListItems(segment.body, refs ?? { names: new Map(), ruleset: '' }), noun, html });
     } else if (segment.name === 'callout') {
       const title = typeof segment.options.title === 'string' ? segment.options.title : undefined;

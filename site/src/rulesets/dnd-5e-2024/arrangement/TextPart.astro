@@ -22,4 +22,4 @@ const allowed = context.directives;
 const directives = DIRECTIVE_PARTS.has(kind) && allowed !== undefined && allowed.allow.size > 0;
 const lists = allowed?.lists.has(kind) === true;
 ---
-{readAloud ? <Callout variant="read-aloud"><RulesText text={text} refs={context.refs} directives={directives} lists={lists} /></Callout> : <RulesText text={text} refs={context.refs} directives={directives} lists={lists} />}
+{readAloud ? <Callout variant="read-aloud"><RulesText text={text} refs={context.refs} directives={directives} lists={lists} embedded={context.embedded} /></Callout> : <RulesText text={text} refs={context.refs} directives={directives} lists={lists} embedded={context.embedded} />}

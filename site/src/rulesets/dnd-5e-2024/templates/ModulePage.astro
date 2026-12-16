@@ -46,6 +46,7 @@ const context: ArrangementContext = {
   arrangement: 'module',
   // A preview fragment runs no islands, so its cards have no bookmarks.
   ...(mode === 'screen' && { libraryCards: { bookmarks: !embedded } }),
+  ...(embedded && { embedded: true }),
 };
 // Only the page's own copy carries the summary and the anchors it links to.
 const anchored = mode === 'screen' && !embedded;
