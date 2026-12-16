@@ -1,0 +1,70 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "variant-rule",
+  "id": "3d6-hex-crawl",
+  "name": "3D6 Hex Crawl",
+  "summary": "A three-die wilderness exploration procedure for hex travel, navigation, foraging, and random encounters.",
+  "description": "Built for frontier regions where the map is blank and every day of travel carries risk, weather, and discovery.",
+  "requires": [
+    {
+      "ref": "variant-rule/extreme-weather-rules",
+      "note": "used when watches roll severe weather"
+    }
+  ],
+  "stats": {
+    "mode": "replaces",
+    "domain": "exploration",
+    "complexity": "moderate",
+    "affects": [
+      "Wilderness travel pace and navigation",
+      {
+        "ref": "glossary/long-rest",
+        "note": "only in safe havens"
+      },
+      {
+        "ref": "condition/exhaustion",
+        "note": "gained from forced marches"
+      }
+    ],
+    "sections": [
+      {
+        "id": "watch-procedure",
+        "title": "The Daily Watch Procedure",
+        "kind": "procedure",
+        "text": "Each day of wilderness travel is divided into four 6-hour watches: Dawn, Midday, Dusk, and Night. At the start of each travel watch, the navigator makes a Wisdom (Survival) check and the DM rolls 3d6 on the Watch Outcome table.\n\n:::timeline numbers\n- **Choose Pace.** The party picks a slow, normal, or fast pace for the watch.\n- **Navigate.** The navigator rolls Wisdom (Survival) against the terrain DC.\n- **Resolve Watch.** Roll 3d6 on the Watch Outcome table and apply any encounter or weather shift.\n- **Mark Supplies.** Expend rations and water at the end of the day.\n:::"
+      },
+      {
+        "id": "watch-outcomes",
+        "title": "Watch Outcome Table",
+        "kind": "rule",
+        "text": "When rolling 3d6 for a travel watch, read the total on the table below. Higher totals bring discoveries; lower totals bring hazards.\n\n**Watch Outcomes**\n\n| 3d6 | Outcome | Follow-Up Roll |\n|---|---|---|\n| 3–4 | Severe hazard or ambush | 2d6 threat points |\n| 5–7 | Complication or lost track | 1d6 hours delayed |\n| 8–13 | Uneventful travel | — |\n| 14–16 | Clue, landmark, or resource | 1d6 rations found |\n| 17–18 | Safe haven or major discovery | 5d6 GP cache |\n\n:::callout title=\"Why 3d6?\"\nA 3d6 bell curve clusters routine travel in the middle while keeping both ambushes and major discoveries rare and memorable.\n:::"
+      },
+      {
+        "id": "combinations",
+        "title": "Watch Combinations",
+        "kind": "options",
+        "text": "When two or more dice on the 3d6 roll show the same face, read the combination tier below.\n\n:::rules-list noun=\"combination\"\n| Combination | Tier | Effect |\n|---|---|---|\n| No matching dice | Normal | Standard watch outcome |\n| Pair (two matching) | Notable | Add a minor environmental detail |\n| Trips (all three matching) | Legendary | Double the discovery or escalate the hazard |\n:::"
+      },
+      {
+        "id": "dm-guidance",
+        "title": "Rest and Exhaustion",
+        "kind": "dm-guide",
+        "text": "Characters cannot gain the benefits of a {ref:glossary/long-rest} while exposed in open wilderness. Pushing through a fourth watch without shelter forces a Constitution saving throw or inflicts 1 level of {ref:condition/exhaustion}."
+      },
+      {
+        "id": "watch-example",
+        "title": "Three-Watch Day Example",
+        "kind": "example",
+        "text": "A party crossing the Whispering Pines spends three watches on the trail before making camp.\n\n:::timeline numbers\n- **Dawn Watch.** The navigator succeeds on Survival, and 3d6 totals 11 for uneventful travel.\n- **Midday Watch.** Storm clouds roll in; 3d6 totals 6, delaying the party by 1d6 hours.\n- **Dusk Watch.** The party reaches a dry ridge and settles in for a sheltered rest.\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}
