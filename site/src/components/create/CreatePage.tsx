@@ -35,7 +35,7 @@ import { deleteDraft, forkDraft, freeId, groupForks, listDrafts, loadDraft, save
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
-import { AUTHOR_STORAGE_KEY, entryJson, metaFor } from '#site/lib/create/meta.ts';
+import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -229,7 +229,7 @@ export default function CreatePage(props: CreatePageProps) {
   }, []);
 
   const entry = useMemo(
-    () => (loaded && open ? loaded.form.toEntry(open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
+    () => (loaded && open ? loaded.form.toEntry(open.original ? copyDraft(open.draft, loaded.form.toDraft(open.original)) : open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
     [loaded, open, author],
   );
   const loss = useMemo(() => (loaded && open?.original ? roundTripLoss(open.original, loaded.form) : []), [loaded, open?.original]);

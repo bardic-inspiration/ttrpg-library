@@ -35,3 +35,17 @@ export function metaFor({ ruleset, type, name, author, saved, now = new Date() }
 
 /** An entry as its file is written: two-space JSON and a final newline. Download and Copy JSON hand this out. */
 export const entryJson = (entry: unknown): string => `${JSON.stringify(entry, null, 2)}\n`;
+
+/**
+ * The draft a copy saves. A copy keeps its original's `source` (an SRD entry's "SRD 5.2") until the draft differs from
+ * the one the original opens as; then the `source` is dropped, as on a draft made from blank. Undoing back to the opened
+ * draft keeps it again.
+ */
+export function copyDraft<D extends { rest: Record<string, unknown>; locks?: string[] }>(draft: D, opened: D): D {
+  if (!('source' in draft.rest)) return draft;
+  const { locks: _draftLocks, ...now } = draft;
+  const { locks: _openedLocks, ...then } = opened;
+  if (JSON.stringify(now) === JSON.stringify(then)) return draft;
+  const { source: _source, ...rest } = draft.rest;
+  return { ...draft, rest };
+}
