@@ -2,7 +2,7 @@
 // fields in the design system's controls, shared by every form so each pattern has one look.
 import { useContext, useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
-import { Checkbox, Chip } from '#site/components/shared/Controls.tsx';
+import { Chip, Toggle } from '#site/components/shared/Controls.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
 import { blocklistMessages, srdNameMessages } from '#site/lib/create/editor-support.ts';
 import { EditorEnvContext } from './editor-env.ts';
@@ -86,9 +86,9 @@ export interface OptionalNumberProps {
 export function OptionalNumber({ id, label, value, min, max, start, onChange }: OptionalNumberProps) {
   return (
     <div class="create-optional">
-      <Checkbox id={`${id}-on`} checked={value !== undefined} onChange={(on) => onChange(on ? start : undefined)}>
+      <Toggle checked={value !== undefined} onChange={(on) => onChange(on ? start : undefined)}>
         {label}
-      </Checkbox>
+      </Toggle>
       {value !== undefined && <NumberField id={id} label={`${label} value`} shortLabel="" value={value} min={min} max={max} onChange={onChange} />}
     </div>
   );

@@ -52,8 +52,8 @@ export default function Neighbours({ neighbours, load, render, draft, borrowable
               ))}
             </dl>
             <span class="neighbours__actions">
-              <Button variant="ghost" onClick={() => pick(row.id, 'compare')}>Compare</Button>
-              {borrowable && <Button variant="ghost" onClick={() => pick(row.id, 'borrow')}>Borrow</Button>}
+              <Button onClick={() => pick(row.id, 'compare')}>Compare</Button>
+              {borrowable && <Button onClick={() => pick(row.id, 'borrow')}>Borrow</Button>}
             </span>
           </li>
         ))}
