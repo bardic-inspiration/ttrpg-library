@@ -66,6 +66,21 @@ describe('the item form model', () => {
   });
 });
 
+describe('on/off choices', () => {
+  const html = (d: unknown) => renderToString(h(ItemForm, { draft: d as never, onChange: () => {}, library: [] }));
+  const state = (out: string, label: string) => new RegExp(`role="switch"[^>]*aria-checked="(true|false)"[^>]*>(?:(?!</button>).)*${label}`, 's').exec(out)?.[1];
+
+  it('shows the optional groups as switches that follow the draft', () => {
+    const draft = form.toDraft(weapon);
+    const plain = { ...draft, stats: { ...(draft.stats as ItemStats), charges: undefined, baseItem: undefined } };
+    const charged = { ...draft, stats: { ...(draft.stats as ItemStats), charges: { max: 3 } } };
+    expect(state(html(plain), 'Has charges')).toBe('false');
+    expect(state(html(charged), 'Has charges')).toBe('true');
+    expect(state(html(plain), 'Built on equipment')).toBe('false');
+    expect(html(plain)).not.toContain('create-charges-on');
+  });
+});
+
 describe('editing through the form', () => {
   it('shows the variants only for a varies rarity, and drops them for another', () => {
     const draft = form.toDraft(weapon);

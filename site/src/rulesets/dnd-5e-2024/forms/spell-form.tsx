@@ -5,7 +5,7 @@ import type { ComponentChildren } from 'preact';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { ChipList, OptionalNumber, SelectField, TextField } from '#site/components/create/fields.tsx';
 import { StatBlockList } from '#site/components/create/StatBlockEditor.tsx';
-import { Checkbox, Toggle } from '#site/components/shared/Controls.tsx';
+import { Toggle } from '#site/components/shared/Controls.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
 import type { FormProps } from './types.ts';
 
@@ -79,9 +79,9 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
           </>
         )}
         <div class="create-optional">
-          <Checkbox id="create-area-on" checked={range.area !== undefined} onChange={(on) => update({ range: { ...range, area: on ? { shape: 'sphere', size: 20 } : undefined } })}>
+          <Toggle checked={range.area !== undefined} onChange={(on) => update({ range: { ...range, area: on ? { shape: 'sphere', size: 20 } : undefined } })}>
             Has an area of effect
-          </Checkbox>
+          </Toggle>
         </div>
         {range.area && (
           <>
@@ -93,9 +93,9 @@ export default function SpellForm({ draft, onChange, library = [] }: FormProps) 
         <Toggle checked={components.v} onChange={(v) => update({ components: { ...components, v } })}>Verbal</Toggle>
         <Toggle checked={components.s} onChange={(s) => update({ components: { ...components, s } })}>Somatic</Toggle>
         <div class="create-optional">
-          <Checkbox id="create-material-on" checked={components.m !== undefined} onChange={(on) => update({ components: { v: components.v, s: components.s, ...(on && { m: { text: '' } }) } })}>
+          <Toggle checked={components.m !== undefined} onChange={(on) => update({ components: { v: components.v, s: components.s, ...(on && { m: { text: '' } }) } })}>
             Material
-          </Checkbox>
+          </Toggle>
         </div>
         {components.m && (
           <>

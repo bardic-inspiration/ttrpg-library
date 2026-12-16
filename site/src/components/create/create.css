@@ -186,6 +186,8 @@
     margin-block: var(--space-s);
     max-height: var(--create-json-height);
     overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .create-page__status {
     padding-block: var(--space-xl);
