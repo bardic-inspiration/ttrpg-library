@@ -327,6 +327,15 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
 
   useEffect(() => view.current?.dom.setAttribute('aria-label', label), [label]);
 
+  // The on-screen keyboard shrinks the visual viewport: the caret's line scrolls back into view above it.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv || !focused) return;
+    const keep = () => view.current?.dispatch(view.current.state.tr.scrollIntoView());
+    vv.addEventListener('resize', keep);
+    return () => vv.removeEventListener('resize', keep);
+  }, [focused]);
+
   const editor = view.current;
   const state = snap;
 

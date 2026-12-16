@@ -9,7 +9,7 @@
 // caller owns the trigger, whether it's open, and the panel's parts.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { computePreviewPosition, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/shell/hover-preview.ts';
+import { computePreviewPosition, placeClickPanel, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/shell/hover-preview.ts';
 import './shared.css';
 
 /** Why a floating surface asked to close. */
@@ -83,21 +83,20 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
         el.style.left = `${pos.left}px`;
         return;
       }
-      const left = Math.min(Math.max(room.margin, rect.left), Math.max(room.margin, view.width - el.offsetWidth - room.margin));
-      el.style.left = `${left}px`;
-      const below = Math.max(0, view.height - rect.bottom - room.gap - room.margin);
-      const above = Math.max(0, rect.top - room.gap - room.margin);
-      el.style.maxBlockSize = `${below}px`;
-      if (placement === 'auto' && el.scrollHeight > below && above > below) {
-        el.style.maxBlockSize = `${above}px`;
-        el.style.top = `${rect.top - room.gap - Math.min(el.scrollHeight, above)}px`;
-        return;
-      }
-      el.style.top = `${rect.bottom + room.gap}px`;
+      // The visual viewport, so a phone's on-screen keyboard is never under the panel.
+      const vv = window.visualViewport;
+      const visible = { top: vv?.offsetTop ?? 0, left: vv?.offsetLeft ?? 0, width: vv?.width ?? view.width, height: vv?.height ?? view.height };
+      el.style.maxBlockSize = 'none';
+      const at = placeClickPanel(rect, { width: el.offsetWidth, height: el.scrollHeight }, visible, room, placement);
+      el.style.left = `${at.left}px`;
+      el.style.top = `${at.top}px`;
+      el.style.maxBlockSize = `${at.maxHeight}px`;
     };
     place();
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
+    window.visualViewport?.addEventListener('resize', place);
+    window.visualViewport?.addEventListener('scroll', place);
     // Its content can change while it stays open (a rule preview's links and Back), so it re-places
     // as its own size changes.
     const resized = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
@@ -105,6 +104,8 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
     return () => {
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('scroll', place);
       resized?.disconnect();
     };
   }, [open, sample, trigger, placement, anchor.current]);

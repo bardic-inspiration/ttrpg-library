@@ -108,6 +108,7 @@ in the library, a test). There is no toolbar:
 - **Chips:** a token shows its value through `renderToken`, a ref its name. Clicking one edits a token's value, checked as the ruleset
   reads it, or removes either. Typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
 - **An empty line** shows a faint hint of `/` and `@`.
+- **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
 - **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
 
 ## The editor in the forms

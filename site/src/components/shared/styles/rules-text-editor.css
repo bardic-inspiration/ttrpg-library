@@ -83,6 +83,10 @@
     inline-size: 100%;
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--statblock-box-radius);
+    /* A wide grid scrolls inside the field instead of widening the page. */
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
   }
   .rte__content th,
   .rte__content td {
@@ -132,6 +136,8 @@
     justify-content: space-between;
     gap: var(--space-s);
     inline-size: 100%;
+    min-block-size: var(--space-m);
+    align-items: center;
     padding: var(--space-3xs) var(--space-2xs);
     border: 0;
     border-radius: var(--radius-1);
