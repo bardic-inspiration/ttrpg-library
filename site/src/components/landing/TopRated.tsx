@@ -1,5 +1,5 @@
 // Top rated (docs/site/landing.md#landing-page): the ruleset's best-reviewed homebrew entries, ranked by the
-// weighted rating (docs/site/reviews.md#the-rating), with a type menu. Ratings are browser data, so this is
+// weighted rating (docs/site/reviews.md#the-formula), with a type menu. Ratings are browser data, so this is
 // an island: the server renders the heading and a note, and the list appears once the reviews load.
 import { useEffect, useState } from 'preact/hooks';
 import { TOP_RATED, type RatedCandidate } from '#site/lib/landing/landing.ts';
