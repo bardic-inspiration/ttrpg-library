@@ -1,8 +1,9 @@
 // The site's one table (docs/site/components.md#component-reference), in three layouts:
 //  - `list`: a type's list (docs/site/gallery.md#gallery "The table"): a bookmark, Name with its subtitle, the
 //    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
-//    columns hide as the table's container narrows. Without `onSort` and `onCollect`, it's the table the
-//    page shows without JavaScript: no sort buttons and no bookmarks.
+//    columns hide as the table's container narrows; narrower still, Name shows with one column, which
+//    its header's menu picks. Without `onSort` and `onCollect`, it's the table the page shows without
+//    JavaScript: no sort buttons, no bookmarks, and the first column on narrow screens.
 //  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
 //  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print; with
 //    `skills`, each box also lists the skills that use its ability, proficiency in bold.
@@ -13,7 +14,10 @@ import { collectionKey } from '#site/lib/collection/store.ts';
 import Bookmark from './Bookmark.tsx';
 import Rating from './Rating.tsx';
 import Die from '#site/icons/Die.tsx';
-import { Chip, SortButton } from './Controls.tsx';
+import { Chip, Radio, SortButton } from './Controls.tsx';
+import Popover from './Popover.tsx';
+import ChevronDownIcon from '#site/icons/ChevronDown.tsx';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import Tag from './Tag.tsx';
 import type { ComponentChildren, JSX } from 'preact';
 import Count from './Count.tsx';
@@ -68,6 +72,63 @@ export const rowProps = (rows: RowHandlers | undefined, record: LibraryRecord, f
       };
 
 const priorityClass = (priority: 1 | 2 | undefined) => (priority === undefined ? '' : ` list-table__col--p${priority}`);
+
+/** A column the narrow table can show beside Name: one of `columns`, or Source. */
+interface Choice {
+  path: string;
+  label: string;
+}
+
+/**
+ * The column a narrow table shows beside Name: the reader's pick, until the sort moves to another column;
+ * else the sorted column; else the first.
+ */
+export function narrowColumn(choices: Choice[], sortPath: string, picked?: { path: string; sort: string }): string | undefined {
+  const sorted = choices.find((c) => c.path === sortPath);
+  const own = picked && choices.find((c) => c.path === picked.path);
+  if (own && (picked!.sort === sortPath || !sorted)) return own.path;
+  return (sorted ?? choices[0])?.path;
+}
+
+/** The narrow table's column menu: a radio list of the columns, in its header. */
+function ColumnPicker({ choices, value, direction, onChange }: { choices: Choice[]; value: string; direction?: SortKey['dir']; onChange: (path: string) => void }) {
+  const current = choices.find((c) => c.path === value);
+  return (
+    <Popover
+      id="list-column"
+      label="Show column"
+      class="list-table__picker"
+      buttonClass="list-table__sort list-table__picker-button"
+      trigger={
+        <>
+          {current?.label}
+          {direction && <span aria-hidden="true">{direction === 'asc' ? ' ↑' : ' ↓'}</span>}
+          <ChevronDownIcon />
+        </>
+      }
+    >
+      {(close) => (
+        <ul class="menu__values" role="radiogroup" aria-label="Show column">
+          {choices.map((c) => (
+            <li key={c.path} class="menu__value">
+              <Radio
+                id={`list-column-${c.path.replace(/[^a-z0-9-]/gi, '-')}`}
+                name="list-column"
+                checked={c.path === value}
+                onChange={() => {
+                  onChange(c.path);
+                  close();
+                }}
+              >
+                {c.label}
+              </Radio>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Popover>
+  );
+}
 
 /** A cell a `static` table's row holds: a gallery cell, markup from the markdown renderer, or a link. */
 export type DataCell = Cell | { kind: 'html'; html: string } | { kind: 'link'; href: string; text: string; class?: string };
@@ -126,17 +187,41 @@ function CellView({ value }: { value: DataCell }) {
   return <>{(CELLS[value.kind] as (v: DataCell) => ComponentChildren)(value)}</>;
 }
 
-function Header({ label, path, sort, onSort, extra }: { label: string; path?: string; sort: SortKey; onSort?: ListTableProps['onSort']; extra?: string }) {
+function Header({
+  label,
+  path,
+  sort,
+  onSort,
+  extra,
+  picker,
+}: {
+  label: string;
+  path?: string;
+  sort: SortKey;
+  onSort?: ListTableProps['onSort'];
+  extra?: string;
+  /** The narrow table's column menu, which stands in for the label there. */
+  picker?: ComponentChildren;
+}) {
   const sorted = path !== undefined && sort.path === path;
   const ariaSort = sorted ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined;
+  const head =
+    path !== undefined && onSort ? (
+      <SortButton class="list-table__sort" direction={sorted ? sort.dir : undefined} onClick={() => onSort(headerSort(sort, path))}>
+        {label}
+      </SortButton>
+    ) : (
+      label
+    );
   return (
     <th scope="col" class={`list-table__head${extra ?? ''}`} aria-sort={ariaSort} data-sorted={sorted || undefined}>
-      {path !== undefined && onSort ? (
-        <SortButton class="list-table__sort" direction={sorted ? sort.dir : undefined} onClick={() => onSort(headerSort(sort, path))}>
-          {label}
-        </SortButton>
+      {picker === undefined ? (
+        head
       ) : (
-        label
+        <>
+          <span class="list-table__wide-head">{head}</span>
+          <span class="list-table__narrow-head">{picker}</span>
+        </>
       )}
     </th>
   );
@@ -147,6 +232,25 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
   const firstUrl = records[0]?.url;
   const colSpan = (bookmarks ? 1 : 0) + 2 + columns.length;
   const groups = groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined;
+  // The narrow table shows Name and one column, which the reader picks from its header (docs/site/gallery.md#gallery "The table").
+  const [picked, setPicked] = useState<{ path: string; sort: string }>();
+  // The menu moves to the picked column's header, so focus follows it there.
+  const table = useRef<HTMLTableElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    table.current?.querySelector<HTMLElement>('.list-table__picker-button')?.focus();
+  });
+  const choices: Choice[] = [...columns.map(({ path, label }) => ({ path, label })), { path: SOURCE, label: 'Source' }];
+  const shownPath = onSort ? narrowColumn(choices, sort.path, picked) : choices[0]?.path;
+  const narrowClass = (path: string) => (path === shownPath ? ' list-table__col--shown' : ' list-table__col--rest');
+  const picker = (path: string) =>
+    onSort && path === shownPath ? <ColumnPicker choices={choices} value={path} direction={sort.path === path ? sort.dir : undefined} onChange={(to) => {
+          refocus.current = true;
+          setPicked({ path: to, sort: sort.path });
+        }}
+      /> : undefined;
 
   const renderRow = (record: LibraryRecord) => {
     const source = sources.get(record.url) ?? '';
@@ -170,13 +274,13 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
           return (
             <td
               key={column.path}
-              class={`list-table__cell${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
+              class={`list-table__cell${priorityClass(column.priority)}${narrowClass(column.path)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
             >
               <CellView value={value} />
             </td>
           );
         })}
-        <td class="list-table__cell list-table__source list-table__col--p1" title={source}>
+        <td class={`list-table__cell list-table__source list-table__col--p1${narrowClass(SOURCE)}`} title={source}>
           {isHomebrew(record) && (
             <Tag variant="short" official={false} class="list-table__hb" />
           )}
@@ -187,7 +291,7 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
   };
 
   return (
-    <table class="list-table">
+    <table ref={table} class="list-table">
       <thead>
         <tr>
           {bookmarks && (
@@ -203,10 +307,11 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
               path={sortable(column) ? column.path : undefined}
               sort={sort}
               onSort={onSort}
-              extra={`${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' || column.rating ? ' list-table__number' : ''}`}
+              extra={`${priorityClass(column.priority)}${narrowClass(column.path)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' || column.rating ? ' list-table__number' : ''}`}
+              picker={picker(column.path)}
             />
           ))}
-          <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra=" list-table__source list-table__col--p1" />
+          <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra={` list-table__source list-table__col--p1${narrowClass(SOURCE)}`} picker={picker(SOURCE)} />
         </tr>
       </thead>
       {groups ? (

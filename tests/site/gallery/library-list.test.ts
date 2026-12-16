@@ -84,7 +84,7 @@ describe('the library’s type lists (spec cases)', () => {
 
   it('creature CR 5–10 shows the creatures from CR 5 to 10', () => {
     const html = list('creature', '?f.stats.cr=5..10');
-    const crs = [...html.matchAll(/<td class="list-table__cell list-table__first list-table__number">([^<]+)<\/td>/g)].map((m) => Number(m[1]));
+    const crs = [...html.matchAll(/<td class="list-table__cell[^"]* list-table__first list-table__number">([^<]+)<\/td>/g)].map((m) => Number(m[1]));
     expect(crs.length).toBeGreaterThan(0);
     for (const cr of crs) expect(cr >= 5 && cr <= 10).toBe(true);
   });

@@ -139,24 +139,29 @@ describe('the list', () => {
 describe('the table (docs/site/gallery.md#gallery "The table")', () => {
   it('has a bookmark, Name, the registry’s columns, then Source, each sortable but the bookmark', () => {
     const html = render({ ruleset: 'dnd-5e-2024', type: 'creature' });
-    const heads = [...html.matchAll(/<th scope="col" class="list-table__head[^"]*"[^>]*>(.*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').replace(/ [↑↓]$/, ''));
+    const heads = [...html.matchAll(/<th scope="col" class="list-table__head[^"]*"[^>]*>(.*?)<\/th>/g)].map((m) =>
+      m[1]!
+        .replace(/<span class="list-table__narrow-head">.*<\/span>$/, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/ [↑↓]$/, ''),
+    );
     expect(heads).toEqual(['Collection', 'Name', 'CR', 'Type', 'Size', 'AC', 'HP', 'Source']);
-    expect(html).toContain('aria-sort="ascending" data-sorted="true"><button type="button" class="list-table__sort">CR<span aria-hidden="true"> ↑</span></button>');
+    expect(html).toContain('aria-sort="ascending" data-sorted="true"><span class="list-table__wide-head"><button type="button" class="list-table__sort">CR<span aria-hidden="true"> ↑</span></button>');
   });
 
   it('reads a row’s cells: the name linking to its page with its subtitle, numbers right-aligned, the first column bold, the HB tag', () => {
     const html = render({ subtitles: { '/ttrpg-library/dnd-5e-2024/creature/cinder-hound/': 'Medium Monstrosity, Unaligned' } });
     const hound = row(html, 'Cinder Hound');
     expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
-    expect(hound).toContain('<td class="list-table__cell list-table__first list-table__number">2</td>');
-    expect(hound).toContain('<td class="list-table__cell">Monstrosity</td>');
+    expect(hound).toContain('<td class="list-table__cell list-table__col--shown list-table__first list-table__number">2</td>');
+    expect(hound).toContain('<td class="list-table__cell list-table__col--rest">Monstrosity</td>');
     expect(hound).toContain('<span class="tag tag--short tag--homebrew list-table__hb" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
   });
 
   it('marks priority columns, so they hide as the table narrows', () => {
     const html = render({ initialQuery: '?f.type=item' });
-    expect(html).toContain('list-table__head list-table__col--p2"><button type="button" class="list-table__sort">Category');
-    expect(html).toContain('list-table__head list-table__col--p1"><button type="button" class="list-table__sort">Attunement');
+    expect(html).toContain('list-table__head list-table__col--p2 list-table__col--rest"><button type="button" class="list-table__sort">Category');
+    expect(html).toContain('list-table__head list-table__col--p1 list-table__col--rest"><button type="button" class="list-table__sort">Attunement');
   });
 
   it('reads a rarity as a dot and its label, and a spell’s flags as lettered squares', () => {
@@ -166,7 +171,7 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
     const lance = row(render({ records: flagged, initialQuery: '?f.type=spell' }), 'Frost Lance');
     expect(lance).toContain('<span class="list-table__flag" data-flag="c" title="Concentration"><span aria-hidden="true">C</span><span class="visually-hidden">Concentration</span></span>');
     expect(lance).toContain('data-flag="r" title="Ritual"><span aria-hidden="true">R</span>');
-    expect(render({ initialQuery: '?f.type=spell' })).toContain('<th scope="col" class="list-table__head list-table__col--p1">C · R</th>');
+    expect(render({ initialQuery: '?f.type=spell' })).toContain('<th scope="col" class="list-table__head list-table__col--p1 list-table__col--rest">C · R</th>');
   });
 
   it('draws a class’s hit die as its die, named for assistive technology', () => {
@@ -225,6 +230,38 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
     expect(html).not.toContain('<button');
     expect(html).toContain('>Cinder Hound</a>');
     expect(html).toContain('aria-sort="ascending"');
+  });
+
+  it('shows the first column on a narrow screen without JavaScript, and no column menu', () => {
+    const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
+    const info = config.types.get('dnd-5e-2024/creature')!;
+    const html = renderToString(h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort: { path: 'name', dir: 'asc' } }));
+    expect(html).toContain(`list-table__col--shown list-table__first`);
+    expect(html).not.toContain('list-table__picker');
+  });
+});
+
+describe('the narrow table (docs/site/gallery.md#gallery "The table")', () => {
+  const table = (sort: { path: string; dir: 'asc' | 'desc' }) => {
+    const config = galleryConfig({ 'dnd-5e-2024': (registry as unknown as Registry)['dnd-5e-2024']! });
+    const info = config.types.get('dnd-5e-2024/creature')!;
+    return renderToString(
+      h(DataTable, { layout: 'list', records: records.filter((r) => r.type === 'creature'), columns: info.columns, subtitles: {}, sources: new Map(), sort, onSort: () => {} }),
+    );
+  };
+  const shownHeads = (html: string) => [...html.matchAll(/<th scope="col" class="list-table__head[^"]*list-table__col--shown[^"]*"/g)].length;
+
+  it('marks one column shown and the rest hidden, with a column menu in the shown column’s header', () => {
+    const html = table({ path: 'stats.cr', dir: 'asc' });
+    expect(shownHeads(html)).toBe(1);
+    expect(html).toMatch(/list-table__col--shown[^>]*>[^]*?<span class="list-table__narrow-head"><div class="list-table__picker">/);
+    expect(html).toContain('list-table__col--rest');
+    expect(html.match(/class="list-table__picker"/g)).toHaveLength(1);
+  });
+
+  it('keeps the sort button for wide screens beside the menu', () => {
+    const html = table({ path: 'stats.cr', dir: 'asc' });
+    expect(html).toContain('<span class="list-table__wide-head"><button type="button" class="list-table__sort">');
   });
 });
 
