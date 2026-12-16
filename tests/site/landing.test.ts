@@ -89,7 +89,7 @@ describe('the landing page’s data', () => {
     ]);
   });
 
-  it('lists the twelve newest entries of the ruleset, then by name', () => {
+  it('lists the eight newest entries of the ruleset, then by name', () => {
     const records = [
       ...Array.from({ length: 14 }, (_, i) => rec('creature', `C${String(i).padStart(2, '0')}`, `2026-01-${String(i + 1).padStart(2, '0')}`)),
       rec('creature', 'B', '2026-01-14'),
@@ -145,7 +145,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
 
   it('opens each section with a section head, in order, with the rules pages at #rules and Sources at #sources', () => {
     const headings = [...main.matchAll(/<h2 class="section-heading__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
-    expect(headings).toEqual(['Chapters', 'Bookmarks', 'Sources', 'Recently added']);
+    expect(headings).toEqual(['Chapters', 'Bookmarks', 'Sources', 'Recently added', 'Top rated']);
     expect(main).toMatch(/<li id="rules"><ul class="shelf" aria-label="Rules">/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
   });
@@ -187,10 +187,10 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
     expect(sources).toMatch(/<article class="card card--source linked-card"[^>]*data-status="homebrew"[^>]*>\s*<span class="card__spine"[^>]*>Homebrew<\/span>[\s\S]*?href="\/dnd-5e-2024\/sources\/uncollected-bardic-inspiration\/"/);
   });
 
-  it('lists twelve recent entries as entry rows with their key lines and source lines', () => {
+  it('lists eight recent entries as entry rows with their key lines and source lines', () => {
     const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
     const decodeHtml = (text: string): string => text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity);
-    const recent = main.slice(main.indexOf('id="recently-added"'));
+    const recent = main.slice(main.indexOf('id="recently-added"'), main.indexOf('id="top-rated"'));
     expect(recent).toMatch(/<ul class="entry-rows landing__recent"/);
     const rows = [...recent.matchAll(/<li class="entry-row" data-type="[^"]+"><a href="([^"]+)"><span class="entry-row__name">[^<]+<\/span><span class="entry-row__key">([^<]+)<\/span><span class="entry-row__line">([^<]+)<\/span><\/a><\/li>/g)];
     expect(rows).toHaveLength(RECENT);

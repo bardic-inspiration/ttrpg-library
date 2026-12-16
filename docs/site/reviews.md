@@ -62,7 +62,7 @@ A type with at least one homebrew entry (`FacetData.reviewable`, from the build)
 
 ### The formula
 
-`summary.ts` is the only place a mean, histogram, or score is computed. `summarize` counts live reviews. Entries are ranked by a weighted rating, `(v / (v + m)) * R + (m / (v + m)) * C`: `v` is the entry's review count, `R` its mean, `C` the mean of all live reviews, and `m` is `RATING_PRIOR_WEIGHT`. An entry needs `MIN_REVIEWS_RANKED` live reviews to rank; below that it shows its mean but is left out. `rankedEntries` orders by score, then count, then name.
+`summary.ts` is the only place a mean, histogram, or score is computed. `summarize` counts live reviews. Entries are ranked by a weighted rating, `(v / (v + m)) * R + (m / (v + m)) * C`: `v` is the entry's review count, `R` its mean, `C` the mean of all live reviews, and `m` is `RATING_PRIOR_WEIGHT`. An entry needs `MIN_REVIEWS_RANKED` live reviews to rank; below that it shows its mean but is left out. `rankedEntries` orders by score, then count, then name. The landing page's Top rated ([Landing](landing.md#landing-page)) lists its first `TOP_RATED`, over the ruleset's homebrew entries only, so `C` is their mean.
 
 ## Extending
 

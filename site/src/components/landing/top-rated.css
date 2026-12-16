@@ -1,0 +1,49 @@
+/*
+ * Top rated (docs/site/landing.md#landing-page): its rows on a card, led by a spine in the type's
+ * accent as Recently added's are, and the type menu at the heading's end.
+ */
+@layer components {
+  .top-rated__type {
+    margin-inline-start: auto;
+  }
+
+  .top-rated__note {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .top-rated__list {
+    overflow: hidden;
+    padding: var(--space-2xs) var(--space-s) 0;
+    background: var(--card-bg);
+    border: var(--border-width) solid var(--card-border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+
+    & .entry-row {
+      margin-block-end: calc(-1 * var(--border-width));
+    }
+
+    & .entry-row > a {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    & .entry-row__line {
+      grid-column: 2 / -1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .entry-row > a::before {
+      content: '';
+      grid-row: 1 / span 2;
+      align-self: stretch;
+      inline-size: var(--recent-spine-width);
+      margin-inline-end: var(--space-3xs);
+      background: var(--accent);
+      border-block: var(--recent-spine-cap) solid var(--color-binding);
+      border-radius: var(--recent-spine-radius);
+    }
+  }
+}
