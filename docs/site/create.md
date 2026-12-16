@@ -28,7 +28,8 @@ The page loads its own data, so no other page pays for it: the form module, the 
 (rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).
 
 `?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
-unchanged, and `meta.source` becomes `{ "kind": "user" }`. `?draft=<key>` opens a saved draft. With neither, the page is blank.
+unchanged, and `meta.source` becomes `{ "kind": "user" }`. The copy keeps the original's `source` (an SRD entry's "SRD 5.2")
+until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
 ## Editing from the preview
 
