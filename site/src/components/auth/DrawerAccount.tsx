@@ -1,7 +1,10 @@
 // Mobile hamburger drawer account section (shown below the shell breakpoint, hidden on desktop
 // where AccountMenu sits in the top bar). Uses the binding palette of the contents sidebar.
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
-import { roleLabel } from '#site/lib/auth/permissions.ts';
+import { can, roleLabel } from '#site/lib/auth/permissions.ts';
+import { useReviews } from '#site/lib/reviews/use-reviews.ts';
+import { isReported } from '#site/lib/reviews/types.ts';
+import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
@@ -16,6 +19,7 @@ export interface DrawerAccountProps {
 
 export default function DrawerAccount({ base }: DrawerAccountProps) {
   const { user, ready, signOut } = useAuth();
+  const reported = useReviews().filter(isReported).length;
   if (!ready) return null;
 
   const profileUrl = `${base}profile/`;
@@ -67,6 +71,11 @@ export default function DrawerAccount({ base }: DrawerAccountProps) {
         <LinkButton variant="secondary" class="drawer-account__btn" href={profileUrl}>
           Profile
         </LinkButton>
+        {can(user, 'moderate') && (
+          <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}moderation/`}>
+            Moderation <Count value={reported} hint="reported reviews" />
+          </LinkButton>
+        )}
         <Button
           variant="secondary"
           class="drawer-account__btn"

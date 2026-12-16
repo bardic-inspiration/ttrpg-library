@@ -8,7 +8,7 @@ Readers rate and comment on homebrew entries. This doc covers the store, the rul
 
 ### The record
 
-`Review` (`site/src/lib/reviews/types.ts`) holds an entry's key (`<ruleset>/<type>/<id>`, the Collection's key), the author's profile id and the display name copied when it was written, a whole-star rating of 1 to 5, a required comment, its state (`live` or `removed`), and the profiles that reported it. "Reported" is derived from the reports and the state, never stored. A removed review keeps its text so an admin can restore it, and stops counting.
+`Review` (`site/src/lib/reviews/types.ts`) holds an entry's key (`<ruleset>/<type>/<id>`, the Collection's key), the author's profile id and the display name copied when it was written, a whole-star rating of 1 to 5, a required comment, its state (`live` or `removed`), and the profiles that reported it. A removed review also holds who removed it and when. "Reported" is derived from the reports and the state, never stored. A removed review keeps its text so an admin can restore it, and stops counting.
 
 ### The store
 
@@ -38,6 +38,12 @@ Every homebrew entry's page (`/<ruleset>/<type>/<id>/`) has three review parts; 
 - **The margin's On this page** lists Reviews last.
 
 What the form area shows follows `reviewBlock`: a guest gets a sign-in button, a reader with none yet gets `ReviewForm`, an entry's author is told they can't review it, and a reader who has reviewed sees their own review. Every signed-in reader can Report another's review once; a moderator can also Hide it. A hidden review is a tombstone, "Removed by a moderator.", with no author, text, or rating. The section and the link don't print.
+
+### Moderation
+
+`/moderation/` (`ModerationPage`, on a `Sheet`) is for readers with `moderate`; anyone else sees "Moderators only." and no review text, and a guest a **Sign in** button. A **Reported** tab lists live reviews with reports, the oldest report first, each with its entry, its report count, and **Keep** (clears the reports) and **Remove** (takes it down). A **Removed** tab lists removed reviews with their text, who removed them and when, and **Restore** for an `admin`. The account menu and the mobile drawer link to it, with the count of reported reviews, for a moderator or admin.
+
+`/review-guidelines/` is the draft pre-release policy and the only place its text lives. The review form and the moderation page link to it.
 
 ### Lists
 
