@@ -383,6 +383,12 @@ caller styles it.
   focus to its button. A type list's filter buttons use
   it ([Gallery](../site/gallery.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
+- **Menu** (`Menu.tsx`). A Popover whose panel is a list of actions, one full-width
+  button per item, for a row's secondary actions. Arrow keys, Home, and End move
+  between items; choosing one closes the menu, returns focus to its button, and
+  runs the action, so an action that opens a dialog hands focus on from there.
+  Escape closes it and returns focus. The create page's header folds its
+  secondary actions into one ([Create page](create.md#the-create-page)).
 - **Source band** (`SourceBand.tsx`; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status

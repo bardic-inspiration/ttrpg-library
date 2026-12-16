@@ -1014,7 +1014,10 @@
     --create-preview-bg: var(--color-sheet);
     --create-preview-padding: var(--space-s);
     --create-preview-radius: var(--radius-card);
-    --create-drafts-width: 20rem;
+    --create-name-basis: 20rem;
+    --create-name-size: var(--title-page);
+    --create-gap: var(--space-m);
+    --create-bar-z: calc(var(--z-floating) - 1);
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
     --suggest-strip-height: 0.75rem;
@@ -1028,6 +1031,9 @@
       --create-columns: minmax(0, 1fr);
       --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
       --create-header-repeat-display: none;
+      --create-name-basis: 6rem;
+      --create-name-size: var(--font-size-2);
+      --create-gap: var(--space-xs);
       --create-neighbours-columns: none;
       --create-neighbours-flow: column;
       --create-bar-display: flex;

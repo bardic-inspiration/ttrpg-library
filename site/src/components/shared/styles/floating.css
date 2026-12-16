@@ -35,6 +35,29 @@
     font-family: var(--font-ui);
   }
 
+  /* A menu's panel: one action per row, each a full-width button. */
+  .floating--menu .menu__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu__item {
+    inline-size: 100%;
+    padding: var(--space-xs) var(--space-s);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .menu__item:hover,
+  .menu__item:focus-visible {
+    background: var(--color-binding-raised);
+  }
+
   /* A preview in place: a head, a body that scrolls, and a foot. */
   .floating--hover {
     display: flex;
