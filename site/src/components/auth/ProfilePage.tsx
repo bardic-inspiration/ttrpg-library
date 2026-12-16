@@ -7,20 +7,27 @@ import { can, roleLabel, type Capability } from '#site/lib/auth/permissions.ts';
 import { userPartitionPrefix } from '#site/lib/auth/scoped-storage.ts';
 import { profileInitials, USER_ROLES, type UserRole } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
-import { COLLECTION_STORAGE_KEY } from '#site/lib/collection/store.ts';
+import { collectionKey, COLLECTION_STORAGE_KEY } from '#site/lib/collection/store.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import { getReviewsProvider } from '#site/lib/reviews/provider.ts';
+import { useReviews } from '#site/lib/reviews/use-reviews.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
+import type { LibraryRecord } from '#lib/library-index.ts';
 import UserIcon from '#site/icons/User.tsx';
 import Button, { LinkButton } from '#site/components/shared/Button.tsx';
 import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import Count from '#site/components/shared/Count.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
+import ReviewItem from '#site/components/reviews/ReviewItem.tsx';
 import './auth.css';
 import './profile.css';
 
 export interface ProfilePageProps {
   /** Site base URL ending in `/`. */
   base: string;
+  /** The library's records; fetched from `library.json` when not given (tests). */
+  records?: LibraryRecord[];
 }
 
 const CAPABILITY_LABELS: readonly [Capability, string][] = [
@@ -30,7 +37,7 @@ const CAPABILITY_LABELS: readonly [Capability, string][] = [
   ['admin', 'Site administration'],
 ];
 
-export default function ProfilePage({ base }: ProfilePageProps) {
+export default function ProfilePage({ base, records: given }: ProfilePageProps) {
   const {
     user,
     profiles,
@@ -43,6 +50,15 @@ export default function ProfilePage({ base }: ProfilePageProps) {
     resetDemoProfiles,
   } = useAuth();
   const collection = useCollection();
+  const reviews = useReviews();
+  const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
+  useEffect(() => {
+    if (given) return;
+    fetchFresh(`${base}library.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<LibraryRecord[]>) : []))
+      .then(setRecords)
+      .catch(() => {});
+  }, [base, given]);
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -180,9 +196,15 @@ export default function ProfilePage({ base }: ProfilePageProps) {
   };
 
   const handleDelete = async () => {
+    await getReviewsProvider().deleteBy(user.id);
     const result = await deleteAccount();
     if (result.ok) showToast('Local account deleted');
   };
+
+  const mine = reviews
+    .filter((r) => r.authorId === user.id)
+    .sort((a, b) => (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt));
+  const byKey = new Map(records.map((r) => [collectionKey(r), r]));
 
   return (
     <div class="profile-page">
@@ -286,6 +308,53 @@ export default function ProfilePage({ base }: ProfilePageProps) {
             </div>
           </li>
         </ul>
+        <p class="meta">Reviews written: {mine.length} (shared in this browser)</p>
+      </section>
+
+      <section class="profile-section" aria-label="Your reviews">
+        <h2 class="profile-section__heading">Your reviews</h2>
+        {mine.length === 0 ? (
+          <p class="meta">You haven&rsquo;t reviewed anything yet.</p>
+        ) : (
+          <ul class="profile-reviews">
+            {mine.map((r) => {
+              const record = byKey.get(r.entryKey);
+              const href = record?.url;
+              return (
+                <li key={r.id} class="profile-review">
+                  <p class="profile-review__entry">
+                    {href ? <a href={href}>{record!.name}</a> : <span>{r.entryKey}</span>}
+                  </p>
+                  <ul class="reviews__list">
+                    <ReviewItem
+                      review={r}
+                      own
+                      actions={
+                        <>
+                          {r.state === 'live' && href && (
+                            <LinkButton variant="ghost" href={`${href}#reviews-edit`}>
+                              Edit
+                            </LinkButton>
+                          )}
+                          <Button
+                            variant="ghost"
+                            onClick={() =>
+                              void getReviewsProvider()
+                                .remove(r.id)
+                                .then((res) => showToast(res.ok ? 'Review deleted' : 'That could not be done.'))
+                            }
+                          >
+                            Delete
+                          </Button>
+                        </>
+                      }
+                    />
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <section class="profile-section" aria-label="Account actions">
@@ -319,6 +388,17 @@ export default function ProfilePage({ base }: ProfilePageProps) {
               Restore demo profiles
             </Button>
           )}
+          {isLocalScaffold && (
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                await getReviewsProvider().resetSeed();
+                showToast('Sample reviews restored');
+              }}
+            >
+              Reset sample reviews
+            </Button>
+          )}
         </div>
 
         {!confirmDelete ? (
@@ -330,7 +410,7 @@ export default function ProfilePage({ base }: ProfilePageProps) {
         ) : (
           <div class="profile-danger" role="region" aria-label="Confirm account deletion">
             <span class="meta">
-              Remove @{user.username} and clear its partitioned browser data?
+              Remove @{user.username}, clear its partitioned browser data, and delete its reviews?
             </span>
             <Button variant="primary" onClick={() => void handleDelete()}>
               Confirm delete

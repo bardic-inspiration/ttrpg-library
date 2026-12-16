@@ -18,6 +18,7 @@ import SourceSummary from '../shared/SourceSummary.astro';
 import LandingSearch from './LandingSearch.tsx';
 import Shelf from './Shelf.astro';
 import Bookmarks from './Bookmarks.astro';
+import TopRated from './TopRated.tsx';
 import Card from '../shared/Card.tsx';
 import CardGallery from '../shared/CardGallery.tsx';
 
@@ -78,15 +79,24 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
     </section>
   )}
 
-  {landing.recent.length > 0 && (
-    <section class="landing__section" aria-labelledby="recently-added">
-      <SectionHeading id="recently-added" title="Recently added" />
-      <ul class="entry-rows landing__recent">
-        {landing.recent.map((record) => (
-          <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
-        ))}
-      </ul>
-    </section>
+  {(landing.recent.length > 0 || landing.rated.length > 0) && (
+    <div class="landing__pair">
+      {landing.recent.length > 0 && (
+        <section class="landing__section" aria-labelledby="recently-added">
+          <SectionHeading id="recently-added" title="Recently added" />
+          <ul class="entry-rows landing__recent">
+            {landing.recent.map((record) => (
+              <EntryRow href={url(record.path)} name={record.name} keyLine={record.keyLine} line={recentLine(record)} type={record.type} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {landing.rated.length > 0 && (
+        <section class="landing__section" aria-labelledby="top-rated">
+          <TopRated client:load base={url()} candidates={landing.rated} types={landing.ratedTypes} />
+        </section>
+      )}
+    </div>
   )}
 </div>
 
@@ -115,6 +125,13 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
       block-size: var(--logo-landing-height);
       inline-size: auto;
       max-inline-size: 100%;
+    }
+
+    .landing__pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--landing-pair-min-width)), 1fr));
+      gap: var(--flow-section) var(--space-m);
+      align-items: start;
     }
 
     .landing__section {

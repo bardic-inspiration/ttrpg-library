@@ -190,10 +190,12 @@ describe('a rendered source page', async () => {
     expect(main).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
     const section = main.slice(main.indexOf('<section class="source-page__section" data-type="creature"'));
     const own = section.slice(0, section.indexOf('</section>'));
-    expect(own).toMatch(/<h2 class="section-heading__title" id="section-creature">Creatures<\/h2><span class="section-heading__description">74<\/span>/);
+    const page = loadSourcePages(registry, 'dnd-5e-2024').find((p) => p.source.slug === 'bardic-s-compendium-of-test-fixtures')!;
+    const creatures = page.sections.find((s) => s.type === 'creature')!.count;
+    expect(creatures).toBeGreaterThan(SECTION_ENTRIES);
+    expect(own).toMatch(new RegExp(`<h2 class="section-heading__title" id="section-creature">Creatures</h2><span class="section-heading__description">${creatures}</span>`));
     expect([...own.matchAll(/<li class="entry-row"><a href="\/dnd-5e-2024\/creature\//g)]).toHaveLength(SECTION_ENTRIES);
     expect(own).toMatch(/<a class="section-heading__action" href="\/dnd-5e-2024\/creature\/\?f\.source=Bardic's%20Compendium%20of%20Test%20Fixtures">Browse in the Library/);
-    const page = loadSourcePages(registry, 'dnd-5e-2024').find((p) => p.source.slug === 'bardic-s-compendium-of-test-fixtures')!;
     expect(page.sections.some((s) => s.count <= SECTION_ENTRIES)).toBe(true);
     for (const { type, count } of page.sections) {
       const part = main.slice(main.indexOf(`<section class="source-page__section" data-type="${type}"`));

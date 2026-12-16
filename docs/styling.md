@@ -44,7 +44,7 @@ on one page, and tests catch accessibility regressions.
 |---|---|---|
 | `tokens/primitives.css` | Raw values: palette, font families, type scale, spacing, radii, shadows, durations | The palette or the scales |
 | `tokens/semantic.css` | Meanings mapped to primitives: `--color-bg`, `--color-text`, `--color-accent`, `--color-callout-bg`, `--font-heading`, `--space-card`, … | What a role looks like |
-| `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, `--callout-*`, `--tabs-*`, `--segmented-*`, `--slider-*`, `--class-*`, `--subclass-*`, … | One component's look without touching its code |
+| `tokens/components.css` | Per-component knobs that default to semantic tokens: `--statblock-rule-color`, `--card-min-width`, `--grid-gap`, `--table-*`, `--callout-*`, `--rating-*`, `--tabs-*`, `--segmented-*`, `--slider-*`, `--class-*`, `--subclass-*`, … | One component's look without touching its code |
 | `tokens/content.css` | Data-driven accents: one variable per registered entry type (`--accent-subclass`, …), item rarity, and spell school (`--school-*`) | Type, rarity, and school colors |
 | `tokens/print.css` | Print sizing and margins for the wide and narrow print layouts, and the page-width breakpoint between them ([Print layout](export.md#print-layout)) | Print density, margins, or the breakpoint |
 
@@ -394,6 +394,6 @@ Target: WCAG 2.2 AA.
 | Card size, grid density, gaps | `tokens/components.css` |
 | Print density, margins, or the page-width breakpoint | `tokens/print.css` |
 | Stat-block structure or order | The template's parts in `site/src/components/templates/` |
-| A standard component, everywhere it appears | Its knobs in `tokens/components.css` (`--button-*`, `--chip-*`, `--tag-*`, `--count-*`, `--card-*`, `--section-heading-*`, `--entry-row*`, `--callout-*`, …), or its layouts in `site/src/components/shared/` ([Components](site/components.md#reuse-extend-or-create)) |
+| A standard component, everywhere it appears | Its knobs in `tokens/components.css` (`--button-*`, `--chip-*`, `--tag-*`, `--rating-*`, `--count-*`, `--card-*`, `--section-heading-*`, `--entry-row*`, `--callout-*`, …), or its layouts in `site/src/components/shared/` ([Components](site/components.md#reuse-extend-or-create)) |
 | A key line | Its type's `keyLine.<type>` sentence in `rulesets/<ruleset>/phrases.json` ([Key lines](site/gallery.md#key-lines)) |
 | A quick experiment | `overrides.css`, then move the result into tokens or the component |

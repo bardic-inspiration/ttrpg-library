@@ -1,0 +1,41 @@
+---
+// The review guidelines (docs/site/reviews.md#moderation): the one home of the policy text.
+import Base from '../layouts/Base.astro';
+import Sheet from '../components/shared/Sheet.tsx';
+import Callout from '../components/shared/Callout.tsx';
+---
+<Base title="Review guidelines">
+  <Sheet class="moderation-sheet" label="Review guidelines">
+    <h1>Review guidelines</h1>
+    <Callout title="Draft">
+      These guidelines are a pre-release draft and may change before reviews are hosted.
+    </Callout>
+
+    <h2>What to review</h2>
+    <p>Review the entry itself: how it plays, how clear it is, and whether it fits the ruleset. Official (SRD) entries aren't reviewed.</p>
+
+    <h2>Your reviews</h2>
+    <p>You can write one review per entry. It has a rating and a comment of at least 20 characters. You can edit or delete it at any time. You can't review an entry you wrote.</p>
+
+    <h2>What isn't allowed</h2>
+    <ul>
+      <li>Harassment or attacks on an author.</li>
+      <li>Slurs.</li>
+      <li>Spam and ads.</li>
+      <li>Spoilers for published adventures.</li>
+      <li>Non-SRD rules text copied from other publishers.</li>
+    </ul>
+
+    <h2>Reporting</h2>
+    <p>Any signed-in reader can report a review once.</p>
+
+    <h2>What moderators do</h2>
+    <p>Reviews appear at once and are moderated afterward. A moderator keeps a reported review or removes it. A removed review shows "Removed by a moderator." in its place and stops counting toward the entry's rating and ranking.</p>
+
+    <h2>Reversals</h2>
+    <p>An admin can restore a removed review. In this release there is no in-app appeal; contact the site owner.</p>
+
+    <h2>This release</h2>
+    <p>Reviews are stored in this browser only, so they aren't shared with other devices. See <a href="https://github.com/bardic-inspiration/ttrpg-library/blob/main/docs/site/reviews.md">how reviews work</a>.</p>
+  </Sheet>
+</Base>

@@ -23,6 +23,8 @@ import CardsIcon from '#site/icons/Cards.tsx';
 import { collectionKey, pruneCollection } from '#site/lib/collection/store.ts';
 import { collect, collectAll } from '#site/lib/collection/view.ts';
 import { publishView } from '#site/lib/data/library-view.ts';
+import { useReviews } from '#site/lib/reviews/use-reviews.ts';
+import { withRatings } from '#site/lib/gallery/ratings.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
 import Button, { LinkButton } from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
@@ -96,7 +98,10 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const pageQuery = (query: string) => (fixed === undefined ? query : withoutType(query));
   // Every ruleset's records, which the Collection reads; the list shows only its ruleset's.
   const [all, setRecords] = useState<LibraryRecord[] | undefined>(given);
-  const records = useMemo(() => all?.filter((r) => Object.hasOwn(own, r.ruleset)), [all, own]);
+  // Ratings are browser data, joined onto the records as they change (docs/site/reviews.md#lists).
+  const reviews = useReviews();
+  const rated = useMemo(() => (all ? withRatings(all, reviews) : undefined), [all, reviews]);
+  const records = useMemo(() => rated?.filter((r) => Object.hasOwn(own, r.ruleset)), [rated, own]);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<GalleryState>(() =>
     parseQuery(pageQuery(initialQuery ?? (typeof window === 'undefined' ? '' : window.location.search)), config),

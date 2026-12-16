@@ -1,0 +1,150 @@
+@layer components {
+  .reviews {
+    display: grid;
+    gap: var(--flow-text);
+  }
+
+  .reviews__list {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reviews__subhead {
+    margin-block: 0 var(--space-2xs);
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .reviews__note,
+  .reviews__nojs {
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+  }
+
+  .review {
+    padding-block-end: var(--space-s);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .review__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-family: var(--font-ui);
+  }
+
+  .review__date,
+  .review__reported,
+  .review__removed {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  .review__text {
+    margin-block: var(--space-2xs);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .review__actions {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  .rating-tally {
+    display: grid;
+    gap: var(--space-xs);
+    max-inline-size: var(--review-summary-width);
+  }
+
+  .rating-tally__bars {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .button.rating-tally__row {
+    display: grid;
+    grid-template-columns: var(--review-bar-label-width) 1fr var(--review-bar-count-width);
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--text-small);
+    justify-content: stretch;
+    text-align: start;
+
+    &[aria-pressed='true'] {
+      font-weight: var(--font-weight-strong);
+    }
+  }
+
+  .rating-tally__track {
+    block-size: var(--review-bar-height);
+    background: var(--rating-star-empty);
+    border-radius: var(--review-bar-radius);
+    overflow: hidden;
+  }
+
+  .rating-tally__fill {
+    display: block;
+    block-size: 100%;
+    background: var(--rating-star);
+  }
+
+  .review-form {
+    display: grid;
+    gap: var(--space-2xs);
+    max-inline-size: var(--measure);
+  }
+
+  .review-form__label {
+    font-family: var(--font-ui);
+  }
+
+  .review-form__text {
+    inline-size: 100%;
+  }
+
+  .review-form__count {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+    text-align: end;
+  }
+
+  .review-form__error {
+    margin: 0;
+    min-block-size: var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-accent);
+  }
+
+  .review-form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  /* The rating link takes its own row under the buttons on phones (tokens/components.css). */
+  .entry-detail__rating {
+    flex-basis: var(--detail-rating-basis);
+  }
+
+  @media print {
+    .reviews,
+    .reviews__heading,
+    a.entry-detail__rating {
+      display: none;
+    }
+  }
+}

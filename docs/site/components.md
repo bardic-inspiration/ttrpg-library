@@ -82,6 +82,8 @@ serve. Details of each are in [Component reference](#component-reference).
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
 | Row / RowList | `EntryRow.tsx` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
+| Rating | `Rating.tsx` | `compact`, `large` | A homebrew entry's mean rating: a row's line, a summary |
+| Rating input | `RatingInput.tsx` | — | Picking a rating from one to five stars |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.tsx` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
 | Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
@@ -465,6 +467,7 @@ caller styles it.
   From Preact, a row takes an `action`, a control after its link at the row's
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](../site/collection.md#the-collection)).
+  With `rating`, a compact Rating opens the row's line, before its text.
   `EntryRow.tsx` has two more `variant`s. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
@@ -473,6 +476,17 @@ caller styles it.
   query's match underlined, its key line at the right, and the active one
   inverted (`--search-selected-*`): the header search's suggestions and
   Recent Searches' results.
+- **Rating** (`Rating.tsx`). A mean out of five stars, computed elsewhere
+  (`site/src/lib/reviews/summary.ts`). `compact`: a star in `--rating-star`, the
+  mean to one decimal, and the count in muted ink. `large`: five filled and
+  outline stars, rounded to the nearest whole star, with its text beside it
+  when `label` is set. A null mean is a muted dash with a `title`. Each form
+  carries its text name for assistive technology ("4.2 out of 5, 5 reviews")
+  and hides the glyphs.
+- **Rating input** (`RatingInput.tsx`). A named `role="group"` of five
+  `aria-pressed` buttons, each `--rating-input-size` square, the stars filled
+  up to the value. Click sets the value; the arrow keys move it between one
+  and five.
 - **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
   scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
   `center` (the caller's own markup, as Recent Searches draws it

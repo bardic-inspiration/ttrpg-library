@@ -48,6 +48,8 @@ import Contents from '../components/shared/Contents.astro';
 import CopyLinkButton from '../components/shared/CopyLinkButton.tsx';
 import LevelBadge from '../components/shared/LevelBadge.astro';
 import EntryRow, { RowList } from '../components/shared/EntryRow.tsx';
+import Rating from '../components/shared/Rating.tsx';
+import RatingInput from '../components/shared/RatingInput.tsx';
 import PageHero from '../components/shared/PageHero.astro';
 import Sheet from '../components/shared/Sheet.tsx';
 import RulesText from '../components/templates/parts/RulesText.astro';
@@ -448,6 +450,30 @@ const modes = ['screen', 'capture'] as const;
       <div role="listbox" aria-label="Sample options">
         <EntryRow variant="option" id="sg-option-1" href="#sg-shared" name="Cinder Hound" query="hound" keyLine="Creature" type="creature" active />
         <EntryRow variant="option" id="sg-option-2" href="#sg-shared" name="Frost Lance" query="hound" keyLine="Spell" type="spell" active={false} />
+      </div>
+
+      <h3>Rating</h3>
+      <p class="measure">A mean out of five stars. <code>compact</code> is the star, the mean to one decimal, and the count; <code>large</code> is the five-star row, rounded to the nearest whole star; a null mean is a dash. An entry row takes a compact rating at the start of its line.</p>
+      <div class="cluster">
+        <Rating mean={4.2} count={5} />
+        <Rating mean={4.2} />
+        <Rating mean={null} />
+      </div>
+      <div class="cluster">
+        <Rating mean={0} size="large" label />
+        <Rating mean={3.4} count={12} size="large" label />
+        <Rating mean={5} count={3} size="large" label />
+      </div>
+      <ul class="entry-rows">
+        <EntryRow href="#sg-shared" name="Cinder Hound" keyLine="CR 3 · Elemental" type="creature" rating={{ mean: 4.2, count: 5 }} line="bardic-inspiration" />
+      </ul>
+
+      <h3>Rating input</h3>
+      <p class="measure">Five pressed buttons, the stars filled up to the value; the arrow keys move it.</p>
+      <div class="cluster">
+        <RatingInput value={0} onChange={() => {}} label="Your rating, none" />
+        <RatingInput value={3} onChange={() => {}} label="Your rating, three" />
+        <RatingInput value={5} onChange={() => {}} label="Your rating, five" />
       </div>
 
       <h3>Tag</h3>

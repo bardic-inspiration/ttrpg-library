@@ -21,7 +21,7 @@ The default adapter (`site/src/lib/auth/local-provider.ts`) is an unencrypted lo
 
 Every profile holds an immutable `id`, unique case-insensitive `username`, `displayName`, `bio`, `createdAt`, and `role` (`user`, `moderator`, or `admin`).
 
-`site/src/lib/auth/permissions.ts` maps each role to its capabilities (`author`, `review`, `moderate`, `admin`) through `can(user, capability)`, keeping role checks in one place.
+`site/src/lib/auth/permissions.ts` maps each role to its capabilities (`author`, `review`, `moderate`, `admin`) through `can(user, capability)`, keeping role checks in one place. `review` gates reporting; `moderate` gates the moderation page, **Keep**, and **Remove**; `admin` gates **Restore** ([`reviews.md`](reviews.md)).
 
 ### Partitioned storage
 
@@ -34,10 +34,10 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 
 ### Shell controls and profile page
 
-- **Desktop (`>= 56rem`):** `AccountMenu` sits in the top bar beside the Collection button (`--header-account-display`), showing **Sign in** while signed out or an initials trigger opening a `Popover` menu (profile link, quick-switch list, **Add account**, **Sign out**) while signed in.
-- **Mobile (`< 56rem`):** the top bar stays uncrowded; `DrawerAccount` sits inside the contents hamburger drawer (`--drawer-account-display`) in the sidebar's binding palette. Opening the sign-in dialog from the drawer closes the drawer first so the main column is no longer inert.
+- **Desktop (`>= 56rem`):** `AccountMenu` sits in the top bar beside the Collection button (`--header-account-display`), showing **Sign in** while signed out or an initials trigger opening a `Popover` menu (profile link, **Moderation** with its count for `moderate`, quick-switch list, **Add account**, **Sign out**) while signed in.
+- **Mobile (`< 56rem`):** the top bar stays uncrowded; `DrawerAccount` (with the same **Moderation** link) sits inside the contents hamburger drawer (`--drawer-account-display`) in the sidebar's binding palette. Opening the sign-in dialog from the drawer closes the drawer first so the main column is no longer inert.
 - **Auth dialog:** `AuthDialog` is hosted once inside `HeaderActions` and opened by any island via `openAuthDialog()` (`ttrpg-library:auth-dialog`).
-- **Profile page:** `/profile/` (`site/src/pages/profile.astro`) renders `ProfilePage` on a `Sheet`, letting readers edit their display name, bio, and (in the local scaffold) profile tier, inspect their active storage partition and capabilities, switch or restore demo profiles, and delete their local account.
+- **Profile page:** `/profile/` (`site/src/pages/profile.astro`) renders `ProfilePage` on a `Sheet`, letting readers edit their display name, bio, and (in the local scaffold) profile tier, inspect their active storage partition and capabilities, see and delete the reviews they wrote (**Your reviews**), switch or restore demo profiles, reset the sample reviews, and delete their local account, which also deletes that profile's reviews.
 
 ## Where the rules live
 
@@ -47,4 +47,6 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 
 ## Extending
 
-To partition a new client-side store (such as drafts, user entries, or reviews), resolve its storage key with `scopedKey('<namespace>')` from `site/src/lib/auth/scoped-storage.ts` and subscribe to `AUTH_EVENT` (`site/src/lib/auth/provider.ts`) alongside the store's own change event.
+To partition a new client-side store (such as drafts or user entries), resolve its storage key with `scopedKey('<namespace>')` from `site/src/lib/auth/scoped-storage.ts` and subscribe to `AUTH_EVENT` (`site/src/lib/auth/provider.ts`) alongside the store's own change event.
+
+Reviews are the shared counterpart: one browser-wide store every profile reads, so it doesn't use `scopedKey` ([`reviews.md`](reviews.md)). The Collection is the partitioned example.

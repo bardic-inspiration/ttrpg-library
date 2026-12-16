@@ -43,9 +43,11 @@ interface Props {
   targets: Map<string, RefTarget>;
   /** Up to six similar entries computed at build time. */
   similar?: RefTarget[];
+  /** The entry has a Reviews section (the `reviews` slot holds its island). */
+  reviewable?: boolean;
 }
 
-const { loaded, names, paths, targets, similar = [] } = Astro.props;
+const { loaded, names, paths, targets, similar = [], reviewable = false } = Astro.props;
 const { entry, derived } = loaded;
 const reg = registry as unknown as Registry;
 const typeConfig = reg[entry.ruleset]?.types[entry.type];
@@ -97,6 +99,7 @@ const subclassFeatures = isSubclass
   pageSource={pageSource}
   wideHero={wideHero}
   loreLink={hero.loreLink ?? false}
+  reviewable={reviewable}
 >
   {Astro.slots.has('hero-top') ? (
     <slot name="hero-top" slot="hero-top" />
@@ -127,6 +130,7 @@ const subclassFeatures = isSubclass
     <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}
   <slot name="actions" slot="actions" />
+  {reviewable && <slot name="reviews" slot="reviews" />}
   <EntryTemplate
     slot="body"
     entry={entry}

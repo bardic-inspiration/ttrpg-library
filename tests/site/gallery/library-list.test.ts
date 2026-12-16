@@ -41,11 +41,14 @@ const cells = (html: string, name: string): string[] => {
   return [...row.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/g)].map((m) => textOf(m[1]!).trim());
 };
 
+/** An official entry's Rating cell: a dash, named for assistive technology. */
+const NOT_REVIEWED = "— Official entries aren't reviewed";
+
 describe('the library’s type lists (spec cases)', () => {
   it('creature/aboleth reads CR 10, Aberration, Large, AC 17, HP 150, SRD 5.2, under its subtitle', () => {
     const [, name, ...rest] = cells(list('creature'), 'Aboleth');
     expect(name).toBe('Aboleth Large Aberration, Lawful Evil');
-    expect(rest).toEqual(['10', 'Aberration', 'Large', '17', '150', 'SRD 5.2']);
+    expect(rest).toEqual(['10', 'Aberration', 'Large', '17', '150', NOT_REVIEWED, 'SRD 5.2']);
   });
 
   it('spell/acid-arrow reads Level 2, Evocation glyph, Action pill, no flags, Wz Wizard pill', () => {
@@ -56,7 +59,7 @@ describe('the library’s type lists (spec cases)', () => {
     expect(row).toContain('title="Wizard"');
     const [, name, ...rest] = cells(html, 'Acid Arrow');
     expect(name).toMatch(/^Acid Arrow Level 2 Evocation \(Wizard\)$/);
-    expect(rest).toEqual(['2', 'E Evocation', 'Action', '—', 'Wz Wizard', 'SRD 5.2']);
+    expect(rest).toEqual(['2', 'E Evocation', 'Action', '—', 'Wz Wizard', NOT_REVIEWED, 'SRD 5.2']);
   });
 
   it('item/flame-tongue shows its rarity dot', () => {

@@ -6,6 +6,7 @@
 import { ruleKey, ruleNames, rulePaths, type RulesData } from '#lib/rules.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
 import type { Registry } from '../gallery/config.ts';
+import { isReviewable } from '../reviews/rules.ts';
 
 /** One rule chip: the rule's name, and its section's path under the site base. */
 export interface RuleChip {
@@ -115,12 +116,35 @@ export const recentLine = (record: Pick<LandingRecord, 'source' | 'author'>): st
   record.author === 'publisher' ? record.source : `${record.source} · ${record.author}`;
 
 /** How many entries Recently added lists. */
-export const RECENT = 12;
+export const RECENT = 8;
 
-/** A ruleset's twelve most recently created entries, newest first, then by name. */
+/** How many entries Top rated lists. */
+export const TOP_RATED = 8;
+
+/** A ruleset's eight most recently created entries, newest first, then by name. */
 export function recentlyAdded(ruleset: string, records: LandingRecord[]): LandingRecord[] {
   return records
     .filter((r) => r.ruleset === ruleset)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
     .slice(0, RECENT);
+}
+
+/** What Top rated reads of one reviewable entry: its row, whose rating the island joins on. */
+export interface RatedCandidate {
+  /** The Collection's key, `<ruleset>/<type>/<id>`, which reviews carry. */
+  key: string;
+  type: string;
+  name: string;
+  path: string;
+  keyLine: string;
+  /** Its source line: the source, then "· by <author>". */
+  line: string;
+}
+
+/** A ruleset's reviewable (homebrew) entries, by name, as Top rated's candidates; official entries are never reviewed. */
+export function ratedCandidates(ruleset: string, records: LandingRecord[]): RatedCandidate[] {
+  return records
+    .filter((r) => r.ruleset === ruleset && isReviewable(r))
+    .map((r) => ({ key: `${r.ruleset}/${r.type}/${r.id}`, type: r.type, name: r.name, path: r.path, keyLine: r.keyLine, line: `${r.source} · by ${r.author}` }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }

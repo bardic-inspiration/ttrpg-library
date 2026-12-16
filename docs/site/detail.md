@@ -52,8 +52,10 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Components](components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/shared/copy-link.ts`). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` they share the
-     row's width. The page has no export controls of its own: the Collection's
+     (`copyLink` in `site/src/lib/shared/copy-link.ts`). A homebrew entry adds the
+     **rating link** ("★ 3.4 · 5 reviews ↓", or "No reviews yet ↓") to the Reviews section
+     ([Reviews](reviews.md#on-the-detail-page)). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` the buttons share the
+     row's width and the rating link takes its own row. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](../export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
      `RulesText` inside the hero and omitted from `.entry-body`.
@@ -124,6 +126,8 @@ the margin follows the sheet, its sections flowing in columns.
     adds a **Difficulty** section after its template
     ([Difficulty calculator](templates.md#difficulty-calculator)). A module's page opens
     with its structured summary, then renders its parts.
+- **The Reviews section** (homebrew entries only; [reviews.md](reviews.md#on-the-detail-page)) follows the body, under a
+  static `Reviews` heading (`#reviews`), before the provenance line.
 - **The provenance line** sits at the foot of the sheet, under a thin rule:
   created and updated dates, without naming the entry's source issues (an entry
   page links nothing on GitHub outside the contents sidebar's foot). An
@@ -137,8 +141,8 @@ the margin follows the sheet, its sections flowing in columns.
   rule):
   1. **On this page:** links to the body's top-level `h2` section headings
      (`bodyHeadings` in `site/src/lib/detail/detail.ts`, reusing existing section or
-     accordion ids and adding `section-<slug>` ids to bare headings) when there
-     are two or more, with a `2px` strong rule on the start edge that takes the
+     accordion ids and adding `section-<slug>` ids to bare headings), then Reviews on a homebrew
+     entry, when there are two or more, with a `2px` strong rule on the start edge that takes the
      type's accent on hover or focus.
   2. **Each label's links** ([content-model.md](../content-model.md#references)):
      forward refs and back-refs grouped under the ruleset's labels; a page

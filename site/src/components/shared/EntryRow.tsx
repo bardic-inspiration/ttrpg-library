@@ -7,6 +7,7 @@
 // with the query's match underlined.
 import type { ComponentChildren } from 'preact';
 import { highlightMatch } from '#site/lib/search/search.ts';
+import Rating from './Rating.tsx';
 import Tag from './Tag.tsx';
 import './shared.css';
 
@@ -28,6 +29,8 @@ interface EntryProps {
   overflow?: boolean;
   /** A control after the link. */
   action?: ComponentChildren;
+  /** A compact rating at the start of the row's line. */
+  rating?: { mean: number | null; count: number };
 }
 
 interface RefProps {
@@ -103,7 +106,7 @@ export default function EntryRow(props: EntryRowProps) {
       </li>
     );
   }
-  const { href, name, keyLine, line, type, rarity, source, overflow, action } = props;
+  const { href, name, keyLine, line, type, rarity, source, overflow, action, rating } = props;
   const cls = ['entry-row', source ? `entry-row--${source.official ? 'official' : 'homebrew'}` : '', action !== undefined ? 'entry-row--action' : '']
     .filter(Boolean)
     .join(' ');
@@ -112,7 +115,16 @@ export default function EntryRow(props: EntryRowProps) {
       <a href={href}>
         <span class="entry-row__name">{name}</span>
         {keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}
-        {line !== undefined && <span class="entry-row__line">{line}</span>}
+        {(line !== undefined || rating !== undefined) && (
+          <span class="entry-row__line">
+            {rating !== undefined && (
+              <span class="entry-row__rating">
+                <Rating mean={rating.mean} count={rating.count} />
+              </span>
+            )}
+            {line}
+          </span>
+        )}
         {source !== undefined && (
           <span class="entry-row__line entry-row__source">
             <Tag official={source.official} />

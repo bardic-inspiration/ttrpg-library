@@ -1,0 +1,66 @@
+@layer components {
+  /* A rating: the star, the mean, and the count; or the five-star row. */
+  .rating {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rating--compact {
+    font-size: var(--rating-size-compact);
+  }
+
+  .rating--large {
+    align-items: center;
+    font-size: var(--rating-size-large);
+  }
+
+  .rating__star {
+    color: var(--rating-star);
+
+    &:not([data-filled]) {
+      color: var(--rating-star-empty);
+    }
+  }
+
+  .rating__count,
+  .rating--none,
+  .rating__text {
+    color: var(--color-text-muted);
+  }
+
+  .rating__text {
+    font-size: var(--text-small);
+  }
+
+  .rating-input {
+    display: inline-flex;
+    gap: var(--space-3xs);
+  }
+
+  .rating-input__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--rating-input-size);
+    block-size: var(--rating-input-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--rating-star);
+    font-size: var(--rating-size-large);
+    cursor: pointer;
+
+    &:not([data-filled]) {
+      color: var(--rating-star-empty);
+    }
+  }
+
+  /* A rating at the start of an entry row's line. */
+  .entry-row__rating {
+    margin-inline-end: var(--space-2xs);
+  }
+}

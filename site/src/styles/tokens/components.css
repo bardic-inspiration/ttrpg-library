@@ -450,6 +450,21 @@
     --tag-subclass-text: var(--amber-700);
     --tag-save-color: var(--amber-700);
 
+    /* Ratings (docs/site/components.md#component-reference "Rating"). */
+    --rating-star: var(--tag-save-color);
+    --rating-star-empty: var(--color-text-muted);
+    --rating-size-compact: var(--text-small);
+    --rating-size-large: 1.5rem;
+    --rating-input-size: 2.75rem;
+
+    /* Reviews (docs/site/reviews.md#on-the-detail-page): the histogram's row and bar, and the rating link's row (its own on phones). */
+    --review-bar-label-width: 2.5rem;
+    --review-bar-count-width: 2rem;
+    --review-bar-height: 0.5rem;
+    --review-bar-radius: 0.25rem;
+    --review-summary-width: 24rem;
+    --detail-rating-basis: 100%;
+
     /* The type bar's widest on a source page. */
     --source-type-bar-width: var(--size-type-bar);
 
@@ -556,6 +571,7 @@
     --bookmark-dye-3: var(--pine-700);
     --source-card-min-width: var(--size-source-card-min);
     /* Recently added: each row's small spine, capped in the binding. */
+    --landing-pair-min-width: 24rem;
     --recent-spine-width: var(--size-recent-spine);
     --recent-spine-cap: var(--stroke-medium);
     --recent-spine-radius: var(--radius-1);
@@ -919,6 +935,7 @@
       --toolbar-filters-overflow: visible;
       --active-hint-display: flex;
       --detail-action-flex: 0 1 auto;
+      --detail-rating-basis: auto;
       --detail-nav-columns: minmax(0, 1fr) auto;
       --detail-nav-areas: 'breadcrumb pager' 'set-line set-line';
       --detail-pager-display: flex;
