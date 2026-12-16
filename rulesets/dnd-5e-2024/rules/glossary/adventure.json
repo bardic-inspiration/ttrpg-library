@@ -1,8 +1,0 @@
-{
-  "type": "glossary",
-  "id": "adventure",
-  "name": "Adventure",
-  "stats": {
-    "text": "An adventure is a series of encounters. A story emerges through playing them. *See also* \"{ref:glossary/encounter}.\""
-  }
-}

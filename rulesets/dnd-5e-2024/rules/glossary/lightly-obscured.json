@@ -1,8 +1,0 @@
-{
-  "type": "glossary",
-  "id": "lightly-obscured",
-  "name": "Lightly Obscured",
-  "stats": {
-    "text": "You have {ref:glossary/disadvantage} on Wisdom (Perception) checks to see something in a Lightly Obscured space. *See also* \"{ref:glossary/dim-light}\" and \"Playing the Game\" (\"Exploration\")."
-  }
-}

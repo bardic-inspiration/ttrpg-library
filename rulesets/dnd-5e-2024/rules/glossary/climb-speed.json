@@ -1,8 +1,0 @@
-{
-  "type": "glossary",
-  "id": "climb-speed",
-  "name": "Climb Speed",
-  "stats": {
-    "text": "A Climb Speed can be used in place of {ref:glossary/speed} to traverse a vertical surface without expending the extra movement normally associated with climbing. *See also* \"{ref:glossary/climbing}\" and \"Speed.\""
-  }
-}

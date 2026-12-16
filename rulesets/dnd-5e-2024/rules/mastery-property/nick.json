@@ -1,8 +1,0 @@
-{
-  "type": "mastery-property",
-  "id": "nick",
-  "name": "Nick",
-  "stats": {
-    "text": "When you make the extra attack of the Light property, you can make it as part of the {ref:glossary/attack} action instead of as a {ref:glossary/bonus-action}. You can make this extra attack only once per turn."
-  }
-}

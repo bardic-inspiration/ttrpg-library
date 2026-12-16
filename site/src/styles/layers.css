@@ -1,6 +1,0 @@
-/*
- * Cascade layer order (docs/styling.md#styling-system). Imported first, so every later file and
- * every component style lands in a declared layer. Component <style> blocks
- * wrap their rules in @layer components; overrides always wins.
- */
-@layer reset, tokens, base, layout, components, utilities, overrides;

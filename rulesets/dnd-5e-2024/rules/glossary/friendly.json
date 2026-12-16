@@ -1,9 +1,0 @@
-{
-  "type": "glossary",
-  "id": "friendly",
-  "name": "Friendly",
-  "stats": {
-    "tag": "attitude",
-    "text": "A Friendly creature views you favorably. You have {ref:glossary/advantage} on an ability check to influence a Friendly creature. *See also* \"{ref:glossary/influence}.\""
-  }
-}

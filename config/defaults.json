@@ -1,7 +1,0 @@
-{
-  "ruleset": "dnd-5e-2024",
-  "count": 5,
-  "author": "bardic-inspiration",
-  "gapFill": { "enabled": true, "count": 3 },
-  "validateRetries": 3
-}
