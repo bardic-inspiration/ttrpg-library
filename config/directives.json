@@ -1,5 +1,0 @@
-{
-  "timeline": { "options": { "numbers": "flag" }, "body": "list" },
-  "callout": { "options": { "title": "text" }, "body": "markdown" },
-  "rules-list": { "options": { "noun": "text" }, "body": "table" }
-}
