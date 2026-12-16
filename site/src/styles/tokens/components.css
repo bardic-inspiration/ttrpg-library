@@ -568,6 +568,7 @@
     --bookmark-dye-3: var(--pine-700);
     --source-card-min-width: var(--size-source-card-min);
     /* Recently added: each row's small spine, capped in the binding. */
+    --landing-pair-min-width: 24rem;
     --recent-spine-width: var(--size-recent-spine);
     --recent-spine-cap: var(--stroke-medium);
     --recent-spine-radius: var(--radius-1);
