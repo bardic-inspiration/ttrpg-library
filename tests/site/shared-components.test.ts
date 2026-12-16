@@ -23,6 +23,8 @@ import Toast from '#site/components/shared/Toast.astro';
 import { Chip, PressButton, Segmented, SortButton } from '#site/components/shared/Controls.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
 import Count from '#site/components/shared/Count.tsx';
+import Rating from '#site/components/shared/Rating.tsx';
+import RatingInput from '#site/components/shared/RatingInput.tsx';
 import CalloutAstro from '#site/components/shared/Callout.astro';
 import Slider from '#site/components/shared/Slider.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
@@ -335,6 +337,39 @@ describe('the shared components (docs/site/components.md#component-reference)', 
   it('renders a segmented control as a named group with its choice pressed', () => {
     const html = renderToString(h(Segmented, { label: 'Layout', value: 'b', onChange: () => {}, options: [{ value: 'a', children: 'A' }, { value: 'b', children: 'B' }] }));
     expect(html).toBe('<div class="segmented" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="false">A</button><button type="button" class="segmented__option" aria-pressed="true">B</button></div>');
+  });
+
+  it('renders a rating with its accessible text, the mean to one decimal, and a dash for none', () => {
+    const compact = renderToString(h(Rating, { mean: 4.2, count: 5 }));
+    expect(compact).toContain('4.2');
+    expect(compact).toContain('(5)');
+    expect(compact).toContain('<span class="visually-hidden">4.2 out of 5, 5 reviews</span>');
+    expect(renderToString(h(Rating, { mean: 4, count: 1 }))).toContain('4.0 out of 5, 1 review<');
+    const none = renderToString(h(Rating, { mean: null }));
+    expect(none).toContain('title="No ratings yet"');
+    expect(none).toContain('–');
+  });
+
+  it('fills the large rating to the nearest whole star', () => {
+    const filled = (mean: number) => (renderToString(h(Rating, { mean, size: 'large' })).match(/data-filled/g) ?? []).length;
+    expect(filled(0)).toBe(0);
+    expect(filled(3.4)).toBe(3);
+    expect(filled(3.5)).toBe(4);
+    expect(filled(5)).toBe(5);
+  });
+
+  it('renders a rating input as a named group with exactly the chosen star pressed', () => {
+    const html = renderToString(h(RatingInput, { value: 3, onChange: () => {}, label: 'Your rating' }));
+    expect(html).toContain('role="group" aria-label="Your rating"');
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
+    expect(renderToString(h(RatingInput, { value: 0, onChange: () => {}, label: 'x' }))).not.toContain('aria-pressed="true"');
+  });
+
+  it('renders an entry row’s rating only when given', () => {
+    const base = { href: '/x/', name: 'Cinder Hound' };
+    expect(renderToString(h(EntryRow, base))).not.toContain('rating');
+    expect(renderToString(h(EntryRow, { ...base, rating: { mean: 4.2, count: 5 } }))).toContain('4.2 out of 5, 5 reviews');
   });
 
   it('renders a sort button with its direction’s arrow only while its column is the sort', () => {

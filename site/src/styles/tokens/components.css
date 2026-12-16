@@ -450,6 +450,13 @@
     --tag-subclass-text: var(--amber-700);
     --tag-save-color: var(--amber-700);
 
+    /* Ratings (docs/site/components.md#component-reference "Rating"). */
+    --rating-star: var(--tag-save-color);
+    --rating-star-empty: var(--color-text-muted);
+    --rating-size-compact: var(--text-small);
+    --rating-size-large: 1.5rem;
+    --rating-input-size: 2.75rem;
+
     /* The type bar's widest on a source page. */
     --source-type-bar-width: var(--size-type-bar);
 
