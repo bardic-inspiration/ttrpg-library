@@ -39,6 +39,17 @@ Every homebrew entry's page (`/<ruleset>/<type>/<id>/`) has three review parts; 
 
 What the form area shows follows `reviewBlock`: a guest gets a sign-in button, a reader with none yet gets `ReviewForm`, an entry's author is told they can't review it, and a reader who has reviewed sees their own review. Every signed-in reader can Report another's review once; a moderator can also Hide it. A hidden review is a tombstone, "Removed by a moderator.", with no author, text, or rating. The section and the link don't print.
 
+### Lists
+
+Ratings are browser data, so a type list joins them onto its `library.json` records at view time (`withRatings` in `site/src/lib/gallery/ratings.ts`); nothing is written to `library.json`, an entry, or `config/types.json`. A record gains `rating` (the raw mean), `reviews` (the live count), and `ratingScore` (the weighted rating from `summary.ts`) as pseudo-paths, so the filter, the sorts, and the cells read them as they read a facet, and a new review changes the list with no reload. The detail pager joins them too, so a saved `f.rating` filter keeps its set.
+
+A type with at least one homebrew entry (`FacetData.reviewable`, from the build) gets, and any other type has none of:
+
+- **A Rating column** after the type's own columns and before Source: the compact `Rating` for an entry with reviews, a dash otherwise ("No reviews yet", or "Official entries aren't reviewed"). It has no priority, so a narrow table never hides it.
+- **A rating in the card foot**, after the tag and source, for an entry with reviews.
+- **A Rating filter**, a segmented control of Any, 3★+, and 4★+ on the raw mean, written `f.rating=3` or `f.rating=4`. While it's active, official and unreviewed entries are out of the results. Its chip reads "Rating 4★+".
+- **Rating and Reviews sorts.** Rating orders by the weighted score, so many reviews at a slightly lower mean beat a few at a perfect one; Reviews orders by count. An entry with no reviews goes last in either direction, and a header click opens either sort descending.
+
 ### The formula
 
 `summary.ts` is the only place a mean, histogram, or score is computed. `summarize` counts live reviews. Entries are ranked by a weighted rating, `(v / (v + m)) * R + (m / (v + m)) * C`: `v` is the entry's review count, `R` its mean, `C` the mean of all live reviews, and `m` is `RATING_PRIOR_WEIGHT`. An entry needs `MIN_REVIEWS_RANKED` live reviews to rank; below that it shows its mean but is left out. `rankedEntries` orders by score, then count, then name.

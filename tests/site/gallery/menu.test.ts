@@ -61,6 +61,7 @@ describe('the active type’s filters (spec cases)', () => {
       ['Size', 'chips'],
       ['Damage immunities', 'combobox'],
       ['Condition immunities', 'combobox'],
+      ['Rating', 'segmented'],
     ]);
     expect(valuesOf(filter(filters, 'Creature type')).find((v) => v.key === 'dragon')).toMatchObject({ label: 'Dragon', selected: true });
   });
@@ -104,9 +105,9 @@ describe('the active type’s filters (spec cases)', () => {
     expect(results('?f.type=equipment&f.ruleset=dnd-5e-2024&f.stats.group=other-tools')).toContain('astronomers-tools');
   });
 
-  it('shows only Sources for module/library-anomalies, a type with no filters', () => {
+  it('shows only Sources and Rating for module/library-anomalies, a type with no facet filters', () => {
     const menu = menuAt('?f.type=module&f.ruleset=dnd-5e-2024');
-    expect(menu.filters).toEqual([]);
+    expect(menu.filters.map((n) => n.def.label)).toEqual(['Rating']);
     expect(results('?f.type=module&f.ruleset=dnd-5e-2024')).toContain('library-anomalies');
   });
 
@@ -173,8 +174,8 @@ describe('each control', () => {
   it('shows a filter only when some entry of the type has a value for it, or it’s active', () => {
     const bare = [record({ id: 'x', facets: { 'stats.cr': 1 } })];
     const config = galleryConfig(reg, data);
-    expect(libraryMenu(config, parseQuery(whole(''), config), bare).filters.map((n) => n.def.label)).toEqual(['CR']);
-    expect(libraryMenu(config, parseQuery(whole('?f.stats.size=tiny'), config), bare).filters.map((n) => n.def.label)).toEqual(['CR', 'Size']);
+    expect(libraryMenu(config, parseQuery(whole(''), config), bare).filters.map((n) => n.def.label)).toEqual(['CR', 'Rating']);
+    expect(libraryMenu(config, parseQuery(whole('?f.stats.size=tiny'), config), bare).filters.map((n) => n.def.label)).toEqual(['CR', 'Size', 'Rating']);
   });
 });
 

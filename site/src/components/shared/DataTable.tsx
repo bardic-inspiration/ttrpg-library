@@ -11,6 +11,7 @@ import { NAME, SOURCE, type ColumnDef, type FilterDef, type LibraryRecord, type 
 import { cell, groupRecords, headerSort, isHomebrew, sortable, type Cell } from '#site/lib/gallery/list.ts';
 import { collectionKey } from '#site/lib/collection/store.ts';
 import Bookmark from './Bookmark.tsx';
+import Rating from './Rating.tsx';
 import Die from '#site/icons/Die.tsx';
 import { Chip, SortButton } from './Controls.tsx';
 import Tag from './Tag.tsx';
@@ -111,6 +112,7 @@ const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) 
       ))}
     </span>
   ),
+  rating: (value) => (value.mean === null ? <span class="list-table__missing" title={value.title}>—<span class="visually-hidden">{value.title}</span></span> : <Rating mean={value.mean} count={value.count} />),
   text: (value) => <>{value.text}</>,
   html: (value) => <span dangerouslySetInnerHTML={{ __html: value.html }} />,
   link: (value) => (
@@ -164,7 +166,7 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
         </th>
         {columns.map((column, i) => {
           const value = cell(column, record);
-          const numeric = value.kind === 'text' && value.numeric;
+          const numeric = (value.kind === 'text' && value.numeric) || value.kind === 'rating';
           return (
             <td
               key={column.path}
@@ -201,7 +203,7 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
               path={sortable(column) ? column.path : undefined}
               sort={sort}
               onSort={onSort}
-              extra={`${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' ? ' list-table__number' : ''}`}
+              extra={`${priorityClass(column.priority)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' || column.rating ? ' list-table__number' : ''}`}
             />
           ))}
           <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra=" list-table__source list-table__col--p1" />
