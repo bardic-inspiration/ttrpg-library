@@ -225,6 +225,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     });
     const linked: RefEntry = { file, ruleset: entry.ruleset, type: entry.type, id: entry.id };
     if (typeof entry.description === 'string') linked.description = entry.description;
+    if (Array.isArray(entry.requires)) linked.requires = entry.requires as { ref: string; note?: string }[];
     linkable.push(linked);
     sources.set(`${entry.ruleset}:${entryKey(entry)}`, typeof entry.source === 'string' ? entry.source : undefined);
     const pathError = checkPath({ ...entry, file: contentFile });

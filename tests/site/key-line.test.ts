@@ -79,4 +79,15 @@ describe('a key line', () => {
     expect(keyLine(book, { ...info, type: 'other' }, { 'stats.tier': 2, 'stats.kind': 'arcane' })).toBe('Thing');
     expect(keyLine(undefined, info, { 'stats.tier': 2, 'stats.kind': 'arcane' })).toBe('Thing');
   });
+
+  it('formats variant-rule key lines with mode and domain, and appends optional complexity when present', () => {
+    const vrFields: FilterDef[] = [
+      { path: 'stats.mode', label: 'Relationship', kind: 'enum', labels: { replaces: 'Replaces', expands: 'Expands' } },
+      { path: 'stats.domain', label: 'Domain', kind: 'enum', labels: { exploration: 'Exploration', combat: 'Combat' } },
+      { path: 'stats.complexity', label: 'Complexity', kind: 'enum', labels: { moderate: 'Moderate' } },
+    ];
+    const vrInfo = { type: 'variant-rule', label: 'Variant Rule', fields: vrFields };
+    expect(keyLine(phrases, vrInfo, { 'stats.mode': 'replaces', 'stats.domain': 'exploration', 'stats.complexity': 'moderate' })).toBe('Replaces · Exploration · Moderate');
+    expect(keyLine(phrases, vrInfo, { 'stats.mode': 'expands', 'stats.domain': 'combat' })).toBe('Expands · Combat');
+  });
 });

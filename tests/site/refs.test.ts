@@ -14,6 +14,9 @@ describe('dnd-5e-2024 ref labels (docs/content-model.md#references)', () => {
     expect(labels('item', 'stats.spells[0].spell')).toEqual({ forward: 'Casts', back: 'Cast by' });
     expect(labels('creature', 'stats.spellcasting.perDay.1[0]')).toEqual({ forward: 'Casts', back: 'Cast by' });
     expect(labels('creature', 'stats.gear[2]')).toEqual({ forward: 'Gear', back: 'Carried by' });
+    expect(labels('spell', 'requires[0]')).toEqual({ forward: 'Requires', back: 'Required by' });
+    expect(labels('variant-rule', 'stats.affects[0]')).toEqual({ forward: 'Affects', back: 'Affected by' });
+    expect(labels('variant-rule', 'stats.sections[0].entries[1]')).toEqual({ forward: 'Includes', back: 'Appears in' });
     expect(labels('spell', 'stats.somethingElse')).toEqual({ forward: 'References', back: 'Referenced by', generic: true });
   });
 });

@@ -30,6 +30,7 @@ import RulesText from '../templates/parts/RulesText.astro';
 import SubclassLevelTrack from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassLevelTrack.astro';
 import SubclassParentBand from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassParentBand.astro';
 import SubclassSiblings from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassSiblings.astro';
+import VariantRuleGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/VariantRuleGlanceStrip.astro';
 import EntryFrame from './EntryFrame.astro';
 
 interface Props {
@@ -120,6 +121,8 @@ const subclassFeatures = isSubclass
     <CharacterGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
   ) : hero.footer === 'module-glance' ? (
     <ModuleGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
+  ) : hero.footer === 'variant-rule-glance' ? (
+    <VariantRuleGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
   ) : hero.footer === 'subclass-track' && subclassParent ? (
     <SubclassLevelTrack slot="hero-footer" parent={subclassParent} features={subclassFeatures} ruleset={entry.ruleset} />
   ) : null}

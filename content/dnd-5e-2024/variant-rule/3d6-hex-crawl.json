@@ -1,0 +1,60 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's 5e Variants",
+  "author": "bardic-inspiration",
+  "type": "variant-rule",
+  "id": "3d6-hex-crawl",
+  "name": "3D6 Hex Crawl",
+  "summary": "A procedural hex-crawl system where three players each roll a d6—Terrain, Risk, and Chaos—to prompt compounding wilderness encounters.",
+  "description": "3D6 Hex Crawl is an attempt to make a procedural generation system for TTRPG exploration. Unlike a static dice table with premade encounters, the 3D6 system involves multiple vectors with compounding results. Every time the adventuring party enters a new hex on the map, three players each contribute a random number, which together form a prompt for the DM to generate a new encounter on the fly. The D6s are content-agnostic, and each new iteration is influenced by its predecessors, forming a chain of novel and exciting zones in any uncharted world map. The purpose of this system is to engage and inspire.",
+  "requires": [
+    {
+      "ref": "variant-rule/extreme-weather-rules",
+      "note": "used when watches roll severe weather"
+    }
+  ],
+  "stats": {
+    "mode": "replaces",
+    "domain": "exploration",
+    "complexity": "moderate",
+    "affects": [
+      "Wilderness travel pace and navigation",
+      {
+        "ref": "condition/exhaustion",
+        "note": "forces Slow pace and adds +1 Chaos per level"
+      }
+    ],
+    "sections": [
+      {
+        "id": "dice-rolls",
+        "title": "Dice Rolls",
+        "kind": "procedure",
+        "text": "Upon entering a new hex, ask for 3d6: **Terrain**, **Risk**, and **Chaos**.\n\n:::rules-list noun=\"die\"\n| Vector | Role | Effect |\n|---|---|---|\n| Terrain | Physical and spatial characteristics | Determines the spatial relationships the adventurers experience. How this translates into scenery depends on the landscape through which they are traveling; Terrain rolls do not dictate the type of land they encounter. |\n| Risk | Likelihood and intensity of danger | Higher rolls mean more dangerous encounters; lower rolls mean safety. Risk can take many forms, from an ambush to a rickety bridge across rapids, or even the temptation to divulge a secret. |\n| Chaos | Boon or burden of luck | Determines whether luck favors or punishes the party, adding uncertainty rather than advantages from perceptiveness or strategy. Higher Chaos means bad luck, lower Chaos means good luck, and moderate Chaos means no luck at all. |\n:::"
+      },
+      {
+        "id": "movement",
+        "title": "Movement",
+        "kind": "rule",
+        "text": "The party can choose to move at one of three different paces:\n\n| Pace | Speed | Risk Modifier |\n|---|---|---|\n| Slow | 2 watches per hex | −1 Risk |\n| Normal | 1 watch per hex | — |\n| Fast | 1 watch per 2 hexes | +1 Risk |\n\n- **Mounted.** When mounted, double all speeds.\n- **Exhaustion.** When affected by {ref:condition/exhaustion}, the party must move at a Slow pace without advantages, and has +1 Chaos for each level of exhaustion.\n- **Passing Through.** When moving multiple hexes in one round, you may opt to roll a Terrain die for the passed-through hex for narrative purposes, but this does not count toward any Combinations."
+      },
+      {
+        "id": "combinations",
+        "title": "Combinations",
+        "kind": "options",
+        "text": "When players roll the same number multiple times in the same category, they get a special encounter. Consider basing the special aspects of the encounter on the dimension rolled.\n\n:::rules-list noun=\"combination\"\n| Tier | Odds | Encounter & Rewards | Combat CR |\n|---|---|---|---|\n| Normal | — | Standard encounter. | Easy, Medium, or Hard CR |\n| Uncommon | 1/6 | A curious encounter, and a chance at a minor magical prize or valuable item. | Hard CR |\n| Rare | 1/36 | A wondrous encounter, and a chance at a valuable artefact or powerful advantage. Boons are significant, and challenges are dangerous. | Deadly CR |\n| Very Rare | 1/216 | A transformative encounter, and a chance at a game-changing effect or item. Consider an encounter that requires the party to make a decision with lasting outcomes, and artefacts with lasting significance in the story. | Deadly CR + 2; consider a persistent enemy the players cannot defeat until they level up and/or complete a quest |\n| Legendary | 1/1296 | A mythic encounter, and a chance at a world-changing and/or campaign-defining outcome. Consider beginning a longer adventure based on what happens in this place (such as a portal to another plane, or finding themselves between two warring deities), and artefacts that shape the world around them and become defining elements of the story. | Consider a persistent enemy the players cannot defeat until they level up at least 3–5 times and/or complete a series of quests |\n:::"
+      },
+      {
+        "id": "example",
+        "title": "Example",
+        "kind": "example",
+        "text": ":::timeline numbers\n- **Watch 1 (3T, 5R, 6C).** The party arrives at a crossroads next to a river (3T). Guarding the bridge is a group of four highwaymen (5R) — CR 4. Just as they are about to defeat the highwaymen in combat, a fisherman floats by on the river and witnesses the battle (6C).\n- **Watch 2 (1T, 5R, 4C — Uncommon encounter on the Risk dimension).** Further up the road, the party encounters a small village (1T). At the gate are more soldiers wearing similar insignia to the highwaymen on the road (5R). The villagers have been warned, and inside, crossbowmen are ready for an ambush — they are protecting a sizable hoard of gold and Elven jewels (Uncommon) — CR 6.\n- **Watch 3 (4T, 5R, 1C — Rare encounter on the Risk dimension).** Beyond the village lies a small glade of trees (4T). Inside, the party encounters a moss-covered statue of a dryad ringed with standing stones, and senses the presence of foul magic (5R). In the left eye socket of the statue is a brilliant ruby the size of a walnut; however, dislodging it unleashes the vengeful spirit of the Gladewarden (Rare) — CR 8. With a successful Persuasion check (DC 15), the party is able to convince the Gladewarden to grant them safe passage in exchange for shattering the cursed ruby that had bound it to the statue for centuries. Releasing the ruby’s magic grants them uncanny vitality, giving +2 to Constitution for 7 days.\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

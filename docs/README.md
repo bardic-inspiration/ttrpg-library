@@ -26,6 +26,7 @@ at the `v1.0.0` tag.
 | [`site/search.md`](site/search.md) | Search, Recent Searches, hover previews | Working on search or previews |
 | [`site/gallery.md`](site/gallery.md) | The Library page, key lines | Working on filters, the table, cards, or the preview pane |
 | [`site/collection.md`](site/collection.md) | The Collection | Working on the drawer, print, or export actions |
+| [`site/auth.md`](site/auth.md) | Accounts, profiles, and partitioned storage | Working on authentication, profile tiers, or user-scoped browser storage |
 | [`site/detail.md`](site/detail.md) | The detail page | Working on an entry's page |
 | [`site/templates.md`](site/templates.md) | Templates, parts, the difficulty calculator | Working on how an entry renders |
 | [`site/create.md`](site/create.md) | The create page: drafts, opening entries, problems, form modules | Working on the create forms |

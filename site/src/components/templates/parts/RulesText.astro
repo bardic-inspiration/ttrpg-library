@@ -28,9 +28,11 @@ interface Props {
   directives?: boolean;
   /** Render lists of two or more items as a timeline (a part type that takes the list default). */
   lists?: boolean;
+  /** Draw dice icons inside pipe-table cells, leaving body prose as plain text. */
+  tableDice?: boolean;
 }
 
-const { text, label, class: className, refs, directives = false, lists = false } = Astro.props;
+const { text, label, class: className, refs, directives = false, lists = false, tableDice = false } = Astro.props;
 const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
 const plain = refs?.plain === true;
 
@@ -46,27 +48,27 @@ if (directives || lists) {
   const segments = lists ? base.flatMap((segment) => (segment.kind === 'markdown' ? listTimelines(segment.text) : [segment])) : base;
   for (const segment of segments) {
     if (segment.kind === 'markdown') {
-      views.push({ kind: 'html', html: renderMarkdown(segment.text, refs) });
+      views.push({ kind: 'html', html: renderMarkdown(segment.text, refs, { tableDice }) });
     } else if (segment.name === 'timeline') {
       const numbers = segment.options.numbers === true;
       if (plain) {
         // The list as a list: an <ol> with `numbers`, else a <ul>, however it's written.
-        views.push({ kind: 'html', html: renderMarkdown(segment.body, refs, { ordered: numbers }) });
+        views.push({ kind: 'html', html: renderMarkdown(segment.body, refs, { ordered: numbers, tableDice }) });
       } else {
         const list = new Lexer().lex(segment.body).find((t): t is Tokens.List => t.type === 'list');
-        views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs)) });
+        views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs, { tableDice })) });
       }
     } else if (segment.name === 'rules-list') {
       const noun = typeof segment.options.noun === 'string' ? segment.options.noun : 'item';
-      const html = renderMarkdown(segment.body, refs);
+      const html = renderMarkdown(segment.body, refs, { tableDice });
       if (plain) views.push({ kind: 'html', html });
       else views.push({ kind: 'rules-list', items: tableListItems(segment.body, refs ?? { names: new Map(), ruleset: '' }), noun, html });
     } else if (segment.name === 'callout') {
       const title = typeof segment.options.title === 'string' ? segment.options.title : undefined;
       if (plain) {
         const bold = title ? `**${escapeMarkdown(title)}**\n\n` : '';
-        views.push({ kind: 'html', html: renderMarkdown(bold + segment.body, refs) });
-      } else views.push({ kind: 'callout', title, html: renderMarkdown(segment.body, refs) });
+        views.push({ kind: 'html', html: renderMarkdown(bold + segment.body, refs, { tableDice }) });
+      } else views.push({ kind: 'callout', title, html: renderMarkdown(segment.body, refs, { tableDice }) });
     }
   }
 }

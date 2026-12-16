@@ -1,10 +1,16 @@
-// The Collection (docs/site/gallery.md#gallery "Collection and set actions"): the entries a reader has gathered
+// The Collection (docs/site/collection.md#the-collection): the entries a reader has gathered
 // to print or download, in the order they were added. It lives in the browser's local storage,
-// keyed by `<ruleset>/<type>/<id>`, so it survives page changes and reloads. Every read and write
+// keyed by `<ruleset>/<type>/<id>`, partitioned per signed-in profile with the signed-out guest
+// partition kept under `ttrpg-library:cart` so existing Collections survive. Every read and write
 // is wrapped: with storage blocked, the Collection lasts only for the page. It isn't in the URL.
+import { AUTH_SESSION_KEY } from '#site/lib/auth/local-provider.ts';
+import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
+import { scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 
-/** The local storage key the Collection is kept under. */
+/** The local storage key the signed-out guest Collection is kept under. */
 export const COLLECTION_STORAGE_KEY = 'ttrpg-library:cart';
+/** Storage namespace used for user-partitioned Collections. */
+export const COLLECTION_NAMESPACE = 'cart';
 /** Dispatched on `window` whenever this page changes the Collection. */
 export const COLLECTION_EVENT = 'ttrpg-library:cart';
 
@@ -17,8 +23,13 @@ export interface CollectionStore {
 /** An entry's Collection key: `<ruleset>/<type>/<id>`. */
 export const collectionKey = (entry: { ruleset: string; type: string; id: string }): string => `${entry.ruleset}/${entry.type}/${entry.id}`;
 
-// The page's own copy, which is the whole collection while storage is blocked.
-let pageCollection: string[] = [];
+/** Storage key for the active profile's Collection (or the guest Collection when signed out). */
+export function collectionStorageKey(scope?: PartitionScope): string {
+  return scopedKey(COLLECTION_NAMESPACE, { scope, guestKey: COLLECTION_STORAGE_KEY });
+}
+
+// Per-partition in-memory copies, which hold the Collection while storage is blocked.
+const pageCollections = new Map<string, string[]>();
 
 function browserStore(): CollectionStore | null {
   try {
@@ -35,28 +46,59 @@ function parse(raw: string | null): string[] {
   return [...new Set(value.filter((key): key is string => typeof key === 'string'))];
 }
 
-/** The Collection's keys, in the order they were added. */
-export function readCollection(store: CollectionStore | null = browserStore()): string[] {
+function readKey(storageKey: string, store: CollectionStore | null): string[] {
   if (store) {
     try {
-      pageCollection = parse(store.getItem(COLLECTION_STORAGE_KEY));
+      const parsed = parse(store.getItem(storageKey));
+      pageCollections.set(storageKey, parsed);
+      return [...parsed];
     } catch {
       // Storage is blocked or holds something unreadable: keep the page's copy.
     }
   }
-  return [...pageCollection];
+  return [...(pageCollections.get(storageKey) ?? [])];
 }
 
-/** Replaces the Collection, and tells this page's listeners. */
-export function writeCollection(keys: string[], store: CollectionStore | null = browserStore()): string[] {
-  pageCollection = [...new Set(keys)];
+function writeKey(storageKey: string, keys: string[], store: CollectionStore | null): string[] {
+  const unique = [...new Set(keys)];
+  pageCollections.set(storageKey, unique);
   try {
-    store?.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(pageCollection));
+    store?.setItem(storageKey, JSON.stringify(unique));
   } catch {
     // Storage is blocked: the Collection lasts only for the page.
   }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(COLLECTION_EVENT));
-  return [...pageCollection];
+  return [...unique];
+}
+
+/** The active partition's Collection keys, in the order they were added. */
+export function readCollection(store: CollectionStore | null = browserStore()): string[] {
+  return readKey(collectionStorageKey(), store);
+}
+
+/** Replaces the active partition's Collection, and tells this page's listeners. */
+export function writeCollection(keys: string[], store: CollectionStore | null = browserStore()): string[] {
+  return writeKey(collectionStorageKey(), keys, store);
+}
+
+/** Reads the signed-out guest Collection regardless of who is currently signed in. */
+export function readGuestCollection(store: CollectionStore | null = browserStore()): string[] {
+  return readKey(COLLECTION_STORAGE_KEY, store);
+}
+
+/**
+ * Copies the guest Collection's entries into `userId`'s Collection, preserving any entries
+ * already in that user's Collection. Returns how many entries were added.
+ */
+export function copyGuestCollectionToUser(userId: string, store: CollectionStore | null = browserStore()): number {
+  const guestKeys = readKey(COLLECTION_STORAGE_KEY, store);
+  if (guestKeys.length === 0) return 0;
+  const targetKey = collectionStorageKey({ kind: 'user', userId });
+  const existing = readKey(targetKey, store);
+  const have = new Set(existing);
+  const added = guestKeys.filter((key) => !have.has(key));
+  if (added.length > 0) writeKey(targetKey, [...existing, ...added], store);
+  return added.length;
 }
 
 /** Adds an entry to the end of the Collection, or removes it. */
@@ -82,23 +124,27 @@ export function pruneCollection(known: ReadonlySet<string>, store: CollectionSto
 }
 
 /**
- * Calls `listener` whenever the Collection changes, in this page or another tab. Returns the
- * unsubscribe function.
+ * Calls `listener` whenever the active Collection changes—in this page, in another tab, or
+ * because the signed-in profile changed. Returns the unsubscribe function.
  */
 export function onCollectionChange(listener: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
   const onStorage = (event: StorageEvent) => {
-    if (event.key === COLLECTION_STORAGE_KEY || event.key === null) listener();
+    if (event.key === null || event.key === collectionStorageKey() || event.key === AUTH_SESSION_KEY) {
+      listener();
+    }
   };
   window.addEventListener(COLLECTION_EVENT, listener);
+  window.addEventListener(AUTH_EVENT, listener);
   window.addEventListener('storage', onStorage);
   return () => {
     window.removeEventListener(COLLECTION_EVENT, listener);
+    window.removeEventListener(AUTH_EVENT, listener);
     window.removeEventListener('storage', onStorage);
   };
 }
 
-/** Resets the page's copy; for tests. */
+/** Resets all in-page copies; for tests. */
 export function resetPageCollection(): void {
-  pageCollection = [];
+  pageCollections.clear();
 }

@@ -70,7 +70,8 @@ the margin follows the sheet, its sections flowing in columns.
       body (`omitIntro`). On a character page (`CharacterGlanceStrip.astro`),
       its six combat lines (Armor Class, Hit Points, Initiative, Speed,
       Proficiency Bonus, Passive Perception) in one row, three across below
-      `48rem`.
+      `48rem`. On a variant rule page (`VariantRuleGlanceStrip.astro`),
+      Relationship, Domain, optional Complexity, Affects Core Rules, and Requires.
   11. **Subclass level track** (`SubclassLevelTrack.astro`, in `hero-footer` on
       a subclass page when its parent class resolves): 20 cells (`1..20`,
       scrollable on narrow viewports) jumping to `#class-feature-<first>` at
@@ -161,8 +162,10 @@ the margin follows the sheet, its sections flowing in columns.
        across "Cast by" and "Referenced by" spanning two or more display
        categories consolidate into one **Referenced by** section with
        category tabs (`Tabs`), omitting the section-level count because each tab
-       carries its own count; a single-category back-link stays an untabbed
-       list. Each list or tab holds the page's own source's entries first, then
+       carries its own count; **Required by** likewise groups entries into
+       category tabs when they span two or more display categories; a
+       single-category back-link stays an untabbed list. Each list or tab holds
+       the page's own source's entries first, then
        entries from other sources, which read in their source's color (green
        for official, brown for homebrew) with a second line holding an
        "Official" or "Homebrew" tag and the source's name. With JavaScript, the

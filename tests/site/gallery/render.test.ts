@@ -131,6 +131,7 @@ describe('the list', () => {
       'dnd-5e-2024/feat': ['stats.category'],
       'dnd-5e-2024/item': ['stats.category'],
       'dnd-5e-2024/spell': ['stats.level', 'stats.school'],
+      'dnd-5e-2024/variant-rule': ['stats.mode', 'stats.domain', 'stats.complexity'],
     });
   });
 });

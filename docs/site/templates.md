@@ -8,8 +8,9 @@ The templates that render every entry, their parts, and the difficulty calculato
 
 ### Templates
 
-- Seven page templates have a component of their own: `character-profile`, `class-page`,
-  `encounter-page`, `map-page`, `module-page`, `species-page`, and `subclass-page`. Every other
+- Eight page templates have a component of their own: `character-profile`, `class-page`,
+  `encounter-page`, `map-page`, `module-page`, `species-page`, `subclass-page`, and
+  `variant-rule-page`. Every other
   type's sheet is one `StatBlockTemplate`, which renders `StatBlockView`, driven by a config in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` keyed by
   the registry's `template` name (`background-card`, `condition-card`, `creature-stat-block`,
   `equipment-card`, `feat-card`, `item-card`, `spell-card`), plus a `generic` fallback that renders
@@ -63,6 +64,15 @@ The templates that render every entry, their parts, and the difficulty calculato
     category and where it came from ("Origin Feat · from Soldier"), its note joining its name, and
     any class options as a line.
   The detail page adds the Lore and the "Added" line, as for every type.
+- **Variant rule page** (`variant-rule-page`, `VariantRulePage.astro` in
+  `site/src/rulesets/dnd-5e-2024/templates/`): renders `VariantRuleGlanceStrip` in
+  `hero-footer` on screen (and `Facts` in print, capture, and embedded mode),
+  then ordered sections anchored at `#section-<id>` on screen. Each section
+  renders through `RulesText` with directives and `tableDice` enabled (pipe-table
+  cells draw dice icons via `withDice`, capped at two repeated icons so `3d6`
+  renders as `3` plus the d6 icon, while body prose stays plain text), followed
+  by optional `section.entries` as ref rows or embedded cards. In print and
+  capture, `LoreBlock` renders `description`.
 - **`LoreBlock`** is the description a page type shows as italic, muted lore in print and capture
   (characters, encounters, modules, maps); the detail page shows the description itself. `.flow`
   is the utility that spaces a container's children.

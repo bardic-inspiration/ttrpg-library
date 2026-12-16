@@ -6,7 +6,8 @@
     "chapters": [
       { "label": "Bestiary & magic", "types": ["creature", "spell", "item"] },
       { "label": "Character options", "types": ["class", "subclass", "species", "background", "feat"] },
-      { "label": "Adventures", "types": ["module", "map", "encounter", "character"] }
+      { "label": "Adventures", "types": ["module", "map", "encounter", "character"] },
+      { "label": "Variant Rules", "types": ["variant-rule", "condition", "equipment"] }
     ],
     "quickReference": [
       { "label": "Conditions", "type": "condition" },
@@ -422,6 +423,51 @@
           { "path": "stats.class", "control": "checkboxes" }
         ],
         "similar": { "match": ["stats.class"] }
+      },
+      "variant-rule": {
+        "label": "Variant Rule",
+        "plural": "Variant Rules",
+        "spine": { "width": "m" },
+        "template": "variant-rule-page",
+        "textDirectives": { "allow": ["timeline", "callout", "rules-list"] },
+        "guideline": "rulesets/dnd-5e-2024/guidelines/variant-rule.md",
+        "facets": [
+          {
+            "path": "stats.mode",
+            "label": "Relationship",
+            "kind": "enum",
+            "vocabulary": "variantRuleMode",
+            "order": ["expands", "modifies", "replaces"]
+          },
+          {
+            "path": "stats.domain",
+            "label": "Domain",
+            "kind": "enum",
+            "vocabulary": "variantRuleDomain",
+            "order": ["combat", "exploration", "downtime", "environment", "magic", "character", "social"]
+          },
+          {
+            "path": "stats.complexity",
+            "label": "Complexity",
+            "kind": "enum",
+            "vocabulary": "variantRuleComplexity",
+            "order": ["light", "moderate", "crunchy"]
+          }
+        ],
+        "defaultSort": "name:asc",
+        "columns": [
+          { "path": "stats.mode", "label": "Relationship" },
+          { "path": "stats.domain" },
+          { "path": "stats.complexity", "priority": 1 }
+        ],
+        "view": "cards",
+        "filters": [
+          { "path": "stats.mode", "control": "chips" },
+          { "path": "stats.domain", "control": "chips" },
+          { "path": "stats.complexity", "control": "chips" }
+        ],
+        "summaryField": "stats.mode",
+        "gapBuckets": [{ "path": "stats.mode", "enum": ["expands", "modifies", "replaces"] }]
       }
     }
   }

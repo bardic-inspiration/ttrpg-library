@@ -61,9 +61,11 @@ records `library.json` lists: every entry of a registered type. It holds, in ord
 3. **The chapters**: the ruleset's types with entries, under the registry's
    `chapters` groups, each heading in letter-spaced capitals, each type by its
    `plural` with a swatch of its accent and its count of entries (every
-   source), linking to `/<ruleset>/<type>/`. A type with entries that no group
-   names goes under a last "Variant Rules" group in registry order, so a new type
-   always shows (`dnd-5e-2024`'s conditions and equipment do). A group with no type that has
+   source), linking to `/<ruleset>/<type>/`. A ruleset's `chapters` may place
+   `variant-rule` alongside rules extensions (`dnd-5e-2024` defines **Variant Rules**
+   with `variant-rule`, `condition`, and `equipment`), and any type with entries
+   that no group names goes under a last "Variant Rules" group in registry
+   order, so a new type always shows. A group with no type that has
    entries is left out.
 4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
    with its count of sections (the top-level items of its table of contents)
@@ -132,6 +134,11 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   page, the drawer loads `library.json` when it first needs the Collection's
   entries, so entries the library no longer has drop out of it. It needs
   JavaScript, so it renders once the island hydrates.
+- **The Account control** ([Accounts and Profiles](auth.md#shell-controls-and-profile-page))
+  sits beside the Collection button in the top bar from `56rem` up (`AccountMenu`)
+  and moves into the contents hamburger drawer below `56rem` (`DrawerAccount`) so
+  the mobile top bar stays uncrowded. It needs JavaScript, so it renders once its
+  island hydrates.
 - The gallery and the header talk through a window event
   (`site/src/lib/data/library-view.ts`): the gallery publishes the records it
   loaded, and the header reads the Collection's entries from them.

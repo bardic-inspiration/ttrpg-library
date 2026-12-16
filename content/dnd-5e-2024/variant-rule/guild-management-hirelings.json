@@ -1,0 +1,53 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's 5e Variants",
+  "author": "bardic-inspiration",
+  "type": "variant-rule",
+  "id": "guild-management-hirelings",
+  "name": "Guild Management: Hirelings",
+  "summary": "Recruit skilled hirelings to a guild roster, assign them to multi-day tasks, roll challenges, and collect loot between sessions.",
+  "description": "As leaders of a guild or other organization, you have the power to command hirelings to advance tasks in between sessions.",
+  "stats": {
+    "mode": "expands",
+    "domain": "downtime",
+    "complexity": "crunchy",
+    "sections": [
+      {
+        "id": "the-basics",
+        "title": "The Basics",
+        "kind": "procedure",
+        "text": "Between sessions, guild leaders manage their roster through five steps:\n\n:::timeline numbers\n- **Recruit.** Recruit hirelings with different skills to a roster.\n- **Assign.** Assign them to tasks with different requirements.\n- **Pay.** Pay the hirelings to do stuff.\n- **Roll.** Roll dice for daily and completion challenges.\n- **Collect.** Collect loot and experience rewards.\n:::"
+      },
+      {
+        "id": "hirelings",
+        "title": "Rules — Hirelings",
+        "kind": "rule",
+        "text": "Hirelings are stored in the **Guild Roster**. When idle, hirelings may be assigned to any task, though each hireling may only focus on one task at a time.\n\n- **Salary.** Each hireling has a salary, paid in coinage per day.\n- **Skills.** Hirelings have skills, which govern their abilities to do tasks.\n- **Recruiting.** If you want a certain kind of hireling, ask the DM to write up a Hireling Profile for you, and send Braulio (or another hireling with the Negotiation skill) to recruit them.\n\n:::callout title=\"Hireling Profile\"\n- **Name**\n- **Salary (Gold/Day)**\n- **Skills:** Skill 1 — Value, Skill 2 — Value\n:::"
+      },
+      {
+        "id": "tasks",
+        "title": "Rules — Tasks",
+        "kind": "rule",
+        "text": "Hireling tasks are measured in days. Pay for tasks is measured in cost per hireling per day; tasks typically require half the total sum be paid up front, and half upon completion.\n\nIf you want to accomplish a task, ask the DM to write up a **Task Profile** for you:\n\n- **Requirements.** Everything you need to initiate a task:\n  - *Number of hirelings.* Some tasks require teams.\n  - *Time.* Some tasks take a day (default), others take a month. Sometimes this varies by the number of hirelings assigned and/or their skill levels.\n  - *Skills.* Some tasks require certain skills, measured 1–20 (e.g., *Alchemy 10* requires a hireling with the Alchemy skill at minimum level 10; *Leadership* requires a hireling with the Leadership skill).\n  - *Resources.* Some tasks require items or gold up front.\n  - *Conditions.* Miscellaneous other conditions.\n- **Rules.** General conditions that govern the task. For example, **Excursion:** excursion tasks cannot have additional hirelings added while in progress; once the task is initiated, it runs until completed or failed.\n- **Challenges.** Rolls that determine outcomes related to the task:\n  - *Daily.* Run every day (e.g., DC 10 Alchemy: roll 1d20 + Alchemy; on a success, pass; on a failure, lose a day and pay 10 GP).\n  - *Completion.* Run once per task (e.g., DC 50: roll 1d20 per hireling; on a success, pass; on a failure, cancel the task and everyone dies).\n- **Results.** What you get for completing the task. This may include gold, items, intangible conditions, or even negative values like a \"stake\" for the hirelings. It may also include experience rewards for hirelings that increase their skills. Beware: with more experience comes higher pay requests."
+      },
+      {
+        "id": "example-roster",
+        "title": "Example Roster",
+        "kind": "example",
+        "text": "Sample hireling profiles for a guild roster:\n\n:::rules-list noun=\"hireling\"\n| Hireling | Salary | Skills |\n|---|---|---|\n| **Majordomo** | 10 GP/day | Leadership 20, Negotiation 20, Intimidation 20, Combat 15, Cooking 12 |\n| **Muscle** | 2 GP/day | Intimidation 1d6+5, Combat 1d6+5 |\n| **Spy** | 5 GP/day | Investigation 1d10+5, Stealth 1d10+5 |\n:::"
+      },
+      {
+        "id": "example-tasks",
+        "title": "Example Tasks",
+        "kind": "example",
+        "text": "Sample task profiles using the roster above:\n\n:::rules-list noun=\"task\"\n| Task | Requirements & Rules | Challenges | Results |\n|---|---|---|---|\n| **Task 1 — Alchemy Research** | **Skills:** Alchemy; **Time:** Recurring Daily; **Resources:** 10 GP reagents | DC 20 Alchemy | **Critical Success:** Significant Discovery; **Success:** Potion; **Failure:** Nothing; **Critical Failure:** Explosion (−10d10 gold, hireling disabled for 1d4 days) |\n| **Task 2 — Recruit Hirelings** | **Skills:** Negotiation; **Time:** Recurring Daily; **Resources:** 5× Hireling Salary. **Rules:** Specify a hireling type to recruit; cost varies by agent type. | — | Add hirelings to roster; number varies by hireling type (for instance, 1d6 Muscle). |\n| **Task 3 — Highway Robbery** | **Hirelings:** 3; **Skills:** Intimidation, Combat | DC 30 Intimidation. On failure, DC 30 Combat or hirelings die/go to jail and no reward. Failed robberies draw attention and worsen your reputation. | 3d10 GP |\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}

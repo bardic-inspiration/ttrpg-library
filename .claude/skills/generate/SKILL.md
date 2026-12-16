@@ -110,7 +110,7 @@ per request.
 
 | Procedure | Types |
 |---|---|
-| [Entries](#procedure-entries) | `background`, `class`, `condition`, `creature`, `equipment`, `feat`, `item`, `species`, `spell`, `subclass` |
+| [Entries](#procedure-entries) | `background`, `class`, `condition`, `creature`, `equipment`, `feat`, `item`, `species`, `spell`, `subclass`, `variant-rule` |
 | [Characters](#procedure-characters) | `character` |
 | [Maps](#procedure-maps) | `map` |
 | [Encounters](#procedure-encounters) | `encounter` |

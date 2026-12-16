@@ -175,8 +175,10 @@ on one page, and tests catch accessibility regressions.
   (`site/src/icons/Die.tsx`), in the type's accent, where a hit die is shown
   (a class table's column and a class page's at-a-glance strip), and as the
   header of any table column that names a die (`d8`, or `1d8`), whether a
-  pipe table in text or a spawn table's roll, and in a piece of equipment's
-  lines (a weapon's damage and versatile die). The shapes
+  pipe table in text or a spawn table's roll, in a piece of equipment's
+  lines (a weapon's damage and versatile die), and in pipe-table body cells on
+  templates that enable table-cell dice (`variant-rule-page`), capped at two
+  repeated die icons (`3d6` renders as `3` plus the d6 icon). The shapes
   keep their sizes relative to each other: a bigger die draws bigger.
 
 ### Hierarchy and standards

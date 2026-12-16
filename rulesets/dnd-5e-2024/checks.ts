@@ -25,6 +25,7 @@ import type {
   SpellStats,
   SubclassStats,
   Tables,
+  VariantRuleStats,
 } from './types.ts';
 import equipmentGroups from './rules/equipment-groups.json' with { type: 'json' };
 import { ACTION_LISTS } from './types.ts';
@@ -793,5 +794,18 @@ export function checkCharacterLinks(stats: CharacterStats, target: LinkTarget, t
     });
   }
 
+  return issues;
+}
+
+/** Variant-rule checks: every section id must be unique within the entry. */
+export function checkVariantRule(stats: VariantRuleStats): Issue[] {
+  const issues: Issue[] = [];
+  const seen = new Set<string>();
+  stats.sections.forEach((section, i) => {
+    if (seen.has(section.id)) {
+      issues.push({ level: 'error', path: `stats.sections[${i}].id`, message: `duplicate section id "${section.id}"; each section id must be unique` });
+    }
+    seen.add(section.id);
+  });
   return issues;
 }

@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Compendium of Test Fixtures",
+  "author": "bardic-inspiration",
+  "type": "variant-rule",
+  "id": "extreme-weather-rules",
+  "name": "Extreme Weather Rules",
+  "summary": "Severe cold, driving blizzards, and exposure checks for arctic and high-altitude travel.",
+  "stats": {
+    "mode": "expands",
+    "domain": "environment",
+    "complexity": "light",
+    "sections": [
+      {
+        "id": "weather-severity",
+        "title": "Weather Severity",
+        "kind": "rule",
+        "text": "At the start of each day in a freezing region, roll 1d12 to determine the prevailing weather.\n\n**Weather Severity**\n\n| d12 | Condition | Exposure DC |\n|---|---|---|\n| 1–5 | Clear, bitter cold | 10 |\n| 6–9 | Driving snow | 12 |\n| 10–11 | Gale-force sleet | 15 |\n| 12 | Whiteout blizzard | 18 |\n\n:::callout title=\"Exposure\"\nA creature that fails its Constitution saving throw against the Exposure DC gains the {ref:condition/frostbitten} condition until it warms up beside a fire.\n:::"
+      },
+      {
+        "id": "cold-gear",
+        "title": "Cold-Weather Gear",
+        "kind": "options",
+        "text": "Properly insulated clothing grants Advantage on saving throws against extreme cold.",
+        "entries": [
+          {
+            "ref": "condition/frostbitten",
+            "show": "link"
+          },
+          {
+            "ref": "equipment/storm-cloak",
+            "show": "card",
+            "note": "recommended for arctic watches"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}
