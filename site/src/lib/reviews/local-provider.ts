@@ -93,6 +93,8 @@ export function createLocalReviewsProvider(options: LocalReviewsOptions = {}): R
 
   const fail = (code: ReviewErrorCode): ReviewResult => ({ ok: false, code });
 
+  const stripRemoval = ({ removedBy: _by, removedAt: _at, ...rest }: Review): Review => rest;
+
   function change(id: string, apply: (r: Review, all: Review[]) => Review | ReviewErrorCode, gate: (u: UserProfile | null, r: Review) => ReviewErrorCode | null): ReviewResult {
     const all = read();
     const found = all.find((r) => r.id === id);
@@ -183,10 +185,10 @@ export function createLocalReviewsProvider(options: LocalReviewsOptions = {}): R
       return change(id, (r) => (r.state !== 'live' ? 'wrong-state' : { ...r, reports: [] }), (u) => (can(u, 'moderate') ? null : u ? 'forbidden' : 'guest'));
     },
     async takedown(id) {
-      return change(id, (r) => (r.state !== 'live' ? 'wrong-state' : { ...r, state: 'removed' as const }), (u) => (can(u, 'moderate') ? null : u ? 'forbidden' : 'guest'));
+      return change(id, (r) => (r.state !== 'live' ? 'wrong-state' : { ...r, state: 'removed' as const, removedBy: user()!.displayName, removedAt: now().toISOString() }), (u) => (can(u, 'moderate') ? null : u ? 'forbidden' : 'guest'));
     },
     async restore(id) {
-      return change(id, (r) => (r.state !== 'removed' ? 'wrong-state' : { ...r, state: 'live' as const, reports: [] }), (u) => (can(u, 'admin') ? null : u ? 'forbidden' : 'guest'));
+      return change(id, (r) => (r.state !== 'removed' ? 'wrong-state' : { ...stripRemoval(r), state: 'live' as const, reports: [] }), (u) => (can(u, 'admin') ? null : u ? 'forbidden' : 'guest'));
     },
     async deleteBy(authorId) {
       const u = user();

@@ -31,6 +31,9 @@ export interface Review {
   state: ReviewState;
   /** Distinct reporters. "Reported" is derived, never stored. */
   reports: ReviewReport[];
+  /** Who took it down and when; set by a takedown, cleared by a restore. */
+  removedBy?: string;
+  removedAt?: string;
   /** Marks sample reviews so a reset replaces only them. */
   seeded?: true;
 }
@@ -73,6 +76,10 @@ export function parseReview(value: unknown): Review | null {
     state: r.state,
     reports,
   };
+  if (isString(r.removedBy) && isString(r.removedAt) && r.state === 'removed') {
+    review.removedBy = r.removedBy;
+    review.removedAt = r.removedAt;
+  }
   if (r.seeded === true) review.seeded = true;
   return review;
 }
