@@ -33,9 +33,9 @@ describe('the registry’s chapters (docs/site.md#type-registry)', () => {
     const shown = groups.flatMap((group) => group.chapters.map((c) => c.type));
     expect(new Set(shown).size).toBe(shown.length);
     expect(shown.length).toBeGreaterThan(0);
-    // dnd-5e-2024's conditions and equipment are in no group, so they show under Variant Rules.
+    // dnd-5e-2024's conditions and equipment are in no group, so they show with the variant rules.
     if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)?.label).toBe(MORE);
-    if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)?.chapters.map((c) => c.type).sort()).toEqual(['condition', 'equipment']);
+    if (ruleset === 'dnd-5e-2024') expect(groups.at(-1)?.chapters.map((c) => c.type).sort()).toEqual(['condition', 'equipment', 'variant-rule']);
   });
 });
 

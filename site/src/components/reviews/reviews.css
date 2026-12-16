@@ -143,7 +143,7 @@
   @media print {
     .reviews,
     .reviews__heading,
-    .entry-detail__rating {
+    a.entry-detail__rating {
       display: none;
     }
   }

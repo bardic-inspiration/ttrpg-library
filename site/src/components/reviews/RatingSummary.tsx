@@ -28,9 +28,9 @@ export default function RatingSummary({ summary, only, onOnly }: RatingSummaryPr
               variant="ghost"
               class="rating-tally__row"
               aria-pressed={only === n}
-              aria-label={`${n} ${n === 1 ? 'star' : 'stars'}, ${count} ${count === 1 ? 'review' : 'reviews'}`}
               onClick={() => onOnly(only === n ? null : n)}
             >
+              <span class="visually-hidden">{`${n} ${n === 1 ? 'star' : 'stars'}, ${count} ${count === 1 ? 'review' : 'reviews'}`}</span>
               <span aria-hidden="true">{n}★</span>
               <span class="rating-tally__track" aria-hidden="true">
                 <span class="rating-tally__fill" style={{ inlineSize: `${summary.count ? (count / summary.count) * 100 : 0}%` }} />
