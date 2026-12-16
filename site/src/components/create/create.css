@@ -4,7 +4,7 @@
     display: grid;
     grid-template-columns: var(--create-columns);
     grid-template-areas: var(--create-areas);
-    gap: var(--space-m);
+    gap: var(--create-gap);
     padding-block: var(--space-m);
   }
   .create-header {
@@ -16,11 +16,13 @@
   }
   .create-header__name {
     margin: 0;
-    flex: 1 1 var(--create-drafts-width);
+    flex: 1 1 var(--create-name-basis);
+    font-size: var(--create-name-size);
   }
   .create-header__actions {
     display: flex;
     flex-wrap: var(--create-header-wrap);
+    margin-inline-start: auto;
     gap: var(--space-xs);
     max-inline-size: 100%;
   }
@@ -322,7 +324,7 @@
   .create-bar {
     position: sticky;
     inset-block-start: 0;
-    z-index: var(--z-floating);
+    z-index: var(--create-bar-z);
     align-items: center;
     gap: var(--space-s);
     padding-block: var(--space-xs);

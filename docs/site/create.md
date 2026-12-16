@@ -17,7 +17,7 @@ Both links render only for a type whose registry entry has a `form`, and `create
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`. The page has:
 
-- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and a Drafts menu;
+- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts;
 - a **section rail** from the form module's section list;
 - the **form column**: an Author field, then the form module's fields;
 - the **preview**: `StatBlockView` ([Templates](templates.md#templates)) rendered from the draft's entry, with `derived` from the ruleset module.
@@ -181,7 +181,7 @@ locked challenge rating keeps Rescale from running.
 
 **Fork** saves the draft, then opens a copy of it as a draft of its own: the id gets `-fork` (then `-fork-2`, and so on), and the draft store
 keeps `forkOf`, the key of the draft it came from, beside the entry (`forkDraft` in `lib/create/drafts.ts`). `forkOf` is never in the entry. The
-two edit independently, and the Drafts menu lists each draft with its forks under it.
+two edit independently, and the Drafts dialog lists each draft with its forks under it.
 
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
 library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`

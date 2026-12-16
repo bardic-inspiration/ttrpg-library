@@ -12,6 +12,8 @@ export interface PopoverProps {
   /** The wrapper's class, and the button's. */
   class: string;
   buttonClass: string;
+  /** A class for the panel, such as a named layout. */
+  panelClass?: string;
   /** Whether the button shows as active: its setting is in force. */
   active?: boolean;
   /** The button's content. */
@@ -21,7 +23,7 @@ export interface PopoverProps {
 }
 
 /** A button and its popover. Changing a value inside keeps it open, unless the content closes it. */
-export default function Popover({ id, label, class: wrapper, buttonClass, active, trigger, children }: PopoverProps) {
+export default function Popover({ id, label, class: wrapper, buttonClass, panelClass, active, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -49,6 +51,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, active
         open={open}
         trigger="click"
         label={label}
+        {...(panelClass && { class: panelClass })}
         onClose={(reason) => {
           setOpen(false);
           if (reason === 'escape') button.current?.focus();

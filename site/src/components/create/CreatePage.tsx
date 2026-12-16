@@ -47,6 +47,9 @@ import type { Draft, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.t
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
+import UndoIcon from '#site/icons/Undo.tsx';
+import RedoIcon from '#site/icons/Redo.tsx';
+import Menu, { type MenuItem } from '#site/components/shared/Menu.tsx';
 import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
 import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
@@ -457,37 +460,30 @@ export default function CreatePage(props: CreatePageProps) {
     changeByTool({ ...open.draft, stats });
   };
 
+  const moreItems: MenuItem[] = [
+    { label: 'Download', onSelect: () => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) }) },
+    { label: 'Copy JSON', onSelect: () => void copy() },
+    { label: 'Parts', onSelect: () => setBin(true) },
+    { label: 'Fork', onSelect: fork },
+    { label: 'Compare', onSelect: () => setComparing(true) },
+    ...(canStart ? [{ label: 'Start from', onSelect: () => setStarting(true) }] : []),
+    ...(type === 'creature' && loaded.tables ? [{ label: 'Rescale', onSelect: () => setRescaling(true) }] : []),
+    { label: 'Drafts', onSelect: () => setMenu(true) },
+  ];
+
   return (
     <div class="create-page" data-type={type} data-pane={pane}>
       <header class="create-header">
         <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
-        <Button variant="link" class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
+        <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
           {problems.length === 0 ? 'No problems' : 'Problems'}
         </Button>
         <div class="create-header__actions">
-          <Button variant="ghost" onClick={stepBack} disabled={history.past.length === 0}>Undo</Button>
-          <Button variant="ghost" onClick={stepForward} disabled={history.future.length === 0}>Redo</Button>
+          <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
+          <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
           <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
-          <Button onClick={() => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) })}>Download</Button>
-          <Button onClick={copy}>Copy JSON</Button>
-          <Button onClick={() => setBin(true)}>Parts</Button>
-          <Button onClick={fork}>Fork</Button>
-          <Button onClick={() => setComparing(true)}>Compare</Button>
-          {canStart && <Button onClick={() => setStarting(true)}>Start from</Button>}
-          {type === 'creature' && loaded.tables && <Button onClick={() => setRescaling(true)}>Rescale</Button>}
-          <Button onClick={() => setMenu(!menu)}>Drafts</Button>
+          <Menu id="create-more" label="More" items={moreItems} />
         </div>
-        {menu && (
-          <ul class="create-drafts" aria-label="Saved drafts">
-            {drafts.length === 0 && <li>No saved drafts</li>}
-            {drafts.map(({ draft: saved, fork: isFork }) => (
-              <li key={saved.key} data-fork={isFork ? 'true' : undefined}>
-                <a href={`?draft=${encodeURIComponent(saved.key)}`}>{isFork ? 'Fork: ' : ''}{saved.entry.name || saved.entry.id}</a>
-                <Button variant="ghost" onClick={() => { deleteDraft(saved.key); bump((n) => n + 1); }}>Delete</Button>
-              </li>
-            ))}
-          </ul>
-        )}
       </header>
       {suggestions && suggestions.neighbours.length > 0 && (
         <Neighbours
@@ -614,6 +610,19 @@ export default function CreatePage(props: CreatePageProps) {
           start={startFromChoice}
         />
       )}
+      <Dialog id="create-drafts" class="create-dialog" label="Saved drafts" open={menu} onClose={() => setMenu(false)}>
+        <h2>Saved drafts</h2>
+        <ul class="create-drafts" aria-label="Saved drafts">
+          {drafts.length === 0 && <li>No saved drafts</li>}
+          {drafts.map(({ draft: saved, fork: isFork }) => (
+            <li key={saved.key} data-fork={isFork ? 'true' : undefined}>
+              <a href={`?draft=${encodeURIComponent(saved.key)}`}>{isFork ? 'Fork: ' : ''}{saved.entry.name || saved.entry.id}</a>
+              <Button variant="ghost" onClick={() => { deleteDraft(saved.key); bump((n) => n + 1); }}>Delete</Button>
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => setMenu(false)}>Close</Button>
+      </Dialog>
       <Dialog id="create-problems" class="create-dialog" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
         {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
