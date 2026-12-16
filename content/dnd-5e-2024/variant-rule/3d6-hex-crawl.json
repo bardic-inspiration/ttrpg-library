@@ -5,8 +5,8 @@
   "type": "variant-rule",
   "id": "3d6-hex-crawl",
   "name": "3D6 Hex Crawl",
-  "summary": "A three-die wilderness exploration procedure for hex travel, navigation, foraging, and random encounters.",
-  "description": "Built for frontier regions where the map is blank and every day of travel carries risk, weather, and discovery.",
+  "summary": "A procedural hex-crawl system where three players each roll a d6—Terrain, Risk, and Chaos—to prompt compounding wilderness encounters.",
+  "description": "3D6 Hex Crawl is an attempt to make a procedural generation system for TTRPG exploration. Unlike a static dice table with premade encounters, the 3D6 system involves multiple vectors with compounding results. Every time the adventuring party enters a new hex on the map, three players each contribute a random number, which together form a prompt for the DM to generate a new encounter on the fly. The D6s are content-agnostic, and each new iteration is influenced by its predecessors, forming a chain of novel and exciting zones in any uncharted world map. The purpose of this system is to engage and inspire.",
   "requires": [
     {
       "ref": "variant-rule/extreme-weather-rules",
@@ -20,44 +20,34 @@
     "affects": [
       "Wilderness travel pace and navigation",
       {
-        "ref": "glossary/long-rest",
-        "note": "only in safe havens"
-      },
-      {
         "ref": "condition/exhaustion",
-        "note": "gained from forced marches"
+        "note": "forces Slow pace and adds +1 Chaos per level"
       }
     ],
     "sections": [
       {
-        "id": "watch-procedure",
-        "title": "The Daily Watch Procedure",
+        "id": "dice-rolls",
+        "title": "Dice Rolls",
         "kind": "procedure",
-        "text": "Each day of wilderness travel is divided into four 6-hour watches: Dawn, Midday, Dusk, and Night. At the start of each travel watch, the navigator makes a Wisdom (Survival) check and the DM rolls 3d6 on the Watch Outcome table.\n\n:::timeline numbers\n- **Choose Pace.** The party picks a slow, normal, or fast pace for the watch.\n- **Navigate.** The navigator rolls Wisdom (Survival) against the terrain DC.\n- **Resolve Watch.** Roll 3d6 on the Watch Outcome table and apply any encounter or weather shift.\n- **Mark Supplies.** Expend rations and water at the end of the day.\n:::"
+        "text": "Upon entering a new hex, ask for 3d6: **Terrain**, **Risk**, and **Chaos**.\n\n:::rules-list noun=\"die\"\n| Vector | Role | Effect |\n|---|---|---|\n| Terrain | Physical and spatial characteristics | Determines the spatial relationships the adventurers experience. How this translates into scenery depends on the landscape through which they are traveling; Terrain rolls do not dictate the type of land they encounter. |\n| Risk | Likelihood and intensity of danger | Higher rolls mean more dangerous encounters; lower rolls mean safety. Risk can take many forms, from an ambush to a rickety bridge across rapids, or even the temptation to divulge a secret. |\n| Chaos | Boon or burden of luck | Determines whether luck favors or punishes the party, adding uncertainty rather than advantages from perceptiveness or strategy. Higher Chaos means bad luck, lower Chaos means good luck, and moderate Chaos means no luck at all. |\n:::"
       },
       {
-        "id": "watch-outcomes",
-        "title": "Watch Outcome Table",
+        "id": "movement",
+        "title": "Movement",
         "kind": "rule",
-        "text": "When rolling 3d6 for a travel watch, read the total on the table below. Higher totals bring discoveries; lower totals bring hazards.\n\n**Watch Outcomes**\n\n| 3d6 | Outcome | Follow-Up Roll |\n|---|---|---|\n| 3–4 | Severe hazard or ambush | 2d6 threat points |\n| 5–7 | Complication or lost track | 1d6 hours delayed |\n| 8–13 | Uneventful travel | — |\n| 14–16 | Clue, landmark, or resource | 1d6 rations found |\n| 17–18 | Safe haven or major discovery | 5d6 GP cache |\n\n:::callout title=\"Why 3d6?\"\nA 3d6 bell curve clusters routine travel in the middle while keeping both ambushes and major discoveries rare and memorable.\n:::"
+        "text": "The party can choose to move at one of three different paces:\n\n| Pace | Speed | Risk Modifier |\n|---|---|---|\n| Slow | 2 watches per hex | −1 Risk |\n| Normal | 1 watch per hex | — |\n| Fast | 1 watch per 2 hexes | +1 Risk |\n\n- **Mounted.** When mounted, double all speeds.\n- **Exhaustion.** When affected by {ref:condition/exhaustion}, the party must move at a Slow pace without advantages, and has +1 Chaos for each level of exhaustion.\n- **Passing Through.** When moving multiple hexes in one round, you may opt to roll a Terrain die for the passed-through hex for narrative purposes, but this does not count toward any Combinations."
       },
       {
         "id": "combinations",
-        "title": "Watch Combinations",
+        "title": "Combinations",
         "kind": "options",
-        "text": "When two or more dice on the 3d6 roll show the same face, read the combination tier below.\n\n:::rules-list noun=\"combination\"\n| Combination | Tier | Effect |\n|---|---|---|\n| No matching dice | Normal | Standard watch outcome |\n| Pair (two matching) | Notable | Add a minor environmental detail |\n| Trips (all three matching) | Legendary | Double the discovery or escalate the hazard |\n:::"
+        "text": "When players roll the same number multiple times in the same category, they get a special encounter. Consider basing the special aspects of the encounter on the dimension rolled.\n\n:::rules-list noun=\"combination\"\n| Tier | Odds | Encounter & Rewards | Combat CR |\n|---|---|---|---|\n| Normal | — | Standard encounter. | Easy, Medium, or Hard CR |\n| Uncommon | 1/6 | A curious encounter, and a chance at a minor magical prize or valuable item. | Hard CR |\n| Rare | 1/36 | A wondrous encounter, and a chance at a valuable artefact or powerful advantage. Boons are significant, and challenges are dangerous. | Deadly CR |\n| Very Rare | 1/216 | A transformative encounter, and a chance at a game-changing effect or item. Consider an encounter that requires the party to make a decision with lasting outcomes, and artefacts with lasting significance in the story. | Deadly CR + 2; consider a persistent enemy the players cannot defeat until they level up and/or complete a quest |\n| Legendary | 1/1296 | A mythic encounter, and a chance at a world-changing and/or campaign-defining outcome. Consider beginning a longer adventure based on what happens in this place (such as a portal to another plane, or finding themselves between two warring deities), and artefacts that shape the world around them and become defining elements of the story. | Consider a persistent enemy the players cannot defeat until they level up at least 3–5 times and/or complete a series of quests |\n:::"
       },
       {
-        "id": "dm-guidance",
-        "title": "Rest and Exhaustion",
-        "kind": "dm-guide",
-        "text": "Characters cannot gain the benefits of a {ref:glossary/long-rest} while exposed in open wilderness. Pushing through a fourth watch without shelter forces a Constitution saving throw or inflicts 1 level of {ref:condition/exhaustion}."
-      },
-      {
-        "id": "watch-example",
-        "title": "Three-Watch Day Example",
+        "id": "example",
+        "title": "Example",
         "kind": "example",
-        "text": "A party crossing the Whispering Pines spends three watches on the trail before making camp.\n\n:::timeline numbers\n- **Dawn Watch.** The navigator succeeds on Survival, and 3d6 totals 11 for uneventful travel.\n- **Midday Watch.** Storm clouds roll in; 3d6 totals 6, delaying the party by 1d6 hours.\n- **Dusk Watch.** The party reaches a dry ridge and settles in for a sheltered rest.\n:::"
+        "text": ":::timeline numbers\n- **Watch 1 (3T, 5R, 6C).** The party arrives at a crossroads next to a river (3T). Guarding the bridge is a group of four highwaymen (5R) — CR 4. Just as they are about to defeat the highwaymen in combat, a fisherman floats by on the river and witnesses the battle (6C).\n- **Watch 2 (1T, 5R, 4C — Uncommon encounter on the Risk dimension).** Further up the road, the party encounters a small village (1T). At the gate are more soldiers wearing similar insignia to the highwaymen on the road (5R). The villagers have been warned, and inside, crossbowmen are ready for an ambush — they are protecting a sizable hoard of gold and Elven jewels (Uncommon) — CR 6.\n- **Watch 3 (4T, 5R, 1C — Rare encounter on the Risk dimension).** Beyond the village lies a small glade of trees (4T). Inside, the party encounters a moss-covered statue of a dryad ringed with standing stones, and senses the presence of foul magic (5R). In the left eye socket of the statue is a brilliant ruby the size of a walnut; however, dislodging it unleashes the vengeful spirit of the Gladewarden (Rare) — CR 8. With a successful Persuasion check (DC 15), the party is able to convince the Gladewarden to grant them safe passage in exchange for shattering the cursed ruby that had bound it to the statue for centuries. Releasing the ruby’s magic grants them uncanny vitality, giving +2 to Constitution for 7 days.\n:::"
       }
     ]
   },
