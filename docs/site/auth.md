@@ -47,4 +47,6 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 
 ## Extending
 
-To partition a new client-side store (such as drafts, user entries, or reviews), resolve its storage key with `scopedKey('<namespace>')` from `site/src/lib/auth/scoped-storage.ts` and subscribe to `AUTH_EVENT` (`site/src/lib/auth/provider.ts`) alongside the store's own change event.
+To partition a new client-side store (such as drafts or user entries), resolve its storage key with `scopedKey('<namespace>')` from `site/src/lib/auth/scoped-storage.ts` and subscribe to `AUTH_EVENT` (`site/src/lib/auth/provider.ts`) alongside the store's own change event.
+
+Reviews are the shared counterpart: one browser-wide store every profile reads, so it doesn't use `scopedKey` ([`reviews.md`](reviews.md)). The Collection is the partitioned example.
