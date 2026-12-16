@@ -45,7 +45,7 @@
           "additionalProperties": false,
           "required": ["kind"],
           "properties": {
-            "kind": { "description": "\"routine\" for a generated entry, \"revise\" for a revision, \"manual\" for a hand-made entry, \"import\" for an imported one.", "enum": ["routine", "revise", "manual", "import"] },
+            "kind": { "description": "\"routine\" for a generated entry, \"revise\" for a revision, \"manual\" for a hand-made entry, \"import\" for an imported one, \"user\" for one made in the app's create forms.", "enum": ["routine", "revise", "manual", "import", "user"] },
             "issues": { "description": "The issues the entry fulfilled.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
             "gapFill": { "description": "The gap bucket's label, when gap fill created the entry.", "type": "string", "minLength": 1 },
             "license": {

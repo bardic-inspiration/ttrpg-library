@@ -29,6 +29,9 @@ const DICE: Record<string, DieArt> = {
   d20: { cx: 109.3, cy: 10.31, baseline: 13.24, shape: h('polygon', { points: "100.64 5.31 100.64 15.31 109.3 20.31 117.96 15.31 117.96 5.31 109.3 .31 100.64 5.31" }) },
 };
 
+/** The dice with art, `d4` to `d20`, in order. */
+export const dieNames = (): string[] => Object.keys(DICE);
+
 /** The die a table column header names ("d8", or "1d8" for one die), as the data writes it, or undefined when it isn't a die with art. */
 export function dieOf(text: string): string | undefined {
   const die = /^1?(d\d+)$/i.exec(text.trim())?.[1]?.toLowerCase();

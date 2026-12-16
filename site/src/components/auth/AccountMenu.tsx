@@ -2,7 +2,10 @@
 // with profile link, role badge, quick-switch test profiles, and Sign out when signed in.
 // Hidden on mobile (< 56rem) where DrawerAccount lives inside the hamburger drawer.
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
-import { roleLabel } from '#site/lib/auth/permissions.ts';
+import { can, roleLabel } from '#site/lib/auth/permissions.ts';
+import { useReviews } from '#site/lib/reviews/use-reviews.ts';
+import { isReported } from '#site/lib/reviews/types.ts';
+import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
@@ -19,6 +22,7 @@ export interface AccountMenuProps {
 
 export default function AccountMenu({ base }: AccountMenuProps) {
   const { user, profiles, isLocalScaffold, switchProfile, signOut } = useAuth();
+  const reported = useReviews().filter(isReported).length;
   const profileUrl = `${base}profile/`;
 
   if (!user) {
@@ -73,6 +77,11 @@ export default function AccountMenu({ base }: AccountMenuProps) {
               <LinkButton variant="secondary" href={profileUrl} onClick={close}>
                 Profile &amp; settings
               </LinkButton>
+              {can(user, 'moderate') && (
+                <LinkButton variant="secondary" href={`${base}moderation/`} onClick={close}>
+                  Moderation <Count value={reported} hint="reported reviews" />
+                </LinkButton>
+              )}
             </div>
 
             {isLocalScaffold && others.length > 0 && (

@@ -1,10 +1,11 @@
+import { balanceProblems } from '../../scripts/validate/balance.ts';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { loadRegistry } from '#scripts/validate/schema.ts';
-import { editDistance, normalizeName } from '#scripts/validate/library.ts';
+import { editDistance, normalizeName } from '#lib/check/names.ts';
 import { listEntryFiles } from '#scripts/validate/walk.ts';
 import { FIXTURES, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from '#tests/support/helpers.ts';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
@@ -130,7 +131,7 @@ const INVALID: Record<string, RegExp> = {
   'bad-id': /^id: must match pattern/,
   'short-summary': /^summary: must NOT have fewer than 10 characters/,
   'bad-date': /^meta\.createdAt: must match format "date"/,
-  'bad-source-kind': /^meta\.source\.kind: must be one of "routine", "revise", "manual", "import"/,
+  'bad-source-kind': /^meta\.source\.kind: must be one of "routine", "revise", "manual", "import", "user"/,
   'tags-key': /^tags: unknown key$/,
   'unknown-ruleset': /unknown ruleset "pathfinder-2e"/,
   'unknown-type': /unknown type "vehicle"/,
@@ -227,10 +228,20 @@ const fixturePath = (name: string) =>
           ? `dnd-5e-2024/condition/${name === 'condition-name-of-primitive' ? 'prone' : 'mired'}.json`
           : 'dnd-5e-2024/creature/cinder-hound.json';
 
+/** Fixtures that are a broken copy of a ruleset's balance.json, not an entry. */
+const INVALID_BALANCE: Record<string, RegExp> = {
+  'balance-missing-column': /^creature\[2\]: missing required key "saveDc"$/,
+};
+
 describe('invalid fixtures', () => {
   it('has a pattern for every fixture file', async () => {
     const files = (await readdir(join(FIXTURES, 'invalid'))).map((f) => f.replace(/\.json$/, ''));
-    expect(files.sort()).toEqual(Object.keys(INVALID).sort());
+    expect(files.sort()).toEqual([...Object.keys(INVALID), ...Object.keys(INVALID_BALANCE)].sort());
+  });
+
+  it.each(Object.entries(INVALID_BALANCE))('%s fails', async (name, pattern) => {
+    const data = JSON.parse(await readFile(join(FIXTURES, 'invalid', `${name}.json`), 'utf8'));
+    expect(await balanceProblems(data)).toContainEqual(expect.stringMatching(pattern));
   });
 
   it.each(Object.entries(INVALID))('%s fails', async (name, pattern) => {

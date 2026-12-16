@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import { termMatcher } from '#lib/text.ts';
-import { checkBlocklist, checkMarkdown, checkPlaceholders, loadBlocklist, markdownViolations, stringsIn, tableViolations } from '#scripts/validate/text.ts';
+import { checkBlocklist, checkMarkdown, checkPlaceholders, markdownViolations, stringsIn, tableViolations } from '#lib/check/text.ts';
+import { loadBlocklist } from '#scripts/validate/text.ts';
 
 describe('markdown subset (docs/content-model.md#text-fields)', () => {
   it('allows paragraphs, bold, italic, lists, line breaks, and tokens', () => {

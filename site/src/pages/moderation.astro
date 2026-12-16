@@ -1,0 +1,12 @@
+---
+// Moderation queue (docs/site/reviews.md#moderation); the island gates it by capability.
+import Base from '../layouts/Base.astro';
+import Sheet from '../components/shared/Sheet.tsx';
+import ModerationPage from '../components/reviews/ModerationPage.tsx';
+import { url } from '../lib/url.ts';
+---
+<Base title="Moderation" noindex>
+  <Sheet class="moderation-sheet" label="Moderation">
+    <ModerationPage client:load base={url()} />
+  </Sheet>
+</Base>

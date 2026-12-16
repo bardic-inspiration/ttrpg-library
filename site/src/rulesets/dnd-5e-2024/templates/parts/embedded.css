@@ -1,0 +1,21 @@
+/* A stat block printed inside a spell or magic item (docs/rulesets/dnd-5e-2024.md#embedded-stat-blocks). Tokens only. */
+@layer components {
+  .embedded-statblock > * + * {
+    margin-block-start: var(--statblock-gap);
+    padding-block-start: var(--statblock-gap);
+    border-block-start: var(--border-width) solid var(--statblock-rule-color);
+  }
+
+  .statblock[data-mode='screen'] .embedded-statblock {
+    --ability-box-bg: var(--color-sheet);
+    background: var(--color-sheet-raised);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--statblock-box-radius);
+    padding: var(--space-xs) var(--space-s) var(--space-s);
+    break-inside: avoid;
+
+    & > * + * {
+      border-block-start-color: var(--color-rule);
+    }
+  }
+}

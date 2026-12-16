@@ -88,7 +88,7 @@ Other rulesets settle their licensing case by case.
 ### Meta
 
 `meta` records when an entry was created and revised, and where it came from:
-the source kind (`routine`, `revise`, `manual`, or `import`), the issues it
+the source kind (`routine`, `revise`, `manual`, `import`, or `user`, for an entry made in the app's create forms), the issues it
 fulfilled, and the gap bucket that produced it ([generation.md](generation.md#gap-buckets)). It shows on the detail page as a provenance line and
 `meta.createdAt` is sortable.
 
@@ -648,6 +648,7 @@ Checks for every type and ruleset:
 | A component is listed by exactly one parent of an allowed type, its id starts with the parent's, and its `source` and `author` are the parent's | error |
 | `author` isn't the ruleset's `publisher` by name or `"homebrew"`; an import's `author` is its license's | error |
 | Near-duplicate names, unless both entries are official | warning |
+| A custom entry's name isn't an SRD name of any type in the ruleset's `srd-manifest.json`, ignoring case ([SRD and custom entries](#srd-and-custom-entries)) | error |
 | Every ref resolves and its type matches | error |
 | Envelope `requires` targets only `variant-rule` entries, with no self- or circular dependencies | error |
 | Text fields use only the markdown subset | error |
@@ -658,6 +659,13 @@ Checks for every type and ruleset:
 | A schema's `display` is `chip`, on a string, number, boolean, or string-array field ([Display](#display)) | error |
 
 Each ruleset adds its own checks ([rulesets.md](rulesets/dnd-5e-2024.md#consistency-checks)).
+
+The checks that read one entry alone (the schemas, the text and table rules, the
+blocklist, the SRD-name rule, names against a given set, and the ruleset's own
+`check`) are `checkEntry` in `lib/check/`, which has no Node imports, so the
+create forms run the same checks in the browser. `scripts/validate/` reads the
+files and runs the checks that span entries or files (paths, images, refs,
+components, rules data).
 The validator skips a ruleset's warnings on official content, whose numbers and
 text are literal; errors still apply. The build fails if validation fails, so
 nothing invalid reaches the site.

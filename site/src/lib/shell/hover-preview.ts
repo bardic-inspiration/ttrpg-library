@@ -94,3 +94,33 @@ export function computePreviewPosition(
   const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewport.width - box.width - margin));
   return { top, left };
 }
+
+/** The visible rectangle a panel must stay in: the visual viewport, so an on-screen keyboard is not under it. */
+export interface VisibleRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Places a click panel against `rect`: below it, or above it when `auto` and the panel does not fit
+ * below and there is more room above. `maxHeight` is the room the panel may scroll within, and the
+ * result stays inside `view`, `margin` from its edges.
+ */
+export function placeClickPanel(
+  rect: { top: number; bottom: number; left: number },
+  box: { width: number; height: number },
+  view: VisibleRect,
+  { margin, gap }: Spacing,
+  placement: 'below' | 'auto',
+): { top: number; left: number; maxHeight: number } {
+  const minLeft = view.left + margin;
+  const left = Math.min(Math.max(minLeft, rect.left), Math.max(minLeft, view.left + view.width - box.width - margin));
+  const below = Math.max(0, view.top + view.height - rect.bottom - gap - margin);
+  const above = Math.max(0, rect.top - view.top - gap - margin);
+  if (placement === 'auto' && box.height > below && above > below) {
+    return { top: rect.top - gap - Math.min(box.height, above), left, maxHeight: above };
+  }
+  return { top: rect.bottom + gap, left, maxHeight: below };
+}

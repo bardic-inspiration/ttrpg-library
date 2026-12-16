@@ -23,6 +23,8 @@ import {
 import { NO_FACET_DATA, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { clearSet } from '#site/lib/gallery/preview.ts';
 import { loadLibrary } from '#site/lib/data/library-view.ts';
+import { getReviewsProvider } from '#site/lib/reviews/provider.ts';
+import { withRatings } from '#site/lib/gallery/ratings.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import Button, { LinkButton } from '../shared/Button.tsx';
 import './detail-nav.css';
@@ -61,7 +63,7 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
       .then((all) => {
         if (!active) return;
         setRecords(all);
-        setResolved(resolveDetailSet(entry, all, registry, facetData, base));
+        setResolved(resolveDetailSet(entry, withRatings(all, getReviewsProvider().getSnapshot()), registry, facetData, base));
       })
       .catch(() => {
         // Without the index the page renders without a pager or set line.

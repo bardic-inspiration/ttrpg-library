@@ -68,6 +68,17 @@ export interface FilterConfig {
 /** The pseudo-path of the flags column: the type's toggle facets as lettered badges (docs/site.md#type-registry `columns`). */
 export const FLAGS = 'flags';
 
+/**
+ * The pseudo-paths of a reviewable type's rating (docs/site/reviews.md#lists): the mean, the count of
+ * live reviews, and the weighted score the Rating sort ranks by. They are joined onto records at view time, never stored.
+ */
+export const RATING = 'rating';
+export const REVIEWS = 'reviews';
+export const RATING_SCORE = 'ratingScore';
+
+/** Rating filter values: the least raw mean an entry needs. */
+export const RATING_MINIMUMS: readonly string[] = ['3', '4'];
+
 /** One entry of a type's `columns` in config/types.json. */
 export interface ColumnConfig {
   path: string;
@@ -89,6 +100,8 @@ export interface ColumnDef {
   def?: FilterDef;
   /** The flags column's facets, each a lettered badge. */
   flags?: FilterDef[];
+  /** The Rating column, which reads the joined rating. */
+  rating?: true;
   /** Optional abbreviation vocabulary for the column's values (e.g. `classAbbr`). */
   abbr?: Record<string, string>;
 }
@@ -114,6 +127,8 @@ export interface FacetData {
   publishers: Record<string, string>;
   /** `<ruleset>/<type>` → its facet paths whose schema declares `"display": "chip"` (docs/content-model.md#display). */
   chips: Record<string, string[]>;
+  /** The `<ruleset>/<type>` keys with a homebrew entry, which readers can review: the types whose lists offer a rating (docs/site/reviews.md#lists). */
+  reviewable?: string[];
 }
 
 export const NO_FACET_DATA: FacetData = { names: {}, groups: {}, publishers: {}, chips: {} };
@@ -152,6 +167,8 @@ export interface TypeInfo {
   columns: ColumnDef[];
   /** The registry's `view`: the layout its list opens in. */
   view: ListView;
+  /** Whether the type has a homebrew entry, so its list offers the Rating column, filter, and sorts. */
+  rated: boolean;
   /** Optional facet to group table rows by when sorted by that facet (`config/types.json`). */
   groupBy?: FilterDef;
   /** Optional card layout configuration (`config/types.json`). */
@@ -215,6 +232,7 @@ export type PhraseBooks = (ruleset: string) => PhraseBook | undefined;
  * gives each ruleset's phrase book, the repo's own by default.
  */
 export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DATA, books: PhraseBooks = phraseBook): GalleryConfig {
+  const reviewable = new Set((data.reviewable ?? []).map((key) => key.toLowerCase()));
   const types = new Map<string, TypeInfo>();
   const filters = new Map<string, FilterDef>();
   const typeLabels: Record<string, string> = {};
@@ -227,7 +245,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
       // A card-only facet is shown in a column or on a key line, never a filter or a sort (docs/site.md#type-registry).
       const defs = type.facets.map((facet) => facetDef(facet, rulesetId, typeId, data, books));
       const facets = defs.filter((def) => !def.cardOnly);
-      const menu = ((type.filters as FilterConfig[] | undefined) ?? []).flatMap((filter) => {
+      const menu: FilterDef[] = ((type.filters as FilterConfig[] | undefined) ?? []).flatMap((filter) => {
         const facet = facets.find((f) => f.path === filter.path);
         return facet ? [{ ...facet, label: filter.label ?? facet.label, control: filter.control, ...(filter.presets && { presets: filter.presets }) }] : [];
       });
@@ -240,6 +258,11 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         const abbr = column.abbr ? books(rulesetId)?.vocabulary[column.abbr] : undefined;
         return def ? [{ path: def.path, label: column.label ?? def.label, ...priority, ...(abbr && { abbr }), def }] : [];
       });
+      const rated = reviewable.has(typeKey(rulesetId, typeId).toLowerCase());
+      if (rated) {
+        columns.push({ path: RATING, label: 'Rating', rating: true });
+        menu.push({ path: RATING, label: 'Rating', kind: 'enum', control: 'segmented', labels: { '3': 'Rating 3★+', '4': 'Rating 4★+' } });
+      }
       const groupBy = typeof type.groupBy === 'string' ? defs.find((f) => f.path === type.groupBy) : undefined;
       types.set(typeKey(rulesetId, typeId), {
         ruleset: rulesetId,
@@ -252,6 +275,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
         defaultSort: parseSortKey(type.defaultSort as string | undefined) ?? LIBRARY_SORT,
         columns,
         view: type.view === 'cards' ? 'cards' : 'table',
+        rated,
         ...(groupBy !== undefined && { groupBy }),
         ...(type.card !== undefined && { card: type.card }),
       });
@@ -337,6 +361,7 @@ export function sortChoices(config: GalleryConfig, filters?: ReadonlyMap<string,
     { path: NAME, label: 'Name' },
     { path: CREATED, label: 'Date added' },
     ...(type?.facets ?? []).map((f) => ({ path: f.path, label: f.label })),
+    ...(type?.rated ? [{ path: RATING, label: 'Rating' }, { path: REVIEWS, label: 'Reviews' }] : []),
     { path: SOURCE, label: 'Source' },
   ];
 }

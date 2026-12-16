@@ -6,10 +6,11 @@ import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { countedRecord, officialSources, sourceName } from '../shell/sidebar.ts';
 import { formatValue } from '#lib/format.ts';
 import { countOf, nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { AUTHOR, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
+import { AUTHOR, RATING, REVIEWS, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
 import { isActive, isDefaultScope, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, valueAt } from './values.ts';
 import { HOMEBREW_LABEL, OFFICIAL_LABEL } from './menu.ts';
+import { ratingOf } from './ratings.ts';
 
 /** The count line: "475 creatures from 3 sources" while the list shows all of them, else "42 of 475 creatures". */
 export function countLine(label: string, plural: string, shown: number, all: LibraryRecord[], registry: Registry): string {
@@ -40,10 +41,16 @@ export type Cell =
   | { kind: 'cast'; unit: string; text: string }
   | { kind: 'die'; die: string; text: string }
   | { kind: 'abbrs'; items: { abbr: string; name: string }[] }
+  | { kind: 'rating'; mean: number | null; count?: number; title?: string }
   | { kind: 'text'; text: string; numeric: boolean };
 
 /** What a column reads for a record (docs/site/gallery.md#gallery "The table"). A true flag reads "Yes", a false one as missing. */
 export function cell(column: ColumnDef, record: LibraryRecord): Cell {
+  if (column.rating) {
+    const rating = ratingOf(record);
+    if (rating) return { kind: 'rating', mean: rating.mean, count: rating.count };
+    return { kind: 'rating', mean: null, title: isOfficial(record) ? "Official entries aren't reviewed" : 'No reviews yet' };
+  }
   if (column.flags) {
     const flags = column.flags.filter((def) => valueAt(record, def.path) === true).map((def) => ({ letter: flagLetter(def), label: def.label }));
     return flags.length === 0 ? { kind: 'missing' } : { kind: 'flags', flags };
@@ -118,10 +125,20 @@ export function groupRecords(records: LibraryRecord[], def: FilterDef, noun?: { 
 }
 
 /** Whether a column's header sorts: every column but the flags and a card-only facet, which no sort offers. */
-export const sortable = (column: ColumnDef): boolean => column.def !== undefined && !column.def.cardOnly;
+export const sortable = (column: ColumnDef): boolean => column.rating === true || (column.def !== undefined && !column.def.cardOnly);
 
-/** The sort a header click asks for: its path ascending, or descending when it's already sorted ascending. */
-export const headerSort = (current: SortKey, path: string): SortKey => ({ path, dir: current.path === path && current.dir === 'asc' ? 'desc' : 'asc' });
+/** Sorts whose useful order is high first, so a header opens them descending. */
+const DESCENDING_FIRST: readonly string[] = [RATING, REVIEWS];
+
+/**
+ * The sort a header click asks for: its path ascending, or descending when it's already sorted
+ * ascending. Rating and Reviews open descending and then flip, since high first is the useful order.
+ */
+export function headerSort(current: SortKey, path: string): SortKey {
+  const first = DESCENDING_FIRST.includes(path) ? 'desc' : 'asc';
+  const flipped = first === 'asc' ? 'desc' : 'asc';
+  return { path, dir: current.path === path && current.dir === first ? flipped : first };
+}
 
 /** Whether a record is homebrew, which its Source cell tags "HB". */
 export const isHomebrew = (record: LibraryRecord): boolean => !isOfficial(record);

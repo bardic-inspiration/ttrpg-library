@@ -1,0 +1,63 @@
+// Archetype starts (docs/site/create.md#archetype-starts): choose a creature type, a role, and a challenge rating, and the draft's
+// unlocked fields are filled from the library's profile of that type.
+import { useState } from 'preact/hooks';
+import Button from '#site/components/shared/Button.tsx';
+import Dialog from '#site/components/shared/Dialog.tsx';
+import { SelectField } from './fields.tsx';
+import type { Role } from '#site/lib/create/archetype.ts';
+
+export interface ArchetypeDialogProps {
+  open: boolean;
+  onClose: () => void;
+  /** The creature types that have a profile, with the roles the library has in each. */
+  choices: { type: string; roles: Role[] }[];
+  /** The challenge ratings the balance targets have. */
+  crs: number[];
+  crLabel: (cr: number) => string;
+  /** Fills the draft; resolves when the donors have loaded. */
+  start: (choice: { type: string; role: Role; cr: number }) => Promise<void>;
+}
+
+export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, start }: ArchetypeDialogProps) {
+  const [type, setType] = useState<string>();
+  const [role, setRole] = useState<Role>();
+  const [cr, setCr] = useState<number>(crs.includes(1) ? 1 : crs[0]!);
+  const [busy, setBusy] = useState(false);
+  const chosenType = type ?? choices[0]?.type;
+  const roles = choices.find((c) => c.type === chosenType)?.roles ?? [];
+  const chosenRole = role && roles.includes(role) ? role : roles[0];
+  return (
+    <Dialog id="create-archetype" class="create-dialog" label="Start from" open={open} onClose={onClose}>
+      <div class="archetype">
+        <h2>Start from a creature type</h2>
+        <p>Fills the abilities, senses, immunities, and actions from the library's creatures of that type and role, with numbers placed in the challenge rating's row. Locked fields stay as they are, and everything stays editable.</p>
+        {choices.length === 0 ? <p>The library has no profiles to start from.</p> : (
+          <>
+            <SelectField label="Type" value={chosenType} options={choices.map((c) => c.type)} onChange={(value) => { setType(value); setRole(undefined); }} />
+            <SelectField label="Role" value={chosenRole} options={roles} onChange={setRole} />
+            <SelectField label="Challenge rating" value={String(cr)} options={crs.map(String)} format={(value) => crLabel(Number(value))} onChange={(value) => value && setCr(Number(value))} />
+          </>
+        )}
+        <div class="rescale__actions">
+          <Button
+            variant="primary"
+            disabled={busy || !chosenType || !chosenRole}
+            onClick={async () => {
+              if (!chosenType || !chosenRole) return;
+              setBusy(true);
+              try {
+                await start({ type: chosenType, role: chosenRole, cr });
+                onClose();
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Start
+          </Button>
+          <Button onClick={onClose}>Cancel</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}

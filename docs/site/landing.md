@@ -8,8 +8,8 @@ A ruleset's home page and the page for each source. The overview is [site.md](..
 
 ### Landing page
 
-`/<ruleset>/` (`site/src/components/landing/Landing.astro`), static, on the
-desk. Its data is read once per build (`site/src/lib/landing/load.ts`, rules
+`/<ruleset>/` (`site/src/components/landing/Landing.astro`), static apart from
+its Top rated island, on the desk. Its data is read once per build (`site/src/lib/landing/load.ts`, rules
 in `site/src/lib/landing/landing.ts`) from the sidebar's data and the same records.
 Each section after the hero opens with a section head
 ([Components](components.md#component-reference) "SectionHeading"). Top to
@@ -41,7 +41,7 @@ bottom:
    by type in words, "329 creatures · 339 spells", in chapter order; it leaves
    out the type bar here (`bar={false}`). A card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
-6. **Recently added**: the twelve entries of the ruleset created most
+6. **Recently added**: the eight entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
    have no creation date, are left out. Each is an entry row with its key line
    ([Key lines](gallery.md#key-lines)) and, under its name, the source it counts under,
@@ -52,6 +52,18 @@ bottom:
    and capped in the binding (`--recent-spine-cap`), as the shelf's books are.
    The rule under each row overlaps the card's foot, so the last row's is
    clipped.
+
+7. **Top rated**, beside Recently added in the page's last row (`.landing__pair`,
+   stacked below `--landing-pair-min-width`): the ruleset's homebrew entries
+   with at least `MIN_REVIEWS_RANKED` live reviews, best first by the weighted
+   rating ([Reviews](reviews.md#the-formula)), at most `TOP_RATED` (eight). It is
+   an island, because ratings are browser data: without JavaScript only its
+   heading and a note show. Each row is an entry row with its key line, its
+   rating, and "<source> · by <author>". A **type menu** at the heading's end
+   (a Popover of radios, "All types" then each type with a ranked entry and its
+   count) narrows the list; the choice is kept for the session, and a type with
+   none ranked falls back to All types. The section is left out when the
+   ruleset has no homebrew entries.
 
 The page's head runs the script that sends an old Library link on
 ([Redirects](../site.md#redirects)); it isn't a redirect page, so it's indexed.

@@ -14,6 +14,10 @@ export const libraryPath = (ruleset: string): string => `${ruleset}/`;
 /** A type's page, as a path under the site base. */
 export const typePath = (ruleset: string, type: string): string => `${ruleset}/${type}/`;
 
+/** A type's create page, as a path under the site base; `from` opens that library entry as a copy (docs/site/create.md#the-create-page). */
+export const createPath = (ruleset: string, type: string, from?: string): string =>
+  `${ruleset}/create/${type}/${from === undefined ? '' : `?from=${encodeURIComponent(from)}`}`;
+
 /** The part of the registry one ruleset's Library offers: that ruleset alone, or the whole registry when it isn't registered. */
 export const rulesetRegistry = (registry: Registry, ruleset: string | undefined): Registry =>
   ruleset !== undefined && registry[ruleset] ? { [ruleset]: registry[ruleset] } : registry;

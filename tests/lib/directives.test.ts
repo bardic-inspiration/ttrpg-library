@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { listTimelines, splitDirectives } from '#lib/directives/parse.ts';
 import { directive, loadRegistry, parseRegistry, textDirectivesProblems, typeDirectives } from '#lib/directives/registry.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
-import { checkMarkdown } from '#scripts/validate/text.ts';
+import { checkMarkdown } from '#lib/check/text.ts';
 import { cinderHound, tempLibrary } from '#tests/support/helpers.ts';
 
 describe('splitDirectives', () => {

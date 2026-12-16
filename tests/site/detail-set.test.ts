@@ -494,7 +494,7 @@ describe('typeFacetData', () => {
   it('keeps only the ref names, groups, and publisher the given type needs for filter labels', async () => {
     const lib = await fixtureLibrary();
     const creatureData = typeFacetData('dnd-5e-2024', 'creature', registry, lib.all, lib.names, [], { 'dnd-5e-2024': 'Official' });
-    expect(creatureData).toEqual({ names: {}, groups: {}, publishers: { 'dnd-5e-2024': 'Official' }, chips: {} });
+    expect(creatureData).toEqual({ names: {}, groups: {}, publishers: { 'dnd-5e-2024': 'Official' }, chips: {}, reviewable: ['dnd-5e-2024/creature'] });
 
     const spellData = typeFacetData('dnd-5e-2024', 'spell', registry, lib.all, lib.names, [], { 'dnd-5e-2024': 'Official' });
     expect(spellData.names).toEqual({ 'class/sorcerer': 'Sorcerer', 'class/wizard': 'Wizard' });

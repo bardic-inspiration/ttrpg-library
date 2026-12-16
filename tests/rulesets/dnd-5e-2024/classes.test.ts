@@ -142,6 +142,8 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
       const sorcerer = byId(entries, 'class', 'sorcerer');
       sorcerer.stats.spells = [{ ref: 'spell/fireball' }];
       sorcerer.author = 'bardic-inspiration';
+      // A custom class can't take the SRD class's name.
+      sorcerer.name = 'Spellweaver';
     });
     expect(custom.messages.filter((m) => m.includes('class/sorcerer.json'))).toEqual([]);
   });

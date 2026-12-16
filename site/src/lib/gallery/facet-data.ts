@@ -7,6 +7,7 @@ import type { GroupTree, RulesData, RulesGroup } from '#lib/rules.ts';
 import { entryNames, loadEntries, type LoadedEntry } from '../data/library.ts';
 import { loadRules, rulesetPublishers } from '../rules/data.ts';
 import { isChip, type Schema } from '#lib/schema-walk.ts';
+import { isOfficial } from '#rulesets/module.ts';
 import type { FacetData, GroupInfo, Registry } from './config.ts';
 
 /** Every ruleset's schema files, by ruleset id and then file name, such as `common.schema.json`. */
@@ -42,7 +43,7 @@ export function chipFacets(registry: Registry, schemas: RulesetSchemas): Record<
 }
 
 interface Source {
-  entry: { ruleset: string; type: string; stats: unknown };
+  entry: { ruleset: string; type: string; stats: unknown; author?: unknown };
   derived: Record<string, unknown>;
 }
 
@@ -98,7 +99,9 @@ export function facetData(
   schemas: RulesetSchemas = loadSchemas(),
 ): FacetData {
   const out: FacetData = { names: {}, groups: {}, publishers, chips: chipFacets(registry, schemas) };
+  const reviewable = new Set<string>();
   for (const source of entries) {
+    if (!isOfficial(source.entry)) reviewable.add(`${source.entry.ruleset}/${source.entry.type}`);
     const facets = registry[source.entry.ruleset]?.types[source.entry.type]?.facets ?? [];
     for (const facet of facets.filter((f) => f.ref)) {
       for (const key of refsIn(at(source, facet.path))) {
@@ -114,6 +117,7 @@ export function facetData(
       if (tree) out.groups[`${ruleset}/${type}`] = groupInfo(tree);
     }
   }
+  out.reviewable = [...reviewable].sort();
   out.names = Object.fromEntries(Object.entries(out.names).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   return out;
 }
@@ -143,6 +147,7 @@ export function typeFacetData(
     groups: full.groups,
     publishers: publisher !== undefined ? { [ruleset]: publisher } : {},
     chips: {},
+    reviewable: full.reviewable ?? [],
   };
 }
 

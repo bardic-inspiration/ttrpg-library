@@ -7,6 +7,7 @@ import { FilterControl } from '#site/components/gallery/Filters.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import { galleryConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
 import { chipFacets, loadSchemas } from '#site/lib/gallery/facet-data.ts';
+import { createPath } from '#site/lib/gallery/library-url.ts';
 import { libraryMenu } from '#site/lib/gallery/menu.ts';
 import { parseQuery } from '#site/lib/gallery/state.ts';
 import registry from '#config/types.json' with { type: 'json' };
@@ -24,6 +25,22 @@ const render = (props: Record<string, unknown>) =>
   renderToString(
     h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, facetData, ...props, initialQuery: whole((props.initialQuery as string | undefined) ?? '') }),
   );
+describe('Create button', () => {
+  it('shows in the toolbar only when the type has a create page', () => {
+    const href = createPath('dnd-5e-2024', 'creature');
+    expect(render({ type: 'creature', createHref: href })).toContain(`href="${href}"`);
+    expect(render({ type: 'creature' })).not.toContain('toolbar__create');
+  });
+
+  it('is offered for exactly the types whose registry entry has a form', () => {
+    const forms = Object.entries(registry['dnd-5e-2024'].types as Record<string, { form?: string }>)
+      .filter(([, config]) => typeof config.form === 'string')
+      .map(([type]) => type)
+      .sort();
+    expect(forms).toEqual(['creature', 'item', 'spell']);
+  });
+});
+
 const rows = (html: string) => html.match(/<tr data-type=/g)?.length ?? 0;
 const cards = (html: string) => html.match(/<article class="card"/g)?.length ?? 0;
 /** One row of a rendered table, by the entry's name. */

@@ -49,6 +49,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
 | `similar` | `{ "match"?: [paths], "prefer"?: [paths], "near"?: path }`: how a detail page ranks similar entries of the type ([Detail page](site/detail.md#detail-page)); each path names one of the type's `facets` (`near` a `range` facet). A type without it falls back to entries from the same source, by name |
 | `textDirectives` | Optional `{ "allow": [names], "lists": [part types] }`: the directives the type's `stats` text may use, and the part types whose lists show as a timeline ([content-model.md](content-model.md#directives)). Names are checked against `config/directives.json` |
+| `form` | Optional: `"creature"`, `"spell"`, or `"item"`, naming a form module of the ruleset's `forms/` folder ([Create page](site/create.md#form-modules)). A type with it gets a create page at `<ruleset>/create/<type>/`; an unknown name fails the registry test |
 | `spine` | Optional: the type's book on its landing page's shelf ([The shelf](site/landing.md#the-shelf)): a `width` (`xs`, `s`, `m`, `l`, or `xl`; else `m`), and optional `series` and `number`, words in place of its chapter group's label and its volume number. An unknown width fails the build |
 | `card` | Optional card layout: `abilityStrip` (`primary` and `saves` facet paths for a 6-cell ability strip) and `footer` (facet paths shown in the card's metadata footer) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
@@ -129,13 +130,21 @@ Two flags change what a facet's values are:
    library's own folder for another library; [Library root](#library-root)),
    writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
    [export.md](export.md#exporter-interface); `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`).
+   entry and rule the entry links to, by `<type>/<id>`). For each type whose
+   ruleset module implements `calibrate`, it writes
+   `data/<ruleset>/calibration/<type>.json`: `{ "rows": [...], "profiles": {...} }`,
+   the per-entry numbers and group profiles the create forms read.
 3. Astro builds static pages, reading the full entries and derived values at
    build time. Its endpoint `site/src/pages/data/[ruleset]/rules.json.ts`
    writes each ruleset's rules index to `data/<ruleset>/rules.json`: for every
    primitive, group, and titled top-level prose section on a rules page, its
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
-   markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`).
+   markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`). Its
+   endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers, and
+   category nouns of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
+   a stat block rendered in the browser reads. Its endpoint `check.json.ts` writes
+   `data/<ruleset>/check.json`, the schemas, blocklist, SRD names, and rules primitives and
+   groups the create page compiles into the validator's checks. Only the create pages fetch either.
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored

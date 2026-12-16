@@ -1,7 +1,7 @@
 // Gallery view state and its query string (docs/site/gallery.md#gallery "URL state"):
 // `?q=frost&sort=stats.cr:desc&f.stats.creatureType=dragon,fiend&f.stats.cr=2..8`.
 
-import { RULESET, TYPE, activeType, defaultScope, filterDef, isScopePath, parseSortKey, sortChoices, valueKind, type FilterDef, type GalleryConfig, type SortKey } from './config.ts';
+import { RATING, RATING_MINIMUMS, RULESET, TYPE, activeType, defaultScope, filterDef, isScopePath, parseSortKey, sortChoices, valueKind, type FilterDef, type GalleryConfig, type SortKey } from './config.ts';
 import { parseNumber } from './values.ts';
 
 export type FilterValue = { kind: 'enum'; values: string[] } | { kind: 'range'; min?: number; max?: number };
@@ -145,6 +145,8 @@ export function parseQuery(search: string, config: GalleryConfig): GalleryState 
       const value: FilterValue | undefined = valueKind(def) === 'range' ? parseRange(raw) : { kind: 'enum', values: enumValuesOf(raw, def) };
       // A range facet's values under chips are numbers, such as a spell's level 3.
       if (value?.kind === 'enum' && def.kind === 'range') value.values = [...new Set(value.values.flatMap((v) => numberKey(v)))];
+      // The rating filter has two values; any other is ignored.
+      if (value?.kind === 'enum' && def.path === RATING) value.values = value.values.filter((v) => RATING_MINIMUMS.includes(v));
       if (isActive(value)) state.filters.set(def.path, value);
     }
   }

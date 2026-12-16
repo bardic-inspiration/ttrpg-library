@@ -15,6 +15,8 @@ import { toPlain } from '#lib/wording/phrase.ts';
 import CardLink, { linkedCard } from './CardLink.tsx';
 import Media from './Media.tsx';
 import Tag from './Tag.tsx';
+import Rating from './Rating.tsx';
+import { ratingOf } from '#site/lib/gallery/ratings.ts';
 import Bookmark from './Bookmark.tsx';
 import { rowProps, type RowHandlers } from './DataTable.tsx';
 import './card.css';
@@ -88,6 +90,7 @@ function LibraryCard({ record, keyLine, subtitle, source, imageSrc, collected, o
         .filter(Boolean)
         .join('. ')
     : '';
+  const rating = ratingOf(record);
   const footerItems = (card?.footer ?? [])
     .map((path) => formatFooterItem(path, record.facets[path], book))
     .filter((item): item is string => item !== undefined);
@@ -136,6 +139,7 @@ function LibraryCard({ record, keyLine, subtitle, source, imageSrc, collected, o
       <p class="card__foot">
         {homebrew && <Tag official={false} class="card__tag" />}
         <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>
+        {rating && <Rating mean={rating.mean} count={rating.count} />}
       </p>
     </article>
   );

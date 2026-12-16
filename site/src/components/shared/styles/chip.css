@@ -154,6 +154,20 @@
     }
   }
 
+  /* A suggestion (the create forms): the type accent as an outline over a tint of it; the author may ignore it. */
+  .chip--suggestion {
+    border: var(--chip-suggestion-border);
+    background: var(--chip-suggestion-bg);
+    color: var(--accent);
+    font-size: var(--chip-size);
+
+    &:is(button, a):hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--chip-suggestion-hover-bg);
+      color: var(--accent);
+    }
+  }
+
   .chip[aria-pressed='true'] {
     background: var(--chip-pressed-bg);
     color: var(--chip-pressed-text);

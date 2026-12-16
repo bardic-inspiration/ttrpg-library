@@ -1,0 +1,645 @@
+// The create page (docs/site/create.md#the-create-page): a header with the draft's name, its problems, Save, Download, and
+// Copy JSON; a section rail; the form column; and the live preview, the detail page's own stat block rendered from the
+// draft. On a phone a Form | Preview bar picks which shows. The form module, the check bundle, the lookups, and the
+// library's names load here, so only the create pages carry them.
+import { Component, type ComponentChildren } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Issue } from '#lib/check/index.ts';
+import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
+import type { Registry } from '#lib/registry.ts';
+import type { RulesetModule } from '#rulesets/module.ts';
+import registryJson from '@library/config/types.json';
+import { downloadFile } from '#site/exporters/io.ts';
+import { loadLookupEntries } from '#site/lib/create/lookups.ts';
+import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
+import { termMatcher } from '#lib/text.ts';
+import { srdNamesOf } from '#lib/check/names.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
+import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
+import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
+import Neighbours, { type BorrowOption } from './Neighbours.tsx';
+import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { suggestionsFor, type Row } from '#site/lib/create/suggestions.ts';
+import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part } from '#site/lib/create/tools.ts';
+import { rescale, type Rescaled } from '#site/lib/create/rescale.ts';
+import { templateFor } from '#site/lib/entries/template.ts';
+import PartsBin from './PartsBin.tsx';
+import { whyNotText } from './part-reasons.ts';
+import RescaleDialog from './RescaleDialog.tsx';
+import { LockContext, type LockEnv } from './lock-env.ts';
+import { deleteDraft, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
+import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
+import ArchetypeDialog from './ArchetypeDialog.tsx';
+import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
+import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
+import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { loadLibrary } from '#site/lib/data/library-view.ts';
+import { showToast } from '#site/lib/shared/toast.ts';
+import type { Lookups } from '#site/lib/rules/lookups.ts';
+import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
+import type { Draft, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
+import StatBlockView from '#site/components/templates/StatBlockView.tsx';
+import Button from '#site/components/shared/Button.tsx';
+import Dialog from '#site/components/shared/Dialog.tsx';
+import UndoIcon from '#site/icons/Undo.tsx';
+import RedoIcon from '#site/icons/Redo.tsx';
+import Menu, { type MenuItem } from '#site/components/shared/Menu.tsx';
+import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
+import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
+import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
+import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
+import './create.css';
+
+const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
+const skeletonFiles = import.meta.glob<{ default: Skeleton[] }>('@library/rulesets/*/skeletons.json');
+const formModules = import.meta.glob<{ forms: Record<string, FormModule> }>('../../rulesets/*/forms/index.ts');
+const find = <T,>(globbed: Record<string, T>, ruleset: string, tail: string): T | undefined => Object.entries(globbed).find(([path]) => path.includes(`/${ruleset}/${tail}`))?.[1];
+
+export interface CreatePageProps {
+  base: string;
+  ruleset: string;
+  type: string;
+  /** The registry's `form` key. */
+  form: string;
+  /** The registry's `template` for the type. */
+  template: StatBlockName;
+  label: string;
+}
+
+interface Loaded {
+  module: RulesetModule;
+  form: FormModule;
+  lookups: Lookups;
+  rules: LookupEntry[];
+  tables: Tables | undefined;
+  skeletons: Skeleton[];
+  /** Each type's calibration rows, for the percentiles and neighbours. */
+  calibration: Record<string, Row[]>;
+  /** The creature type profiles, for archetype starts. */
+  profiles: Record<string, Profile>;
+  bundle: CheckBundle;
+  records: { ruleset: string; type: string; id: string; name: string }[];
+}
+
+interface Open {
+  draft: Draft;
+  /** The id and creation date a draft keeps once opened from a copy or a save. */
+  saved?: { id: string; createdAt: string };
+  /** The draft store key the draft is saved under, once it is; until then a save takes a free id. */
+  key?: string;
+  /** The library entry the draft was opened from, whose loss the form must not cause. */
+  original?: Entry;
+}
+
+/** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
+const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile> }> {
+  const files = await Promise.all(
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>]> => {
+      try {
+        const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
+        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile> }) : undefined;
+        return [name, file?.rows ?? [], file?.profiles ?? {}];
+      } catch {
+        return [name, [], {}];
+      }
+    }),
+  );
+  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {} };
+}
+
+/** The one-column layout's width, in the page's tokens (`--create-columns`). */
+const PHONE = '(width <= 51.25rem)';
+const isPhone = (): boolean => {
+  try {
+    return window.matchMedia(PHONE).matches;
+  } catch {
+    return false;
+  }
+};
+
+const CR_FRACTIONS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
+const crText = (cr: number): string => CR_FRACTIONS[cr] ?? String(cr);
+
+const today = () => new Date().toISOString().slice(0, 10);
+const readAuthor = (): string => {
+  try {
+    return window.localStorage.getItem(AUTHOR_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+/** A preview that can't render the draft says so, instead of taking the page down. */
+class PreviewBoundary extends Component<{ children: ComponentChildren }, { failed: boolean }> {
+  state = { failed: false };
+  componentDidCatch() {
+    this.setState({ failed: true });
+  }
+  render() {
+    return this.state.failed ? <p class="create-preview__failed">The preview can't show this draft yet. Check its problems.</p> : this.props.children;
+  }
+}
+
+async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | undefined> {
+  const params = new URLSearchParams(window.location.search);
+  const draftKey = params.get('draft');
+  if (draftKey) {
+    const saved = loadDraft(draftKey);
+    if (saved) return { draft: loaded.form.toDraft(saved.entry), saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt }, key: draftKey };
+  }
+  const from = params.get('from');
+  if (from) {
+    const response = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.json`);
+    if (response.ok) {
+      const original = (await response.json()) as Entry;
+      return { draft: loaded.form.toDraft(original), saved: { id: `${original.id}-copy`, createdAt: today() }, original };
+    }
+  }
+  return undefined;
+}
+
+export default function CreatePage(props: CreatePageProps) {
+  const { base, ruleset, type, template, label } = props;
+  const [loaded, setLoaded] = useState<Loaded>();
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<Open>();
+  const [author, setAuthor] = useState(readAuthor);
+  const [pane, setPane] = useState<'form' | 'preview'>(() => (isPhone() ? 'preview' : 'form'));
+  const [phone, setPhone] = useState(isPhone);
+  const [history, setHistory] = useState<History<Draft>>(emptyHistory);
+  /** The path of the form control being edited, which the preview marks. */
+  const [active, setActive] = useState<string>();
+  /** The path a tap on the preview opened in the phone's bottom sheet. */
+  const [sheet, setSheet] = useState<string>();
+  const formRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const [dialog, setDialog] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [, bump] = useState(0);
+  const [bin, setBin] = useState(false);
+  const [rescaling, setRescaling] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+
+  useEffect(() => {
+    (async () => {
+      const [moduleFile, formFile, rules, bundleResponse, records, skeletons, calibration] = await Promise.all([
+        find(rulesetModules, ruleset, 'index.ts')!(),
+        find(formModules, ruleset, 'forms/index.ts')!(),
+        loadLookupEntries(base, ruleset),
+        fetchFresh(`${base}data/${ruleset}/check.json`),
+        loadLibrary(base),
+        find(skeletonFiles, ruleset, 'skeletons.json')?.().then((file) => file.default) ?? Promise.resolve([] as Skeleton[]),
+        loadCalibration(base, ruleset, type),
+      ]);
+      if (!bundleResponse.ok) throw new Error('check bundle unavailable');
+      const next: Loaded = {
+        module: moduleFile.ruleset,
+        form: formFile.forms[props.form]!,
+        lookups: lookupsFrom(rules),
+        rules,
+        tables: moduleFile.tables,
+        skeletons,
+        calibration: calibration.rows,
+        profiles: calibration.profiles,
+        bundle: (await bundleResponse.json()) as CheckBundle,
+        records,
+      };
+      setLoaded(next);
+      setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
+    })().catch(() => setFailed(true));
+  }, [base, ruleset, type]);
+
+  useEffect(() => {
+    const query = window.matchMedia?.(PHONE);
+    if (!query) return;
+    const update = () => setPhone(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  const entry = useMemo(
+    () => (loaded && open ? loaded.form.toEntry(open.original ? copyDraft(open.draft, loaded.form.toDraft(open.original)) : open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
+    [loaded, open, author],
+  );
+  const loss = useMemo(() => (loaded && open?.original ? roundTripLoss(open.original, loaded.form) : []), [loaded, open?.original]);
+  // The bundle's schemas compile once per page, not on every edit.
+  const checkContext = useMemo(() => (loaded ? contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, new Set()) : undefined), [loaded]);
+  const otherNames = useMemo(
+    () => new Set((loaded?.records ?? []).filter((r) => r.ruleset === ruleset && r.type === type && r.id !== entry?.id).map((r) => r.name)),
+    [loaded, entry?.id],
+  );
+  const problems: Issue[] = useMemo(() => {
+    if (!checkContext || !entry) return [];
+    return draftProblems(entry, { ...checkContext, names: otherNames }, loss);
+  }, [checkContext, otherNames, entry, loss]);
+
+  // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
+  const [settled, setSettled] = useState<Entry>();
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(entry), 200);
+    return () => clearTimeout(timer);
+  }, [entry]);
+  const env = useMemo<EditorEnv | null>(() => {
+    if (!loaded) return null;
+    const records = loaded.records.filter((r) => r.ruleset === ruleset);
+    const { tables, rules, bundle } = loaded;
+    let derived: DerivedCreature | undefined;
+    if (type === 'creature' && settled) {
+      try {
+        derived = loaded.module.derive(type, settled.stats) as unknown as DerivedCreature;
+      } catch {
+        derived = undefined;
+      }
+    }
+    const tokenText = tables && derived ? (body: string) => {
+      const { token } = parseToken(body, tables);
+      return token ? renderToken(token, derived!) : undefined;
+    } : undefined;
+    return {
+      type,
+      ...(tables && { tables }),
+      ...(derived && { derived }),
+      ...(tokenText && { tokenText }),
+      tokens: tables ? CREATURE_TOKENS : [],
+      refs: (query) => refChoices(query, records, rules),
+      refLabel: refNames(records, rules),
+      mentions: mentionFinder(mentionTerms(rules)),
+      snippets: snippetsFor(loaded.skeletons, type),
+      blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
+      srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
+    };
+  }, [loaded, checkContext, settled, type]);
+
+  // Suggestions follow the settled draft, so a long edit works them out once.
+  const suggestions = useMemo(() => {
+    if (!loaded || !settled) return undefined;
+    return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+  }, [loaded, settled, open?.original, type]);
+  const suggestEnv = useMemo<SuggestEnv>(() => ({
+    field: (name) => {
+      const found = suggestions?.fields[name];
+      return { chips: (found?.chips ?? []).filter((chip) => !dismissed.has(chip.id)), ...(found?.percentile && { percentile: found.percentile }) };
+    },
+    dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
+  }), [suggestions, dismissed]);
+
+  // Undo and redo by keyboard, except inside a field, whose own history it keeps.
+  const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z' || event.altKey) return;
+      const at = event.target as Element | null;
+      if (at?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      if (event.shiftKey) steps.current?.forward();
+      else steps.current?.back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // The preview follows the control being edited: its lines scroll into view when the preview shows.
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview || !active) return;
+    const [line] = previewLines(preview, active);
+    if (line && preview.offsetParent !== null) line.scrollIntoView?.({ block: 'nearest' });
+  }, [active]);
+
+  // A tap on the preview opens the bottom sheet on that part: its section alone, with the tapped item open and focused.
+  useEffect(() => {
+    const body = sheetRef.current;
+    if (!body || sheet === undefined) return;
+    const section = `create-${sheet.split('.')[0]}`;
+    for (const found of body.querySelectorAll<HTMLElement>('.create-section')) {
+      if (found.id === section) found.removeAttribute('data-sheet-hidden');
+      else found.setAttribute('data-sheet-hidden', '');
+    }
+    reveal(body, sheet);
+  }, [sheet]);
+
+  if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
+  if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
+
+  const { form } = loaded;
+  const commit = (draft: Draft) => {
+    setHistory((now) => record(now, open.draft, Date.now()));
+    setOpen({ ...open, draft });
+  };
+  // An edit can move or remove a locked item, which the lock follows.
+  const change = (draft: Draft) => commit(remapLocks(open.draft, draft));
+  // A tool's change leaves every locked field and item as it was.
+  const changeByTool = (draft: Draft) => commit(keepLocked(open.draft, draft));
+  const lockEnv: LockEnv = { has: (path) => isLocked(open.draft, path), toggle: (path) => commit(toggleLock(open.draft, path)) };
+  const stepBack = () => {
+    const step = undoStep(history, open.draft);
+    if (!step) return;
+    setHistory(step.history);
+    setOpen({ ...open, draft: step.value });
+  };
+  const stepForward = () => {
+    const step = redoStep(history, open.draft);
+    if (!step) return;
+    setHistory(step.history);
+    setOpen({ ...open, draft: step.value });
+  };
+  steps.current = { back: stepBack, forward: stepForward };
+
+  const derived = (() => {
+    try {
+      return loaded.module.derive(type, entry.stats) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  })();
+  const deriveFor = (stats: unknown, ofType = type): Record<string, unknown> => {
+    try {
+      return loaded.module.derive(ofType, stats) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  };
+  const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
+
+  // The paths of the preview's lines, which a tap follows to the control that edits them.
+  const target: PreviewTarget | undefined = form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
+  const select = (line: HTMLElement) => {
+    const path = line.dataset.field;
+    if (!path) return;
+    if (phone) {
+      opener.current = line;
+      setSheet(path);
+    } else {
+      setActive(path);
+      reveal(formRef.current ?? document, path);
+    }
+  };
+  // Problems by section, for the rail.
+  const perSection = new Map<string, number>();
+  for (const issue of problems) {
+    const section = form.sectionOf?.(issue.message);
+    if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+  }
+  const formElement = (
+    <LockContext.Provider value={lockEnv}>
+      <SuggestContext.Provider value={suggestEnv}>
+        <EditorEnvContext.Provider value={env}>
+          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+        </EditorEnvContext.Provider>
+      </SuggestContext.Provider>
+    </LockContext.Provider>
+  );
+
+  // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
+  const store = (): string => {
+    const stored = open.key ? entry : { ...entry, id: freeId(entry) };
+    const key = saveDraft(stored);
+    setOpen({ ...open, key, saved: { id: stored.id, createdAt: stored.meta.createdAt } });
+    return key;
+  };
+  const save = () => showToast(`Saved ${store().split('/').pop()}`);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(entryJson(entry));
+      showToast('JSON copied');
+    } catch {
+      showToast("Copying isn't allowed here");
+    }
+  };
+  const setAuthorText = (value: string) => {
+    setAuthor(value);
+    try {
+      window.localStorage.setItem(AUTHOR_STORAGE_KEY, value);
+    } catch {
+      // Storage is blocked: the author lasts only for the page.
+    }
+  };
+  const drafts = groupForks(listDrafts(ruleset, type));
+  const fork = () => {
+    const forked = forkDraft(store());
+    if (forked) window.location.assign(`?draft=${encodeURIComponent(forked)}`);
+  };
+  const compareOptions: CompareOption[] = [
+    { value: 'current', label: open.draft.name || `This ${label.toLowerCase()}`, group: 'This draft' },
+    ...drafts.map(({ draft }) => ({ value: `draft:${draft.key}`, label: draft.entry.name || draft.entry.id, group: 'Saved drafts' })),
+    ...loaded.records.filter((r) => r.ruleset === ruleset && r.type === type).map((r) => ({ value: `library:${r.id}`, label: r.name, group: 'Library' })),
+  ];
+  const loadSide = async (value: string): Promise<Entry | undefined> => {
+    if (value === 'current') return entry;
+    if (value.startsWith('draft:')) return loadDraft(value.slice(6))?.entry;
+    const response = await fetchFresh(`${base}data/${ruleset}/${type}/${value.slice(8)}.json`);
+    return response.ok ? ((await response.json()) as Entry) : undefined;
+  };
+  const renderSide = (other: Entry) => {
+    const sideTarget = form.target?.(other);
+    return (
+      <PreviewBoundary>
+        <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
+      </PreviewBoundary>
+    );
+  };
+  const canStart = type === 'creature' && loaded.tables !== undefined && !open.original && !open.saved && Object.keys(loaded.profiles).length > 0;
+  const startFromChoice = async ({ type: creatureType, role, cr }: { type: string; role: Role; cr: number }) => {
+    const rows = (loaded.calibration.creature ?? []) as unknown as CreatureRow[];
+    const found = donorRows(rows, balance as Balance, creatureType, role, cr);
+    const donors = (
+      await Promise.all(
+        found.map(async (row) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/creature/${row.id}.json`);
+          return response.ok ? (((await response.json()) as Entry).stats as CreatureStats) : undefined;
+        }),
+      )
+    ).filter((stats): stats is CreatureStats => stats !== undefined);
+    const stats = startFrom({ type: creatureType, cr, profile: loaded.profiles[creatureType]!, donors, balance: balance as Balance, tables: loaded.tables! });
+    changeByTool({ ...open.draft, stats });
+  };
+
+  const moreItems: MenuItem[] = [
+    { label: 'Download', onSelect: () => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) }) },
+    { label: 'Copy JSON', onSelect: () => void copy() },
+    { label: 'Parts', onSelect: () => setBin(true) },
+    { label: 'Fork', onSelect: fork },
+    { label: 'Compare', onSelect: () => setComparing(true) },
+    ...(canStart ? [{ label: 'Start from', onSelect: () => setStarting(true) }] : []),
+    ...(type === 'creature' && loaded.tables ? [{ label: 'Rescale', onSelect: () => setRescaling(true) }] : []),
+    { label: 'Drafts', onSelect: () => setMenu(true) },
+  ];
+
+  return (
+    <div class="create-page" data-type={type} data-pane={pane}>
+      <header class="create-header">
+        <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
+        <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
+          {problems.length === 0 ? 'No problems' : 'Problems'}
+        </Button>
+        <div class="create-header__actions">
+          <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
+          <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
+          <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
+          <Menu id="create-more" label="More" items={moreItems} />
+        </div>
+      </header>
+      {suggestions && suggestions.neighbours.length > 0 && (
+        <Neighbours
+          neighbours={suggestions.neighbours}
+          load={async (id) => {
+            const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
+            return response.ok ? ((await response.json()) as Entry) : undefined;
+          }}
+          render={(other) => (
+            <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+          )}
+          draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
+          borrowable={(other: Entry): BorrowOption[] =>
+            partsOf(other)
+              .filter((part) => takes(type, part))
+              .map((part) => {
+                const reason = whyNot(open.draft, type, part);
+                return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
+              })}
+        />
+      )}
+      <div class="create-bar">
+        <Segmented
+          label="Show"
+          value={pane}
+          onChange={setPane}
+          options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
+        />
+        <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
+        <Button variant="primary" onClick={save}>Save</Button>
+      </div>
+      <nav class="create-rail" aria-label="Sections">
+        {form.sections.map((section) => (
+          <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
+            {section.label}
+          </Chip>
+        ))}
+      </nav>
+      <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+        <label class="create-field">
+          <span class="create-field__label">Author</span>
+          <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
+        </label>
+        {sheet === undefined && formElement}
+      </div>
+      <div
+        class="create-preview"
+        ref={previewRef}
+        onClick={(event) => {
+          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+          if (!line) return;
+          // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
+          if ((event.target as Element).closest('a')) event.preventDefault();
+          select(line);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+          if (!line || line !== event.target) return;
+          event.preventDefault();
+          select(line);
+        }}
+      >
+        <PreviewBoundary key={JSON.stringify(entry)}>
+          <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
+        </PreviewBoundary>
+      </div>
+      <Dialog
+        id="create-sheet"
+        placement="bottom"
+        label="Edit this part"
+        open={sheet !== undefined}
+        onClose={() => setSheet(undefined)}
+        returnFocus={() => opener.current}
+        head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
+      >
+        <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+          {sheet !== undefined && formElement}
+        </div>
+      </Dialog>
+      <PartsBin
+        open={bin}
+        onClose={() => setBin(false)}
+        phone={phone}
+        records={loaded.records.filter((r) => r.ruleset === ruleset)}
+        typeLabel={(t) => (registryJson as unknown as Registry)[ruleset]?.types[t]?.label ?? t}
+        load={async (t, id) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/${t}/${id}.json`);
+          return response.ok ? ((await response.json()) as Entry) : undefined;
+        }}
+        render={(other) => {
+          const otherTemplate = templateFor((registryJson as unknown as Registry)[ruleset]?.types[other.type]?.template) as StatBlockName | undefined;
+          return otherTemplate && partsOf(other).length > 0 ? (
+            <PreviewBoundary>
+              <StatBlockView template={otherTemplate} entry={other} derived={deriveFor(other.stats, other.type)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+            </PreviewBoundary>
+          ) : null;
+        }}
+        whyNot={(part) => whyNot(open.draft, type, part)}
+        reasonText={(why) => whyNotText(why, type)}
+        takes={(part) => takes(type, part)}
+        take={(part: Part) => changeByTool(takePart(open.draft, type, part))}
+      />
+      {loaded.tables && type === 'creature' && (
+        <RescaleDialog
+          open={rescaling}
+          onClose={() => setRescaling(false)}
+          crs={balance.creature.map((row) => row.cr)}
+          current={(open.draft.stats as CreatureStats).cr}
+          locked={isLocked(open.draft, 'cr')}
+          label={crText}
+          preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path))}
+          apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
+        />
+      )}
+      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} />
+      {canStart && (
+        <ArchetypeDialog
+          open={starting}
+          onClose={() => setStarting(false)}
+          choices={startChoices((loaded.calibration.creature ?? []) as unknown as CreatureRow[], loaded.profiles, balance as Balance)}
+          crs={balance.creature.map((row) => row.cr)}
+          crLabel={crText}
+          start={startFromChoice}
+        />
+      )}
+      <Dialog id="create-drafts" class="create-dialog" label="Saved drafts" open={menu} onClose={() => setMenu(false)}>
+        <h2>Saved drafts</h2>
+        <ul class="create-drafts" aria-label="Saved drafts">
+          {drafts.length === 0 && <li>No saved drafts</li>}
+          {drafts.map(({ draft: saved, fork: isFork }) => (
+            <li key={saved.key} data-fork={isFork ? 'true' : undefined}>
+              <a href={`?draft=${encodeURIComponent(saved.key)}`}>{isFork ? 'Fork: ' : ''}{saved.entry.name || saved.entry.id}</a>
+              <Button variant="ghost" onClick={() => { deleteDraft(saved.key); bump((n) => n + 1); }}>Delete</Button>
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => setMenu(false)}>Close</Button>
+      </Dialog>
+      <Dialog id="create-problems" class="create-dialog" label="Problems" open={dialog} onClose={() => setDialog(false)}>
+        <h2>Problems</h2>
+        {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
+          <ul class="create-problems">
+            {problems.map((issue, i) => (
+              <li key={i} data-level={issue.level}>{issue.message}</li>
+            ))}
+          </ul>
+        )}
+        <pre class="create-json">{entryJson(entry)}</pre>
+        <Button onClick={() => setDialog(false)}>Close</Button>
+      </Dialog>
+    </div>
+  );
+}

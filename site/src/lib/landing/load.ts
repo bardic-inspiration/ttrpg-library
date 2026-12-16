@@ -7,7 +7,7 @@ import type { Registry } from '../gallery/config.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
 import { sourceKey, sourceName } from '../shell/sidebar.ts';
 import { counted, loadContents } from '../shell/sidebar-load.ts';
-import { chaptersLine, quickReference, recentlyAdded, sourceParts, suggestionNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
+import { chaptersLine, ratedCandidates, type RatedCandidate, quickReference, recentlyAdded, sourceParts, suggestionNames, type LandingRecord, type QuickReferenceGroup, type SourcePart } from './landing.ts';
 import { shelfGroups, type ShelfGroup } from './shelf.ts';
 import { typePath } from '../gallery/library-url.ts';
 import { url } from '../url.ts';
@@ -33,6 +33,10 @@ export interface Landing {
   chaptersLine: string;
   sources: (SourceItem & { parts: SourcePart[] })[];
   recent: LandingRecord[];
+  /** The ruleset's reviewable entries, which Top rated ranks once the reader's reviews load. */
+  rated: RatedCandidate[];
+  /** The plural label of each type with a candidate. */
+  ratedTypes: Record<string, string>;
   /** Official names the search button cycles through. */
   suggestions: string[];
 }
@@ -79,6 +83,7 @@ export function loadLanding(registry: Registry, ruleset: string): Landing {
   const contents = loadContents(registry, ruleset);
   const records = landingRecords(registry);
   const groups: ChapterGroup[] = contents.groups;
+  const rated = ratedCandidates(ruleset, records);
   return {
     quickReference: quickReference(registry, ruleset, loadRules().find((d) => d.ruleset === ruleset)),
     shelf: shelfGroups(
@@ -92,6 +97,8 @@ export function loadLanding(registry: Registry, ruleset: string): Landing {
     chaptersLine: chaptersLine(groups.flatMap((group) => group.chapters), contents.rules),
     sources: contents.sources.map((source) => ({ ...source, parts: sourceParts(registry, ruleset, groups, source) })),
     recent: recentlyAdded(ruleset, records),
+    rated,
+    ratedTypes: Object.fromEntries([...new Set(rated.map((r) => r.type))].map((type) => [type, registry[ruleset]?.types[type]?.plural ?? type])),
     suggestions: suggestionNames(ruleset, records),
   };
 }
