@@ -1,4 +1,4 @@
-// A copy keeps its original's source until the draft is edited (docs/site/create.md#opening-a-draft).
+// A copy keeps its original's source until the draft is edited (docs/site/create.md#the-create-page).
 import { describe, expect, it } from 'vitest';
 import { copyDraft, metaFor } from '#site/lib/create/meta.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
