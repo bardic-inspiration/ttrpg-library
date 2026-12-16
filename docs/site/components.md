@@ -297,7 +297,7 @@ caller styles it.
 - **RepeatList** (`RepeatList.tsx`). An ordered list of editable items for the create forms: `items`,
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
-  buttons beside it move it up and down and remove it, and the list adds one that opens at once. A create
+  line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A create
   form builds no reorderable list of its own.
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
