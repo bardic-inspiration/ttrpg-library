@@ -3,10 +3,10 @@
 // each in its registry control. Pure, so the island only renders it.
 
 import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
-import { AUTHOR, SOURCE, activeType, filterDef, isScopePath, type FilterDef, type GalleryConfig, type LibraryRecord, type TypeInfo, typeKey } from './config.ts';
+import { AUTHOR, RATING, RATING_MINIMUMS, SOURCE, activeType, filterDef, isScopePath, type FilterDef, type GalleryConfig, type LibraryRecord, type TypeInfo, typeKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, valueAt } from './values.ts';
-import { applyFilters, bounds, chips, hasValues, matchedFilters, searchNames, withoutFilter } from './view.ts';
+import { applyFilters, bounds, chips, hasValues, matches, matchedFilters, searchNames, withoutFilter } from './view.ts';
 
 /** One checkable value: a filter's value, or a group with the groups nested in it. */
 export interface ValueNode {
@@ -97,6 +97,19 @@ function filterNode(def: FilterDef, records: LibraryRecord[], others: LibraryRec
   return { kind: control, def, values };
 }
 
+/** The Rating filter: Any, 3★+, 4★+, each counting the entries whose raw mean reaches it. */
+function ratingNode(def: FilterDef, others: LibraryRecord[], active: FilterValue | undefined): FilterNode {
+  const selected = selectedValues(active);
+  const values = RATING_MINIMUMS.map((key) => ({
+    key,
+    label: `${key}★+`,
+    count: others.filter((r) => matches(r, RATING, { kind: 'enum', values: [key] })).length,
+    selected: selected.includes(key),
+    children: [],
+  }));
+  return { kind: 'segmented', def, values };
+}
+
 /**
  * Sources: Official, a checkbox for the author filter's `"publisher"`, the ruleset's own material
  * (docs/content-model.md#source-and-author), and Homebrew, a checkbox for its `"homebrew"`, every
@@ -159,7 +172,7 @@ export function libraryMenu(config: GalleryConfig, state: GalleryState, records:
     return [{ key, label: info.plural, count: ofType(inSources, info).length, selected: key === activeKey }];
   });
   const filters = active
-    ? active.filters.flatMap((def) => filterNode(def, ofType(records, active), ofType(others(def.path), active), state.filters.get(def.path)) ?? [])
+    ? active.filters.flatMap((def) => (def.path === RATING ? [ratingNode(def, ofType(others(def.path), active), state.filters.get(def.path))] : filterNode(def, ofType(records, active), ofType(others(def.path), active), state.filters.get(def.path)) ?? []))
     : [];
   return { types, sources: sourcesMenu(config, state, records, others), filters };
 }

@@ -3,7 +3,7 @@
 
 import { fold } from '#lib/text.ts';
 import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
-import { AUTHOR, NAME, RULESET, SOURCE, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
+import { AUTHOR, NAME, RATING, RATING_SCORE, RULESET, SOURCE, isScopePath, recordDef, typeKey, type FilterDef, type GalleryConfig, type LibraryRecord, type SortKey } from './config.ts';
 import { isActive, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, spanAt, valueAt } from './values.ts';
 
@@ -21,6 +21,12 @@ export function matches(record: LibraryRecord, path: string, value: MatchedValue
   if (value.kind === 'range') {
     const span = spanAt(record, path);
     return span !== undefined && (value.min === undefined || span.max >= value.min) && (value.max === undefined || span.min <= value.max);
+  }
+  // The rating filter keeps entries whose raw mean reaches its least value; unreviewed and official ones have none.
+  if (path === RATING) {
+    const mean = valueAt(record, RATING);
+    const least = Math.min(...value.values.map(Number).filter((n) => !Number.isNaN(n)));
+    return typeof mean === 'number' && mean >= least;
   }
   // The author filter's "homebrew" stands for every entry that isn't official.
   if (path === AUTHOR && value.values.includes(HOMEBREW) && !isOfficial(record)) return true;
@@ -113,7 +119,8 @@ const compareIdentity = (a: LibraryRecord, b: LibraryRecord) =>
  * by its declared position, a ref by its target's name.
  */
 function sortValue(record: LibraryRecord, key: SortKey, def: FilterDef | undefined): string | number | boolean | undefined {
-  let value = valueAt(record, key.path);
+  // Rating sorts by the weighted score, so the entry with 20 reviews at 4.6 outranks 2 at 5.0.
+  let value = valueAt(record, key.path === RATING ? RATING_SCORE : key.path);
   if (Array.isArray(value)) value = value[0];
   if (isSpan(value)) return value.min;
   if (typeof value === 'string' && def?.ref) return displayValue(def, value);

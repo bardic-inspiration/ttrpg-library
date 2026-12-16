@@ -73,7 +73,8 @@ only its hint. A row or card opens its entry's page rather than the preview. The
 
 **The table** (`components/shared/DataTable.tsx`, layout `list`). One row per entry. Its
 columns: the bookmark ([The Collection](collection.md#the-collection)), **Name**, the
-type's registry `columns`, then **Source**.
+type's registry `columns`, **Rating** for a type with a homebrew entry
+([Lists](reviews.md#lists)), then **Source**.
 
 - **Name** is the row's header cell: the entry's name, linking to its page,
   in the body face, with its subtitle under it in small muted text, the line
@@ -123,7 +124,7 @@ up to three lines; when configured in `card`, a 6-cell ability strip
 throws dotted, a legend beside the count line, and a screen-reader summary) and
 a metadata footer line; and a footer over a thin rule with its source, as the
 Source column names it, and for homebrew a "Homebrew" tag and "· by
-<author>". A map's diagram is a thumbnail from its record's `diagram` in an
+<author>", then a compact rating at its end for an entry with reviews. A map's diagram is a thumbnail from its record's `diagram` in an
 inset box: the shapes colored as on its page, without the labels, which are
 too small to read, and hidden from assistive technology, since the card's
 name says what it is. Its name links to its page; a click elsewhere on it
@@ -333,7 +334,8 @@ leaves, and keeps the search and Sources. The sort returns to the new type's
 
 **Sort.** By name, created date, a facet, or source, ascending or descending.
 The toolbar's Sort popover offers name, date added, the active type's facets,
-minus card-only ones, in registry order, then Source (`sortChoices` in
+minus card-only ones, in registry order, then, for a type with a homebrew entry,
+Rating and Reviews ([Lists](reviews.md#lists)), then Source (`sortChoices` in
 `site/src/lib/gallery/config.ts`): on Spells, it lists name, date added,
 level, school, the spell's other facets, and Source, but not CR. The button
 beside it reverses the direction, and the table's column headers sort too
@@ -353,7 +355,8 @@ before the Bandit. There's no search index: the query is matched against the
 records in memory.
 
 **URL state.** Query, sort, and filters live in the query string, so any view
-can be bookmarked or linked:
+can be bookmarked or linked (a type with a homebrew entry also reads
+`f.rating=3` or `f.rating=4` and `sort=rating:desc`; see [Lists](reviews.md#lists)):
 `?q=frost&sort=stats.cr:desc&f.type=dnd-5e-2024/creature&f.stats.cr=2..8&f.stats.creatureType=dragon,fiend`.
 Ranges use `min..max` (either side may be empty). The ruleset set is
 written only when it differs from the default: a query naming any of

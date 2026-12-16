@@ -67,3 +67,22 @@ export function rankedEntries(
     .filter((e) => e.count >= MIN_REVIEWS_RANKED)
     .sort((a, b) => b.score - a.score || b.count - a.count || nameOf(a.entryKey).localeCompare(nameOf(b.entryKey)));
 }
+
+export interface ScoredSummary extends ReviewSummary {
+  /** The weighted rating: what Rating sorts and Top rated rank by. */
+  score: number;
+}
+
+/**
+ * Every entry with a live review, by entry key: its summary and weighted score. Unlike
+ * `rankedEntries`, an entry under `MIN_REVIEWS_RANKED` is kept, for a list to show its mean.
+ */
+export function scoredSummaries(reviews: readonly Review[]): Map<string, ScoredSummary> {
+  const prior = globalMean(reviews);
+  const out = new Map<string, ScoredSummary>();
+  for (const key of new Set(live(reviews).map((r) => r.entryKey))) {
+    const s = summarize(reviews, key);
+    out.set(key, { ...s, score: weightedScore(s.count, s.mean, prior) });
+  }
+  return out;
+}
