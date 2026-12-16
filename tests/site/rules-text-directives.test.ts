@@ -98,4 +98,12 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     expect(off).toContain('<table>');
     expect(off).not.toContain('astro-island');
   });
+
+  it('renders :::rules-list as its table in an embedded template, which opens no preview of its own', async () => {
+    const text = ':::rules-list noun="anomaly"\n| Anomaly | Symptom |\n|---|---|\n| The Short Dash | A dash prints short. |\n:::';
+    const html = await render(text, { refs: screen, directives: true, embedded: true });
+    expect(html).toContain('<table>');
+    expect(html).not.toContain('<astro-island');
+    expect(html).not.toContain('<noscript>');
+  });
 });

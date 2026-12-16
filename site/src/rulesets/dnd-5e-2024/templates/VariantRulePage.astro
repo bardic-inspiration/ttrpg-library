@@ -41,7 +41,7 @@ const showDirectives = allow.size > 0;
     return (
       <section class="variant-rule-section flow" id={anchored ? `section-${section.id}` : undefined} data-kind={section.kind}>
         <Heading level={sub} class="statblock-heading">{section.title}</Heading>
-        <RulesText text={section.text} refs={refs} directives={showDirectives} tableDice />
+        <RulesText text={section.text} refs={refs} directives={showDirectives} tableDice embedded={embedded} />
         {linkEntries.length > 0 && (
           <RowList variant="ref">
             {linkEntries.map((item) => (

@@ -15,10 +15,10 @@ const names = new Map<string, string>([
 ]);
 const paths = new Map<string, string>([['glossary/long-rest', 'dnd-5e-2024/rules/glossary/#long-rest']]);
 
-async function renderTemplate(entry: Entry, mode: 'screen' | 'print' | 'capture') {
+async function renderTemplate(entry: Entry, mode: 'screen' | 'print' | 'capture', embedded = false) {
   const container = await createContainer();
   return container.renderToString(EntryTemplate, {
-    props: { entry, derived: {}, names, paths, mode, level: 1 },
+    props: { entry, derived: {}, names, paths, mode, level: 1, embedded },
   });
 }
 
@@ -40,6 +40,16 @@ describe('VariantRulePage and VariantRuleGlanceStrip', () => {
     const captureHtml = await renderTemplate(fixture, 'capture');
     expect(captureHtml).toContain('data-mode="capture"');
     expect(textOf(captureHtml)).toContain('Why 3d6?');
+  });
+
+  it('shows a rules-list as a list on its page and as its table when embedded, as in a preview', async () => {
+    const table = ':::rules-list noun="watch"\n| Watch | Pace |\n|---|---|\n| Dawn | Slow |\n| Dusk | Fast |\n:::';
+    const stats = fixture.stats as { sections: { text: string }[] };
+    const entry = { ...fixture, stats: { ...stats, sections: [{ ...stats.sections[0], text: table }, ...stats.sections.slice(1)] } } as Entry;
+    expect(await renderTemplate(entry, 'screen')).toContain('<astro-island');
+    const embedded = await renderTemplate(entry, 'screen', true);
+    expect(embedded).not.toContain('<astro-island');
+    expect(textOf(embedded)).toContain('Dusk');
   });
 
   it('draws capped dice icons in table headers and cells while keeping body prose plain', async () => {

@@ -44,7 +44,7 @@ const { all, names, paths } = library();
 
 const strip = (html: string) => html.replace(/ data-astro-cid-\w+/g, '');
 const find = (lib: LoadedEntry[], type: string, id: string) => lib.find(({ entry }) => entry.type === type && entry.id === id)!;
-const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', lib = { names, paths }) => {
+const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', lib = { names, paths }, embedded = false) => {
   const container = await AstroContainer.create();
   container.addServerRenderer({
     name: '@astrojs/preact',
@@ -54,7 +54,7 @@ const render = async (loaded: LoadedEntry, mode: 'screen' | 'print' = 'screen', 
       renderToStaticMarkup: renderPreact as never,
     },
   });
-  return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams } }));
+  return strip(await container.renderToString(EntryTemplate, { props: { ...loaded, ...lib, mode, diagrams, embedded } }));
 };
 /** The text of one part's section. */
 const section = (html: string, part: string) => {
@@ -63,6 +63,19 @@ const section = (html: string, part: string) => {
   const next = html.indexOf('<section class="part flow"', start + 1);
   return html.slice(start, next === -1 ? undefined : next);
 };
+
+describe('a rules list in an encounter', () => {
+  it('is a list on the page and its table when embedded, as in a preview, which opens no preview of its own', async () => {
+    const court = find(all, 'encounter', 'warren-kings-court');
+    const stats = court.entry.stats as { parts: Part[] };
+    const parts = stats.parts.map((part) => (part.part === 'prose' ? { ...part, text: `:::rules-list noun="treasure"\n${part.text}\n:::` } : part));
+    const listed = { ...court, entry: { ...court.entry, stats: { ...stats, parts } } } as LoadedEntry;
+    expect(section(await render(listed), 'prose')).toContain('<astro-island');
+    const embedded = section(await render(listed, 'screen', { names, paths }, true), 'prose');
+    expect(embedded).not.toContain('<astro-island');
+    expect(embedded).toContain('<table>');
+  });
+});
 
 describe('the boss fight, a fixed roster in a zone of a dungeon map', async () => {
   const court = find(all, 'encounter', 'warren-kings-court');
