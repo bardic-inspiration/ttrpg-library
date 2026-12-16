@@ -319,7 +319,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
           <ul class="profile-reviews">
             {mine.map((r) => {
               const record = byKey.get(r.entryKey);
-              const href = record ? `${base}${record.url.replace(/^\//, '')}` : undefined;
+              const href = record?.url;
               return (
                 <li key={r.id} class="profile-review">
                   <p class="profile-review__entry">

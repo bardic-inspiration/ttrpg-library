@@ -71,7 +71,7 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
     const record = byKey.get(r.entryKey);
     return (
       <p class="moderation__entry">
-        {record ? <a href={`${base}${record.url.replace(/^\//, '')}`}>{record.name}</a> : <span>{r.entryKey}</span>}
+        {record ? <a href={record.url}>{record.name}</a> : <span>{r.entryKey}</span>}
         <Tag variant="short" official={false} />
         {record && <span class="meta">{record.source ?? record.author}</span>}
       </p>

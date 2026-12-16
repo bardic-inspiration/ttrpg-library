@@ -51,6 +51,18 @@ describe('profile reviews', () => {
     expect(root.textContent).toContain(`Reviews written: ${mineOf(id).length} (shared in this browser)`);
   });
 
+  it('links each review to its entry, whose url already holds the site base', async () => {
+    await signIn('pip');
+    const key = mineOf(await userId()).find((r) => r.state === 'live')!.entryKey;
+    const [ruleset, type, id] = key.split('/');
+    const record = { ruleset, type, id, name: 'Linked entry', author: 'someone', source: null, url: `/ttrpg-library/${key}/` };
+    await act(async () => render(h(ProfilePage, { base: '/ttrpg-library/', records: [record as never] }), root));
+    await flush();
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[aria-label="Your reviews"] a')].map((a) => a.getAttribute('href'));
+    expect(links).toContain(`/ttrpg-library/${key}/`);
+    expect(links).toContain(`/ttrpg-library/${key}/#reviews-edit`);
+  });
+
   it('shows no Your reviews section to a guest', async () => {
     await mount();
     expect(root.querySelector('[aria-label="Your reviews"]')).toBeNull();
