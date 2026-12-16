@@ -4,8 +4,8 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import type { CheckBundle } from '#lib/check/bundle.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import blocklist from '@library/config/blocklist.json' with { type: 'json' };
-import component from '@library/schemas/component.schema.json' with { type: 'json' };
-import envelope from '@library/schemas/envelope.schema.json' with { type: 'json' };
+import component from '../../../../../schemas/component.schema.json' with { type: 'json' };
+import envelope from '../../../../../schemas/envelope.schema.json' with { type: 'json' };
 
 const schemas = import.meta.glob<object>('@library/rulesets/*/schemas/*.schema.json', { eager: true, import: 'default' });
 const manifests = import.meta.glob<CheckBundle['manifest']>('@library/rulesets/*/srd-manifest.json', { eager: true, import: 'default' });
