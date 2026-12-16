@@ -53,6 +53,17 @@ describe('moderation page', () => {
     expect(root.querySelector('.review')).toBeNull();
   });
 
+  it('links each entry to its page, whose url already holds the site base', async () => {
+    await signIn('sable');
+    const key = reported()[0]!.entryKey;
+    const [ruleset, type, id] = key.split('/');
+    const record = { ruleset, type, id, name: 'Linked entry', author: 'someone', source: null, url: `/ttrpg-library/${key}/` };
+    await act(async () => render(h(ModerationPage, { base: '/ttrpg-library/', records: [record as never] }), root));
+    await flush();
+    const link = [...root.querySelectorAll<HTMLAnchorElement>('.moderation__entry a')].find((a) => a.textContent === 'Linked entry');
+    expect(link?.getAttribute('href')).toBe(`/ttrpg-library/${key}/`);
+  });
+
   it('lists reported reviews, oldest report first', async () => {
     await signIn('sable');
     await mount();
