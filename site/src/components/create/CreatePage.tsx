@@ -233,11 +233,16 @@ export default function CreatePage(props: CreatePageProps) {
     [loaded, open, author],
   );
   const loss = useMemo(() => (loaded && open?.original ? roundTripLoss(open.original, loaded.form) : []), [loaded, open?.original]);
+  // The bundle's schemas compile once per page, not on every edit.
+  const checkContext = useMemo(() => (loaded ? contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, new Set()) : undefined), [loaded]);
+  const otherNames = useMemo(
+    () => new Set((loaded?.records ?? []).filter((r) => r.ruleset === ruleset && r.type === type && r.id !== entry?.id).map((r) => r.name)),
+    [loaded, entry?.id],
+  );
   const problems: Issue[] = useMemo(() => {
-    if (!loaded || !entry) return [];
-    const names = new Set(loaded.records.filter((r) => r.ruleset === ruleset && r.type === type && r.id !== entry.id).map((r) => r.name));
-    return draftProblems(entry, contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, names), loss);
-  }, [loaded, entry, loss]);
+    if (!checkContext || !entry) return [];
+    return draftProblems(entry, { ...checkContext, names: otherNames }, loss);
+  }, [checkContext, otherNames, entry, loss]);
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -271,10 +276,10 @@ export default function CreatePage(props: CreatePageProps) {
       refLabel: refNames(records, rules),
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
-      blocklist: termMatcher(bundle.blocklist),
-      srdNames: srdNamesOf(bundle.manifest),
+      blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
+      srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
     };
-  }, [loaded, settled, type]);
+  }, [loaded, checkContext, settled, type]);
 
   // Suggestions follow the settled draft, so a long edit works them out once.
   const suggestions = useMemo(() => {
