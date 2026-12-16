@@ -28,6 +28,7 @@
 @import './styles/segmented.css';
 @import './styles/sheet.css';
 @import './styles/callout.css';
+@import './styles/facts.css';
 @import './styles/slider.css';
 @import './styles/school-glyph.css';
 @import './styles/tabs.css';
@@ -40,3 +41,5 @@
 @import './styles/search-field.css';
 @import './styles/number-field.css';
 @import './styles/volume.css';
+@import './styles/repeat-list.css';
+@import './styles/rules-text-editor.css';

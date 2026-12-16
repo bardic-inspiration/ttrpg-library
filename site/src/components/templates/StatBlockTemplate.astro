@@ -1,12 +1,13 @@
 ---
-// The sheet of a simple entry type (docs/site/templates.md#templates): the stat block, its header, then the
-// parts its config in lib/stat-block-configs.ts lists, in order.
-import { STAT_BLOCK_CONFIGS, type PartContext, type PartName, type StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
+// The sheet of a simple entry type (docs/site/templates.md#templates): builds the rules lookups at build time and
+// renders `StatBlockView`, which assembles the stat block, its header, and the parts its config
+// in lib/stat-block-configs.ts lists.
+import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
-import StatBlock from './parts/StatBlock.astro';
-import StatBlockHeader from './parts/StatBlockHeader.astro';
-import StatBlockParts from './parts/StatBlockParts.astro';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
+import StatBlockView from './StatBlockView.tsx';
 
 interface Props extends TemplateProps {
   /** The registry's `template` name, a key of STAT_BLOCK_CONFIGS. */
@@ -15,16 +16,6 @@ interface Props extends TemplateProps {
 
 const { template, entry, derived, names, paths, mode = 'screen', level = 2 } = Astro.props;
 const module = Astro.props.module ?? rulesetModule(entry.ruleset);
-const config = STAT_BLOCK_CONFIGS[template];
-const ctx: PartContext = { entry, derived, names, paths, refs: { names, ruleset: entry.ruleset, paths }, mode, level, module };
-const block = config.block(ctx);
-const parts = config.parts.flatMap((spec) =>
-  spec.when && !spec.when(ctx)
-    ? []
-    : [spec.props(ctx)].flat().map((props) => ({ part: spec.part as PartName, props, group: spec.group })),
-);
+const lookups = lookupsFrom(lookupEntries(loadRules()));
 ---
-<StatBlock name={block.name} type={block.type} rarity={block.rarity} mode={Astro.props.mode}>
-  <StatBlockHeader name={entry.name} subtitle={config.subtitle(ctx) as never} level={level} />
-  <StatBlockParts parts={parts} />
-</StatBlock>
+<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset: entry.ruleset, paths }} lookups={lookups} mode={mode} level={level} module={module} />

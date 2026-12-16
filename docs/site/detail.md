@@ -54,7 +54,7 @@ the margin follows the sheet, its sections flowing in columns.
      copied", or "Copying isn't allowed here" when the browser refuses
      (`copyLink` in `site/src/lib/shared/copy-link.ts`). A homebrew entry adds the
      **rating link** ("★ 3.4 · 5 reviews ↓", or "No reviews yet ↓") to the Reviews section
-     ([Reviews](reviews.md#on-the-detail-page)). Below `40rem` the buttons share the
+     ([Reviews](reviews.md#on-the-detail-page)). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` the buttons share the
      row's width and the rating link takes its own row. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](../export.md#controls)).
   8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via

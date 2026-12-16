@@ -16,7 +16,7 @@ import { ruleNames } from '#lib/rules.ts';
 import { facetValues, type ExportBundle, type LibraryRecord } from '#lib/library-index.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { Schema, SchemaSet } from '#lib/schema-walk.ts';
-import { linkedLibrary, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
+import { linkedLibrary, type Calibration, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
 
 export interface BuildResult {
   errors: ValidationError[];
@@ -30,6 +30,8 @@ export interface BuildResult {
   files: string[];
   /** Each entry's export bundle (docs/site.md#index-build step 2), in record order. */
   bundles: ExportBundle[];
+  /** Each calibration file (docs/site.md#index-build step 2), by ruleset and type. */
+  calibration: { ruleset: string; type: string; data: Calibration }[];
 }
 
 export interface BuildOptions extends ValidateOptions {
@@ -54,7 +56,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  */
 export async function buildIndex(root: string, options: BuildOptions = {}): Promise<BuildResult> {
   const { errors, warnings, entries, components, rules } = await validateLibrary(root, options);
-  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [] };
+  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [], calibration: [] };
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
   const assetsRoot = options.assetsRoot ?? dirname(resolve(root));
@@ -129,9 +131,21 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
   rows.sort(
     (a, b) => compare(a.record.ruleset, b.record.ruleset) || compare(a.record.type, b.record.type) || compare(a.record.id, b.record.id),
   );
+  const calibration: BuildResult['calibration'] = [];
+  for (const ruleset of [...new Set(rows.map((r) => r.record.ruleset))].sort()) {
+    const module = await (modules.get(ruleset) ?? loadRuleset(ruleset, rulesetsRoot).then((r) => r?.module));
+    if (!module?.calibrate) continue;
+    const own = [...entries, ...components].map((e) => e.entry).filter((e) => e.ruleset === ruleset);
+    const data = rules.find((r) => r.ruleset === ruleset);
+    for (const type of [...new Set(own.map((e) => e.type))].sort()) {
+      const result = module.calibrate(type, own, data);
+      if (result) calibration.push({ ruleset, type, data: result });
+    }
+  }
   return {
     errors,
     warnings,
+    calibration,
     records: rows.map((row) => row.record),
     files: rows.map((row) => row.file),
     bundles: rows.map((row) => row.bundle),
@@ -152,6 +166,11 @@ export async function writeIndex(root: string, out: string, result: BuildResult)
     await mkdir(dirname(target), { recursive: true });
     await copyFile(resolve(root, result.files[i] ?? ''), target);
     await writeFile(join(dirname(target), `${record.id}.export.json`), `${JSON.stringify(result.bundles[i])}\n`);
+  }
+  for (const { ruleset, type, data } of result.calibration) {
+    const target = join(out, 'data', ruleset, 'calibration', `${type}.json`);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, `${JSON.stringify(data)}\n`);
   }
   await writeFile(join(out, 'library.json'), `${JSON.stringify(result.records)}\n`);
 }

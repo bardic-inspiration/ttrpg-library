@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import { createPath } from '#site/lib/gallery/library-url.ts';
 import EntryActions from '#site/components/detail/EntryActions.tsx';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import EntryMargin from '#site/components/detail/EntryMargin.astro';
@@ -206,7 +207,7 @@ describe('detail page (docs/site/detail.md#detail-page)', () => {
   // so at 320px the values column couldn't fit its longest word. The label column now starts at
   // its min-content width and grows to max-content only while the values still fit.
   it('lets property-line labels wrap before the values overflow', () => {
-    const source = readFileSync(new URL('../../site/src/components/shared/Facts.astro', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../site/src/components/shared/styles/facts.css', import.meta.url), 'utf8');
     const rule = source.match(/\.facts\[data-layout='lines'\] \{([^}]*)/)?.[1] ?? '';
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(min-content,\s*max-content\)\s+minmax\(min-content,\s*1fr\);/);
   });
@@ -771,6 +772,14 @@ describe('detail helpers and actions (docs/site/detail.md#detail-page)', () => {
     expect(html).toContain('Add to collection');
     expect(html).toContain('button--ghost');
     expect(html).toContain('Copy link');
+  });
+
+  it('links Make a copy to the create page with the entry, when the type has a form', () => {
+    const entry = { ruleset: 'dnd-5e-2024', type: 'creature', id: 'cinder-hound', name: 'Cinder Hound' };
+    const copyHref = createPath('dnd-5e-2024', 'creature', 'cinder-hound');
+    expect(copyHref).toBe('dnd-5e-2024/create/creature/?from=cinder-hound');
+    expect(renderToString(h(EntryActions, { entry, copyHref, ready: true }))).toContain(`href="${copyHref}"`);
+    expect(renderToString(h(EntryActions, { entry, ready: true }))).not.toContain('Make a copy');
   });
 
   it('passes type-scoped facetData to detail pages instead of the full library facetData', async () => {

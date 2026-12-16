@@ -53,7 +53,7 @@ Sort, and Collection need JavaScript.
    (`role="search"`, placeholder "Filter creatures by name") with a search
    icon, the filter buttons ("Filters" below), and **Sort**, a popover of radios for the
    sort choices with a Ghost button that reverses the direction ("Sort"
-   below).
+   below). A type whose registry entry has a `form` ends the toolbar with a primary **Create** button, linking to its [create page](create.md#entry-points).
 3. **The active filters bar** ("Active filters" below).
 4. **The results:** the table or the cards, with the preview pane beside them
    from `69rem` ("The preview pane").

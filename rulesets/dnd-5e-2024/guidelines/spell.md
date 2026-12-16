@@ -59,18 +59,7 @@ These are this library's own targets, not SRD tables. CI doesn't enforce them;
 review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Damage is the average of the dice at the spell's
 own level.
 
-| Level | One target, attack or save | Area, save for half | Typical area |
-|---|---|---|---|
-| 0 | 5–6 (1d10) | 3–4 (1d6) | 5-foot Emanation |
-| 1 | 10–14 (3d8) | 7–10 (2d8) | 15-foot Cone or Cube |
-| 2 | 15–22 (4d10) | 11–14 (4d6) | 20-foot Cube, 10-foot-radius Sphere |
-| 3 | 22–28 (5d10) | 21–28 (8d6) | 20-foot-radius Sphere, 60-foot Line |
-| 4 | 28–36 (6d10) | 24–32 (7d8) | 20-foot-radius Sphere, 30-foot Cube |
-| 5 | 36–44 (8d10) | 28–36 (8d8) | 30-foot-radius Sphere, 60-foot Cone |
-| 6 | 44–55 (10d10) | 35–45 (10d8) | 40-foot-radius Sphere, 60-foot Cone |
-| 7 | 50–62 (11d10) | 42–50 (11d8) | 40-foot-radius Sphere |
-| 8 | 56–70 (12d10) | 48–58 (12d8) | 60-foot-radius Sphere |
-| 9 | 70–90 (15d10) | 55–70 (15d8) | 60-foot-radius Sphere |
+The targets by spell level are in [`balance.json`](../balance.json) under `spell`: `oneTarget` (one target, attack or save) and `area` (save for half), each a damage range with its dice, and `typicalArea`.
 
 - **Riders cost damage.** A spell that also imposes a condition (Prone,
   Restrained, Frightened) or halves Speed deals damage about one level lower in

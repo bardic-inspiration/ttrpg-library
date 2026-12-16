@@ -44,6 +44,11 @@ adding a ruleset is adding a folder:
 |---|---|
 | `ruleset.json` | ID, `publisher` ([Source and author](content-model.md#source-and-author)), list of types, the `rules` types ([Rules data](#rules-data)), and the `components` types with their parent types ([Components](content-model.md#components)) |
 | `tables.json` | Rules tables (CR to XP and PB, size to hit die, skill to ability, point-buy costs, XP budgets by level) and the enums the schemas share |
+| `balance.json` | The library's own balance targets: creature stats by CR, spell damage by level, and item power by rarity, checked against `schemas/balance.schema.json`. The guidelines link it; the generate routine reads it through them |
+| `balance.ts` | `balance.json`'s types, and the estimators over it ([Balance](#balance)) |
+| `skeletons.json` | Phrase skeletons the create forms' editor inserts at `/`: `id`, `label`, the `types` that offer it, and `text` in the markdown subset with `{slot:<label>}` holes, checked against `schemas/skeletons.schema.json` |
+| `hints.ts` | `spellHints(stats)` and `itemHints(stats)`: the damage dice, area, save, riders, bonus, and extra damage read from a spell's or item's prose (plain dice or a `{dmg:...}` token), which feed `estimateSpellLevel` and `estimateRarity`. The calibration rows and the create page both read them |
+| `calibrate.ts` | `calibrate(type, entries, rules)`: for creature, spell, and item, a row of numbers per library entry (a spell's and an item's carry the hints `hints.ts` reads from their prose) and, for creatures, a profile per creature type of 3 or more creatures. The index build writes them to `data/<ruleset>/calibration/<type>.json`; a ruleset without `calibrate` writes none |
 | `phrases.json` | The phrase book: the fixed sentences templates fill, the display name of each enum value, and irregular plurals and articles ([Wording](site.md#wording)) |
 | `derive.ts` | Pure functions, one per type, computing derived values from `stats` (equipment's in `equipment.ts`, classes' in `classes.ts`, characters' in `characters.ts`) |
 | `tokens.ts` | Text tokens that render derived values inside prose |
@@ -110,6 +115,28 @@ in"; envelope `requires` is "Requires" / "Required by"; a variant rule's
 listed again under them, so Acid Arrow lists the dragons that cast it, and
 name it in their text, once, under "Cast by" (`groupRefs` in
 `site/src/lib/entries/ref-groups.ts`).
+
+### Balance
+
+`balance.ts` holds pure estimators over `balance.json`. They suggest, and nothing
+in validation depends on them:
+
+- `creatureDpr` is the damage of a routine round: the Multiattack as its text
+  counts it, or the best action; plus the best bonus action and the best
+  legendary action. Recharge and limited-use actions and conditional riders are
+  left out.
+- `estimateCr` places HP and damage per round among the rows' low ends, shifts
+  each by AC or by the attack bonus or save DC, and averages the two to a
+  challenge rating. Its `flags` name the columns that disagree, only when the
+  composite is more than one step from the chosen CR.
+- `estimateSpellLevel` finds the level whose damage target is nearest the dice
+  written, adding a level for each rider and weighing repeating damage up.
+- `estimateRarity` takes the highest rarity any stated number reaches (charges,
+  spell levels, save DCs, bonuses). An item with none gets the middle row,
+  marked `fallback`.
+
+`tests/rulesets/dnd-5e-2024/balance-corpus.test.ts` runs them over the SRD
+entries at fixed thresholds.
 
 ### Rules data
 

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/balance.schema.json",
+  "title": "A ruleset's balance targets (docs/rulesets.md#rules-data)",
+  "description": "rulesets/<ruleset>/balance.json: this library's own targets for creatures, spells, and magic items, one row per row of the guidelines' former tables, in table order. Not SRD tables; review and the estimators read them, CI doesn't enforce them against entries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["creature", "spell", "item"],
+  "$defs": {
+    "range": {
+      "description": "[min, max], inclusive; min is at most max.",
+      "type": "array",
+      "prefixItems": [{ "type": "integer" }, { "type": "integer" }],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "dice": { "type": "string", "pattern": "^[1-9][0-9]*d(4|6|8|10|12|20|100)$" },
+    "damage": {
+      "description": "Average damage as a range, and the dice that sit in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max", "dice"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0 },
+        "dice": { "$ref": "#/$defs/dice" }
+      }
+    }
+  },
+  "properties": {
+    "creature": {
+      "description": "Per challenge rating, in rising order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cr", "ac", "hp", "attackBonus", "dpr", "saveDc"],
+        "properties": {
+          "cr": { "enum": [0, 0.125, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30] },
+          "ac": { "$ref": "#/$defs/range" },
+          "hp": { "$ref": "#/$defs/range" },
+          "attackBonus": { "$ref": "#/$defs/range" },
+          "dpr": { "description": "Damage per round.", "$ref": "#/$defs/range" },
+          "saveDc": { "$ref": "#/$defs/range" }
+        }
+      }
+    },
+    "spell": {
+      "description": "Per spell level, in rising order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "oneTarget", "area", "typicalArea"],
+        "properties": {
+          "level": { "type": "integer", "minimum": 0, "maximum": 9 },
+          "oneTarget": { "description": "One target, attack or save.", "$ref": "#/$defs/damage" },
+          "area": { "description": "Area, save for half.", "$ref": "#/$defs/damage" },
+          "typicalArea": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "item": {
+      "description": "Per rarity, in rising order. Artifact and varies sit outside the table.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rarity", "flatBonus", "spellLevel", "saveDc", "spellAttack", "extraDamage", "charges"],
+        "properties": {
+          "rarity": { "enum": ["common", "uncommon", "rare", "very-rare", "legendary"] },
+          "flatBonus": { "description": "Flat bonus to attacks, damage, AC, and saves; 0 for none.", "type": "integer", "minimum": 0, "maximum": 3 },
+          "spellLevel": { "description": "Highest level of the spells it casts; 0 is a cantrip.", "type": "integer", "minimum": 0, "maximum": 9 },
+          "saveDc": { "type": "integer", "minimum": 1 },
+          "spellAttack": { "type": "integer", "minimum": 1 },
+          "extraDamage": { "description": "Extra damage per hit; null for none.", "oneOf": [{ "$ref": "#/$defs/dice" }, { "type": "null" }] },
+          "charges": { "description": "The most charges.", "type": "integer", "minimum": 1 },
+          "note": { "description": "The prose part of a cell that a number can't hold.", "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

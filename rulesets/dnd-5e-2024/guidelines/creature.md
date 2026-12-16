@@ -63,42 +63,7 @@ review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consiste
 column is fine when another makes up for it: a high AC with HP at the bottom of
 the range, or a strong save effect with damage per round below the range.
 
-| CR | AC | HP | Attack bonus | Damage per round | Save DC |
-|---|---|---|---|---|---|
-| 0 | 10–12 | 1–6 | +2 to +3 | 0–1 | 10–11 |
-| 1/8 | 11–12 | 7–20 | +3 | 2–3 | 11 |
-| 1/4 | 11–13 | 15–35 | +3 to +4 | 4–5 | 11–12 |
-| 1/2 | 12–13 | 25–50 | +3 to +4 | 6–8 | 11–12 |
-| 1 | 13 | 35–70 | +4 | 9–14 | 12 |
-| 2 | 13 | 50–85 | +4 to +5 | 15–20 | 12–13 |
-| 3 | 13–14 | 65–100 | +5 | 21–26 | 13 |
-| 4 | 14 | 80–115 | +5 to +6 | 27–32 | 13–14 |
-| 5 | 15 | 100–135 | +6 to +7 | 33–38 | 14–15 |
-| 6 | 15 | 115–150 | +6 to +7 | 39–44 | 14–15 |
-| 7 | 15 | 135–170 | +6 to +7 | 45–50 | 14–15 |
-| 8 | 16 | 150–185 | +7 | 51–56 | 15 |
-| 9 | 16 | 165–200 | +7 to +8 | 57–62 | 15–16 |
-| 10 | 17 | 180–215 | +7 to +8 | 63–68 | 15–16 |
-| 11 | 17 | 195–230 | +8 | 69–74 | 16 |
-| 12 | 17 | 210–245 | +8 | 75–80 | 16 |
-| 13 | 18 | 225–260 | +8 to +9 | 81–86 | 16–17 |
-| 14 | 18 | 240–275 | +9 | 87–92 | 17 |
-| 15 | 18 | 255–290 | +9 to +10 | 93–98 | 17–18 |
-| 16 | 18 | 270–305 | +10 | 99–104 | 18 |
-| 17 | 19 | 285–320 | +10 to +11 | 105–110 | 18–19 |
-| 18 | 19 | 300–335 | +11 | 111–116 | 19 |
-| 19 | 19 | 315–350 | +11 to +12 | 117–122 | 19–20 |
-| 20 | 19 | 330–400 | +12 | 123–140 | 20 |
-| 21 | 19 | 400–445 | +12 | 141–158 | 20 |
-| 22 | 19 | 445–490 | +12 to +13 | 159–176 | 20–21 |
-| 23 | 19 | 490–535 | +13 | 177–194 | 21 |
-| 24 | 19 | 535–580 | +13 | 195–212 | 21 |
-| 25 | 19 | 580–625 | +13 to +14 | 213–230 | 21–22 |
-| 26 | 19 | 625–670 | +14 | 231–248 | 22 |
-| 27 | 19 | 670–715 | +14 | 249–266 | 22 |
-| 28 | 19 | 715–760 | +14 to +15 | 267–284 | 22–23 |
-| 29 | 19 | 760–805 | +15 | 285–302 | 23 |
-| 30 | 19 | 805–850 | +15 to +17 | 303–320 | 23–25 |
+The targets by challenge rating are in [`balance.json`](../balance.json) under `creature`: `ac`, `hp`, `attackBonus`, `dpr` (damage per round), and `saveDc`, each a `[min, max]` range.
 
 **Meet the targets by choosing inputs.** Only AC is written as a number
 (`ac.value`, an authored value). Everything else in the table is derived by
@@ -115,7 +80,7 @@ the ruleset ([Inputs and derived values](../../../docs/rulesets.md#inputs-and-de
   lands in the row's range; change CON before changing size.
 - **Damage per round** is the average damage of what the creature does in a
   typical round: its Multiattack, or its best action, plus any bonus action it
-  can use every round. A damage roll's average is the dice average plus the
+  can use every round and its best legendary action. A damage roll's average is the dice average plus the
   ability modifier when `ability` is set. A recharge action counts at its full
   value for the first round only; use the routine round to judge the row.
 - **Save DC column** applies to the creature's save actions and to

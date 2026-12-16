@@ -2,7 +2,7 @@
 
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { foldDiacritics } from '#lib/text.ts';
+import { editDistance, normalizeName } from '#lib/check/names.ts';
 import { checkDiagram, diagramPath } from '#lib/diagram/check.ts';
 import type { EntryHead } from '#lib/library-index.ts';
 
@@ -19,27 +19,6 @@ const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export function checkPath(entry: EntryHead): string | undefined {
   const expected = `${entry.ruleset}/${entry.type}/${entry.id}.json`;
   return entry.file === expected ? undefined : `file path must be content/${expected} to match ruleset, type, and id`;
-}
-
-/** Lowercased, ASCII-folded, with everything but letters and digits removed. */
-export function normalizeName(name: string): string {
-  return foldDiacritics(name).toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-export function editDistance(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const current = [i];
-    for (let j = 1; j <= b.length; j++) {
-      current[j] = Math.min(
-        (previous[j] ?? 0) + 1,
-        (current[j - 1] ?? 0) + 1,
-        (previous[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
-    }
-    previous = current;
-  }
-  return previous[b.length] ?? 0;
 }
 
 /**

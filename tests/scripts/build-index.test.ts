@@ -229,6 +229,14 @@ describe('the build', () => {
     }
   });
 
+  it('writes a calibration file for creature, spell, and item, and no other type', async () => {
+    const out = await tempDir();
+    await writeIndex(valid, out, await buildIndex(valid));
+    expect((await readdir(join(out, 'data/dnd-5e-2024/calibration'))).sort()).toEqual(['creature.json', 'item.json', 'spell.json']);
+    const creature = JSON.parse(await readFile(join(out, 'data/dnd-5e-2024/calibration/creature.json'), 'utf8')) as { rows: { id: string }[] };
+    expect(creature.rows.map((r) => r.id)).toEqual(['cinder-hound']);
+  });
+
   it('writes each entry’s export bundle, the entry with its derived values and its links\' names, beside the raw copy', async () => {
     const out = await tempDir();
     await writeIndex(valid, out, await buildIndex(valid));
@@ -250,7 +258,7 @@ describe('the build', () => {
     await writeIndex(valid, out, await buildIndex(valid));
     const lib = await temp([await cinderHound()]);
     await writeIndex(lib.content, out, await buildIndex(lib.content, { assetsRoot: lib.repo }));
-    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['creature']);
+    expect(await readdir(join(out, 'data/dnd-5e-2024'))).toEqual(['calibration', 'creature']);
     expect(await readdir(join(out, 'data/dnd-5e-2024/creature'))).toEqual(['cinder-hound.export.json', 'cinder-hound.json']);
   });
 

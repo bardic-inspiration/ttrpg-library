@@ -81,3 +81,28 @@ describe('computePreviewPosition', () => {
     expect(pos.left).toBe(1000 - 300 - PREVIEW_MARGIN);
   });
 });
+
+describe('placeClickPanel', () => {
+  const room = { margin: 12, gap: 6 };
+  const view = { top: 0, left: 0, width: 390, height: 400 };
+  it('opens below the anchor when it fits', async () => {
+    const { placeClickPanel } = await import('#site/lib/shell/hover-preview.ts');
+    const at = placeClickPanel({ top: 50, bottom: 70, left: 20 }, { width: 200, height: 100 }, view, room, 'auto');
+    expect(at.top).toBe(76);
+    expect(at.top + 100).toBeLessThanOrEqual(view.height - room.margin);
+  });
+  it('flips above the caret when the keyboard leaves no room below, and stays inside the visible rectangle', async () => {
+    const { placeClickPanel } = await import('#site/lib/shell/hover-preview.ts');
+    const at = placeClickPanel({ top: 300, bottom: 320, left: 380 }, { width: 200, height: 150 }, view, room, 'auto');
+    expect(at.top + 150).toBeLessThanOrEqual(300);
+    expect(at.top).toBeGreaterThanOrEqual(room.margin);
+    expect(at.left + 200).toBeLessThanOrEqual(view.width - room.margin);
+  });
+  it('shrinks a tall panel to the room on its side, within an offset visual viewport', async () => {
+    const { placeClickPanel } = await import('#site/lib/shell/hover-preview.ts');
+    const shifted = { top: 100, left: 0, width: 390, height: 300 };
+    const at = placeClickPanel({ top: 350, bottom: 370, left: 10 }, { width: 200, height: 500 }, shifted, room, 'auto');
+    expect(at.top).toBeGreaterThanOrEqual(shifted.top + room.margin);
+    expect(at.top + Math.min(500, at.maxHeight)).toBeLessThanOrEqual(350);
+  });
+});

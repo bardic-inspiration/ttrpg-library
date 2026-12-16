@@ -1,0 +1,102 @@
+/* The stat block frame and its header (docs/site/templates.md#templates, docs/styling.md#tokens). Tokens only. */
+@layer components {
+  .statblock {
+    background: var(--statblock-bg);
+    border-block: var(--statblock-rule-width) solid var(--statblock-rule-color);
+    padding: var(--statblock-padding);
+    max-inline-size: var(--measure);
+
+    & > * + * {
+      margin-block-start: var(--statblock-gap);
+      padding-block-start: var(--statblock-gap);
+      border-block-start: var(--border-width) solid var(--statblock-rule-color);
+    }
+  }
+
+  /*
+   * A stat block's section headings (docs/styling.md#hierarchy-and-standards): Traits, Actions,
+   * a class's or species' sections, an embedded stat block's name. A section nested in one
+   * reads a step smaller. Their level follows the nesting; their size doesn't.
+   */
+  .statblock .statblock-heading {
+    font-family: var(--statblock-heading-font);
+    font-size: var(--statblock-heading-size);
+    color: var(--accent);
+  }
+
+  .statblock .statblock-heading--nested {
+    font-size: var(--statblock-subheading-size);
+  }
+
+  /*
+   * Screen stat-block look (docs/site/detail.md#detail-page): sits directly on its sheet or preview
+   * pane with thin rules between property groups, 1.3rem section headings over a 35% accent
+   * rule, and no trait or action split across columns. Print and capture keep the look above.
+   */
+  .statblock[data-mode='screen'] {
+    background: transparent;
+    border-block: 0;
+    padding: 0;
+    max-inline-size: none;
+
+    & > * + * {
+      margin-block-start: var(--statblock-gap);
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    & > * + .facts,
+    & > .facts + .ability-strip,
+    & > .facts + .rules-text,
+    & > .facts + .flow {
+      padding-block-start: var(--statblock-gap);
+      border-block-start: var(--border-width) solid var(--color-rule);
+    }
+
+    & .statblock-heading {
+      font-size: var(--statblock-screen-heading-size);
+      font-weight: var(--font-weight-strong);
+      padding-block-end: var(--space-3xs);
+      border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+      break-after: avoid;
+    }
+
+    & .statblock-heading--nested {
+      font-size: var(--statblock-screen-subheading-size);
+      border-block-end: 0;
+      padding-block-end: 0;
+    }
+
+    & .accordion__summary .statblock-heading {
+      border-block-end: 0;
+      padding-block-end: 0;
+    }
+
+    & .facts,
+    & .ability-strip,
+    & .action-list__item {
+      break-inside: avoid;
+    }
+
+    & > .action-list {
+      margin-block-start: var(--space-m);
+    }
+  }
+
+  /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site/templates.md#parts). */
+  .statblock:is([data-type='encounter'], [data-type='module']):is([data-mode='print'], [data-mode='capture']) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .statblock-header .statblock-header__name {
+    font-family: var(--statblock-heading-font);
+    font-size: var(--statblock-title-size);
+    color: var(--accent);
+  }
+
+  .statblock-header__subtitle {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+}

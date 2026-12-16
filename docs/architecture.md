@@ -76,6 +76,7 @@ schemas/primitive.schema.json, rules-*.schema.json   rules data files (rulesets.
 rulesets/module.ts                       the contract every ruleset module meets
 rulesets/<ruleset>/                      everything ruleset-specific (rulesets.md)
 lib/                                     code that scripts and the site share, and the library root (site.md); core, with no imports from `scripts/` or `site/`
+  check/           the checks one entry gets on its own, shared by the validator and the create forms (content-model.md "Validation"); Node-free
   translators/     the import and export translators (export.md "Translators")
 config/                                  types.json, defaults.json, export.json, blocklist.json, licenses.json
 scripts/
