@@ -1,0 +1,38 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's 5e Variants",
+  "author": "bardic-inspiration",
+  "type": "variant-rule",
+  "id": "called-shots",
+  "name": "Called Shots",
+  "summary": "Optional targeted weapon attacks that trade accuracy or base damage for tactical effects like blinding, stunning, disarming, or slowing foes.",
+  "description": "When a player makes a weapon attack (melee or ranged), they can target a specific area of the target's body to attack. The player must be proficient with the weapon to make a Called Shot.",
+  "stats": {
+    "mode": "expands",
+    "domain": "combat",
+    "complexity": "moderate",
+    "affects": [
+      "Weapon attack rolls and damage"
+    ],
+    "sections": [
+      {
+        "id": "rules",
+        "title": "Called Shot Rules",
+        "kind": "rule",
+        "text": "When making a weapon attack (melee or ranged) with a weapon you are proficient with, you may declare a Called Shot against a specific target area instead of making a Standard Attack.\n\n**Base Damage** is your damage roll plus bonuses, without any additional magical effects. For instance, a Paladin using Smite would not get bonus radiant damage from targeting the head."
+      },
+      {
+        "id": "target-areas",
+        "title": "Target Areas",
+        "kind": "options",
+        "text": "Choose one of the target areas below when declaring your attack. Save DCs for Called Shots are **DC = 8 + proficiency bonus + your STR or DEX modifier**.\n\n:::rules-list noun=\"called shot\"\n| Target Area | Restriction | Attack & Damage | Effect |\n|---|---|---|---|\n| **Standard Attack** | — | Default, no modifications | Standard weapon attack. |\n| **Head** | — | −4 Attack, +1/2 Base Damage | *Maximum impact, harder to hit.* On a critical hit: **Piercing/Slashing** — target must make a Constitution saving throw (DC 8 + proficiency + STR/DEX mod) or be {ref:condition/blinded} until the end of its next turn; **Bludgeoning** — target must make a Constitution saving throw or be {ref:condition/stunned} until the end of its next turn. |\n| **Torso** | — | +2 Attack, −1/3 Base Damage | *A sure shot on the widest but most well-protected part of the body.* |\n| **Disarm** | Humanoids and other bipedal creatures with arms | −1/2 Base Damage | *A tactical maneuver to disarm the enemy.* Target must make a Strength saving throw (DC 8 + proficiency + STR/DEX mod) or be **disarmed**. |\n| **Hamstring** | Enemies with legs | −1/2 Base Damage | *A tactical maneuver to slow the enemy's movement.* Target must make a Strength saving throw (DC 8 + proficiency + STR/DEX mod) or have its walking speed reduced by half until the end of its next turn (does not stack). On a critical hit, the target is knocked {ref:condition/prone} if Large or smaller. |\n| **Wing Clip** | Enemies with wings | −1/2 Base Damage | *A tactical maneuver to slow the enemy's ability to fly.* Target must make a Strength saving throw (DC 8 + proficiency + STR/DEX mod) or be unable to fly until the end of its next turn. |\n:::"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-15",
+    "source": {
+      "kind": "manual"
+    }
+  }
+}
