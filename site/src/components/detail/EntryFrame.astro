@@ -31,9 +31,11 @@ interface Props {
   wideHero?: boolean;
   /** End the hero's summary with a link down to the Lore, when the entry has a description. */
   loreLink?: boolean;
+  /** Adds the Reviews section, its margin entry, and its `reviews` slot. */
+  reviewable?: boolean;
 }
 
-const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false } = Astro.props;
+const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false, reviewable = false } = Astro.props;
 const { entry } = loaded;
 const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
 const extraBody = await Astro.slots.render('default');
@@ -44,6 +46,7 @@ const heroIntroHtml = Astro.slots.has('hero-intro') ? (await Astro.slots.render(
 const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
 const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.render('hero-footer')).trim() : '';
 const summaryLink = loreLink && present(entry.description) ? { href: `#${LORE_ID}`, label: 'Lore' } : undefined;
+const marginHeadings = reviewable ? [...headings, { id: 'reviews', label: 'Reviews' }] : headings;
 const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
 ---
 <div class="entry-detail" data-type={entry.type}>
@@ -59,11 +62,12 @@ const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || he
       </PageHero>
     </section>
   )}
-  <EntrySheet loaded={loaded} eyebrow={eyebrow} provenance={provenance} bodyHtml={bodyHtml} subtitleHtml={subtitle} summaryLink={summaryLink} hideHero={hasWideHero}>
+  <EntrySheet loaded={loaded} eyebrow={eyebrow} provenance={provenance} bodyHtml={bodyHtml} subtitleHtml={subtitle} summaryLink={summaryLink} hideHero={hasWideHero} reviewable={reviewable}>
     {!hasWideHero && <slot name="actions" slot="actions" />}
+    {reviewable && <slot name="reviews" slot="reviews" />}
   </EntrySheet>
 
-  <EntryMargin headings={headings} sections={sections} similar={similar} typePlural={typePlural} pageSource={pageSource} />
+  <EntryMargin headings={marginHeadings} sections={sections} similar={similar} typePlural={typePlural} pageSource={pageSource} />
 </div>
 
 <style>
