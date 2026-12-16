@@ -45,6 +45,10 @@ What the form area shows follows `reviewBlock`: a guest gets a sign-in button, a
 
 `/review-guidelines/` is the draft pre-release policy and the only place its text lives. The review form and the moderation page link to it.
 
+### On the profile
+
+`/profile/` lists **Your reviews** for a signed-in profile: one row per review the profile wrote, live or removed, with the entry as a link, **Edit** (opens the entry on `#reviews-edit`, which shows the review in its form) and **Delete**. A removed review shows "Removed by a moderator." and no Edit. Below the partition list, "Reviews written: n (shared in this browser)" notes that reviews aren't in the profile's partition. In the local scaffold, **Reset sample reviews** calls `resetSeed` and keeps the reviews readers wrote. Deleting the account deletes that profile's reviews first, and no one else's.
+
 ### Lists
 
 Ratings are browser data, so a type list joins them onto its `library.json` records at view time (`withRatings` in `site/src/lib/gallery/ratings.ts`); nothing is written to `library.json`, an entry, or `config/types.json`. A record gains `rating` (the raw mean), `reviews` (the live count), and `ratingScore` (the weighted rating from `summary.ts`) as pseudo-paths, so the filter, the sorts, and the cells read them as they read a facet, and a new review changes the list with no reload. The detail pager joins them too, so a saved `f.rating` filter keeps its set.

@@ -42,6 +42,8 @@ const FAILURES: Record<string, string> = {
 export default function ReviewsSection({ entry, ready: initial = false }: ReviewsSectionProps) {
   const [ready, setReady] = useState(initial);
   useEffect(() => setReady(true), []);
+  // The profile's Edit link arrives on `#reviews-edit`: open the reader's own review in the form.
+  const [wantsEdit, setWantsEdit] = useState(() => typeof location !== 'undefined' && location.hash === '#reviews-edit');
   const { user } = useAuth();
   const reviews = useReviews();
   const [sort, setSort] = useState<Sort>('newest');
@@ -55,6 +57,13 @@ export default function ReviewsSection({ entry, ready: initial = false }: Review
     document.getElementById(`review-${focusId}`)?.focus();
     setFocusId(null);
   }, [focusId, reviews]);
+  const ownId = user ? reviews.find((r) => r.entryKey === entryKey && r.authorId === user.id && r.state === 'live')?.id : undefined;
+  useEffect(() => {
+    if (!wantsEdit || !ownId) return;
+    setEditing(true);
+    setWantsEdit(false);
+    document.getElementById('reviews')?.scrollIntoView();
+  }, [wantsEdit, ownId]);
   if (!ready) return null;
 
   const provider = getReviewsProvider();
