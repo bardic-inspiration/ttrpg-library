@@ -6,7 +6,8 @@ import { linkEntries, type RefEntry } from '#lib/refs.ts';
 import { checkVariantRule } from '#rulesets/dnd-5e-2024/checks.ts';
 import type { VariantRuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
-import { loadEnvelopeValidator, loadRuleset, formatErrors } from '#scripts/validate/schema.ts';
+import { loadEnvelopeValidator, loadRuleset } from '#scripts/validate/schema.ts';
+import { formatErrors } from '#lib/check/schema.ts';
 import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
 
 const ruleset = await loadRuleset('dnd-5e-2024');

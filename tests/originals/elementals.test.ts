@@ -3,7 +3,7 @@
 import { rm } from 'node:fs/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ruleset, tables } from '../fixtures/originals/rulesets/elementals/index.ts';
-import { brokenOriginals, originalsJson, originalsSite, validateOriginals } from './fixture.ts';
+import { brokenOriginals, buildOriginals, originalsJson, originalsSite, validateOriginals } from './fixture.ts';
 
 const temps: string[] = [];
 afterEach(async () => {
@@ -83,5 +83,14 @@ describe('ref labels', () => {
   it('name a blend’s parts, from each end', () => {
     expect(ruleset.refLabels('element', 'stats.blend[0]')).toEqual({ forward: 'Blend of', back: 'Blends into' });
     expect(ruleset.refLabels('invocation', 'stats.text')).toEqual({ forward: 'References', back: 'Referenced by' });
+  });
+});
+
+describe('calibration', () => {
+  it('is not written for a ruleset without calibrate', async () => {
+    expect(ruleset.calibrate).toBeUndefined();
+    const result = await buildOriginals();
+    expect(result.errors).toEqual([]);
+    expect(result.calibration).toEqual([]);
   });
 });

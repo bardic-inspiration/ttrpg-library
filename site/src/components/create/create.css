@@ -1,0 +1,417 @@
+/* The create page (docs/site/create.md#the-create-page): header, rail, form, and preview, in the design system's tokens. */
+@layer components {
+  .create-page {
+    display: grid;
+    grid-template-columns: var(--create-columns);
+    grid-template-areas: var(--create-areas);
+    gap: var(--create-gap);
+    padding-block: var(--space-m);
+  }
+  .create-header {
+    grid-area: head;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .create-header__name {
+    margin: 0;
+    flex: 1 1 var(--create-name-basis);
+    font-size: var(--create-name-size);
+  }
+  .create-header__actions {
+    display: flex;
+    flex-wrap: var(--create-header-wrap);
+    margin-inline-start: auto;
+    gap: var(--space-xs);
+    max-inline-size: 100%;
+  }
+  /* The phone's Form | Preview bar holds Problems and Save, so the header drops its copies there. */
+  .create-header .create-header__problems,
+  .create-header .create-header__save {
+    display: var(--create-header-repeat-display);
+  }
+  .create-drafts {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .create-bar {
+    display: var(--create-bar-display);
+    grid-area: bar;
+  }
+  .create-rail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .create-form {
+    grid-area: form;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+  .create-preview {
+    grid-area: preview;
+    align-self: start;
+    background: var(--create-preview-bg);
+    padding: var(--create-preview-padding);
+    border-radius: var(--create-preview-radius);
+  }
+  .create-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .create-field {
+    display: grid;
+    grid-template-columns: var(--create-label-width) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    row-gap: var(--space-2xs);
+    align-items: baseline;
+  }
+  .create-field > * {
+    grid-column: 2;
+  }
+  .create-field > .create-field__label {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: var(--create-label-align);
+  }
+  .create-field > .create-field__hint {
+    order: 1;
+  }
+  .create-field > .create-field__notes {
+    order: 2;
+  }
+  .create-field__label {
+    font-weight: var(--font-weight-strong);
+  }
+  /* A prose field: the label beside the editor while the editor keeps its minimum width, above it when the column is narrower. */
+  .create-field--prose {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-s);
+    align-items: flex-start;
+  }
+  .create-field--prose > .create-field__label {
+    flex: 0 0 var(--create-label-width);
+  }
+  .create-field__body {
+    flex: 1 1 var(--create-prose-min);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .create-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .create-section__title {
+    margin: 0;
+  }
+  .create-field__hint {
+    color: var(--color-text-muted);
+  }
+  .create-field__notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    color: var(--color-text-muted);
+  }
+  .create-field__notes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .create-field__notes li {
+    padding: var(--space-3xs) var(--space-xs);
+    border-inline-start: var(--space-3xs) solid var(--color-rule-strong);
+    background: var(--color-sheet-inset);
+  }
+  .create-field__notes [data-level='error'] {
+    color: var(--color-text);
+    border-inline-start-color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
+  }
+  .create-field__notes {
+    margin-block-start: var(--space-3xs);
+  }
+  .create-chips,
+  .create-add,
+  .create-optional {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .create-ref,
+  .create-abilities,
+  .create-skill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
+  /* The create page's dialogs: the raised sheet, in the dialog's centre placement. */
+  .dialog.create-dialog {
+    margin: auto;
+    inline-size: min(var(--create-dialog-width), 100vw - var(--space-m));
+    max-block-size: 90dvb;
+    overflow: auto;
+    padding: var(--space-m);
+    border-radius: var(--radius-4);
+    background: var(--color-sheet);
+    box-shadow: var(--shadow-float);
+  }
+  .dialog.create-dialog h2 {
+    margin-block: 0 var(--space-s);
+  }
+  .create-problems {
+    padding-inline-start: var(--space-m);
+  }
+  .create-problems li[data-level='error'] {
+    font-weight: var(--font-weight-strong);
+  }
+  .create-json {
+    margin-block: var(--space-s);
+    max-height: var(--create-json-height);
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .create-page__status {
+    padding-block: var(--space-xl);
+  }
+
+  .create-page[data-pane='form'] .create-preview {
+    display: var(--create-preview-when-form);
+  }
+  .create-page[data-pane='preview'] .create-form,
+  .create-page[data-pane='preview'] .create-rail {
+    display: var(--create-form-when-preview);
+  }
+}
+
+/* Suggestions (docs/site/create.md#suggestions): chips, the percentile strip, and the neighbours strip. */
+@layer components {
+  .suggest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .suggest__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+  .suggest__detail {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .suggest-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .suggest-strip__track {
+    position: relative;
+    block-size: var(--suggest-strip-height);
+    border-block-end: var(--border-width) solid var(--color-rule-strong);
+  }
+  .suggest-strip__dot,
+  .suggest-strip__you {
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: var(--suggest-dot-size);
+    block-size: var(--suggest-dot-size);
+    border-radius: 50%;
+    translate: -50% 50%;
+    background: var(--color-rule-strong);
+  }
+  .suggest-strip__you {
+    inline-size: var(--suggest-you-size);
+    block-size: var(--suggest-you-size);
+    background: var(--accent);
+  }
+  .neighbours {
+    grid-area: neighbours;
+  }
+  .neighbours__title {
+    margin: 0;
+    font-size: var(--text-small);
+  }
+  .neighbours__list {
+    display: grid;
+    grid-template-columns: var(--create-neighbours-columns);
+    grid-auto-flow: var(--create-neighbours-flow);
+    grid-auto-columns: minmax(var(--neighbour-width), 1fr);
+    overflow-x: auto;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .neighbours__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .neighbours__name {
+    font-weight: var(--font-weight-strong);
+  }
+  .neighbours__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    margin: 0;
+  }
+  .neighbours__facts dt {
+    display: inline;
+    color: var(--color-text-secondary);
+  }
+  .neighbours__facts dt {
+    margin-inline-end: var(--space-2xs);
+  }
+  .neighbours__facts dd {
+    display: inline;
+    margin: 0;
+  }
+  .neighbours__facts [data-differs='true'] dd {
+    color: var(--accent);
+    font-weight: var(--font-weight-strong);
+  }
+  .neighbours__compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-m);
+  }
+  .neighbours__borrow {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+/* Editing from the preview (docs/site/create.md#editing-from-the-preview): lines that open their control, the part being edited,
+   the phone's sticky bar and bottom sheet. */
+@layer components {
+  .create-preview [data-field] {
+    cursor: pointer;
+    border-radius: var(--radius-1);
+  }
+  .create-preview [data-field]:hover,
+  .create-preview [data-field]:focus-visible {
+    outline: var(--border-width) solid var(--color-rule-strong);
+    outline-offset: var(--space-3xs);
+  }
+  .create-preview [data-active='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .create-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--create-bar-z);
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+    background: var(--color-surface);
+  }
+  .create-rail {
+    flex-direction: var(--create-rail-direction);
+    flex-wrap: wrap;
+  }
+  [data-sheet-hidden] {
+    display: none;
+  }
+}
+
+/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
+@layer components {
+  .create-lock[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  .parts-bin,
+  .rescale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .parts-bin__results,
+  .parts-bin__parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .parts-bin__parts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .parts-bin__title {
+    margin: 0;
+  }
+  .parts-bin__type,
+  .parts-bin__why,
+  .parts-bin__empty,
+  .neighbours__why {
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+  .parts-bin__status {
+    margin: 0;
+    min-block-size: var(--space-m);
+  }
+  .rescale__changes {
+    margin: 0;
+    padding-inline-start: var(--space-m);
+  }
+  .rescale__actions {
+    display: flex;
+    gap: var(--space-xs);
+  }
+}
+
+/* Fork and compare, and archetype starts (docs/site/create.md#fork-and-compare). */
+@layer components {
+  .create-drafts [data-fork='true'] {
+    padding-inline-start: var(--space-m);
+  }
+  .create-compare__pickers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-s);
+  }
+  .create-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    gap: var(--space-m);
+  }
+  .create-compare[data-stacked='true'] {
+    grid-template-columns: 1fr;
+  }
+  .create-compare [data-differs='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+}

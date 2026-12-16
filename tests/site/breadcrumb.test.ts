@@ -45,6 +45,7 @@ describe('every page below the landing page', () => {
     'type pages': ['[type]/index.astro', (p: Paths[number]) => `${p.params.ruleset}/${p.params.type}/`],
     'detail pages': ['[type]/[id].astro', (p: Paths[number]) => `${p.params.ruleset}/${p.params.type}/${p.params.id}/`],
     'rules pages': ['rules/[page].astro', (p: Paths[number]) => `${p.params.ruleset}/rules/${p.params.page}/`],
+    'create pages': ['create/[type].astro', (p: Paths[number]) => `${p.params.ruleset}/create/${p.params.type}/`],
     'source pages': ['sources/[source].astro', (p: Paths[number]) => `${p.params.ruleset}/sources/${p.params.source}/`],
   } as const;
 

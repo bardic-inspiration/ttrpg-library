@@ -133,7 +133,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
   it("embeds a contained encounter shown as a card, its name at the part's level, with its own parts", () => {
     const court = names.get('encounter/warren-kings-court')!;
     expect(html).toContain(`<section class="statblock" data-type="encounter" data-mode="screen" aria-label="${court}"`);
-    expect(html).toContain(`<h3 class="statblock-header__name">${court.replace(/'/g, '&#39;')}</h3>`);
+    expect(html).toContain(`<h3 class="statblock-header__name">${court}</h3>`);
     // The encounter's map thumbnail comes with it.
     expect(html.slice(html.indexOf('data-type="encounter"'))).toContain('card__diagram');
   });

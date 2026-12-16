@@ -66,7 +66,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Meta | `.meta` class, `styles/utilities.css` | muted (default), `secondary` | Card footers, preview footer, provenance, pager line |
 | Count | `Count.tsx` | `pill`, `plain` | Every count beside a label or on a control |
 | Tag | `Tag.tsx` | `status` (optional `solid`), `short`, `badge` | Official/Homebrew tags, "HB", class and type badges |
-| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
+| Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`, `suggestion`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
 | Dialog | `Dialog.tsx` | `center`, `right`, `bottom` | Recent Searches, the Collection, the phone preview sheet |
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
@@ -75,7 +75,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
-| Facts | `Facts.astro`, `FactsCell.astro` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
+| Facts | `Facts.tsx`, `FactsCell.tsx` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
 | Contents | `Contents.astro` | `box`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
 | Volume | `Volume.astro` | `width` `xs`–`xl`; `tone` `type`, `binding`, `rule` | The landing page's shelf of chapters and rules pages |
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
@@ -83,7 +83,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | LevelBadge | `LevelBadge.astro` | `medal`, `cell`, `inline` | Timeline medals, the subclass level track, level marks |
 | Row / RowList | `EntryRow.tsx` | `entry`, `ref`, `option` | Entry lists, part refs, search suggestions and results |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
-| Callout | `Callout.astro` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
+| Callout | `Callout.tsx` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
 | Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site/templates.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
@@ -151,10 +151,10 @@ caller styles it.
   dots on a thin line, each item's lead-in term (bold or bold italic) over its
   text: smaller and lighter than the timeline. A rules page's markdown bullet
   lists render as one (`renderMarkdown`'s `throughline` option).
-- **Facts** (`Facts.astro`, `FactsCell.astro`). The one label/value display, from
+- **Facts** (`Facts.tsx`, `FactsCell.tsx`). The one label/value display, from
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
-  auto-fit grid of cells (hero strips, preview traits, module facts). Its slot takes
-  rows of its own content.
+  auto-fit grid of cells (hero strips, preview traits, module facts). Its children are
+  rows of its own content. It renders from Astro and from Preact alike.
 - **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
   `layout` picks one of three: `list` is the Library's table (sortable,
   selectable rows, bookmarks, grouping; columns are the registry's
@@ -294,6 +294,17 @@ caller styles it.
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
   at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
+- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items for the create forms: `items`,
+  `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
+  Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
+  line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A create
+  form builds no reorderable list of its own.
+- **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
+  ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
+  shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
+  `refLabel`, and `tokens` (what `/` offers). Its document is `lib/create/rules-text-schema.ts`, read and written
+  by `lib/create/markdown-subset.ts`. Menus are `Floating` panels that leave focus in the text. It loads only on
+  the style guide and the create pages ([the editor's interaction](create.md#the-rules-text-editor)).
 - **Tabs** (`Tabs.astro`, with progressive
   enhancement via `initTabs` in `site/src/lib/shared/tabs.ts`). A horizontal WAI-ARIA
   tablist (`role="tablist"`, `role="tab"`, `role="tabpanel"`) with roving
@@ -302,7 +313,7 @@ caller styles it.
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
   Class and character spell lists (`SpellListTabs`) and detail margin `Referenced by` sections use it.
-- **Callout** (`Callout.astro`). `variant` is `note` or `read-aloud`. `note` is
+- **Callout** (`Callout.tsx`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
   an optional uppercase title in `--accent` (`<p class="callout__title">`,
   using no heading tags so detail-page outlines stay clean); spell cards and
@@ -340,9 +351,10 @@ caller styles it.
   `--floating-viewport-margin` inside the viewport and `--floating-gap` from
   the anchor, on `--z-floating`, and follows the anchor as the page scrolls
   or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
-  `click` (a popover) keeps to the room below its anchor, scrolling on its own up
+  `click` (a popover) keeps to the room below its anchor (`placement="auto"` opens above it when there is more
+  room there), scrolling on its own up
   to `--popover-width` wide and `--popover-height` high, and takes focus
-  itself, never a field in it, so a phone's keyboard stays down until the
+  itself (`focus={false}` leaves it where it is, for a menu over a text editor), never a field in it, so a phone's keyboard stays down until the
   reader touches one. `hover` (a preview in place) flips above the anchor when
   there is more room there, and is a manual popover, in the top layer, so no
   ancestor (the page header's backdrop blur) can offset its fixed position.
@@ -371,6 +383,12 @@ caller styles it.
   focus to its button. A type list's filter buttons use
   it ([Gallery](../site/gallery.md#gallery) "Filters"), and so do the toolbar's Sort and
   Type, each holding a radio per choice.
+- **Menu** (`Menu.tsx`). A Popover whose panel is a list of actions, one full-width
+  button per item, for a row's secondary actions. Arrow keys, Home, and End move
+  between items; choosing one closes the menu, returns focus to its button, and
+  runs the action, so an action that opens a dialog hands focus on from there.
+  Escape closes it and returns focus. The create page's header folds its
+  secondary actions into one ([Create page](create.md#the-create-page)).
 - **Source band** (`SourceBand.tsx`; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
@@ -497,7 +515,9 @@ caller styles it.
   <label>", which `onRemove` removes), or `static`. `tone`: `rule` (the rules
   accent on a slate border, deepening on hover; rule links in detail page
   margins, opened in place by the hover preview), `type` (the
-  nearest `data-type` accent), or `neutral` (ink on the strong-rule border).
+  nearest `data-type` accent), `neutral` (ink on the strong-rule border), or
+  `suggestion` (the type accent as an outline over a tint of it: what the create
+  forms suggest, which the author may dismiss).
   `layout`: `pill` (the default), or `tag`, a card-stock tag that fills its
   cell: a pointed end dyed in `--chip-tag-dye` (the rules accent unless a
   parent sets it) and punched with an eyelet, cut to a chevron over a gilt

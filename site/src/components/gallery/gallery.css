@@ -106,6 +106,10 @@
     scrollbar-width: none;
   }
 
+  .toolbar__create {
+    text-decoration-line: none;
+  }
+
   .toolbar__sort {
     display: flex;
     align-items: center;

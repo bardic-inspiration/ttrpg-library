@@ -10,6 +10,7 @@ import { checkEncounter, deriveEncounterLinked } from './encounters.ts';
 import { checkModule, checkModuleLinks, deriveModuleLinked } from './modules.ts';
 import { deriveCreature, deriveStatBlocks } from './derive.ts';
 import { checkBaseItem, checkEquipment, deriveEquipment } from './equipment.ts';
+import { calibrate } from './calibrate.ts';
 import { refLabels } from './refs.ts';
 import { renderTokens } from './tokens.ts';
 import definition from './ruleset.json' with { type: 'json' };
@@ -82,6 +83,7 @@ export const ruleset: RulesetModule = {
   renderTokens(type, text, derived) {
     return type === 'creature' ? renderTokens(text, derived as unknown as DerivedCreature, tables) : text;
   },
+  calibrate: (type, entries, rules) => calibrate(type, entries, rules),
   refLabels,
   phrases,
 };

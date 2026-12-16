@@ -13,7 +13,9 @@ import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries
 import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
 import { url } from '#site/lib/url.ts';
 import RulesList from '#site/components/rules/RulesList.tsx';
-import Callout from '#site/components/shared/Callout.astro';
+import Callout from '#site/components/shared/Callout.tsx';
+import RulesTextBody from './RulesTextBody.tsx';
+import './parts.css';
 import Timeline from './Timeline.astro';
 import TimelineItem from './TimelineItem.astro';
 
@@ -33,7 +35,6 @@ interface Props {
 const { text, label, class: className, refs, directives = false, lists = false, tableDice = false } = Astro.props;
 const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
 const plain = refs?.plain === true;
-const html = directives || lists ? '' : renderMarkdown(source, refs, { tableDice });
 
 type View =
   | { kind: 'html'; html: string }
@@ -98,23 +99,5 @@ if (directives || lists) {
     )}
   </div>
 ) : (
-  <div class:list={['rules-text', className]} set:html={html} />
+  <RulesTextBody text={text} label={label} class={className} refs={refs} />
 )}
-
-<style>
-  @layer components {
-    .rules-text > :global(* + *) {
-      margin-block-start: var(--flow-text);
-    }
-
-    .rules-text :global(ul),
-    .rules-text :global(ol) {
-      padding-inline-start: var(--space-m);
-    }
-
-    .rules-text :global(em strong),
-    .rules-text :global(strong em) {
-      color: var(--color-text);
-    }
-  }
-</style>

@@ -92,6 +92,15 @@ export interface RefLabels {
   generic?: true;
 }
 
+/**
+ * One type's calibration (docs/rulesets.md#the-ruleset-module): a row of numbers per library entry,
+ * and profiles of a group of them. The index build writes it to `data/<ruleset>/calibration/<type>.json`.
+ */
+export interface Calibration {
+  rows: ({ id: string; name: string; official: boolean } & Record<string, unknown>)[];
+  profiles?: Record<string, unknown>;
+}
+
 export interface RulesetModule {
   definition: RulesetDefinition;
   /**
@@ -118,6 +127,12 @@ export interface RulesetModule {
    * by the build before deriving. The site merges them into the entry's derived values. Optional.
    */
   deriveLinked?(type: string, key: string, stats: unknown, library: LinkedLibrary): Record<string, unknown>;
+  /**
+   * Numbers per entry and profiles per group for one type, from the ruleset's own derivations, for the
+   * create forms' percentiles, neighbours, and starts (docs/rulesets.md#the-ruleset-module). `entries`
+   * are the ruleset's entries and components. Optional: the build writes no file for a type without it.
+   */
+  calibrate?(type: string, entries: LinkedEntry[], rules?: RulesData): Calibration | undefined;
   /**
    * The `<type>/<id>` keys of the entries an entry's page shows from other entries, beyond an
    * arrangement's cards and thumbnails: a character's classes, subclasses, species, background, and

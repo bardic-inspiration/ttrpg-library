@@ -23,8 +23,9 @@ import Toast from '#site/components/shared/Toast.astro';
 import { Chip, PressButton, Segmented, SortButton } from '#site/components/shared/Controls.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
 import Count from '#site/components/shared/Count.tsx';
-import CalloutAstro from '#site/components/shared/Callout.astro';
+import Callout from '#site/components/shared/Callout.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
+import RepeatList, { move } from '#site/components/shared/RepeatList.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
@@ -320,6 +321,10 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(renderToString(h(Chip, { as: 'static', html: 'a <b>b</b>' }))).toBe('<span class="chip chip--neutral"><span>a <b>b</b></span></span>');
   });
 
+  it('renders a suggestion chip as a button in the suggestion tone', () => {
+    expect(renderToString(h(Chip, { tone: 'suggestion', onPress: () => {}, children: 'HP is off for CR 5' }))).toBe('<button type="button" class="chip chip--suggestion">HP is off for CR 5</button>');
+  });
+
   it('draws a tag chip’s end and tail around its label, hidden from assistive technology, and names a removable tag by its label', () => {
     expect(renderToString(h(Chip, { as: 'link', tone: 'rule', layout: 'tag', href: '/x/#dash', text: 'Dash' }))).toBe(
       '<a class="chip chip--rule chip--tag" href="/x/#dash"><span class="chip__end" aria-hidden="true"></span><span class="chip__label">Dash</span><span class="chip__tail" aria-hidden="true"></span></a>',
@@ -347,13 +352,12 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(html).toBe('<div class="w"><button type="button" class="b" aria-expanded="false" aria-controls="f-popover" data-active="true">Size</button></div>');
   });
 
-  it('renders a callout with and without a title, and a read-aloud one', async () => {
-    const container = await AstroContainer.create();
-    expect(await container.renderToString(CalloutAstro, { props: { title: 'At higher levels' }, slots: { default: '<p>More damage.</p>' } })).toBe(
+  it('renders a callout with and without a title, and a read-aloud one', () => {
+    expect(renderToString(h(Callout, { title: 'At higher levels' }, h('p', null, 'More damage.')))).toBe(
       '<div class="callout"><p class="callout__title">At higher levels</p><div class="callout__body"><p>More damage.</p></div></div>',
     );
-    expect(await container.renderToString(CalloutAstro, { slots: { default: 'Plain note.' } })).toBe('<div class="callout"><div class="callout__body">Plain note.</div></div>');
-    expect(await container.renderToString(CalloutAstro, { props: { variant: 'read-aloud' }, slots: { default: 'Read this.' } })).toBe(
+    expect(renderToString(h(Callout, {}, 'Plain note.'))).toBe('<div class="callout"><div class="callout__body">Plain note.</div></div>');
+    expect(renderToString(h(Callout, { variant: 'read-aloud' }, 'Read this.'))).toBe(
       '<div class="callout callout--read-aloud"><div class="callout__body">Read this.</div></div>',
     );
   });
@@ -381,5 +385,30 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(astro).toContain('<p class="tabs__fallback-label">Cantrip</p><p>Acid Splash</p>');
     expect(astro).toContain('<p class="tabs__fallback-label">Level · 1</p><p>Magic Missile</p>');
     expect(astro).not.toMatch(/role="tabpanel"[^>]*hidden/);
+  });
+
+  it('renders RepeatList items as disclosures with summaries, and reorders and removes them', () => {
+    const changes: string[][] = [];
+    const list = (items: string[]) => h(RepeatList<string>, { label: 'Actions', noun: 'action', items, summary: (item) => item, render: (item) => `Fields of ${item}`, create: () => 'New', onChange: (next) => changes.push(next) });
+    const html = renderToString(list(['Bite', 'Claw']));
+    expect(html).toContain('role="group" aria-label="Actions"');
+    expect(html.match(/<details/g)).toHaveLength(2);
+    expect(html).toContain('<span class="repeat-list__line">Bite</span>');
+    expect(html).toContain('aria-label="Move action 1 up"');
+    expect(html).toContain('Add action');
+    // The tools follow the item's line, each keeping its name.
+    const item = html.slice(html.indexOf('<li'), html.indexOf('</li>'));
+    expect(item.indexOf('repeat-list__line')).toBeLessThan(item.indexOf('repeat-list__tools'));
+    for (const name of ['Move action 1 up', 'Move action 1 down', 'Remove action 1']) expect(item.indexOf(`aria-label="${name}"`)).toBeGreaterThan(item.indexOf('repeat-list__tools'));
+    expect(move(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+    expect(move(['a', 'b'], 0, -1)).toEqual(['a', 'b']);
+    expect(move(['a', 'b'], 1, 2)).toEqual(['a', 'b']);
+  });
+
+  it('fails a create form that builds its own reorderable list', () => {
+    const own = (name: string, text: string) => (/Move .*\b(?:up|down)\b/.test(text) ? [`${name} builds a reorderable list`] : []);
+    expect(own('x.tsx', '<Button label={`Move action ${i} up`} />')).toEqual(['x.tsx builds a reorderable list']);
+    const files = [...sources(join(SRC, 'components/create')), ...sources(join(SRC, 'rulesets/dnd-5e-2024/forms'))];
+    expect(files.flatMap((file) => own(relative(SRC, file), readFileSync(file, 'utf8')))).toEqual([]);
   });
 });

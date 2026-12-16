@@ -13,7 +13,9 @@ import { open5e } from '#lib/translators/open5e/index.ts';
 import type { ImportedEntry, Skip, Translator } from '#lib/translators/types.ts';
 import { loadLicenses, validateLibrary } from '../validate/index.ts';
 import { PROJECT_ROOT } from '../validate/schema.ts';
-import { checkBlocklist, loadBlocklist } from '../validate/text.ts';
+import { checkBlocklist } from '#lib/check/text.ts';
+import { srdNamesOf, takesSrdName } from '#lib/check/names.ts';
+import { loadBlocklist } from '../validate/text.ts';
 
 /** The translators an import issue's format dropdown offers, by id. */
 export const TRANSLATORS: Record<string, Translator> = { open5e };
@@ -74,9 +76,7 @@ export async function loadImportLibrary(ruleset: string, root = PROJECT_ROOT, co
     if (entry.ruleset === ruleset) names.set(`${entry.type}/${entry.id}`, entry.name);
   }
   const manifest = (await readJson(`rulesets/${ruleset}/srd-manifest.json`).catch(() => ({}))) as Record<string, { name: string }[] | undefined>;
-  const srdNames = new Set(
-    [...(manifest.entries ?? []), ...(manifest.components ?? []), ...(manifest.rules ?? [])].map((r) => r.name.toLowerCase()),
-  );
+  const srdNames = srdNamesOf(manifest);
   return {
     names,
     srdNames,
@@ -121,7 +121,7 @@ export function runImport(request: ImportRequest, library: ImportLibrary): Impor
   for (const entry of imported.entries) {
     const skip = (reason: string) => skipped.push({ entry: entry.name, path: '', reason });
     const key = `${entry.type}/${entry.id}`;
-    if (library.srdNames.has(entry.name.toLowerCase())) {
+    if (takesSrdName(entry.name, library.srdNames)) {
       skip('Its name is an SRD name; an imported entry is custom and can\'t reuse one.');
       continue;
     }

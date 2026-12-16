@@ -3,6 +3,7 @@
 // already run in build:index, so the data here is known good.
 
 import { nameWithTag } from './name-tag.ts';
+import { lookupEntries, lookupsFrom, type Lookups } from './lookups.ts';
 import { titleCase } from '#lib/wording/grammar.ts';
 import type { RefLabels, RulesetDefinition, RulesetModule } from '#rulesets/module.ts';
 import { GroupTree, anchorId, byName, extensionPage, groupHeading, ruleKey, type PageBlock, type Primitive, type RulesData, type RulesGroup, type RulesPage } from '#lib/rules.ts';
@@ -166,23 +167,5 @@ export function pageContents(ctx: { data: RulesData; extensions: Pick<LoadedEntr
  * Names, qualifiers, and category nouns of equipment keys, for wording an item's base item
  * (docs/rulesets/dnd-5e-2024.md#items): a group's noun is its category's.
  */
-export function baseLookup(rules: RulesData[]): (key: string) => { name: string; qualifier?: string; noun?: string; group: boolean } | undefined {
-  const entries = new Map<string, { name: string; qualifier?: string; noun?: string; group: boolean }>();
-  for (const data of rules) {
-    for (const p of data.primitives) entries.set(`${p.type}/${p.id}`, { name: p.name, group: false });
-    for (const tree of data.groups.values()) {
-      for (const g of tree.groups) {
-        let root = g;
-        while (root.parent !== undefined) root = tree.byId.get(root.parent) ?? root;
-        entries.set(`${tree.type}/${g.id}`, {
-          name: g.name,
-          group: true,
-          ...(g.qualifier ? { qualifier: g.qualifier } : {}),
-          ...(root.noun ? { noun: root.noun } : {}),
-        });
-      }
-    }
-  }
-  return (key) => entries.get(key);
-}
+export const baseLookup = (rules: RulesData[]): Lookups['base'] => lookupsFrom(lookupEntries(rules)).base;
 

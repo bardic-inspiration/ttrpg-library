@@ -509,6 +509,9 @@
     --chip-hover: var(--color-accent);
     --chip-rule-border: var(--border-width) solid var(--color-rule-slate);
     --chip-rule-color: var(--accent-rule);
+    --chip-suggestion-border: var(--border-width) solid var(--accent);
+    --chip-suggestion-bg: color-mix(in srgb, var(--accent) 10%, var(--sheet-bg));
+    --chip-suggestion-hover-bg: color-mix(in srgb, var(--accent) 18%, var(--sheet-bg));
     --chip-rule-hover-bg: color-mix(in srgb, var(--accent-rule) 8%, var(--sheet-bg));
     /* The tag chip: raised card stock with a double rule, its end dyed (the rules accent unless set) over a gilt band. */
     --chip-tag-height: var(--size-chip-tag-height);
@@ -1000,3 +1003,57 @@
   }
 }
 
+
+/*
+ * The create page (docs/site/create.md#the-create-page): a section rail, the form, and the preview in three
+ * columns. At 820px and below, one column, a Form | Preview bar, and one of the two showing.
+ */
+@layer tokens {
+  :root {
+    --create-rail-width: 10rem;
+    --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
+    --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
+    --create-bar-display: none;
+    --create-header-wrap: wrap;
+    --create-header-repeat-display: inline-flex;
+    --create-neighbours-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
+    --create-neighbours-flow: row;
+    --create-rail-direction: column;
+    --create-form-when-preview: block;
+    --create-preview-when-form: block;
+    --create-label-width: 7rem;
+    --create-label-align: start;
+    --create-prose-min: 20rem;
+    --create-preview-bg: var(--color-sheet);
+    --create-preview-padding: var(--space-s);
+    --create-preview-radius: var(--radius-card);
+    --create-name-basis: 20rem;
+    --create-name-size: var(--title-page);
+    --create-gap: var(--space-m);
+    --create-bar-z: calc(var(--z-floating) - 1);
+    --create-json-height: 20rem;
+    --create-dialog-width: 40rem;
+    --suggest-strip-height: 0.75rem;
+    --suggest-dot-size: 0.25rem;
+    --suggest-you-size: 0.5rem;
+    --neighbour-width: 14rem;
+  }
+
+  @media (width <= 51.25rem) {
+    :root {
+      --create-columns: minmax(0, 1fr);
+      --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
+      --create-header-repeat-display: none;
+      --create-name-basis: 6rem;
+      --create-name-size: var(--font-size-2);
+      --create-gap: var(--space-xs);
+      --create-neighbours-columns: none;
+      --create-neighbours-flow: column;
+      --create-bar-display: flex;
+      --create-rail-direction: row;
+      --create-form-when-preview: none;
+      --create-preview-when-form: none;
+      --create-preview-padding: var(--space-xs);
+    }
+  }
+}

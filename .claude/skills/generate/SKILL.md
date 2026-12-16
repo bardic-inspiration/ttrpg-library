@@ -131,7 +131,7 @@ non-alphanumerics collapsed to `-` ("Hunter's Mark" is `hunters-mark`)
   write derived numbers as tokens from `rulesets/<ruleset>/tokens.ts`, never
   as literal numbers ([Text tokens](../../../docs/rulesets.md#text-tokens)). Attack and save lines are generated from
   `stats`, so never write them as prose.
-- **Balance by inputs.** Meet the guideline's balance targets by choosing
+- **Balance by inputs.** Meet the balance targets (the numbers are in the ruleset's `balance.json`, linked from the guideline's "Balance targets") by choosing
   inputs (ability scores, hit dice, damage dice), not by overriding results.
 - **`adjust` only for a deliberate deviation.** Every `adjust` or damage
   `bonus` needs a reason, recorded for the PR body (step 6).

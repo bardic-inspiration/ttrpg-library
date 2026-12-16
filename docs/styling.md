@@ -207,14 +207,14 @@ shows.
 - **Headings.** A page has one `h1`, its title. A page heading's size comes
   from its level, in `base.css`. A component's own headings (a card's name, a
   stat block's name and section headings) take their level from where the
-  component nests (`Heading.astro`), so their size comes from a component
+  component nests (`Heading.tsx`), so their size comes from a component
   token instead: `--card-title-size`, `--statblock-title-size`,
   `--statblock-heading-size`. The site title and a detail page's summary line
   read `--site-title-size` and `--entry-summary-size`. Headings use
   `--font-heading` (small caps) at the label weight and the tight leading,
   but an `h1`, which is in the display face.
 - **Stat block sections.** Every section heading inside a stat block carries
-  the `statblock-heading` class, which `StatBlock.astro` styles once: the
+  the `statblock-heading` class, which `statblock.css` styles once: the
   stat block heading font, the entry's accent, and `--statblock-heading-size`.
   That covers a creature's Traits and Actions, an item's Spells, a class's,
   subclass's, or species' sections (an `Accordion`'s `headingClass`), and the

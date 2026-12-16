@@ -4,16 +4,19 @@
 // the row's width.
 import { useEffect, useState } from 'preact/hooks';
 import CollectButton from '../collection/CollectButton.tsx';
+import { LinkButton } from '../shared/Button.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
 import './detail.css';
 
 export interface EntryActionsProps {
   entry: { ruleset: string; type: string; id: string; name: string };
+  /** The create page opening this entry as a copy, for a type with a form. */
+  copyHref?: string;
   /** Renders before hydration; for tests. */
   ready?: boolean;
 }
 
-export default function EntryActions({ entry, ready: initial = false }: EntryActionsProps) {
+export default function EntryActions({ entry, copyHref, ready: initial = false }: EntryActionsProps) {
   const [ready, setReady] = useState(initial);
   useEffect(() => setReady(true), []);
   if (!ready) return null;
@@ -21,6 +24,7 @@ export default function EntryActions({ entry, ready: initial = false }: EntryAct
     <div class="entry-detail__actions">
       <CollectButton entry={entry} ready />
       <CopyLinkButton variant="labeled" />
+      {copyHref !== undefined && <LinkButton variant="ghost" href={copyHref}>Make a copy</LinkButton>}
     </div>
   );
 }

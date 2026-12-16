@@ -67,13 +67,7 @@ These are this library's own targets, not SRD tables. CI doesn't enforce them;
 review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Choose `rarity` from what the item does, not the
 other way round.
 
-| Rarity | Flat bonus (attack, damage, AC, saves) | Spells it casts (highest level) | Spell save DC / spell attack bonus | Extra damage per hit | Charges |
-|---|---|---|---|---|---|
-| common | none | a cantrip, or a 1st-level spell once per day | 13 / +5 | none | up to 3 |
-| uncommon | +1 | 2nd | 13 / +5 | 1d4 | up to 7 |
-| rare | +2 | 4th | 15 / +7 | 1d6 | up to 10 |
-| very-rare | +3 | 6th | 17 / +9 | 2d6 | up to 20 |
-| legendary | +3, plus a second strong property | 9th | 18 / +10 | 3d6 | up to 50 |
+The targets by rarity are in [`balance.json`](../balance.json) under `item`: `flatBonus`, `spellLevel` (the highest level it casts), `saveDc`, `spellAttack`, `extraDamage`, and `charges`, with a `note` where a cell has prose.
 
 - **common**: utility and flavor. No bonus to attacks, AC, or saves, and no
   damage. Good for light, comfort, signals, small tricks.

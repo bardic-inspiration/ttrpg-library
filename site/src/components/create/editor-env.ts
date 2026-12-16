@@ -1,0 +1,24 @@
+// What the forms' rules-text editors share (docs/site/create.md#the-editor-in-the-forms): the create page builds one environment from the
+// ruleset, the library, and the draft's derived values, and every prose field reads it through this context.
+import { createContext } from 'preact';
+import type { TermMatcher } from '#lib/text.ts';
+import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import type { MentionFinder, RefHit, SnippetItem, TokenItem } from '#site/components/shared/RulesTextEditor.tsx';
+
+export interface EditorEnv {
+  /** The type being created; only creature prose offers tokens and checks literal numbers. */
+  type: string;
+  tables?: Tables;
+  /** The draft's derived values, a beat behind the typing. */
+  derived?: DerivedCreature;
+  tokenText?: (body: string) => string | undefined;
+  tokens: TokenItem[];
+  refs: (query: string) => RefHit[];
+  refLabel: (body: string) => string | undefined;
+  mentions: MentionFinder;
+  snippets: SnippetItem[];
+  blocklist?: TermMatcher;
+  srdNames?: ReadonlySet<string>;
+}
+
+export const EditorEnvContext = createContext<EditorEnv | null>(null);
