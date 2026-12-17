@@ -1,22 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180">
   <title>The Collapsed Sanctuary</title>
-  <path class="wall" d="M0 0 V240 M10 0 V240 M20 0 V240 M30 0 V240 M40 0 V240 M50 0 V240 M60 0 V240 M70 0 V240 M80 0 V240 M90 0 V240 M100 0 V240 M110 0 V240 M120 0 V240 M130 0 V240 M140 0 V240 M150 0 V240 M160 0 V240 M170 0 V240 M180 0 V240 M190 0 V240 M200 0 V240 M210 0 V240 M220 0 V240 M230 0 V240 M240 0 V240 M250 0 V240 M260 0 V240 M270 0 V240 M280 0 V240 M290 0 V240 M300 0 V240 M310 0 V240 M320 0 V240 M330 0 V240 M340 0 V240 M350 0 V240 M360 0 V240 M370 0 V240 M380 0 V240 M390 0 V240 M400 0 V240 M0 0 H400 M0 10 H400 M0 20 H400 M0 30 H400 M0 40 H400 M0 50 H400 M0 60 H400 M0 70 H400 M0 80 H400 M0 90 H400 M0 100 H400 M0 110 H400 M0 120 H400 M0 130 H400 M0 140 H400 M0 150 H400 M0 160 H400 M0 170 H400 M0 180 H400 M0 190 H400 M0 200 H400 M0 210 H400 M0 220 H400 M0 230 H400 M0 240 H400" opacity="0.24"/>
-  <path class="door" d="M70 240 V140 H330 V40 H200 V140 M330 40 H400" />
-  <rect class="zone" id="zone-south-breach" x="20" y="160" width="100" height="60"/>
-  <text class="label" x="70" y="194" pointer-events="none">South Breach</text>
-  <rect class="zone" id="zone-nave" x="150" y="110" width="100" height="60"/>
-  <text class="label" x="200" y="144" pointer-events="none">Nave</text>
-  <circle class="feature" cx="170" cy="122" r="4" pointer-events="none"/>
-  <circle class="feature" cx="170" cy="158" r="4" pointer-events="none"/>
-  <circle class="feature" cx="200" cy="122" r="4" pointer-events="none"/>
-  <circle class="feature" cx="200" cy="158" r="4" pointer-events="none"/>
-  <circle class="feature" cx="230" cy="122" r="4" pointer-events="none"/>
-  <circle class="feature" cx="230" cy="158" r="4" pointer-events="none"/>
-  <ellipse class="zone" id="zone-ichor-basin" cx="330" cy="140" rx="57" ry="37"/>
-  <text class="label" x="330" y="144" pointer-events="none">Ichor Basin</text>
-  <rect class="zone" id="zone-altar" x="150" y="10" width="100" height="60"/>
-  <text class="label" x="200" y="44" pointer-events="none">Altar</text>
-  <rect class="zone" id="zone-east-mosaic" x="280" y="10" width="100" height="60"/>
-  <text class="label" x="330" y="44" pointer-events="none">East Mosaic</text>
-  <path class="feature" d="M295 15 h3 v14 h-3 Z M305 15 h3 v14 h-3 Z M315 15 h3 v14 h-3 Z M325 15 h3 v14 h-3 Z M335 15 h3 v14 h-3 Z M345 15 h3 v14 h-3 Z M355 15 h3 v14 h-3 Z M365 15 h3 v14 h-3 Z" pointer-events="none"/>
+  <line class="door" x1="68" y1="156" x2="68" y2="90"/>
+  <line class="door" x1="68" y1="90" x2="232" y2="90"/>
+  <line class="door" x1="232" y1="90" x2="232" y2="24"/>
+  <line class="door" x1="232" y1="24" x2="68" y2="24"/>
+  <line class="door" x1="68" y1="24" x2="68" y2="90"/>
+  <rect class="zone" id="zone-south-breach" x="14" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="160" pointer-events="none">South Breach</text>
+  <rect class="zone" id="zone-nave" x="14" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="94" pointer-events="none">Nave</text>
+  <rect class="zone" id="zone-ichor-basin" x="178" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="94" pointer-events="none">Ichor Basin</text>
+  <rect class="zone" id="zone-altar" x="14" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="28" pointer-events="none">Altar</text>
+  <rect class="zone" id="zone-east-mosaic" x="178" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="28" pointer-events="none">East Mosaic</text>
 </svg>

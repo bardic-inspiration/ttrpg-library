@@ -65,6 +65,7 @@ describe('campaigns', () => {
     expect(screen).toContain('/module/inner/');
     expect(screen).toContain('/map/crypt/');
     expect(screen).toContain('href="#travel"');
+    expect(screen).toMatch(/href="[^"]*\/map\/valley\/"[^>]*>View routes on valley/);
     expect(screen).toContain(arc.threads[0]!.text);
     const paper = await container.renderToString(EntryTemplate, { props: { ...props, mode: 'print' } });
     expect(paper.match(/<table>/g)).toHaveLength(3);

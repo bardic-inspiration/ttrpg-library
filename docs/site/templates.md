@@ -25,7 +25,9 @@ The templates that render every entry, their parts, and the difficulty calculato
 - The `campaign-page` template combines a linked atlas, an act timeline for
   each story arc, the cast, lore and optional overland travel. A map with
   `hexTerrain` shows its D6 table on its own page. The campaign travel tool
-  uses those same tables and tracks consecutive rolls while the page is open.
+  links to the selected map in a new tab so the DM can check distances
+  while keeping the current journey open. It uses the same tables and
+  tracks consecutive rolls while the page is open.
   Print, capture and previews show the tables with no controls.
 - **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
   ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived

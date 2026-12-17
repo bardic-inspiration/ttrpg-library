@@ -1,20 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180">
   <title>The Watcher’s Sea Caves</title>
-  <path class="wall" d="M6 67 L29 25 94 16 150 31 220 7 254 21 359 8 397 49 371 122 397 203 336 229 269 209 160 230 122 209 52 233 10 190 33 118 Z" />
-  <path class="wall" d="M0 0 V240 M10 0 V240 M20 0 V240 M30 0 V240 M40 0 V240 M50 0 V240 M60 0 V240 M70 0 V240 M80 0 V240 M90 0 V240 M100 0 V240 M110 0 V240 M120 0 V240 M130 0 V240 M140 0 V240 M150 0 V240 M160 0 V240 M170 0 V240 M180 0 V240 M190 0 V240 M200 0 V240 M210 0 V240 M220 0 V240 M230 0 V240 M240 0 V240 M250 0 V240 M260 0 V240 M270 0 V240 M280 0 V240 M290 0 V240 M300 0 V240 M310 0 V240 M320 0 V240 M330 0 V240 M340 0 V240 M350 0 V240 M360 0 V240 M370 0 V240 M380 0 V240 M390 0 V240 M400 0 V240 M0 0 H400 M0 10 H400 M0 20 H400 M0 30 H400 M0 40 H400 M0 50 H400 M0 60 H400 M0 70 H400 M0 80 H400 M0 90 H400 M0 100 H400 M0 110 H400 M0 120 H400 M0 130 H400 M0 140 H400 M0 150 H400 M0 160 H400 M0 170 H400 M0 180 H400 M0 190 H400 M0 200 H400 M0 210 H400 M0 220 H400 M0 230 H400 M0 240 H400" opacity="0.24"/>
-  <path class="door" d="M0 190 H330 V60 H70 M200 190 V60" />
-  <path class="zone" d="M20 170 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-kelp-cleft"/>
-  <text class="label" x="70" y="194" pointer-events="none">Kelp Cleft</text>
-  <path class="zone" d="M150 170 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-loading-slab"/>
-  <text class="label" x="200" y="194" pointer-events="none">Loading Slab</text>
-  <path class="zone" d="M280 170 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-sealed-door"/>
-  <text class="label" x="330" y="194" pointer-events="none">Sealed Door</text>
-  <path class="zone" d="M280 40 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-west-cages"/>
-  <text class="label" x="330" y="64" pointer-events="none">West Cages</text>
-  <path class="feature" d="M295 35 h3 v14 h-3 Z M305 35 h3 v14 h-3 Z M315 35 h3 v14 h-3 Z M325 35 h3 v14 h-3 Z M335 35 h3 v14 h-3 Z M345 35 h3 v14 h-3 Z M355 35 h3 v14 h-3 Z M365 35 h3 v14 h-3 Z" pointer-events="none"/>
-  <path class="zone" d="M150 40 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-breathing-altar"/>
-  <text class="label" x="200" y="64" pointer-events="none">Breathing Altar</text>
-  <path class="zone" d="M20 40 l18 -10 h64 l18 10 v40 l-18 10 h-64 l-18 -10 Z" id="zone-high-cache"/>
-  <text class="label" x="70" y="64" pointer-events="none">High Cache</text>
-  <path class="feature" d="M35 35 h3 v14 h-3 Z M45 35 h3 v14 h-3 Z M55 35 h3 v14 h-3 Z M65 35 h3 v14 h-3 Z M75 35 h3 v14 h-3 Z M85 35 h3 v14 h-3 Z M95 35 h3 v14 h-3 Z M105 35 h3 v14 h-3 Z" pointer-events="none"/>
+  <line class="door" x1="68" y1="24" x2="68" y2="90"/>
+  <line class="door" x1="68" y1="90" x2="68" y2="156"/>
+  <line class="door" x1="68" y1="156" x2="232" y2="156"/>
+  <line class="door" x1="232" y1="156" x2="232" y2="90"/>
+  <line class="door" x1="232" y1="90" x2="232" y2="24"/>
+  <line class="door" x1="68" y1="90" x2="232" y2="90"/>
+  <rect class="zone" id="zone-kelp-cleft" x="14" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="28" pointer-events="none">Kelp Cleft</text>
+  <rect class="zone" id="zone-loading-slab" x="14" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="94" pointer-events="none">Loading Slab</text>
+  <rect class="zone" id="zone-sealed-door" x="14" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="160" pointer-events="none">Sealed Door</text>
+  <rect class="zone" id="zone-west-cages" x="178" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="160" pointer-events="none">West Cages</text>
+  <rect class="zone" id="zone-breathing-altar" x="178" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="94" pointer-events="none">Breathing Altar</text>
+  <rect class="zone" id="zone-high-cache" x="178" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="28" pointer-events="none">High Cache</text>
 </svg>

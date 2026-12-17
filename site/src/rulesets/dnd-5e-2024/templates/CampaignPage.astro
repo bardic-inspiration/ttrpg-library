@@ -31,7 +31,7 @@ const href = (key: string) => mode === 'screen' ? url(`${entry.ruleset}/${key}/`
 const full = mode === 'screen' && !embedded;
 const anchor = (id: string) => full ? id : undefined;
 const sub = level + 1;
-const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ name: label(ref), terrain: hexTerrain }] : []);
+const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ name: label(ref), href: href(ref), terrain: hexTerrain }] : []);
 const chapters = campaignChapters(stats);
 const contents = [
   { id: 'atlas', label: 'World maps' },

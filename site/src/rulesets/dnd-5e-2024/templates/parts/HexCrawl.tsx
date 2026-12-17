@@ -9,7 +9,7 @@ import DieTable from './DieTable.tsx';
 import './hex-crawl.css';
 
 interface Props {
-  areas: { name: string; terrain: string[] }[];
+  areas: { name: string; href: string | undefined; terrain: string[] }[];
   risk: string[];
   chaos: string[];
 }
@@ -37,6 +37,7 @@ export default function HexCrawl({ areas, risk, chaos }: Props) {
       <div class="hex-crawl__row" role="group" aria-label="Overland map">
         {areas.map(({ name }, i) => <Chip key={i} tone="type" pressed={i === index} onChange={() => setIndex(i)}>{name}</Chip>)}
       </div>
+      <a class="ref-link" href={area.href} target="_blank" rel="noopener">View routes on {area.name} (new tab)</a>
       <DieTable label={`${area.name} terrain`} prompts={area.terrain} />
       <div class="hex-crawl__row" role="group" aria-label="Travel pace">
         <strong>Pace</strong>

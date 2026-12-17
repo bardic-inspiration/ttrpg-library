@@ -5,14 +5,14 @@
   "type": "map",
   "id": "the-goldarim-and-the-shattered-sea",
   "name": "The Goldarim and the Shattered Sea",
-  "summary": "The Goldarim road runs from Goldara to a distant port facing the drowned empire.",
+  "summary": "The Goldarim road joins The Silver City to Khalur’s Haven, where ships sail for the Shattered Coast.",
   "description": "The river lights the undersides of the bridges at dusk. Follow its glow down to the sea and the last lights across the water answer in violet.",
   "stats": {
     "scale": "world",
     "zones": [
       {
-        "id": "goldara",
-        "name": "Goldara",
+        "id": "the-silver-city",
+        "name": "The Silver City",
         "note": "Seven towers rise at the river mouth. The road skirts the wild edge of the Netherweald."
       },
       {

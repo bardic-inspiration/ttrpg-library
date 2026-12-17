@@ -1,38 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 208">
   <title>The Elven Uplands</title>
-  <path class="wall" d="M9 -32 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M9 70 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M9 172 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M9 274 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M97 19 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M97 121 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M97 223 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M185 -32 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M185 70 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M185 172 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M185 274 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M273 19 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M273 121 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M273 223 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M361 -32 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M361 70 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M361 172 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="wall" d="M361 274 l30 -51 h58 l30 51 -30 51 h-58 Z" opacity="0.31"/>
-  <path class="door" d="M68 172 L68 70 L156 121 L244 70 L332 121" stroke-dasharray="3 5"/>
-  <path class="door" d="M332 121 L156 121 L68 172" stroke-dasharray="3 5"/>
-  <path class="feature" d="M-17 -4 Q0 -12 17 -4 Q0 2 -17 -4 Z M-3 -10 Q-8 -23 0 -24 Q11 -24 4 -10 Q5 -19 0 -19 Q-5 -19 -3 -10 Z" transform="translate(68 157)"/>
-  <rect id="zone-spring" class="zone" x="17" y="161" width="102" height="22" rx="4"/>
-  <text class="label" x="68" y="176" pointer-events="none">Spring</text>
-  <path class="feature" d="M-18 0 l10 -14 6 9 8 -16 13 21 -12 -7 -5 7 -10 -5 Z" transform="translate(68 55)"/>
-  <rect id="zone-cairn" class="zone" x="17" y="59" width="102" height="22" rx="4"/>
-  <text class="label" x="68" y="74" pointer-events="none">Cairn</text>
-  <path class="feature" d="M-14 0 V-14 Q0 -25 14 -14 V0 H9 V-10 Q0 -19 -9 -10 V0 Z" transform="translate(156 106)"/>
-  <rect id="zone-chapel" class="zone" x="105" y="110" width="102" height="22" rx="4"/>
-  <text class="label" x="156" y="125" pointer-events="none">Chapel</text>
-  <path class="feature" d="M-15 0 V-14 H-11 V-10 H-6 V-17 H0 V-10 H6 V-14 H10 V0 H2 V-6 H-5 V0 Z" transform="translate(244 55)"/>
-  <rect id="zone-merchant-row" class="zone" x="193" y="59" width="102" height="22" rx="4"/>
-  <text class="label" x="244" y="74" pointer-events="none">Merchant Row</text>
-  <path class="feature" d="M-14 0 V-17 H-9 V0 Z M-5 0 V-14 H0 V0 Z M5 0 L11 -15 16 -13 10 0 Z M-16 -21 L2 -18 V-15 L-16 -18 Z" transform="translate(332 106)"/>
-  <rect id="zone-high-shrine" class="zone" x="281" y="110" width="102" height="22" rx="4"/>
-  <text class="label" x="332" y="125" pointer-events="none">High Shrine</text>
+  <line class="door" x1="62" y1="184" x2="62" y2="24"/>
+  <text class="label" x="35" y="108" aria-label="Spring to Cairn, about 2 miles">≈2 mi</text>
+  <line class="door" x1="62" y1="24" x2="150" y2="104"/>
+  <text class="label" x="82" y="76" aria-label="Cairn to Chapel, about 1 mile">≈1 mi</text>
+  <line class="door" x1="150" y1="104" x2="238" y2="24"/>
+  <text class="label" x="218" y="76" aria-label="Chapel to Merchant Row, about 1 mile">≈1 mi</text>
+  <line class="door" x1="238" y1="24" x2="238" y2="184"/>
+  <text class="label" x="265" y="108" aria-label="Merchant Row to High Shrine, about 2 miles">≈2 mi</text>
+  <line class="door" x1="238" y1="184" x2="150" y2="104"/>
+  <text class="label" x="218" y="140" aria-label="High Shrine to Chapel, about 2 miles">≈2 mi</text>
+  <line class="door" x1="150" y1="104" x2="62" y2="184"/>
+  <text class="label" x="82" y="140" aria-label="Chapel to Spring, about 1 mile">≈1 mi</text>
+  <rect class="zone" id="zone-spring" x="8" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="188" pointer-events="none">Spring</text>
+  <rect class="zone" id="zone-cairn" x="8" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="28" pointer-events="none">Cairn</text>
+  <rect class="zone" id="zone-chapel" x="96" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="150" y="108" pointer-events="none">Chapel</text>
+  <rect class="zone" id="zone-merchant-row" x="184" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="28" pointer-events="none">Merchant Row</text>
+  <rect class="zone" id="zone-high-shrine" x="184" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="188" pointer-events="none">High Shrine</text>
 </svg>

@@ -203,11 +203,11 @@
       },
       {
         "title": "Mir and the seven towers",
-        "text": "The Goldarim carries raw Mir from the Netherweald to Goldara. Oxana, Author of Mir, gave mortals a way to read its currents. Seven districts harness them. Illusion belongs to the Library District. The city banned necromancy after Esperon fell."
+        "text": "The Goldarim carries raw Mir from the Netherweald to The Silver City. Oxana, Author of Mir, gave mortals a way to read its currents. Seven districts harness them. Illusion belongs to the Library District. The city banned necromancy after Esperon fell."
       },
       {
         "title": "The Reclaimers",
-        "text": "Paladins and wizards carry dangerous finds to vaults in Goldara. A field seal proves access to the stores. Even a perfect impression cannot tell you whether its owner sold a relic, lost it or tried to save it."
+        "text": "Paladins and wizards carry dangerous finds to vaults in The Silver City. A field seal proves access to the stores. Even a perfect impression cannot tell you whether its owner sold a relic, lost it or tried to save it."
       },
       {
         "title": "Signs of the lattice",
@@ -231,7 +231,7 @@
       }
     ],
     "hexCrawl": {
-      "guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a destination and mark a route across open country. The diagrams show connections, so choose the length to fit the expedition. Switch to squares inside towns and ruins. Run the sea crossing aboard ship.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log.",
+      "guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a route and add the miles on its connecting lines. Distances marked ≈ are estimates. Divide the overland miles by the miles per hex at your table’s scale. Carry a partial hex forward when the party continues along the route. Use a square grid in towns and ruins. Handle the sea crossing aboard ship, outside the crawl.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log.",
       "risk": [
         "A shelter bears a friendly watch mark.",
         "An abandoned pack holds a warning.",

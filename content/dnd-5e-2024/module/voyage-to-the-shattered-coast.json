@@ -15,7 +15,7 @@
     "parts": [
       {
         "part": "hook",
-        "text": "The next shipment will leave before an answer can arrive from Goldara. Harl has a ship and several excellent reasons to stay in port."
+        "text": "The next shipment will leave before an answer can arrive from The Silver City. Harl has a ship and several excellent reasons to stay in port."
       },
       {
         "part": "description",
@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "The cost of passage",
-        "text": "Rahima’s letter is a day into a week on the road. Check the customs register in the meantime. Torren Velas has set aside sealed Sunreach rum for Councilman Jorath Deyne. The captain wants a ration for every survivor of the crossing and a guarantee for the families left behind."
+        "text": "A relay of mounted couriers will take a week to deliver Rahima’s letter. The first rider left yesterday. Check the customs register in the meantime. Torren Velas has set aside sealed Sunreach rum for Councilman Jorath Deyne. The captain wants a ration for every survivor of the crossing and a guarantee for the families left behind."
       },
       {
         "part": "prose",
@@ -51,7 +51,7 @@
       {
         "part": "prose",
         "title": "Crossing under whispers",
-        "text": "Play the voyage in three scenes aboard ship. At dusk a voice below calls a sailor by name. At midnight the wheel pulls toward the reef. At dawn the drowned city appears on the wrong side of the ship. Let the watch partners answer in turn. Sharing a war story, checking the soundings or covering the compass with shrine cloth each settles one watch. For each watch left unsettled, a sailor refuses shore duty."
+        "text": "Allow two days along the coast and another day or two across the shoals. A storm can add up to three days. Play three watches aboard ship on the last night. At dusk a voice below calls a sailor by name. At midnight the wheel pulls toward the reef. At dawn the drowned city appears on the wrong side of the ship. Let the watch partners answer in turn. Sharing a war story, checking the soundings or covering the compass with shrine cloth each settles one watch. For each watch left unsettled, a sailor refuses shore duty."
       },
       {
         "part": "map",

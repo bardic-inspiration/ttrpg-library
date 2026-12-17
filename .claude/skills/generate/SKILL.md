@@ -343,23 +343,23 @@ For each map, parents before their children:
      with no `width`, `height`, or other attribute. Use whole numbers, a
      width of 300 to 800, and a height no more than the width, so the
      site's 11-unit labels stay legible at the page's width.
-   - First a `<title>` holding the map's name, then a `wall` shape for the
-     outline: a `<rect>` the size of the `viewBox` for a building, a
-     `<polygon>` or `<path>` for a cave or a town's edge.
+   - Start with a `<title>` holding the map's name. Draw a simple graph
+     of zones connected by lines. Omit illustrations, geographic outlines
+     and terrain grids.
    - Each zone in `stats.zones` is exactly one element with
      `id="zone-<id>"` and `class="zone"`: a `<g>` holding the zone's shape
      (`<rect>`, `<circle>`, `<ellipse>`, `<polygon>`, or `<path>`) and its
-     label, or the shape alone. Zones don't overlap; leave a gap of a few
-     units between them for walls. No other element has an id starting
+     label, or the shape alone. Leave room between zones for connections
+     and their labels. No other element has an id starting
      `zone-`, and no id is on two elements.
    - A zone's label is a `<text class="label">` holding the zone's name at
      its shape's center: `x` is the center, since a label is centered on
      it, and `y` about 4 units below the center, since `y` is its baseline.
      A name too wide for its shape, at about 6 units a character, is split
      into `<tspan>` lines, or the zone is drawn larger.
-   - A `door` is a `<line>` across each gap where two zones, or a zone and
-     the outside, connect. A `feature` is a small shape for something a
-     zone's note names, such as a pillar, a well, or an altar.
+   - Use a `door` line for each connection. On travel maps label each
+     line with the distance between its destinations. Mark estimates with
+     ≈. Leave hex counts to the DM, who chooses the scale for play.
    - Only these elements: `<rect>`, `<circle>`, `<ellipse>`, `<line>`,
      `<polyline>`, `<polygon>`, `<path>`, `<text>`, `<tspan>`, `<g>`, and
      `<title>`. An element's class, if it has one, is `zone`, `wall`,
