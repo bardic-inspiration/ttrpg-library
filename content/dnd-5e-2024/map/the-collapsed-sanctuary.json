@@ -1,0 +1,50 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-collapsed-sanctuary",
+  "name": "The Collapsed Sanctuary",
+  "summary": "Two approaches meet in a broken nave where a chant disturbs a pool of ichor.",
+  "description": "A hymn rises over the crash of loose roof tiles. One voice keeps missing the last word.",
+  "stats": {
+    "scale": "dungeon",
+    "zones": [
+      {
+        "id": "south-breach",
+        "name": "South Breach",
+        "note": "A long lane offers a clear shot down the hall."
+      },
+      {
+        "id": "nave",
+        "name": "Nave",
+        "note": "Rubble divides the aisle from the former choir."
+      },
+      {
+        "id": "ichor-basin",
+        "name": "Ichor Basin",
+        "note": "Broken helmets surface in the scum."
+      },
+      {
+        "id": "altar",
+        "name": "Altar",
+        "note": "Legion insignia lie at the foot of a stained block."
+      },
+      {
+        "id": "east-mosaic",
+        "name": "East Mosaic",
+        "note": "A submerged line of blue tiles leads around the basin."
+      }
+    ],
+    "within": {
+      "ref": "map/the-drowned-capital",
+      "zone": "fallen-temple"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

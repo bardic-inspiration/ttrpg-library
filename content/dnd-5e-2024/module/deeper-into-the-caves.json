@@ -1,0 +1,84 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "deeper-into-the-caves",
+  "name": "Deeper Into the Caves",
+  "summary": "Follow a voice through a prison and a breathing shrine to a cache packed in Reclaimer pottery.",
+  "stats": {
+    "length": "delve",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "An iron line runs west from the dock. Someone taps on it from the other side of the wall."
+      },
+      {
+        "part": "description",
+        "text": "Pale fungus swells on the stone with every breath you take. A much slower breath moves through the tunnel beyond it."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-watchers-sea-caves",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Contact",
+        "text": "Blue fungus dims beside a live link. Carry a sample to reveal the line to the prisoners. Anyone touching a lit link sees a vast captive under a city and hears an offer of freedom. Ask what they promise. The voice remembers. Three {ref:creature/drowned-thrall} sentries emerge unless a companion breaks contact or draws them off with the light."
+      },
+      {
+        "part": "prose",
+        "title": "The door without a handle",
+        "text": "A stone seal pulses with the same breath. Opening it lets the voice follow the opener and reveals a view of the Tower. Mark the visitor for the next dream. Leave it shut and follow the chain west. Neither choice frees the prisoner."
+      },
+      {
+        "part": "prose",
+        "title": "The west cages",
+        "text": "An afflicted man asks to die before the next tide. A chained brute using {ref:creature/chainbound-thrall} statistics lunges to the limit of its tether. Pin the chain under a gate to reach the man. A DC 15 Intelligence (Religion) check reverses his cuff. On a miss, the idol repeats his plea in other voices. He can still be carried out."
+      },
+      {
+        "part": "prose",
+        "title": "The control idol",
+        "text": "A thumb-sized latch sits in a carved throat. Sketch its shape to learn the altar catch. Burn the idol and the cage locks spring open, but the singers hear the iron fall."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-breathing-stone"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "A portrait in silver",
+        "text": "The altar recess holds two vials of green liquid and a locket with a salt-stained portrait. Zira recoils from the chain. Return the portrait to the porters to identify a missing crew member, or drop it into the current and follow its glow down to the landing."
+      },
+      {
+        "part": "prose",
+        "title": "The cellar mark",
+        "text": "A sketch marks a hollow half a mile inland. Black ichor leaks from a barrel beside empty Reclaimer jars. Burning the spill lights a climb up the wall and warns the cache keeper. Following the sketch outside brings the group above him instead."
+      },
+      {
+        "part": "prose",
+        "title": "The upper cache",
+        "text": "A smuggler and a bound mouth guard a serpent idol and two black jars. Offer the smuggler the mule money to turn him. Otherwise use a {ref:creature/bandit-captain} and a {ref:creature/wight}. Cover the mouth before the third shout or the buyer flees. Destroy the idol to cut the signal. Keep a shard of marked pottery for Rahima."
+      },
+      {
+        "part": "dm-guide",
+        "text": "If the cache survives, move its contents into customs under a forged shrine order. If all the evidence burns, let a freed prisoner recognize the packing hand. The marked jars implicate someone with access to the Order’s stores. They cannot prove who sent them."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

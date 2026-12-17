@@ -1,0 +1,113 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "chainbound-thrall",
+  "name": "Chainbound Thrall",
+  "summary": "A corpse stitched into iron links pulls intruders off their feet and under the water.",
+  "description": "A chainbound guard need never leave its post. The iron runs through the ribs and straight into the stones of the street.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "thrall",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 16
+    },
+    "hitDice": 10,
+    "speed": {
+      "walk": 25,
+      "swim": 35
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 10,
+      "con": 18,
+      "int": 5,
+      "wis": 10,
+      "cha": 8
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "resistances": [
+      "cold",
+      "lightning"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        },
+        {
+          "ref": "condition/frightened"
+        }
+      ],
+      "damage": [
+        "poison"
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Abyssal"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Shattered Chains",
+        "kind": "other",
+        "text": "When the thrall dies, each creature within 10 feet of it makes a {dc:con} Dexterity saving throw, taking {dmg:3d6:necrotic} on a failed save or half as much damage on a successful one."
+      },
+      {
+        "name": "Last Link",
+        "kind": "other",
+        "text": "The first time the thrall would drop to 0 Hit Points while tethered to a fixed object, its tether breaks and it drops to 1 Hit Point instead."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The thrall makes two Chain Lash attacks. It can replace one attack with Drag Under."
+      },
+      {
+        "name": "Chain Lash",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d6",
+            "type": "slashing",
+            "ability": "str"
+          },
+          {
+            "dice": "1d8",
+            "type": "necrotic"
+          }
+        ],
+        "onHit": "The target has the {ref:condition/grappled} condition (escape {dc:str}) if it is Large or smaller."
+      },
+      {
+        "name": "Drag Under",
+        "kind": "other",
+        "text": "The thrall pulls one creature {ref:condition/grappled} by it up to 10 feet toward itself. The target has the {ref:condition/prone} condition."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-tower-of-chains",
+  "name": "The Tower of Chains",
+  "summary": "A guarded plaza, a nave of waking dead and a moving stair rise to the Master Rune.",
+  "description": "The doors twitch on their hinges. The drumbeat inside travels up through the soles of your boots.",
+  "stats": {
+    "scale": "dungeon",
+    "zones": [
+      {
+        "id": "ward-plaza",
+        "name": "Ward Plaza",
+        "note": "Stone gutters channel mist toward a line of iron links."
+      },
+      {
+        "id": "nave",
+        "name": "Nave",
+        "note": "Violet troughs connect the alcoves on both sides."
+      },
+      {
+        "id": "chain-stair",
+        "name": "Chain Stair",
+        "note": "Moving links drag the steps upward."
+      },
+      {
+        "id": "crown",
+        "name": "Crown",
+        "note": "Basalt pylons circle a rune suspended over a basin."
+      },
+      {
+        "id": "sealed-alcove",
+        "name": "Sealed Alcove",
+        "note": "An iron-bound chest rests behind a stone shutter."
+      }
+    ],
+    "within": {
+      "ref": "map/the-shattered-coast",
+      "zone": "tower-of-chains"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

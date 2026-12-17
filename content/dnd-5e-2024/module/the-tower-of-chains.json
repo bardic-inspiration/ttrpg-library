@@ -1,0 +1,170 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-tower-of-chains",
+  "name": "The Tower of Chains",
+  "summary": "Trace the lattice, choose a weapon against the Master Rune and bring proof back from the drowned capital.",
+  "requires": [
+    {
+      "ref": "variant-rule/3d6-hex-crawl",
+      "note": "overland travel between sites"
+    }
+  ],
+  "stats": {
+    "length": "multi-session",
+    "levels": {
+      "min": 8,
+      "max": 10
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "The tide leaves a violet line between the lighthouse and every active altar. Harl can spare a powder team or an evacuation crew. Ask which he should keep ready."
+      },
+      {
+        "part": "description",
+        "text": "In a dream a chain drops through your hands into the sea. The last link is warm. At sunrise you find its shape pressed into your palm."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-shattered-coast",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Deposition at dawn",
+        "text": "Ask the prisoner to place the lamp, the lesser nodes and the Tower in order of command. A skeptical witness can test the story against the tide marks. With no prisoner, watch the pulse travel from the Tower to the lamp and then the streets. Allow a second reading at dusk if the party misreads the pattern."
+      },
+      {
+        "part": "prose",
+        "title": "A light above the surf",
+        "text": "Use {ref:variant-rule/3d6-hex-crawl} on the cliffs. Offer a slick climb to the broken panes or a guarded stair past offerings. Climbing takes a DC 15 Strength (Athletics) check. A slip leaves the climber hanging in view of the mirror. A sentry on the stairs trades passage for a promise to bury the offerings."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-beacon-drinks"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The cove sketch",
+        "text": "Behind the lens lie sketches marked with three dots and a Legion disk stamped VOSS. The dots line up with the beacon, a fountain and the Tower. From high ground let the players add any other lights they can see. A clean beam lets the crew come ashore. A corrupted one draws a patrol."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-drowned-capital",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The fountain",
+        "text": "The market node wakes a pair of {ref:creature/drowned-thrall} sentries at the first splash. Cut its feed through a drain below the curb, or lure both away with a fragment. A dark fountain gives the crew a place to shelter. Leave it running and the defenders can hear a march across the square."
+      },
+      {
+        "part": "prose",
+        "title": "The Seaward Temple",
+        "text": "A confessor using the {ref:creature/priest} profile swings a brine censer above the pews. The ropes also support the gallery. Cut them and the floor collapses after one round. Rescue a hanging survivor or recover Oxana’s silver star before retreating. The first knows the gate signal. The second will hold one corner of the forge circle."
+      },
+      {
+        "part": "prose",
+        "title": "A week of sorties",
+        "text": "Invite the party to pick another site each day or head straight for the Tower. For each site, ask who goes, how they find the tether and who covers the escape. Reward a complete plan with a dark node. A missing answer costs a boat, a barrel or a wounded sailor. Legion deserters at a spire offer a stained banner for a truce. Clean it with {ref:spell/remove-curse} to rally a shaken watch."
+      },
+      {
+        "part": "prose",
+        "title": "The powder signal",
+        "text": "A gutted node makes good bait. Lay fuses along the wall while someone draws a chainbearer into the basin. A powder team can bring the arch down over it. Without powder, lift the sluice to wash it against the wall. A premature signal strands the bait on the wrong side. Give them a round to climb out."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/a-rune-in-the-powder-smoke"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Recovery",
+        "text": "Separate the black Chain of Dominion from the broken armor with gloves. Copy the plate etchings before they cool. The chain can be inverted, buried or used to command a captured node. Commanding one draws Kharaxis into the wielder’s dreams and gives it a voice during negotiations."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-elven-uplands",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The spring circuit",
+        "text": "Use the upland Terrain table for the overland circuit. A vial of wardwater is enough. Emptying the spring kills its protection and sends a patrol after the party. Collect lichen and loose soil without moving the grave stones, a silver bowl from the chapel, quartz from the shops and ash from the high shrine. One {ref:creature/wight} guards the ash and accepts a name for the memorial in exchange."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-inlet-camp",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Invert the chain",
+        "text": "Lay stones around a circle fifteen feet across. Wet the soil, burn the lichen, and set the bowl on ash with the quartz and chain inside. Ask three people to hold the boundary, speak a promise of release and turn the links inside out. Each makes a DC 15 check with a relevant skill or tool. Spend the star, a copied etching or a witness’s freely given help to recover one failure each.\n\nTwo successes forge {ref:item/the-unbinding-force}. With fewer the links go cold. A second attempt costs a day and gives the priest time to post a second watch. The party can go without the blade. Offer Veynar a place under escort only if someone volunteers to answer for him."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-tower-of-chains",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The gate",
+        "text": "A {ref:creature/priest} directs a pack of three {ref:creature/zombie} sentries through the mist. Add one pack for each of the fountain and temple still active. A double watch spots the party before they reach cover. Sound the survivor’s signal or take the violet links from the priest to open the gate. Without either, follow the spent runoff into the nave and leave the gate shut behind the party."
+      },
+      {
+        "part": "prose",
+        "title": "The moving stair",
+        "text": "A surge races up two troughs. Four alcoves on each side hold sleepers. Block one trough per round before it reaches a bank or wake four {ref:creature/zombie} sentries there. The stair lifts anyone standing on a link, leaving stragglers behind. A climber can jam it with a weapon to let the others catch up."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-last-link-at-the-crown"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Three proofs",
+        "text": "A defeated bearer leaves black chain. Only a broken pedestal yields the silver shard. The alcove opens with a gate link or a DC 15 Dexterity check using thieves’ tools. Its Ledger of Betrayal records bargains with the Legion. A retreat before victory can still carry the ledger home. A shattered Rune collapses the Tower behind the last evacuees, leaving the deep voice alive. A party that takes the ledger while the Rune stands must duck through the runoff or fight back out through the ward plaza."
+      },
+      {
+        "part": "prose",
+        "title": "Homecoming",
+        "text": "Award level 9 for ending the Tower’s command or evacuating its captives. Award level 10 for bringing verifiable evidence before witnesses. In the Haven let the crew petition for gold and a place on the rolls of honor. If the party claims all the credit, the sailors take their story to the Harbor Council first."
+      },
+      {
+        "part": "prose",
+        "title": "The unopened case",
+        "text": "Rahima offers three leads. Lord Rhovan Trellith of House Cindrel collects relics in the Library District. Teyrus controls the Order’s ledgers. Commander Serathis rose after the Creeping Marsh campaign. Invite one public allegation or a quiet inquiry. Neither the ledger nor a dream establishes guilt."
+      },
+      {
+        "part": "dm-guide",
+        "text": "A straight assault is possible. Keep active nodes on the map and use the missing allies and tools to price the shortcut. If the company retreats, let a rival bring back a different proof. If the party takes command, the next expedition sails to break their hold. Close with the decision about who will speak at Goldara. Leave the hearing itself open."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

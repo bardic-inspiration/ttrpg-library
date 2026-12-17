@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-drowned-capital",
+  "name": "The Drowned Capital",
+  "summary": "A square and a flooded street lead to two ruined temples and a fountain at the heart of the lattice.",
+  "description": "The gutters run uphill. On the upper floors, laundry stiff with salt still hangs from a few windows.",
+  "stats": {
+    "scale": "zone",
+    "zones": [
+      {
+        "id": "square",
+        "name": "Square",
+        "note": "Forty feet of open stone separate the arch from a chain post."
+      },
+      {
+        "id": "flooded-street",
+        "name": "Flooded Street",
+        "note": "Five tethers converge on an altar opposite a ruined house."
+      },
+      {
+        "id": "fallen-temple",
+        "name": "Fallen Temple",
+        "note": "A submerged mosaic runs beside the southern entrance."
+      },
+      {
+        "id": "market-fountain",
+        "name": "Market Fountain",
+        "note": "A pulse of dark water lifts coins from the basin."
+      },
+      {
+        "id": "seaward-temple",
+        "name": "Seaward Temple",
+        "note": "Chains hold bodies over the broken pews."
+      },
+      {
+        "id": "powder-court",
+        "name": "Powder Court",
+        "note": "Three pylons surround an empty basin under a ruined arch."
+      }
+    ],
+    "within": {
+      "ref": "map/the-shattered-coast",
+      "zone": "drowned-city"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

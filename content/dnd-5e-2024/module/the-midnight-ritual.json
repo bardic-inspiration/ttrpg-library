@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-midnight-ritual",
+  "name": "The Midnight Ritual",
+  "summary": "Risk a midnight cleansing or carry the speaking blade back under guard.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 8
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "Something in the prisoner chest is answering orders before the watch gives them. No one will sleep near it."
+      },
+      {
+        "part": "description",
+        "text": "A ring of ash interrupts the tracks around the fire. The wind dies. From inside the chest comes the sound of a whetstone."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-inlet-camp",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Council before dusk",
+        "text": "Hear the proposals separately. Ilyana wants the relic buried beyond the fire. Edrath wants the binding intact for study. Garrin will guard a prisoner but refuses to handle the blade. Ask the players who will take responsibility if the relic speaks again."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/midnight-at-the-ring"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Dawn terms",
+        "text": "If a voice is free, ask it one question before it fades. It knows where the lamp is fed. If the curse persists, a sketch of the ichor stains matches the broken panes of the lighthouse. A chest dumped at sea washes up there beside the offerings."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Advance the company to level 8 after resolving the night watch, including a deliberate refusal to risk the rite. Mark the sword as cleansed, muted, loose or lost. A muted blade still carries a curse. Only a freed voice can testify to the killing it witnessed."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

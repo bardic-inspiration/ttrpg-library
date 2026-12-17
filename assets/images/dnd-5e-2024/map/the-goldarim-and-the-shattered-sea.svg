@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <title>The Goldarim and the Shattered Sea</title>
+  <g transform="translate(400 0) scale(-1 1)">
+  <path class="wall" d="M6 6 H180 L158 17 176 29 138 56 152 68 117 89 129 101 108 103 99 129 120 135 147 125 178 143 194 165 176 175 192 194 151 209 167 234 H6 Z" />
+  <path class="wall" d="M394 6 H309 L317 26 280 48 294 59 262 82 281 99 245 116 284 132 268 156 316 171 308 188 333 202 357 192 394 214 Z" />
+  <path class="wall" d="M237 72 l-18 12 12 7 16 -12 Z M252 146 l-29 -6 14 18 Z M261 180 l12 16 -24 -4 Z" />
+  <path class="wall" d="M6 26 Q47 29 56 41 T109 68 L129 70 Q100 76 68 50 T6 30 Z"/>
+  <path class="feature" d="M69 44 V32 H73 V35 H77 V28 H81 V35 H85 V32 H89 V44 Z M107 153 V140 H113 V144 H119 V137 H124 V144 H129 V140 H135 V153 Z"/>
+  <path class="feature" d="M309 90 L311 63 L308 62 V57 H312 V60 H316 V57 H320 V60 H324 V57 H328 V62 L325 63 L327 90 Z"/>
+  <path class="door" d="M80 59 Q38 108 121 168 Q190 91 317 105" stroke-dasharray="3 6"/>
+  <path class="feature" d="M18 146 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M31 137 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M50 151 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M90 25 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M321 158 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M351 152 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M342 44 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M305 59 l8 -16 8 16 -8 -5 Z" />
+  <path class="feature" d="M321 50 l8 -16 8 16 -8 -5 Z" />
+  <path class="wall" d="M196 46 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M211 55 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M227 38 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M224 166 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M284 215 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M158 94 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M171 83 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M368 224 q5 5 10 0 q5 5 10 0" />
+  <path class="wall" d="M202 193 l4 14 13 4 -13 4 -4 14 -4 -14 -13 -4 13 -4 Z" />
+  </g>
+  <text class="label" x="198" y="188" pointer-events="none">N</text>
+  <rect id="zone-goldara" class="zone" x="268" y="47" width="104" height="24" rx="12"/>
+  <text class="label" x="320" y="63" pointer-events="none">Goldara</text>
+  <rect id="zone-haven-coast" class="zone" x="227" y="156" width="104" height="24" rx="12"/>
+  <text class="label" x="279" y="172" pointer-events="none">Haven Coast</text>
+  <rect id="zone-shattered-coast" class="zone" x="31" y="93" width="104" height="24" rx="12"/>
+  <text class="label" x="83" y="109" pointer-events="none">Shattered Coast</text>
+</svg>

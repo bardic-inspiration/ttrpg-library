@@ -1,0 +1,120 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "gathering-companions",
+  "name": "Gathering Companions",
+  "summary": "Recover a smuggled shipment, contain a whispering vault and find a way into the sea caves.",
+  "requires": [
+    {
+      "ref": "variant-rule/3d6-hex-crawl",
+      "note": "overland travel between sites"
+    }
+  ],
+  "stats": {
+    "length": "multi-session",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "Rahima wants the jar delivered sealed. The owner of a missing mule promises a second fee for its safe return."
+      },
+      {
+        "part": "description",
+        "text": "A woman by the stable door is honing a sabre. At her feet a hound has gone rigid, nose pointing north."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-haven-coast",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "A guide and a hound",
+        "text": "Ilyana wants a private agreement about who gets to call a retreat. A handler offers Zira and her harness for 13 gp. A party that declines both can hire a mule and follow its familiar route, but must find its own lookout."
+      },
+      {
+        "part": "prose",
+        "title": "Following the load",
+        "text": "Use {ref:variant-rule/3d6-hex-crawl} along the North Trail. At a split, fresh rope fibers mark the left branch. Zira picks up the scent automatically. A scout can take the right branch to approach the camp from cover. Coming in together gives the handlers time to load the jar."
+      },
+      {
+        "part": "prose",
+        "title": "Terms at the fire",
+        "text": "Ask for the sealed amphora before showing steel. The handlers fear the jar more than their employer. Show them a moving fragment to open talks. Let a concealed companion signal if the leader reaches for the mule."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/six-at-the-cargo-fire"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "An awkward load",
+        "text": "The crates hold six larger shards, a pay purse and the pitch-stoppered jar. Wrapping the pieces separately buys time for a rest. Breaking the pitch gives the speaker inside a listener and alerts the ruin. Record who kept the jar."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-saltbound-vault",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The Drowned Men",
+        "text": "Three sentries stand motionless in the arch. Use {ref:creature/ghoul} for each. They follow the loudest shard. Throw one outside to draw them away or stand in the arch to face them in file. A wet letter in the guard niche requests delivery by the next dark tide."
+      },
+      {
+        "part": "prose",
+        "title": "The dry stair",
+        "text": "The landing offers a {ref:glossary/short-rest}. Leave a light above the bend and any returning sentry casts a shadow down the steps. At the waterline, ripples radiate from the dais against the current."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/voices-beneath-the-dais"
+        }
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/khalurs-haven",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Wax and water",
+        "text": "A dock seal repeats the spiral. Sister Yanna tends Morgannon’s tidepool. Float a sliver of wax there to see the black ship leaving the western cliffs. Refuse the vision and she identifies the customs stamp underneath. Rahima can store the intact jar."
+      },
+      {
+        "part": "prose",
+        "title": "Two accounts",
+        "text": "Marrek, the harbormaster, calls the loads salt. Show the letter and he admits an unnamed woman paid the night duty. Captain Harl Veynar at the Broken Gull remembers a hold full of knocking coffins. He marks the cleft on the western shore."
+      },
+      {
+        "part": "prose",
+        "title": "The exile’s price",
+        "text": "Edrath the Grey will read the cave wards in exchange for first sight of the glyphs. If the group distrusts him, buy a charcoal copy of the safe approach. Ilyana will carry it only if the party has told her what the voices said."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Track custody of the jar and the fragments separately. If the party heads straight home, a porter brings the wet letter to the shrine with a demand for hazard pay. If they stay at the ruin, Harl’s tender arrives below the cliff with a matching seal. Either route exposes the next loading tide."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

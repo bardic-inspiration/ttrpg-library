@@ -1,0 +1,50 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-inlet-camp",
+  "name": "The Inlet Camp",
+  "summary": "A cave above the anchored ship holds a watch post, a prisoner station and a hidden pool.",
+  "description": "Water slaps the hull far below. Every seventh slap sounds from inside the rock.",
+  "stats": {
+    "scale": "zone",
+    "zones": [
+      {
+        "id": "mooring",
+        "name": "Mooring",
+        "note": "A rope ladder drops from the caravel."
+      },
+      {
+        "id": "fire-circle",
+        "name": "Fire Circle",
+        "note": "A low wall shelters the embers from wind."
+      },
+      {
+        "id": "prisoner-watch",
+        "name": "Prisoner Watch",
+        "note": "Two marks in the dirt show where guards change places."
+      },
+      {
+        "id": "ichor-pool",
+        "name": "Ichor Pool",
+        "note": "Thirty paces along the right cleft, a black pool fills a chamber thirty feet across."
+      },
+      {
+        "id": "sanctum",
+        "name": "Sanctum",
+        "note": "A ring of dry ground lies above the seep."
+      }
+    ],
+    "within": {
+      "ref": "map/the-shattered-coast",
+      "zone": "inlet"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

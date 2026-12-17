@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "a-rune-in-the-powder-smoke",
+  "name": "A Rune in the Powder Smoke",
+  "summary": "A fallen chainbearer rises in the ruined court as three pylons feed its armor.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-drowned-capital",
+      "zone": "powder-court"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The smoke blows through a hole in the breastplate. Behind the hole, a violet rune closes like an eye and opens again."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/wraith",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/drowned-thrall",
+            "count": 3,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The bearer uses the {ref:creature/wraith} profile, with three thralls guarding the basin. It dives through broken masonry to reach the powder crew. At each round’s end a lit pylon wakes one fallen thrall, up to three active. Quench a pylon with clean water, wedge a loose chain across its cuts, or shatter it with a DC 15 Strength check.\n\nWhen all three go out, the thralls drop and the bearer loses its shelter. Retreat costs the powder stores. A crew left on the wall can still pull the chain free with the winch, leaving the bearer to guard the Tower approach."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

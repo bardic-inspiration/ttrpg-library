@@ -1,0 +1,59 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-collapsed-temple",
+  "name": "The Collapsed Temple",
+  "summary": "Interrupt a drowned liturgy and decide whether a fallen officer deserves a way home.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "Garrin recognizes the boot tread of a Legion officer. The chant ahead breaks whenever someone says a soldier’s name."
+      },
+      {
+        "part": "description",
+        "text": "An old mosaic shines under a handspan of water. In it a line of soldiers marches straight into the sea."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-collapsed-sanctuary",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Two ways inside",
+        "text": "The south breach gives a clear shot at the singer across the hall. Cross on the east mosaic for a hidden approach. A DC 13 Dexterity (Stealth) check keeps the ripples from reaching the pool. On a failure a {ref:creature/drowned-thrall} rises early. A character who studied the street tethers can identify the silent tiles and lead the others through."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-binders-broken-oath"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Custody",
+        "text": "If the singer yields, ask who holds the knife. Veynar offers to carry out a summary sentence to prove his loyalty. Mercy preserves a witness to the Legion’s traffic. An execution wins obedience but makes Garrin question the party. Disarm Veynar before accepting any offer to help. The sword whispers most clearly in the hand of the person who ordered bloodshed."
+      },
+      {
+        "part": "dm-guide",
+        "text": "A prisoner can be a source, an ally under escort or a liability. If Veynar escapes with his sword, a bloody length of chain in the pool carries the same curse into the next rite. A freed singer may offer to lead the rite at a price."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

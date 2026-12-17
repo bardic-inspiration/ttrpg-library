@@ -1,0 +1,64 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-sea-caves",
+  "name": "The Sea Caves",
+  "summary": "Slip past the cliff alarms and decide the fate of two living porters on a dock worked by the dead.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "Harl knows the hour when the tide leaves the cleft open. A merchant wants the loading book before the next ship takes it away."
+      },
+      {
+        "part": "description",
+        "text": "A rope of kelp rises and falls across the crack. Farther in, someone is counting in a voice hoarse from shouting."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-watchers-sea-caves",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The kelp alarm",
+        "text": "A {ref:creature/guard} sits directly above the cleft. Lift the line on a forked stick or climb to the niche by a DC 14 Strength (Athletics) check. A slip rings a shell chime. The watcher withdraws and the overseer starts with one signal already given. Press the spiral wax against the salt ward or wash the line away with fresh water. At the fork, follow the living voices to the slab or crawl past to the west cages."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/a-living-cargo"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The salt merchant",
+        "text": "The porters name Sareth, who pays at the east wharf salt house after dark. One believes dying is the only release from the soul bond. Let the party escort them to Yanna, attempt to sever the bond at the altar, or leave them under guard. A surviving witness can identify a buyer later."
+      },
+      {
+        "part": "prose",
+        "title": "Coffins on the manifest",
+        "text": "The Silent Marlin carries coffins from the Shattered Coast. The overseer’s letter bears a chain around an eye. Compare it with the spiral on the driftwood tags. One marks the hand issuing orders, the other the power listening. If the book burns, read the ship’s name in reverse on the blotting board."
+      },
+      {
+        "part": "dm-guide",
+        "text": "A raid at the salt house catches a clerk copying orders. Give the party an invoice and a safe route back to the dock, but let the chanters finish one verse while they are gone. If the porters die, Sareth denies the invoice and the clerk demands protection."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

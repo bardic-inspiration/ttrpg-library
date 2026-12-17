@@ -1,0 +1,80 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "voyage-to-the-shattered-coast",
+  "name": "Voyage to the Shattered Coast",
+  "summary": "Charter the Widow’s Song and keep its crew together long enough to establish a beachhead.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "The next shipment will leave before an answer can arrive from Goldara. Harl has a ship and several excellent reasons to stay in port."
+      },
+      {
+        "part": "description",
+        "text": "At the quay the captain folds a chart in half. His thumb covers a black smear at the far edge. “That is where my last crew stopped singing.”"
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/khalurs-haven",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The cost of passage",
+        "text": "Rahima’s letter is a day into a week on the road. Check the customs register in the meantime. Torren Velas has set aside sealed Sunreach rum for Councilman Jorath Deyne. The captain wants a ration for every survivor of the crossing and a guarantee for the families left behind."
+      },
+      {
+        "part": "prose",
+        "title": "A public gift",
+        "text": "Offer Velas a ceremony crediting Deyne for the expedition. On a DC 14 Charisma (Persuasion) check he releases the casks under guard to the shrine. A refusal means Deyne expects a personal favor. Walk away and pool the smugglers’ wages for provisions, losing the chance to call on the Council later."
+      },
+      {
+        "part": "prose",
+        "title": "Terms with Harl",
+        "text": "Let Harl set the evacuation signal. A promise to honor the dead secures his help. If the party gives orders over him, he lends a launch and charts instead. A hired crew then demands pay in advance and leaves the first time the violet light sweeps the water."
+      },
+      {
+        "part": "prose",
+        "title": "Muster",
+        "text": "Have each adventurer pick a watch partner and ask what would make that sailor turn back. Assign a powder crew or reserve all hands for the boats. Note who heard the truth about the cargo."
+      },
+      {
+        "part": "prose",
+        "title": "Crossing under whispers",
+        "text": "Play the voyage in three scenes aboard ship. At dusk a voice below calls a sailor by name. At midnight the wheel pulls toward the reef. At dawn the drowned city appears on the wrong side of the ship. Let the watch partners answer in turn. Sharing a war story, checking the soundings or covering the compass with shrine cloth each settles one watch. For each watch left unsettled, a sailor refuses shore duty."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-inlet-camp",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The first landing",
+        "text": "Scree above the inlet looks firm until the third pair of boots crosses it. Send a light scout ahead with a rope, or accept a noisy slide that alerts the pool. Post guards facing inland as well as out to sea. The dog hears splashing thirty paces into the right cleft."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Keep the ship available as a refuge if the party held two watches or more. Otherwise mark the anchorage unsafe. The captain circles offshore until the party signals from the beacon. Resolve the crossing without hex rolls."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "abyssal-node-guardian",
+  "name": "Abyssal Node Guardian",
+  "summary": "A plated sentinel draws strength from a ritual anchor and floods the ground with ichor.",
+  "description": "The keepers of the old lamps never had to trim their wicks. A guardian below each lantern fed the fire through a vein in its shell.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "aberration",
+    "shortName": "guardian",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 17
+    },
+    "hitDice": 18,
+    "speed": {
+      "walk": 20,
+      "climb": 20
+    },
+    "abilities": {
+      "str": 20,
+      "dex": 10,
+      "con": 15,
+      "int": 6,
+      "wis": 14,
+      "cha": 10
+    },
+    "saveProficiencies": [
+      "str",
+      "con"
+    ],
+    "resistances": [
+      "cold",
+      "lightning",
+      "necrotic"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/frightened"
+        }
+      ]
+    },
+    "senses": {
+      "darkvision": 120,
+      "tremorsense": 30
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Deep Speech"
+      ]
+    },
+    "cr": 9,
+    "traits": [
+      {
+        "name": "Bound to the Node",
+        "kind": "other",
+        "text": "While within 40 feet of its intact ritual anchor, the guardian gains a +2 bonus to AC and regains 10 Hit Points at the start of its turn if it has at least 1 Hit Point. If the anchor is destroyed, the guardian loses 20 Hit Points."
+      },
+      {
+        "name": "Corrupting Field",
+        "kind": "other",
+        "text": "A creature other than the guardian that starts its turn within 20 feet of the guardian must succeed on a {dc:con} Constitution saving throw or take {dmg:2d6:necrotic} and regain only half the usual Hit Points until the end of that turn."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The guardian makes two Chain Claw attacks."
+      },
+      {
+        "name": "Chain Claw",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "slashing",
+            "ability": "str"
+          },
+          {
+            "dice": "2d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Ichor Burst",
+        "kind": "save",
+        "ability": "con",
+        "recharge": "5-6",
+        "save": {
+          "ability": "dex",
+          "targets": "each other creature in a 20-foot Emanation originating from the guardian"
+        },
+        "damage": [
+          {
+            "dice": "6d8",
+            "type": "necrotic"
+          }
+        ],
+        "onSuccess": "Half damage.",
+        "onFailureOrSuccess": "The ground in the area becomes {ref:glossary/difficult-terrain} for 1 minute."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Sentinel of the Chains",
+        "kind": "other",
+        "text": "When a creature within 40 feet of the guardian damages its anchor, the guardian moves up to 20 feet toward that creature."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

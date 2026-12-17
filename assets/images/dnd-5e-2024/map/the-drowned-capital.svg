@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <title>The Drowned Capital</title>
+  <path class="wall" d="M0 105 L85 85 142 110 232 85 310 125 400 100 V125 L315 150 228 128 155 143 80 118 0 149 Z" />
+  <path class="wall" d="M0 0 V240 M10 0 V240 M20 0 V240 M30 0 V240 M40 0 V240 M50 0 V240 M60 0 V240 M70 0 V240 M80 0 V240 M90 0 V240 M100 0 V240 M110 0 V240 M120 0 V240 M130 0 V240 M140 0 V240 M150 0 V240 M160 0 V240 M170 0 V240 M180 0 V240 M190 0 V240 M200 0 V240 M210 0 V240 M220 0 V240 M230 0 V240 M240 0 V240 M250 0 V240 M260 0 V240 M270 0 V240 M280 0 V240 M290 0 V240 M300 0 V240 M310 0 V240 M320 0 V240 M330 0 V240 M340 0 V240 M350 0 V240 M360 0 V240 M370 0 V240 M380 0 V240 M390 0 V240 M400 0 V240 M0 0 H400 M0 10 H400 M0 20 H400 M0 30 H400 M0 40 H400 M0 50 H400 M0 60 H400 M0 70 H400 M0 80 H400 M0 90 H400 M0 100 H400 M0 110 H400 M0 120 H400 M0 130 H400 M0 140 H400 M0 150 H400 M0 160 H400 M0 170 H400 M0 180 H400 M0 190 H400 M0 200 H400 M0 210 H400 M0 220 H400 M0 230 H400 M0 240 H400" opacity="0.24"/>
+  <path class="door" d="M0 60 H330 V180 H70 V60 M200 60 V180" />
+  <rect class="zone" id="zone-square" x="20" y="30" width="100" height="60"/>
+  <text class="label" x="70" y="64" pointer-events="none">Square</text>
+  <circle class="feature" cx="40" cy="42" r="4" pointer-events="none"/>
+  <circle class="feature" cx="40" cy="78" r="4" pointer-events="none"/>
+  <circle class="feature" cx="70" cy="42" r="4" pointer-events="none"/>
+  <circle class="feature" cx="70" cy="78" r="4" pointer-events="none"/>
+  <circle class="feature" cx="100" cy="42" r="4" pointer-events="none"/>
+  <circle class="feature" cx="100" cy="78" r="4" pointer-events="none"/>
+  <rect class="zone" id="zone-flooded-street" x="150" y="30" width="100" height="60"/>
+  <text class="label" x="200" y="64" pointer-events="none">Flooded Street</text>
+  <rect class="zone" id="zone-fallen-temple" x="280" y="30" width="100" height="60"/>
+  <text class="label" x="330" y="64" pointer-events="none">Fallen Temple</text>
+  <ellipse class="zone" id="zone-market-fountain" cx="200" cy="180" rx="57" ry="37"/>
+  <text class="label" x="200" y="184" pointer-events="none">Market Fountain</text>
+  <rect class="zone" id="zone-seaward-temple" x="280" y="150" width="100" height="60"/>
+  <text class="label" x="330" y="184" pointer-events="none">Seaward Temple</text>
+  <rect class="zone" id="zone-powder-court" x="20" y="150" width="100" height="60"/>
+  <text class="label" x="70" y="184" pointer-events="none">Powder Court</text>
+  <circle class="feature" cx="40" cy="162" r="4" pointer-events="none"/>
+  <circle class="feature" cx="40" cy="198" r="4" pointer-events="none"/>
+  <circle class="feature" cx="70" cy="162" r="4" pointer-events="none"/>
+  <circle class="feature" cx="70" cy="198" r="4" pointer-events="none"/>
+  <circle class="feature" cx="100" cy="162" r="4" pointer-events="none"/>
+  <circle class="feature" cx="100" cy="198" r="4" pointer-events="none"/>
+</svg>

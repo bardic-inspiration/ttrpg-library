@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "midnight-at-the-ring",
+  "name": "Midnight at the Ring",
+  "summary": "A blade whispers the names of the waiting guards as its keeper tries to bind it.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-inlet-camp",
+      "zone": "sanctum"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The blade has been silent for hours. When the last bell sounds it begins naming the guards outside the circle, oldest first."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Ask who will stand witness. Mark a boundary in ash, name a wrong done with the blade and lay it down freely. Count a success for each precaution the party can substantiate. For any missing step, let a character attempt a DC 15 Intelligence (Religion) check to improvise it. A witness can confess an injury instead of making one check.\n\nThree successes release the last victim’s voice as testimony. Two mute the curse while the sword stays wrapped. With fewer, a guard starts walking toward the pool with the blade. Intercept the guard or follow to learn the next node at the cost of reopening the pool. Refusing the rite leaves a secure but noisy prisoner chest to guard."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

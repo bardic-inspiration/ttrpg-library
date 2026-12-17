@@ -1,0 +1,95 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "breaking-the-nodes",
+  "name": "Breaking the Nodes",
+  "summary": "Secure the inlet and test whether cutting the links at street level can silence the buried city.",
+  "requires": [
+    {
+      "ref": "variant-rule/3d6-hex-crawl",
+      "note": "overland travel between sites"
+    }
+  ],
+  "stats": {
+    "length": "delve",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "The cave watch swears someone keeps answering the password from inside the rock. The sailors want the entrance sealed before nightfall."
+      },
+      {
+        "part": "description",
+        "text": "Three wet handprints shine on the dry side of the barricade. A trail of black drops leads away from the fire."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-inlet-camp",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-pool-beyond-the-fire"
+        }
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-shattered-coast",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Smoke beyond the arch",
+        "text": "Leave a sea scout at the inlet and use {ref:variant-rule/3d6-hex-crawl} up to the broken arch. At high Risk a patrol reaches the smoke first. Inside, three survivors share a blanket. Food or {ref:spell/lesser-restoration} for a fever earns directions to the square. If abandoned, the survivors light a second fire that draws the patrol away but exposes their position."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-drowned-capital",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The square",
+        "text": "Stop rolling for overland travel inside the streets. A chainbearer using the {ref:creature/wight} profile stands forty feet from the arch. A noisy approach sends it running with a warning. Cut across the lane to head it off or follow to learn how its chain controls the altar. Its bronze {ref:item/pendant-of-tides} hangs on the post when it leaves."
+      },
+      {
+        "part": "prose",
+        "title": "Garrin’s watch",
+        "text": "A scarred mercenary remembers the Westmarch retreat from the wrong side of the lines. Ask who shares a fire with a deserter. A welcome earns Garrin’s help identifying another Legion officer. Denounce him and he slips away, leaving a regimental badge in the ashes."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/five-lines-underwater"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "A dry room",
+        "text": "The wrecked upper room holds 23 silver pieces, alchemical salts and a safe place to dry gear. Search the altar recess for the {ref:item/circlet-of-the-drowned}. A single set of boot prints leads to the collapsed temple. If the tide has covered them, follow the tracks of falling drops on the wall."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Every dark node gives a quiet street for the return journey. Draw surviving nodes in violet. If the characters pursue the bearer instead of helping the watch, let an exhausted messenger bring the next alarm to them at the temple."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

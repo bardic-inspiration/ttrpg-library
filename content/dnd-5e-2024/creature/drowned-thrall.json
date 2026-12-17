@@ -1,0 +1,113 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "drowned-thrall",
+  "name": "Drowned Thrall",
+  "summary": "A bloated dockhand drags sailors underwater and bursts in a shower of black ichor when slain.",
+  "description": "The dead wait under the loading planks for the sound of an iron hook. An experienced porter walks the length of the dock without looking down.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "thrall",
+    "alignment": "chaotic evil",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 6,
+    "speed": {
+      "walk": 20,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 8,
+      "con": 16,
+      "int": 3,
+      "wis": 8,
+      "cha": 5
+    },
+    "saveProficiencies": [
+      "con"
+    ],
+    "resistances": [
+      "cold"
+    ],
+    "immunities": {
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        }
+      ],
+      "damage": [
+        "poison"
+      ]
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [],
+      "understood": [
+        "Abyssal"
+      ]
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "Bound by Ichor",
+        "kind": "other",
+        "text": "When the thrall dies, each creature within 5 feet of it makes a {dc:con} Dexterity saving throw, taking {dmg:2d6:necrotic} on a failed save or half as much damage on a successful one."
+      },
+      {
+        "name": "Waterlogged Horror",
+        "kind": "other",
+        "text": "The thrall can breathe underwater and ignores {ref:glossary/difficult-terrain} caused by water."
+      },
+      {
+        "name": "Servant of the Chain",
+        "kind": "other",
+        "text": "While within 60 feet of a {ref:creature/chainbearer-of-kharaxis}, the thrall has Advantage on attack rolls."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Rusted Hook",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "1d10",
+            "type": "slashing",
+            "ability": "str"
+          },
+          {
+            "dice": "1d8",
+            "type": "necrotic"
+          }
+        ]
+      },
+      {
+        "name": "Grasping Chains",
+        "kind": "save",
+        "ability": "str",
+        "recharge": "5-6",
+        "save": {
+          "ability": "str",
+          "targets": "one Large or smaller creature within 15 feet of the thrall"
+        },
+        "onFailure": "The target is pulled up to 10 feet toward the thrall and has the {ref:condition/grappled} condition (escape {dc:str})."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

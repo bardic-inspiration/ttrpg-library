@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-watchers-sea-caves",
+  "name": "The Watcher’s Sea Caves",
+  "summary": "A hidden dock opens onto a psychic gate, holding pens, a breathing altar and a cliff cache.",
+  "description": "Kelp twitches above still water. A winch groans behind the limestone.",
+  "stats": {
+    "scale": "dungeon",
+    "zones": [
+      {
+        "id": "kelp-cleft",
+        "name": "Kelp Cleft",
+        "note": "A kelp cord runs up to a sentry niche."
+      },
+      {
+        "id": "loading-slab",
+        "name": "Loading Slab",
+        "note": "Two crates stand beside a spiral cut into the wet dock."
+      },
+      {
+        "id": "sealed-door",
+        "name": "Sealed Door",
+        "note": "Luminous fungus outlines the threshold of a door without a handle."
+      },
+      {
+        "id": "west-cages",
+        "name": "West Cages",
+        "note": "Iron cuffs hang from a single line leading to an idol."
+      },
+      {
+        "id": "breathing-altar",
+        "name": "Breathing Altar",
+        "note": "The stone draws air through fine cracks around its core."
+      },
+      {
+        "id": "high-cache",
+        "name": "High Cache",
+        "note": "A climb above the landing reaches a stash of lead-stoppered jars."
+      }
+    ],
+    "within": {
+      "ref": "map/the-haven-coast",
+      "zone": "western-cliffs"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

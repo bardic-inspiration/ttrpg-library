@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "voices-beneath-the-dais",
+  "name": "Voices Beneath the Dais",
+  "summary": "A prisoner in a flooded vault offers directions in exchange for a name.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-saltbound-vault",
+      "zone": "warded-dais"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A child calls from the box in your own voice. Each time the lid rattles, a line of silver goes dark."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Three rings keep the voices in. Each person may trace a missing line with chalk, pray over a ring or plug a seep. A DC 14 Intelligence (Arcana) or Wisdom (Religion) check restores one ring. Sealing the seep with wax restores one automatically. A failure draws a question about a companion. Answering buys another try but the voice learns the answer.\n\nTwo restored rings hold until a priest can arrive. Opening the box instead releases a frightened shade who draws a cave mouth in silt. If the party retreats, the outer ring bears the same mark as the dock wax. Send the shade to haunt the next consignment."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

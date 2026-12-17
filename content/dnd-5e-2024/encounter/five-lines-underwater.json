@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "five-lines-underwater",
+  "name": "Five Lines Underwater",
+  "summary": "A drowned patrol follows five tethers from a street altar.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-drowned-capital",
+      "zone": "flooded-street"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A line of bubbles races along the street. Five wet cords pull taut beneath the surface and the shutters of a wrecked house bang open."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/drowned-thrall",
+            "count": 5,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The patrol tries to pin intruders in waist-deep water. A character at a tether can spend an action to cut it with a blade, putting the corresponding body to rest. From upstairs a character can see the central knot and call directions. Reaching it and undoing the pin releases all five.\n\nThe altar goes dark when the last line parts. If bypassed, the patrol follows the sound of chanting to the temple. Leave one loud distraction inside the house to hold it here."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

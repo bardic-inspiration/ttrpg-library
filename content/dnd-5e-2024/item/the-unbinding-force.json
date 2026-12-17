@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "the-unbinding-force",
+  "name": "The Unbinding Force",
+  "summary": "A silver-runed greatsword that cuts through the magic holding a creature captive.",
+  "description": "Edrath beat a chain of command into the blade on a bed of shrine ash. Its links appear in the steel when a captive speaks.",
+  "stats": {
+    "category": "weapon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/greatsword"
+        }
+      ]
+    },
+    "rarity": "very-rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. On a hit against a creature magically affected by the {ref:condition/restrained}, {ref:condition/charmed}, or {ref:condition/frightened} condition, the weapon deals an extra 1d8 Radiant damage.\n\n**Unbinding Strike.** When you hit a creature or an object, you can end one magical effect on the target that imposes one of those conditions. Once you do so, you can’t do so again until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "circlet-of-the-drowned",
+  "name": "Circlet of the Drowned",
+  "summary": "Green glass wards against tainted water and lets its wearer breathe beneath the surface.",
+  "description": "Divers set sea glass into these bronze bands before the capital sank. Each piece holds a bubble that refuses to rise.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this circlet, you have Advantage on Constitution saving throws against poison and disease. As a Magic action, you can breathe underwater for 10 minutes. Once used, this property can’t be used again until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
