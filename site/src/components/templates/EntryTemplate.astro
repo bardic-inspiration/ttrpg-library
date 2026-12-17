@@ -5,6 +5,7 @@
 import { PLACES_COMPONENTS, templateFor, type TemplateProps } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import registry from '@library/config/types.json';
+import CampaignPage from '#site/rulesets/dnd-5e-2024/templates/CampaignPage.astro';
 import CharacterProfile from '#site/rulesets/dnd-5e-2024/templates/CharacterProfile.astro';
 import ClassPage from '#site/rulesets/dnd-5e-2024/templates/ClassPage.astro';
 import EncounterPage from '#site/rulesets/dnd-5e-2024/templates/EncounterPage.astro';
@@ -21,6 +22,7 @@ type Props = TemplateProps;
 const { entry, names, paths, components: parts = [], level = 2 } = Astro.props;
 const types = (registry as Record<string, { types: Record<string, { template?: string }> }>)[entry.ruleset]?.types;
 const pages = {
+  'campaign-page': CampaignPage,
   'character-profile': CharacterProfile,
   'class-page': ClassPage,
   'encounter-page': EncounterPage,

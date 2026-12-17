@@ -426,6 +426,7 @@ the last part of its path (`stats.creatureType` is `{creatureType}`).
 | subclass | `{class} subclass` | "Fighter subclass" |
 | class | `{hitDie:lower} hit die` | "d6 hit die" |
 | encounter | `{xp} XP` | "1,250 XP" |
+| campaign | `Levels {levels} · {modules} modules` | "Levels 7–10 · 10 modules" |
 | module | `Levels {levels}` | "Levels 5–7" |
 | character | `{class} {level}` | "Wizard 6" |
 

@@ -7,7 +7,7 @@
 // actions island in the `actions` slot.
 import { anchorId } from '#lib/rules.ts';
 import { isOfficial } from '#rulesets/module.ts';
-import type { ClassFeatureStats, LinkedSubclass, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { CampaignStats, ClassFeatureStats, LinkedSubclass, SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { LoadedEntry } from '#site/lib/data/library.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
 import { outsideZones } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
@@ -25,6 +25,8 @@ import { templateFor } from '#site/lib/entries/template.ts';
 import EntryTemplate from '../templates/EntryTemplate.astro';
 import CharacterGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/CharacterGlanceStrip.astro';
 import ClassGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ClassGlanceStrip.astro';
+import { campaignLines } from '#site/rulesets/dnd-5e-2024/lib/campaign.ts';
+import Facts from '#site/components/shared/Facts.tsx';
 import ModuleGlanceStrip from '#site/rulesets/dnd-5e-2024/templates/parts/ModuleGlanceStrip.astro';
 import RulesText from '../templates/parts/RulesText.astro';
 import SubclassLevelTrack from '#site/rulesets/dnd-5e-2024/templates/parts/SubclassLevelTrack.astro';
@@ -122,6 +124,8 @@ const subclassFeatures = isSubclass
     <ClassGlanceStrip slot="hero-footer" entry={entry} names={names} paths={paths} />
   ) : hero.footer === 'character-glance' ? (
     <CharacterGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
+  ) : hero.footer === 'campaign-glance' ? (
+    <Facts slot="hero-footer" layout="tiles" type={entry.type} lines={campaignLines(entry.stats as CampaignStats, derived)} />
   ) : hero.footer === 'module-glance' ? (
     <ModuleGlanceStrip slot="hero-footer" entry={entry} derived={derived} />
   ) : hero.footer === 'variant-rule-glance' ? (

@@ -17,6 +17,8 @@ import type { TemplateProps } from '#site/lib/entries/template.ts';
 import { entryKey } from '#lib/refs.ts';
 import registry from '@library/config/types.json';
 import { typeDirectives } from '#lib/directives/registry.ts';
+import { url } from '#site/lib/url.ts';
+import { Chip } from '#site/components/shared/Controls.tsx';
 import Part from '../arrangement/Part.astro';
 import Parts from '../arrangement/Parts.astro';
 import Facts from '#site/components/shared/Facts.tsx';
@@ -62,6 +64,15 @@ const cardContext: ArrangementContext = { ...context, nested: true };
 <StatBlock name={entry.name} type="module" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
   {!(mode === 'screen' && omitIntro) && <Facts lines={moduleLines(s, d)} />}
+  {anchored && d.campaigns?.map(({ ref, act, previous, next, travel }) => (
+    <nav class="campaign-links" aria-label={names.get(ref)}>
+      <a class="ref-link" href={url(`${entry.ruleset}/${ref}/`)}>{names.get(ref)}</a>
+      <span class="label">Act {act}</span>
+      {previous && <Chip as="link" href={url(`${entry.ruleset}/${previous}/`)} text={`← ${names.get(previous)}`} />}
+      {next && <Chip as="link" href={url(`${entry.ruleset}/${next}/`)} text={`${names.get(next)} →`} />}
+      {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#travel`)} text="Overland travel" />}
+    </nav>
+  ))}
   <Contents items={summary} />
   {mode === 'screen' ? (
     <>
@@ -84,6 +95,13 @@ const cardContext: ArrangementContext = { ...context, nested: true };
 
 <style>
   @layer components {
+    .campaign-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
     /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */
     :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .part > .statblock-heading) {
       font-size: var(--feature-title-size);

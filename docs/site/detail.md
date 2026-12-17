@@ -24,7 +24,7 @@ above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 the margin follows the sheet, its sections flowing in columns.
 
 - **The hero**, at the top of the sheet (or spanning full width above the sheet
-  and margin on a class, subclass, module, or character page or when `hero-top`, `hero-aside`, or
+  and margin on a class, subclass, campaign, module, or character page or when `hero-top`, `hero-aside`, or
   `hero-footer` slots are given), ends in a strong rule with a `4.5rem`
   by `3px` bar in the type's accent at its start when inline:
   1. **Parent-class band** (`SubclassParentBand.astro`, in `hero-top` on a
@@ -66,7 +66,8 @@ the margin follows the sheet, its sections flowing in columns.
       the hero's foot, each a small caps label over its content. On a class page (`ClassGlanceStrip.astro`),
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
-      skills. On a module page (`ModuleGlanceStrip.astro`), the module's
+      skills. On a campaign page, levels and counts of arcs, modules and maps.
+      On a module page (`ModuleGlanceStrip.astro`), the module's
       [lines](templates.md#parts), Length, Levels, Encounters, and Maps, each value set
       large in the display face; the template then leaves its lines out of the
       body (`omitIntro`). On a character page (`CharacterGlanceStrip.astro`),

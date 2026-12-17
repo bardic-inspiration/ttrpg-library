@@ -4,6 +4,12 @@
   "title": "dnd-5e-2024 shared definitions (docs/rulesets/dnd-5e-2024.md#shared-definitions)",
   "description": "Enums here mirror tables.json; tests/rulesets/dnd-5e-2024/schemas.test.ts keeps them in step.",
   "$defs": {
+    "D6Prompts": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "type": "string", "minLength": 1 }
+    },
     "Ability": { "description": "An ability, by its three-letter key.", "enum": ["str", "dex", "con", "int", "wis", "cha"] },
     "Skill": { "description": "A skill, by its SRD name in kebab-case.", "enum": ["acrobatics", "animal-handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight-of-hand", "stealth", "survival"] },
     "Dice": { "description": "Dice with no modifier, such as \"2d6\". Modifiers come from an ability and a bonus.", "type": "string", "pattern": "^[1-9]\\d*d(4|6|8|10|12|20|100)$" },

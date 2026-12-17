@@ -47,6 +47,7 @@ export function refLabels(type: string, path: string): RefLabels {
   if (type === 'class' && path.startsWith('stats.spells[')) return SPELLS;
   if (type === 'subclass' && path === 'stats.class') return SUBCLASS;
   if (type === 'spell' && path.startsWith('stats.classes[')) return CLASSES;
+  if (type === 'campaign') return path.startsWith('stats.arcs[') && path.includes('.modules[') ? CONTAINS : INCLUDES;
   if (type === 'map' && path === 'stats.within') return WITHIN;
   if (type === 'encounter' && path.startsWith('stats.parts[')) return INCLUDES;
   if (type === 'encounter' && path === 'stats.setIn') return SET_IN;
