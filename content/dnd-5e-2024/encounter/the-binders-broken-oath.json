@@ -1,0 +1,51 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-binders-broken-oath",
+  "name": "The Binder’s Broken Oath",
+  "summary": "A fallen Legion officer hesitates as a cultist wakes the temple dead.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-collapsed-sanctuary",
+      "zone": "altar"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A kneeling soldier scratches a badge from his breastplate. Beside him a singer in salt-stained robes draws another breath."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/knight",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/cultist-fanatic",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/drowned-thrall",
+            "count": 2,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "Sir Veynar is counting the names of his dead. Invoke a shared Legion oath, offer a hearing, or show him a survivor’s token. With credible proof he turns on the singer. Without it, ask for a DC 16 Charisma (Persuasion) check. On failure he bars the southern door until someone else takes his place. He will yield to a challenge of single combat at half his Hit Points.\n\nTwo thralls guard the singer. A third rises after a full round of song. Pull the singer clear of the pool to stop the chant. A captured singer can trade the lighthouse route for sanctuary. If both leaders flee, the mosaic points a beam of dawn light toward the beacon."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

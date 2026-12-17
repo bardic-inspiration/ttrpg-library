@@ -46,3 +46,10 @@ Its diagram is an original placeholder, not art, so it needs no
   of its zones by id.
 - A map references nothing else. Entries set in a zone reference the map,
   never the other way.
+- Draw a simple graph of destinations and their connections. Leave out
+  scenery, icons and terrain grids. Label each travel route with the
+  distance between its endpoints. Mark estimated distances with ≈.
+  The DM converts overland distance to hexes at the table’s scale.
+- When using a map for overland hex travel, write six `hexTerrain` prompts
+  in die order. Describe spatial relationships specific to the landscape.
+  Omit the table on square-grid plans and sea crossings.

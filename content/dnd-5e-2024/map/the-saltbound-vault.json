@@ -1,0 +1,45 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-saltbound-vault",
+  "name": "The Saltbound Vault",
+  "summary": "A sentry arch and spiral stair lead down into a flooded hall of pillars.",
+  "description": "Water beads on the arch in warm weather. The drops cling to the stone until someone speaks.",
+  "stats": {
+    "scale": "dungeon",
+    "zones": [
+      {
+        "id": "watch-arch",
+        "name": "Watch Arch",
+        "note": "Three trails of brine converge at the threshold."
+      },
+      {
+        "id": "spiral-stair",
+        "name": "Spiral Stair",
+        "note": "A landing above the water is dry enough for a fire."
+      },
+      {
+        "id": "pillars",
+        "name": "Pillars",
+        "note": "Black columns divide the shallow water into narrow lanes."
+      },
+      {
+        "id": "warded-dais",
+        "name": "Warded Dais",
+        "note": "A sealed chest stands in the center of overlapping circles."
+      }
+    ],
+    "within": {
+      "ref": "map/the-haven-coast",
+      "zone": "coastal-ruin"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

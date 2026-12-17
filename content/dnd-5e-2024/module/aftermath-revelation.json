@@ -1,0 +1,58 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "aftermath-revelation",
+  "name": "Aftermath & Revelation",
+  "summary": "A private report becomes a test of loyalty when the shrine recognizes the smugglers’ packing marks.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "Rahima invites the company to the shrine after the last petitioners leave. An Order courier departs at dawn."
+      },
+      {
+        "part": "description",
+        "text": "Rahima turns the lamp down and pushes a cup across the table. On her desk lies an empty pot with a very familiar stamp."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/khalurs-haven",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Two versions of the report",
+        "text": "Ask each character for one fact they would sign and one suspicion they would keep private. Rahima compares the stamp to a shrine delivery. If the party saved no pottery, she reads a manifest aloud and pauses at a dead porter’s name. Who could have collected his wages?"
+      },
+      {
+        "part": "prose",
+        "title": "The vision",
+        "text": "In still water a capital crumbles one street at a time while hands below it pull a chain tight. Anyone marked at the stone door hears their own promise repeated. A character who declines the vision can compare Harl’s testimony with the courier dates and find a shipment ordered before its wreck."
+      },
+      {
+        "part": "prose",
+        "title": "An oath before witnesses",
+        "text": "Invite a vow, a refusal or a demand for an independent inquiry. A public vow brings sailors to the quay and tips off the salt house. A private oath keeps the ship’s destination secret. If the Order receives the report first, a recall follows the party to camp."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Let the group keep a copy, send the only original to The Silver City, or entrust it to Rahima. Record the choice for the hearing. If no one agrees to sail, bring families to the quay to claim the coffins. A returning coffin bears the name of someone still alive."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

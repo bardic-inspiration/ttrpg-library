@@ -1,0 +1,63 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-shattered-coast",
+  "name": "The Shattered Coast",
+  "summary": "A protected inlet gives access to an abandoned beacon, the capital, its inland heights and the Tower.",
+  "description": "The tide pours through the upper windows of the capital. At each ebb a chain rings beneath the streets.",
+  "stats": {
+    "scale": "region",
+    "zones": [
+      {
+        "id": "inlet",
+        "name": "Inlet",
+        "note": "A shelf of scree hides the mouth of a cave."
+      },
+      {
+        "id": "broken-arch",
+        "name": "Broken Arch",
+        "note": "Smoke rises between stones marked with a campaign number."
+      },
+      {
+        "id": "drowned-city",
+        "name": "Drowned City",
+        "note": "Boot marks cross the square into flooded streets."
+      },
+      {
+        "id": "tower-of-chains",
+        "name": "Tower of Chains",
+        "note": "A violet pulse climbs the tower with each toll."
+      },
+      {
+        "id": "elven-uplands",
+        "name": "Elven Uplands",
+        "note": "Terraces of pale stone rise beyond the last salt pool."
+      },
+      {
+        "id": "lighthouse",
+        "name": "Lighthouse",
+        "note": "Offerings litter the stair beneath a shattered lantern."
+      }
+    ],
+    "within": {
+      "ref": "map/the-goldarim-and-the-shattered-sea",
+      "zone": "shattered-coast"
+    },
+    "hexTerrain": [
+      "Flat shell beds give a clear approach.",
+      "A bank of scree conceals a parallel track.",
+      "A fallen arch divides the causeway in two.",
+      "A terrace looks down on a hidden hollow.",
+      "A narrow causeway runs above grasping surf.",
+      "A chasm splits the cliff into isolated stacks."
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-haven-coast",
+  "name": "The Haven Coast",
+  "summary": "Cliff roads connect the harbor to the smugglers’ camp, a half-drowned ruin and the western caves.",
+  "description": "Hooves ring on the pass. Below, mule tracks fork away into the salt grass.",
+  "stats": {
+    "scale": "region",
+    "zones": [
+      {
+        "id": "coastal-pass",
+        "name": "Coastal Pass",
+        "note": "A wagon blocks the road a mile outside the gate."
+      },
+      {
+        "id": "khalurs-haven",
+        "name": "Khalur’s Haven",
+        "note": "The walled harbor stands below two signal fires."
+      },
+      {
+        "id": "north-trail",
+        "name": "North Trail",
+        "note": "An old mule road winds up to a clearing of stacked cargo."
+      },
+      {
+        "id": "coastal-ruin",
+        "name": "Coastal Ruin",
+        "note": "Wet footprints run down a stair inside the sentry arch."
+      },
+      {
+        "id": "western-cliffs",
+        "name": "Western Cliffs",
+        "note": "A kelp curtain parts over a fissure at low tide."
+      }
+    ],
+    "within": {
+      "ref": "map/the-goldarim-and-the-shattered-sea",
+      "zone": "haven-coast"
+    },
+    "hexTerrain": [
+      "Broad grass shelves leave nowhere to hide.",
+      "A low dune screens the mule path.",
+      "Twin tracks split around a stranded boat.",
+      "A limestone arch carries one trail over another.",
+      "Tall chalk walls pinch the trail to single file.",
+      "A tide cut severs the path below a crumbling ledge."
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

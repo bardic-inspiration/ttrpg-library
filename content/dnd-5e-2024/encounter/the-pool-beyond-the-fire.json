@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-pool-beyond-the-fire",
+  "name": "The Pool Beyond the Fire",
+  "summary": "Three drowned sentries crawl from the spring behind the expedition camp.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-inlet-camp",
+      "zone": "ichor-pool"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The pool reflects a campfire that cannot be seen from here. Three faces rise in the flames."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/drowned-thrall",
+            "count": 3,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The sentries start within twenty feet and try to slip past the party into camp. Bar the cleft with a spar to buy one round. The water mirrors whoever holds a light, so a decoy torch can lead all three into a side passage.\n\nA blessing over a reversed spiral seals the surface for one night. On a DC 15 Intelligence (Arcana) check the seal holds until someone bleeds into the pool. If the party abandons the cave, move the watch to the ship and spend a boat trip on each supply run."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

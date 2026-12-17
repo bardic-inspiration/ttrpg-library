@@ -11,6 +11,7 @@
 @layer tokens {
   :root {
     --accent-background: var(--olive-700);
+    --accent-campaign: var(--forest-700);
     --accent-character: var(--walnut-700);
     --accent-class: var(--pine-700);
     --accent-condition: var(--slate-700);
@@ -52,6 +53,7 @@
   }
 
   [data-type='background'] { --accent: var(--accent-background); }
+  [data-type='campaign'] { --accent: var(--accent-campaign); }
   [data-type='character'] { --accent: var(--accent-character); }
   [data-type='class'] { --accent: var(--accent-class); }
   [data-type='condition'] { --accent: var(--accent-condition); }

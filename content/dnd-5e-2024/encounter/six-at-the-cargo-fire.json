@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "six-at-the-cargo-fire",
+  "name": "Six at the Cargo Fire",
+  "summary": "Mule handlers guard a sealed jar for a broker who plans to leave them unpaid.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-haven-coast",
+      "zone": "north-trail"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A mule strains against a tether. Six people watch a pot boil while a seventh bowl sits empty beside a stack of crates."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bandit-captain",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/bandit",
+            "count": 5,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The empty place is for the broker. A promise of safe passage plus proof of the cargo’s curse gets two handlers to step away. The leader accepts the agreed freight in exchange for the jar. Otherwise a pair heads for the mule while the captain holds the fire. When three fall or flee, offer surrender.\n\nA living captain names Sahim al-Jawhar. His signed receipt lies under the seventh bowl. If the mule escapes, follow its tether marks to the ruin."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

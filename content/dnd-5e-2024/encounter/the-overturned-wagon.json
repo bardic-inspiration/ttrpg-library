@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-overturned-wagon",
+  "name": "The Overturned Wagon",
+  "summary": "Five robbers try to stop a rider within sight of the Haven.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-haven-coast",
+      "zone": "coastal-pass"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A cart lies across the road with one wheel still turning. The man who waves you down has a spear behind his leg."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bandit",
+            "count": 5,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "Three block the road. Two cover them from ledges forty feet up. A DC 14 Wisdom (Perception) check finds the bows before the first demand. Leave a horse-width gap on the sea side. A rider who feints toward the spear can slip past with a DC 13 Dexterity (Animal Handling) check. On a miss the horse balks in cover behind the cart.\n\nThe robbers want a toll. They scatter when a lookout falls or the first guard horn sounds. Buy passage with silver and they whisper which salt wagons get through free. A prisoner can identify the spiral stamp."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

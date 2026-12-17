@@ -1,0 +1,58 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-elven-uplands",
+  "name": "The Elven Uplands",
+  "summary": "A circuit of dry terraces links a protected spring with the remains of an elven settlement.",
+  "description": "The first sweet water on the Coast wells from a crack in marble. A violet stain stops a handspan short of it.",
+  "stats": {
+    "scale": "region",
+    "zones": [
+      {
+        "id": "spring",
+        "name": "Spring",
+        "note": "A green seam glows beneath the water."
+      },
+      {
+        "id": "cairn",
+        "name": "Cairn",
+        "note": "Silver lichen covers a heap of grave stones."
+      },
+      {
+        "id": "chapel",
+        "name": "Chapel",
+        "note": "A dented silver bowl lies in a niche."
+      },
+      {
+        "id": "merchant-row",
+        "name": "Merchant Row",
+        "note": "Broken counters glitter with clear quartz."
+      },
+      {
+        "id": "high-shrine",
+        "name": "High Shrine",
+        "note": "Dry ash lies under a slab carved with an open hand."
+      }
+    ],
+    "within": {
+      "ref": "map/the-shattered-coast",
+      "zone": "elven-uplands"
+    },
+    "hexTerrain": [
+      "Short turf stretches to the next marker.",
+      "A terrace lip hides the next shelf.",
+      "A double stair splits at a stone hand.",
+      "An overhang shelters a spring channel.",
+      "An exposed switchback overlooks the ruined city.",
+      "A collapsed viaduct leaves a gap above the salt flats."
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

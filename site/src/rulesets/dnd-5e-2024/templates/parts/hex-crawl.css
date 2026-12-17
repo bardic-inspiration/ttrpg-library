@@ -1,0 +1,14 @@
+@layer components {
+  .hex-crawl__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .hex-crawl__mount {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+}

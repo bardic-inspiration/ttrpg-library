@@ -691,6 +691,7 @@ export interface MapZoneRef {
 
 /** A map's stats (schemas/map.schema.json, docs/rulesets/dnd-5e-2024.md#maps). */
 export interface MapStats {
+  hexTerrain?: string[];
   scale: 'room' | 'dungeon' | 'zone' | 'region' | 'world';
   zones: { id: string; name: string; note?: string }[];
   /** For a child map, the zone of its parent it details. */
@@ -832,6 +833,7 @@ export interface ModuleContent {
 
 /** A module's derived contents: what it contains, and its distinct encounters and maps, through its contained arrangements. */
 export interface DerivedModule {
+  campaigns?: { ref: string; act: number; previous?: string; next?: string; travel: boolean }[];
   encounters: number;
   maps: number;
   contents: ModuleContent[];
@@ -864,3 +866,23 @@ export interface VariantRuleStats {
   sections: VariantRuleSection[];
 }
 
+interface CampaignNote {
+  title: string;
+  text: string;
+}
+
+export interface CampaignStats {
+  setting: string;
+  objectives: string[];
+  worlds: { ref: string }[];
+  arcs: { title: string; objective: string; modules: { ref: string }[]; threads: CampaignNote[] }[];
+  cast?: { name: string; role: 'villain' | 'signature' | 'ally' | 'rival'; text: string }[];
+  lore: CampaignNote[];
+  hexCrawl?: { guide: string; risk: string[]; chaos: string[] };
+}
+
+export interface DerivedCampaign {
+  levels?: ModuleStats['levels'];
+  modules: number;
+  maps: { ref: string; depth: number; hexTerrain?: string[] }[];
+}

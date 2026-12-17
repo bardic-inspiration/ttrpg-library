@@ -1,0 +1,259 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "campaign",
+  "id": "chains-of-kharaxis",
+  "name": "Chains of Kharaxis",
+  "summary": "A trade in stolen souls leads from Khalur’s Haven to a drowned empire and a betrayal inside the Order of Reclaimers.",
+  "requires": [
+    {
+      "ref": "variant-rule/3d6-hex-crawl",
+      "note": "overland travel between sites"
+    }
+  ],
+  "stats": {
+    "setting": "A drowned man’s voice comes out of a bronze clasp in Khalur’s Haven. Across the sea, a tower answers. Begin with a level 7 company or a lone Reclaimer gathering allies. Give one adventurer a seal of office and another a reason to fear the people who issued it.\n\nAt the end of each act, write down who holds the evidence, who owes the party a favor and which links still answer the Tower. When the players skip a lead, let one of those people act on it. A smuggler might sell the evidence, a grateful sailor might bring it home, or the Tower might speak through it.",
+    "objectives": [
+      "Trace the cargo and decide which souls, witnesses and relics to protect.",
+      "Break the drowned city’s hold on the living without handing its power to another master.",
+      "Bring evidence home and choose who gets to judge the Order."
+    ],
+    "worlds": [
+      {
+        "ref": "map/the-goldarim-and-the-shattered-sea"
+      }
+    ],
+    "arcs": [
+      {
+        "title": "The coffin trade",
+        "objective": "Follow a voice from the mountain road into the holds of the Silent Marlin. Find out who is buying the dead.",
+        "modules": [
+          {
+            "ref": "module/arrival-in-khalurs-haven"
+          },
+          {
+            "ref": "module/gathering-companions"
+          },
+          {
+            "ref": "module/the-sea-caves"
+          }
+        ],
+        "threads": [
+          {
+            "title": "The salt house",
+            "text": "Pay Sahim for a meeting and Sareth tries to hire the company to recover her missing jar. A public raid drives her offshore. A spared porter knows the name on her next charter."
+          },
+          {
+            "title": "A borrowed voice",
+            "text": "If the vault is opened, let a shade name a living sailor as its murderer. An intact seal lets Rahima compare the two voices first. They belong to the same person."
+          }
+        ]
+      },
+      {
+        "title": "An oath divided",
+        "objective": "Decide whom to trust with evidence against the Order, then find a crew willing to sail west.",
+        "modules": [
+          {
+            "ref": "module/deeper-into-the-caves"
+          },
+          {
+            "ref": "module/aftermath-revelation"
+          },
+          {
+            "ref": "module/voyage-to-the-shattered-coast"
+          }
+        ],
+        "threads": [
+          {
+            "title": "Chain of custody",
+            "text": "A signed report puts the Order on notice. A confidential copy lets the party catch a clerk altering the original. With neither, the case depends on bringing a living witness back."
+          },
+          {
+            "title": "The price of a ship",
+            "text": "Deyne can buy the crew’s silence if he paid for the voyage. A captain who owes him nothing will testify at the hearing but expects the party to provide for the lost."
+          }
+        ]
+      },
+      {
+        "title": "The Binder’s testimony",
+        "objective": "Learn how the city’s links work. Separate the soldier who gave an order from the voice that put it in his mouth.",
+        "modules": [
+          {
+            "ref": "module/breaking-the-nodes"
+          },
+          {
+            "ref": "module/the-collapsed-temple"
+          },
+          {
+            "ref": "module/the-midnight-ritual"
+          }
+        ],
+        "threads": [
+          {
+            "title": "A second chance",
+            "text": "Offer Veynar a hearing and he may stand beside the party at the Crown. Let him escape and he can reach the Tower first, carrying a warning or opening the gate from inside. Ask which kindness he remembers."
+          },
+          {
+            "title": "The missing witness",
+            "text": "If the singer and officer both die, let a released shade identify a command phrase. If the curse persists, offer that phrase in exchange for carrying the blade to the lamp."
+          }
+        ]
+      },
+      {
+        "title": "The last command",
+        "objective": "Sever the Master Rune, bargain for the captives or turn the lattice against its maker. Decide what evidence survives the crossing home.",
+        "modules": [
+          {
+            "ref": "module/the-tower-of-chains"
+          }
+        ],
+        "threads": [
+          {
+            "title": "The Unbinder",
+            "text": "A broken Rune releases the streets. A living bearer of its authority can evacuate the wounded faster, but someone must guard their sleep. A party that retreats faces an occupied port when the black ship returns."
+          },
+          {
+            "title": "The hearing",
+            "text": "Bring the ledger to the Legion for a military inquiry, compare it privately with the archive, or read the names on the quay. Each choice gives a different faction time to move its records."
+          }
+        ]
+      }
+    ],
+    "cast": [
+      {
+        "name": "Kharaxis, the Bound Abyss",
+        "role": "villain",
+        "text": "An ancient intelligence that nourishes cities until it can rule them. Speak through familiar voices and offer a genuine rescue for one small promise. The Tower is its instrument. Its body lies far below."
+      },
+      {
+        "name": "Boronias",
+        "role": "signature",
+        "text": "A high elf paladin, Legion veteran and sworn Reclaimer. Ask what relic he could never bring himself to destroy. Give his divided loyalties to a player character if he is absent."
+      },
+      {
+        "name": "Ilyana",
+        "role": "signature",
+        "text": "A local guide who wants everyone paid and everyone home. She calls for retreat before the scholar does. Use {ref:creature/warrior-veteran} if she joins a fight."
+      },
+      {
+        "name": "Zira",
+        "role": "signature",
+        "text": "A hunting hound who smells the curse before it speaks. Let her refuse a familiar hand when it carries a tainted keepsake. Use {ref:creature/mastiff} and give her a way out of danger."
+      },
+      {
+        "name": "Edrath the Grey",
+        "role": "signature",
+        "text": "An exiled wizard who wants a record of the lattice before it falls. He can reverse its marks if someone buys him time. Use {ref:creature/mage} if needed."
+      },
+      {
+        "name": "Rahima",
+        "role": "ally",
+        "text": "A priest of Oxana, Author of Mir. She will hide a relic or send a warning, but wants the party to decide whose name goes on the letter."
+      },
+      {
+        "name": "Captain Harl Veynar",
+        "role": "ally",
+        "text": "Master of the Widow’s Song. He knows what it costs to leave sailors behind. He demands a signal for withdrawal before committing his crew."
+      },
+      {
+        "name": "Garrin",
+        "role": "ally",
+        "text": "A deserter from the Westmarch Legion. He can recognize a comrade through a filed badge and insists on hearing the prisoner’s story."
+      },
+      {
+        "name": "Sir Veynar",
+        "role": "rival",
+        "text": "The Binder of Chains, a fallen officer distinct from Captain Harl. He wants a chance to make amends without answering for his victims. Help in battle earns a hearing, never an automatic pardon."
+      },
+      {
+        "name": "Sareth",
+        "role": "rival",
+        "text": "A salt merchant whose bills of lading turn a human body into a unit of freight. Offer her a rival’s route and she may sacrifice a shipment to keep her fleet."
+      },
+      {
+        "name": "Sister Yanna",
+        "role": "ally",
+        "text": "Keeper of the tidepool of Morgannon, the Wavebringer. She reads wake patterns in wax and will shelter a witness who gives up a secret to the tide."
+      },
+      {
+        "name": "Nahlus ben Orien",
+        "role": "ally",
+        "text": "A scholar from Meroth determined to publish the first translation of the debt tablets. Give him a rubbing and he finds the same word on both sides of a contract. It means either master or captive, depending on who reads it aloud."
+      },
+      {
+        "name": "Sahim al-Jawhar",
+        "role": "rival",
+        "text": "A freight broker who pockets the wages of missing porters. He will arrange a private meeting with Sareth to keep a signed receipt out of the customs yard. Confront him in public and he calls for the guards himself."
+      },
+      {
+        "name": "Councilman Jorath Deyne",
+        "role": "rival",
+        "text": "A patron who wants his name on the expedition’s banner. Offer him the first toast at the homecoming and he pays the widows. Let him choose the speakers and the crew never gets to tell the Council what happened."
+      }
+    ],
+    "lore": [
+      {
+        "title": "Before the Binding",
+        "text": "Kharaxis was here before the first settlers. It filled their nets and sheltered their ships, intending to rule the empire they built. They discovered the source of their good fortune and enslaved it for centuries. It answered by binding the people to itself for millennia."
+      },
+      {
+        "title": "A century of waves",
+        "text": "The old capital drowned a street at a time in a hundred years of tsunamis. Show an upstairs quay built long after the ground floor filled. The Order’s account of a single cursed relic mistakes one link for the whole catastrophe."
+      },
+      {
+        "title": "Mir and the seven towers",
+        "text": "The Goldarim carries raw Mir from the Netherweald to The Silver City. Oxana, Author of Mir, gave mortals a way to read its currents. Seven districts harness them. Illusion belongs to the Library District. The city banned necromancy after Esperon fell."
+      },
+      {
+        "title": "The Reclaimers",
+        "text": "Paladins and wizards carry dangerous finds to vaults in The Silver City. A field seal proves access to the stores. Even a perfect impression cannot tell you whether its owner sold a relic, lost it or tried to save it."
+      },
+      {
+        "title": "Signs of the lattice",
+        "text": "Spirals mark places where the Watcher listens. The chain and eye mark a human command. Let the party test the distinction. A dark node stops answering orders, but an isolated fragment can still speak."
+      },
+      {
+        "title": "Three proofs",
+        "text": "Black chain shows the method, the silver shard shows the break, and the ledger names the beneficiaries. A living witness can explain one missing proof. Leave House Cindrel, the archivist and the Legion commander open to investigation."
+      },
+      {
+        "title": "The drowned ranks",
+        "text": "A {ref:creature/drowned-thrall} answers a signal. A {ref:creature/chainbound-thrall} is fixed to its post. A cut tether puts either one to rest without a death burst. At the beacon, expose the anchor of the {ref:creature/abyssal-node-guardian} before attacking its shell."
+      },
+      {
+        "title": "Beyond the Tower",
+        "text": "Keep these threats in reserve for a stronger company. A {ref:creature/leviathan-spawn-of-kharaxis} can empty the harbor in a breath. A {ref:creature/chainbearer-of-kharaxis} with a full lattice commands entire districts. At the Crown the party faces only a projection. Use {ref:creature/kharaxis-the-bound-abyss} itself if a later expedition descends beneath the foundations."
+      },
+      {
+        "title": "Relics in play",
+        "text": "Give the {ref:item/pendant-of-tides} to a scout facing the street tethers. The {ref:item/circlet-of-the-drowned} opens the submerged temple approach. Forging {ref:item/the-unbinding-force} lets one hero break the Rune while the others cover the stairs."
+      }
+    ],
+    "hexCrawl": {
+      "guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a route and add the miles on its connecting lines. Distances marked ≈ are estimates. Divide the overland miles by the miles per hex at your table’s scale. Carry a partial hex forward when the party continues along the route. Use a square grid in towns and ruins. Handle the sea crossing aboard ship, outside the crawl.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log.",
+      "risk": [
+        "A shelter bears a friendly watch mark.",
+        "An abandoned pack holds a warning.",
+        "A frightened scout demands a password.",
+        "A lookout starts signaling the nearest camp.",
+        "A bound patrol cuts off the way back.",
+        "A bearer gives the order to take a captive."
+      ],
+      "chaos": [
+        "A missing witness returns with a safe route.",
+        "A dropped token identifies a patron.",
+        "The wind holds steady.",
+        "A bell marks the watch.",
+        "The tide spoils an unprotected supply.",
+        "A familiar voice gives a false order to an ally."
+      ]
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

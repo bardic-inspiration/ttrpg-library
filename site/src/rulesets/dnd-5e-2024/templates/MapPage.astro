@@ -14,6 +14,7 @@ import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { refObjectKey } from '#lib/refs.ts';
 import type { PropertyLine, TemplateProps } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
+import DieTable from './parts/DieTable.tsx';
 import Heading from '#site/components/templates/parts/Heading.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import LoreBlock from '#site/components/templates/parts/LoreBlock.astro';
@@ -38,6 +39,7 @@ const anchors = mode === 'screen';
   <StatBlockHeader name={entry.name} subtitle={`${formatTitle(s.scale)} map`} level={level} />
   <Facts lines={lines} refs={refs} />
   <figure class="map-diagram" set:html={diagram} />
+  {s.hexTerrain && <DieTable label="Overland terrain" prompts={s.hexTerrain} />}
   <section class="map-zones flow">
     <Heading level={sub} class="statblock-heading">Zones</Heading>
     <ol class="map-zones__list">

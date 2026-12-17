@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180">
+  <title>The Collapsed Sanctuary</title>
+  <line class="door" x1="68" y1="156" x2="68" y2="90"/>
+  <line class="door" x1="68" y1="90" x2="232" y2="90"/>
+  <line class="door" x1="232" y1="90" x2="232" y2="24"/>
+  <line class="door" x1="232" y1="24" x2="68" y2="24"/>
+  <line class="door" x1="68" y1="24" x2="68" y2="90"/>
+  <rect class="zone" id="zone-south-breach" x="14" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="160" pointer-events="none">South Breach</text>
+  <rect class="zone" id="zone-nave" x="14" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="94" pointer-events="none">Nave</text>
+  <rect class="zone" id="zone-ichor-basin" x="178" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="94" pointer-events="none">Ichor Basin</text>
+  <rect class="zone" id="zone-altar" x="14" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="28" pointer-events="none">Altar</text>
+  <rect class="zone" id="zone-east-mosaic" x="178" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="28" pointer-events="none">East Mosaic</text>
+</svg>

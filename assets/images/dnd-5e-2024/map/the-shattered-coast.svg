@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 208">
+  <title>The Shattered Coast</title>
+  <line class="door" x1="62" y1="24" x2="62" y2="104"/>
+  <text class="label" x="35" y="68" aria-label="Inlet to Broken Arch, about 2 miles">≈2 mi</text>
+  <line class="door" x1="62" y1="104" x2="62" y2="184"/>
+  <text class="label" x="35" y="148" aria-label="Broken Arch to Drowned City, about 1 mile">≈1 mi</text>
+  <line class="door" x1="62" y1="184" x2="238" y2="184"/>
+  <text class="label" x="150" y="176" aria-label="Drowned City to Tower of Chains, about 4 miles">≈4 mi</text>
+  <line class="door" x1="62" y1="24" x2="238" y2="24"/>
+  <text class="label" x="150" y="16" aria-label="Inlet to Lighthouse, about 5 miles">≈5 mi</text>
+  <line class="door" x1="238" y1="24" x2="62" y2="104"/>
+  <text class="label" x="133" y="56" aria-label="Lighthouse to Broken Arch, about 4 miles">≈4 mi</text>
+  <line class="door" x1="62" y1="104" x2="238" y2="104"/>
+  <text class="label" x="150" y="96" aria-label="Broken Arch to Elven Uplands, about 5 miles">≈5 mi</text>
+  <line class="door" x1="238" y1="104" x2="238" y2="184"/>
+  <text class="label" x="265" y="148" aria-label="Elven Uplands to Tower of Chains, about 3 miles">≈3 mi</text>
+  <line class="door" x1="62" y1="184" x2="238" y2="104"/>
+  <text class="label" x="133" y="136" aria-label="Drowned City to Elven Uplands, about 4 miles">≈4 mi</text>
+  <rect class="zone" id="zone-inlet" x="8" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="28" pointer-events="none">Inlet</text>
+  <rect class="zone" id="zone-broken-arch" x="8" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="108" pointer-events="none">Broken Arch</text>
+  <rect class="zone" id="zone-drowned-city" x="8" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="188" pointer-events="none">Drowned City</text>
+  <rect class="zone" id="zone-tower-of-chains" x="184" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="188" pointer-events="none">Tower of Chains</text>
+  <rect class="zone" id="zone-elven-uplands" x="184" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="108" pointer-events="none">Elven Uplands</text>
+  <rect class="zone" id="zone-lighthouse" x="184" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="28" pointer-events="none">Lighthouse</text>
+</svg>

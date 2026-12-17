@@ -49,6 +49,7 @@ export interface TemplateProps {
 
 /** The page templates, each its own component; the others are configs in `STAT_BLOCK_CONFIGS` (lib/stat-block-configs.ts). */
 export const PAGE_TEMPLATES = [
+  'campaign-page',
   'character-profile',
   'class-page',
   'encounter-page',

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 208">
+  <title>The Haven Coast</title>
+  <line class="door" x1="62" y1="184" x2="62" y2="104"/>
+  <text class="label" x="85" y="148" aria-label="Coastal Pass to Khalur’s Haven, 1 mile">1 mi</text>
+  <line class="door" x1="62" y1="104" x2="238" y2="104"/>
+  <text class="label" x="150" y="96" aria-label="Khalur’s Haven to North Trail, about 1 mile">≈1 mi</text>
+  <line class="door" x1="238" y1="104" x2="238" y2="24"/>
+  <text class="label" x="263" y="68" aria-label="North Trail to Coastal Ruin, about 1 mile">≈1 mi</text>
+  <line class="door" x1="62" y1="104" x2="62" y2="24"/>
+  <text class="label" x="88" y="68" aria-label="Khalur’s Haven to Western Cliffs, about 3 miles">≈3 mi</text>
+  <rect class="zone" id="zone-coastal-pass" x="8" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="188" pointer-events="none">Coastal Pass</text>
+  <rect class="zone" id="zone-khalurs-haven" x="8" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="108" pointer-events="none">Khalur’s Haven</text>
+  <rect class="zone" id="zone-north-trail" x="184" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="108" pointer-events="none">North Trail</text>
+  <rect class="zone" id="zone-coastal-ruin" x="184" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="238" y="28" pointer-events="none">Coastal Ruin</text>
+  <rect class="zone" id="zone-western-cliffs" x="8" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="62" y="28" pointer-events="none">Western Cliffs</text>
+</svg>

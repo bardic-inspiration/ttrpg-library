@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 208">
+  <title>The Goldarim and the Shattered Sea</title>
+  <line class="door" x1="150" y1="24" x2="150" y2="104"/>
+  <text class="label" x="201" y="68" aria-label="The Silver City to Haven Coast, 600 miles by road">600 mi by road</text>
+  <line class="door" x1="150" y1="104" x2="150" y2="184"/>
+  <text class="label" x="201" y="148" aria-label="Haven Coast to Shattered Coast, about 180 miles by sea">≈180 mi by sea</text>
+  <rect class="zone" id="zone-the-silver-city" x="96" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="150" y="28" pointer-events="none">The Silver City</text>
+  <rect class="zone" id="zone-haven-coast" x="96" y="88" width="108" height="32" rx="4"/>
+  <text class="label" x="150" y="108" pointer-events="none">Haven Coast</text>
+  <rect class="zone" id="zone-shattered-coast" x="96" y="168" width="108" height="32" rx="4"/>
+  <text class="label" x="150" y="188" pointer-events="none">Shattered Coast</text>
+</svg>

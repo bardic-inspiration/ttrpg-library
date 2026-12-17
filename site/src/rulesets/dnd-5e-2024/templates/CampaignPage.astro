@@ -1,0 +1,161 @@
+---
+import type { CampaignStats, DerivedCampaign, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { TemplateProps } from '#site/lib/entries/template.ts';
+import { campaignChapters } from '#rulesets/dnd-5e-2024/campaigns.ts';
+import { entryKey } from '#lib/refs.ts';
+import { url } from '#site/lib/url.ts';
+import { campaignLines } from '../lib/campaign.ts';
+import { levelsText } from '../lib/module.ts';
+import { diagramSource } from '../lib/map.ts';
+import { thumbnail } from '../arrangement/thumbnail.ts';
+import Contents from '#site/components/shared/Contents.astro';
+import Facts from '#site/components/shared/Facts.tsx';
+import Callout from '#site/components/shared/Callout.tsx';
+import Heading from '#site/components/templates/parts/Heading.tsx';
+import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
+import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.tsx';
+import RulesText from '#site/components/templates/parts/RulesText.astro';
+import Timeline from '#site/components/templates/parts/Timeline.astro';
+import TimelineItem from '#site/components/templates/parts/TimelineItem.astro';
+import HexCrawl from './parts/HexCrawl.tsx';
+import DieTable from './parts/DieTable.tsx';
+
+type Props = TemplateProps;
+const { entry, derived, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded, omitIntro } = Astro.props;
+const stats = entry.stats as CampaignStats;
+const { maps = [] } = derived as Partial<DerivedCampaign>;
+const refs = { names, ruleset: entry.ruleset, paths, plain: mode !== 'screen' };
+const byKey = new Map(shown.map((target) => [entryKey(target.entry), target]));
+const label = (key: string) => names.get(key) ?? key;
+const href = (key: string) => mode === 'screen' ? url(`${entry.ruleset}/${key}/`) : undefined;
+const full = mode === 'screen' && !embedded;
+const anchor = (id: string) => full ? id : undefined;
+const sub = level + 1;
+const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ name: label(ref), href: href(ref), terrain: hexTerrain }] : []);
+const chapters = campaignChapters(stats);
+const contents = [
+  { id: 'atlas', label: 'World maps' },
+  ...stats.arcs.map((arc, i) => ({ id: `arc-${i}`, label: arc.title })),
+  ...(stats.cast ? [{ id: 'cast', label: 'Key characters' }] : []),
+  { id: 'lore', label: 'Lore' },
+  ...(stats.hexCrawl ? [{ id: 'travel', label: 'Overland travel' }] : []),
+];
+---
+<StatBlock name={entry.name} type="campaign" mode={mode}>
+  <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
+  {!(mode === 'screen' && omitIntro) && <Facts lines={campaignLines(stats, derived)} />}
+  <RulesText text={stats.setting} refs={refs} />
+  {full && <Contents items={contents} />}
+  <Callout title="Campaign objectives">
+    <ul>{stats.objectives.map((goal) => <li><RulesText text={goal} refs={refs} /></li>)}</ul>
+  </Callout>
+  <section class="flow" id={anchor('atlas')}>
+    <Heading level={sub} class="statblock-heading">World maps</Heading>
+    {stats.worlds.map(({ ref }) => {
+      const world = byKey.get(ref);
+      const image = world && thumbnail(world, { diagram: (key) => diagrams?.get(key) ?? diagramSource(world.entry) });
+      const start = maps.findIndex((map) => map.ref === ref);
+      const end = maps.findIndex((map, i) => i > start && !map.depth);
+      return (
+        <div class="campaign-atlas">
+          <a href={href(ref)} class="campaign-world">
+            {image && 'diagram' in image && <div set:html={image.diagram} />}
+            <strong>{label(ref)}</strong>
+          </a>
+          <ul>
+            {maps.slice(start + 1, end < 0 ? undefined : end).map((map) => (
+              <li style={{ paddingInlineStart: `calc(${map.depth - 1} * var(--space-m))` }}>
+                <a class="ref-link" href={href(map.ref)}>{label(map.ref)}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
+  </section>
+  {stats.arcs.map((arc, i) => (
+    <section class="flow" id={anchor(`arc-${i}`)}>
+      <Heading class="statblock-heading" level={sub}>{arc.title}</Heading>
+      <RulesText text={arc.objective} refs={refs} />
+      <Timeline compact>
+        {arc.modules.map(({ ref }) => {
+          const chapter = byKey.get(ref)?.entry;
+          const range = (chapter?.stats as ModuleStats | undefined)?.levels;
+          return (
+            <TimelineItem medal={{ top: 'Act', num: chapters.indexOf(ref) + 1 }}>
+              <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">
+                <a class="ref-link" href={href(ref)}>{label(ref)}</a>
+              </Heading>
+              {chapter && range && <>
+                <span class="label">{range.min === range.max ? 'Level' : 'Levels'} {levelsText(range)}</span>
+                <p>{chapter.summary}</p>
+              </>}
+            </TimelineItem>
+          );
+        })}
+      </Timeline>
+      <Callout title="Story threads">
+        {arc.threads.map((thread) => <RulesText text={thread.text} label={thread.title} refs={refs} />)}
+      </Callout>
+    </section>
+  ))}
+  {stats.cast && <section class="flow" id={anchor('cast')}>
+    <Heading class="statblock-heading" level={sub}>Key characters</Heading>
+    <div class="campaign-cast">
+      {stats.cast.map((person) => (
+        <div>
+          <span class="label">{person.role}</span>
+          <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">{person.name}</Heading>
+          <RulesText text={person.text} refs={refs} />
+        </div>
+      ))}
+    </div>
+  </section>}
+  <section class="flow" id={anchor('lore')}>
+    <Heading class="statblock-heading" level={sub}>Lore</Heading>
+    {stats.lore.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}
+  </section>
+  {stats.hexCrawl && <section class="flow" id={anchor('travel')}>
+    <Heading class="statblock-heading" level={sub}>Overland travel</Heading>
+    <RulesText text={stats.hexCrawl.guide} refs={refs} />
+    {full && areas.length > 0
+      ? <HexCrawl client:visible areas={areas} risk={stats.hexCrawl.risk} chaos={stats.hexCrawl.chaos} />
+      : <>
+        {areas.map((area) => <DieTable label={area.name} prompts={area.terrain} />)}
+        <DieTable label="Risk" prompts={stats.hexCrawl.risk} />
+        <DieTable label="Chaos" prompts={stats.hexCrawl.chaos} />
+      </>}
+  </section>}
+</StatBlock>
+
+<style>
+  @layer components {
+    .campaign-atlas,
+    .campaign-cast {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+      gap: var(--space-m);
+    }
+
+    .campaign-atlas {
+      align-items: center;
+    }
+
+    .campaign-atlas ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .campaign-world {
+      display: block;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .campaign-cast > div {
+      break-inside: avoid;
+      border-inline-start: var(--border-width-strong) solid var(--statblock-heading-rule);
+      padding-inline-start: var(--space-s);
+    }
+  }
+</style>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 114">
+  <title>The Saltbound Vault</title>
+  <line class="door" x1="68" y1="24" x2="232" y2="24"/>
+  <line class="door" x1="232" y1="24" x2="232" y2="90"/>
+  <line class="door" x1="232" y1="90" x2="68" y2="90"/>
+  <rect class="zone" id="zone-watch-arch" x="14" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="28" pointer-events="none">Watch Arch</text>
+  <rect class="zone" id="zone-spiral-stair" x="178" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="28" pointer-events="none">Spiral Stair</text>
+  <rect class="zone" id="zone-pillars" x="178" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="94" pointer-events="none">Pillars</text>
+  <rect class="zone" id="zone-warded-dais" x="14" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="94" pointer-events="none">Warded Dais</text>
+</svg>

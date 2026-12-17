@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "a-living-cargo",
+  "name": "A Living Cargo",
+  "summary": "Two porters load coffins beside three motionless dead while an overseer counts the tide.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-watchers-sea-caves",
+      "zone": "loading-slab"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The two men at the winch are sweating. The three below them are under water, waiting for a signal."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/cultist-fanatic",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/drowned-thrall",
+            "count": 3,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The overseer gives orders by tapping a hook on stone. Silence the hook or seize the winch to keep the dead submerged. Otherwise the three thralls climb out on the second tap and drag intruders toward the edge. Cutting the winch rope drops the cargo across their path. The overseer runs for the west pens once isolated.\n\nCall the porters by the names chalked beside their wages and promise protection. They jam the winch, even during combat. Threaten them and one runs to warn the altar while the other hides the manifest."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

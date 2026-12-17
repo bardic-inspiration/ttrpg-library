@@ -5,6 +5,7 @@ import type { PhraseBook } from '#lib/wording/book.ts';
 import { checkBackground, checkBackgroundLinks, checkCharacter, checkCharacterLinks, checkCreature, checkCreatureLinks, checkFeat, checkItem, checkSpecies, checkSpell, checkVariantRule } from './checks.ts';
 import { checkClass, checkClassFeature, checkClassLinks, checkSubclassLinks, deriveClass, deriveClassLinked, deriveSubclassLinked } from './classes.ts';
 import { characterShownRefs, deriveCharacter, deriveCharacterLinked } from './characters.ts';
+import { campaignNavigation, campaignRefs, checkCampaignLinks, deriveCampaign } from './campaigns.ts';
 import { checkMap, checkMapLinks } from './maps.ts';
 import { checkEncounter, deriveEncounterLinked } from './encounters.ts';
 import { checkModule, checkModuleLinks, deriveModuleLinked } from './modules.ts';
@@ -16,7 +17,7 @@ import { renderTokens } from './tokens.ts';
 import definition from './ruleset.json' with { type: 'json' };
 import phrasesJson from './phrases.json' with { type: 'json' };
 import tablesJson from './tables.json' with { type: 'json' };
-import type { BackgroundStats, CharacterStats, ClassFeatureStats, ClassStats, CreatureStats, DerivedCreature, EncounterStats, EquipmentStats, FeatStats, ItemStats, MapStats, ModuleStats, SpeciesStats, SpellStats, SubclassStats, Tables, VariantRuleStats } from './types.ts';
+import type { BackgroundStats, CampaignStats, CharacterStats, ClassFeatureStats, ClassStats, CreatureStats, DerivedCreature, EncounterStats, EquipmentStats, FeatStats, ItemStats, MapStats, ModuleStats, SpeciesStats, SpellStats, SubclassStats, Tables, VariantRuleStats } from './types.ts';
 
 export const tables = tablesJson as Tables;
 export const phrases = phrasesJson as unknown as PhraseBook;
@@ -60,6 +61,7 @@ export const ruleset: RulesetModule = {
     if (type === 'class') return checkClassLinks(stats as ClassStats, target);
     if (type === 'subclass') return checkSubclassLinks(stats as SubclassStats, target);
     if (type === 'character') return checkCharacterLinks(stats as CharacterStats, target, tables);
+    if (type === 'campaign') return checkCampaignLinks(stats as CampaignStats, target);
     if (type === 'map') return checkMapLinks(key, stats as MapStats, target);
     if (type === 'module') return checkModuleLinks(key, stats as ModuleStats, target);
     return [];
@@ -69,10 +71,12 @@ export const ruleset: RulesetModule = {
     if (type === 'subclass') return { ...deriveSubclassLinked(key.slice('subclass/'.length), stats as SubclassStats, library) };
     if (type === 'character') return { ...deriveCharacterLinked(stats as CharacterStats, library, tables) };
     if (type === 'encounter') return { ...deriveEncounterLinked(stats as EncounterStats, library, tables) };
-    if (type === 'module') return { ...deriveModuleLinked(stats as ModuleStats, library) };
+    if (type === 'campaign') return { ...deriveCampaign(stats as CampaignStats, library) };
+    if (type === 'module') return { ...deriveModuleLinked(stats as ModuleStats, library), ...campaignNavigation(key, library) };
     return {};
   },
   shownRefs(type, stats) {
+    if (type === 'campaign') return campaignRefs(stats as CampaignStats);
     if (type === 'character') return characterShownRefs(stats as CharacterStats);
     if (type === 'variant-rule') {
       const s = stats as VariantRuleStats;

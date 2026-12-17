@@ -11,6 +11,10 @@
       "description": "A label for organizing the hierarchy of maps, from one room to the world. It isn't a type, and a child map's scale needn't be smaller than its parent's.",
       "enum": ["room", "dungeon", "zone", "region", "world"]
     },
+    "hexTerrain": {
+      "description": "One spatial prompt per face of the Terrain die for overland travel.",
+      "$ref": "common.schema.json#/$defs/D6Prompts"
+    },
     "zones": {
       "description": "The map's anchors, in the order its page lists them. Each has one element with id=\"zone-<id>\" in the diagram.",
       "type": "array",

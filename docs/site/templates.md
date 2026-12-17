@@ -8,7 +8,7 @@ The templates that render every entry, their parts, and the difficulty calculato
 
 ### Templates
 
-- Eight page templates have a component of their own: `character-profile`, `class-page`,
+- Nine page templates have a component of their own: `campaign-page`, `character-profile`, `class-page`,
   `encounter-page`, `map-page`, `module-page`, `species-page`, `subclass-page`, and
   `variant-rule-page`. Every other
   type's sheet is one `StatBlockTemplate`, which renders `StatBlockView`, driven by a config in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` keyed by
@@ -22,6 +22,13 @@ The templates that render every entry, their parts, and the difficulty calculato
   from the registry's `template`, falling back to `generic`. The generic lines render a ref as its
   target's name, linked to its page or rules anchor; a rules page renders a primitive's `stats` with
   the same lines.
+- The `campaign-page` template combines a linked atlas, an act timeline for
+  each story arc, the cast, lore and optional overland travel. A map with
+  `hexTerrain` shows its D6 table on its own page. The campaign travel tool
+  links to the selected map in a new tab so the DM can check distances
+  while keeping the current journey open. It uses the same tables and
+  tracks consecutive rolls while the page is open.
+  Print, capture and previews show the tables with no controls.
 - **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
   ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived
   values, and its refs; `props` may return a list to render the part once per item, `when` hides it,

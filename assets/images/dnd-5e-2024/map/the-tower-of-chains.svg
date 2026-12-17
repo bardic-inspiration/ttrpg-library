@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180">
+  <title>The Tower of Chains</title>
+  <line class="door" x1="68" y1="156" x2="232" y2="156"/>
+  <line class="door" x1="232" y1="156" x2="232" y2="90"/>
+  <line class="door" x1="232" y1="90" x2="232" y2="24"/>
+  <line class="door" x1="232" y1="24" x2="68" y2="24"/>
+  <rect class="zone" id="zone-ward-plaza" x="14" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="160" pointer-events="none">Ward Plaza</text>
+  <rect class="zone" id="zone-nave" x="178" y="140" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="160" pointer-events="none">Nave</text>
+  <rect class="zone" id="zone-chain-stair" x="178" y="74" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="94" pointer-events="none">Chain Stair</text>
+  <rect class="zone" id="zone-crown" x="178" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="232" y="28" pointer-events="none">Crown</text>
+  <rect class="zone" id="zone-sealed-alcove" x="14" y="8" width="108" height="32" rx="4"/>
+  <text class="label" x="68" y="28" pointer-events="none">Sealed Alcove</text>
+</svg>

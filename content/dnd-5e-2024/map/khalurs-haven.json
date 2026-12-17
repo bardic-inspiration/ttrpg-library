@@ -1,0 +1,55 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "khalurs-haven",
+  "name": "Khalur’s Haven",
+  "summary": "The gate road runs past inns and the shrine to the customs yard and quay.",
+  "description": "Lanterns swing from the battlements. The whole quay smells of hot pitch and cloves.",
+  "stats": {
+    "scale": "zone",
+    "zones": [
+      {
+        "id": "gate-stables",
+        "name": "Gate Stables",
+        "note": "A stable boy watches the road from above the stalls."
+      },
+      {
+        "id": "sailors-respite",
+        "name": "Sailor’s Respite",
+        "note": "A dice game fills the long table under a model ship."
+      },
+      {
+        "id": "east-wharf",
+        "name": "East Wharf",
+        "note": "The salt house and Marrek’s office face the fishing boats."
+      },
+      {
+        "id": "customs",
+        "name": "Customs",
+        "note": "Iron bars close the store where sealed casks await release."
+      },
+      {
+        "id": "shrine-of-oxana",
+        "name": "Shrine of Oxana",
+        "note": "Rahima keeps the fragments in separate cloths. A path leads to Yanna’s tidepool."
+      },
+      {
+        "id": "broken-gull",
+        "name": "Broken Gull",
+        "note": "The captain’s table overlooks the caravel berths."
+      }
+    ],
+    "within": {
+      "ref": "map/the-haven-coast",
+      "zone": "khalurs-haven"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

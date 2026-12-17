@@ -1,0 +1,92 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "arrival-in-khalurs-haven",
+  "name": "Arrival in Khalur’s Haven",
+  "summary": "Survive a roadside toll and trace three pieces of a drowned soul through the port.",
+  "requires": [
+    {
+      "ref": "variant-rule/3d6-hex-crawl",
+      "note": "overland travel to the pass"
+    }
+  ],
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 7
+    },
+    "parts": [
+      {
+        "part": "hook",
+        "text": "A Reclaimer rides to meet Rahima, a priest of Oxana. Other travelers can be relatives of missing fishers or escorts for a stranded salt caravan."
+      },
+      {
+        "part": "description",
+        "text": "One mile of coast road stands between you and the gate. A bell sounds from the harbor, and the horses shy toward the cliff."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/the-haven-coast",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "The last mile",
+        "text": "Use {ref:variant-rule/3d6-hex-crawl} on the road before the pass. A high Risk roll puts the bowmen in place early. Low Chaos reveals a goat path above them. End overland play at the gate."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-overturned-wagon"
+        }
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/khalurs-haven",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "prose",
+        "title": "Beds and questions",
+        "text": "Let the guards hear about the wagon. If the party reports it, a patrol goes out and the gate closes behind them. Otherwise the robbers reach the inn first and buy the best table. Stable the horses and offer a bed above the Sailor’s Respite."
+      },
+      {
+        "part": "prose",
+        "title": "A scholar from Meroth",
+        "text": "Nahlus ben Orien recognizes a sketch of the spiral. He translates the old name Kharaxis as a warning against debt. He offers a rubbing from the north ruin in return for a copy of whatever the priest shows the party."
+      },
+      {
+        "part": "prose",
+        "title": "Dice at the Respite",
+        "text": "Stake a bottle on a cast of dice. A win buys a sailor’s description of a black hull unloading at low water. Lose and the sailor sings a counting song that gives away the same tide."
+      },
+      {
+        "part": "prose",
+        "title": "The waterfront",
+        "text": "A fisher has seen men walk out from under that hull. She will lead quiet visitors to the shrine. Bring a patrol and she points to empty nets instead. The weights are carved with the same spiral."
+      },
+      {
+        "part": "prose",
+        "title": "Three fragments",
+        "text": "Rahima lays out vibrating bone beads, a sliver of basalt and a warm bronze clasp. Bring two close together and a voice finishes a sentence begun by the other. Separate them and the clasp turns toward the north trail. Rahima asks for the rest of the shipment before it reaches a buyer."
+      },
+      {
+        "part": "dm-guide",
+        "text": "Start with one level 7 rider or give each character a different reason to find the ship. Run the port on the square grid. Whichever clue the party follows first, let a second source contradict Nahlus about who owed the debt. The shrine can offer Ilyana as a guide. If the party refuses temple work, the fisher pays for news of her brother."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

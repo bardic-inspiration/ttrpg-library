@@ -349,7 +349,7 @@ on-demand prompts are the full-run prompt with inputs added.
 
 Gap fill never adds a rules extension, so a rules type that takes extensions,
 such as `condition` or `equipment`, has no `gapBuckets`; its entries come only from requests.
-A content type that comes only by request, `background`, `character`,
+A content type that comes only by request, `background`, `campaign`, `character`,
 `encounter`, `map`, `module`, `species`, `class`, or `subclass`, has no `gapBuckets` either.
 A type's `gapBuckets` in `config/types.json` says how gap fill partitions it: a
 list of axes, each partitioning one of the type's facets. The buckets are every

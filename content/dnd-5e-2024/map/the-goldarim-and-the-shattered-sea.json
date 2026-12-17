@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "the-goldarim-and-the-shattered-sea",
+  "name": "The Goldarim and the Shattered Sea",
+  "summary": "The Goldarim road joins The Silver City to Khalur’s Haven, where ships sail for the Shattered Coast.",
+  "description": "The river lights the undersides of the bridges at dusk. Follow its glow down to the sea and the last lights across the water answer in violet.",
+  "stats": {
+    "scale": "world",
+    "zones": [
+      {
+        "id": "the-silver-city",
+        "name": "The Silver City",
+        "note": "Seven towers rise at the river mouth. The road skirts the wild edge of the Netherweald."
+      },
+      {
+        "id": "haven-coast",
+        "name": "Haven Coast",
+        "note": "A line of cliffs shelters a trading port and a chain of sea caves."
+      },
+      {
+        "id": "shattered-coast",
+        "name": "Shattered Coast",
+        "note": "Only the upper streets of the old capital still catch the sun."
+      }
+    ],
+    "hexTerrain": [
+      "A level towpath follows a luminous channel.",
+      "A low saddle gives a view of both roads.",
+      "A ford divides around a Legion milepost.",
+      "A raised aqueduct crosses the road overhead.",
+      "A landslip funnels the road through a cutting.",
+      "A broken bridge leaves two ledges divided by a torrent."
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

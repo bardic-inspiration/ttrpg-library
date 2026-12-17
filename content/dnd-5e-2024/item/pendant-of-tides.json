@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "pendant-of-tides",
+  "name": "Pendant of Tides",
+  "summary": "A bronze spiral helps you slip free of bonds and drive nearby creatures away.",
+  "description": "A drowned bronze worker etched this spiral from the outside in. A drop of water placed in the groove runs uphill to reach its center.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this pendant, you have Advantage on saving throws to avoid or end the {ref:condition/grappled} or {ref:condition/restrained} condition. As a Magic action, you can release a wave. Each other creature within 10 feet of you must succeed on a DC 13 Strength saving throw or be pushed 5 feet away from you. Once used, the wave can’t be released again until the next dawn."
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

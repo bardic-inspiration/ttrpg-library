@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-beacon-drinks",
+  "name": "The Beacon Drinks",
+  "summary": "A guardian feeds a corrupted lighthouse from the basin behind its lens.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-shattered-coast",
+      "zone": "lighthouse"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "There is no flame in the lantern. A hulking figure turns a mirror through a pool of oil and every turn lights the sea."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/abyssal-node-guardian",
+            "count": 1,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The basin is the guardian’s ritual anchor. It has AC 15, 60 Hit Points and immunity to Poison and Psychic damage. It blocks the stairs and protects the mirror. A climber reaching the broken panes can tilt the reflector with a DC 14 Dexterity check using tools. On a miss, glass falls and the guardian turns.\n\nA reversed beam stuns the mechanism, leaving the guardian inert while someone holds it. Drain the basin to shut it down for good. Feeding a cursed relic to the light instead reveals the shortest road to the Tower and warns the defenders."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-16",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
