@@ -29,12 +29,12 @@ beforeAll(async () => {
   facetData = libraryFacetData(rules, all);
   const names = entryNames(all, rules);
   subtitles = Object.fromEntries(
-    all.map(({ entry }) => [`/ttrpg-library/${entryPath(entry)}`, entrySubtitle(entry, registry[entry.ruleset]?.types[entry.type]?.template, names, rules)]),
+    all.map(({ entry }) => [`/${entryPath(entry)}`, entrySubtitle(entry, registry[entry.ruleset]?.types[entry.type]?.template, names, rules)]),
   );
 }, 60_000);
 
 const list = (type: string, initialQuery = '') =>
-  renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, facetData, subtitles, ruleset: 'dnd-5e-2024', type, initialQuery }));
+  renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, subtitles, ruleset: 'dnd-5e-2024', type, initialQuery }));
 /** A row's cells as text, by the entry's name. */
 const cells = (html: string, name: string): string[] => {
   const row = html.split('<tr').find((part) => part.includes(`>${name}</a>`)) ?? '';

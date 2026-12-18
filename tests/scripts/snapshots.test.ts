@@ -6,7 +6,7 @@ const record = (ruleset: string, type: string, id: string) => ({
   ruleset,
   type,
   name: id,
-  url: `/ttrpg-library/${ruleset}/${type}/${id}/`,
+  url: `/${ruleset}/${type}/${id}/`,
   facets: {},
 });
 

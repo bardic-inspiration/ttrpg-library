@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
-import { SITE_BASE } from '../lib/site.ts';
+import { SITE_BASE, SITE_ORIGIN } from '../lib/site.ts';
 import { LIBRARY_ALIAS, REPO_ROOT, libraryRoot, siteDirs } from '../lib/library-root.ts';
 
 // docs/site.md#library-root: the library the site reads, and its own public and dist folders.
@@ -11,7 +11,7 @@ const { publicDir, outDir } = siteDirs(root);
 // docs/architecture.md#technology: static output, Preact islands, served from the site base
 // (docs/workflow.md#deploy).
 export default defineConfig({
-  site: 'https://bardic-inspiration.github.io',
+  site: SITE_ORIGIN,
   base: SITE_BASE,
   output: 'static',
   trailingSlash: 'always',

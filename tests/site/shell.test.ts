@@ -16,7 +16,7 @@ const PAGES = join(import.meta.dirname, '../../site/src/pages');
 /** The contents sidebar of a rendered page. */
 const contents = (html: string) => html.slice(html.indexOf('<nav id="contents"'), html.indexOf('</nav>', html.indexOf('<nav id="contents"')) + 6);
 
-async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library/about/', page: any = Base): Promise<string> {
+async function renderBase(props: Record<string, unknown>, path = '/about/', page: any = Base): Promise<string> {
   const container = await AstroContainer.create();
   // The layout's icons are Preact components rendered statically; the Preact
   // integration's own server renderer needs the site's Vite plugins.
@@ -28,7 +28,7 @@ async function renderBase(props: Record<string, unknown>, path = '/ttrpg-library
       renderToStaticMarkup: renderPreact as never,
     },
   });
-  return container.renderToString(page, { props, request: new Request(`https://bardic-inspiration.github.io${path}`) });
+  return container.renderToString(page, { props, request: new Request(`https://library5e.com${path}`) });
 }
 
 describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', () => {
@@ -154,11 +154,11 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('writes Open Graph tags when a page gives them', async () => {
-    const html = await renderBase({ title: 'Test', og: { title: 'Cinder Hound', description: 'A hound.', image: '/ttrpg-library/art.png', type: 'article' } });
+    const html = await renderBase({ title: 'Test', og: { title: 'Cinder Hound', description: 'A hound.', image: '/art.png', type: 'article' } });
     expect(html).toContain('<meta property="og:title" content="Cinder Hound">');
     expect(html).toContain('<meta property="og:description" content="A hound.">');
     expect(html).toContain('<meta property="og:type" content="article">');
-    expect(html).toContain('<meta property="og:image" content="https://bardic-inspiration.github.io/ttrpg-library/art.png">');
+    expect(html).toContain('<meta property="og:image" content="https://library5e.com/art.png">');
     expect(await renderBase({ title: 'Test' })).not.toContain('og:title');
   });
 
@@ -172,10 +172,10 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   });
 
   it('sends a moved page on, adding its query and keeping its fragment (docs/site.md#redirects)', async () => {
-    const to = '/ttrpg-library/dnd-5e-2024/item/wand-of-wonder/';
+    const to = '/dnd-5e-2024/item/wand-of-wonder/';
     const html = await renderBase({ title: 'Test', redirect: to });
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${to}">`);
-    expect(html).toContain(`<link rel="canonical" href="https://bardic-inspiration.github.io${to}">`);
+    expect(html).toContain(`<link rel="canonical" href="https://library5e.com${to}">`);
     expect(html).toContain(redirectScript(to));
     expect(html).toContain('<meta name="robots" content="noindex">');
     expect(await renderBase({ title: 'Test' })).not.toContain('http-equiv="refresh"');

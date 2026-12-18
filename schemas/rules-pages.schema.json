@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/rules-pages.schema.json",
+  "$id": "https://library5e.com/schemas/rules-pages.schema.json",
   "title": "A ruleset's rules pages (docs/rulesets.md#rules-pages)",
   "description": "rulesets/<ruleset>/rules/pages.json: the rules pages, in order. Each page is served at /<ruleset>/rules/<id>/, and every primitive and group appears on exactly one.",
   "type": "array",

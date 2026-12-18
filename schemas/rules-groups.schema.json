@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/rules-groups.schema.json",
+  "$id": "https://library5e.com/schemas/rules-groups.schema.json",
   "title": "A rules type's groups (docs/rulesets.md#rules-groups)",
   "description": "rulesets/<ruleset>/rules/<type>-groups.json: the type's groups, in page order. A primitive or extension names its leaf group in stats.group and belongs to that group and every ancestor. Groups are closed: extensions add members, not groups.",
   "type": "array",

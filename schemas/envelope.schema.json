@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/envelope.schema.json",
+  "$id": "https://library5e.com/schemas/envelope.schema.json",
   "title": "Entry envelope (docs/content-model.md#entry-envelope)",
   "description": "Fixed keys, meta, and image for every entry in every ruleset. `stats` is validated by the ruleset's type schema.",
   "type": "object",

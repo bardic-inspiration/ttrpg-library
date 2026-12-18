@@ -1,7 +1,7 @@
 // What every exported Open5e record shares (docs/export.md#open5e): the library as its document,
 // and keys under that document.
 
-import { SITE_BASE } from '#lib/site.ts';
+import { SITE_BASE, SITE_ORIGIN } from '#lib/site.ts';
 
 export type Record5e = Record<string, any>;
 
@@ -15,7 +15,7 @@ export const DOCUMENT = {
   display_name: 'TTRPG Content Library',
   publisher: { name: 'TTRPG Content Library', key: DOCUMENT_KEY },
   gamesystem: { name: '5th Edition 2024', key: '5e-2024' },
-  permalink: `https://bardic-inspiration.github.io${SITE_BASE}`,
+  permalink: `${SITE_ORIGIN}${SITE_BASE}`,
 };
 
 /** The Open5e key of a library entry or rule, `<type>/<id>`: `ttrpg-library_<id>`, as Open5e keys a document's records. */

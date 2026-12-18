@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/balance.schema.json",
+  "$id": "https://library5e.com/schemas/balance.schema.json",
   "title": "A ruleset's balance targets (docs/rulesets.md#rules-data)",
   "description": "rulesets/<ruleset>/balance.json: this library's own targets for creatures, spells, and magic items, one row per row of the guidelines' former tables, in table order. Not SRD tables; review and the estimators read them, CI doesn't enforce them against entries.",
   "type": "object",

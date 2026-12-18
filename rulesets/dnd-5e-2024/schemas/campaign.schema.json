@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/campaign.schema.json",
+  "$id": "https://library5e.com/rulesets/dnd-5e-2024/schemas/campaign.schema.json",
   "title": "dnd-5e-2024 campaign stats",
   "type": "object",
   "additionalProperties": false,

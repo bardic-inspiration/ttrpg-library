@@ -97,12 +97,12 @@ Markdown links, or section-number citations (`§N`). It runs in `guard` and in
 
 | Site | Built from | Served at |
 |---|---|---|
-| **Production** | Latest release tag (`v*`, by version order) | `/ttrpg-library/` |
-| **Next** | `main` | `/ttrpg-library/next/` |
+| **Production** | Latest release tag (`v*`, by version order) | `/` |
+| **Next** | `main` | `/next/` |
 
 Each build runs from its own checkout (`production/` and `preview/`): install,
 validate, then `npm run build` for production and `npm run build:next`
-(`SITE_BASE=/ttrpg-library/next/`, via `scripts/build-next/`) for the
+(`SITE_BASE=/next/`, via `scripts/build-next/`) for the
 next build. Next-build pages carry `<meta name="robots" content="noindex">` and
 `site/src/components/shell/NextNotice.astro`, which links to the matching
 production page via `fetchFresh` ([Fresh data](site.md#fresh-data)).
@@ -135,6 +135,10 @@ Set by hand by the owner:
   branches after merge.
 - **GitHub Pages:** source is GitHub Actions; the `github-pages` environment
   allows deployments from `main` and `v*` tags.
+  The custom domain is `library5e.com`, verified in the owner's account Pages
+  settings and set in the repository's Pages settings, with HTTPS enforced.
+  Its DNS points the apex at GitHub Pages' A records and `www` at
+  `bardic-inspiration.github.io`.
 
 ### Dependencies
 

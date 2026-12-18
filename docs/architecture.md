@@ -60,8 +60,8 @@ and the gallery in [site.md](site.md); CI and lanes in
 | CSS lint | Stylelint | Forbids literal design values outside `tokens/` |
 | Tests | Vitest; Playwright with axe-core | Unit suites, with happy-dom as the environment of a component test file that types and moves focus; accessibility checks and screenshots of built pages |
 
-The site is served from `https://bardic-inspiration.github.io/ttrpg-library/`.
-Astro's `base` is `/ttrpg-library/`, held in `lib/site.ts`, and every internal
+The site is served from `https://library5e.com/`, a custom domain on GitHub
+Pages. Astro's `site` and `base` (`/`) are held in `lib/site.ts`, and every internal
 link goes through it. A build can set another base through `SITE_BASE`, as the
 preview does ([Deploy](workflow.md#deploy)).
 
@@ -121,7 +121,7 @@ npm scripts:
 | `validate` | Validate every entry |
 | `build:index` | Validate, then write `library.json` and the data copies |
 | `build` | `build:index`, then `astro build` |
-| `build:next` | `build` at the next build's site base, `/ttrpg-library/next/` ([Deploy](workflow.md#deploy)) |
+| `build:next` | `build` at the next build's site base, `/next/` ([Deploy](workflow.md#deploy)) |
 | `dev` | Run the site locally |
 | `build:originals` | `build` for the fixture rulesets' library ([Library root](site.md#library-root)) |
 | `dev:originals` | Index the fixture rulesets, then run their site locally |

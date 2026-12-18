@@ -23,7 +23,7 @@ const facetData: FacetData = { names: { 'class/wizard': 'Wizard', 'class/sorcere
 /** The list, with the whole ruleset in the ruleset set unless the query sets it, since the fixtures are homebrew. */
 const render = (props: Record<string, unknown>) =>
   renderToString(
-    h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, facetData, ...props, initialQuery: whole((props.initialQuery as string | undefined) ?? '') }),
+    h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, ...props, initialQuery: whole((props.initialQuery as string | undefined) ?? '') }),
   );
 describe('Create button', () => {
   it('shows in the toolbar only when the type has a create page', () => {
@@ -104,13 +104,13 @@ describe('the list', () => {
 
   it('shows only its own ruleset’s entries, and offers only its types', () => {
     const stranger = { ...records[0]!, ruleset: 'other', id: 'stranger', name: 'Stranger Card', author: 'publisher' };
-    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records: [...records, stranger], initialQuery: '?f.type=class', ruleset: 'dnd-5e-2024' }));
+    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records: [...records, stranger], initialQuery: '?f.type=class', ruleset: 'dnd-5e-2024' }));
     expect(html).not.toContain('Stranger Card');
     expect(cards(html)).toBe(2);
   });
 
   it('starts a fresh list on the official content alone, with the hint in the active filters bar', () => {
-    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/ttrpg-library/', records, initialQuery: '?f.type=class' }));
+    const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records, initialQuery: '?f.type=class' }));
     expect(cards(html)).toBe(2);
     expect(html).not.toContain('Cinder Hound');
     expect(html).toContain('<div class="active-filters" data-hint>');
@@ -150,9 +150,9 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
   });
 
   it('reads a row’s cells: the name linking to its page with its subtitle, numbers right-aligned, the first column bold, the HB tag', () => {
-    const html = render({ subtitles: { '/ttrpg-library/dnd-5e-2024/creature/cinder-hound/': 'Medium Monstrosity, Unaligned' } });
+    const html = render({ subtitles: { '/dnd-5e-2024/creature/cinder-hound/': 'Medium Monstrosity, Unaligned' } });
     const hound = row(html, 'Cinder Hound');
-    expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/ttrpg-library/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
+    expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
     expect(hound).toContain('<td class="list-table__cell list-table__col--shown list-table__first list-table__number">2</td>');
     expect(hound).toContain('<td class="list-table__cell list-table__col--rest">Monstrosity</td>');
     expect(hound).toContain('<span class="tag tag--short tag--homebrew list-table__hb" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
@@ -285,7 +285,7 @@ describe('cards (docs/site/gallery.md#gallery "Cards")', () => {
 
   it('show art only when the entry has it, and a map’s diagram as its thumbnail', () => {
     const withArt = records.map((r) => (r.type === 'class' ? { ...r, image: 'assets/images/x.webp' } : r));
-    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="media media--art" src="\/ttrpg-library\/assets\/images\/x\.webp"/);
+    expect(render({ records: withArt, initialQuery: '?f.type=class' })).toMatch(/<img class="media media--art" src="\/assets\/images\/x\.webp"/);
     const diagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" class="diagram card__diagram" aria-hidden="true" focusable="false"><rect class="zone" x="0" y="0" width="5" height="5" /></svg>';
     const cistern = record({ id: 'sunken-cistern', type: 'map', name: 'Sunken Cistern', diagram, facets: { 'stats.scale': 'dungeon' } });
     const html = render({ records: [...records, cistern], initialQuery: '?f.type=map', subtitles: { [cistern.url]: 'Dungeon map' } });

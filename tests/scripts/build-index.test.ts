@@ -56,7 +56,7 @@ describe('library.json records', () => {
       author: 'bardic-inspiration',
       type: 'creature',
       name: 'Cinder Hound',
-      url: '/ttrpg-library/dnd-5e-2024/creature/cinder-hound/',
+      url: '/dnd-5e-2024/creature/cinder-hound/',
       image: null,
       diagram: null,
       refs: [],
