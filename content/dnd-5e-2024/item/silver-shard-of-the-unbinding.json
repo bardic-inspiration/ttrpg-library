@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silver-shard-of-the-unbinding",
+  "name": "Silver Shard of the Unbinding",
+  "summary": "A splinter of a broken rune protects you against a final attempt to bind you.",
+  "description": "Blue light runs along a fault in the silver. Survivors wear the spent pieces over their hearts.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/bonus-action}, snap the shard. For 1 minute you have {ref:glossary/advantage} on saving throws against effects that deal Necrotic damage or impose the {ref:condition/restrained} condition. Both halves then become nonmagical."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-chain-across-the-square",
+  "name": "The Chain Across the Square",
+  "summary": "A lone bearer crosses the square to wake a submerged patrol.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-drowned-capital",
+      "zone": "square"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "An iron line snaps taut overhead. A figure swings past the second-story windows, trailing a shower of white plaster."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bearer-of-the-living-chain",
+            "count": 1,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "Start the bearer forty feet from the arch, two swings from the alarm. It spends the first round snatching up its bronze {ref:item/pendant-of-tides} unless a shout or splash betrays the party. Cut the awning supports to deprive it of the second swing. A character at a post can also reverse the rune with a DC 14 Intelligence (Arcana) check. A failure rings the bell early.\n\nAt the bell the bearer drops its pendant, pulls once and retreats up the wall. The flooded patrol now starts at the house. If the party kept quiet, following the bearer reveals a central pin below the street. The iron belt discarded by the bell is a {ref:item/chain-of-the-bound-horror}. Two vials of volatile ichor can be caught beneath the pulley. Handle them with gloves or leave black fingerprints visible to the next patrol."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

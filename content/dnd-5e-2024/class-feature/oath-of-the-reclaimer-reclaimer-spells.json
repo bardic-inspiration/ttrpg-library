@@ -1,0 +1,67 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-reclaimer-spells",
+  "name": "Reclaimer Spells",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "When you reach a Paladin level in the table, you always have the corresponding spells prepared. They count as Paladin spells for you and use Charisma. When identifying the purpose of a magic item, you can use Religion in place of Arcana.\n\n**Reclaimer Spells**\n\n| Paladin Level | Spells |\n|---|---|\n| 3 | *{ref:spell/detect-magic}*, *{ref:spell/magic-missile}* |\n| 5 | *{ref:spell/arcane-lock}*, *{ref:spell/misty-step}* |\n| 9 | *{ref:spell/counterspell}*, *{ref:spell/dispel-magic}* |\n| 13 | *{ref:spell/banishment}*, *{ref:spell/greater-invisibility}* |\n| 17 | *{ref:spell/wall-of-force}*, *{ref:spell/legend-lore}* |",
+    "grants": [
+      {
+        "kind": "spells",
+        "byLevel": {
+          "3": [
+            {
+              "ref": "spell/detect-magic"
+            },
+            {
+              "ref": "spell/magic-missile"
+            }
+          ],
+          "5": [
+            {
+              "ref": "spell/arcane-lock"
+            },
+            {
+              "ref": "spell/misty-step"
+            }
+          ],
+          "9": [
+            {
+              "ref": "spell/counterspell"
+            },
+            {
+              "ref": "spell/dispel-magic"
+            }
+          ],
+          "13": [
+            {
+              "ref": "spell/banishment"
+            },
+            {
+              "ref": "spell/greater-invisibility"
+            }
+          ],
+          "17": [
+            {
+              "ref": "spell/wall-of-force"
+            },
+            {
+              "ref": "spell/legend-lore"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -13,7 +13,7 @@
       {
         "id": "coastal-pass",
         "name": "Coastal Pass",
-        "note": "A wagon blocks the road a mile outside the gate."
+        "note": "A wagon blocks the road a mile outside the gate. Two ledges overlook the inland wheel, leaving a narrow strip of road by the drop."
       },
       {
         "id": "khalurs-haven",
@@ -23,12 +23,12 @@
       {
         "id": "north-trail",
         "name": "North Trail",
-        "note": "An old mule road winds up to a clearing of stacked cargo."
+        "note": "An old mule road winds up to a clearing of stacked cargo. A dry gully parallels the last bend and ends behind the cooking fire."
       },
       {
         "id": "coastal-ruin",
         "name": "Coastal Ruin",
-        "note": "Wet footprints run down a stair inside the sentry arch."
+        "note": "Wet footprints run down a stair inside the sentry arch. A mule can turn around in the outer court but the inner arch admits one person at a time."
       },
       {
         "id": "western-cliffs",
@@ -53,6 +53,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

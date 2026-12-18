@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "Contact",
-        "text": "Blue fungus dims beside a live link. Carry a sample to reveal the line to the prisoners. Anyone touching a lit link sees a vast captive under a city and hears an offer of freedom. Ask what they promise. The voice remembers. Three {ref:creature/drowned-thrall} sentries emerge unless a companion breaks contact or draws them off with the light."
+        "text": "Blue fungus dims beside a live link. Carry a sample to reveal the line to the prisoners. Anyone touching a lit link sees a vast captive under a city and hears an offer of freedom. Ask what they promise. The voice remembers. Three {ref:creature/drowned-thrall} sentries emerge unless a companion breaks contact or draws them off with the light.\n\nGround a volunteer by having two companions repeat a shared memory. Each can end the probe by introducing a deliberate mistake. If the volunteer stays through the second pulse, reveal the latch in the idol’s throat. The captive learns the volunteer’s way home. A handful of damp fungus stays luminous until the next dawn."
       },
       {
         "part": "prose",
@@ -46,7 +46,7 @@
       {
         "part": "prose",
         "title": "The control idol",
-        "text": "A thumb-sized latch sits in a carved throat. Sketch its shape to learn the altar catch. Burn the idol and the cage locks spring open, but the singers hear the iron fall."
+        "text": "A thumb-sized latch sits in a carved throat. Sketch its shape to learn the altar catch. Burn the idol and the cage locks spring open, but the singers hear the iron fall.\n\nThe many eyes of the wooden idol turn toward whichever prisoner is about to speak. {ref:character/edrath-the-grey} needs one quiet minute to copy the latch. Oil in the eye sockets carries flame through every cage in turn. Move the wounded first or choose which voice the singers steal."
       },
       {
         "part": "arrangement",
@@ -57,7 +57,7 @@
       {
         "part": "prose",
         "title": "A portrait in silver",
-        "text": "The altar recess holds two vials of green liquid and a locket with a salt-stained portrait. Zira recoils from the chain. Return the portrait to the porters to identify a missing crew member, or drop it into the current and follow its glow down to the landing."
+        "text": "The altar recess holds two vials of green liquid and a locket with a salt-stained portrait. Zira recoils from the chain. Return the portrait to the porters to identify a missing crew member, or drop it into the current and follow its glow down to the landing.\n\nThree cracked links lie cold in the rubble. Dip one into a vial of green essence to see the last command travel down it in bubbles. A second vial can reveal the safe handholds on the wet wall. The silver locket carries only a trace of the rite. Whoever takes it back can reunite the crew member’s family with the sailor from the inn."
       },
       {
         "part": "prose",
@@ -65,9 +65,10 @@
         "text": "A sketch marks a hollow half a mile inland. Black ichor leaks from a barrel beside empty Reclaimer jars. Burning the spill lights a climb up the wall and warns the cache keeper. Following the sketch outside brings the group above him instead."
       },
       {
-        "part": "prose",
-        "title": "The upper cache",
-        "text": "A smuggler and a bound mouth guard a serpent idol and two black jars. Offer the smuggler the mule money to turn him. Otherwise use a {ref:creature/bandit-captain} and a {ref:creature/wight}. Cover the mouth before the third shout or the buyer flees. Destroy the idol to cut the signal. Keep a shard of marked pottery for Rahima."
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-mouth-in-the-high-cache"
+        }
       },
       {
         "part": "dm-guide",
@@ -79,6 +80,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

@@ -1,0 +1,169 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "character",
+  "id": "edrath-the-grey",
+  "name": "Edrath the Grey",
+  "summary": "An exiled human wizard who copies dangerous inscriptions and breaks their hold.",
+  "description": "{ref:character/edrath-the-grey} lost his chair after publishing the names hidden in a patron’s memorial. He now numbers every leaf of his journal twice. He will know if anyone cuts a page out, even if they replace it with a perfect copy.",
+  "stats": {
+    "species": {
+      "ref": "species/human"
+    },
+    "background": {
+      "ref": "background/sage"
+    },
+    "classes": [
+      {
+        "class": {
+          "ref": "class/wizard"
+        },
+        "level": 5,
+        "subclass": {
+          "ref": "subclass/evoker"
+        }
+      }
+    ],
+    "abilities": {
+      "base": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 13,
+        "cha": 9
+      },
+      "background": {
+        "int": 2,
+        "con": 1
+      }
+    },
+    "feats": [
+      {
+        "ref": "feat/magic-initiate",
+        "note": "Wizard",
+        "source": {
+          "ref": "background/sage"
+        }
+      },
+      {
+        "ref": "feat/alert",
+        "source": {
+          "ref": "species/human"
+        }
+      },
+      {
+        "ref": "feat/ability-score-improvement",
+        "source": {
+          "ref": "class/wizard",
+          "level": 4
+        },
+        "abilities": {
+          "int": 1,
+          "wis": 1
+        }
+      }
+    ],
+    "choices": [
+      {
+        "source": {
+          "ref": "class/wizard"
+        },
+        "skills": [
+          "investigation",
+          "religion"
+        ]
+      },
+      {
+        "source": {
+          "ref": "species-trait/human-skillful"
+        },
+        "skills": [
+          "perception"
+        ]
+      },
+      {
+        "source": {
+          "ref": "class-feature/wizard-scholar"
+        },
+        "expertise": [
+          "arcana"
+        ]
+      },
+      {
+        "source": {
+          "ref": "background/sage"
+        },
+        "languages": [
+          "Draconic",
+          "Dwarvish"
+        ]
+      }
+    ],
+    "equipped": [
+      {
+        "ref": "equipment/quarterstaff"
+      },
+      {
+        "ref": "equipment/dagger"
+      }
+    ],
+    "spells": [
+      {
+        "ref": "spell/mage-hand"
+      },
+      {
+        "ref": "spell/prestidigitation"
+      },
+      {
+        "ref": "spell/ray-of-frost"
+      },
+      {
+        "ref": "spell/light"
+      },
+      {
+        "ref": "spell/minor-illusion"
+      },
+      {
+        "ref": "spell/fire-bolt"
+      },
+      {
+        "ref": "spell/mage-armor"
+      },
+      {
+        "ref": "spell/shield"
+      },
+      {
+        "ref": "spell/identify"
+      },
+      {
+        "ref": "spell/comprehend-languages"
+      },
+      {
+        "ref": "spell/magic-missile"
+      },
+      {
+        "ref": "spell/scorching-ray"
+      },
+      {
+        "ref": "spell/mirror-image"
+      },
+      {
+        "ref": "spell/fireball"
+      },
+      {
+        "ref": "spell/dispel-magic"
+      },
+      {
+        "ref": "spell/counterspell"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

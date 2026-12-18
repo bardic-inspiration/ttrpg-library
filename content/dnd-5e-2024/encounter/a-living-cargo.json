@@ -20,7 +20,7 @@
         "part": "roster",
         "creatures": [
           {
-            "ref": "creature/cultist-fanatic",
+            "ref": "creature/brine-overseer",
             "count": 1,
             "show": "card"
           },
@@ -33,7 +33,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "The overseer gives orders by tapping a hook on stone. Silence the hook or seize the winch to keep the dead submerged. Otherwise the three thralls climb out on the second tap and drag intruders toward the edge. Cutting the winch rope drops the cargo across their path. The overseer runs for the west pens once isolated.\n\nCall the porters by the names chalked beside their wages and promise protection. They jam the winch, even during combat. Threaten them and one runs to warn the altar while the other hides the manifest."
+        "text": "The overseer gives orders by tapping a hook on stone. Silence the hook or seize the winch to keep the dead submerged. Otherwise the three thralls climb out on the second tap and drag intruders toward the edge. Cutting the winch rope drops the cargo across their path. The overseer runs for the west pens once isolated.\n\nCall the porters by the names chalked beside their wages and promise protection. They jam the winch, even during combat. Threaten them and one runs to warn the altar while the other hides the manifest.\n\nThe hook hangs on a loop of cord. A character beside the winch can cut the cord with an action. Once the porters turn, one calls out the next knock before it lands."
       }
     ]
   },
@@ -41,6 +41,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

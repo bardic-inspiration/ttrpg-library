@@ -1,0 +1,31 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "obsidian-seam-knife",
+  "name": "Obsidian Seam Knife",
+  "summary": "A ritual knife exposes the path of a hidden binding.",
+  "description": "Small teeth along the black edge hold white grains of salt. A carver left the last tooth blunt to spare the thread beneath a shroud.",
+  "stats": {
+    "category": "weapon",
+    "rarity": "uncommon",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/dagger"
+        }
+      ]
+    },
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/magic} action, touch a magical restraint with the flat of this weapon. For 1 minute, a pale line visible to you traces its connection to any anchor within 60 feet, even through stone. Once used, this property returns at dawn."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

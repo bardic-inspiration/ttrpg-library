@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-avatar-of-the-unbound",
+  "name": "Avatar of the Unbound",
+  "stats": {
+    "levels": [
+      20
+    ],
+    "text": "As a {ref:glossary/bonus-action}, you can open a current of raw magic for 1 minute. You have {ref:glossary/resistance} to damage from spells, your melee weapon attacks deal an extra 2d8 Force damage on a hit, and you can cast *{ref:spell/counterspell}* once without a spell slot during this time. Once you open the current, you can’t do so again until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

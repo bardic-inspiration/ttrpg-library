@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "key-link-of-the-violet-gate",
+  "name": "Key Link of the Violet Gate",
+  "summary": "A removable link holds open a magical gate for a hurried escape.",
+  "description": "Each gate keeper received a length of violet chain. Many filed their initials into the soft undersides to forestall theft.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/magic} action, fit the link into an open doorway up to 10 feet wide. For 1 minute magical effects can’t close or lock the door. A creature can remove the link as an action, ending the effect. Once used, this property returns at dawn."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

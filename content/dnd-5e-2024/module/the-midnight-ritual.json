@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "Council before dusk",
-        "text": "Hear the proposals separately. Ilyana wants the relic buried beyond the fire. Edrath wants the binding intact for study. Garrin will guard a prisoner but refuses to handle the blade. Ask the players who will take responsibility if the relic speaks again."
+        "text": "Hear the proposals separately. {ref:character/ilyana} wants the relic buried beyond the fire. {ref:character/edrath-the-grey} wants the binding intact for study. Garrin will guard a prisoner but refuses to handle the blade. Ask the players who will take responsibility if the relic speaks again.\n\nPut the campfire, the prisoner and the ritual circle beyond earshot of one another. Ask where the hound sleeps. At midnight a voice at each post asks for help in the captain’s voice. Zira singles out the real call. Elsewhere, anyone who remembers the evacuation signal can tell a false order from a true one."
       },
       {
         "part": "arrangement",
@@ -42,11 +42,11 @@
       {
         "part": "prose",
         "title": "Dawn terms",
-        "text": "If a voice is free, ask it one question before it fades. It knows where the lamp is fed. If the curse persists, a sketch of the ichor stains matches the broken panes of the lighthouse. A chest dumped at sea washes up there beside the offerings."
+        "text": "If a voice is free, ask it one question before it fades. It knows where the lamp is fed. If the curse persists, a sketch of the ichor stains matches the broken panes of the lighthouse. A chest dumped at sea washes up there beside the offerings.\n\nFor a permanent cleansing at Oxana’s altar, bring a witness to the execution or the victim’s released voice. Let them name what the blade took. Its keeper must surrender the right to pass sentence on the Binder. Refusal leaves the sword wrapped and the hearing in the party’s hands."
       },
       {
         "part": "dm-guide",
-        "text": "Advance the company to level 8 after resolving the night watch, including a deliberate refusal to risk the rite. Mark the sword as cleansed, muted, loose or lost. A muted blade still carries a curse. Only a freed voice can testify to the killing it witnessed."
+        "text": "Advance the company to level 8 after resolving the night watch, including a deliberate refusal to risk the rite. Mark the sword as muted, loose or lost. A muted blade still carries a curse. Only a freed voice can testify to the killing it witnessed."
       }
     ]
   },
@@ -54,6 +54,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

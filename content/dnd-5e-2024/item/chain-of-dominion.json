@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "chain-of-dominion",
+  "name": "Chain of Dominion",
+  "summary": "An iron coil turns a command post against its master.",
+  "description": "The plates of a ruined breastplate left a violet pattern on the links. The pattern looks like writing when seen in a mirror.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While holding the chain against a magical device that commands Undead, take a {ref:glossary/magic} action to redirect one order. Choose up to three Undead you see within 60 feet controlled by the device. Each must succeed on a DC 15 Wisdom saving throw or move up to its Speed toward a point you see at the start of its next turn, avoiding obvious hazards. The device’s master learns your name. The chain goes permanently silent after one use or at the first dawn after its removal from its bearer, whichever comes first."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

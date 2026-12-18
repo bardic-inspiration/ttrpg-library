@@ -38,7 +38,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "Sir Veynar is counting the names of his dead. Invoke a shared Legion oath, offer a hearing, or show him a survivor’s token. With credible proof he turns on the singer. Without it, ask for a DC 16 Charisma (Persuasion) check. On failure he bars the southern door until someone else takes his place. He will yield to a challenge of single combat at half his Hit Points.\n\nTwo thralls guard the singer. A third rises after a full round of song. Pull the singer clear of the pool to stop the chant. A captured singer can trade the lighthouse route for sanctuary. If both leaders flee, the mosaic points a beam of dawn light toward the beacon."
+        "text": "Sir Veynar is counting the names of his dead. Invoke a shared Legion oath, offer a hearing, or show him a survivor’s token. With credible proof he turns on the singer. Without it, ask for a DC 16 Charisma (Persuasion) check. On failure he bars the southern door until someone else takes his place. He will yield to a challenge of single combat at half his Hit Points.\n\nTwo thralls guard the singer. A third rises after a full round of song. Pull the singer clear of the pool to stop the chant. A captured singer can trade the lighthouse route for sanctuary. If both leaders flee, the mosaic points a beam of dawn light toward the beacon.\n\nThe bronze knife in the singer’s hand keeps time against a bowl of ichor. Spill the bowl to prevent the third rising. Sir Veynar offers the {ref:item/blackened-blade-of-the-binder} hilt first if given a hearing."
       }
     ]
   },
@@ -46,6 +46,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

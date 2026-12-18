@@ -1,0 +1,42 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "blackened-blade-of-the-binder",
+  "name": "Blackened Blade of the Binder",
+  "summary": "A cursed blade points toward the nearest binding and feeds on its wielder’s resolve.",
+  "description": "An executioner cut tally marks into the fuller. Green threads creep from mark to mark as the edge nears a captive.",
+  "stats": {
+    "category": "weapon",
+    "rarity": "rare",
+    "baseItem": {
+      "oneOf": [
+        {
+          "ref": "equipment/longsword"
+        }
+      ]
+    },
+    "cursed": true,
+    "modifiers": [
+      {
+        "kind": "attack-bonus",
+        "value": 1
+      },
+      {
+        "kind": "damage-bonus",
+        "value": 1
+      }
+    ],
+    "attunement": {
+      "required": true
+    },
+    "effect": "While holding this weapon, you gain a +1 bonus to attack and damage rolls made with it. It pulls toward the nearest active soul binding within 1 mile. On a hit it deals an extra 1d4 Necrotic damage.\n\n***Curse.*** You can’t willingly end your attunement. At dawn, make a DC 15 Wisdom saving throw. On a failure you hear commands and have {ref:glossary/disadvantage} on Wisdom saving throws until the next dawn. After three consecutive failures, the nearest binding can speak through you until the curse ends.\n\n***Silence.*** Wrapping the blade after a successful midnight binding suppresses the extra damage and curse while it remains wrapped. The pull persists. A rite at the shrine that witnessed its first oath can cleanse it permanently, removing both the curse and extra damage."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

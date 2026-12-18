@@ -13,7 +13,7 @@
       {
         "id": "kelp-cleft",
         "name": "Kelp Cleft",
-        "note": "A kelp cord runs up to a sentry niche."
+        "note": "A kelp cord runs up to a sentry niche. Beyond the salt line the tunnel forks toward the winch and the cages."
       },
       {
         "id": "loading-slab",
@@ -23,7 +23,7 @@
       {
         "id": "sealed-door",
         "name": "Sealed Door",
-        "note": "Luminous fungus outlines the threshold of a door without a handle."
+        "note": "Luminous fungus outlines the threshold of a door without a handle. The left wall ends at the seal but the western ledge continues past it."
       },
       {
         "id": "west-cages",
@@ -38,7 +38,7 @@
       {
         "id": "high-cache",
         "name": "High Cache",
-        "note": "A climb above the landing reaches a stash of lead-stoppered jars."
+        "note": "A climb above the landing reaches a stash of lead-stoppered jars. A hollow inland gives a second approach through the cellar above the cache."
       }
     ],
     "within": {
@@ -50,6 +50,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

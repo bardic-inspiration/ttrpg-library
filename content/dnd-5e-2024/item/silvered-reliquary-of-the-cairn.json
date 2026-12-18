@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "silvered-reliquary-of-the-cairn",
+  "name": "Silvered Reliquary of the Cairn",
+  "summary": "A dented bowl keeps a ritual ingredient safe from corruption.",
+  "description": "A chapel keeper used this silver bowl to wash the names on headstones. Quartz dust still grates beneath the rim.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "Place up to 1 pint of soil, ash, or liquid in this bowl and speak a name over it for 1 minute. While the offering remains inside, magic can’t alter its composition. Tipping it out ends the protection."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

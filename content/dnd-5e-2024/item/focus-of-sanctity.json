@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "focus-of-sanctity",
+  "name": "Focus of Sanctity",
+  "summary": "A silver star keeps a spell steady under assault from the dead.",
+  "description": "A drowned congregation hammered its wedding silver into this star. Its bent point fits the lip of a ritual bowl.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing the star, you have {ref:glossary/advantage} on saving throws against effects of Fiends and Undead that deal Necrotic damage or impose the {ref:condition/charmed} condition. When you fail a Constitution saving throw to maintain {ref:glossary/concentration}, you can succeed instead. Once used, this benefit returns at dawn."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

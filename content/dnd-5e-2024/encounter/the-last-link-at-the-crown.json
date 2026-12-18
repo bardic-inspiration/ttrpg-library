@@ -25,7 +25,7 @@
             "show": "card"
           },
           {
-            "ref": "creature/knight",
+            "ref": "creature/crown-chain-knight",
             "count": 2,
             "show": "card"
           },
@@ -38,7 +38,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "Use the {ref:creature/wraith} as the bearer’s projection. The knights hold the stair while the bearer hunts anyone approaching the Rune. The acolyte relights one dark pylon at the end of each round. Offer the singer a way out, drown the chant in the Legion cadence or move the singer out of the circle. Veynar can call the cadence even in chains.\n\nDarken either of the two pylons with a gate link or an action and a DC 15 Intelligence (Arcana) check. A casting of {ref:spell/dispel-magic} against a level 4 effect suppresses both for a round. With both dark, a blow from {ref:item/the-unbinding-force} breaks the Rune. Without the blade, two creatures can pull the tethers in opposite directions with their actions in the same round. The bearer and its knights lose their commands and flee when the Rune falls.\n\nTaking the bearer’s station instead lets one character order a withdrawal. The Rune remains alive and repeats that character’s orders in their sleep."
+        "text": "Use the {ref:creature/wraith} as the bearer’s projection. The knights hold the stair while the bearer hunts anyone approaching the Rune. The acolyte relights one dark pylon at the end of each round. Offer the singer a way out, drown the chant in the Legion cadence or move the singer out of the circle. Veynar can call the cadence even in chains.\n\nDarken either of the two pylons with a gate link or an action and a DC 15 Intelligence (Arcana) check. A casting of *{ref:spell/dispel-magic}* against a level 4 effect suppresses both for a round. With both dark, a blow from {ref:item/the-unbinding-force} breaks the Rune. Without the blade, two creatures can pull the tethers in opposite directions with their actions in the same round. The bearer and its knights lose their commands and flee when the Rune falls.\n\nTaking the bearer’s station instead lets one character order a withdrawal. The Rune remains alive and repeats that character’s orders in their sleep.\n\nEach knight guards a different pylon. Draw one away by threatening the singer. If the company has fewer than four combatants, let a knight who hears the cadence stand down for the rest of the fight."
       }
     ]
   },
@@ -46,6 +46,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "saltglass-of-the-watcher",
+  "name": "Saltglass of the Watcher",
+  "summary": "A green splinter hums when a nearby seal is listening.",
+  "description": "Smugglers wear these shards on lengths of tarred cord. Many file a notch at the top so they can feel the vibration against a tooth.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While you hold the shard against a surface bearing a magical mark, it hums if the mark is currently transmitting speech to another location."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

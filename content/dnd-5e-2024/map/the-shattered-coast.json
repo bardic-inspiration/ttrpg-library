@@ -18,12 +18,12 @@
       {
         "id": "broken-arch",
         "name": "Broken Arch",
-        "note": "Smoke rises between stones marked with a campaign number."
+        "note": "Smoke rises between stones marked with a campaign number. On the city side, low stones shelter three people from view."
       },
       {
         "id": "drowned-city",
         "name": "Drowned City",
-        "note": "Boot marks cross the square into flooded streets."
+        "note": "Boot marks cross the square into flooded streets. From the ridge a watcher can trace pulses from the market along the eastern causeways."
       },
       {
         "id": "tower-of-chains",
@@ -38,7 +38,7 @@
       {
         "id": "lighthouse",
         "name": "Lighthouse",
-        "note": "Offerings litter the stair beneath a shattered lantern."
+        "note": "Offerings litter the stair beneath a shattered lantern. A slick outer ledge reaches the broken panes above the mirror, with a ladder down to the cove."
       }
     ],
     "within": {
@@ -58,6 +58,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

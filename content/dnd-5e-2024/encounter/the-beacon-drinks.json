@@ -28,7 +28,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "The basin is the guardian’s ritual anchor. It has AC 15, 60 Hit Points and immunity to Poison and Psychic damage. It blocks the stairs and protects the mirror. A climber reaching the broken panes can tilt the reflector with a DC 14 Dexterity check using tools. On a miss, glass falls and the guardian turns.\n\nA reversed beam stuns the mechanism, leaving the guardian inert while someone holds it. Drain the basin to shut it down for good. Feeding a cursed relic to the light instead reveals the shortest road to the Tower and warns the defenders."
+        "text": "The basin is the guardian’s ritual anchor. It has AC 15, 60 Hit Points and immunity to Poison and Psychic damage. It blocks the stairs and protects the mirror. A climber reaching the broken panes can tilt the reflector with a DC 14 Dexterity check using tools. On a miss, glass falls and the guardian turns.\n\nA reversed beam stuns the mechanism, leaving the guardian inert while someone holds it. Drain the basin to shut it down for good. Feeding a cursed relic to the light instead reveals the shortest road to the Tower and warns the defenders.\n\n{ref:character/edrath-the-grey} can spend his action making a ranged spell attack against the basin. A hit dims the light and gives the guardian {ref:glossary/disadvantage} on its next attack. Instead he can fire a bolt of force at the guardian as a ranged spell attack within 60 feet, dealing 1d10 Force damage on a hit.\n\nTo purify the lamp, hold the mirror on the drained basin while a second person washes the old sigil away. The residue is inert. A smear on paper reveals the outline of the missing stair behind the lens."
       }
     ]
   },
@@ -36,6 +36,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

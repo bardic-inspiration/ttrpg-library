@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "spiral-of-driftwood",
+  "name": "Spiral of Driftwood",
+  "summary": "A wooden token plays back a signal tapped into it.",
+  "description": "An overseer cut the first spiral from a wrecked cradle. Porters recognize the hollow double knock even in a gale.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "Tap a rhythm up to 6 seconds long on the spiral and dip it in salt water. The next time the wood dries it plays the rhythm once, audible within 30 feet. Recording a new rhythm erases the old one."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

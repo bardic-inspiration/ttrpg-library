@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "fragment-of-blackened-chain",
+  "name": "Fragment of Blackened Chain",
+  "summary": "A broken link pins a foe at the cost of your nerve.",
+  "description": "The last guard at the crown wore this link through his palm. Its broken ends close when someone begs.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While holding the link, take a {ref:glossary/magic} action to target one creature you see within 15 feet. On a failed DC 13 Strength saving throw, it has the {ref:condition/restrained} condition until the end of your next turn. Whether it succeeds or fails, make a DC 13 Wisdom saving throw or have {ref:glossary/disadvantage} on your next save against the {ref:condition/frightened} condition before dawn. The link can’t be used again until dawn."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -28,12 +28,12 @@
       {
         "id": "altar",
         "name": "Altar",
-        "note": "Legion insignia lie at the foot of a stained block."
+        "note": "Legion insignia lie at the foot of a stained block. A groove drains the singer’s bowl toward the helmets."
       },
       {
         "id": "east-mosaic",
         "name": "East Mosaic",
-        "note": "A submerged line of blue tiles leads around the basin."
+        "note": "A submerged line of blue tiles leads around the basin. The white tiles tip into the water, while the blue ones sit on solid stone."
       }
     ],
     "within": {
@@ -45,6 +45,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

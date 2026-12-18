@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-aura-of-reclamation",
+  "name": "Aura of Reclamation",
+  "stats": {
+    "levels": [
+      7
+    ],
+    "text": "You and your allies in your Aura of Protection have {ref:glossary/advantage} on saving throws against magic that would impose the {ref:condition/charmed} or {ref:condition/frightened} condition. When an ally in the aura succeeds on a saving throw against a spell, you can take a {ref:glossary/reaction} to grant that ally {ref:glossary/temporary-hit-points} equal to your Charisma modifier plus half your Paladin level (round down, minimum 1)."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

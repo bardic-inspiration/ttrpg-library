@@ -37,7 +37,7 @@
       {
         "part": "prose",
         "title": "A guide and a hound",
-        "text": "Ilyana wants a private agreement about who gets to call a retreat. A handler offers Zira and her harness for 13 gp. A party that declines both can hire a mule and follow its familiar route, but must find its own lookout."
+        "text": "{ref:character/ilyana} wants a private agreement about who gets to call a retreat. A handler offers Zira and her harness for 13 gp. A party that declines both can hire a mule and follow its familiar route, but must find its own lookout.\n\n{ref:character/ilyana} sets a copper on the table. “When this lands at your feet, I’ve found a way out.” Give a player the coin. Once on the trail, returning it to her calls off a charge and sends her to secure the retreat. Zira follows whoever fastens the harness."
       },
       {
         "part": "prose",
@@ -58,7 +58,7 @@
       {
         "part": "prose",
         "title": "An awkward load",
-        "text": "The crates hold six larger shards, a pay purse and the pitch-stoppered jar. Wrapping the pieces separately buys time for a rest. Breaking the pitch gives the speaker inside a listener and alerts the ruin. Record who kept the jar."
+        "text": "The crates hold six larger shards, a pay purse and the pitch-stoppered jar. Wrapping the pieces separately buys time for a rest. Breaking the pitch gives the speaker inside a listener and alerts the ruin. Record who kept the jar.\n\nThe serpent on the {ref:item/amphora-of-the-coiled-tide} coils into a whirlpool. A mule can take it or two people can carry it together. Pack the shards inside to silence them only if the party dares to open it. An intact seal preserves a thumbprint Marrek can match."
       },
       {
         "part": "map",
@@ -68,14 +68,15 @@
         }
       },
       {
-        "part": "prose",
-        "title": "The Drowned Men",
-        "text": "Three sentries stand motionless in the arch. Use {ref:creature/ghoul} for each. They follow the loudest shard. Throw one outside to draw them away or stand in the arch to face them in file. A wet letter in the guard niche requests delivery by the next dark tide."
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/mail-for-the-drowned"
+        }
       },
       {
         "part": "prose",
         "title": "The dry stair",
-        "text": "The landing offers a {ref:glossary/short-rest}. Leave a light above the bend and any returning sentry casts a shadow down the steps. At the waterline, ripples radiate from the dais against the current."
+        "text": "The landing offers a {ref:glossary/short-rest}. Leave a light above the bend and any returning sentry casts a shadow down the steps. At the waterline, ripples radiate from the dais against the current.\n\nA scout sees boot prints end at the waterline. A swimmer who checks below the steps finds the fixed chest bolted to the dais. A companion on the landing can keep the hound dry or protect her with *{ref:spell/shield-of-faith}* before going down."
       },
       {
         "part": "arrangement",
@@ -93,17 +94,17 @@
       {
         "part": "prose",
         "title": "Wax and water",
-        "text": "A dock seal repeats the spiral. Sister Yanna tends Morgannon’s tidepool. Float a sliver of wax there to see the black ship leaving the western cliffs. Refuse the vision and she identifies the customs stamp underneath. Rahima can store the intact jar."
+        "text": "A dock seal repeats the spiral. Sister Yanna tends Morgannon’s tidepool. Float a sliver of wax there to see the black ship leaving the western cliffs. Refuse the vision and she identifies the customs stamp underneath. Rahima can store the intact jar.\n\nYanna floats the letter beside the wax. In ghost light a second hand guides the writer’s thumb. The hidden eye is still visible if the party declines a deeper reading. Accept and see a woman lift the stamp from Marrek’s desk, but the watcher learns the reader’s face. Keep the wax for the cliff ward."
       },
       {
         "part": "prose",
         "title": "Two accounts",
-        "text": "Marrek, the harbormaster, calls the loads salt. Show the letter and he admits an unnamed woman paid the night duty. Captain Harl Veynar at the Broken Gull remembers a hold full of knocking coffins. He marks the cleft on the western shore."
+        "text": "Marrek, the harbormaster, calls the loads salt. Show the letter and he admits an unnamed woman paid the night duty. Captain Harl Veynar at the Broken Gull remembers a hold full of knocking coffins. He marks the cleft on the western shore.\n\nGive Marrek privacy and the thumbprint to recover the missing page. Confront him in public and he surrenders the register with the woman’s payment cut out. The sum still appears on Sahim’s receipt. Harl traces the cleft in spilled beer and stops when the cups begin to knock in reply."
       },
       {
         "part": "prose",
         "title": "The exile’s price",
-        "text": "Edrath the Grey will read the cave wards in exchange for first sight of the glyphs. If the group distrusts him, buy a charcoal copy of the safe approach. Ilyana will carry it only if the party has told her what the voices said."
+        "text": "{ref:character/edrath-the-grey} will read the cave wards in exchange for first sight of the glyphs. If the group distrusts him, buy a charcoal copy of the safe approach. {ref:character/ilyana} will carry it only if the party has told her what the voices said."
       },
       {
         "part": "dm-guide",
@@ -115,6 +116,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

@@ -33,7 +33,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "Two guards block the aisle while two chanters draw power through the floor. Each round of uninterrupted song drains one prisoner’s voice into the stone. After three rounds the hidden cache hears everything spoken here.\n\nSilence both singers, flood the channels, or pry the core loose with a DC 15 Strength (Athletics) check. A drawing of the idol reveals a catch that releases the core quietly. If the stone survives, the prisoners can breathe freely beyond the tide line, but the next shipment will restore the rite."
+        "text": "Two guards block the aisle while two chanters draw power through the floor. Each round of uninterrupted song drains one prisoner’s voice into the stone. After three rounds the hidden cache hears everything spoken here.\n\nSilence both singers, flood the channels, or pry the core loose with a DC 15 Strength (Athletics) check. A drawing of the idol reveals a catch that releases the core quietly. If the stone survives, the prisoners can breathe freely beyond the tide line, but the next shipment will restore the rite.\n\nOnce exposed, the core can be stilled with a blow and a DC 14 Intelligence (Religion) check to name the binding aloud. On failure the last voice taken speaks through the striker. Repeating its name correctly stills the core and returns the stolen voices."
       }
     ]
   },
@@ -41,6 +41,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

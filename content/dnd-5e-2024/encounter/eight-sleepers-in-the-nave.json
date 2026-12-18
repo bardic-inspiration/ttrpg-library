@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "eight-sleepers-in-the-nave",
+  "name": "Eight Sleepers in the Nave",
+  "summary": "A divided alarm races to wake two banks of bound soldiers in the nave.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-tower-of-chains",
+      "zone": "nave"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "Violet water spills into twin troughs. In each alcove a soldier sleeps with both eyes open, a line of salt across the tongue."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/zombie",
+            "count": 8,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The roster is the full chamber. Start with all eight inert. Water reaches the left bank at the end of the first round and the right at the end of the second. An action at a trough blocks it with a {ref:equipment/shield} or rubble. A gate key reverses the flow in both. Each flooded bank wakes four soldiers who drag stragglers away from the stair. Breaking the feeder chain with a DC 14 Strength check puts that bank back to sleep.\n\nThe first weight on the stair starts it rising. Wedge a weapon between links to hold it for a round. Once everyone climbs, the soldiers resume their posts. If separated, the lower group can ride the returning chain after one round."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

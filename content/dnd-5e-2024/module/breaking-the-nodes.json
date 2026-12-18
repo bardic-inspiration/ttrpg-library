@@ -50,7 +50,7 @@
       {
         "part": "prose",
         "title": "Smoke beyond the arch",
-        "text": "Leave a sea scout at the inlet and use {ref:variant-rule/3d6-hex-crawl} up to the broken arch. At high Risk a patrol reaches the smoke first. Inside, three survivors share a blanket. Food or {ref:spell/lesser-restoration} for a fever earns directions to the square. If abandoned, the survivors light a second fire that draws the patrol away but exposes their position."
+        "text": "Leave a sea scout at the inlet and use {ref:variant-rule/3d6-hex-crawl} up to the broken arch. At high Risk a patrol reaches the smoke first. Inside, three survivors share a blanket. Food or *{ref:spell/lesser-restoration}* for a fever earns directions to the square. If abandoned, the survivors light a second fire that draws the patrol away but exposes their position."
       },
       {
         "part": "map",
@@ -60,14 +60,15 @@
         }
       },
       {
-        "part": "prose",
-        "title": "The square",
-        "text": "Stop rolling for overland travel inside the streets. A chainbearer using the {ref:creature/wight} profile stands forty feet from the arch. A noisy approach sends it running with a warning. Cut across the lane to head it off or follow to learn how its chain controls the altar. Its bronze {ref:item/pendant-of-tides} hangs on the post when it leaves."
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-chain-across-the-square"
+        }
       },
       {
         "part": "prose",
         "title": "Garrin’s watch",
-        "text": "A scarred mercenary remembers the Westmarch retreat from the wrong side of the lines. Ask who shares a fire with a deserter. A welcome earns Garrin’s help identifying another Legion officer. Denounce him and he slips away, leaving a regimental badge in the ashes."
+        "text": "A scarred mercenary remembers the Westmarch retreat from the wrong side of the lines. Ask who shares a fire with a deserter. A welcome earns Garrin’s help identifying another Legion officer. Denounce him and he slips away, leaving a regimental badge in the ashes.\n\nAsk who carried the last wounded soldier at Westmarch. If someone shares the burden in the telling, Garrin admits he abandoned the standard to save a drummer. He can now answer the dead at the fountain. A party that drove him away can still find the response scratched into his badge."
       },
       {
         "part": "arrangement",
@@ -78,7 +79,7 @@
       {
         "part": "prose",
         "title": "A dry room",
-        "text": "The wrecked upper room holds 23 silver pieces, alchemical salts and a safe place to dry gear. Search the altar recess for the {ref:item/circlet-of-the-drowned}. A single set of boot prints leads to the collapsed temple. If the tide has covered them, follow the tracks of falling drops on the wall."
+        "text": "The wrecked upper room holds 23 silver pieces, alchemical salts and a safe place to dry gear. Search the altar recess for the {ref:item/circlet-of-the-drowned}. A single set of boot prints leads to the collapsed temple. If the tide has covered them, follow the tracks of falling drops on the wall.\n\nThe salts are in a waxed vial beneath the coins. Scatter them on the flooded mosaic to trace the dry tiles in white, or reserve them to strip the black crust from the Legion disk at the light. The vial holds enough for one use."
       },
       {
         "part": "dm-guide",
@@ -90,6 +91,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

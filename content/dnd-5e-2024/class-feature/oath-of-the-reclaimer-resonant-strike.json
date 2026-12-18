@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-resonant-strike",
+  "name": "Resonant Strike",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "Immediately after you hit with a melee attack, you can expend one use of Channel Divinity. Each creature of your choice within 10 feet of you makes a Constitution saving throw against your spell save DC. On a failed save, a creature takes 2d8 Force damage and is pushed 10 feet away from you. On a successful save, it takes half as much damage only. The damage is 3d8 for a Construct, Fiend, Undead, or creature held by a magical restraint."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
