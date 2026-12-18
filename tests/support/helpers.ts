@@ -168,24 +168,30 @@ export async function fixtureDependencies<T extends Record<string, any>>(
 }
 
 /**
- * The library's entries of one ruleset minus the types a test's own fixtures stand in for
- * (AGENTS.md "Dev workflow" step 3), then `fixtures`. A library entry that links to a library entry
- * that is removed and that the fixtures don't replace, directly or through another dropped entry, goes too, so the rest still
- * resolve: encounters and modules link to maps, modules to encounters, characters to classes. A
- * link to a class `tempLibrary` adds for the spells that name it stays.
+ * Return the library entries that can coexist with the fixtures. Callers add the fixtures
+ * themselves. Drop direct and indirect dependents of removed entries unless a fixture or
+ * a spellcasting class supplied by `tempLibrary` replaces the target.
  */
 export async function libraryWithout<T extends Record<string, any>>(standIn: string[], fixtures: Record<string, any>[] = [], ruleset = 'dnd-5e-2024'): Promise<T[]> {
   const types = await contentTypes(ruleset);
   const whole = (await readContent(ruleset)) as T[];
+  return pruneFixtureLibrary(whole, types, standIn, fixtures);
+}
+
+export function pruneFixtureLibrary<T extends Record<string, any>>(
+  whole: T[],
+  types: string[],
+  standIn: string[],
+  fixtures: Record<string, any>[],
+): T[] {
   const kept = whole.filter((e) => !standIn.includes(e.type));
   const existed = new Set(whole.map((e) => `${e.type}/${e.id}`));
-  const isRef = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(v) && types.includes(v.split('/')[0]!);
-  const refsOf = (v: unknown): string[] => (isRef(v) ? [v] : Array.isArray(v) ? v.flatMap(refsOf) : v && typeof v === 'object' ? Object.values(v).flatMap(refsOf) : []);
+  const refs = new Map(kept.map((entry) => [entry, extractRefs(entry, types)]));
   const present = new Set([...kept, ...fixtures].map((e) => `${e.type}/${e.id}`));
   for (let dropped = true; dropped; ) {
     dropped = false;
     for (let i = kept.length - 1; i >= 0; i--) {
-      if (!refsOf(kept[i]!.stats).some((r) => existed.has(r) && !present.has(r) && !SRD_CASTERS.includes(r))) continue;
+      if (!refs.get(kept[i]!)!.some((r) => existed.has(r) && !present.has(r) && !SRD_CASTERS.includes(r))) continue;
       present.delete(`${kept[i]!.type}/${kept[i]!.id}`);
       kept.splice(i, 1);
       dropped = true;
