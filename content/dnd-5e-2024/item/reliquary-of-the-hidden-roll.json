@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "reliquary-of-the-hidden-roll",
+  "name": "Reliquary of the Hidden Roll",
+  "summary": "An iron chest conceals its contents from magical inspection.",
+  "description": "A quartermaster lined the lid with the names of dead soldiers. The hinges smell of sealing wax even after years under water.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": false
+    },
+    "effect": "While closed, the chest has {ref:glossary/resistance} to Fire and Acid damage. A creature casting a Divination spell to locate or perceive anything inside must succeed on a DC 18 Intelligence (Arcana) check or the spell reveals nothing about the contents. The chest itself can still be found."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

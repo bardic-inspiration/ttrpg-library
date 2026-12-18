@@ -1,0 +1,171 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "character",
+  "id": "boronias",
+  "name": "Boronias",
+  "summary": "A high elf relic hunter who holds the line while his companions break a ward.",
+  "description": "A veteran of the Legion, {ref:character/boronias} still folds his letters the way field censors taught him. He has begun sending a second copy home with the families of the dead. When a superior demands the originals, he must decide what his oath protects.",
+  "stats": {
+    "species": {
+      "ref": "species/elf"
+    },
+    "background": {
+      "ref": "background/reclaimer-errant"
+    },
+    "classes": [
+      {
+        "class": {
+          "ref": "class/paladin"
+        },
+        "level": 7,
+        "subclass": {
+          "ref": "subclass/oath-of-the-reclaimer"
+        }
+      }
+    ],
+    "abilities": {
+      "base": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 8,
+        "wis": 12,
+        "cha": 14
+      },
+      "background": {
+        "str": 2,
+        "cha": 1
+      }
+    },
+    "feats": [
+      {
+        "ref": "feat/skilled",
+        "source": {
+          "ref": "background/reclaimer-errant"
+        }
+      },
+      {
+        "ref": "feat/defense",
+        "source": {
+          "ref": "class/paladin",
+          "level": 2
+        }
+      },
+      {
+        "ref": "feat/ability-score-improvement",
+        "source": {
+          "ref": "class/paladin",
+          "level": 4
+        },
+        "abilities": {
+          "str": 1,
+          "cha": 1
+        }
+      }
+    ],
+    "choices": [
+      {
+        "source": {
+          "ref": "class/paladin"
+        },
+        "skills": [
+          "insight",
+          "persuasion"
+        ]
+      },
+      {
+        "source": {
+          "ref": "background/reclaimer-errant"
+        },
+        "languages": [
+          "Elvish",
+          "Celestial"
+        ]
+      },
+      {
+        "source": {
+          "ref": "species-trait/elf-elven-lineage"
+        },
+        "option": "High Elf"
+      },
+      {
+        "source": {
+          "ref": "species-trait/elf-keen-senses"
+        },
+        "skills": [
+          "perception"
+        ]
+      },
+      {
+        "source": {
+          "ref": "feat/skilled"
+        },
+        "skills": [
+          "arcana",
+          "athletics",
+          "history"
+        ]
+      }
+    ],
+    "equipped": [
+      {
+        "ref": "equipment/splint-armor"
+      },
+      {
+        "ref": "equipment/greatsword"
+      }
+    ],
+    "spells": [
+      {
+        "ref": "spell/ember-of-reclamation"
+      },
+      {
+        "ref": "spell/divine-smite"
+      },
+      {
+        "ref": "spell/find-steed"
+      },
+      {
+        "ref": "spell/detect-magic"
+      },
+      {
+        "ref": "spell/magic-missile"
+      },
+      {
+        "ref": "spell/arcane-lock"
+      },
+      {
+        "ref": "spell/misty-step"
+      },
+      {
+        "ref": "spell/bless"
+      },
+      {
+        "ref": "spell/cure-wounds"
+      },
+      {
+        "ref": "spell/shield-of-faith"
+      },
+      {
+        "ref": "spell/command"
+      },
+      {
+        "ref": "spell/magic-weapon"
+      },
+      {
+        "ref": "spell/lesser-restoration"
+      },
+      {
+        "ref": "spell/zone-of-truth"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

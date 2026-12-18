@@ -1,0 +1,60 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "background",
+  "id": "reclaimer-errant",
+  "name": "Reclaimer Errant",
+  "summary": "A traveling custodian trained to investigate relics and recognize sacred claims.",
+  "description": "You carried a seal and two copies of every receipt. One went to the vault and the other stayed with the family that trusted you. An empty line in your register still troubles you.",
+  "stats": {
+    "abilities": [
+      "str",
+      "int",
+      "cha"
+    ],
+    "feat": {
+      "ref": "feat/skilled"
+    },
+    "skills": [
+      "investigation",
+      "religion"
+    ],
+    "tool": {
+      "ref": "equipment/calligraphers-supplies"
+    },
+    "equipment": [
+      {
+        "items": [
+          {
+            "ref": "equipment/calligraphers-supplies"
+          },
+          {
+            "ref": "equipment/book",
+            "note": "register of sealed finds"
+          },
+          {
+            "ref": "equipment/holy-symbol"
+          },
+          {
+            "ref": "equipment/parchment",
+            "note": "10 sheets"
+          },
+          {
+            "ref": "equipment/robe"
+          }
+        ],
+        "gp": 8
+      },
+      {
+        "gp": 50
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

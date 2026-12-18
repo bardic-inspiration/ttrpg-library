@@ -1,0 +1,47 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "spell",
+  "id": "ember-of-reclamation",
+  "name": "Ember of Reclamation",
+  "summary": "A small star lights the way and burns out to steady a faltering heart.",
+  "stats": {
+    "level": 0,
+    "school": "evocation",
+    "classes": [
+      {
+        "ref": "class/cleric"
+      },
+      {
+        "ref": "class/wizard"
+      }
+    ],
+    "castingTime": {
+      "amount": 1,
+      "unit": "action"
+    },
+    "ritual": false,
+    "range": {
+      "kind": "distance",
+      "feet": 30
+    },
+    "components": {
+      "v": true,
+      "s": true
+    },
+    "duration": {
+      "kind": "timed",
+      "amount": 1,
+      "unit": "minute",
+      "concentration": false
+    },
+    "effect": "Trace a burning star on an unoccupied surface you can see within range. It sheds {ref:glossary/bright-light} in a 20-foot radius and {ref:glossary/dim-light} for another 20 feet. You can ignite a loose flammable object at the mark when you cast the spell. The spell ends early if you cast it again.\n\nWhen a creature within 5 feet of the star makes a saving throw to avoid the {ref:condition/charmed} or {ref:condition/frightened} condition, you can take a {ref:glossary/reaction} to grant it {ref:glossary/advantage} on that save. The star then goes out."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

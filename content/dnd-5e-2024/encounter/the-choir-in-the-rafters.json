@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-choir-in-the-rafters",
+  "name": "The Choir in the Rafters",
+  "summary": "A confessor holds a survivor and a silver star above a collapsing gallery.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-drowned-capital",
+      "zone": "seaward-temple"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A brass cup strikes a beam. The cough that answers comes from a sailor tied high in the rafters. A silver star hangs on the other end of the line."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/drowned-confessor",
+            "count": 1,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The confessor asks for a secret. A genuine confession earns one minute of bowed silence. Cross the pews now or strike while the censer hangs still. If attacked, the priest fights until the star leaves the sanctuary, then retreats into the font.\n\nCutting the line drops the sailor and the {ref:item/focus-of-sanctity} on opposite sides of the nave. The gallery falls at the end of the next round. Each rescue takes an action at that end. Brace the beam to buy another round or secure the line before cutting it. The sailor knows the gate signal. A search after the collapse draws two {ref:creature/drowned-thrall} sentries from the square."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "Two versions of the report",
-        "text": "Ask each character for one fact they would sign and one suspicion they would keep private. Rahima compares the stamp to a shrine delivery. If the party saved no pottery, she reads a manifest aloud and pauses at a dead porter’s name. Who could have collected his wages?"
+        "text": "Ask each character for one fact they would sign and one suspicion they would keep private. Rahima compares the stamp to a shrine delivery. If the party saved no pottery, she reads a manifest aloud and pauses at a dead porter’s name. Who could have collected his wages?\n\nRead a line from each account aloud. The customs copy says “six jars received.” The shrine copy says “six petitioners released.” The same clerk signed both in the same ink. Rahima offers to put her own seal across the fold. Breaking it to add a name later will be visible to the first courier."
       },
       {
         "part": "prose",
@@ -41,7 +41,7 @@
       {
         "part": "prose",
         "title": "An oath before witnesses",
-        "text": "Invite a vow, a refusal or a demand for an independent inquiry. A public vow brings sailors to the quay and tips off the salt house. A private oath keeps the ship’s destination secret. If the Order receives the report first, a recall follows the party to camp."
+        "text": "Invite a vow, a refusal or a demand for an independent inquiry. A public vow brings sailors to the quay and tips off the salt house. A private oath keeps the ship’s destination secret. If the Order receives the report first, a recall follows the party to camp.\n\nAsk each companion for one condition. {ref:character/ilyana} wants a share for the porters’ families. {ref:character/edrath-the-grey} wants the first copy held outside the Order. Rahima wants the party to name someone who can countermand them. Write the accepted terms on the back of the receipt. At the hearing each kept promise earns a witness willing to contradict an officer in public."
       },
       {
         "part": "dm-guide",
@@ -53,6 +53,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

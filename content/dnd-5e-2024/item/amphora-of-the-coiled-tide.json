@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "amphora-of-the-coiled-tide",
+  "name": "Amphora of the Coiled Tide",
+  "summary": "A sealed jar lets its keeper transport voices in silence.",
+  "description": "A potter worked a serpent into a whirlpool of brown glaze. The head surfaces when the pitch is warm.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "Place up to six objects small enough to fit through the 4-inch neck inside and seal it with pitch. Sound and telepathic messages can’t pass through the jar while sealed. Breaking the seal releases all sounds made inside during the last minute at once."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

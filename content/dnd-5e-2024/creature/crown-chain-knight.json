@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "crown-chain-knight",
+  "name": "Crown Chain Knight",
+  "summary": "An iron guard uses its own body to block the path to a singer.",
+  "description": "Each knight holds a length of chain running to the collar of a temple singer. At the end of a song the knights kneel where they stand.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "knight",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 12,
+    "speed": {
+      "walk": 25,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 12,
+      "con": 16,
+      "int": 9,
+      "wis": 12,
+      "cha": 8
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 3,
+    "traits": [
+      {
+        "name": "Interpose",
+        "kind": "other",
+        "text": "When a creature within 5 feet of the knight is targeted by an attack, the knight can take a {ref:glossary/reaction} to swap places with that willing creature and become the target instead. Both must fit in their new spaces."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The knight makes two Iron Flail attacks."
+      },
+      {
+        "name": "Iron Flail",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "bludgeoning",
+            "ability": "str"
+          }
+        ],
+        "onHit": "The target’s Speed is reduced by 10 feet until the start of the knight’s next turn. This reduction doesn’t stack."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

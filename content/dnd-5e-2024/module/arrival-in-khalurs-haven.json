@@ -65,7 +65,7 @@
       {
         "part": "prose",
         "title": "Dice at the Respite",
-        "text": "Stake a bottle on a cast of dice. A win buys a sailor’s description of a black hull unloading at low water. Lose and the sailor sings a counting song that gives away the same tide."
+        "text": "Stake a bottle on a cast of dice. A win buys a sailor’s description of a black hull unloading at low water. Lose and the sailor sings a counting song that gives away the same tide.\n\nLet the winner name the seventh seat at a freight supper. A sailor says “Sahim” and another kicks him under the table. Buying breakfast for the loser gets a warning that the broker collects a dead man’s share. The seventh bowl at the trail camp will mean something now."
       },
       {
         "part": "prose",
@@ -75,11 +75,11 @@
       {
         "part": "prose",
         "title": "Three fragments",
-        "text": "Rahima lays out vibrating bone beads, a sliver of basalt and a warm bronze clasp. Bring two close together and a voice finishes a sentence begun by the other. Separate them and the clasp turns toward the north trail. Rahima asks for the rest of the shipment before it reaches a buyer."
+        "text": "Rahima lays out vibrating bone beads, a sliver of basalt and a warm bronze clasp. Bring two close together and a voice finishes a sentence begun by the other. Separate them and the clasp turns toward the north trail. Rahima asks for the rest of the shipment before it reaches a buyer.\n\nHand each listener six words from a {ref:item/speaking-soul-shard}. The clasp says “Tell my wife I reached port.” The basalt answers “They paid her for my burial.” The beads carry only the clink of dice. A player who recognizes the counting song can pick the living speaker out of the breakfast crowd. He remembers dying and asks to stay off the register."
       },
       {
         "part": "dm-guide",
-        "text": "Start with one level 7 rider or give each character a different reason to find the ship. Run the port on the square grid. Whichever clue the party follows first, let a second source contradict Nahlus about who owed the debt. The shrine can offer Ilyana as a guide. If the party refuses temple work, the fisher pays for news of her brother."
+        "text": "Start with one level 7 rider or give each character a different reason to find the ship. Run the port on the square grid. Whichever clue the party follows first, let a second source contradict Nahlus about who owed the debt. The shrine can offer {ref:character/ilyana} as a guide. If the party refuses temple work, the fisher pays for news of her brother."
       }
     ]
   },
@@ -87,6 +87,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

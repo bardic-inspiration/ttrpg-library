@@ -33,7 +33,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "The bearer uses the {ref:creature/wraith} profile, with three thralls guarding the basin. It dives through broken masonry to reach the powder crew. At each round’s end a lit pylon wakes one fallen thrall, up to three active. Quench a pylon with clean water, wedge a loose chain across its cuts, or shatter it with a DC 15 Strength check.\n\nWhen all three go out, the thralls drop and the bearer loses its shelter. Retreat costs the powder stores. A crew left on the wall can still pull the chain free with the winch, leaving the bearer to guard the Tower approach."
+        "text": "The bearer uses the {ref:creature/wraith} profile, with three thralls guarding the basin. It dives through broken masonry to reach the powder crew. At each round’s end a lit pylon wakes one fallen thrall, up to three active. Quench a pylon with clean water, wedge a loose chain across its cuts, or shatter it with a DC 15 Strength check.\n\nWhen all three go out, the thralls drop and the bearer loses its shelter. Retreat costs the powder stores. A crew left on the wall can still pull the chain free with the winch, leaving the bearer to guard the Tower approach.\n\nAs long as a pylon shines, a bearer reduced to 0 Hit Points dissolves into smoke and returns with 1 Hit Point at the next lit pylon at the start of its turn. Show the first thread of smoke crawling toward the nearest stone before the party commits to another strike."
       }
     ]
   },
@@ -41,6 +41,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

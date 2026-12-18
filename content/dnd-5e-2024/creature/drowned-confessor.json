@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "drowned-confessor",
+  "name": "Drowned Confessor",
+  "summary": "A dead priest swings a censer that fills a sanctuary with biting spray.",
+  "description": "The confessor hangs a little brass cup for each confession. Old parishioners can tell who has been back by the pitch of the ringing.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "confessor",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 13,
+    "speed": {
+      "walk": 25,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 10,
+      "con": 16,
+      "int": 12,
+      "wis": 16,
+      "cha": 14
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "traits": [
+      {
+        "name": "Curtain of Brine",
+        "kind": "other",
+        "text": "After the confessor hits twice on the same turn, spray fills a 10-foot-radius sphere centered on its space until the start of its next turn. The area is {ref:glossary/heavily-obscured} to creatures outside it."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The confessor makes two Flood Censer attacks."
+      },
+      {
+        "name": "Flood Censer",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d10",
+            "type": "necrotic",
+            "ability": "str"
+          }
+        ],
+        "onHit": "The target can’t take a {ref:glossary/reaction} until the start of its next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

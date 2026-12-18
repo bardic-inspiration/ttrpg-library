@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "speaking-soul-shard",
+  "name": "Speaking Soul Shard",
+  "summary": "A scrap of stolen memory repeats half a conversation.",
+  "description": "Dockhands sort bone beads, basalt flakes and warm bronze clasps into separate bins. Sometimes two bins begin to argue.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "common",
+    "attunement": {
+      "required": false
+    },
+    "effect": "Hold two shards from the same shipment together for 1 minute to hear the last six words spoken beside each before it was sealed. Each fragment repeats the same words each time."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

@@ -18,7 +18,7 @@
       },
       {
         "part": "dm-guide",
-        "text": "Ask who will stand witness. Mark a boundary in ash, name a wrong done with the blade and lay it down freely. Count a success for each precaution the party can substantiate. For any missing step, let a character attempt a DC 15 Intelligence (Religion) check to improvise it. A witness can confess an injury instead of making one check.\n\nThree successes release the last victim’s voice as testimony. Two mute the curse while the sword stays wrapped. With fewer, a guard starts walking toward the pool with the blade. Intercept the guard or follow to learn the next node at the cost of reopening the pool. Refusing the rite leaves a secure but noisy prisoner chest to guard."
+        "text": "Ask who will stand witness. Mark a boundary in ash, name a wrong done with the blade and lay it down freely. Count a success for each precaution the party can substantiate. For any missing step, let a character attempt a DC 15 Intelligence (Religion) check to improvise it. A witness can confess an injury instead of making one check.\n\nThree successes release the last victim’s voice as testimony. Two let the keeper silence the blade. With fewer, a guard starts walking toward the pool with the blade. Intercept the guard or follow to learn the next node at the cost of reopening the pool. Refusing the rite leaves a secure but noisy prisoner chest to guard.\n\nOn two or more successes, wrap the {ref:item/blackened-blade-of-the-binder} to mute it. Even a perfect binding leaves the curse intact. The witness can name the shrine where the oath began. On a lone attempt, the keeper can name a personal failure in place of a witness but hears the victim’s last words every night until the blade reaches that shrine."
       }
     ]
   },
@@ -26,6 +26,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

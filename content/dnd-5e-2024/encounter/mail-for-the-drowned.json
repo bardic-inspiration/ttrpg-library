@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "mail-for-the-drowned",
+  "name": "Mail for the Drowned",
+  "summary": "Three dead couriers wait at a flooded arch for a reply to a letter.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-saltbound-vault",
+      "zone": "watch-arch"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "The first man holds out a wet envelope. The other two have drawn curved blades, but all three have their mouths sewn shut."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/drowned-courier",
+            "count": 3,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The couriers follow the loudest voice in the water. Throw a {ref:item/speaking-soul-shard} into the outer pool to draw them out or climb onto the dry sill and pass a sealed reply down. A seal copied from the jar sends all three marching to the wharf. They ignore intruders who make the delivery possible.\n\nIn a fight, only one can stand in the arch at a time. Cut the stitching on a sleeve for the original order. If they escape, the wet paper leaves a reversed impression on the lintel. It requests six voices by the dark tide and bears a customs stamp."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

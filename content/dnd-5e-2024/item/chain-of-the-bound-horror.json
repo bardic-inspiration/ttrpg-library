@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "chain-of-the-bound-horror",
+  "name": "Chain of the Bound Horror",
+  "summary": "A belt of black links lets you track the dead as they track you.",
+  "description": "An ironworker riveted a bell tongue inside each link. No living ear can hear the bells.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "rare",
+    "attunement": {
+      "required": true
+    },
+    "effect": "While wearing this chain, you have {ref:glossary/advantage} on Wisdom (Perception) checks to detect Undead and {ref:glossary/disadvantage} on Dexterity (Stealth) checks to hide from them. When you hit with a melee attack, you can deal an extra 1d8 Necrotic damage to the target and take 1d4 Psychic damage yourself. Once you do, you can’t do so again until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

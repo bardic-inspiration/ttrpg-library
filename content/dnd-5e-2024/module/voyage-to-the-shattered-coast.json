@@ -41,12 +41,12 @@
       {
         "part": "prose",
         "title": "Terms with Harl",
-        "text": "Let Harl set the evacuation signal. A promise to honor the dead secures his help. If the party gives orders over him, he lends a launch and charts instead. A hired crew then demands pay in advance and leaves the first time the violet light sweeps the water."
+        "text": "Let Harl set the evacuation signal. A promise to honor the dead secures his help. If the party gives orders over him, he lends a launch and charts instead. A hired crew then demands pay in advance and leaves the first time the violet light sweeps the water.\n\nThe old charter calls the ship Brinehawk. Harl scratches salt from the stern to show those letters beneath Widow’s Song. He renamed her after the coffin run. A copy of both names ties the black hull to the duty book, but Harl insists on telling the crew himself before they learn it from a clerk."
       },
       {
         "part": "prose",
         "title": "Muster",
-        "text": "Have each adventurer pick a watch partner and ask what would make that sailor turn back. Assign a powder crew or reserve all hands for the boats. Note who heard the truth about the cargo."
+        "text": "Have each adventurer pick a watch partner and ask what would make that sailor turn back. Assign a powder crew or reserve all hands for the boats. Note who heard the truth about the cargo.\n\nGive Garrin and two sailors the first landing. Use a {ref:creature/warrior-veteran} and two {ref:creature/guard} profiles. One sailor carries the sounding line and the other keeps the boat afloat. Send either to reinforce the pool watch and surrender that job until relieved. Without soundings the launch grounds at low tide. Without a boat keeper someone must swim out for it."
       },
       {
         "part": "prose",
@@ -63,7 +63,7 @@
       {
         "part": "prose",
         "title": "The first landing",
-        "text": "Scree above the inlet looks firm until the third pair of boots crosses it. Send a light scout ahead with a rope, or accept a noisy slide that alerts the pool. Post guards facing inland as well as out to sea. The dog hears splashing thirty paces into the right cleft."
+        "text": "Scree above the inlet looks firm until the third pair of boots crosses it. Send a light scout ahead with a rope, or accept a noisy slide that alerts the pool. Post guards facing inland as well as out to sea. The dog hears splashing thirty paces into the right cleft.\n\nThe sheltered side of the cleft has room for one boat. Stretch the line across the scree to catch a sliding scout. A film of black oil flows uphill from the wrack toward the fire circle. Mark its edge with a pebble. By midnight it will have passed under the nearest bedroll unless the camp moves."
       },
       {
         "part": "dm-guide",
@@ -75,6 +75,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

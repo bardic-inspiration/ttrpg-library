@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-reclaimers-insight",
+  "name": "Reclaimer’s Insight",
+  "stats": {
+    "levels": [
+      15
+    ],
+    "text": "As a {ref:glossary/magic} action, you can tell whether one creature you see within 30 feet is affected by a spell. When a creature you see within that range fails a saving throw against magic, you can take a {ref:glossary/reaction} to let it reroll the save. It must use the new roll. Once you grant a reroll, you can’t grant another until you finish a {ref:glossary/long-rest}."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

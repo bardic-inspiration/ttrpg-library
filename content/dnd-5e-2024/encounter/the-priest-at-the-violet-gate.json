@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-priest-at-the-violet-gate",
+  "name": "The Priest at the Violet Gate",
+  "summary": "A priest uses a pack of armored corpses to stall the company at the gate.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-tower-of-chains",
+      "zone": "ward-plaza"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A staff turns in a socket. Three helmets lift out of the fog together. A scatter of violet sparks outlines every buckle on your gear."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/drowned-gate-priest",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/zombie",
+            "count": 3,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "A party in rattling armor can pad the buckles or send a scout to sound the survivor’s signal, two short knocks and a scrape. The signal opens the wicket for one round. A second watch posted after a failed forging spots the party before it can pad its armor. Otherwise the priest sends the pack to surround the loudest intruder and defends the socket. The oil beneath their plates gives these sentries {ref:glossary/vulnerability} to Fire damage. For each of the fountain and seaward shrine still active, another pack of three arrives one round after the previous pack falls.\n\nPull the staff out with an action and a DC 15 Strength (Athletics) check to stop reinforcements. The priest flees if isolated, dropping the keys. A failed pull reveals the runoff channel under the gate, wide enough to crawl through in single file."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

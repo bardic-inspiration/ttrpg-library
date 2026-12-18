@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "Two ways inside",
-        "text": "The south breach gives a clear shot at the singer across the hall. Cross on the east mosaic for a hidden approach. A DC 13 Dexterity (Stealth) check keeps the ripples from reaching the pool. On a failure a {ref:creature/drowned-thrall} rises early. A character who studied the street tethers can identify the silent tiles and lead the others through."
+        "text": "The south breach gives a clear shot at the singer across the hall. Cross on the east mosaic for a hidden approach. A DC 13 Dexterity (Stealth) check keeps the ripples from reaching the pool. On a failure a {ref:creature/drowned-thrall} rises early. A character who studied the street tethers can identify the silent tiles and lead the others through.\n\nThe singer has laid a bronze knife across the bowl. Each breath sets it rattling. A scout who slips through the mosaic can catch it between verses and buy one round for the appeal. Have Veynar ask the Legion veteran which order they first disobeyed."
       },
       {
         "part": "arrangement",
@@ -42,7 +42,7 @@
       {
         "part": "prose",
         "title": "Custody",
-        "text": "If the singer yields, ask who holds the knife. Veynar offers to carry out a summary sentence to prove his loyalty. Mercy preserves a witness to the Legion’s traffic. An execution wins obedience but makes Garrin question the party. Disarm Veynar before accepting any offer to help. The sword whispers most clearly in the hand of the person who ordered bloodshed."
+        "text": "If the singer yields, ask who holds the knife. Veynar offers to carry out a summary sentence to prove his loyalty. Mercy preserves a witness to the Legion’s traffic. An execution wins obedience but makes Garrin question the party. Disarm Veynar before accepting any offer to help. The sword whispers most clearly in the hand of the person who ordered bloodshed.\n\nGarrin asks for the prisoner’s belt and takes the rear. A living singer identifies the first oath site as Oxana’s altar in the Haven. If the singer dies, the same star lies beneath the black crust on the hilt. Give the blade and the prisoner to different escorts. Together they can hear the beacon and start walking toward it in their sleep."
       },
       {
         "part": "dm-guide",
@@ -54,6 +54,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

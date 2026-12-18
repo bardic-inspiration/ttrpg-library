@@ -1,0 +1,20 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "class-feature",
+  "id": "oath-of-the-reclaimer-arcane-smite",
+  "name": "Arcane Smite",
+  "stats": {
+    "levels": [
+      3
+    ],
+    "text": "When you cast *{ref:spell/divine-smite}*, you can replace its Radiant damage with Force damage. If the triggering hit was a {ref:glossary/critical-hit} and you made this replacement, roll on the table once after resolving the spell. A save uses your spell save DC.\n\n**Wild Arcana Surge**\n\n| 1d6 | Effect |\n|---|---|\n| 1 | You and the target each take 1d6 Force damage per spell level. |\n| 2 | You can teleport up to 10 feet to an unoccupied space you see. The target must succeed on a Constitution save or have the {ref:condition/stunned} condition until your next turn starts. |\n| 3 | Regain one expended level 1 spell slot. |\n| 4 | If the target fails a Constitution save, end one spell of your choice on it. |\n| 5 | Creatures of your choice within 10 feet of you take 1d6 Force damage per spell level. |\n| 6 | Roll one of the weapon’s damage dice. The target takes that much extra damage of the weapon’s type. |"
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

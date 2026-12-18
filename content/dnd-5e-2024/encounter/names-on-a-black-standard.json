@@ -1,0 +1,41 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "names-on-a-black-standard",
+  "name": "Names on a Black Standard",
+  "summary": "Legion deserters return to the fountain carrying a banner that repeats the roll of the dead.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-drowned-capital",
+      "zone": "market-fountain"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A standard trails in the water. Each name called from its folds makes one of the two soldiers straighten and salute."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/warrior-veteran",
+            "count": 2,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The soldiers hold the mouth of a lane leading to a spire. They want the next name struck from the roll. Garrin knows the response, “Absent with leave.” Speaking it earns a truce. Otherwise the pair fight until one is wounded, then offer the banner for safe passage. If refused they retreat toward the powder court.\n\nCast *{ref:spell/remove-curse}* on the banner or spend a night reading out every name while a second watch answers. Wrap the clean cloth around the fallen to keep their voices out of the lattice. A spared deserter gives up the signal for the powder crew."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

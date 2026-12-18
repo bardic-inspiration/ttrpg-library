@@ -13,17 +13,17 @@
       {
         "id": "ward-plaza",
         "name": "Ward Plaza",
-        "note": "Stone gutters channel mist toward a line of iron links."
+        "note": "Stone gutters channel mist toward a line of iron links. The socket stands behind the first rank, directly over a runoff channel."
       },
       {
         "id": "nave",
         "name": "Nave",
-        "note": "Violet troughs connect the alcoves on both sides."
+        "note": "Violet troughs connect the alcoves on both sides. Four niches line each wall and the left trough is shorter."
       },
       {
         "id": "chain-stair",
         "name": "Chain Stair",
-        "note": "Moving links drag the steps upward."
+        "note": "Moving links drag the steps upward. The returning chain passes within reach of the last alcove."
       },
       {
         "id": "crown",
@@ -33,7 +33,7 @@
       {
         "id": "sealed-alcove",
         "name": "Sealed Alcove",
-        "note": "An iron-bound chest rests behind a stone shutter."
+        "note": "An iron-bound chest rests behind a stone shutter. The shutter has a key slot shaped like a single oval link."
       }
     ],
     "within": {
@@ -45,6 +45,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

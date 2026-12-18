@@ -31,7 +31,7 @@
       {
         "part": "prose",
         "title": "The kelp alarm",
-        "text": "A {ref:creature/guard} sits directly above the cleft. Lift the line on a forked stick or climb to the niche by a DC 14 Strength (Athletics) check. A slip rings a shell chime. The watcher withdraws and the overseer starts with one signal already given. Press the spiral wax against the salt ward or wash the line away with fresh water. At the fork, follow the living voices to the slab or crawl past to the west cages."
+        "text": "A {ref:creature/guard} sits directly above the cleft. Lift the line on a forked stick or climb to the niche by a DC 14 Strength (Athletics) check. A slip rings a shell chime. The watcher withdraws and the overseer starts with one signal already given. Press the spiral wax against the salt ward or wash the line away with fresh water. At the fork, follow the living voices to the slab or crawl past to the west cages.\n\nA surrendered sentry begs for a prayer over his drowned brother. A DC 13 Intelligence (Religion) check stills the chain around the dead man’s ankle. On failure the hook below answers once. Count at most one early signal. {ref:character/edrath-the-grey} can smudge the chalk and salt in reverse order with a DC 14 Intelligence (Arcana) check. A miss leaves a bright footprint the patrol can follow."
       },
       {
         "part": "arrangement",
@@ -42,12 +42,17 @@
       {
         "part": "prose",
         "title": "The salt merchant",
-        "text": "The porters name Sareth, who pays at the east wharf salt house after dark. One believes dying is the only release from the soul bond. Let the party escort them to Yanna, attempt to sever the bond at the altar, or leave them under guard. A surviving witness can identify a buyer later."
+        "text": "The porters name Sareth, who pays at the east wharf salt house after dark. One believes dying is the only release from the soul bond. Let the party escort them to Yanna, attempt to sever the bond at the altar, or leave them under guard. A surviving witness can identify a buyer later.\n\nSareth is said to carry a sliver of chain that keeps the sea from claiming her. A porter saw her take it off before each payment. Search the pay desk for its narrow imprint in the wax. A false sliver buys a meeting with her clerk, who always checks for a nick on the third tooth."
       },
       {
         "part": "prose",
         "title": "Coffins on the manifest",
         "text": "The Silent Marlin carries coffins from the Shattered Coast. The overseer’s letter bears a chain around an eye. Compare it with the spiral on the driftwood tags. One marks the hand issuing orders, the other the power listening. If the book burns, read the ship’s name in reverse on the blotting board."
+      },
+      {
+        "part": "prose",
+        "title": "The chest under the tarp",
+        "text": "Three spent command tokens lie beside an {ref:item/obsidian-seam-knife}. Each token still works as a {ref:item/spiral-of-driftwood}. Use the recorded double knock to draw the next patrol away. A coil of spiral iron under the tarp steals one memory from anyone who lifts it barehanded. Ask the player what small thing they can no longer recall.\n\nBegin the release by naming a porter and unwinding a loop. A DC 14 Intelligence (Religion or Arcana) check frees the memory. On failure the speaker forgets it too until someone cuts the coil at the seam. Cutting it erases the buyer’s voice from the iron. An intact coil will repeat her order before witnesses."
       },
       {
         "part": "dm-guide",
@@ -59,6 +64,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

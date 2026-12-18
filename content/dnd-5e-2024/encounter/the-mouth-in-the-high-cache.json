@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-mouth-in-the-high-cache",
+  "name": "The Mouth in the High Cache",
+  "summary": "A smuggler races to light a signal while a shackled prisoner counts down to a betrayal.",
+  "stats": {
+    "setIn": {
+      "ref": "map/the-watchers-sea-caves",
+      "zone": "high-cache"
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "A man behind a stack of jars presses his lips shut with both hands. A second voice comes out between his fingers, counting down from three."
+      },
+      {
+        "part": "roster",
+        "creatures": [
+          {
+            "ref": "creature/bandit-captain",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/wight",
+            "count": 1,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "dm-guide",
+        "text": "The second profile represents the voice in a bone serpent idol. It can attack only through the prisoner and vanishes if separated from him by 10 feet. Each round the idol speaks one number. Muffle the mouth with cloth to buy a round. On the third count Sareth hears the warning and moves the salt house records to sea.\n\nThe smuggler reaches for a signal lamp but accepts the mule money or passage out. A {ref:item/saltglass-of-the-watcher} at his neck betrays the listening mark. Cut the shackles and carry the man away, or break the idol. If the lamp falls, save either two lead-stoppered black jars or the marked scrolls before fire consumes the cache. A pottery stamp survives either way."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

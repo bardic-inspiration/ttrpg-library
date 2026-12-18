@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "drowned-gate-priest",
+  "name": "Drowned Gate Priest",
+  "summary": "A keeper of violet keys trades its sentries’ freedom for protection.",
+  "description": "A priest sleeps standing up inside the gate. Its hands keep turning the keys even when the gates lie flat on the sand.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "undead",
+    "shortName": "priest",
+    "alignment": "lawful evil",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 11,
+    "speed": {
+      "walk": 25,
+      "swim": 30
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 10,
+      "con": 16,
+      "int": 13,
+      "wis": 16,
+      "cha": 9
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "immunities": {
+      "damage": [
+        "poison"
+      ],
+      "conditions": [
+        {
+          "ref": "condition/poisoned"
+        }
+      ]
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 3,
+    "traits": [
+      {
+        "name": "Tithe of Iron",
+        "kind": "other",
+        "text": "When the priest takes damage, it can take a {ref:glossary/reaction} to halve that damage if a willing Undead other than itself is within 15 feet of it. That ally’s Speed becomes 0 until the end of its next turn."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The priest makes two Ward Staff attacks."
+      },
+      {
+        "name": "Ward Staff",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "2d8",
+            "type": "bludgeoning",
+            "ability": "str"
+          }
+        ],
+        "onHit": "The target must succeed on a {dc:wis} Strength saving throw or have the {ref:condition/restrained} condition until the start of the priest’s next turn."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

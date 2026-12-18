@@ -1,0 +1,24 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "wardwater-of-the-first-spring",
+  "name": "Wardwater of the First Spring",
+  "summary": "A vial of spring water creates a brief refuge from distant voices.",
+  "description": "The upland dead were washed with this faintly green water. A single drop rises to the lip when a mourner sings.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": false
+    },
+    "effect": "As a {ref:glossary/magic} action, empty this vial onto soil. For 1 hour, telepathic messages can’t cross the boundary of a 10-foot-radius sphere centered on that spot. The water is consumed."
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

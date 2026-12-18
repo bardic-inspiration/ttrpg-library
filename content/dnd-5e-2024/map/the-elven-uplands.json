@@ -13,7 +13,7 @@
       {
         "id": "spring",
         "name": "Spring",
-        "note": "A green seam glows beneath the water."
+        "note": "A green seam glows beneath the water. A low causeway leads back through the patrol route, a longer terrace toward the graves."
       },
       {
         "id": "cairn",
@@ -28,12 +28,12 @@
       {
         "id": "merchant-row",
         "name": "Merchant Row",
-        "note": "Broken counters glitter with clear quartz."
+        "note": "Broken counters glitter with clear quartz. The clearest pieces lie beneath the scales at the old assay bench."
       },
       {
         "id": "high-shrine",
         "name": "High Shrine",
-        "note": "Dry ash lies under a slab carved with an open hand."
+        "note": "Dry ash lies under a slab carved with an open hand. The last steps look down on the whole return path to the inlet."
       }
     ],
     "within": {
@@ -53,6 +53,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

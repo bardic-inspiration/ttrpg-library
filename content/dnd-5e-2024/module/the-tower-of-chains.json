@@ -37,7 +37,7 @@
       {
         "part": "prose",
         "title": "Deposition at dawn",
-        "text": "Ask the prisoner to place the lamp, the lesser nodes and the Tower in order of command. A skeptical witness can test the story against the tide marks. With no prisoner, watch the pulse travel from the Tower to the lamp and then the streets. Allow a second reading at dusk if the party misreads the pattern."
+        "text": "Ask the prisoner to place the lamp, the lesser nodes and the Tower in order of command. A skeptical witness can test the story against the tide marks. With no prisoner, watch the pulse travel from the Tower to the lamp and then the streets. Allow a second reading at dusk if the party misreads the pattern.\n\nHave Garrin ask who paid the deserters while {ref:character/ilyana} asks who fed them. Give the prisoner a recess before comparing his answers. The money came from the Legion and the food came in salt barrels. He knows which spire received both. Promise a hearing and he draws the lane. Threaten him and he draws only the main road."
       },
       {
         "part": "prose",
@@ -53,7 +53,7 @@
       {
         "part": "prose",
         "title": "The cove sketch",
-        "text": "Behind the lens lie sketches marked with three dots and a Legion disk stamped VOSS. The dots line up with the beacon, a fountain and the Tower. From high ground let the players add any other lights they can see. A clean beam lets the crew come ashore. A corrupted one draws a patrol."
+        "text": "Behind the lens lie sketches marked with three dots and a Legion disk stamped VOSS. The dots line up with the beacon, a fountain and the Tower. From high ground let the players add any other lights they can see. A clean beam lets the crew come ashore. A corrupted one draws a patrol.\n\nA hidden ladder descends from the lens to a cove. The green service medallion bears a creeping reed on the reverse, the stamp of Creeping Marsh. Harl can compare it with the ship’s muster. Voss collected pay on both sides of the sea on the same day."
       },
       {
         "part": "map",
@@ -68,19 +68,26 @@
         "text": "The market node wakes a pair of {ref:creature/drowned-thrall} sentries at the first splash. Cut its feed through a drain below the curb, or lure both away with a fragment. A dark fountain gives the crew a place to shelter. Leave it running and the defenders can hear a march across the square."
       },
       {
-        "part": "prose",
-        "title": "The Seaward Temple",
-        "text": "A confessor using the {ref:creature/priest} profile swings a brine censer above the pews. The ropes also support the gallery. Cut them and the floor collapses after one round. Rescue a hanging survivor or recover Oxana’s silver star before retreating. The first knows the gate signal. The second will hold one corner of the forge circle."
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-choir-in-the-rafters"
+        }
       },
       {
         "part": "prose",
         "title": "A week of sorties",
-        "text": "Invite the party to pick another site each day or head straight for the Tower. For each site, ask who goes, how they find the tether and who covers the escape. Reward a complete plan with a dark node. A missing answer costs a boat, a barrel or a wounded sailor. Legion deserters at a spire offer a stained banner for a truce. Clean it with {ref:spell/remove-curse} to rally a shaken watch."
+        "text": "Lay out four counters for the lesser spires. Choose a target each day or head straight for the Tower. For each sortie, ask who finds the tether, who cuts it and who covers the escape. A complete plan darkens the spire. A missing answer also costs a boat, a barrel or a wounded sailor. Each dark spire clears one lane for evacuation. After the second, the deserters come looking for the company.\n\nLet the watch name any fallen sailor and wash their hands in clean water. Untended dead call out the powder signal early. A clean Legion standard stills them all."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/names-on-a-black-standard"
+        }
       },
       {
         "part": "prose",
         "title": "The powder signal",
-        "text": "A gutted node makes good bait. Lay fuses along the wall while someone draws a chainbearer into the basin. A powder team can bring the arch down over it. Without powder, lift the sluice to wash it against the wall. A premature signal strands the bait on the wrong side. Give them a round to climb out."
+        "text": "A gutted node makes good bait. Lay fuses along the wall while someone draws a chainbearer into the basin. A powder team can bring the arch down over it. Without powder, lift the sluice to wash it against the wall. A premature signal strands the bait on the wrong side. Give them a round to climb out.\n\nUse a waved cloth if a deserter warned the crew. Otherwise Harl waits for the agreed call. A character can climb the wall ahead of the blast to reach the first pylon. Give that player a clear sight of three threads entering the breastplate before the smoke clears."
       },
       {
         "part": "arrangement",
@@ -91,7 +98,7 @@
       {
         "part": "prose",
         "title": "Recovery",
-        "text": "Separate the black Chain of Dominion from the broken armor with gloves. Copy the plate etchings before they cool. The chain can be inverted, buried or used to command a captured node. Commanding one draws Kharaxis into the wielder’s dreams and gives it a voice during negotiations."
+        "text": "Let the crew thank whoever struck the last blow. If it was Zira, Harl hands over his breakfast bacon. Wrap the {ref:item/chain-of-dominion} before lifting it. Its hum fades by dawn. Until then the party can risk one command at a live node. Inversion works even on the silent chain.\n\nThe armor is scrap. Copy its etchings while hot, then sweep the glowing rune fragments into separate clay cups. Stacked together they repeat the last signal and draw a patrol. A rubbing fits the quartz sockets in the forge circle."
       },
       {
         "part": "map",
@@ -103,7 +110,7 @@
       {
         "part": "prose",
         "title": "The spring circuit",
-        "text": "Use the upland Terrain table for the overland circuit. A vial of wardwater is enough. Emptying the spring kills its protection and sends a patrol after the party. Collect lichen and loose soil without moving the grave stones, a silver bowl from the chapel, quartz from the shops and ash from the high shrine. One {ref:creature/wight} guards the ash and accepts a name for the memorial in exchange."
+        "text": "Use the upland Terrain table along the causeway. Test the old boundary with a drop of ichor. It beads on the protected side. Draw one vial of {ref:item/wardwater-of-the-first-spring} and take the long route back. Drain the spring and a patrol follows the party home.\n\nGather soil and lichen from the cairn without shifting the names. Retrieve the {ref:item/silvered-reliquary-of-the-cairn} at the chapel and quartz from the merchant stalls. At the high shrine a lone {ref:creature/drowned-thrall} guards the ash. Give it a name for the memorial or take the ash while it salutes the clean banner."
       },
       {
         "part": "map",
@@ -115,7 +122,7 @@
       {
         "part": "prose",
         "title": "Invert the chain",
-        "text": "Lay stones around a circle fifteen feet across. Wet the soil, burn the lichen, and set the bowl on ash with the quartz and chain inside. Ask three people to hold the boundary, speak a promise of release and turn the links inside out. Each makes a DC 15 check with a relevant skill or tool. Spend the star, a copied etching or a witness’s freely given help to recover one failure each.\n\nTwo successes forge {ref:item/the-unbinding-force}. With fewer the links go cold. A second attempt costs a day and gives the priest time to post a second watch. The party can go without the blade. Offer Veynar a place under escort only if someone volunteers to answer for him."
+        "text": "Lay stones around a circle fifteen feet across. Wet the soil, burn the lichen, and set the bowl on ash with the quartz and chain inside. Ask three people to hold the boundary, speak a promise of release and turn the links inside out. Each makes a DC 15 check with a relevant skill or tool. Spend the star, a copied etching or a witness’s freely given help to recover one failure each.\n\nTwo successes forge {ref:item/the-unbinding-force}. With fewer the links go cold. A second attempt costs a day and gives the priest time to post a second watch. The party can go without the blade. Offer Veynar a place under escort only if someone volunteers to answer for him.\n\nPour the vial on the sanctum soil before starting. Its silence keeps outside voices from answering the oath. Without it, ask a companion to hold the boundary from outside and forgo their help on a failed check. Spending the star means seating it in the bowl and leaving it there as a permanent offering."
       },
       {
         "part": "map",
@@ -125,14 +132,21 @@
         }
       },
       {
-        "part": "prose",
-        "title": "The gate",
-        "text": "A {ref:creature/priest} directs a pack of three {ref:creature/zombie} sentries through the mist. Add one pack for each of the fountain and temple still active. A double watch spots the party before they reach cover. Sound the survivor’s signal or take the violet links from the priest to open the gate. Without either, follow the spent runoff into the nave and leave the gate shut behind the party."
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-priest-at-the-violet-gate"
+        }
       },
       {
         "part": "prose",
-        "title": "The moving stair",
-        "text": "A surge races up two troughs. Four alcoves on each side hold sleepers. Block one trough per round before it reaches a bank or wake four {ref:creature/zombie} sentries there. The stair lifts anyone standing on a link, leaving stragglers behind. A climber can jam it with a weapon to let the others catch up."
+        "title": "The gate",
+        "text": "The broken chain-etched staff stains cloth black. A sealed, silver-capped phial in its grip holds concentrated ichor. Leave it sealed for Rahima or pour it in the socket to reveal which trough fills first. This wakes the first bank of sleepers immediately. Keep a {ref:item/key-link-of-the-violet-gate} for the climb.\n\nOnce the priest leaves the socket, {ref:item/the-unbinding-force} can sever the gate ward with a single blow and open the way permanently. If the party saved the two common {ref:item/potions-of-healing}, let the escort choose who needs them before the climb."
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/eight-sleepers-in-the-nave"
+        }
       },
       {
         "part": "arrangement",
@@ -143,17 +157,17 @@
       {
         "part": "prose",
         "title": "Three proofs",
-        "text": "A defeated bearer leaves black chain. Only a broken pedestal yields the silver shard. The alcove opens with a gate link or a DC 15 Dexterity check using thieves’ tools. Its Ledger of Betrayal records bargains with the Legion. A retreat before victory can still carry the ledger home. A shattered Rune collapses the Tower behind the last evacuees, leaving the deep voice alive. A party that takes the ledger while the Rune stands must duck through the runoff or fight back out through the ward plaza."
+        "text": "The bearer leaves a {ref:item/fragment-of-blackened-chain}. Only a broken pedestal yields the {ref:item/silver-shard-of-the-unbinding}. Even the spent halves prove the break. Open the alcove with a gate link or a DC 15 Dexterity check using {ref:equipment/thieves-tools}. Inside the {ref:item/reliquary-of-the-hidden-roll}, the Ledger of Betrayal names Legion paymasters beside shipments of souls. Carry the heavy chest between two people or take the scrolls and risk someone finding them by magic.\n\nA shattered Rune brings the Tower down behind the last evacuees. The deep voice survives. A party leaving the Rune intact must duck through the runoff or fight back across the plaza. A bound officer who helped on the stairs still returns in custody."
       },
       {
         "part": "prose",
         "title": "Homecoming",
-        "text": "Award level 9 for ending the Tower’s command or evacuating its captives. Award level 10 for bringing verifiable evidence before witnesses. In the Haven let the crew petition for gold and a place on the rolls of honor. If the party claims all the credit, the sailors take their story to the Harbor Council first."
+        "text": "Award level 9 for ending the Tower’s command or evacuating its captives. Award level 10 for bringing verifiable evidence before witnesses. In the Haven let the crew petition for gold and a place on the rolls of honor. If the party claims all the credit, the sailors take their story to the Harbor Council first.\n\nHave the Harbor Council read the crew list aloud before the Legion captain opens the chest. A sailor left off the list names the person who ordered the omission. Pay the promised families first and Harl brings both charters to Rahima. A broken promise gives the captain grounds to demand a closed hearing."
       },
       {
         "part": "prose",
         "title": "The unopened case",
-        "text": "Rahima offers three leads. Lord Rhovan Trellith of House Cindrel collects relics in the Library District. Teyrus controls the Order’s ledgers. Commander Serathis rose after the Creeping Marsh campaign. Invite one public allegation or a quiet inquiry. Neither the ledger nor a dream establishes guilt."
+        "text": "Rahima offers three leads. Lord Rhovan Trellith of House Cindrel collects relics in the Library District. Teyrus controls the Order’s ledgers. Commander Serathis rose after the Creeping Marsh campaign. Invite one public allegation or a quiet inquiry. Neither the ledger nor a dream establishes guilt.\n\nHouse Cindrel’s invitation bears the stamp of a library loan. A DC 16 Intelligence (History) check recalls that only a lender may recall an object. On a miss, Nahlus can translate the fine print in exchange for permission to publish it. Accepting names the party as borrowers. Declining gives Teyrus a night to move the register. Serathis offers safe passage for the prisoner alone. End with the party choosing whose door to knock on first."
       },
       {
         "part": "dm-guide",
@@ -165,6 +179,7 @@
     "createdAt": "2026-12-16",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-17"
   }
 }

@@ -1,0 +1,42 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Chains of Kharaxis",
+  "author": "bardic-inspiration",
+  "type": "subclass",
+  "id": "oath-of-the-reclaimer",
+  "name": "Oath of the Reclaimer",
+  "summary": "A paladin who turns binding magic against its keepers and shields companions from compulsion.",
+  "stats": {
+    "class": {
+      "ref": "class/paladin"
+    },
+    "tagline": "Break the Hold of Stolen Magic",
+    "text": "You seek what others have buried and weigh the price of bringing it home. You swear to keep the balance, recover lost knowledge and hear the claims of those who lived with a relic. Sometimes the most faithful act is to return with empty hands.",
+    "features": [
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-reclaimer-spells"
+      },
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-resonant-strike"
+      },
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-arcane-smite"
+      },
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-aura-of-reclamation"
+      },
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-reclaimers-insight"
+      },
+      {
+        "ref": "class-feature/oath-of-the-reclaimer-avatar-of-the-unbound"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-17",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
