@@ -55,6 +55,12 @@
       "ability-score-improvement",
       "magic-initiate",
       "boon-of-combat-prowess"
+    ],
+    "background": [
+      "acolyte",
+      "criminal",
+      "feychild",
+      "soldier"
     ]
   }
 }
