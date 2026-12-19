@@ -1,0 +1,44 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-field-case-at-the-cairn",
+  "name": "The Field Case at the Cairn",
+  "summary": "A protected field case holds the expedition’s records, and the party decides who will hear the story.",
+  "stats": {
+    "parts": [
+      {
+        "part": "description",
+        "text": "A cairn of flat stones leans into the wind. In the hollow behind it, a leather field case is strapped to a shelf above the snow. One stone at the base is threaded with a purple line that continues into the hillside."
+      },
+      {
+        "part": "dm-guide",
+        "text": "**Ground and recovery.** The cairn is 30 feet up the east path from the slab. A narrow survey track continues downhill to safe travel. The field case is unlocked. It contains a duplicate baseline notebook, a folio of the conflicting tracings, four sorted specimens worth 50 GP each, and the {ref:item/foresight-prism} in a padded pocket. The same rewards are there if the party avoids or loses the fight. The folio preserves the baseline and earlier readings even if the live plates burn. The Academy pays 250 GP for the notebook and folio, and accepts legible copies. If the party leaves without reaching the cairn, the case stays under its shelf until someone retrieves it.\n\n**Fate of the prototype.**\n- **Disable.** Pull the return key with the lever in PARK and carry it away or break it. Ground either stand for a second safeguard. With time and a new key, the site could be rebuilt.\n- **Destroy.** Break both stands and the joint where the silver braid enters the seam. With the feed safely parked, breaking this small fitting takes a minute with ordinary tools. The lab can no longer feed the local seam. The notebook, specimens, and portable prism survive.\n- **Study.** Keep the key out and compare images through TEST. An hour yields a set of paired tracings from identical settings. A future investigator can reproduce the finding here, at this exact seam.\n- **Salvage.** Park the lever, pull the return key and unbolt the brass collars. Separated collars and lenses are inert and worth another 100 GP total. The seam supplies the working resonance. Anyone carrying the cabinet away gets only a heavy box.\n- **Leave.** If still intact, the rig stays as it was when the party left or tripped it. A later visitor might learn enough to start it again. The survey track gets the party clear without a chase.\n\n**Witnesses and promises.** Nora gives the Academy a signed apology if the party lets her retain a copy of her change to the feed. Martin will submit the conflicting readings and his diary together if asked. Cara makes a plain statement about what she saw and guides the party down the survey track. For Peter, let the group decide whether to tell him what they found in the infirmary. He asks them to bring the records home under all four names before he vanishes at dawn. If the kobolds received their share, Brin points out which forks of the downhill trail stay out of sight of the queen’s ridge. If the party broke a salvage bargain, Brin later spreads word of the broken promise among the valley’s lookouts.\n\n**Loose threads.** A margin sketch labels an amethyst formation farther down the valley. An older worked stone there seemed to ring on both sides of a boundary the survey team could feel but couldn’t see. The field case contains no route beyond that sketch. If news of an intact prototype or a complete folio spreads, the Order of Silverblood may later send an anonymous buyer to the Academy. Quiet delivery or destruction can keep the discovery local. The camp’s dry, crystalline echoes come from the return feed. Treat any resemblance to the Order’s mercury-like servants as a hint about the properties of crystals. End with a spoken account of the expedition or with the first quiet stretch of the downhill trail."
+      },
+      {
+        "part": "loot",
+        "rows": {
+          "low": {
+            "items": [
+              {
+                "ref": "item/foresight-prism",
+                "show": "card"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "setIn": {
+      "ref": "map/shard-valley-expedition-camp",
+      "zone": "survey-cairn"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

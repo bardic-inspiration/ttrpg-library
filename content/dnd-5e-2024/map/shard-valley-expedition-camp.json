@@ -1,0 +1,46 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "map",
+  "id": "shard-valley-expedition-camp",
+  "name": "Shard Valley Expedition Camp",
+  "summary": "An abandoned alpine camp with two paths to a laboratory built over a crystal seam.",
+  "description": "Wind rasps along the tent ropes below a ridge of lodgepole pines. A survey line runs from the canvas to a mineral seam that stays clear of snow.",
+  "stats": {
+    "scale": "dungeon",
+    "zones": [
+      {
+        "id": "expedition-perimeter",
+        "name": "Expedition Perimeter",
+        "note": "The south trail comes in through survey stakes. A footpath leads straight to the tents and a ledge curves around to the calibration bench."
+      },
+      {
+        "id": "researchers-quarters",
+        "name": "Researchers’ Quarters",
+        "note": "Four bedrolls sit under patched canvas. The gear path enters the laboratory from the west."
+      },
+      {
+        "id": "calibration-station",
+        "name": "Calibration Station",
+        "note": "A bench overlooks the crystal slab. Its service path enters the laboratory from the north."
+      },
+      {
+        "id": "resonance-laboratory",
+        "name": "Resonance Laboratory",
+        "note": "A sixty-foot slab holds two crystal stands and a west-side control cabinet. The east trail climbs to the cairn."
+      },
+      {
+        "id": "survey-cairn",
+        "name": "Survey Cairn",
+        "note": "A hollow under an Academy marker shelters the camp’s field case. The old survey track descends out of the valley."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

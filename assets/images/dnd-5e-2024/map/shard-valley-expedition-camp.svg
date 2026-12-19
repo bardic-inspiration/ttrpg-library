@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 228">
+  <title>Shard Valley Expedition Camp</title>
+  <rect class="wall" x="6" y="6" width="434" height="216" rx="10"/>
+  <line class="door" x1="89" y1="188" x2="89" y2="116"/>
+  <polyline class="door" points="89,188 16,188 16,38 243,38"/>
+  <line class="door" x1="89" y1="116" x2="243" y2="116"/>
+  <line class="door" x1="243" y1="38" x2="243" y2="116"/>
+  <line class="door" x1="243" y1="116" x2="384" y2="116"/>
+  <g class="zone" id="zone-expedition-perimeter">
+    <rect x="22" y="171" width="134" height="34" rx="5"/>
+    <text class="label" x="89" y="192">Expedition Perimeter</text>
+  </g>
+  <g class="zone" id="zone-researchers-quarters">
+    <rect x="22" y="99" width="134" height="34" rx="5"/>
+    <text class="label" x="89" y="120">Researchers’ Quarters</text>
+  </g>
+  <g class="zone" id="zone-calibration-station">
+    <rect x="175" y="21" width="136" height="34" rx="5"/>
+    <text class="label" x="243" y="42">Calibration Station</text>
+  </g>
+  <g class="zone" id="zone-resonance-laboratory">
+    <rect x="175" y="99" width="136" height="34" rx="5"/>
+    <text class="label" x="243" y="120">Resonance Laboratory</text>
+  </g>
+  <g class="zone" id="zone-survey-cairn">
+    <rect x="330" y="99" width="108" height="34" rx="5"/>
+    <text class="label" x="384" y="120">Survey Cairn</text>
+  </g>
+</svg>

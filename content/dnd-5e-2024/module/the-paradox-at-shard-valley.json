@@ -1,0 +1,93 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "module",
+  "id": "the-paradox-at-shard-valley",
+  "name": "The Paradox at Shard Valley",
+  "summary": "An abandoned alpine camp holds two versions of a betrayal and the apparatus that gave them bodies.",
+  "stats": {
+    "length": "one-shot",
+    "levels": {
+      "min": 7,
+      "max": 10
+    },
+    "parts": [
+      {
+        "part": "description",
+        "text": "In the lodgepole woods of Fenrisglade, clear ribs of quartz break through the snow. Voices carry a long way down here. At the far end of Shard Valley, a line of survey stakes climbs toward an Academy flag."
+      },
+      {
+        "part": "prose",
+        "title": "Opening hook",
+        "text": "Roll 1d4 here and 1d4 on the Survivor table independently. Start with the chosen hook below. A party coming from the mountain lair can follow the valley trail directly to the camp. For a standalone opening, give the party an overdue supply delivery from the Goldaran Academy and the promise of a recovery fee.\n\n| d4 | Hook | Start |\n|---|---|---|\n| 1 | Academy pennant | From a ridge the party spots the flag and tents. A curl of canvas snaps in the wind above a cookfire gone cold. Follow the snowshoe trail down to {ref:map/shard-valley-expedition-camp#expedition-perimeter}. |\n| 2 | A sled on the trail | Three kobolds drag a brass counterweight painted with an Academy inventory mark. The sled runners lead back to the stakes. The party can offer help with the sled, follow it uphill once the crew turns back for a second load, or search for the cut below the ledge. Use {ref:encounter/scavengers-at-the-stakes} here or at the camp. |\n| 3 | The walking wounded | The rolled survivor sits beneath a nearby pine, holding a hand over an injury. They ask the party to bring back the expedition’s records before the scavengers find them. The survivor points out the perimeter trail and describes a second approach along the ledge in case the group wants to avoid the sled. |\n| 4 | The man in the snow | A man in checked wool raises a survey flag. His raised flag points toward {ref:map/shard-valley-expedition-camp#calibration-station}. A bootprint shows through his foot before he disappears. This fading impression is Peter Alder at work before the disaster. It vanishes before the party can reach it. |"
+      },
+      {
+        "part": "hook",
+        "text": "The Goldaran Academy pays for the return of its field notes from a camp overdue for resupply. The quartermaster’s sketch marks the stakes and the goat ledge.",
+        "refs": [
+          {
+            "ref": "map/shard-valley-expedition-camp"
+          }
+        ]
+      },
+      {
+        "part": "prose",
+        "title": "What happened here",
+        "text": "**For the DM.** Martin Bell led an expedition of four into a white dragon’s territory to study a crystal seam. The dragon usually guards her eggs and hoard. Her kobold scavengers watch the valley and collect curios for her. The Academy’s local prototype sampled several possible futures from the same starting conditions. Its single brass needle marked each reading with the same confidence.\n\nNora Flint, the youngest researcher, saw a branch in which Martin murdered the team to claim their work. Martin had felt a flash of envy. The device traced one place that feeling might lead. Nora secretly fitted a silver return key that routed the reading back into the seam, hoping she could rehearse her way out of the predicted death. Cara rang the handbell for an evacuation, and it cracked against a stand as the fighting spilled onto the slab. The prototype began giving recorded possibilities bodies. A projection wore Martin’s face, Nora armed herself, and people swung at copies and colleagues alike. Several injured one another in the struggle. The rig tripped to PARK. The exact first blow remains unproved, and Martin’s future intent remains unknowable.\n\nThe device begins in PARK with the return key seated and both stands online. The occasional harmless afterimage is a residual impression. The apparatus only escalates when someone applies power under the conditions in the keyed scenes. The seam is the power source. Portable lenses, cabinets and silver collars can be salvaged as ordinary hardware."
+      },
+      {
+        "part": "prose",
+        "title": "Survivor",
+        "text": "Roll 1d4 once. Use the selected row as the only person the characters meet who seems to have escaped. For results 1–3 the other three researchers died during the struggle. For result 4 all four originals died. For any survivor, use the {ref:creature/commoner} profile if statistics are needed. Give any of them 1 Hit Point when found, an injury the party can tend, and no role in a combat roster.\n\n| d4 | Who walks out | What they want and say | What gives them away |\n|---|---|---|---|\n| 1 | **Nora Flint**, junior researcher. Talks quickly and twists a loose cuff. | She wants to disable the rig and carry home her notes. “Bell came at me twice. The second time he had frost inside his mouth.” She admits she mistook the first vision for a warning about certain death. | She claims the first change was a harmless calibration. Her signed margin and bent return key establish her role. Show her the paired readings or promise to preserve the notes and she gives up the catch instruction and helps identify the key. |\n| 2 | **Martin Bell**, expedition leader. Straightens crooked things before answering. | He wants to clear his name and save the baseline work. “I reached for the ledger. Somebody had my face and got there first.” | He says at first that credit never mattered to him. His diary proves envy, and he admits it once asked. He will suggest a fresh reading to vindicate himself. If the party refuses, he agrees to compare the old plates in safety when someone offers to witness the comparison. |\n| 3 | **Cara Reed**, field assistant. Counts out the names softly before describing anything. | She wants help, a proper account, and the device parked. “There were two people by the light wearing the same coat. I held the infirmary flap open until nobody moved.” | She first says she never entered the lab. The signed service card shows she helped test the unmodified machine. She avoided the live experiment and feels ashamed she couldn’t stop the fight. A kind question or the card gets her practical instructions for grounding a stand. |\n| 4 | **Peter Alder**, survey clerk. Keeps asking what time the north path closed. | He wants someone to bring all four names and the ledger home. “I got out along the north path before the bell cracked.” His injured hand is wrapped in dry cloth, and he remembers Nora asking him for spare silver. | The actual Peter lies wrapped in the infirmary with his field badge and a broken left boot. The escapee has the same badge but his right boot is broken, and his wound sheds crystal dust when tended. He remembers a branch in which he fled before the deaths. He believes he lived. |"
+      },
+      {
+        "part": "dm-guide",
+        "text": "**Before play.** Set aside 3–4 hours. Budget about 35 minutes for arrival and the kobolds, 45 for evidence and the bench, 60–75 for the lab, and 20 for the cairn. Roll the hook and survivor, and read the lab’s array rules. Begin with whichever scene the hook points to. The quarters and bench can be visited in either order. For a shorter session, resolve the scavengers with one bargain, give the journal slips together, and skip the optional hostile echo. The lab page gives encounter scaling for 2–4 characters of levels 7–10 and for a depleted pair.\n\n**Place the witness.** With hook 3, use the pine on the valley trail. With any other hook, the witness shelters by the survey cairn until the party calls out from the quarters, finds their fresh tracks in the cook lane, or reaches the cairn. Cara is willing to approach first if the party calls. Nora, Martin and Peter approach if offered warmth, medical help, or a chance to see the ledger. A witness can leave at any point. The signed card, duplicated instructions, and evidence at both tents and bench keep the investigation playable without them.\n\n**Peter’s double.** The last powered cycle embodied a branch in which Peter escaped. It emerged already injured as the array tripped and is self-sustaining until the next dawn. It has memories up to the branch point and fades into grit if reduced to 0 Hit Points or when dawn comes. It can leave the camp and stays present through an apparatus shutdown. At dawn it can say a short goodbye. The fleeting survey impression from hook 4 and the hooked-up echo at the bench are separate phenomena.\n\n**Give clues on contact.** The journal slips and paired plates establish the incompatible readings. The wounded witness and the scene of the fight establish what actually happened. The bench card and cabinet lid each give the operating instructions. If the party goes straight to the laboratory, the lid is readable before touching the lever. Use checks for precision and leverage. Hand out the physical clues as soon as the group looks in the right place. If the group initiates a safe test or disables the rig on sight, use the papers, the survivor’s testimony, and the route up to the field case to finish. Give full recovery rewards for solving the investigation by prevention."
+      },
+      {
+        "part": "map",
+        "map": {
+          "ref": "map/shard-valley-expedition-camp",
+          "show": "thumbnail"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/scavengers-at-the-stakes"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-record-in-the-tents"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/two-readings-at-the-bench"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/when-the-seam-answers"
+        }
+      },
+      {
+        "part": "arrangement",
+        "arrangement": {
+          "ref": "encounter/the-field-case-at-the-cairn"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
