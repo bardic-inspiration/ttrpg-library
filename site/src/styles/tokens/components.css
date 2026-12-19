@@ -1039,7 +1039,9 @@
 @layer tokens {
   :root {
     --create-rail-width: 10rem;
+    --create-page-margin-width: 18rem;
     --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
+    --create-page-columns: minmax(0, 1fr) var(--create-page-margin-width);
     --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
     --create-bar-display: none;
     --create-header-wrap: wrap;
@@ -1070,6 +1072,7 @@
   @media (width <= 51.25rem) {
     :root {
       --create-columns: minmax(0, 1fr);
+      --create-page-columns: minmax(0, 1fr);
       --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
       --create-header-repeat-display: none;
       --create-name-basis: 6rem;

@@ -7,7 +7,7 @@ import { prune } from './creature.ts';
 import SpellForm from './spell-form.tsx';
 import { pickStatBlocks } from './stat-block.ts';
 import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, FormModule } from './types.ts';
+import type { Draft, DraftMeta, ClassicFormModule } from './types.ts';
 
 /** Every property of the spell's stats, as `spell.schema.json` lists them. */
 export const SPELL_FIELDS = [
@@ -59,7 +59,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: FormModule = {
+const module: ClassicFormModule = {
   sections: [
     { id: 'basics', label: 'Basics' },
     { id: 'casting', label: 'Casting' },

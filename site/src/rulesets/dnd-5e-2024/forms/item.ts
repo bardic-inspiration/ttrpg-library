@@ -7,7 +7,7 @@ import { prune } from './creature.ts';
 import ItemForm from './item-form.tsx';
 import { pickStatBlocks } from './stat-block.ts';
 import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, FormModule } from './types.ts';
+import type { Draft, DraftMeta, ClassicFormModule } from './types.ts';
 
 /** Every property of the item's stats, as `item.schema.json` lists them. */
 export const ITEM_FIELDS = ['category', 'baseItem', 'rarity', 'rarityVariants', 'attunement', 'charges', 'spells', 'cursed', 'effect', 'modifiers', 'statBlocks'] as const;
@@ -86,7 +86,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: FormModule = {
+const module: ClassicFormModule = {
   sections: [
     { id: 'basics', label: 'Basics' },
     { id: 'rarity', label: 'Rarity and attunement' },

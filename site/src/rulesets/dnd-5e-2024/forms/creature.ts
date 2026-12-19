@@ -5,7 +5,7 @@ import type { Entry } from '#site/lib/data/library.ts';
 import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import CreatureForm from './creature-form.tsx';
 import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, FormModule } from './types.ts';
+import type { Draft, DraftMeta, ClassicFormModule } from './types.ts';
 
 /** Every property of the creature's stats, as `creature.schema.json` lists them. */
 export const CREATURE_FIELDS = [
@@ -103,7 +103,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: FormModule = {
+const module: ClassicFormModule = {
   sections: [
     { id: 'basics', label: 'Basics' },
     { id: 'defense', label: 'Defense' },
