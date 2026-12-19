@@ -18,14 +18,24 @@ export function categoryOf(tree: GroupTree | undefined, group: string): string |
   return at?.id;
 }
 
+/** The category block key an equipment group can hold. */
+export type EquipmentBlock = 'weapon' | 'armor' | 'tool' | 'mount' | 'vehicle';
+
 /** Which category each category block belongs to; equipment in any other category has none. */
-const BLOCKS: { key: 'weapon' | 'armor' | 'tool' | 'mount' | 'vehicle'; group: string; scope: 'category' | 'group' }[] = [
+const BLOCKS: { key: EquipmentBlock; group: string; scope: 'category' | 'group' }[] = [
   { key: 'weapon', group: 'weapons', scope: 'category' },
   { key: 'armor', group: 'armor', scope: 'category' },
   { key: 'tool', group: 'tools', scope: 'category' },
   { key: 'mount', group: 'mounts-and-other-animals', scope: 'group' },
   { key: 'vehicle', group: 'airborne-and-waterborne-vehicles', scope: 'group' },
 ];
+
+/** Which category block (if any) equipment in `group` holds. */
+export function blockForGroup(tree: Pick<GroupTree, 'byId'> | undefined, group: string): EquipmentBlock | undefined {
+  if (!tree?.byId.has(group)) return undefined;
+  const category = categoryOf(tree as GroupTree, group);
+  return BLOCKS.find((b) => (b.scope === 'category' ? category === b.group : group === b.group))?.key;
+}
 
 const article = (word: string): string => (/^[aeiou]/.test(word) ? 'an' : 'a');
 
@@ -45,11 +55,11 @@ export function checkEquipment(stats: EquipmentStats, rules: RulesData | undefin
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
   const tree = equipmentTree(rules);
-  const category = categoryOf(tree, stats.group);
 
   if (tree?.byId.has(stats.group)) {
+    const expected = blockForGroup(tree, stats.group);
     for (const block of BLOCKS) {
-      const belongs = block.scope === 'category' ? category === block.group : stats.group === block.group;
+      const belongs = expected === block.key;
       if (belongs && stats[block.key] === undefined) {
         error(`stats.${block.key}`, `equipment in ${block.group} needs ${article(block.key)} ${block.key} block`);
       }

@@ -2,6 +2,7 @@
 import background from './background.ts';
 import condition from './condition.ts';
 import creature from './creature.ts';
+import equipment from './equipment.ts';
 import feat from './feat.ts';
 import item from './item.ts';
 import spell from './spell.ts';
@@ -11,7 +12,8 @@ export const forms: Record<string, FormModule> & {
   background: PageFormModule;
   condition: PageFormModule;
   creature: ClassicFormModule;
+  equipment: PageFormModule;
   feat: PageFormModule;
   spell: ClassicFormModule;
   item: ClassicFormModule;
-} = { background, condition, creature, feat, spell, item };
+} = { background, condition, creature, equipment, feat, spell, item };
