@@ -42,13 +42,25 @@ export function roundTripWithComponents(
 }
 
 describe('set 1 round-trips through the forms', () => {
-  it('lists 52 entries', () => {
-    expect(fixtures).toHaveLength(52);
-    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment']);
+  it('lists 56 entries', () => {
+    expect(fixtures).toHaveLength(56);
+    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment', 'species']);
   });
 
   it.each(fixtures.map((f) => [f.type, f.id, f] as const))('%s %s', (type, _id, { entry }) => {
     const form = forms[type]!;
+    if (form.components && form.components.length > 0) {
+      const result = roundTripWithComponents(entry, form);
+      for (const field of ['name', 'summary', 'description', 'stats'] as const) expect(result.entry[field]).toEqual(entry[field]);
+      expect(result.components).toHaveLength(result.originals.length);
+      for (let i = 0; i < result.originals.length; i++) {
+        for (const field of ['id', 'type', 'name', 'stats'] as const) {
+          expect(result.components[i]![field]).toEqual(result.originals[i]![field]);
+        }
+      }
+      expect(result.loss).toEqual([]);
+      return;
+    }
     const meta = { ruleset: entry.ruleset, type: entry.type, id: entry.id, author: entry.author, meta: entry.meta };
     const back = form.toEntry(form.toDraft(entry), meta);
     for (const field of ['name', 'summary', 'description', 'stats'] as const) expect(back[field]).toEqual(entry[field]);
@@ -83,24 +95,38 @@ describe.each([
   });
 });
 
-describe('component round-trip harness', () => {
-  it('opens a library parent with its components and writes the set back equal', () => {
-    const dwarf = JSON.parse(readFileSync(join(CONTENT, 'species', 'dwarf.json'), 'utf8')) as Entry;
-    const identityForm: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'> = {
-      toDraft: (e) => ({ name: e.name, summary: e.summary, stats: e.stats, rest: e.source ? { source: e.source } : {} }),
-      toEntry: (d, m) => ({ ...m, ...d.rest, name: d.name, summary: d.summary, stats: d.stats }) as Entry,
-      components: [
-        {
-          type: 'species-trait',
-          toDraft: (entries) => entries,
-          toEntries: (entries) => entries,
-        },
-      ],
-    };
-    const result = roundTripWithComponents(dwarf, identityForm);
-    expect(result.originals).toHaveLength(4);
-    expect(result.entry).toEqual(dwarf);
-    expect(result.components).toEqual(result.originals);
-    expect(result.loss).toEqual([]);
+describe('every library species round-trips through its form with its traits', () => {
+  const dir = join(CONTENT, 'species');
+  const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
+
+  it('covers all 9 species and 33 traits', () => {
+    expect(entries).toHaveLength(9);
+    const totalTraits = entries.reduce((sum, entry) => sum + loadComponentsFor(entry).length, 0);
+    expect(totalTraits).toBe(33);
+  });
+
+  it('loses nothing in any species or trait', () => {
+    const form = forms.species;
+    const lost = entries.flatMap((entry) => {
+      const result = roundTripWithComponents(entry, form);
+      const issues = result.loss.map((issue) => `${entry.id}: ${issue.message}`);
+      if (JSON.stringify(Object.keys(result.entry.stats as object).sort()) !== JSON.stringify(Object.keys(entry.stats as object).sort())) {
+        issues.push(`${entry.id}: parent stat keys differ`);
+      }
+      if (result.components.length !== result.originals.length) {
+        issues.push(`${entry.id}: component count differs`);
+      } else {
+        for (let i = 0; i < result.originals.length; i++) {
+          const orig = result.originals[i]!;
+          const back = result.components[i]!;
+          if (back.id !== orig.id) issues.push(`${entry.id}/${orig.id}: id became ${back.id}`);
+          if (JSON.stringify(Object.keys(back.stats as object).sort()) !== JSON.stringify(Object.keys(orig.stats as object).sort())) {
+            issues.push(`${entry.id}/${orig.id}: stat keys differ`);
+          }
+        }
+      }
+      return issues;
+    });
+    expect(lost).toEqual([]);
   });
 });

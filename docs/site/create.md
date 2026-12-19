@@ -150,6 +150,17 @@ first variant's values. The margin's **Rules data** panel edits `modifiers`, and
 blocks in `StatBlockEditor` cards alongside links to each of the item's `spells` that open the Spells card on that spell; More › Parts still
 takes stat blocks and spells.
 
+## The species form
+
+`forms/species.ts` holds the model and `forms/species-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property
+of `species.schema.json` by name (`SPECIES_FIELDS`, `SPECIES_SIZE_FIELDS`, `SPECIES_TRAIT_REF_FIELDS`), and its `components['species-trait']`
+holds each trait component's draft (`SPECIES_TRAIT_FIELDS`). The sheet is the species page: the name, **Creature Type** (`ListPick`),
+**Size** (one size `ListPick` with its height, with "or …" adding a second up to two), **Speed** (`Scrub` in 5-foot steps), the optional
+`intro` line under the facts, and **Special traits** as an `EntryList` where each trait is a `species-trait` component entry. Each trait's
+card edits its name, `text`, `modifiers`, and `grants` with `RulesDataEditor`; component ids follow the parent's id, so a trait card has no
+id field. Adding, renaming, moving, or removing a trait keeps the parent's `traits` refs and the component list in step, `controlOf` routes
+a trait's problem message to its card, and `componentAt` returns the open trait for Copy JSON.
+
 ## The stat block editor
 
 `components/create/StatBlockEditor.tsx` edits the `StatBlock` shape of `common.schema.json`, as printed: the name and type line, each
