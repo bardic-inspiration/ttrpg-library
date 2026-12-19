@@ -137,6 +137,7 @@
       },
       "condition": {
         "label": "Condition",
+        "form": "condition",
         "plural": "Conditions",
         "spine": { "width": "s", "number": "5th Edition" },
         "template": "condition-card",
