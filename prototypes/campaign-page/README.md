@@ -3,7 +3,7 @@
 A clickable prototype of the redesigned campaign page, filled with the
 library's Chains of Kharaxis. It is a reference for porting into the site on
 `dev/` branches, not code to merge: this is a `spike/` branch and fails CI by
-design. The port's plan is the spec issue that links this branch.
+design. The port's plan is spec #899 (sub-issues #896, #897, #898).
 
 - Live prototype (Claude artifact): https://claude.ai/artifact/HsgJRPgbV84CMtc23WbrAd
 - Open [`index.html`](index.html) in a browser. It is one self-contained file.
