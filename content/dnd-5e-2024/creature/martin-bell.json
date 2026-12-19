@@ -1,0 +1,88 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "martin-bell",
+  "name": "Martin Bell",
+  "summary": "An expedition leader uses a force-emitting survey rod and directs companions through dangerous ground.",
+  "description": "Martin ties his charts to his belt on separate cords. He calls out landmarks when the weather closes in, even when he is the only person on the trail.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "humanoid",
+    "alignment": "neutral",
+    "ac": {
+      "value": 15
+    },
+    "hitDice": 16,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 14,
+      "con": 16,
+      "int": 18,
+      "wis": 14,
+      "cha": 14
+    },
+    "saveProficiencies": [
+      "con",
+      "int"
+    ],
+    "skills": {
+      "arcana": "proficient",
+      "perception": "proficient",
+      "survival": "proficient"
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 5,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Martin makes two Survey Rod attacks."
+      },
+      {
+        "name": "Survey Rod",
+        "kind": "melee-or-ranged-attack",
+        "ability": "int",
+        "reach": 5,
+        "range": {
+          "normal": 40,
+          "long": 80
+        },
+        "damage": [
+          {
+            "dice": "2d10",
+            "ability": "int",
+            "type": "force"
+          },
+          {
+            "dice": "1d4",
+            "type": "thunder"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Call the Route",
+        "kind": "other",
+        "text": "One ally within 30 feet that can hear Martin can move up to 10 feet as a {ref:glossary/reaction} without provoking {ref:glossary/opportunity-attacks}."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

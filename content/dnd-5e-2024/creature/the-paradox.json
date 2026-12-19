@@ -14,23 +14,24 @@
     "creatureType": "aberration",
     "alignment": "unaligned",
     "ac": {
-      "value": 15,
+      "value": 18,
       "note": "shifting body"
     },
-    "hitDice": 16,
+    "hitDice": 22,
     "speed": {
       "walk": 35
     },
     "abilities": {
-      "str": 18,
-      "dex": 14,
-      "con": 16,
+      "str": 19,
+      "dex": 16,
+      "con": 20,
       "int": 8,
-      "wis": 14,
+      "wis": 16,
       "cha": 10
     },
     "saveProficiencies": [
-      "con"
+      "con",
+      "wis"
     ],
     "senses": {
       "darkvision": 60
@@ -41,7 +42,7 @@
       ],
       "spoken": []
     },
-    "cr": 7,
+    "cr": 13,
     "traits": [
       {
         "name": "Uncertain Form",
@@ -62,13 +63,19 @@
         "name": "Hollow Form",
         "kind": "other",
         "text": "A row of empty coats shares one shadow. The Paradox has Resistance to Psychic damage and uses Borrowed Voice."
+      },
+      {
+        "name": "Legendary Resistance",
+        "kind": "other",
+        "text": "If the Paradox fails a saving throw, it can choose to succeed instead.",
+        "uses": "2/day"
       }
     ],
     "actions": [
       {
         "name": "Multiattack",
         "kind": "other",
-        "text": "The Paradox makes two attacks with the attack of its current form."
+        "text": "The Paradox makes three attacks with the attack of its current form. If it can attack two different creatures, at least one attack must target a creature different from the first attack’s target."
       },
       {
         "name": "Splinter",
@@ -77,7 +84,7 @@
         "reach": 10,
         "range": {
           "normal": 30,
-          "long": 60
+          "long": 90
         },
         "damage": [
           {
@@ -86,7 +93,7 @@
             "type": "piercing"
           },
           {
-            "dice": "1d6",
+            "dice": "2d6",
             "type": "force"
           }
         ]
@@ -95,7 +102,7 @@
         "name": "Rime Fist",
         "kind": "melee-attack",
         "ability": "str",
-        "reach": 10,
+        "reach": 15,
         "damage": [
           {
             "dice": "2d8",
@@ -103,7 +110,7 @@
             "type": "bludgeoning"
           },
           {
-            "dice": "1d6",
+            "dice": "2d6",
             "type": "cold"
           }
         ]
@@ -114,8 +121,8 @@
         "ability": "str",
         "reach": 10,
         "range": {
-          "normal": 30,
-          "long": 60
+          "normal": 40,
+          "long": 120
         },
         "damage": [
           {
@@ -124,7 +131,7 @@
             "type": "psychic"
           },
           {
-            "dice": "1d6",
+            "dice": "2d6",
             "type": "force"
           }
         ]
@@ -136,12 +143,41 @@
         "kind": "other",
         "text": "**Trigger:** A creature the Paradox can see within 30 feet hits it with an attack roll or succeeds on a saving throw against the Paradox or its array. The triggering d20 result must have been rolled and must be eligible for a reroll. **Response:** At Resonance 2 or higher, the Paradox forces the creature to repeat the entire roll before resolving its effects. Apply the original modifiers and any original Advantage or Disadvantage. Use the new result. A feature such as Portent that replaced the original roll before it was made leaves no eligible roll. This Reaction can be used once per combat."
       }
-    ]
+    ],
+    "legendaryActions": {
+      "uses": 2,
+      "items": [
+        {
+          "name": "Shiver Step",
+          "kind": "other",
+          "text": "The Paradox moves up to 15 feet without provoking {ref:glossary/opportunity-attacks}."
+        },
+        {
+          "name": "Fault Lash",
+          "kind": "save",
+          "ability": "wis",
+          "save": {
+            "ability": "dex",
+            "targets": "one creature the Paradox can see within 30 feet"
+          },
+          "damage": [
+            {
+              "dice": "4d8",
+              "type": "force"
+            }
+          ],
+          "onFailure": "and the Paradox can push the target up to 10 feet in a straight line.",
+          "onSuccess": "Half damage."
+        }
+      ],
+      "intro": "The Paradox can use Fault Lash once per round, at Resonance 2 or higher."
+    }
   },
   "meta": {
     "createdAt": "2026-12-19",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-19"
   }
 }

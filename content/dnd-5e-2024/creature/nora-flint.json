@@ -1,0 +1,87 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "nora-flint",
+  "name": "Nora Flint",
+  "summary": "An alpine researcher lashes out with a hooked probe and throws up a momentary shield of force.",
+  "description": "Nora wears fur-lined gloves with the tips cut away for handling quartz. Her pack contains enough twine to fix a tent and enough paper to make three copies of any mistake.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "humanoid",
+    "alignment": "neutral",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 14,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 10,
+      "dex": 14,
+      "con": 14,
+      "int": 18,
+      "wis": 13,
+      "cha": 11
+    },
+    "saveProficiencies": [
+      "int"
+    ],
+    "skills": {
+      "arcana": "proficient",
+      "investigation": "proficient",
+      "survival": "proficient"
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Nora makes two Quartz Probe attacks."
+      },
+      {
+        "name": "Quartz Probe",
+        "kind": "melee-or-ranged-attack",
+        "ability": "int",
+        "reach": 5,
+        "range": {
+          "normal": 30,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "int",
+            "type": "force"
+          },
+          {
+            "dice": "1d4",
+            "type": "lightning"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Momentary Screen",
+        "kind": "other",
+        "text": "**Trigger:** An attack roll hits Nora and she can see the attacker. **Response:** Nora gains a +3 bonus to AC against that attack, potentially causing it to miss."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

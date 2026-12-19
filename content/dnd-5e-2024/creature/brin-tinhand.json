@@ -1,0 +1,103 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "brin-tinhand",
+  "name": "Brin Tinhand",
+  "summary": "A kobold salvage captain pins enemies with a frost net and drives them out of shelter with a hook.",
+  "description": "Brin learned to climb the cliffs above the queen’s nest with a sack of bright things on her back. She gives every find a tag before she argues over who gets to carry it. The hook on her belt reels itself in on a strand of spellbound wire.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "dragon",
+    "alignment": "neutral",
+    "ac": {
+      "value": 15
+    },
+    "hitDice": 16,
+    "speed": {
+      "walk": 30,
+      "climb": 25
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 18,
+      "con": 16,
+      "int": 12,
+      "wis": 14,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "dex"
+    ],
+    "skills": {
+      "athletics": "proficient",
+      "perception": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Draconic"
+      ]
+    },
+    "cr": 5,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Brin makes two Rime Hook attacks. She can replace one attack with Frost Net when available."
+      },
+      {
+        "name": "Rime Hook",
+        "kind": "melee-or-ranged-attack",
+        "ability": "dex",
+        "reach": 10,
+        "range": {
+          "normal": 30,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "cold"
+          }
+        ],
+        "onHit": "and if the target is Medium or smaller, Brin can pull it up to 5 feet straight toward her."
+      },
+      {
+        "name": "Frost Net",
+        "kind": "save",
+        "ability": "dex",
+        "save": {
+          "ability": "str",
+          "targets": "each creature in a 10-foot Cube within 40 feet of Brin"
+        },
+        "damage": [
+          {
+            "dice": "4d6",
+            "type": "cold"
+          }
+        ],
+        "onFailure": "and the target’s Speed is halved until the end of its next turn.",
+        "onSuccess": "Half damage.",
+        "recharge": "5-6"
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

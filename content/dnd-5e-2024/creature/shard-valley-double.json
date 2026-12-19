@@ -1,0 +1,110 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "shard-valley-double",
+  "name": "Shard Valley Double",
+  "summary": "A combative reflection braces against an incoming blow, then shatters its reflection into a field of cutting glass.",
+  "description": "A double comes through the plate still performing the choice that made it. The equipment it appears to carry crumbles into facets when it moves.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "aberration",
+    "alignment": "neutral",
+    "ac": {
+      "value": 16
+    },
+    "hitDice": 21,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 14,
+      "dex": 18,
+      "con": 16,
+      "int": 12,
+      "wis": 14,
+      "cha": 10
+    },
+    "saveProficiencies": [
+      "dex",
+      "wis"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 8,
+    "traits": [
+      {
+        "name": "Borrowed Details",
+        "kind": "other",
+        "text": "When the double appears, it takes on the voice and appearance of a person sampled by its source. Use this stat block for the double’s abilities and attacks."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The double makes two Fracture attacks. It can replace one attack with Broken Reflection when available."
+      },
+      {
+        "name": "Fracture",
+        "kind": "melee-or-ranged-attack",
+        "ability": "dex",
+        "reach": 10,
+        "range": {
+          "normal": 40,
+          "long": 80
+        },
+        "damage": [
+          {
+            "dice": "2d12",
+            "ability": "dex",
+            "type": "psychic"
+          },
+          {
+            "dice": "2d8",
+            "type": "force"
+          }
+        ]
+      },
+      {
+        "name": "Broken Reflection",
+        "kind": "save",
+        "ability": "dex",
+        "save": {
+          "ability": "dex",
+          "targets": "each other creature in a 15-foot Emanation originating from the double"
+        },
+        "damage": [
+          {
+            "dice": "5d8",
+            "type": "force"
+          }
+        ],
+        "onSuccess": "Half damage.",
+        "recharge": "5-6"
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Step Out of Frame",
+        "kind": "other",
+        "text": "**Trigger:** The double takes damage from an attack. **Response:** The double moves up to half its Speed without provoking {ref:glossary/opportunity-attacks}."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
