@@ -54,6 +54,7 @@ import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
 import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
+import PageForm from './page/PageForm.tsx';
 import './create.css';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
@@ -372,8 +373,10 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
 
+  const isPage = form.layout === 'page';
+
   // The paths of the preview's lines, which a tap follows to the control that edits them.
-  const target: PreviewTarget | undefined = form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
+  const target: PreviewTarget | undefined = !isPage && form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
   const select = (line: HTMLElement) => {
     const path = line.dataset.field;
     if (!path) return;
@@ -387,19 +390,22 @@ export default function CreatePage(props: CreatePageProps) {
   };
   // Problems by section, for the rail.
   const perSection = new Map<string, number>();
-  for (const issue of problems) {
-    const section = form.sectionOf?.(issue.message);
-    if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+  if (!isPage) {
+    for (const issue of problems) {
+      const section = form.sectionOf?.(issue.message);
+      if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+    }
   }
-  const formElement = (
+  const rulesetRecords = loaded.records.filter((r) => r.ruleset === ruleset);
+  const formElement = !isPage ? (
     <LockContext.Provider value={lockEnv}>
       <SuggestContext.Provider value={suggestEnv}>
         <EditorEnvContext.Provider value={env}>
-          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+          <form.Form draft={open.draft} onChange={change} derived={derived} library={rulesetRecords} />
         </EditorEnvContext.Provider>
       </SuggestContext.Provider>
     </LockContext.Provider>
-  );
+  ) : null;
 
   // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
   const store = (): string => {
@@ -442,7 +448,7 @@ export default function CreatePage(props: CreatePageProps) {
     return response.ok ? ((await response.json()) as Entry) : undefined;
   };
   const renderSide = (other: Entry) => {
-    const sideTarget = form.target?.(other);
+    const sideTarget = !isPage ? form.target?.(other) : undefined;
     return (
       <PreviewBoundary>
         <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
@@ -465,10 +471,11 @@ export default function CreatePage(props: CreatePageProps) {
     changeByTool({ ...open.draft, stats });
   };
 
+  const showParts = !isPage || Boolean(form.takesParts);
   const moreItems: MenuItem[] = [
     { label: 'Download', onSelect: () => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) }) },
     { label: 'Copy JSON', onSelect: () => void copy() },
-    { label: 'Parts', onSelect: () => setBin(true) },
+    ...(showParts ? [{ label: 'Parts', onSelect: () => setBin(true) }] : []),
     { label: 'Fork', onSelect: fork },
     { label: 'Compare', onSelect: () => setComparing(true) },
     ...(canStart ? [{ label: 'Start from', onSelect: () => setStarting(true) }] : []),
@@ -476,8 +483,30 @@ export default function CreatePage(props: CreatePageProps) {
     { label: 'Drafts', onSelect: () => setMenu(true) },
   ];
 
+  const neighboursNode =
+    suggestions && suggestions.neighbours.length > 0 ? (
+      <Neighbours
+        neighbours={suggestions.neighbours}
+        load={async (id) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
+          return response.ok ? ((await response.json()) as Entry) : undefined;
+        }}
+        render={(other) => (
+          <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+        )}
+        draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
+        borrowable={(other: Entry): BorrowOption[] =>
+          partsOf(other)
+            .filter((part) => takes(type, part))
+            .map((part) => {
+              const reason = whyNot(open.draft, type, part);
+              return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
+            })}
+      />
+    ) : undefined;
+
   return (
-    <div class="create-page" data-type={type} data-pane={pane}>
+    <div class={isPage ? 'create-page create-page--page' : 'create-page'} data-type={type} {...(!isPage && { 'data-pane': pane })}>
       <header class="create-header">
         <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
         <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
@@ -490,85 +519,90 @@ export default function CreatePage(props: CreatePageProps) {
           <Menu id="create-more" label="More" items={moreItems} />
         </div>
       </header>
-      {suggestions && suggestions.neighbours.length > 0 && (
-        <Neighbours
-          neighbours={suggestions.neighbours}
-          load={async (id) => {
-            const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
-            return response.ok ? ((await response.json()) as Entry) : undefined;
-          }}
-          render={(other) => (
-            <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
-          )}
-          draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
-          borrowable={(other: Entry): BorrowOption[] =>
-            partsOf(other)
-              .filter((part) => takes(type, part))
-              .map((part) => {
-                const reason = whyNot(open.draft, type, part);
-                return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
-              })}
-        />
+      {isPage ? (
+        <LockContext.Provider value={lockEnv}>
+          <SuggestContext.Provider value={suggestEnv}>
+            <EditorEnvContext.Provider value={env}>
+              <PageForm
+                form={form}
+                type={type}
+                draft={open.draft}
+                onChange={change}
+                derived={derived}
+                library={rulesetRecords}
+                author={author}
+                onAuthorChange={setAuthorText}
+                problems={problems}
+                phone={phone}
+                {...(neighboursNode && { neighbours: neighboursNode })}
+              />
+            </EditorEnvContext.Provider>
+          </SuggestContext.Provider>
+        </LockContext.Provider>
+      ) : (
+        <>
+          {neighboursNode}
+          <div class="create-bar">
+            <Segmented
+              label="Show"
+              value={pane}
+              onChange={setPane}
+              options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
+            />
+            <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
+            <Button variant="primary" onClick={save}>Save</Button>
+          </div>
+          <nav class="create-rail" aria-label="Sections">
+            {form.sections.map((section) => (
+              <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
+                {section.label}
+              </Chip>
+            ))}
+          </nav>
+          <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+            <label class="create-field">
+              <span class="create-field__label">Author</span>
+              <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
+            </label>
+            {sheet === undefined && formElement}
+          </div>
+          <div
+            class="create-preview"
+            ref={previewRef}
+            onClick={(event) => {
+              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+              if (!line) return;
+              // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
+              if ((event.target as Element).closest('a')) event.preventDefault();
+              select(line);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+              if (!line || line !== event.target) return;
+              event.preventDefault();
+              select(line);
+            }}
+          >
+            <PreviewBoundary key={JSON.stringify(entry)}>
+              <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
+            </PreviewBoundary>
+          </div>
+          <Dialog
+            id="create-sheet"
+            placement="bottom"
+            label="Edit this part"
+            open={sheet !== undefined}
+            onClose={() => setSheet(undefined)}
+            returnFocus={() => opener.current}
+            head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
+          >
+            <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+              {sheet !== undefined && formElement}
+            </div>
+          </Dialog>
+        </>
       )}
-      <div class="create-bar">
-        <Segmented
-          label="Show"
-          value={pane}
-          onChange={setPane}
-          options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
-        />
-        <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
-        <Button variant="primary" onClick={save}>Save</Button>
-      </div>
-      <nav class="create-rail" aria-label="Sections">
-        {form.sections.map((section) => (
-          <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
-            {section.label}
-          </Chip>
-        ))}
-      </nav>
-      <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-        <label class="create-field">
-          <span class="create-field__label">Author</span>
-          <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
-        </label>
-        {sheet === undefined && formElement}
-      </div>
-      <div
-        class="create-preview"
-        ref={previewRef}
-        onClick={(event) => {
-          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-          if (!line) return;
-          // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
-          if ((event.target as Element).closest('a')) event.preventDefault();
-          select(line);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-          if (!line || line !== event.target) return;
-          event.preventDefault();
-          select(line);
-        }}
-      >
-        <PreviewBoundary key={JSON.stringify(entry)}>
-          <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
-        </PreviewBoundary>
-      </div>
-      <Dialog
-        id="create-sheet"
-        placement="bottom"
-        label="Edit this part"
-        open={sheet !== undefined}
-        onClose={() => setSheet(undefined)}
-        returnFocus={() => opener.current}
-        head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
-      >
-        <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-          {sheet !== undefined && formElement}
-        </div>
-      </Dialog>
       <PartsBin
         open={bin}
         onClose={() => setBin(false)}

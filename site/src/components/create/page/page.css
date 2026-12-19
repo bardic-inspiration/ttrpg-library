@@ -1,0 +1,274 @@
+/* Page form layout and primitives (docs/site/create.md#page-forms), in the components layer. */
+@layer components {
+  .create-page--page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'page';
+    gap: var(--create-gap);
+  }
+
+  .page-form {
+    --create-accent: var(--accent);
+
+    grid-area: page;
+    display: grid;
+    grid-template-columns: var(--create-page-columns);
+    gap: var(--create-gap);
+    align-items: start;
+  }
+
+  .page-form__sheet {
+    background: var(--color-sheet);
+    border: var(--border-width) solid var(--color-rule);
+    border-top: var(--border-width-accent) solid var(--create-accent);
+    border-radius: var(--radius-card);
+    padding: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-form__sheet:focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Inline editable text and vocabulary pickers: printed value with a dotted underline. */
+  .page-edit-text {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    padding: 0 var(--space-3xs);
+    min-inline-size: var(--space-l);
+  }
+
+  .page-edit-text:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  .page-edit-text--prose {
+    border-bottom: none;
+    padding: 0;
+  }
+
+  .page-list-pick {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    padding: 0 var(--space-3xs);
+    cursor: pointer;
+  }
+
+  .page-list-pick:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  /* Scrubbable number / stepped value. */
+  .page-scrub {
+    display: inline-block;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    padding: 0 var(--space-3xs);
+    cursor: ew-resize;
+    user-select: none;
+  }
+
+  .page-scrub:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  .page-scrub--editing {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--create-accent);
+    border-radius: var(--radius-sm);
+    cursor: text;
+    user-select: text;
+    inline-size: var(--create-label-width);
+  }
+
+  /* Chips. */
+  .page-cycle-chip {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .page-ability-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-ability-chips__join {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  /* Editable line and editor card. */
+  .page-line {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-line__trigger {
+    justify-content: flex-start;
+    text-align: start;
+    inline-size: 100%;
+    font: inherit;
+    color: inherit;
+  }
+
+  .page-line__content {
+    flex: 1 1 auto;
+  }
+
+  .page-editor-card {
+    background: var(--color-sheet-raised);
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-inline-start: var(--border-width-accent) solid var(--create-accent);
+    border-radius: var(--radius-sm);
+    padding: var(--space-s);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-editor-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-editor-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
+
+  .page-editor-card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-inline-end: auto;
+  }
+
+  /* Repeating entry list and ghost add. */
+  .page-entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-ghost-add {
+    align-self: flex-start;
+    color: var(--color-text-muted);
+  }
+
+  /* Rules data editor. */
+  .page-rules-data {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-rules-data__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .page-rules-data__label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-secondary);
+  }
+
+  .page-rules-data__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Margin panels. */
+  .page-margin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .page-margin__panel {
+    background: var(--color-sheet);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-s);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-margin__heading {
+    margin: 0;
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-margin__empty {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .page-margin__problems {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .page-margin__problem {
+    text-align: start;
+    justify-content: flex-start;
+    font-size: var(--text-small);
+  }
+
+  .page-margin__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-margin__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .page-margin__label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-secondary);
+  }
+}

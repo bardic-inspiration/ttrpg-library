@@ -28,20 +28,45 @@ export interface FormProps {
   onChange: (draft: Draft) => void;
 }
 
+export interface PageProps extends FormProps {
+  /** Opens the editor card holding `path` (if any) and focuses its control. */
+  focus(path: string): void;
+  /** The path of the currently open editor card, if any. */
+  open: string | undefined;
+}
+
 export interface FormSection {
   id: string;
   label: string;
 }
 
-export interface FormModule {
-  sections: FormSection[];
+interface FormModuleBase {
   /** A new entry's draft, when the type's blank is more than empty stats. */
   blank?(): Draft;
   toDraft(entry: Entry): Draft;
   toEntry(draft: Draft, meta: DraftMeta): Entry;
+}
+
+export interface ClassicFormModule extends FormModuleBase {
+  layout?: 'classic';
+  sections: FormSection[];
   /** The paths of the preview's parts and lines for `entry`, which a click on the preview follows to a control. */
   target?(entry: Entry): Omit<PreviewTarget, 'active'>;
   /** The section a problem's message belongs to, for the rail's counts. */
   sectionOf?(message: string): string | undefined;
   Form: ComponentType<FormProps>;
 }
+
+export interface PageFormModule extends FormModuleBase {
+  layout: 'page';
+  /** The entry's page, edited in place. */
+  Sheet: ComponentType<PageProps>;
+  /** Optional Rules data panel rendered inside the margin. */
+  margin?: ComponentType<PageProps>;
+  /** The path of the control a problem's message concerns, for problem links in the margin. */
+  controlOf?(message: string): string | undefined;
+  /** Whether this type takes parts from the Parts bin. */
+  takesParts?: boolean;
+}
+
+export type FormModule = ClassicFormModule | PageFormModule;

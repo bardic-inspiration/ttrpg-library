@@ -15,14 +15,11 @@ Both links render only for a type whose registry entry has a `form`, and `create
 ## The create page
 
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
-`components/create/CreatePage.tsx`. The page has:
+`components/create/CreatePage.tsx`. The page supports two layouts, chosen by the form module's `layout` property:
 
-- a **header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts and, for a creature, Rescale ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts;
-- a **section rail** from the form module's section list;
-- the **form column**: an Author field, then the form module's fields;
-- the **preview**: `StatBlockView` ([Templates](templates.md#templates)) rendered from the draft's entry, with `derived` from the ruleset module.
-
-At 820px and below, the Form | Preview bar follows the header and shows one at a time, the preview first; the header's buttons and the neighbours strip scroll sideways in one row, so the preview stays near the top.
+- **Header** (shared by both layouts): the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts.
+- **Classic layout** (default, `layout` omitted): a **section rail** from the form module's section list, the **form column** (an Author field, then the form module's fields), and the **preview** (`StatBlockView` rendered from the draft's entry, with `derived` from the ruleset module). At 820px and below, the Form | Preview bar follows the header and shows one at a time, the preview first; the header's buttons and the neighbours strip scroll sideways in one row, so the preview stays near the top.
+- **Page layout** (`layout: 'page'`): the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest), with no rail, form column, or separate preview. On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
 (rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).
@@ -33,7 +30,7 @@ until its draft differs from the one the original opens as; then the `source` is
 
 ## Editing from the preview
 
-The preview is the way in. `StatBlockView` takes an optional `target` (`lib/create/preview-target.ts`) that the form module supplies
+Applies to classic form modules; page modules edit directly on the sheet instead ([Page forms](#page-forms)). `StatBlockView` takes an optional `target` (`lib/create/preview-target.ts`) that the form module supplies
 (`target(entry)`, from `forms/targets.ts`): a path on the name and type line, on each part, and on each line or item a part prints. A
 path is a form section's id (`defense`), or one item of a RepeatList (`legendary.2`, the `data-target` on its list item). The detail page
 passes no target, so its HTML carries no path.
@@ -49,9 +46,27 @@ passes no target, so its HTML carries no path.
 
 ## Form modules
 
-A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds the section list,
-the form's fields, the preview's paths, and two pure functions: `toDraft(entry)` and `toEntry(draft, meta)`. A draft holds the fields a form edits and
-carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
+A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds two pure functions — `toDraft(entry)` and `toEntry(draft, meta)` — plus either:
+
+- a **classic module** (`layout` omitted): `sections`, `Form`, and optional `target(entry)` and `sectionOf(message)`; or
+- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)` and the currently `open` card path), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), and optional `takesParts`.
+
+A draft holds the fields a form edits and carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
+
+## Page forms
+
+Page-layout primitives live in `site/src/components/create/page/` and are demonstrated in `/styleguide/` under **Page forms**:
+
+- **`PageForm`** (`PageForm.tsx`): renders the sheet and the `Margin`, owns the single open editor card, returns focus on close, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches).
+- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline; with `prose`, mounts `RulesField` (the shared rules-text editor).
+- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
+- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label.
+- **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
+- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card inline (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it and returns focus to the line.
+- **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card, plus a `GhostAdd` button.
+- **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
+- **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
+- **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
 
 ## The creature form
 

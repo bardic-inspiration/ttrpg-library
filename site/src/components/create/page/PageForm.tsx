@@ -1,0 +1,165 @@
+// The page form layout (docs/site/create.md#page-forms): the sheet column and the margin.
+// Owns focus, the single open editor card, and "go to" navigation from a problem's path.
+import type { ComponentChildren } from 'preact';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Issue } from '#lib/check/index.ts';
+import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
+import { PageFormContext, type PageFormContextValue } from './context.ts';
+import Margin from './Margin.tsx';
+import './page.css';
+
+export interface PageFormProps {
+  form: PageFormModule;
+  type: string;
+  draft: Draft;
+  onChange: (draft: Draft) => void;
+  derived?: Record<string, unknown>;
+  library?: { type: string; id: string; name: string }[];
+  author: string;
+  onAuthorChange: (author: string) => void;
+  problems: readonly Issue[];
+  phone: boolean;
+  neighbours?: ComponentChildren;
+}
+
+function focusControl(root: HTMLElement | null, path: string): boolean {
+  if (!root || !path) return false;
+  const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(path) : path.replace(/"/g, '\\"');
+  const el = root.querySelector<HTMLElement>(`[data-control-path="${escaped}"]`);
+  if (!el) return false;
+  if (el.matches('input, select, textarea, button, [tabindex], [contenteditable="true"]')) {
+    el.focus();
+    return true;
+  }
+  const inner = el.querySelector<HTMLElement>('input, select, textarea, button, [tabindex], [contenteditable="true"]');
+  if (inner) {
+    inner.focus();
+    return true;
+  }
+  el.focus();
+  return true;
+}
+
+export default function PageForm({
+  form,
+  type,
+  draft,
+  onChange,
+  derived,
+  library,
+  author,
+  onAuthorChange,
+  problems,
+  phone,
+  neighbours,
+}: PageFormProps) {
+  const [open, setOpenState] = useState<string | undefined>(undefined);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const cardsRef = useRef<Map<string, readonly string[] | undefined>>(new Map());
+  const pendingFocusRef = useRef<string | undefined>(undefined);
+
+  const registerCard = useCallback((cardPath: string, controls?: readonly string[]) => {
+    cardsRef.current.set(cardPath, controls);
+    return () => {
+      cardsRef.current.delete(cardPath);
+    };
+  }, []);
+
+  const setOpen = useCallback(
+    (next: string | undefined, opener?: HTMLElement | null) => {
+      if (next !== undefined) {
+        if (opener) openerRef.current = opener;
+        setOpenState(next);
+      } else {
+        setOpenState(undefined);
+        const target = openerRef.current;
+        openerRef.current = null;
+        if (!phone && target) {
+          queueMicrotask(() => target.focus());
+        }
+      }
+    },
+    [phone],
+  );
+
+  const findOwningCard = useCallback((path: string): string | undefined => {
+    for (const [cardPath, controls] of cardsRef.current.entries()) {
+      if (cardPath === path) return cardPath;
+      if (path.startsWith(`${cardPath}.`)) return cardPath;
+      if (controls?.includes(path)) return cardPath;
+    }
+    return undefined;
+  }, []);
+
+  const focus = useCallback(
+    (path: string) => {
+      if (!path) {
+        sheetRef.current?.focus();
+        return;
+      }
+      const cardPath = findOwningCard(path);
+      if (cardPath && cardPath !== open) {
+        pendingFocusRef.current = path;
+        setOpenState(cardPath);
+        return;
+      }
+      if (!focusControl(rootRef.current, path)) {
+        sheetRef.current?.focus();
+      }
+    },
+    [findOwningCard, open],
+  );
+
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+    pendingFocusRef.current = undefined;
+    if (!focusControl(rootRef.current, pending)) {
+      sheetRef.current?.focus();
+    }
+  }, [open]);
+
+  const contextValue = useMemo<PageFormContextValue>(
+    () => ({ open, setOpen, focus, phone, registerCard }),
+    [open, setOpen, focus, phone, registerCard],
+  );
+
+  const pageProps: PageProps = {
+    draft,
+    onChange,
+    ...(derived && { derived }),
+    ...(library && { library }),
+    focus,
+    open,
+  };
+
+  const handleProblemClick = (issue: Issue) => {
+    const path = form.controlOf?.(issue.message);
+    focus(path ?? '');
+  };
+
+  const Sheet = form.Sheet;
+  const MarginRules = form.margin;
+
+  return (
+    <PageFormContext.Provider value={contextValue}>
+      <div class="page-form" data-type={type} ref={rootRef}>
+        <div class="page-form__sheet" ref={sheetRef} tabIndex={-1}>
+          <Sheet {...pageProps} />
+        </div>
+        <Margin
+          draft={draft}
+          onChange={onChange}
+          author={author}
+          onAuthorChange={onAuthorChange}
+          problems={problems}
+          onProblemClick={handleProblemClick}
+          {...(MarginRules && { rulesData: <MarginRules {...pageProps} /> })}
+          {...(neighbours && { neighbours })}
+        />
+      </div>
+    </PageFormContext.Provider>
+  );
+}
