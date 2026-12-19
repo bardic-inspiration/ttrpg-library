@@ -39,7 +39,7 @@ export function refChoices(query: string, records: LibraryName[], rules: LookupE
 
 /** Whether `@` can insert the ref `body` (`ref:<type>/<id>`, without a zone). */
 export function refInsertable(body: string, records: LibraryName[], rules: LookupEntry[]): boolean {
-  const key = body.replace(/^ref:/, '').replace(/#.*$/, '');
+  const key = body.replace(/^ref:/, '').replace(/\s+.*$/, '').replace(/#.*$/, '');
   return records.some((r) => `${r.type}/${r.id}` === key) || rules.some((r) => r.key === key);
 }
 

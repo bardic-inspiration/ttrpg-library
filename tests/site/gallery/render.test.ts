@@ -37,7 +37,7 @@ describe('Create button', () => {
       .filter(([, config]) => typeof config.form === 'string')
       .map(([type]) => type)
       .sort();
-    expect(forms).toEqual(['condition', 'creature', 'feat', 'item', 'spell']);
+    expect(forms).toEqual(['background', 'condition', 'creature', 'feat', 'item', 'spell']);
   });
 });
 

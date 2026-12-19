@@ -88,6 +88,17 @@ body `text` or titled `benefits` (`EntryList` after "You gain the following bene
 key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
 `RulesDataEditor`, and `controlOf` routes each schema problem to its control.
 
+## The background form
+
+`forms/background.ts` holds the model and `forms/background-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). The draft's `stats`
+copy each property of `background.schema.json` by name (`BACKGROUND_FIELDS`, `BACKGROUND_FEAT_FIELDS`, `BACKGROUND_TOOL_FIELDS`,
+`STARTING_OPTION_FIELDS`, `STARTING_ITEM_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
+background says so. A blank draft starts with empty picks and two starting-equipment options. The sheet edits `abilities` with `AbilityChips`
+(at most three), `feat` in an editor card (origin feats first, with optional note), `skills` in an editor card (at most two), `tool` in an
+editor card (equipment ref, optional note, and a "Choose one kind" `ToggleChip`), `equipment` as lettered options via the reusable
+`StartingEquipmentCard` (`components/create/page/StartingEquipmentCard.tsx`), and `description` as body text on the sheet. `controlOf` routes
+each schema problem to its control.
+
 ## The creature form
 
 `forms/creature.ts` holds the model and `forms/creature-form.tsx` the fields. The draft's `stats` are the creature's stored stats,
