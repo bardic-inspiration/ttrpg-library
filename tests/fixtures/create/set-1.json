@@ -67,6 +67,12 @@
       "silvered-chain-coat",
       "astronomers-tools",
       "garlic-braid"
+    ],
+    "species": [
+      "dwarf",
+      "human",
+      "elf",
+      "dragonborn"
     ]
   }
 }
