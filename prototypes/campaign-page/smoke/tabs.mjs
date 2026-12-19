@@ -1,6 +1,6 @@
 import { JSDOM } from 'jsdom';
 import fs from 'fs';
-const html = fs.readFileSync('new URL("../index.html", import.meta.url)','utf8');
+const html = fs.readFileSync(new URL('../index.html', import.meta.url),'utf8');
 const errs=[];
 const dom = new JSDOM(html,{url:'https://x.test/#overview',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.addEventListener('error',e=>errs.push(e.message))}});
 const w=dom.window,d=w.document;
