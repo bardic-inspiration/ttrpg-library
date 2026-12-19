@@ -57,6 +57,12 @@ export interface ClassicFormModule extends FormModuleBase {
   Form: ComponentType<FormProps>;
 }
 
+export interface MarginPanel {
+  id: string;
+  title: string;
+  Panel: ComponentType<PageProps>;
+}
+
 export interface PageFormModule extends FormModuleBase {
   layout: 'page';
   /** The entry's page, edited in place. */
@@ -65,6 +71,8 @@ export interface PageFormModule extends FormModuleBase {
   margin?: ComponentType<PageProps>;
   /** Heading for the `margin` panel; defaults to "Rules data". */
   marginTitle?: string;
+  /** Optional list of margin panels when a form has more than one (e.g. Rules data and Stat blocks). */
+  marginPanels?: MarginPanel[];
   /** The path of the control a problem's message concerns, for problem links in the margin. */
   controlOf?(message: string): string | undefined;
   /** Whether this type takes parts from the Parts bin. */

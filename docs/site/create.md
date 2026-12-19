@@ -138,14 +138,17 @@ opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
 
 ## The item form
 
-`forms/item.ts` holds the model and `forms/item-form.tsx` the fields. The draft's `stats` copy each property of `item.schema.json` by name,
-and of its parts (`ITEM_FIELDS`, `CHARGES_FIELDS`, `ITEM_SPELL_FIELDS`, `MODIFIER_FIELDS`, and the rest), so a property the model doesn't list
-is lost and the round-trip test over every library item says so. The sections, in rail order: Basics (name, summary, category, base item,
-cursed), Rarity and attunement, Charges, Spells, Effect, Modifiers, Stat blocks, and Description. The base item is a list of equipment
-refs or an `any` list with an `except` list. Choosing the `varies` rarity starts two rarity variants, a RepeatList whose line reads "Rare (+2)"; any other rarity
-writes none. A rolled charge count is text as printed. A spell is a library ref or plain text, with its charge cost, most charges,
-save DC, and attack bonus. A modifier is one effect: a single value or one per variant, with the ability, weapon, and conditions its kind uses.
-The Stat blocks section is the [stat block editor](#the-stat-block-editor).
+`forms/item.ts` holds the model and `forms/item-sheet.tsx` the [page form](#page-forms) sheet and margin panels. The draft's `stats` copy
+each property of `item.schema.json` by name, and of its parts (`ITEM_FIELDS`, `CHARGES_FIELDS`, `ITEM_SPELL_FIELDS`, `MODIFIER_FIELDS`, and
+the rest), so a property the model doesn't list is lost and the round-trip test over every library item says so. The sheet is the item page:
+the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle and
+requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Charges** (with percentiles below), **Spells**, and **Effect**.
+While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
+saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
+writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, and going from two variants to one keeps the
+first variant's values. The margin's **Rules data** panel edits `modifiers`, and its **Stat blocks** panel lists embedded creature stat
+blocks in `StatBlockEditor` cards alongside links to each of the item's `spells` that open the Spells card on that spell; More › Parts still
+takes stat blocks and spells.
 
 ## The stat block editor
 
