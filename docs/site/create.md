@@ -2,7 +2,7 @@
 
 The create page opens an entry in a form, shows its stat block as the detail page does, and checks it with the
 validator's own rules. Nothing runs on a server: a draft is an entry file in the browser's storage, and Download and Copy
-JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): condition, creature, spell,
+JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): condition, creature, feat, spell,
 and item, at `<ruleset>/create/<type>/`.
 
 ## Entry points
@@ -76,6 +76,17 @@ doesn't list is lost and the round-trip test over every library condition says s
 the condition detail template's parts in editing mode: the heading as `EditText`, the opening sentence from `conditionIntro`, and `effects` as an
 `EntryList` whose card edits each effect's name (no final period) and rules text. `summary`, `description`, and author live in the margin's Entry
 panel, and `controlOf` routes each schema problem to its control.
+
+## The feat form
+
+`forms/feat.ts` holds the model and `forms/feat-sheet.tsx` the sheet and margin panel, in the page layout (`layout: 'page'`). The draft's `stats`
+copy each property of `feat.schema.json` by name (`FEAT_FIELDS`, `FEAT_BENEFIT_FIELDS`, `FEAT_REQUIRES_FIELDS`), so a property the model doesn't
+list is lost and the round-trip test over every library feat says so. A blank draft starts as a general feat with empty body text. The sheet edits
+`category` as a `ListPick` on the type line, builds the prerequisite line from removable `level` (`Scrub` 2–20), `requires` (`AbilityChips`, score
+`Scrub`, and `or`/`and` `CycleChip` in an editor card), and `prerequisite` (`EditText`) with a `+ Prerequisite` `GhostAdd` for missing parts, edits
+body `text` or titled `benefits` (`EntryList` after "You gain the following benefits."), and toggles `repeatable` with a `ToggleChip` (dropping the
+key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
+`RulesDataEditor`, and `controlOf` routes each schema problem to its control.
 
 ## The creature form
 

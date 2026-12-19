@@ -8,9 +8,9 @@ import { roundTripLoss } from '#site/lib/create/problems.ts';
 import { fixtures, set1 } from './helpers.ts';
 
 describe('set 1 round-trips through the forms', () => {
-  it('lists 39 entries', () => {
-    expect(fixtures).toHaveLength(39);
-    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition']);
+  it('lists 44 entries', () => {
+    expect(fixtures).toHaveLength(44);
+    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat']);
   });
 
   it.each(fixtures.map((f) => [f.type, f.id, f] as const))('%s %s', (type, _id, { entry }) => {
@@ -27,6 +27,7 @@ describe.each([
   ['spell', 400],
   ['item', 400],
   ['condition', 2],
+  ['feat', 10],
 ] as const)('every library %s round-trips through its form', (type, floor) => {
   const dir = join(process.cwd(), 'content', 'dnd-5e-2024', type);
   const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
