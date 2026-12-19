@@ -36,6 +36,7 @@ import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, typ
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
+import { assignIds, draftZip } from '#site/lib/create/components.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -96,6 +97,16 @@ interface Open {
   key?: string;
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
+  /** The library entry's components, when opened with `?from=` for a parent type. */
+  originalComponents?: Entry[];
+}
+
+function attachComponentDrafts(form: FormModule, draft: Draft, entries: readonly Entry[]): Draft {
+  if (!form.components || form.components.length === 0) return draft;
+  const components = Object.fromEntries(
+    form.components.map((spec) => [spec.type, spec.toDraft(entries.filter((e) => e.type === spec.type))]),
+  );
+  return { ...draft, components };
 }
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
@@ -153,14 +164,30 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
   const draftKey = params.get('draft');
   if (draftKey) {
     const saved = loadDraft(draftKey);
-    if (saved) return { draft: loaded.form.toDraft(saved.entry), saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt }, key: draftKey };
+    if (saved) {
+      return {
+        draft: attachComponentDrafts(loaded.form, loaded.form.toDraft(saved.entry), saved.components),
+        saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt },
+        key: draftKey,
+      };
+    }
   }
   const from = params.get('from');
   if (from) {
     const response = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.json`);
     if (response.ok) {
       const original = (await response.json()) as Entry;
-      return { draft: loaded.form.toDraft(original), saved: { id: `${original.id}-copy`, createdAt: today() }, original };
+      let originalComponents: Entry[] | undefined;
+      if (loaded.form.components && loaded.form.components.length > 0) {
+        const compResponse = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.components.json`);
+        if (compResponse.ok) originalComponents = (await compResponse.json()) as Entry[];
+      }
+      return {
+        draft: attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []),
+        saved: { id: `${original.id}-copy`, createdAt: today() },
+        original,
+        ...(originalComponents && { originalComponents }),
+      };
     }
   }
   return undefined;
@@ -191,6 +218,7 @@ export default function CreatePage(props: CreatePageProps) {
   const [comparing, setComparing] = useState(false);
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  const [openCard, setOpenCard] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     (async () => {
@@ -229,11 +257,25 @@ export default function CreatePage(props: CreatePageProps) {
     return () => query.removeEventListener('change', update);
   }, []);
 
-  const entry = useMemo(
-    () => (loaded && open ? loaded.form.toEntry(open.original ? copyDraft(open.draft, loaded.form.toDraft(open.original)) : open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
-    [loaded, open, author],
+  const built = useMemo(() => {
+    if (!loaded || !open) return undefined;
+    const opened = open.original
+      ? attachComponentDrafts(loaded.form, loaded.form.toDraft(open.original), open.originalComponents ?? [])
+      : undefined;
+    const effective = opened ? copyDraft(open.draft, opened) : open.draft;
+    const meta = metaFor({ ruleset, type, name: effective.name, author, ...(open.saved && { saved: open.saved }) });
+    const rawParent = loaded.form.toEntry(effective, meta);
+    const rawComponents = (loaded.form.components ?? []).flatMap((spec) =>
+      spec.toEntries(effective.components?.[spec.type] ?? [], meta),
+    );
+    return assignIds(rawParent, rawComponents);
+  }, [loaded, open, author]);
+  const entry = built?.entry;
+  const components = built?.components ?? [];
+  const loss = useMemo(
+    () => (loaded && open?.original ? roundTripLoss(open.original, loaded.form, open.originalComponents) : []),
+    [loaded, open?.original, open?.originalComponents],
   );
-  const loss = useMemo(() => (loaded && open?.original ? roundTripLoss(open.original, loaded.form) : []), [loaded, open?.original]);
   // The bundle's schemas compile once per page, not on every edit.
   const checkContext = useMemo(() => (loaded ? contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, new Set()) : undefined), [loaded]);
   const otherNames = useMemo(
@@ -242,8 +284,8 @@ export default function CreatePage(props: CreatePageProps) {
   );
   const problems: Issue[] = useMemo(() => {
     if (!checkContext || !entry) return [];
-    return draftProblems(entry, { ...checkContext, names: otherNames }, loss);
-  }, [checkContext, otherNames, entry, loss]);
+    return draftProblems(entry, { ...checkContext, names: otherNames }, loss, components);
+  }, [checkContext, otherNames, entry, loss, components]);
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -407,20 +449,36 @@ export default function CreatePage(props: CreatePageProps) {
     </LockContext.Provider>
   ) : null;
 
-  // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
+  // Writes the draft (and its components, if any) to the store and returns its key. A first save takes a free id, so it never replaces another draft.
   const store = (): string => {
-    const stored = open.key ? entry : { ...entry, id: freeId(entry) };
-    const key = saveDraft(stored);
-    setOpen({ ...open, key, saved: { id: stored.id, createdAt: stored.meta.createdAt } });
+    const stored = open.key ? { entry, components } : assignIds({ ...entry, id: freeId(entry) }, components);
+    const key = saveDraft(stored.entry, new Date(), undefined, undefined, stored.components);
+    setOpen({ ...open, key, saved: { id: stored.entry.id, createdAt: stored.entry.meta.createdAt } });
     return key;
   };
   const save = () => showToast(`Saved ${store().split('/').pop()}`);
+  const openComponent = (() => {
+    if (!openCard || components.length === 0) return undefined;
+    if (form.componentAt) return form.componentAt(openCard, components);
+    const byRef = components.find((c) => `${c.type}/${c.id}` === openCard);
+    if (byRef) return byRef;
+    const match = /^([a-z-]+)\.(\d+)$/.exec(openCard);
+    if (match) return components.filter((c) => c.type === match[1])[Number(match[2])];
+    return undefined;
+  })();
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(entryJson(entry));
+      await navigator.clipboard.writeText(entryJson(openComponent ?? entry));
       showToast('JSON copied');
     } catch {
       showToast("Copying isn't allowed here");
+    }
+  };
+  const download = () => {
+    if (components.length > 0) {
+      downloadFile({ name: `${entry.id}.zip`, type: 'application/zip', data: new Blob([draftZip(entry, components)], { type: 'application/zip' }) });
+    } else {
+      downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) });
     }
   };
   const setAuthorText = (value: string) => {
@@ -473,7 +531,7 @@ export default function CreatePage(props: CreatePageProps) {
 
   const showParts = !isPage || Boolean(form.takesParts);
   const moreItems: MenuItem[] = [
-    { label: 'Download', onSelect: () => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) }) },
+    { label: 'Download', onSelect: download },
     { label: 'Copy JSON', onSelect: () => void copy() },
     ...(showParts ? [{ label: 'Parts', onSelect: () => setBin(true) }] : []),
     { label: 'Fork', onSelect: fork },
@@ -534,6 +592,7 @@ export default function CreatePage(props: CreatePageProps) {
                 onAuthorChange={setAuthorText}
                 problems={problems}
                 phone={phone}
+                onOpenChange={setOpenCard}
                 {...(neighboursNode && { neighbours: neighboursNode })}
               />
             </EditorEnvContext.Provider>

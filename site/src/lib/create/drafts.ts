@@ -2,6 +2,7 @@
 // `{ [key]: { entry, updatedAt } }`. Like the Collection's store, every read and write is wrapped: with storage
 // blocked, drafts last only for the page, and a store that can't be read is reset rather than thrown.
 import type { Entry } from '#site/lib/data/library.ts';
+import { assignIds } from './components.ts';
 
 /** The local storage key drafts are kept under. */
 export const DRAFTS_STORAGE_KEY = 'ttrpg-library:drafts';
@@ -14,11 +15,15 @@ export interface DraftStore {
 
 export interface SavedDraft {
   entry: Entry;
+  /** Component entries owned by this draft's parent, in order; empty for types without components. */
+  components: Entry[];
   /** An ISO timestamp. */
   updatedAt: string;
   /** The key of the draft this one was forked from (docs/site/create.md#fork-and-compare). Kept beside the entry, never in it. */
   forkOf?: string;
 }
+
+export type DraftSet = SavedDraft;
 
 export type Drafts = Record<string, SavedDraft>;
 
@@ -36,17 +41,30 @@ function browserStore(): DraftStore | null {
   }
 }
 
-const isSaved = (value: unknown): value is SavedDraft => {
+const isEntryLike = (value: unknown): value is Entry =>
+  typeof value === 'object' && value !== null && typeof (value as Partial<Entry>).id === 'string';
+
+const isSaved = (value: unknown): value is Omit<SavedDraft, 'components'> & { components?: Entry[] } => {
   if (typeof value !== 'object' || value === null) return false;
-  const { entry, updatedAt, forkOf } = value as Partial<SavedDraft>;
-  return (forkOf === undefined || typeof forkOf === 'string') && typeof updatedAt === 'string' && typeof entry === 'object' && entry !== null && typeof entry.id === 'string';
+  const { entry, components, updatedAt, forkOf } = value as Partial<SavedDraft>;
+  if (forkOf !== undefined && typeof forkOf !== 'string') return false;
+  if (typeof updatedAt !== 'string' || !isEntryLike(entry)) return false;
+  if (components !== undefined && (!Array.isArray(components) || !components.every(isEntryLike))) return false;
+  return true;
 };
 
 function parse(raw: string | null): Drafts {
   if (raw === null) return {};
   const value: unknown = JSON.parse(raw);
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('not a drafts object');
-  return Object.fromEntries(Object.entries(value).filter(([, saved]) => isSaved(saved)));
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, saved]) => isSaved(saved))
+      .map(([key, saved]) => {
+        const s = saved as Omit<SavedDraft, 'components'> & { components?: Entry[] };
+        return [key, { ...s, components: s.components ?? [] }];
+      }),
+  );
 }
 
 function read(store: DraftStore | null): Drafts {
@@ -94,18 +112,24 @@ export function freeId(entry: { ruleset: string; type: string; id: string }, sto
   return id;
 }
 
-/** Saves `entry` under its own key, and returns the key. A draft that was forked keeps its link unless `forkOf` says otherwise. */
-export function saveDraft(entry: Entry, now: Date = new Date(), store: DraftStore | null = browserStore(), forkOf?: string): string {
+/** Saves `entry` (and its `components`, if any) under its own key, and returns the key. A draft that was forked keeps its link unless `forkOf` says otherwise. */
+export function saveDraft(
+  entry: Entry,
+  now: Date = new Date(),
+  store: DraftStore | null = browserStore(),
+  forkOf?: string,
+  components: Entry[] = [],
+): string {
   const key = draftKey(entry);
   const drafts = read(store);
   const link = forkOf ?? drafts[key]?.forkOf;
-  write({ ...drafts, [key]: { entry, updatedAt: now.toISOString(), ...(link && { forkOf: link }) } }, store);
+  write({ ...drafts, [key]: { entry, components: [...components], updatedAt: now.toISOString(), ...(link && { forkOf: link }) } }, store);
   return key;
 }
 
 /**
- * Forks a saved draft: a copy of its entry under a new id (`<id>-fork`, then `-fork-2`, and so on), saved with `forkOf` set to the
- * original's key. The two edit independently afterwards. Returns the new key, or undefined when `key` isn't a saved draft.
+ * Forks a saved draft: a copy of its entry (and components, re-id'd from the fork's id) under a new id (`<id>-fork`, then `-fork-2`, and so on),
+ * saved with `forkOf` set to the original's key. The two edit independently afterwards. Returns the new key, or undefined when `key` isn't a saved draft.
  */
 export function forkDraft(key: string, now: Date = new Date(), store: DraftStore | null = browserStore()): string | undefined {
   const drafts = read(store);
@@ -114,7 +138,8 @@ export function forkDraft(key: string, now: Date = new Date(), store: DraftStore
   const base = `${source.entry.id.replace(/-fork(-\d+)?$/, '')}-fork`;
   let id = base;
   for (let n = 2; drafts[draftKey({ ...source.entry, id })]; n++) id = `${base}-${n}`;
-  return saveDraft(structuredClone({ ...source.entry, id }), now, store, key);
+  const forked = assignIds(structuredClone({ ...source.entry, id }), structuredClone(source.components));
+  return saveDraft(forked.entry, now, store, key, forked.components);
 }
 
 /** Saved drafts grouped for the menu: each draft with the forks of it after it, a fork whose original is gone standing alone. */

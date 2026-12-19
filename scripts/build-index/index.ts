@@ -10,13 +10,20 @@ import { SITE_BASE } from '#lib/site.ts';
 import { validateLibrary, type ValidationError, type ValidEntry, type ValidateOptions } from '../validate/index.ts';
 import { diagramPath } from '#lib/diagram/check.ts';
 import { MAP_TYPE } from '../validate/library.ts';
-import { entryZones, type Link } from '#lib/refs.ts';
+import { entryZones, objectRefs, type Link } from '#lib/refs.ts';
 import { loadRegistry, loadRuleset, RULESETS_ROOT } from '../validate/schema.ts';
 import { ruleNames } from '#lib/rules.ts';
 import { facetValues, type ExportBundle, type LibraryRecord } from '#lib/library-index.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { Schema, SchemaSet } from '#lib/schema-walk.ts';
 import { linkedLibrary, type Calibration, type LinkedLibrary, type RulesetModule } from '#rulesets/module.ts';
+
+export interface ComponentBundle {
+  ruleset: string;
+  type: string;
+  id: string;
+  entries: Record<string, unknown>[];
+}
 
 export interface BuildResult {
   errors: ValidationError[];
@@ -30,6 +37,8 @@ export interface BuildResult {
   files: string[];
   /** Each entry's export bundle (docs/site.md#index-build step 2), in record order. */
   bundles: ExportBundle[];
+  /** Each parent entry's listed components, in the order its stats list them (docs/site.md#index-build step 2). */
+  components: ComponentBundle[];
   /** Each calibration file (docs/site.md#index-build step 2), by ruleset and type. */
   calibration: { ruleset: string; type: string; data: Calibration }[];
 }
@@ -56,7 +65,7 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  */
 export async function buildIndex(root: string, options: BuildOptions = {}): Promise<BuildResult> {
   const { errors, warnings, entries, components, rules } = await validateLibrary(root, options);
-  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [], calibration: [] };
+  if (errors.length > 0) return { errors, warnings, records: [], files: [], bundles: [], components: [], calibration: [] };
   const registry = options.registry ?? (await loadRegistry());
   const rulesetsRoot = options.rulesetsRoot ?? RULESETS_ROOT;
   const assetsRoot = options.assetsRoot ?? dirname(resolve(root));
@@ -75,6 +84,7 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     ...rules.flatMap((data) => [...ruleNames(data)]),
     ...[...entries, ...components].map(({ entry }) => [`${entry.type}/${entry.id}`, entry.name] as [string, string]),
   ]);
+  const componentByKey = new Map(components.map((c) => [`${c.entry.ruleset}/${c.entry.type}/${c.entry.id}`, c]));
   const schemaFiles = new Map<string, Map<string, Schema>>();
   const schemasFor = async (ruleset: string, type: string): Promise<SchemaSet> => {
     let files = schemaFiles.get(ruleset);
@@ -100,12 +110,17 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     return module.deriveLinked(entry.type, `${entry.type}/${entry.id}`, entry.stats, library);
   };
 
-  const rows: { record: LibraryRecord; file: string; bundle: ExportBundle }[] = [];
+  const rows: { record: LibraryRecord; file: string; bundle: ExportBundle; components?: Record<string, unknown>[] }[] = [];
   for (const item of entries) {
     const { entry } = item;
     const derived = { ...item.derived, ...(await linkedOf(entry)) };
     const config = registry[entry.ruleset]?.types[entry.type];
     const meta = entry.meta as { createdAt: string };
+    const parentKey = `${entry.type}/${entry.id}`;
+    const owned = objectRefs(entry.stats)
+      .map((ref) => componentByKey.get(`${entry.ruleset}/${ref.ref}`))
+      .filter((c): c is NonNullable<typeof c> => c !== undefined && c.parent === parentKey)
+      .map((c) => c.entry as Record<string, unknown>);
     rows.push({
       record: {
         id: entry.id,
@@ -125,6 +140,7 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
       },
       file: item.file,
       bundle: { entry, derived: item.derived, names: namesOf(item.refs) },
+      ...(owned.length > 0 && { components: owned }),
     });
   }
 
@@ -149,13 +165,17 @@ export async function buildIndex(root: string, options: BuildOptions = {}): Prom
     records: rows.map((row) => row.record),
     files: rows.map((row) => row.file),
     bundles: rows.map((row) => row.bundle),
+    components: rows
+      .filter((row) => row.components !== undefined)
+      .map((row) => ({ ruleset: row.record.ruleset, type: row.record.type, id: row.record.id, entries: row.components! })),
   };
 }
 
 /**
  * Writes `<out>/library.json`, copies each entry's raw file to
  * `<out>/data/<ruleset>/<type>/<id>.json`, writes its export bundle beside
- * it as `<id>.export.json` (docs/site.md#index-build step 2). `data/` is cleared first, so a
+ * it as `<id>.export.json`, and writes `<id>.components.json` for every parent
+ * with components (docs/site.md#index-build step 2). `data/` is cleared first, so a
  * deleted entry leaves no stale file behind.
  */
 export async function writeIndex(root: string, out: string, result: BuildResult): Promise<void> {
@@ -166,6 +186,11 @@ export async function writeIndex(root: string, out: string, result: BuildResult)
     await mkdir(dirname(target), { recursive: true });
     await copyFile(resolve(root, result.files[i] ?? ''), target);
     await writeFile(join(dirname(target), `${record.id}.export.json`), `${JSON.stringify(result.bundles[i])}\n`);
+  }
+  for (const { ruleset, type, id, entries } of result.components) {
+    const target = join(out, 'data', ruleset, type, `${id}.components.json`);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, `${JSON.stringify(entries)}\n`);
   }
   for (const { ruleset, type, data } of result.calibration) {
     const target = join(out, 'data', ruleset, 'calibration', `${type}.json`);

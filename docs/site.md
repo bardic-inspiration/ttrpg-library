@@ -130,7 +130,10 @@ Two flags change what a facet's values are:
    library's own folder for another library; [Library root](#library-root)),
    writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
    [export.md](export.md#exporter-interface); `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`). For each type whose
+   entry and rule the entry links to, by `<type>/<id>`), and writes
+   `<id>.components.json` beside every class, subclass, and species (the array of
+   component entries the parent lists, in order, read by `?from=` on the create
+   page). For each type whose
    ruleset module implements `calibrate`, it writes
    `data/<ruleset>/calibration/<type>.json`: `{ "rows": [...], "profiles": {...} }`,
    the per-entry numbers and group profiles the create forms read.

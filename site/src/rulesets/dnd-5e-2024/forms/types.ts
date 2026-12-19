@@ -14,10 +14,19 @@ export interface Draft {
   rest: Record<string, unknown>;
   /** Fields and repeat items the tools leave alone (docs/site/create.md#locks): `ac`, `actions.1`. Kept with the draft on the page, never in the entry. */
   locks?: string[];
+  /** Component drafts keyed by component type, for parent types (class, subclass, species) that own components. */
+  components?: Record<string, unknown[]>;
 }
 
 /** The envelope fields a save writes (`lib/create/meta.ts`). */
 export type DraftMeta = Pick<Entry, 'ruleset' | 'type' | 'id' | 'author' | 'meta'>;
+
+/** One component type a parent form owns and edits alongside its own stats (docs/site/create.md#drafts). */
+export interface ComponentSpec<D = unknown> {
+  type: string;
+  toDraft(entries: Entry[]): D[];
+  toEntries(drafts: D[], meta: DraftMeta): Entry[];
+}
 
 export interface FormProps {
   draft: Draft;
@@ -45,6 +54,11 @@ interface FormModuleBase {
   blank?(): Draft;
   toDraft(entry: Entry): Draft;
   toEntry(draft: Draft, meta: DraftMeta): Entry;
+  /** Component types this parent owns and edits alongside its own stats. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  components?: ComponentSpec<any>[];
+  /** The component entry whose editor card is open, when Copy JSON should copy it instead of the parent. */
+  componentAt?(open: string, components: readonly Entry[]): Entry | undefined;
 }
 
 export interface ClassicFormModule extends FormModuleBase {
