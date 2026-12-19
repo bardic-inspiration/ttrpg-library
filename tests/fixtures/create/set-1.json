@@ -43,6 +43,11 @@
       "garrote-of-mourning-silk",
       "crown-of-the-blood-cathedral",
       "fang-of-the-first-night"
+    ],
+    "condition": [
+      "fading",
+      "fey-touched",
+      "frostbitten"
     ]
   }
 }

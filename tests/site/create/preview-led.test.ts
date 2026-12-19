@@ -9,6 +9,7 @@ import type { Registry } from '#lib/registry.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
+import type { ClassicFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { sectionOfMessage } from '#site/rulesets/dnd-5e-2024/forms/targets.ts';
 import { emptyHistory, HISTORY_LIMIT, record, redo, undo } from '#site/lib/create/history.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
@@ -16,6 +17,8 @@ import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import { fixtures } from './helpers.ts';
+
+const classicFixtures = fixtures.filter((f) => forms[f.type as keyof typeof forms]?.layout !== 'page');
 
 const lookups = lookupsFrom(JSON.parse(JSON.stringify(lookupEntries(loadRules().filter((r) => r.ruleset === 'dnd-5e-2024')))));
 const templateOf = (type: string) => templateFor((registryJson as unknown as Registry)['dnd-5e-2024']!.types[type]?.template) as StatBlockName;
@@ -26,8 +29,8 @@ const dom = (html: string) => {
 };
 
 function render(type: string, id: string, withTarget: boolean) {
-  const entry = fixtures.find((f) => f.type === type && f.id === id)!.entry;
-  const form = forms[type]!;
+  const entry = classicFixtures.find((f) => f.type === type && f.id === id)!.entry;
+  const form = forms[type as keyof typeof forms] as ClassicFormModule;
   const target = form.target?.(entry);
   const preview = renderToString(
     h(StatBlockView, {
@@ -46,7 +49,7 @@ function render(type: string, id: string, withTarget: boolean) {
 }
 
 describe('the preview’s paths', () => {
-  for (const { type, id } of fixtures) {
+  for (const { type, id } of classicFixtures) {
     it(`reach a form control from every line of ${id}`, () => {
       const { preview, controls } = render(type, id, true);
       const page = dom(preview);
@@ -71,7 +74,7 @@ describe('the preview’s paths', () => {
   });
 
   it('are absent from the static build', () => {
-    for (const { type, id } of fixtures) expect(render(type, id, false).preview, id).not.toContain('data-field');
+    for (const { type, id } of classicFixtures) expect(render(type, id, false).preview, id).not.toContain('data-field');
   });
 });
 

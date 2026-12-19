@@ -2,7 +2,7 @@
 
 The create page opens an entry in a form, shows its stat block as the detail page does, and checks it with the
 validator's own rules. Nothing runs on a server: a draft is an entry file in the browser's storage, and Download and Copy
-JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): creature, spell,
+JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): condition, creature, spell,
 and item, at `<ruleset>/create/<type>/`.
 
 ## Entry points
@@ -67,6 +67,15 @@ Page-layout primitives live in `site/src/components/create/page/` and are demons
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
+
+## The condition form
+
+`forms/condition.ts` holds the model and `forms/condition-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). As with the other models,
+the draft's `stats` copy each property of `condition.schema.json` by name (`CONDITION_FIELDS`, `CONDITION_EFFECT_FIELDS`), so a property the model
+doesn't list is lost and the round-trip test over every library condition says so. A blank draft starts with one empty effect. The sheet renders
+the condition detail template's parts in editing mode: the heading as `EditText`, the opening sentence from `conditionIntro`, and `effects` as an
+`EntryList` whose card edits each effect's name (no final period) and rules text. `summary`, `description`, and author live in the margin's Entry
+panel, and `controlOf` routes each schema problem to its control.
 
 ## The creature form
 
