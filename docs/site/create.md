@@ -99,6 +99,16 @@ editor card (equipment ref, optional note, and a "Choose one kind" `ToggleChip`)
 `StartingEquipmentCard` (`components/create/page/StartingEquipmentCard.tsx`), and `description` as body text on the sheet. `controlOf` routes
 each schema problem to its control.
 
+## The equipment form
+
+`forms/equipment.ts` holds the model and `forms/equipment-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). The draft's `stats`
+copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and the field lists for `cost`, `variants`, `weapon`, `armor`,
+`tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
+so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of
+`rules/equipment-groups.json`; changing the group calls `blockForGroup` from `rulesets/dnd-5e-2024/equipment.ts` to drop any category block
+the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). `GhostAdd` "+ Variants" starts a
+two-row variants table and clears top-level cost and weight. `controlOf` routes each schema problem to its control.
+
 ## The creature form
 
 `forms/creature.ts` holds the model and `forms/creature-form.tsx` the fields. The draft's `stats` are the creature's stored stats,

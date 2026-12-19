@@ -61,6 +61,12 @@
       "criminal",
       "feychild",
       "soldier"
+    ],
+    "equipment": [
+      "hooked-glaive",
+      "silvered-chain-coat",
+      "astronomers-tools",
+      "garlic-braid"
     ]
   }
 }
