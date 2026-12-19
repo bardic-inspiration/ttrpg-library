@@ -1,0 +1,82 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "when-the-seam-answers",
+  "name": "When the Seam Answers",
+  "summary": "A creature made of incompatible futures grows more dangerous as a live crystal array feeds it.",
+  "stats": {
+    "parts": [
+      {
+        "part": "description",
+        "text": "Silver braid runs from a low cabinet to two crystal stands bolted into the slab. The seam between them reflects the western sky, even where a smoky plate casts its shadow. A dark thumb catch sits just above the cabinet’s lever."
+      },
+      {
+        "part": "dm-guide",
+        "text": "**Draw the slab.** Use a 60-by-40-foot rectangle, with southwest at (0, 0). The quarters open onto its west edge at (0, 20), the calibration stairs onto its north edge at (30, 40), and the cairn trail onto its east edge at (60, 20). The cutoff cabinet is at (5, 20), the west and east stands at (20, 20) and (40, 20), and the Paradox appears over the seam at (30, 20). A cracked handbell lies beside the east stand. Two stone baffles at (15, 10) and (45, 30) give Half {ref:glossary/cover} to creatures sheltered behind them. Ice within 5 feet of the north or south edge is {ref:glossary/difficult-terrain}. The west and east trails stay firm. Place the party where it actually stands when a trigger is pulled. Characters approaching in response to a trigger off-screen start at their chosen entrance.\n\n**Trigger and initiative.** A full manifestation requires the lever at RUN, the silver return key seated, and both stands online. Resetting a stand or seating the key while the lever is already at RUN also triggers it if all three requirements are met. A deliberate switch, Pell’s attempted theft, or a survivor acting with the party’s consent can meet those conditions. At the trigger all bench projections dissolve. Roll initiative immediately. The Paradox has one turn each round and starts at Resonance 1. Away from a full trigger, the scene is a chance to examine the array and secure it peacefully.\n\n**Round order.** In round 1 use Resonance 1 and Glass form without increasing the score. At the start of each later round, before any turns, change form as the creature card describes. Increase Resonance by 1 unless held by a countermeasure since the previous round began. Cap it at 4 with two live stands and 2 with one. Announce the form, score and what just lit up. If a countermeasure lowers Resonance, higher-stage effects cease immediately. Suppression holds the next scheduled rise only. Multiple suppressions lower the score separately but never bank extra rounds.\n\n**Scale for the party.** For each character beyond two, add 25 to the Paradox’s current and maximum Hit Points. For two characters averaging level 8 or lower, or for a depleted party of two, start the Paradox with 25 damage and skip the natural rise in round 2. For four characters averaging level 9 or higher, it can make a third attack on its turn at Resonance 3 or 4, against a creature it hasn’t attacked that turn. Average the characters’ levels without rounding. Split attacks when the Paradox can reach multiple threats. It defends the slab and ignores creatures at 0 Hit Points."
+      },
+      {
+        "part": "roster",
+        "title": "Full manifestation",
+        "creatures": [
+          {
+            "ref": "creature/the-paradox",
+            "count": 1,
+            "show": "card"
+          },
+          {
+            "ref": "creature/shard-valley-echo",
+            "count": 1,
+            "show": "card"
+          }
+        ]
+      },
+      {
+        "part": "prose",
+        "title": "Working the array",
+        "text": "- **Ground a stand.** A character within 5 feet of a stand can use an action to line up the service notch and turn the collar if they read the service card or the west cabinet lid. Otherwise use a DC 14 Strength (Athletics) or Intelligence (Arcana) check as part of the action. A character can also use a DC 14 Dexterity check with {ref:equipment/tinkers-tools}. On a failure, the collar holds and its service notch is now obvious to that character. A stand can also be broken with effects that can target objects. Each has AC 15, 15 Hit Points, and Immunity to Poison and Psychic damage. Success or breakage takes the stand offline. During a fight lower Resonance by 1 to a minimum of 1 and apply the new cap. Hold the next rise. Taking the second stand offline ends the manifestation immediately. The Paradox can’t reset stands.\n- **Throw the cutoff.** With a full manifestation active, a character within 5 feet of the west cabinet uses an action and a DC 14 Strength (Athletics) or Intelligence (Arcana) check to press the catch and force the lever back. A character who knows the catch instruction succeeds without rolling. On a failed check the lever snaps back and the catch becomes obvious to that character. On a success, if one stand is offline and Resonance was already 1 before the action, the lever reaches PARK and ends the manifestation. Otherwise it reaches the first detent only. Lower Resonance by 1, minimum 1, and hold the next rise. Outside a full manifestation, moving the lever or withdrawing the return key in PARK each takes one action in initiative and requires no check.\n- **Use magic.** The live return feed counts as a level 4 effect for *{ref:spell/dispel-magic}*. A successful dispel targeting the cabinet lowers Resonance by 1, minimum 1, and holds the next rise. A successful dispel targeting an active stand grounds that stand as described above. A grounded stand can be reset in PARK with one action at its collar. A broken stand requires fresh parts and a day of repairs in PARK. A creative plan that breaks or grounds the feed can use the nearest rule above. Mundane tools suffice."
+      },
+      {
+        "part": "sequence",
+        "trigger": "The return feed closes with the lever at RUN and both stands online. The seam makes a sound like two doors slamming at once.",
+        "stages": [
+          {
+            "name": "1. Uncertain Form",
+            "loop": "Use the current form from the Paradox’s card. In Glass and Hollow it can reach across the slab with ranged attacks. In Rime it closes in with fists. Describe the plates, ice or empty coats before anyone spends an action.",
+            "transition": "At Resonance 2 the silver braid goes taut and an impact sounds a moment before it lands."
+          },
+          {
+            "name": "2. Causality Reversal",
+            "loop": "Add Causality Reversal from the creature’s card. Track a single use for the entire combat, even if the score falls and later rises again. It can interrupt a hit or a successful save after the result is announced, before damage or effects. Replacing a roll in advance, such as with Portent, leaves no roll for this power to repeat.",
+            "transition": "At Resonance 3 the east stand splits its reflection in two."
+          },
+          {
+            "name": "3. Branching Futures",
+            "loop": "The first time the Paradox starts its turn at Resonance 3 or 4, one echo appears in an unoccupied space within 5 feet of the east stand of the DM’s choice. If there is no space, wait until there is. It takes one turn immediately after that turn and after each later turn of the Paradox. It moves and makes at most one Splinter Touch attack and has no Reaction. It may wear a PC’s face, but uses only its own card. It vanishes immediately if the score falls below 3. A destroyed or dismissed echo never returns in this fight.",
+            "transition": "At Resonance 4 the baffles throw shadows in two directions, and a strip of slab lights up."
+          },
+          {
+            "name": "4. Feedback Spiral",
+            "loop": "Each hit by the Paradox deals an extra 1d6 Force damage. When the round begins at or rises to Resonance 4, mark either the east–west strip between 5 and 15 feet north of the south edge, or the parallel strip between 25 and 35 feet north of that edge. Announce which strip is lit. At the end of that round, if Resonance is still 4, each creature in the marked strip except the Paradox and its echo makes a DC 14 Dexterity saving throw, taking 2d6 Force damage on a failure or half as much on a success. Creatures can move out of the strip or suppress the array to cancel the pulse. Choose the marked strip anew each round."
+          }
+        ],
+        "victory": "At 0 Hit Points the Paradox collapses into quartz grit and the load trips the lever to PARK. Grounding both stands trips it as well. Successfully using the cutoff under the stated conditions parks it directly. Any surviving echo disappears and all array hazards end. If every creature except the manifestations leaves the laboratory and calibration station for a full minute, the feed overheats and trips to PARK, destroying the live tracing on the plates. The Paradox and echo stay on the slab and dissolve when the feed trips."
+      }
+    ],
+    "setIn": {
+      "ref": "map/shard-valley-expedition-camp",
+      "zone": "resonance-laboratory"
+    },
+    "environment": {
+      "multiplier": 1.25,
+      "note": "Ice constrains movement and a charged strip can hit multiple characters at Resonance 4. The score holds at lower stages when the party works the cutoff or the stands."
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

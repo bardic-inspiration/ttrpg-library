@@ -1,0 +1,147 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "the-paradox",
+  "name": "The Paradox",
+  "summary": "A shifting aberration that changes its defenses and breaks into echoes when fed by a crystal array.",
+  "description": "The thing in the crystal has no shape of its own. A body of clear plates gives way to a hunched mass of ice. Then comes a row of empty coats, all speaking in a single borrowed voice.",
+  "stats": {
+    "size": [
+      "large"
+    ],
+    "creatureType": "aberration",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 15,
+      "note": "shifting body"
+    },
+    "hitDice": 16,
+    "speed": {
+      "walk": 35
+    },
+    "abilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 16,
+      "int": 8,
+      "wis": 14,
+      "cha": 10
+    },
+    "saveProficiencies": [
+      "con"
+    ],
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "understood": [
+        "Common"
+      ],
+      "spoken": []
+    },
+    "cr": 7,
+    "traits": [
+      {
+        "name": "Uncertain Form",
+        "kind": "other",
+        "text": "The Paradox starts combat in Glass form. At the start of each later round before any turns, it cycles from Glass to Rime to Hollow, then back to Glass. Each form changes its appearance, grants one damage {ref:glossary/resistance}, and determines which attack it can use. It loses the prior form’s Resistance when it changes form."
+      },
+      {
+        "name": "Glass Form",
+        "kind": "other",
+        "text": "Clear plates hinge over a silhouette. The Paradox has Resistance to Cold damage and uses Splinter."
+      },
+      {
+        "name": "Rime Form",
+        "kind": "other",
+        "text": "A thick crust of ice gathers into shoulders. The Paradox has Resistance to Slashing damage and uses Rime Fist."
+      },
+      {
+        "name": "Hollow Form",
+        "kind": "other",
+        "text": "A row of empty coats shares one shadow. The Paradox has Resistance to Psychic damage and uses Borrowed Voice."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "The Paradox makes two attacks with the attack of its current form."
+      },
+      {
+        "name": "Splinter",
+        "kind": "melee-or-ranged-attack",
+        "ability": "str",
+        "reach": 10,
+        "range": {
+          "normal": 30,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "force"
+          }
+        ]
+      },
+      {
+        "name": "Rime Fist",
+        "kind": "melee-attack",
+        "ability": "str",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "1d6",
+            "type": "cold"
+          }
+        ]
+      },
+      {
+        "name": "Borrowed Voice",
+        "kind": "melee-or-ranged-attack",
+        "ability": "str",
+        "reach": 10,
+        "range": {
+          "normal": 30,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "psychic"
+          },
+          {
+            "dice": "1d6",
+            "type": "force"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Causality Reversal",
+        "kind": "other",
+        "text": "**Trigger:** A creature the Paradox can see within 30 feet hits it with an attack roll or succeeds on a saving throw against the Paradox or its array. The triggering d20 result must have been rolled and must be eligible for a reroll. **Response:** At Resonance 2 or higher, the Paradox forces the creature to repeat the entire roll before resolving its effects. Apply the original modifiers and any original Advantage or Disadvantage. Use the new result. A feature such as Portent that replaced the original roll before it was made leaves no eligible roll. This Reaction can be used once per combat."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
