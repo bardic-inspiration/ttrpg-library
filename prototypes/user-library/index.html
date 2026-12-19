@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Library and Submissions prototypes</title>
+<meta name="claude:search" content="Clickable prototypes of two pages for a tabletop content library: a personal library where an author tracks autosaved drafts and finished entries and submits them for publication, and a moderators' submissions queue with approve, comment and reject. Warm paper-and-ink reference-book styling with a dark contents sidebar. A content review workflow mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@400;500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --desk:#ece6da;--sheet:#fdfbf6;--raised:#f5f0e5;--inset:#ede6d7;
+  --ink:#1f1c18;--ink2:#554f46;--muted:#6b6458;--ctl:#857865;
+  --rule:#e4dccd;--rule2:#cdc2ad;--accent:#8a1c1c;--focus:#2b67a8;
+  --bind:#1c2624;--bind2:#24302d;--bindrule:#34413d;--bindtext:#e6dfd1;--bindmuted:#a3aba2;--gilt:#c9a24f;
+  --moss:#2f6b3a;--sea:#1f5f8b;--rust:#7a4719;
+  --serif:'Alegreya','Iowan Old Style',Georgia,serif;
+  --sc:'Alegreya SC','Alegreya',Georgia,serif;
+  --sans:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
+  --shadow:0 1px 0 rgb(60 45 20 / .06),0 10px 30px -18px rgb(60 45 20 / .35);
+  --float:0 18px 50px -12px rgb(30 22 10 / .38),0 2px 6px rgb(30 22 10 / .12);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.45 var(--serif);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+
+/* Prototype strip: not part of the design */
+.proto{background:#3a3226;color:#f3ece0;font:14px var(--sans);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 16px}
+.proto b{font-weight:700}
+.proto .seg{background:#2a241b;border-color:#5a4e3c}
+.proto .seg button{color:#e8dfcf}
+.proto .seg button[aria-pressed=true]{background:#f3ece0;color:#2a241b}
+.proto .note{color:#cbbfa9;margin-left:auto}
+
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+@container (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.only-wide-shell{display:none!important}.menuBtn{display:inline-flex!important}}
+.screen{container-type:inline-size}
+.stage{position:relative}
+.stage.phone{width:min(392px,calc(100vw - 16px));height:min(820px,calc(100vh - 90px));margin:18px auto 40px;border:10px solid #1c1a17;border-radius:38px;box-shadow:0 24px 60px -20px rgb(30 22 10 / .55);transform:translateZ(0);overflow:hidden;background:var(--desk)}
+.stage.phone .screen{height:100%;overflow:auto;overscroll-behavior:contain}
+.stage.phone .side{height:auto}
+.menuBtn{display:none;width:40px;height:40px;border:0;background:none;border-radius:8px;cursor:pointer;align-items:center;justify-content:center;font:20px var(--sans);flex:none}
+.menuBtn:hover{background:var(--raised)}
+.only-phone{display:none!important}
+@container (max-width:600px){.only-phone{display:inline-flex!important}select.only-phone{display:block!important}.only-wide{display:none!important}}
+.navscrim{position:fixed;inset:0;background:rgb(25 20 12 / .4);z-index:45}
+.navdrawer{position:fixed;left:0;top:0;bottom:0;width:min(300px,86%);z-index:46;overflow:auto;box-shadow:var(--float)}
+.navdrawer .side{display:block!important;position:static;height:auto;min-height:100%}
+.acct{padding:4px 22px 14px;border-bottom:1px solid var(--bindrule);margin-bottom:6px}
+.acct .who{color:var(--bindmuted);font-size:13px;padding:4px 0 6px}
+
+/* Contents sidebar */
+.side{background:var(--bind);color:var(--bindtext);font:15px/1.3 var(--sans);padding:18px 0 40px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font:500 24px var(--serif);padding:4px 22px 18px;color:var(--bindtext)}
+.brand small{display:block;font:12px var(--sans);color:var(--bindmuted)}
+.side h2{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--bindmuted);margin:18px 22px 6px}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;align-items:center;gap:9px;padding:6px 22px;text-decoration:none;color:var(--bindtext);position:relative}
+.side a:hover{background:var(--bind2)}
+.side a[aria-current=page]{background:var(--bind2)}
+.side a[aria-current=page]::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--gilt)}
+.side .sw{width:9px;height:9px;border-radius:2px;flex:none}
+.side .n{margin-left:auto;color:var(--bindmuted);font-size:13px;font-variant-numeric:tabular-nums}
+.side .new{font:700 10px var(--sans);letter-spacing:.06em;color:var(--bind);background:var(--gilt);border-radius:3px;padding:1px 5px;margin-left:auto}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sheet) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:8px 20px}
+.bar__in{max-width:1080px;margin:auto;display:flex;gap:10px;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--rule2);border-radius:12px;padding:7px 14px;font:15px var(--sans);color:var(--muted);max-width:560px}
+.pill{background:var(--sheet);border:1px solid var(--rule2);border-radius:7px;padding:6px 12px;font:15px var(--sans);min-height:38px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font:700 14px var(--sans);border:0;cursor:pointer;position:relative}
+.av .dot{position:absolute;top:-3px;right:-5px}
+.menu{position:absolute;right:0;top:46px;width:230px;background:var(--sheet);border:1px solid var(--rule2);border-radius:10px;box-shadow:var(--float);padding:6px;font:15px var(--sans);z-index:30}
+.menu a,.menu button{display:flex;width:100%;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;text-decoration:none;border:0;background:none;cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover{background:var(--raised)}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
+.menu .who{padding:8px 10px 6px;color:var(--muted);font-size:13px}
+.menu .n{margin-left:auto}
+
+.wrap{max-width:1080px;margin:auto;padding:22px 20px 80px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;box-shadow:var(--shadow);padding:34px 44px 40px}
+
+/* Page head */
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--rule2);position:relative}
+.head::after{content:'';position:absolute;left:0;bottom:-1px;width:70px;height:3px;background:var(--accent)}
+.head h1{font:500 clamp(34px,4vw,46px)/1.05 var(--serif);letter-spacing:-.01em}
+.head .count{font:15px var(--sans);color:var(--muted);margin-top:6px}
+.head .links{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:15px var(--sans)}
+.link{color:var(--focus);text-decoration:none;font:15px var(--sans);background:none;border:0;cursor:pointer;padding:0}
+.link:hover{text-decoration:underline}
+
+.btn{border:1px solid var(--rule2);background:var(--sheet);border-radius:7px;padding:5px 12px;font:15px var(--sans);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ctl)}
+.btn--ink{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.btn--ink:hover{background:#000}
+.btn--ok{background:var(--moss);border-color:var(--moss);color:#fff}
+.btn--quiet{border-color:transparent;background:none;color:var(--ink2)}
+.btn--quiet:hover{background:var(--raised);border-color:transparent}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.icon{width:36px;padding:0;justify-content:center}
+
+.badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font:700 12px var(--sans)}
+
+/* Section heads like the stat block's */
+.sbh{font:500 22px var(--sc);color:var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);margin:30px 0 8px;padding-bottom:3px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sbh small{font:15px var(--sans);color:var(--muted)}
+.sbh .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Segmented and selects */
+.seg{display:inline-flex;border:1px solid var(--rule2);border-radius:8px;padding:2px;background:var(--raised);font:14px var(--sans);flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:6px;padding:5px 11px;cursor:pointer;min-height:32px;color:var(--ink2);display:inline-flex;gap:6px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.seg .c{color:var(--muted);font-variant-numeric:tabular-nums}
+.sel{border:1px solid var(--rule2);background:var(--sheet);border-radius:7px;padding:5px 30px 5px 10px;font:14px var(--sans);min-height:36px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ctl) 50%),linear-gradient(135deg,var(--ctl) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+
+/* Drafts: plain links */
+.drafts{list-style:none;margin:0;padding:0}
+.drafts li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.drafts li.fork{padding-left:22px}
+.drafts li.fork::before{content:'└';color:var(--ctl);font:14px var(--sans);margin-left:-16px;width:10px}
+.drafts a{font:500 18px var(--serif);text-decoration:none}
+.drafts a:hover{text-decoration:underline;color:var(--accent)}
+.drafts .meta{font:14px var(--sans);color:var(--muted)}
+.drafts .x{margin-left:auto}
+.sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
+.empty{font:15px var(--sans);color:var(--muted);padding:10px 0}
+
+/* Ledger */
+.ledger{list-style:none;margin:0;padding:0}
+.row{border-bottom:1px solid var(--rule)}
+.row__main{display:grid;grid-template-columns:minmax(0,1fr) 150px 220px;gap:6px 16px;align-items:center;padding:10px 0}
+.row__name{display:flex;align-items:center;gap:10px}
+.row__name a{font:500 19px var(--serif);text-decoration:none}
+.row__name a:hover{text-decoration:underline;color:var(--accent)}
+.row__sub{font:14px var(--sans);color:var(--muted);margin-left:20px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row__sub .warn{color:var(--accent)}
+.row__act{display:flex;justify-content:flex-end;gap:6px;align-items:center;position:relative}
+.row__more{position:absolute;right:0;top:42px;z-index:10;width:210px}
+
+/* Status tags */
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);padding:2px 9px;border-radius:999px;border:1px solid var(--rule2);color:var(--ink2);background:var(--sheet);white-space:nowrap}
+.tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ctl)}
+.tag.saved::before{background:var(--ctl)}
+.tag.pending{border-color:color-mix(in srgb,var(--sea) 40%,transparent);color:var(--sea)}.tag.pending::before{background:var(--sea)}
+.tag.changes{border-color:color-mix(in srgb,var(--rust) 45%,transparent);color:var(--rust);background:#f8eee1}.tag.changes::before{background:var(--rust)}
+.tag.approved{border-color:color-mix(in srgb,var(--moss) 40%,transparent);color:var(--moss)}.tag.approved::before{background:var(--moss);animation:pulse 1.2s infinite}
+.tag.published{border-color:var(--moss);color:#fff;background:var(--moss)}.tag.published::before{background:#fff}
+.tag.rejected{color:var(--muted);background:var(--raised)}.tag.rejected::before{background:var(--accent)}
+.tag.withdrawn{color:var(--muted)}
+.tag.unpublishing{border-color:color-mix(in srgb,var(--rust) 45%,transparent);color:var(--rust)}.tag.unpublishing::before{background:var(--rust);animation:pulse 1.2s infinite}
+.tag.unpublished{color:var(--muted);background:var(--raised)}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.tag.approved::before{animation:none}}
+
+/* Expanded panel under a row */
+.panel{margin:0 0 14px 20px;padding:14px 16px;background:var(--raised);border:1px solid var(--rule);border-radius:8px;font:15px/1.45 var(--sans)}
+.thread{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
+.ev .who{font-weight:700;color:var(--ink)}
+.ev .when{color:var(--muted);font-size:13px;margin-left:6px;font-weight:400}
+.ev .what{grid-column:2;color:var(--ink2)}
+.ev .body{grid-column:2;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:16px/1.45 var(--serif);color:var(--ink)}
+.ev .mark{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--ctl)}
+.ev.mod .mark{background:var(--accent)}
+.reply{display:grid;gap:8px;margin-top:12px}
+.reply textarea{width:100%;min-height:70px;border:1px solid var(--rule2);border-radius:7px;padding:8px 10px;background:var(--sheet);font:16px/1.45 var(--serif);resize:vertical}
+.reply .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reply label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.reply input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule2);background:var(--sheet);border-radius:999px;padding:3px 10px;font:13px var(--sans);cursor:pointer}
+.chip:hover{border-color:var(--ctl)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.confirm p{flex:1 1 260px}
+.warnbox{color:var(--accent);font-size:14px;margin-top:6px}
+
+/* Submissions row */
+.subrow .row__main{grid-template-columns:minmax(0,1fr) 160px auto}
+.subrow .row__act .btn{min-width:0}
+.vtag{font:12px var(--sans);color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 5px}
+.ok{color:var(--moss)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:16px 0 4px}
+.topseg{margin-top:18px}
+.lede{font:15px var(--sans);color:var(--muted);margin-top:8px}
+
+/* Review drawer */
+.scrim{position:fixed;inset:0;background:rgb(25 20 12 / .35);z-index:40;display:flex;justify-content:flex-end}
+.drawer{background:var(--sheet);width:min(560px,100%);height:100%;overflow:auto;box-shadow:var(--float);padding:22px 28px 40px}
+.drawer h2{font:500 34px/1.05 var(--serif);margin:6px 0 2px}
+.drawer .tl{font-style:italic;color:var(--ink2)}
+.drawer .dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:14px 0}
+.drawer dt{font:700 16px var(--sc);color:var(--accent)}
+.drawer dd{margin:0}
+.diff{background:#f8eee1;border-left:3px solid var(--rust);padding:1px 6px}
+.drawer .dhead{display:flex;gap:8px;align-items:center;justify-content:space-between;font:14px var(--sans);color:var(--muted)}
+.drawer .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);font:15px var(--sans);padding:10px 14px;border-radius:8px;box-shadow:var(--float);display:flex;gap:14px;align-items:center;z-index:60}
+.toast button{background:none;border:0;color:#f0d79a;font-weight:700;cursor:pointer;padding:0}
+.foot{font:13px var(--sans);color:var(--muted);margin-top:18px}
+.stub{font:15px var(--sans);color:var(--muted);padding:16px 0}
+
+/* Responsive: kept last so it wins over the base rules above */
+@container (max-width:760px){
+  .row__main,.subrow .row__main{grid-template-columns:minmax(0,1fr) auto}
+  .row__main .st{grid-column:1;grid-row:2;margin-left:20px}
+  .row__main .row__act{grid-column:2;grid-row:1/span 2}
+}
+@container (max-width:700px){.sheet{padding:22px 16px 28px}.wrap{padding:12px 8px 60px}}
+@container (max-width:600px){
+  .bar{padding:6px 8px}.search{padding:7px 10px}.search .long{display:none}
+  .sheet{padding:18px 14px 26px;border-radius:0;border-left:0;border-right:0}.wrap{padding:0 0 60px}
+  .head .links{margin-left:0;width:100%;justify-content:space-between}
+  .sbh{margin-top:24px}.sbh .r{margin-left:0;width:100%}.sbh .r .sel{flex:1}
+  .btn{min-height:44px}.icon{width:44px}.seg button{min-height:40px}
+  .drafts li{flex-wrap:wrap;gap:2px 10px;padding:8px 0}.drafts .meta{order:3;width:100%;margin-left:20px}
+  .drafts li.fork .meta{margin-left:20px}
+  .row__name a{font-size:18px}
+  .panel{margin-left:0;padding:12px}
+  .topseg .seg{display:flex;width:100%}.topseg .seg button{flex:1;justify-content:center}
+  .drawer{width:100%;padding:16px 18px 40px}
+  .toast{left:12px;right:12px;transform:none;bottom:14px}
+  .reply .acts .btn{flex:1}
+  .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .filters .sel{width:100%;min-width:0}
+  .filters select.only-phone{grid-column:1/-1}
+  .subrow .row__main{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  .subrow .row__main>div:first-child{flex:1 1 100%;min-width:0}
+  .subrow .row__main .st{margin-left:20px}
+  .subrow .row__main .row__act{flex:1 1 100%;display:flex;gap:8px;justify-content:stretch}
+  .subrow .row__main .row__act:empty{display:none}
+  .subrow .row__main .row__act .btn{flex:1 1 0;justify-content:center}
+  .subrow .row__main .row__act>span{flex:1 1 100%}
+  .row__sub{margin-left:20px}
+}
+</style>
+</head>
+<body>
+<div class="proto" role="region" aria-label="Prototype controls">
+  <span><b>Prototype</b> · Page</span>
+  <div class="seg" id="pageSeg"></div>
+  <span>View as</span>
+  <div class="seg" id="asSeg"></div>
+  <span>Frame</span>
+  <div class="seg" id="frameSeg"></div>
+  <span class="note">Actions on one page show up on the other. Sample data.</span>
+</div>
+<div class="stage" id="stage"><div class="screen" id="screen">
+<div class="shell">
+  <nav class="side" aria-label="Contents" id="side"></nav>
+  <div>
+    <header class="bar"><div class="bar__in">
+      <button class="menuBtn" type="button" data-act="nav" aria-label="Contents">☰</button>
+      <div class="search">⌕ Search<span class="long"> creatures, spells, items, rules</span>…</div>
+      <span style="flex:1"></span>
+      <button class="pill" type="button">Collection</button>
+      <div style="position:relative" class="only-wide-shell">
+        <button class="av" type="button" id="avBtn" aria-haspopup="true" aria-expanded="false"></button>
+        <div class="menu" id="avMenu" hidden></div>
+      </div>
+    </div></header>
+    <main class="wrap"><div class="sheet" id="page"></div></main>
+  </div>
+</div>
+</div>
+<div id="layer"></div>
+</div>
+
+<script>
+{
+const TYPES={creature:['Creature','#8a1c1c'],spell:['Spell','#1f5f8b'],item:['Magic item','#6b3fa0'],class:['Class','#2b6748'],subclass:['Subclass','#8a3926'],feat:['Feat','#7a3858'],species:['Species','#7a4719']};
+const USERS={reif:{name:'Reif',handle:'bardic-inspiration',init:'R',role:'user'},morgan:{name:'Morgan',handle:'morgan',init:'M',role:'moderator'},quill:{name:'Quill',handle:'quillfeather'},dun:{name:'Dunmore',handle:'dunmore'},hollow:{name:'Hollow',handle:'hollowbard'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let NOW=0; // minutes from the start
+const ago=m=>{const d=NOW-m;if(d<1)return'just now';if(d<60)return d+' min ago';if(d<1440)return Math.round(d/60)+' h ago';const n=Math.round(d/1440);return n===1?'yesterday':n+' days ago'};
+
+// Entries: draft = never saved; saved = has a saved copy; dirty = working copy newer than saved
+let entries=[
+ {id:'e1',owner:'reif',name:'Bogwine Sprite',type:'creature',draft:true,at:-4},
+ {id:'e2',owner:'reif',name:'Ashen Tithe',type:'spell',draft:true,at:-190},
+ {id:'e3',owner:'reif',name:'Ashen Tithe (fork)',type:'spell',draft:true,at:-200,forkOf:'e2'},
+ {id:'e4',owner:'reif',name:'Fenlight Matriarch',type:'creature',at:-60,problems:0},
+ {id:'e5',owner:'reif',name:'Lantern of Low Tides',type:'item',at:-1500,problems:0,dirty:true},
+ {id:'e6',owner:'reif',name:'Fenwarden',type:'class',at:-2900,problems:3},
+ {id:'e7',owner:'reif',name:'Fenlight Beacon',type:'spell',at:-4400,problems:0},
+ {id:'e8',owner:'reif',name:'Mirewright',type:'subclass',at:-5800,problems:0},
+ {id:'e9',owner:'reif',name:'Reedcloak',type:'item',at:-20000,problems:0,published:true,rating:'★ 4.2 · 6 reviews'},
+ {id:'e10',owner:'reif',name:'Tidebound Oath',type:'feat',at:-9000,problems:0},
+ {id:'e11',owner:'quill',name:'Gloamhound',type:'creature',at:-300,problems:0},
+ {id:'e12',owner:'dun',name:'Cinderwick Candle',type:'item',at:-700,problems:0},
+ {id:'e13',owner:'hollow',name:'Chorus of Rust',type:'spell',at:-2000,problems:0},
+ {id:'e14',owner:'quill',name:'Barrow Lantern',type:'item',at:-3000,problems:0},
+ {id:'e15',owner:'dun',name:'Stonewake',type:'species',at:-12000,problems:0}
+];
+const ev=(who,kind,at,body)=>({who,kind,at,body});
+let subs=[
+ {id:'s1',entry:'e7',version:1,kind:'new',status:'pending',at:-4300,events:[ev('reif','submitted',-4300)]},
+ {id:'s2',entry:'e8',version:1,kind:'new',status:'changes',at:-5700,events:[ev('reif','submitted',-5700),ev('morgan','changes',-2600,'The level 6 feature reads as stronger than the 2024 subclasses at that level. Could Bog Step use a bonus action rather than no action?')]},
+ {id:'s3',entry:'e9',version:1,kind:'new',status:'published',at:-25000,events:[ev('reif','submitted',-25000),ev('morgan','approved',-24000),ev('system','published',-23990)]},
+ {id:'s4',entry:'e10',version:1,kind:'new',status:'rejected',at:-9000,events:[ev('reif','submitted',-9000),ev('morgan','rejected',-8000,'This repeats the SRD feat Mage Initiate almost word for word. Original content only, per the guidelines.')]},
+ {id:'s5',entry:'e11',version:1,kind:'new',status:'pending',at:-280,events:[ev('quill','submitted',-280)]},
+ {id:'s6',entry:'e12',version:2,kind:'new',status:'pending',at:-650,events:[ev('dun','submitted',-3000),ev('morgan','changes',-2000,'Charges and rarity disagree: 7 charges reads as very rare.'),ev('dun','resubmitted',-650,'Dropped to 3 charges.')],changed:['Charges 7 → 3']},
+ {id:'s7',entry:'e13',version:1,kind:'new',status:'pending',at:-1900,events:[ev('hollow','submitted',-1900)],collision:'A library spell is already named Chorus of Rust (by dunmore).'},
+ {id:'s8',entry:'e14',version:1,kind:'update',status:'approved',at:-2900,events:[ev('quill','submitted',-2900),ev('morgan','approved',-30)],changed:['Light radius 20 ft. → 30 ft.']},
+ {id:'s9',entry:'e15',version:1,kind:'new',status:'published',at:-12000,events:[ev('dun','submitted',-12000),ev('morgan','approved',-11000),ev('system','published',-10990)]}
+];
+
+const H0=location.hash.slice(1);
+let state={frame:H0.endsWith('-phone')?'phone':'desktop',nav:false,page:H0.startsWith('submissions')?'submissions':'library',as:H0.startsWith('submissions')?'morgan':'reif',libFilter:'all',libType:'',open:{},more:null,subStatus:'pending',subUser:'',subType:'',drawer:null,menu:false,tab:'submissions'};
+const E=id=>entries.find(e=>e.id===id);
+const latestSub=id=>subs.filter(s=>s.entry===id).sort((a,b)=>b.version-a.version||b.at-a.at)[0];
+const STATUS={saved:'Saved',pending:'Pending review',changes:'Changes requested',approved:'Approved',published:'Published',rejected:'Rejected',withdrawn:'Saved',unpublishing:'Unpublishing',unpublished:'Unpublished'};
+function entryStatus(e){
+  if(e.draft)return'draft';
+  const s=latestSub(e.id);
+  if(!s||s.status==='withdrawn')return e.published?'published':'saved';
+  if(s.status==='unpublished')return'saved';
+  if(s.kind==='unpublish')return'unpublishing';
+  if(s.kind==='update'&&s.status!=='published'&&s.status!=='approved'&&e.published&&s.status==='rejected')return'published';
+  return s.status;
+}
+const tag=st=>`<span class="tag ${st}">${STATUS[st]||st}</span>`;
+const sw=t=>`<span class="sw" style="background:${TYPES[t][1]}" aria-hidden="true"></span>`;
+const isMod=()=>USERS[state.as].role==='moderator';
+
+let toastT;
+function toast(msg,undo){
+  clearTimeout(toastT);
+  const L=document.getElementById('layer');
+  L.querySelector('.toast')?.remove();
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button">Undo</button>':''}`;
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.remove();render()};
+  L.appendChild(t);toastT=setTimeout(()=>t.remove(),5000);
+}
+
+/* Shell */
+function side(){
+  const mine=entries.filter(e=>e.owner==='reif');
+  const pend=subs.filter(s=>s.status==='pending').length;
+  const ch=[['creature','Creatures',312],['spell','Spells',341],['item','Magic Items',268]];
+  const cl=[['class','Classes',13],['subclass','Subclasses',49],['species','Species',10],['feat','Feats',17]];
+  const L=(t,l,n)=>`<li><a href="#" onclick="return false"><span class="sw" style="background:${TYPES[t][1]}"></span>${l}<span class="n">${n}</span></a></li>`;
+  const you=state.as==='reif'
+    ?`<li><a href="#library" ${state.page==='library'?'aria-current="page"':''}>Your library<span class="n">${mine.length}</span></a></li>`
+    :`<li><a href="#library" ${state.page==='library'?'aria-current="page"':''}>Your library<span class="n">0</span></a></li>`;
+  return `<div class="brand">Library 5e<small>D&amp;D 5e (2024)</small></div>
+  <ul><li><a href="#" onclick="return false">Library home</a></li>${you}
+  ${isMod()?`<li><a href="#submissions" ${state.page==='submissions'?'aria-current="page"':''}>Moderation<span class="n">${pend}</span></a></li>`:''}</ul>
+  <h2>Bestiary &amp; Magic</h2><ul>${ch.map(c=>L(...c)).join('')}</ul>
+  <h2>Characters</h2><ul>${cl.map(c=>L(...c)).join('')}</ul>
+  <h2>Rules</h2><ul><li><a href="#" onclick="return false">Playing the Game<span class="n">9</span></a></li><li><a href="#" onclick="return false">Rules Glossary<span class="n">26</span></a></li></ul>`;
+}
+function navDrawer(){
+  const u=USERS[state.as];const pend=subs.filter(s=>s.status==='pending').length;
+  return `<div class="navscrim" data-act="closenav"></div><div class="navdrawer" role="dialog" aria-label="Contents"><nav class="side"><div class="acct"><div class="who">Signed in as ${esc(u.name)} · @${esc(u.handle)}</div><ul><li><a href="#" onclick="return false">Profile</a></li>${isMod()?`<li><a href="#submissions" data-act="navgo" data-v="submissions">Moderation<span class="n">${pend+2}</span></a></li>`:''}<li><a href="#" onclick="return false">Sign out</a></li></ul></div>${side().replace(/href="#(library|submissions)"/g,'href="#$1" data-act="navgo" data-v="$1"')}</nav></div>`;
+}
+function avMenu(){
+  const u=USERS[state.as];const pend=subs.filter(s=>s.status==='pending').length;
+  return `<div class="who">Signed in as ${esc(u.name)} · @${esc(u.handle)}</div>
+  <a href="#" onclick="return false">Profile</a>
+  <a href="#library">Your library</a>
+  ${isMod()?`<a href="#submissions">Moderation <span class="n badge">${pend+2}</span></a>`:''}
+  <hr><a href="#" onclick="return false">Sign out</a>`;
+}
+
+/* User Library */
+function library(){
+  const me=state.as;
+  const mine=entries.filter(e=>e.owner===me);
+  const drafts=mine.filter(e=>e.draft).sort((a,b)=>b.at-a.at);
+  const done=mine.filter(e=>!e.draft).sort((a,b)=>lastChange(b)-lastChange(a));
+  const groups={all:()=>true,progress:e=>['saved','changes'].includes(entryStatus(e)),review:e=>['pending','approved'].includes(entryStatus(e)),published:e=>entryStatus(e)==='published'};
+  const counts=Object.fromEntries(Object.keys(groups).map(k=>[k,done.filter(groups[k]).length]));
+  const shown=done.filter(groups[state.libFilter]).filter(e=>!state.libType||e.type===state.libType);
+  const pubN=done.filter(e=>entryStatus(e)==='published').length;
+  const types=[...new Set(done.map(e=>e.type))];
+  const roots=drafts.filter(d=>!d.forkOf||!drafts.some(x=>x.id===d.forkOf));
+  const ordered=roots.flatMap(r=>[r,...drafts.filter(d=>d.forkOf===r.id)]);
+  if(!mine.length)return `<div class="head"><div><h1>Your library</h1><p class="count">Nothing here yet.</p></div></div><p class="empty" style="margin-top:16px">${isMod()?'Moderators keep their own entries here too. Morgan has none in this sample; switch View as to Reif.':'Anything you start in a create form appears here.'}</p>`;
+  return `
+  <div class="head">
+    <div><h1>Your library</h1>
+    <p class="count">${drafts.length} drafts · ${done.length} entries · ${pubN} published</p></div>
+    <div class="links">
+      <div style="position:relative"><button class="btn" type="button" data-act="newmenu" aria-expanded="${state.more==='new'}">New ▾</button>
+      ${state.more==='new'?`<div class="menu row__more" style="left:0;right:auto">${Object.entries(TYPES).map(([k,[l,c]])=>`<button type="button" data-act="fake" data-msg="Opens the ${l.toLowerCase()} form">${sw(k)} ${l}</button>`).join('')}</div>`:''}</div>
+      <button class="link" type="button" data-act="fake" data-msg="Opens the Library at Magic Items filtered to author bardic-inspiration">Your published entries in the Library →</button>
+    </div>
+  </div>
+
+  <h2 class="sbh">Drafts <small>autosaved, only you can see them</small></h2>
+  ${ordered.length?`<ul class="drafts">${ordered.map(d=>`<li class="${d.forkOf?'fork':''}">${sw(d.type)}<a href="#" data-act="fake" data-msg="Opens ${esc(d.name)} in the create form">${esc(d.name)}</a><span class="meta">${TYPES[d.type][0]} · autosaved ${ago(d.at)}</span><button class="btn btn--quiet icon x" type="button" data-act="deldraft" data-id="${d.id}" aria-label="Delete draft ${esc(d.name)}">✕</button></li>`).join('')}</ul>`:`<p class="empty">No drafts. Anything you start in a create form appears here.</p>`}
+
+  <h2 class="sbh">Entries <small>saved by you</small>
+    <span class="r">
+      <select class="sel only-phone" data-act="libfsel" aria-label="Show">${[['all','All'],['progress','In progress'],['review','In review'],['published','Published']].map(([k,l])=>`<option value="${k}" ${state.libFilter===k?'selected':''}>${l} (${counts[k]})</option>`).join('')}</select>
+      <span class="seg only-wide" role="group" aria-label="Show">${[['all','All'],['progress','In progress'],['review','In review'],['published','Published']].map(([k,l])=>`<button type="button" data-act="libf" data-v="${k}" aria-pressed="${state.libFilter===k}">${l} <span class="c">${counts[k]}</span></button>`).join('')}</span>
+      <select class="sel" data-act="libtype" aria-label="Type"><option value="">All types</option>${types.map(t=>`<option value="${t}" ${state.libType===t?'selected':''}>${TYPES[t][0]}</option>`).join('')}</select>
+    </span>
+  </h2>
+  ${shown.length?`<ul class="ledger">${shown.map(libRow).join('')}</ul>`:`<p class="empty">Nothing here with these filters.</p>`}
+  <p class="foot">Sample entries. Editing opens the create form; this prototype shows a note instead.</p>`;
+}
+const lastChange=e=>{const s=latestSub(e.id);return Math.max(e.at,s?Math.max(...s.events.map(x=>x.at)):-1e9)};
+function libRow(e){
+  const st=entryStatus(e),s=latestSub(e.id),open=state.open[e.id];
+  const sub=[TYPES[e.type][0]];
+  let primary='',more=[];
+  if(st==='saved'){
+    if(e.dirty){sub.push('<span class="warn">Unsaved changes</span>');primary=`<button class="btn" type="button" data-act="fake" data-msg="Opens ${esc(e.name)} with its unsaved changes">Edit</button>`;more=[['discard','Discard changes'],['submit','Submit last saved']];}
+    else{primary=e.problems?`<button class="btn" type="button" disabled title="Fix problems first">Submit</button>`:`<button class="btn btn--ink" type="button" data-act="submit" data-id="${e.id}">Submit</button>`;more=[['edit','Edit'],['copy','Make a copy'],['delete','Delete']];}
+    if(e.problems)sub.push(`<a class="link" href="#" data-act="fake" data-msg="Opens the form with its problems list" style="color:var(--accent);font-size:14px">${e.problems} problems</a>`);
+    sub.push('saved '+ago(e.at));
+  } else if(st==='pending'){
+    sub.push(`v${s.version} submitted ${ago(s.at)}`);
+    primary=`<button class="btn" type="button" data-act="withdraw" data-id="${e.id}">Withdraw</button>`;more=[['view','View submitted version']];
+  } else if(st==='changes'){
+    const c=s.events.filter(x=>x.who!==e.owner).length;
+    sub.push(`<button class="link" type="button" data-act="toggle" data-id="${e.id}" style="font-size:14px">${c} comment${c===1?'':'s'} ${open?'▴':'▾'}</button>`);
+    primary=`<button class="btn btn--ink" type="button" data-act="resubmit" data-id="${e.id}">Resubmit</button>`;more=[['edit','Edit'],['view','View submitted version']];
+  } else if(st==='approved'){
+    sub.push('In the next release; it appears in the Library once that release is merged');more=[['view','View submitted version']];
+  } else if(st==='published'){
+    sub.push('published '+ago(Math.max(...s.events.map(x=>x.at))));if(e.rating)sub.push(e.rating);
+    primary=`<button class="btn" type="button" data-act="fake" data-msg="Opens the live page for ${esc(e.name)}">View</button>`;more=[['edit','Edit'],['update','Submit an update'],['unpublish','Unpublish']];
+  } else if(st==='unpublishing'){
+    sub.push('Leaves the Library in the next release, and stays here as Saved');
+  } else if(st==='rejected'){
+    sub.push(`<button class="link" type="button" data-act="toggle" data-id="${e.id}" style="font-size:14px">Reason ${open?'▴':'▾'}</button>`);
+    primary=`<button class="btn" type="button" data-act="resubmit" data-id="${e.id}">Submit again</button>`;more=[['delete','Delete']];
+  }
+  const moreBtn=more.length?`<button class="btn btn--quiet icon" type="button" data-act="more" data-id="${e.id}" aria-label="More for ${esc(e.name)}" aria-expanded="${state.more===e.id}">⋯</button>`:'';
+  const moreMenu=state.more===e.id?`<div class="menu row__more">${more.map(([k,l])=>`<button type="button" data-act="m-${k}" data-id="${e.id}">${l}</button>`).join('')}</div>`:'';
+  const ask=state.open[e.id+':submit']?`<div class="panel"><div class="reply" style="margin-top:0"><span>Submitting sends <b>${esc(e.name)}</b> to the moderators. Content on the site follows the site's content policy: the <a class="link" href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">SRD</a> and WotC's <a class="link" href="https://www.dndbeyond.com/creator-faq" target="_blank" rel="noopener">Creator FAQ</a>.</span><div class="acts"><label><input type="checkbox" id="ck-${e.id}"> I've read the content policy</label><span style="flex:1"></span><button class="btn btn--quiet" type="button" data-act="cancelsubmit" data-id="${e.id}">Cancel</button><button class="btn btn--ink" type="button" data-act="confirmsubmit" data-id="${e.id}">Submit</button></div></div></div>`:'';
+  const panel=ask||open&&s?ask||`<div class="panel">${thread(s)}${st==='changes'?`<div class="reply"><textarea id="rp-${e.id}" placeholder="Reply to the moderator"></textarea><div class="acts"><button class="btn" type="button" data-act="reply" data-id="${s.id}" data-from="${e.id}">Reply</button><span style="color:var(--muted);font-size:14px">Edit the entry, then Resubmit to send version ${s.version+1}.</span></div></div>`:''}</div>`:'';
+  return `<li class="row"><div class="row__main">
+    <div><div class="row__name">${sw(e.type)}<a href="#" data-act="fake" data-msg="Opens ${esc(e.name)} in the create form">${esc(e.name)}</a></div><div class="row__sub">${sub.join('<span aria-hidden="true">·</span>')}</div></div>
+    <div class="st">${tag(e.dirty&&st==='saved'?'saved':st)}</div>
+    <div class="row__act">${primary}${moreBtn}${moreMenu}</div>
+  </div>${panel}</li>`;
+}
+function thread(s){
+  const W={unpublish:'unpublished it',unpublished:'removed it from the Library',submitted:'submitted version '+1,resubmitted:'resubmitted',comment:'commented',changes:'asked for changes',approved:'approved',rejected:'rejected',withdrawn:'withdrew it',published:'published to the Library'};
+  return `<ol class="thread">${s.events.map(x=>{const u=USERS[x.who];const mod=u&&u.role==='moderator';
+    return `<li class="ev ${mod?'mod':''}"><span class="mark"></span><div><span class="who">${x.who==='system'?'Library':esc(u.name)}</span> <span>${x.kind==='submitted'?'submitted it':W[x.kind]}</span><span class="when">${ago(x.at)}</span></div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}</li>`}).join('')}</ol>`;
+}
+
+/* Submissions */
+function submissions(){
+  if(!isMod())return `<div class="head"><div><h1>Moderation</h1></div></div><p class="stub">Moderators only.</p>`;
+  const SL=[['pending','Pending'],['changes','Changes requested'],['approved','Approved'],['rejected','Rejected'],['all','All']];
+  const base=subs.filter(s=>s.status!=='withdrawn');
+  const uf=s=>!state.subUser||E(s.entry).owner===state.subUser;
+  const tf=s=>!state.subType||E(s.entry).type===state.subType;
+  const cnt=k=>base.filter(s=>(k==='all'||s.status===k)&&uf(s)&&tf(s)).length;
+  const list=base.filter(s=>(state.subStatus==='all'||s.status===state.subStatus)&&uf(s)&&tf(s)).sort((a,b)=>state.subStatus==='pending'?a.at-b.at:lastAt(b)-lastAt(a));
+  const owners=[...new Set(base.map(s=>E(s.entry).owner))];
+  const types=[...new Set(base.map(s=>E(s.entry).type))];
+  const pend=base.filter(s=>s.status==='pending').length;
+  return `
+  <div class="head"><div><h1>Moderation</h1><p class="count"><a class="link" href="#" onclick="return false">Review guidelines</a></p></div></div>
+  <div class="topseg"><span class="seg" role="group" aria-label="Moderation queue">
+    <button type="button" data-act="tab" data-v="reviews" aria-pressed="${state.tab==='reviews'}">Reviews <span class="badge">2</span></button>
+    <button type="button" data-act="tab" data-v="submissions" aria-pressed="${state.tab==='submissions'}">Submissions <span class="badge">${pend}</span></button>
+  </span></div>
+  ${state.tab==='reviews'?`<p class="stub">The Reviews queue stays as it is today: Reported and Removed, with Keep, Remove and Restore.</p>`:`
+  <div class="filters">
+    <select class="sel only-phone" data-act="subfsel" aria-label="Status">${SL.map(([k,l])=>`<option value="${k}" ${state.subStatus===k?'selected':''}>${l} (${cnt(k)})</option>`).join('')}</select>
+    <span class="seg only-wide" role="group" aria-label="Status">${SL.map(([k,l])=>`<button type="button" data-act="subf" data-v="${k}" aria-pressed="${state.subStatus===k}">${l} <span class="c">${cnt(k)}</span></button>`).join('')}</span>
+    <select class="sel" data-act="subuser" aria-label="User"><option value="">All users</option>${owners.map(o=>`<option value="${o}" ${state.subUser===o?'selected':''}>@${USERS[o].handle} (${base.filter(s=>E(s.entry).owner===o).length})</option>`).join('')}</select>
+    <select class="sel" data-act="subtype" aria-label="Type"><option value="">All types</option>${types.map(t=>`<option value="${t}" ${state.subType===t?'selected':''}>${TYPES[t][0]}</option>`).join('')}</select>
+  </div>
+  ${state.subStatus==='approved'?releaseBar(base):''}
+  ${list.length?`<ul class="ledger">${list.map(subRow).join('')}</ul>`:`<p class="empty">${state.subStatus==='pending'?'Queue is clear.':'Nothing here with these filters.'}</p>`}
+  <p class="foot">Oldest first while showing Pending. Sample submissions.</p>`}`;
+}
+function releaseBar(base){
+  const n=base.filter(s=>s.status==='approved').length;
+  return `<div class="panel" style="margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><span style="flex:1 1 260px">${state.releasing?`Checking ${state.releasing} entries on the release branch…`:n?`<b>${n} approved ${n===1?'entry waits':'entries wait'}</b> for the next release. Starting one runs the validator and the AI check for copied or infringing text over all of them, then opens a single pull request.`:'Nothing waiting for a release.'}</span><button class="btn btn--ink" type="button" data-act="release" ${!n||state.releasing?'disabled':''}>Start release</button><span style="font-size:13px;color:var(--muted)">Admins only</span></div>`;
+}
+const lastAt=s=>Math.max(...s.events.map(x=>x.at));
+function subRow(s){
+  const e=E(s.entry),u=USERS[e.owner],open=state.open[s.id];
+  const mode=state.open[s.id+':mode'];
+  const own=e.owner===state.as;
+  const sub=[TYPES[e.type][0],`<button class="link" type="button" data-act="byuser" data-v="${e.owner}" style="font-size:14px">@${esc(u.handle)}</button>`,`<span class="vtag">v${s.version}${s.version>1?', resubmitted':''}</span>`];
+  if(s.kind==='update')sub.push('<span class="vtag">Update to a published entry</span>');
+  if(s.kind==='unpublish')sub.push('<span class="vtag">Unpublish, no review needed</span>');
+  sub.push('submitted '+ago(s.at));
+  sub.push(s.collision?'<span class="warn">Name collision</span>':'<span class="ok">✓ No problems</span>');
+  const ncom=s.events.filter(x=>x.body).length;
+  sub.push(`<button class="link" type="button" data-act="toggle" data-id="${s.id}" style="font-size:14px">History${ncom?` · ${ncom} comment${ncom===1?'':'s'}`:''} ${open&&!mode?'▴':'▾'}</button>`);
+  let acts='';
+  if(s.status==='pending'||s.status==='changes'){
+    acts=own?`<span style="font:14px var(--sans);color:var(--muted)">Your own: only an admin can approve it</span>`:
+    `<button class="btn btn--ok" type="button" data-act="mode" data-id="${s.id}" data-v="approve" ${s.status==='changes'?'disabled title="Waiting on the author"':''}>Approve</button><button class="btn" type="button" data-act="mode" data-id="${s.id}" data-v="comment">Comment</button><button class="btn" type="button" data-act="mode" data-id="${s.id}" data-v="reject">Reject</button>`;
+  }
+  let panel='';
+  if(mode==='approve')panel=`<div class="panel"><div class="confirm"><p>Approve <b>${esc(e.name)}</b>? It joins the next release and is published under <b>@${esc(u.handle)}</b> when that release is merged.${s.collision?`<span class="warnbox"><br>${esc(s.collision)}</span>`:''}</p><button class="btn btn--ok" type="button" data-act="approve" data-id="${s.id}">Approve</button><button class="btn btn--quiet" type="button" data-act="mode" data-id="${s.id}" data-v="">Cancel</button></div></div>`;
+  else if(mode==='comment')panel=`<div class="panel">${thread(s)}<div class="reply"><textarea id="cm-${s.id}" placeholder="Comment to @${esc(u.handle)}"></textarea><div class="acts"><label><input type="checkbox" id="nc-${s.id}" checked> Needs changes before approval</label><span style="flex:1"></span><button class="btn btn--quiet" type="button" data-act="mode" data-id="${s.id}" data-v="">Cancel</button><button class="btn btn--ink" type="button" data-act="comment" data-id="${s.id}">Send</button></div></div></div>`;
+  else if(mode==='reject')panel=`<div class="panel"><div class="reply" style="margin-top:0"><span>Reason, shown to @${esc(u.handle)}</span><div class="chips">${['Copies SRD or published text','Not original content','Breaks the review guidelines','Duplicate of a library entry'].map(r=>`<button type="button" class="chip" data-act="reason" data-id="${s.id}">${r}</button>`).join('')}</div><textarea id="rj-${s.id}" placeholder="Why this can't be published"></textarea><div class="acts"><span style="flex:1"></span><button class="btn btn--quiet" type="button" data-act="mode" data-id="${s.id}" data-v="">Cancel</button><button class="btn" type="button" data-act="reject" data-id="${s.id}" style="border-color:var(--accent);color:var(--accent)">Reject</button></div></div></div>`;
+  else if(open)panel=`<div class="panel">${thread(s)}</div>`;
+  return `<li class="row subrow"><div class="row__main">
+    <div><div class="row__name">${sw(e.type)}<a href="#" data-act="drawer" data-id="${s.id}">${esc(e.name)}</a></div><div class="row__sub">${sub.join('<span aria-hidden="true">·</span>')}</div></div>
+    <div class="st">${tag(s.status)}</div>
+    <div class="row__act">${acts}</div>
+  </div>${panel}</li>`;
+}
+function drawer(){
+  const s=subs.find(x=>x.id===state.drawer);if(!s)return'';
+  const e=E(s.entry),u=USERS[e.owner];
+  const lines={creature:[['Armor Class','17 (natural armor)'],['Hit Points','127 (17d10 + 34)'],['Speed','30 ft., Swim 40 ft.'],['Challenge','7 (XP 2,900; PB +3)']],spell:[['Casting Time','Action'],['Range','60 feet'],['Components','V, S, M'],['Duration','Concentration, up to 1 minute']],item:[['Rarity','Uncommon (requires attunement)'],['Charges','3'],['Light','Bright light in a 30-foot radius']],species:[['Size','Medium'],['Speed','30 feet']]}[e.type]||[['Level','1st']];
+  const changed=s.changed||[];
+  return `<div class="scrim" data-act="closedrawer"><aside class="drawer" role="dialog" aria-label="Submitted version of ${esc(e.name)}" onclick="event.stopPropagation()">
+    <div class="dhead"><span>Review mode · v${s.version} by @${esc(u.handle)}</span><button class="btn btn--quiet icon" type="button" data-act="closedrawer" aria-label="Close">✕</button></div>
+    <h2>${esc(e.name)}</h2><p class="tl">${TYPES[e.type][0]}, homebrew</p>
+    ${changed.length?`<p style="font:14px var(--sans);color:var(--rust);margin-top:10px">Changes since ${s.kind==='update'?'the live entry':'v'+(s.version-1)}: ${changed.map(esc).join(', ')}</p>`:''}
+    <dl class="dl">${lines.map(([k,v])=>`<dt>${k}</dt><dd ${changed.some(c=>c.startsWith(k.split(' ')[0]))?'class="diff"':''}>${v}</dd>`).join('')}</dl>
+    <p style="color:var(--ink2)">The full stat block renders here, as the detail page draws it, read-only. Compare with the previous version uses the create page's Compare view.</p>
+    ${(s.status==='pending'||s.status==='changes')&&e.owner!==state.as?`<div class="acts"><button class="btn btn--ok" type="button" data-act="mode" data-id="${s.id}" data-v="approve" data-close="1">Approve</button><button class="btn" type="button" data-act="mode" data-id="${s.id}" data-v="comment" data-close="1">Comment</button><button class="btn" type="button" data-act="mode" data-id="${s.id}" data-v="reject" data-close="1">Reject</button></div>`:''}
+  </aside></div>`;
+}
+
+/* Render */
+function render(){
+  document.getElementById('pageSeg').innerHTML=[['library','Your library'],['submissions','Submissions']].map(([k,l])=>`<button type="button" data-act="page" data-v="${k}" aria-pressed="${state.page===k}">${l}</button>`).join('');
+  document.getElementById('asSeg').innerHTML=[['reif','Reif, author'],['morgan','Morgan, admin']].map(([k,l])=>`<button type="button" data-act="as" data-v="${k}" aria-pressed="${state.as===k}">${l}</button>`).join('');
+  document.getElementById('frameSeg').innerHTML=[['desktop','Desktop'],['phone','Phone']].map(([k,l])=>`<button type="button" data-act="frame" data-v="${k}" aria-pressed="${state.frame===k}">${l}</button>`).join('');
+  document.getElementById('stage').className='stage'+(state.frame==='phone'?' phone':'');
+  document.getElementById('side').innerHTML=side();
+  const av=document.getElementById('avBtn');av.innerHTML=USERS[state.as].init+(isMod()?`<span class="badge dot">${subs.filter(s=>s.status==='pending').length+2}</span>`:'');
+  av.setAttribute('aria-label','Account menu');av.setAttribute('aria-expanded',state.menu);
+  const m=document.getElementById('avMenu');m.hidden=!state.menu;m.innerHTML=avMenu();
+  document.getElementById('page').innerHTML=state.page==='library'?library():submissions();
+  const L=document.getElementById('layer');const t=L.querySelector('.toast');L.innerHTML=(state.drawer?drawer():'')+(state.nav?navDrawer():'');if(t)L.appendChild(t);
+}
+function go(page){state.page=page;state.more=null;state.menu=false;state.nav=false;const h=page+(state.frame==='phone'?'-phone':'');if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);render()}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);const m=h.match(/^(library|submissions)(-phone)?$/);if(m){state.frame=m[2]?'phone':'desktop';go(m[1])}});
+
+function addEvent(s,who,kind,body){s.events.push(ev(who,kind,++NOW,body))}
+function submit(e){
+  const prev=latestSub(e.id);
+  const version=prev&&prev.status!=='withdrawn'?prev.version+1:(prev?prev.version:0)+(prev&&prev.status==='withdrawn'?0:1)||1;
+  if(prev&&(prev.status==='changes'||prev.status==='pending')){prev.version+=1;prev.status='pending';prev.at=++NOW;addEvent(prev,e.owner,'resubmitted');prev.changed=['Edits since v'+(prev.version-1)];return}
+  const kind=e.published?'update':'new';
+  subs.push({id:'s'+Date.now(),entry:e.id,version:prev&&prev.status==='rejected'?prev.version+1:1,kind,status:'pending',at:++NOW,events:prev&&prev.status==='rejected'?[...prev.events]:[]});
+  const s=latestSub(e.id);addEvent(s,e.owner,s.version>1?'resubmitted':'submitted');
+}
+
+document.addEventListener('click',ev0=>{
+  const b=ev0.target.closest('[data-act]');
+  if(!b){if(state.more||state.menu){state.more=null;state.menu=false;render()}return}
+  if(b.tagName==='SELECT')return;
+  const a=b.dataset.act,id=b.dataset.id,v=b.dataset.v;
+  if(a!=='more'&&a!=='newmenu'&&!a.startsWith('m-'))state.more=null;
+  const e=id&&E(id);
+  switch(a){
+    case'page':go(v);if(v==='submissions'&&!isMod()){state.as='morgan';render()}if(v==='library'&&state.as==='morgan'){state.as='reif';render()}return;
+    case'as':state.as=v;state.open={};break;
+    case'frame':state.frame=v;state.nav=false;go(state.page);document.getElementById('screen').scrollTop=0;return;
+    case'nav':state.nav=true;break;
+    case'closenav':state.nav=false;break;
+    case'navgo':ev0.preventDefault();state.nav=false;if(v==='submissions'&&!isMod())state.as='morgan';go(v);return;
+    case'fake':ev0.preventDefault();toast(b.dataset.msg);break;
+    case'newmenu':state.more=state.more==='new'?null:'new';break;
+    case'libf':state.libFilter=v;break;
+    case'subf':state.subStatus=v;state.open={};break;
+    case'tab':state.tab=v;break;
+    case'byuser':state.subUser=v;break;
+    case'toggle':state.open[id]=!state.open[id];if(state.open[id+':mode'])state.open[id+':mode']='';break;
+    case'more':state.more=state.more===id?null:id;break;
+    case'deldraft':{const i=entries.indexOf(e);const kids=entries.filter(x=>x.forkOf===id);entries.splice(i,1);toast(`Deleted ${e.name}`,()=>entries.splice(i,0,e));break}
+    case'submit':case'm-submit':state.open[id+':submit']=true;break;
+    case'cancelsubmit':state.open[id+':submit']=false;break;
+    case'confirmsubmit':{const c=document.getElementById('ck-'+id);if(!c.checked)return c.focus();state.open[id+':submit']=false;submit(e);e.dirty=false;toast(`Submitted ${e.name} for review`);break}
+    case'm-unpublish':{const prev=latestSub(id);subs.push({id:'s'+Date.now(),entry:id,version:prev?prev.version:1,kind:'unpublish',status:'approved',at:++NOW,events:[]});addEvent(latestSub(id),e.owner,'unpublish');toast(`Unpublished ${e.name}. It leaves the Library in the next release.`);break}
+    case'withdraw':{const s=latestSub(id);s.status='withdrawn';addEvent(s,e.owner,'withdrawn');toast(`Withdrew ${e.name}. It's back to Saved.`,()=>{s.status='pending';s.events.pop()});break}
+    case'resubmit':submit(e);state.open[id]=false;toast(`Sent ${e.name} back for review`);break;
+    case'reply':{const t=document.getElementById('rp-'+b.dataset.from);if(!t.value.trim())return t.focus();addEvent(subs.find(s=>s.id===id),state.as,'comment',t.value.trim());break}
+    case'm-discard':e.dirty=false;toast('Discarded unsaved changes');break;
+    case'm-delete':{const i=entries.indexOf(e);entries.splice(i,1);toast(`Deleted ${e.name}`,()=>entries.splice(i,0,e));break}
+    case'm-edit':case'm-copy':case'm-view':case'm-update':toast({'m-edit':`Opens ${e.name} in the create form`,'m-copy':`Opens a copy of ${e.name} as a new draft`,'m-view':`Opens the submitted version of ${e.name}, read-only`,'m-update':`Opens ${e.name}; Submit sends an update`}[a]);break;
+    case'mode':state.open[id+':mode']=v;state.open[id]=!!v;if(b.dataset.close)state.drawer=null;break;
+    case'reason':{const t=document.getElementById('rj-'+id);t.value=b.textContent+'. ';t.focus();return}
+    case'approve':{const s=subs.find(x=>x.id===id);s.status='approved';addEvent(s,state.as,'approved');state.open[id+':mode']='';state.open[id]=false;toast(`Approved ${E(s.entry).name}. It joins the next release.`);break}
+    case'release':{const batch=subs.filter(x=>x.status==='approved');if(!batch.length)return;state.releasing=batch.length;toast(`Checking ${batch.length} entries on the release branch…`);
+      setTimeout(()=>{batch.forEach(x=>{if(x.kind==='unpublish'){x.status='unpublished';addEvent(x,'system','unpublished');E(x.entry).published=false}else{x.status='published';addEvent(x,'system','published');E(x.entry).published=true}});state.releasing=0;toast(`Release merged. ${batch.length} entries published.`);render()},2500);break}
+    case'comment':{const s=subs.find(x=>x.id===id);const t=document.getElementById('cm-'+id);if(!t.value.trim())return t.focus();const nc=document.getElementById('nc-'+id).checked;addEvent(s,state.as,nc?'changes':'comment',t.value.trim());if(nc)s.status='changes';state.open[id+':mode']='';state.open[id]=false;toast(nc?`Sent back to @${USERS[E(s.entry).owner].handle} for changes`:'Comment added');break}
+    case'reject':{const s=subs.find(x=>x.id===id);const t=document.getElementById('rj-'+id);if(!t.value.trim())return t.focus();s.status='rejected';addEvent(s,state.as,'rejected',t.value.trim());state.open[id+':mode']='';toast(`Rejected ${E(s.entry).name}`);break}
+    case'drawer':ev0.preventDefault();state.drawer=id;break;
+    case'closedrawer':state.drawer=null;break;
+  }
+  render();
+});
+document.getElementById('avBtn').addEventListener('click',e=>{e.stopPropagation();state.menu=!state.menu;render()});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset.act==='libtype')state.libType=s.value;if(s.dataset.act==='subuser')state.subUser=s.value;if(s.dataset.act==='subtype')state.subType=s.value;if(s.dataset.act==='libfsel')state.libFilter=s.value;if(s.dataset.act==='subfsel'){state.subStatus=s.value;state.open={}}render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state.drawer||state.more||state.menu||state.nav)){state.drawer=null;state.more=null;state.menu=false;state.nav=false;render()}});
+render();
+}
+</script>
+</body>
+</html>
