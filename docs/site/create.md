@@ -263,28 +263,41 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 ## Drafts
 
-`lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
+`lib/create/drafts.ts` keeps `{ [key]: { entry, components, updatedAt, forkOf? } }` under the local storage key `ttrpg-library:drafts`, keyed
 `<ruleset>/<type>/<id>`, as the [Collection's store](collection.md#the-collection) does: every read and write is wrapped, storage
-that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. A draft's first save never replaces another
-saved draft: when its id is taken, it gets `-2`, then `-3`, and so on.
+that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. For a class, subclass, or species,
+`components` holds the component entries the parent lists, in order; for any other type (and older stored drafts without the field), it reads as
+`[]`. A draft's first save never replaces another saved draft: when its id is taken, it gets `-2`, then `-3`, and so on. Forking copies the
+components too and re-ids them from the fork's id.
 
 ## Saving
 
-Save writes the entry to the draft store. The envelope comes from `lib/create/meta.ts`: the `id` is the slug of the name at the first
-save and fixed after, `author` is the Author field (remembered in local storage), `createdAt` is the date of the first save, and
-`meta.source.kind` is `user`. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
+Save writes the entry (and its components, when the type owns any) to the draft store. The envelope comes from `lib/create/meta.ts`: the `id` is
+the slug of the name at the first save and fixed after, `author` is the Author field (remembered in local storage), `createdAt` is the date of
+the first save, and `meta.source.kind` is `user`. For a parent with components, `assignIds` (`lib/create/components.ts`) recomputes every
+component's id from the parent's id (`<parentId>-<slug>`, adding `-<level>` when a name repeats at a later level), aligns each component's
+`author` and `source` with the parent, and rewrites the parent's `{ ref }` objects in the same pass.
+
+Download writes `<id>.json` when there are no components, or a store-only zip (`exporters/zip.ts`) named `<id>.zip` laid out as
+`content/<ruleset>/<type>/<id>.json` for the parent and each component. Copy JSON copies the parent's two-space JSON with a final newline, or
+the component's when its editor card is open.
 
 ## Problems
 
 The count in the header is the validator's `checkEntry` ([content-model.md](../content-model.md#validation)) run on the draft's entry
-with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`): the schemas, the ruleset module's checks with the rules
-data's primitives and groups they read (an item's base item, for one), the text rules, the blocklist, the SRD-name rule, and the uniqueness of
-the name among the library's other entries of the type.
+(and on each component, prefixed with the component's name) with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`):
+the schemas, the ruleset module's checks with the rules data's primitives and groups they read (an item's base item, for one), the text rules,
+the blocklist, the SRD-name rule, and the uniqueness of the name among the library's other entries of the type. For a parent with components,
+`draftProblems` also runs the component listing rules on the set (each component listed once by this parent, id starting with `<parentId>-`,
+matching `source` and `author`, and repeated names adding `-<level>`).
 
-For a draft opened from an entry, **round-trip loss** is also a problem: any value of the original that
-`toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the form loses data.
+For a draft opened from an entry (and its `<id>.components.json` when the form declares `components`), **round-trip loss** is also a problem:
+any value of the original or its components that `toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the
+form loses data.
 
 ## Round trip
 
 `tests/fixtures/create/set-1.json` lists the set-1 fixtures by type. `tests/site/create/roundtrip.test.ts` opens each through its
-form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. The creature, spell, and item forms are also run over every creature, spell, and item in `content/`. Each form's part keeps the test green as it takes over fields.
+form and writes it back: `name`, `summary`, `description`, and `stats` come back equal, and no value is lost. Every library entry of each
+implemented type in `content/` is also run through its form, and `roundTripWithComponents` opens a library parent together with its listed
+components and writes the set back equal. Each form's part keeps the test green as it takes over fields.

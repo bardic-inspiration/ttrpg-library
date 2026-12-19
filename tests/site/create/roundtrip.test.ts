@@ -2,10 +2,44 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { objectRefs } from '#lib/refs.ts';
+import { assignIds } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
+import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { roundTripLoss } from '#site/lib/create/problems.ts';
 import { fixtures, set1 } from './helpers.ts';
+
+const CONTENT = join(process.cwd(), 'content', 'dnd-5e-2024');
+const COMPONENT_TYPES = new Set(['class-feature', 'class-option', 'species-trait']);
+
+/** Loads a parent entry's listed component files in the order its stats list them. */
+export function loadComponentsFor(parent: Entry): Entry[] {
+  return objectRefs(parent.stats)
+    .filter((ref) => COMPONENT_TYPES.has(ref.ref.split('/')[0]!))
+    .map((ref) => {
+      const [type, id] = ref.ref.split('/') as [string, string];
+      return JSON.parse(readFileSync(join(CONTENT, type, `${id}.json`), 'utf8')) as Entry;
+    });
+}
+
+/** Opens `parent` and its listed components through `form`, writes them back, and returns any diffs or losses. */
+export function roundTripWithComponents(
+  parent: Entry,
+  form: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'>,
+): { entry: Entry; components: Entry[]; originals: Entry[]; loss: ReturnType<typeof roundTripLoss> } {
+  const originals = loadComponentsFor(parent);
+  const meta = { ruleset: parent.ruleset, type: parent.type, id: parent.id, author: parent.author, meta: parent.meta };
+  const draft = form.toDraft(parent);
+  const componentDrafts = Object.fromEntries(
+    (form.components ?? []).map((spec) => [spec.type, spec.toDraft(originals.filter((c) => c.type === spec.type))]),
+  );
+  const rawParent = form.toEntry({ ...draft, components: componentDrafts }, meta);
+  const rawComponents = (form.components ?? []).flatMap((spec) => spec.toEntries(componentDrafts[spec.type] ?? [], meta));
+  const assigned = assignIds(rawParent, rawComponents);
+  const loss = roundTripLoss(parent, form, originals);
+  return { ...assigned, originals, loss };
+}
 
 describe('set 1 round-trips through the forms', () => {
   it('lists 52 entries', () => {
@@ -31,7 +65,7 @@ describe.each([
   ['background', 4],
   ['equipment', 10],
 ] as const)('every library %s round-trips through its form', (type, floor) => {
-  const dir = join(process.cwd(), 'content', 'dnd-5e-2024', type);
+  const dir = join(CONTENT, type);
   const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
 
   it('covers the whole library', () => {
@@ -46,5 +80,27 @@ describe.each([
       return [...roundTripLoss(entry, form).map((issue) => `${entry.id}: ${issue.message}`), ...(JSON.stringify(Object.keys(back.stats as object).sort()) === JSON.stringify(Object.keys(entry.stats as object).sort()) ? [] : [`${entry.id}: stat keys differ`])];
     });
     expect(lost).toEqual([]);
+  });
+});
+
+describe('component round-trip harness', () => {
+  it('opens a library parent with its components and writes the set back equal', () => {
+    const dwarf = JSON.parse(readFileSync(join(CONTENT, 'species', 'dwarf.json'), 'utf8')) as Entry;
+    const identityForm: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'> = {
+      toDraft: (e) => ({ name: e.name, summary: e.summary, stats: e.stats, rest: e.source ? { source: e.source } : {} }),
+      toEntry: (d, m) => ({ ...m, ...d.rest, name: d.name, summary: d.summary, stats: d.stats }) as Entry,
+      components: [
+        {
+          type: 'species-trait',
+          toDraft: (entries) => entries,
+          toEntries: (entries) => entries,
+        },
+      ],
+    };
+    const result = roundTripWithComponents(dwarf, identityForm);
+    expect(result.originals).toHaveLength(4);
+    expect(result.entry).toEqual(dwarf);
+    expect(result.components).toEqual(result.originals);
+    expect(result.loss).toEqual([]);
   });
 });

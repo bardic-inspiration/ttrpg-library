@@ -63,6 +63,55 @@ describe('problems', () => {
     expect(lostPaths({ a: 1 }, {})).toEqual(['a']);
     expect(lostPaths({ a: 1 }, { a: 1, extra: true })).toEqual([]);
   });
+
+  it('checks components, listing rules, and component round-trip loss', () => {
+    const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
+    const traits = (['dwarf-darkvision', 'dwarf-dwarven-resilience', 'dwarf-dwarven-toughness', 'dwarf-stonecunning'] as const).map(
+      (id) => read('content', RULESET, 'species-trait', `${id}.json`) as Entry,
+    );
+    const { source: _source, ...withoutSource } = dwarf;
+    const customParent: Entry = {
+      ...withoutSource,
+      id: 'stonefolk',
+      name: 'Stonefolk',
+      author: 'Someone',
+      meta: { ...dwarf.meta, source: { kind: 'user' } },
+      stats: {
+        ...(dwarf.stats as object),
+        traits: traits.map((t) => ({ ref: `species-trait/${t.id.replace(/^dwarf-/, 'stonefolk-')}` })),
+      },
+    };
+    const customTraits: Entry[] = traits.map((t) => {
+      const { source: _s, ...rest } = t;
+      return {
+        ...rest,
+        id: t.id.replace(/^dwarf-/, 'stonefolk-'),
+        author: 'Someone',
+        meta: { ...t.meta, source: { kind: 'user' } },
+      } as Entry;
+    });
+    expect(draftProblems(customParent, context(), [], customTraits)).toEqual([]);
+
+    // Mismatched author and unlisted component both report with the component's name prefix.
+    const badAuthor = [{ ...customTraits[0]!, author: 'Other' }, ...customTraits.slice(1)];
+    const authorIssues = draftProblems(customParent, context(), [], badAuthor).map((i) => i.message);
+    expect(authorIssues.some((m) => m.startsWith('Darkvision: author:'))).toBe(true);
+
+    // Component round-trip loss opens with the component's name.
+    const droppingForm: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'> = {
+      toDraft: (e) => ({ name: e.name, summary: e.summary, stats: e.stats, rest: {} }),
+      toEntry: (d, m) => ({ ...m, name: d.name, summary: d.summary, stats: d.stats }) as Entry,
+      components: [
+        {
+          type: 'species-trait',
+          toDraft: (entries) => entries,
+          toEntries: (entries) => entries.map((e, i) => (i === 0 ? { ...e, stats: {} } : e)),
+        },
+      ],
+    };
+    const compLoss = roundTripLoss(dwarf, droppingForm, traits);
+    expect(compLoss.some((i) => i.message.startsWith('Darkvision: stats.text:'))).toBe(true);
+  });
 });
 
 describe('a saved draft’s envelope', () => {

@@ -20,6 +20,8 @@ export interface PageFormProps {
   problems: readonly Issue[];
   phone: boolean;
   neighbours?: ComponentChildren;
+  /** Called whenever the open editor card path changes (e.g. for Copy JSON on a component card). */
+  onOpenChange?: (path: string | undefined) => void;
 }
 
 function focusControl(root: HTMLElement | null, path: string): boolean {
@@ -52,6 +54,7 @@ export default function PageForm({
   problems,
   phone,
   neighbours,
+  onOpenChange,
 }: PageFormProps) {
   const [open, setOpenState] = useState<string | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -59,6 +62,10 @@ export default function PageForm({
   const openerRef = useRef<HTMLElement | null>(null);
   const cardsRef = useRef<Map<string, readonly string[] | undefined>>(new Map());
   const pendingFocusRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   const registerCard = useCallback((cardPath: string, controls?: readonly string[]) => {
     cardsRef.current.set(cardPath, controls);
