@@ -157,6 +157,7 @@ export default function PageForm({
           problems={problems}
           onProblemClick={handleProblemClick}
           {...(MarginRules && { rulesData: <MarginRules {...pageProps} /> })}
+          {...(form.marginTitle && { rulesDataTitle: form.marginTitle })}
           {...(neighbours && { neighbours })}
         />
       </div>

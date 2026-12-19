@@ -126,12 +126,15 @@ picks from the library by name, and a field that allows plain text takes it. Pro
 
 ## The spell form
 
-`forms/spell.ts` holds the model and `forms/spell-form.tsx` the fields. As with the creature, the draft's `stats` copy each property of
-`spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
-spell says so. The sections, in rail order: Basics (name, summary, level, school, classes), Casting (casting time and its trigger and
-note, ritual, range and its area, components with the material's cost and consumption, duration), Effect (effect, and the higher-level
-text for a leveled spell or the cantrip upgrade for a cantrip), Stat blocks, and Description. Changing the range or duration kind drops the
-fields the new kind forbids and starts the ones it requires.
+`forms/spell.ts` holds the model and `forms/spell-sheet.tsx` the sheet and margin panel, using the [page form](#page-forms) layout.
+The draft's `stats` copy each property of `spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost
+and the round-trip test over every library spell says so. The sheet edits the name, the type line (level scrub from Cantrip to Level 9,
+school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note in a card,
+and the `or Ritual` chip), Range (distance and unit list, plus an Area chip that opens shape and size), Components (V, S, and M chips, with
+the material's text, GP cost, and consumed toggle in a card), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
+rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. Changing the range or duration kind drops the
+fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
+opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
 
 ## The item form
 
@@ -196,12 +199,13 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
   shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC). A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
   chosen one. Clicking a chip shows the target range and why; Dismiss hides it until the page is reloaded.
-- **Percentiles**, a dot strip under the number: among the library's entries at the same CR (creature), level (spell, by average
-  damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows none. The entry the draft
-  was opened from, and the draft itself, aren't counted.
-- **Neighbours**, a strip under the header: the 3 nearest rows by CR then HP (creature), level then school (spell), or category then
-  rarity (item), with the numbers that differ from the draft's marked. Compare opens the draft's stat block and the neighbour's side by
-  side. Borrow lists the neighbour's parts the draft can hold and takes the one picked, as the [parts bin](#the-parts-bin) does.
+- **Percentiles**, a dot strip under the number (or under the effect on a spell): among the library's entries at the same CR (creature),
+  level (spell, by average damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows
+  none. The entry the draft was opened from, and the draft itself, aren't counted.
+- **Neighbours**, a strip under the header (or the **Nearest** panel in the margin on a page form, such as spells): the 3 nearest rows by CR
+  then HP (creature), level then school (spell), or category then rarity (item), with the numbers that differ from the draft's marked.
+  Compare opens the draft's stat block and the neighbour's side by side. Borrow lists the neighbour's parts the draft can hold and takes
+  the one picked, as the [parts bin](#the-parts-bin) does.
 
 The damage dice, area, save, and riders a spell or item reads as come from its prose through `hints.ts`, the same parser the calibration
 rows use.

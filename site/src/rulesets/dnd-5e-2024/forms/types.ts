@@ -61,8 +61,10 @@ export interface PageFormModule extends FormModuleBase {
   layout: 'page';
   /** The entry's page, edited in place. */
   Sheet: ComponentType<PageProps>;
-  /** Optional Rules data panel rendered inside the margin. */
+  /** Optional Rules data (or Stat blocks) panel rendered inside the margin. */
   margin?: ComponentType<PageProps>;
+  /** Heading for the `margin` panel; defaults to "Rules data". */
+  marginTitle?: string;
   /** The path of the control a problem's message concerns, for problem links in the margin. */
   controlOf?(message: string): string | undefined;
   /** Whether this type takes parts from the Parts bin. */

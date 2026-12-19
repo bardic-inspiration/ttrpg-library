@@ -25,15 +25,17 @@ export function PercentileStrip({ text, value, result }: { text: string; value: 
   );
 }
 
-export default function Suggest({ field }: { field: string }) {
+export default function Suggest({ field, only }: { field: string; only?: 'chips' | 'percentile' }) {
   const env = useContext(SuggestContext);
   const [shown, setShown] = useState<string>();
   if (!env) return null;
   const { chips, percentile } = env.field(field);
-  if (chips.length === 0 && !percentile) return null;
+  const showChips = only !== 'percentile' ? chips : [];
+  const showPercentile = only !== 'chips' ? percentile : undefined;
+  if (showChips.length === 0 && !showPercentile) return null;
   return (
     <div class="suggest" data-field={field}>
-      {chips.map((chip) => {
+      {showChips.map((chip) => {
         const { label, detail } = chipText(chip);
         return (
           <div key={chip.id} class="suggest__item">
@@ -49,7 +51,7 @@ export default function Suggest({ field }: { field: string }) {
           </div>
         );
       })}
-      {percentile && <PercentileStrip {...percentile} />}
+      {showPercentile && <PercentileStrip {...showPercentile} />}
     </div>
   );
 }

@@ -14,11 +14,6 @@ const SECTIONS: Record<string, Record<string, string>> = {
     speed: 'speed', abilities: 'abilities', saveProficiencies: 'abilities', skills: 'skills', senses: 'senses', languages: 'senses', gear: 'gear',
     traits: 'traits', actions: 'actions', bonusActions: 'bonusActions', reactions: 'reactions', legendaryActions: 'legendary', spellcasting: 'spellcasting',
   },
-  spell: {
-    level: 'basics', school: 'basics', classes: 'basics',
-    castingTime: 'casting', ritual: 'casting', range: 'casting', components: 'casting', duration: 'casting',
-    effect: 'effect', higherLevels: 'effect', cantripUpgrade: 'effect', statBlocks: 'statBlocks',
-  },
   item: {
     category: 'basics', baseItem: 'basics', cursed: 'basics', rarity: 'rarity', rarityVariants: 'rarity', attunement: 'rarity',
     charges: 'charges', spells: 'spells', effect: 'effect', modifiers: 'modifiers', statBlocks: 'statBlocks',
@@ -59,16 +54,6 @@ const creature = (entry: Entry): Target => {
   };
 };
 
-const spell = (): Target => ({
-  header: 'basics',
-  part(part, _props, index) {
-    if (part === 'facts') return { item: () => 'casting' };
-    if (part === 'rules-text' || part === 'callout') return { field: 'effect' };
-    if (part === 'embedded-stat-block') return { field: `statBlocks.${index}` };
-    return undefined;
-  },
-});
-
 const item = (entry: Entry): Target => {
   const effect = (entry.stats as { effect?: string }).effect;
   return {
@@ -83,4 +68,4 @@ const item = (entry: Entry): Target => {
   };
 };
 
-export const TARGETS: Record<string, (entry: Entry) => Target> = { creature, spell, item };
+export const TARGETS: Record<string, (entry: Entry) => Target> = { creature, item };
