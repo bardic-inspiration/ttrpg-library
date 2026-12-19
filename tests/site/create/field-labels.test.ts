@@ -8,7 +8,7 @@ import { fixtures } from './helpers.ts';
 
 const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-for (const [type, id] of [['creature', 'elder-nightlord'], ['item', 'figurine-of-wondrous-power']] as const) {
+for (const [type, id] of [['creature', 'elder-nightlord']] as const) {
   describe(`the ${type} form`, () => {
     const form = forms[type]!;
     const entry = fixtures.find((f) => f.type === type && f.id === id)!.entry;

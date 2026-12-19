@@ -82,8 +82,8 @@ describe('the problems by section', () => {
   it('follow the path a message opens with', () => {
     expect(sectionOfMessage('creature', 'stats.actions[0].name: must not be empty')).toBe('actions');
     expect(sectionOfMessage('creature', 'stats.legendaryActions.items[1].text: x')).toBe('legendary');
-    expect(sectionOfMessage('item', 'name: x')).toBe('basics');
-    expect(sectionOfMessage('item', 'unrelated')).toBeUndefined();
+    expect(sectionOfMessage('creature', 'name: x')).toBe('basics');
+    expect(sectionOfMessage('creature', 'unrelated')).toBeUndefined();
   });
 });
 

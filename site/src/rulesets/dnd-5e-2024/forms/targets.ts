@@ -14,10 +14,6 @@ const SECTIONS: Record<string, Record<string, string>> = {
     speed: 'speed', abilities: 'abilities', saveProficiencies: 'abilities', skills: 'skills', senses: 'senses', languages: 'senses', gear: 'gear',
     traits: 'traits', actions: 'actions', bonusActions: 'bonusActions', reactions: 'reactions', legendaryActions: 'legendary', spellcasting: 'spellcasting',
   },
-  item: {
-    category: 'basics', baseItem: 'basics', cursed: 'basics', rarity: 'rarity', rarityVariants: 'rarity', attunement: 'rarity',
-    charges: 'charges', spells: 'spells', effect: 'effect', modifiers: 'modifiers', statBlocks: 'statBlocks',
-  },
 };
 
 /** The section a problem's message belongs to, from the path it opens with (`stats.actions[0].name: …`). */
@@ -54,18 +50,4 @@ const creature = (entry: Entry): Target => {
   };
 };
 
-const item = (entry: Entry): Target => {
-  const effect = (entry.stats as { effect?: string }).effect;
-  return {
-    header: 'basics',
-    part(part, props, index) {
-      if (part === 'rules-text') return { field: (props as { text?: string }).text === effect ? 'effect' : 'charges' };
-      if (part === 'facts') return { item: (label) => (label === 'Cursed' ? 'basics' : 'charges') };
-      if (part === 'ref-list') return { field: 'spells' };
-      if (part === 'embedded-stat-block') return { field: `statBlocks.${index}` };
-      return undefined;
-    },
-  };
-};
-
-export const TARGETS: Record<string, (entry: Entry) => Target> = { creature, item };
+export const TARGETS: Record<string, (entry: Entry) => Target> = { creature };
