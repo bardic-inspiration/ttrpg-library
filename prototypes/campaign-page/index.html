@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign page prototypes</title>
+<meta name="claude:search" content="Prototypes of a redesigned campaign page for a tabletop library site, filled with a sample campaign. Two directions: one scrolling page with an index, or tabs by story arc. Includes a cast directory, lore index, map atlas and an overland travel tool for a three-die hex crawl with terrain, risk and chaos dice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Alegreya+SC:wght@400;500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --desk:#ece6da;--sheet:#fdfbf6;--raised:#f5f0e5;--inset:#ede6d7;
+  --ink:#1f1c18;--ink2:#554f46;--muted:#6b6458;--ctl:#857865;
+  --rule:#e4dccd;--rule2:#cdc2ad;--focus:#2b67a8;
+  --accent:#24563a;--tint:#eef4ef;
+  --t-module:#4a4a7c;--t-map:#335d57;--t-spell:#1f5f8b;--t-creature:#8a1c1c;--t-item:#6b3fa0;
+  --t-character:#6b3e28;--t-background:#5b5a24;--t-subclass:#8a3926;--t-variant-rule:#2f6b3a;
+  --serif:'Alegreya','Iowan Old Style',Georgia,serif;
+  --sc:'Alegreya SC','Alegreya',Georgia,serif;
+  --sans:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
+  --shadow:0 1px 0 rgb(60 45 20 / .06),0 10px 30px -18px rgb(60 45 20 / .35);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.5 var(--serif);overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+
+/* prototype chrome */
+.proto{background:var(--ink);color:var(--sheet);font:14px var(--sans)}
+.proto>div{max-width:1240px;margin:auto;padding:7px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.proto b{font-weight:700;margin-right:4px}
+.proto button{border:1px solid #6b6458;background:none;color:var(--sheet);border-radius:6px;padding:5px 11px;min-height:34px;cursor:pointer;font:14px var(--sans)}
+.proto button[aria-pressed=true]{background:var(--sheet);color:var(--ink);border-color:var(--sheet)}
+.proto span{color:#cdc2ad;margin-left:auto}
+
+.wrap{max-width:1240px;margin:auto;padding:14px 16px 72px}
+.crumb{font:14px var(--sans);color:var(--muted);margin-bottom:12px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;box-shadow:var(--shadow)}
+
+/* hero */
+.hero{padding:34px 48px 0}
+.eyebrow{font:700 13px var(--sans);color:var(--accent);letter-spacing:.04em}
+h1{font:500 50px/1.05 var(--serif);letter-spacing:-.01em;margin:4px 0 8px}
+.sum{font-style:italic;color:var(--ink2);max-width:62ch;font-size:19px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;gap:6px;margin:22px 0 0;font-family:var(--sans)}
+.facts>div{background:var(--raised);border:1px solid var(--rule);border-radius:5px;padding:7px 10px 8px;text-align:center}
+.facts dt{font:700 .82rem var(--sc);letter-spacing:.06em;color:var(--accent)}
+.facts dd{margin:0;font:700 1.15rem var(--sans)}
+.facts dd a{color:var(--t-variant-rule);text-decoration-thickness:1px;text-underline-offset:3px;font-size:1rem}
+
+/* tabs: the campaign's primary navigation, with a second row for numbered sections */
+.nav{position:sticky;top:0;z-index:20;margin-top:26px;background:var(--sheet)}
+.tabs,.subtabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.subtabs::-webkit-scrollbar{display:none}
+.tabs{align-items:flex-end;gap:4px;padding:10px 48px 0;background:var(--raised);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule2)}
+.tab{flex:none;min-height:52px;padding:12px 22px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:none;cursor:pointer;margin-bottom:-1px;color:var(--ink2);font:700 18px/1.2 var(--serif)}
+.tab:hover{background:color-mix(in srgb,var(--sheet) 60%,transparent);color:var(--ink)}
+.tab[aria-selected=true]{background:var(--sheet);color:var(--ink);border-color:var(--rule2);box-shadow:inset 0 3px 0 var(--accent)}
+.subtabs{gap:4px;padding:0 48px;border-bottom:1px solid var(--rule)}
+.sub{flex:none;border:0;background:none;padding:11px 14px 9px;min-height:46px;font:500 16px var(--sans);color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sub:first-child{margin-left:-14px}
+.sub:hover{color:var(--ink)}
+.sub[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.panelh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.panelh .kind{font-size:12px}
+.panelh h2{font:500 30px/1.15 var(--serif)}
+.panelh .acts2{margin-left:auto;font:15px var(--sans)}
+.hero{padding-bottom:0}
+/* page body */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:40px;padding:26px 48px 48px;align-items:start}
+.body.solo{grid-template-columns:minmax(0,1fr)}
+.aside{position:sticky;top:110px;padding-top:30px;font-family:var(--sans)}
+.aside h4{font:700 12px var(--sans);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid var(--rule2);margin-bottom:6px}
+.aside li a{display:block;padding:4px 0 4px 12px;border-left:1px solid var(--rule2);text-decoration:none;color:var(--ink2);font-size:15px}
+.aside li a.sub{padding-left:24px;font-size:14px}
+.aside li a:hover{color:var(--accent)}
+.aside li a.on{color:var(--accent);border-left:2px solid var(--accent);font-weight:700;padding-left:11px}
+.aside li a.sub.on{padding-left:23px}
+
+section{padding-top:30px}
+.sbh{font:500 23px var(--sc);color:var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);padding-bottom:2px;margin-bottom:14px;display:flex;align-items:baseline;gap:12px}
+.sbh small{font:15px var(--sans);color:var(--muted);margin-left:auto}
+.label{font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.prose p+p{margin-top:.7em}
+.muted{color:var(--muted)}
+
+/* links by type */
+.ref{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;color:var(--c,var(--ink));text-decoration-color:color-mix(in srgb,var(--c,var(--ink)) 55%,transparent)}
+.ref:hover{text-decoration-thickness:2px}
+[data-t=module]{--c:var(--t-module)}[data-t=map]{--c:var(--t-map)}[data-t=spell]{--c:var(--t-spell)}[data-t=creature]{--c:var(--t-creature)}
+[data-t=item]{--c:var(--t-item)}[data-t=character]{--c:var(--t-character)}[data-t=background]{--c:var(--t-background)}
+[data-t=subclass]{--c:var(--t-subclass)}[data-t=variant-rule]{--c:var(--t-variant-rule)}
+.kind{font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+
+/* premise */
+.premise{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;align-items:start}
+.goals{margin-top:18px;counter-reset:g}
+.goals li{counter-increment:g;display:grid;grid-template-columns:28px 1fr;padding:7px 0;border-top:1px solid var(--rule)}
+.goals li::before{content:counter(g);font:700 18px var(--sc);color:var(--accent)}
+figure{margin:0}
+.mapfig{background:var(--raised);border:1px solid var(--rule);border-radius:5px;padding:12px}
+.mapfig figcaption{margin-top:8px;font:15px var(--sans);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* diagrams */
+.dia svg{display:block;width:100%;height:auto}
+.dia .zone{fill:var(--sheet);stroke:#5b5246;stroke-width:1.5px}
+.dia .wall{fill:#d9ceb8;stroke:#5b5246}
+.dia .door{fill:none;stroke:var(--t-map);stroke-width:4px}
+.dia .feature{fill:#9a8f7c}
+.dia .label{fill:var(--ink);font:11px var(--sans);text-anchor:middle}
+
+/* arc strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:3px solid var(--accent);position:relative}
+.arc{padding:14px 16px 6px;border-left:1px solid var(--rule);position:relative}
+.arc:first-child{border-left:0;padding-left:0}
+.arc::before{content:'';position:absolute;top:-8px;left:16px;width:13px;height:13px;border-radius:50%;background:var(--sheet);border:3px solid var(--accent)}
+.arc:first-child::before{left:0}
+.arc .n{font:700 14px var(--sc);color:var(--accent);letter-spacing:.04em}
+.arc h3{font:700 19px/1.2 var(--serif);margin:2px 0 6px}
+.arc h3 button{all:unset;cursor:pointer}
+.arc h3 button:hover{text-decoration:underline}
+.arc p{font-size:15px;color:var(--ink2);line-height:1.4}
+.mods{margin-top:10px}
+.mods li{display:grid;grid-template-columns:24px 1fr;gap:0 6px;padding:6px 0;border-top:1px solid var(--rule);font-size:16px;line-height:1.3}
+.num{font:700 13px var(--sans);color:var(--t-module);background:color-mix(in srgb,var(--t-module) 10%,transparent);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
+.meta{display:block;font:13px var(--sans);color:var(--muted);margin-top:1px}
+
+/* arc detail */
+.arcd{padding-top:34px}
+.arch{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);padding-bottom:3px;margin-bottom:6px}
+.arch .n{font:500 23px var(--sc);color:var(--accent)}
+.arch h3{font:500 23px var(--sc);color:var(--ink)}
+.arch small{margin-left:auto;font:14px var(--sans);color:var(--muted)}
+.obj{font-size:19px;line-height:1.4;max-width:60ch;margin:8px 0 18px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+.mod{display:grid;grid-template-columns:30px 1fr;gap:0 10px;padding:12px 0;border-top:1px solid var(--rule)}
+.mod:first-child{border-top:0;padding-top:0}
+.mod .num{width:26px;height:26px;font-size:14px}
+.mod h4{font:700 18px/1.25 var(--serif)}
+.mod p{color:var(--ink2);margin-top:3px;font-size:16px;line-height:1.45}
+.jumps{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font:14px var(--sans)}
+.jumps a{color:var(--muted);text-decoration:none}
+.jumps a:hover{color:var(--t-module);text-decoration:underline}
+.mapsused{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:14px var(--sans)}
+.side h4{font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.side>div+div{margin-top:20px}
+.thread{padding:8px 0 8px 12px;border-left:2px solid var(--rule2);margin-bottom:10px;font-size:16px;line-height:1.45}
+.thread b{display:block;font:700 16px var(--serif)}
+.who li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--rule);font-size:16px}
+.who li span{font:13px var(--sans);color:var(--muted)}
+.note{background:var(--tint);border-radius:5px;padding:12px 16px;margin-top:22px;font-size:16px}
+.note b{font:700 14px var(--sc);color:var(--accent);letter-spacing:.04em;display:block}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.thumb{display:block;text-decoration:none;background:var(--raised);border:1px solid var(--rule);border-radius:5px;padding:6px 6px 5px}
+.thumb:hover{border-color:var(--t-map)}
+.thumb span{display:block;font:13px/1.25 var(--sans);color:var(--t-map);margin-top:4px}
+
+/* cast */
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 36px}
+.role{break-inside:avoid}
+.role h4{font:700 14px var(--sc);color:var(--accent);letter-spacing:.05em;margin:14px 0 2px}
+.row{border-top:1px solid var(--rule)}
+.row>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;padding:8px 2px;cursor:pointer}
+.row>button:focus-visible{outline:2px solid var(--focus)}
+.row>button:hover .nm{text-decoration:underline}
+.nm{font:700 17px/1.3 var(--serif)}
+.hook{grid-column:1/-1;font-size:15px;color:var(--ink2);line-height:1.4}
+.row[open] .hook{display:none}
+.acts{display:flex;gap:3px;align-self:center;font:700 11px var(--sans)}
+.acts i{font-style:normal;width:20px;text-align:center;border-radius:3px;padding:1px 0;color:var(--rule2)}
+.acts i.on{color:var(--accent);background:var(--tint)}
+.more{display:none;padding:0 2px 12px;font-size:16px;line-height:1.5}
+.row[open] .more{display:block}
+.more .go{display:inline-block;margin-top:6px;font:14px var(--sans)}
+
+/* lore */
+.lgrp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.lgrp+h4{margin-top:22px}
+.lhead{font:700 14px var(--sc);color:var(--accent);letter-spacing:.05em;margin:6px 0 2px}
+.lgrp .row{break-inside:avoid}
+
+/* atlas */
+.atlas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px;align-items:start}
+.mcard{display:block;text-decoration:none;color:inherit;background:var(--raised);border:1px solid var(--rule);border-radius:5px;padding:10px}
+.mcard:hover{border-color:var(--t-map)}
+.mcard b{display:block;font:700 16px/1.25 var(--serif);color:var(--t-map);margin-top:6px}
+.mcard small{display:block;font:13px var(--sans);color:var(--muted)}
+.region{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.region:first-child{border-top:0;padding-top:0}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-content:start}
+.sites .mcard{padding:6px}
+.sites .mcard b{font-size:14px}
+
+/* travel */
+.travel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-family:var(--sans)}
+.ctl .label{margin-right:6px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--inset);border-radius:7px;padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:5px;font:15px var(--sans);color:var(--ink2);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12);font-weight:700}
+.tog{border:1px solid var(--rule2);background:var(--sheet);border-radius:6px;padding:6px 11px;min-height:38px;font:15px var(--sans);color:var(--ink2);cursor:pointer}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.tog:disabled{opacity:.45;cursor:default}
+.step{display:inline-flex;align-items:center;border:1px solid var(--rule2);border-radius:6px;overflow:hidden;background:var(--sheet)}
+.step button{border:0;background:none;width:36px;height:38px;cursor:pointer;font:700 17px var(--sans);color:var(--ink2)}
+.step output{min-width:2ch;text-align:center;font:700 16px var(--sans)}
+.pace{font:15px var(--sans);color:var(--ink2);margin-top:8px}
+.dice{display:flex;gap:14px;margin:20px 0 14px;flex-wrap:wrap;align-items:flex-end}
+.die{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 13px var(--sans);color:var(--muted)}
+.die button{width:68px;height:68px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);font:700 32px var(--sans);cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.die button:active{transform:translateY(2px);box-shadow:none}
+.acts2{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn{border:1px solid var(--rule2);background:var(--sheet);border-radius:7px;padding:7px 14px;font:15px var(--sans);cursor:pointer;min-height:42px}
+.btn--ink{background:var(--accent);color:var(--sheet);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.hex{border:1px solid var(--rule2);border-radius:8px;background:var(--sheet);overflow:hidden}
+.hex header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 14px;background:var(--raised);border-bottom:1px solid var(--rule);font:15px var(--sans)}
+.hex header b{font:700 16px var(--sans)}
+.res{display:grid;grid-template-columns:54px 1fr;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--rule)}
+.res:first-of-type{border-top:0}
+.res .f{font:700 30px/1 var(--sans);text-align:center;padding-top:2px}
+.res .f small{display:block;font:700 11px var(--sans);color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.res h5{margin:0;font:700 17px var(--serif)}
+.res h5 span{font:13px var(--sans);color:var(--muted);font-weight:400;margin-left:6px}
+.res p{font-size:16px;color:var(--ink2);line-height:1.4}
+.meter{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}
+.meter i{height:10px;border-radius:2px;background:var(--inset)}
+.meter i.on{background:#8a1c1c}
+.ends{display:flex;justify-content:space-between;font:13px var(--sans);color:var(--muted);margin-top:3px}
+.luck{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:6px;font:13px var(--sans);text-align:center}
+.luck span{padding:4px 0;border-radius:3px;background:var(--inset);color:var(--muted)}
+.luck span.on{background:var(--ink);color:var(--sheet);font-weight:700}
+.combo{padding:11px 14px;border-top:1px solid var(--rule);background:color-mix(in srgb,#9a5200 9%,var(--sheet));font-size:16px}
+.combo b{color:#9a5200}
+.empty{padding:22px 14px;color:var(--muted);font:15px var(--sans);text-align:center}
+.log{margin-top:14px;font:15px var(--sans)}
+.log li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:5px 2px;border-top:1px solid var(--rule);cursor:pointer}
+.log li:hover,.log li.on{background:var(--tint)}
+.log li b{color:var(--muted)}
+.log li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.ttab{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}
+.ttab th{font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule2)}
+.ttab td{padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.35}
+.ttab td:first-child{font:700 17px var(--sans);width:30px;text-align:center}
+.ttab tr.on td{background:var(--tint)}
+.ttab .sc{display:block;font-size:15px;font-style:italic;color:var(--muted)}
+.ttab.small td{font-size:15px}
+.ttab.small td:first-child{font:700 14px var(--sans);width:auto;text-align:left}
+details.notes{margin-top:16px;border-top:1px solid var(--rule);padding-top:8px}
+details.notes summary{cursor:pointer;font:700 14px var(--sans);color:var(--ink2);min-height:32px;display:flex;align-items:center}
+details.notes .prose{font-size:16px;margin-top:6px}
+.samp{font:13px var(--sans);color:var(--muted);margin-top:18px;text-align:center}
+
+
+/* Timeline (site component): medals on one rail, each centred on its card's title */
+.tl{--mc:4.25rem;--ms:3.4rem;--mn:1.5rem;--pb:12px;--pi:18px;--ts:21px;--gap:12px;display:grid;margin-top:6px}
+.tl--c{--mc:2.75rem;--ms:2.4rem;--mn:1.05rem;--pb:9px;--pi:14px;--ts:18px;--gap:9px}
+.tli{display:grid;grid-template-columns:var(--mc) minmax(0,1fr);gap:var(--gap);--ctr:calc(1px + var(--pb) + var(--ts) * 1.25 / 2)}
+.tli:first-child{padding-top:max(0px,calc(var(--ms) / 2 + 4px - var(--ctr)))}
+.rail{position:relative}
+.rail::before{content:'';position:absolute;inset-block:0;left:50%;width:2px;translate:-50% 0;background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.tli:first-child .rail::before{top:var(--ctr)}
+.tli:last-child .rail::before{bottom:auto;height:var(--ctr)}
+.tli:only-child .rail::before{display:none}
+.mk{position:absolute;top:var(--ctr);left:50%;translate:-50% -50%;padding:4px;background:var(--sheet);border-radius:99px}
+.medal{display:grid;place-items:center;width:var(--ms,3.4rem);height:var(--ms,3.4rem);border-radius:6px;background:var(--accent);color:#fff;font:700 var(--mn,1.5rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+.card{margin-bottom:var(--gap);padding:var(--pb) var(--pi);border:1px solid var(--rule);border-radius:10px;background:var(--sheet);display:grid;gap:4px}
+.tli:last-child .card{margin-bottom:0}
+.card>h3,.card>h4,.card>p:first-child{font-size:var(--ts);line-height:1.25}
+.card>p:first-child{font-size:17px;line-height:1.45;padding-top:calc((var(--ts) * 1.25 - 17px * 1.45) / 2)}
+.card h4{font-weight:700}
+.card .meta{margin-top:-2px}
+.ct{font:700 21px/1.25 var(--serif)}
+.ct button{all:unset;cursor:pointer;color:var(--ink)}
+.ct button:hover{text-decoration:underline}
+.card p{color:var(--ink2)}
+.mini{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:16px}
+.mini li{display:flex;align-items:center;gap:6px}
+.minor{font:700 14px var(--sc);letter-spacing:.05em;color:var(--accent);margin:28px 0 8px;padding-bottom:3px;border-bottom:1px solid var(--rule)}
+.premise .minor{margin-top:22px}
+.panelh .medal{--ms:3rem;--mn:1.4rem;align-self:center}
+.threads{display:grid;gap:4px}
+.threads .thread{margin-bottom:6px}
+.who{columns:2 260px;column-gap:36px}
+.who li{break-inside:avoid}
+.chapter .thumbs,.arcd .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.trv{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* RulesList (site component): list sheet beside a preview pane */
+.rl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:16px;align-items:start}
+.rl-sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);overflow:hidden}
+.rl-row{border-bottom:1px solid var(--rule)}
+.rl-row:last-child{border-bottom:0}
+.rl-row:hover{background:var(--raised)}
+.rl-row[data-selected=true]{background:color-mix(in srgb,var(--t-map) 8%,var(--sheet));box-shadow:inset 3px 0 0 var(--t-map)}
+.rl-pick{all:unset;box-sizing:border-box;display:grid;gap:2px;width:100%;padding:10px 14px;cursor:pointer}
+.rl-pick:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.rl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rl-name{font:700 17px/1.3 var(--serif);color:var(--t-map)}
+.rl-sum{font:14px/1.35 var(--sans);color:var(--ink2)}
+.rl-pane{position:sticky;top:130px;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:8px}
+.rl-pane .dia{background:var(--raised);border-radius:5px;padding:10px}
+.rl-pane h3{font:700 22px/1.2 var(--serif);color:var(--t-map)}
+.rl-tag{font:14px var(--sans);color:var(--muted)}
+.rl-ch{display:flex;align-items:center;gap:10px}
+.rl-pane>a{font:15px var(--sans);justify-self:start}
+
+.rl-grp{font:700 13px var(--sc);letter-spacing:.05em;color:var(--accent);padding:10px 14px 6px;background:var(--raised);border-bottom:1px solid var(--rule)}
+.rl-sheet ul+.rl-grp{border-top:1px solid var(--rule)}
+.rl-pane--text h3{color:var(--ink)}
+.rl-pane--text .prose{font-size:17px;line-height:1.55}
+.rl-pane--text{max-height:calc(100vh - 150px);overflow:auto}
+.rl:has(.rl-pane--text){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+/* travel layout */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:14px 24px;padding:14px 16px;background:var(--raised);border:1px solid var(--rule);border-radius:8px;margin-bottom:22px;align-items:end}
+.cell{display:grid;gap:6px;justify-items:start}
+.cell .label{margin:0}
+.inl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.roller{display:grid;grid-template-columns:repeat(3,68px) minmax(0,1fr);gap:8px 14px;align-items:end;margin-bottom:14px}
+.rbtn{display:grid;gap:6px;justify-self:end;width:min(100%,150px)}
+.roller .pace{grid-column:1/-1;margin:0}
+.logbtn{display:flex;gap:8px;margin-top:10px}
+
+@media(max-width:1000px){
+  .body{grid-template-columns:minmax(0,1fr);padding:22px 24px 40px}
+  .tabs{padding:8px 24px 0}.subtabs{padding:0 24px}
+  .aside{display:none}
+  .hero{padding:26px 24px 0}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arc:nth-child(3){border-left:0;padding-left:0}.arc:nth-child(3)::before{left:0}
+  .travel,.two,.premise,.atlas,.rl{grid-template-columns:minmax(0,1fr)}
+  .setup{grid-template-columns:minmax(0,1fr) auto}.setup .cell:first-child{grid-column:1/-1}
+  .rl-pane{position:static;order:-1}
+}
+@media(max-width:640px){
+  h1{font-size:36px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .arc{border-left:0;padding-left:0}.arc::before{left:0}
+  .roles,.lgrp,.region{grid-template-columns:minmax(0,1fr)}
+  .setup{grid-template-columns:minmax(0,1fr)}
+  .roller{grid-template-columns:repeat(3,minmax(0,1fr))}.rbtn{grid-column:1/-1;grid-template-columns:1fr 1fr;width:100%}
+  .body{padding:18px 16px 32px}.hero{padding:22px 16px 0}
+  .tabs{padding:6px 16px 0}.subtabs{padding:0 16px}.tab{min-height:46px;padding:10px 14px;font-size:16px}.sub{padding:10px 11px 8px}.sub:first-child{margin-left:-11px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="proto"><div><b>Prototype</b>
+  Campaign page, round 5<span>Sample: Chains of Kharaxis, from the library</span></div></div>
+<div class="wrap">
+  <div class="crumb">Library › Campaigns</div>
+  <article class="sheet" id="page"></article>
+</div>
+<script>const DATA={"camp": {"ruleset": "dnd-5e-2024", "source": "Chains of Kharaxis", "author": "bardic-inspiration", "type": "campaign", "id": "chains-of-kharaxis", "name": "Chains of Kharaxis", "summary": "A trade in stolen souls leads from Khalur’s Haven to a drowned empire and a betrayal inside the Order of Reclaimers.", "requires": [{"ref": "variant-rule/3d6-hex-crawl", "note": "overland travel between sites"}], "stats": {"setting": "A drowned man’s voice comes out of a bronze clasp in Khalur’s Haven. Across the sea, a tower answers. Begin with a level 7 company or a lone Reclaimer gathering allies. Give one adventurer a seal of office and another a reason to fear the people who issued it.\n\nAt the end of each act, write down who holds the evidence, who owes the party a favor and which links still answer the Tower. When the players skip a lead, let one of those people act on it. A smuggler might sell the evidence, a grateful sailor might bring it home, or the Tower might speak through it.", "objectives": ["Trace the cargo and decide which souls, witnesses and relics to protect.", "Break the drowned city’s hold on the living without handing its power to another master.", "Bring evidence home and choose who gets to judge the Order."], "worlds": [{"ref": "map/the-goldarim-and-the-shattered-sea"}], "arcs": [{"title": "The coffin trade", "objective": "Follow a voice from the mountain road into the holds of the Silent Marlin. Find out who is buying the dead.", "modules": [{"ref": "module/arrival-in-khalurs-haven"}, {"ref": "module/gathering-companions"}, {"ref": "module/the-sea-caves"}], "threads": [{"title": "The salt house", "text": "Pay Sahim for a meeting and Sareth tries to hire the company to recover her missing jar. A public raid drives her offshore. A spared porter knows the name on her next charter."}, {"title": "A borrowed voice", "text": "If the vault is opened, let a shade name a living sailor as its murderer. An intact seal lets Rahima compare the two voices first. They belong to the same person."}]}, {"title": "An oath divided", "objective": "Decide whom to trust with evidence against the Order, then find a crew willing to sail west.", "modules": [{"ref": "module/deeper-into-the-caves"}, {"ref": "module/aftermath-revelation"}, {"ref": "module/voyage-to-the-shattered-coast"}], "threads": [{"title": "Chain of custody", "text": "A signed report puts the Order on notice. A confidential copy lets the party catch a clerk altering the original. With neither, the case depends on bringing a living witness back."}, {"title": "The price of a ship", "text": "Deyne can buy the crew’s silence if he paid for the voyage. A captain who owes him nothing will testify at the hearing but expects the party to provide for the lost."}]}, {"title": "The Binder’s testimony", "objective": "Learn how the city’s links work. Separate the soldier who gave an order from the voice that put it in his mouth.", "modules": [{"ref": "module/breaking-the-nodes"}, {"ref": "module/the-collapsed-temple"}, {"ref": "module/the-midnight-ritual"}], "threads": [{"title": "A second chance", "text": "Offer Veynar a hearing and he may stand beside the party at the Crown. Let him escape and he can reach the Tower first, carrying a warning or opening the gate from inside. Ask which kindness he remembers."}, {"title": "The missing witness", "text": "If the singer and officer both die, let a released shade identify a command phrase. If the curse persists, offer that phrase in exchange for carrying the blade to the lamp."}]}, {"title": "The last command", "objective": "Sever the Master Rune, bargain for the captives or turn the lattice against its maker. Decide what evidence survives the crossing home.", "modules": [{"ref": "module/the-tower-of-chains"}], "threads": [{"title": "The Unbinder", "text": "A broken Rune releases the streets. A living bearer of its authority can evacuate the wounded faster, but someone must guard their sleep. A party that retreats faces an occupied port when the black ship returns."}, {"title": "The hearing", "text": "Bring the ledger to the Legion for a military inquiry, compare it privately with the archive, or read the names on the quay. Each choice gives a different faction time to move its records."}]}], "cast": [{"name": "Kharaxis, the Bound Abyss", "role": "villain", "text": "An ancient intelligence that nourishes cities until it can rule them. Speak through familiar voices and offer a genuine rescue for one small promise. The Tower is its instrument. Its body lies far below."}, {"name": "Boronias", "role": "signature", "text": "{ref:character/boronias} — A high elf paladin, Legion veteran and sworn Reclaimer. Ask what relic he could never bring himself to destroy. Give his divided loyalties to a player character if he is absent. Start with {ref:background/reclaimer-errant} and {ref:subclass/oath-of-the-reclaimer}. His field seal buys one night of shelter, a fresh mount or a private interview at a friendly house. Each use leaves a dated record for Teyrus."}, {"name": "Ilyana", "role": "signature", "text": "{ref:character/ilyana} — A local guide who wants everyone paid and everyone home. She calls for retreat before the scholar does. For a quick NPC profile use {ref:creature/warrior-veteran}. Pay her in advance and she scouts the exit before entering a room. Conceal a curse from her and she puts the next payment in the hands of the porters."}, {"name": "Zira", "role": "signature", "text": "A hunting hound who smells the curse before it speaks. Let her refuse a familiar hand when it carries a tainted keepsake. Use {ref:creature/mastiff} and give her a way out of danger. Give her a strip of cloth from a missing sailor. At a fork she follows the living scent and lies flat before a voice without a body. After the powder fight she expects bacon from every watch."}, {"name": "Edrath the Grey", "role": "signature", "text": "{ref:character/edrath-the-grey} — An exiled wizard who wants a record of the lattice before it falls. He can reverse its marks if someone buys him time. For a quick NPC profile use {ref:creature/mage}. He will risk his journal to pull the dog clear of a surge. Ask who saves his notes. If they wash away, recovering a lost rubbing gives him a reason to trust a former enemy."}, {"name": "Rahima", "role": "ally", "text": "A priest of Oxana, Author of Mir. She will hide a relic or send a warning, but wants the party to decide whose name goes on the letter. She keeps a second ledger for families who have already buried someone. She can match a stolen voice to a petitioner even if every cargo mark has burned."}, {"name": "Captain Harl Veynar", "role": "ally", "text": "Master of the Widow’s Song. He knows what it costs to leave sailors behind. He demands a signal for withdrawal before committing his crew."}, {"name": "Garrin", "role": "ally", "text": "A deserter from the Westmarch Legion. He can recognize a comrade through a filed badge and insists on hearing the prisoner’s story."}, {"name": "Sir Veynar", "role": "rival", "text": "The Binder of Chains, a fallen officer distinct from Captain Harl. He wants a chance to make amends without answering for his victims. Help in battle earns a hearing, never an automatic pardon. At the stair he asks for a blade. Lend him a small one and he cuts a trapped climber free. Refuse and he calls the cadence instead. At home he repeats the exact terms of his surrender."}, {"name": "Sareth", "role": "rival", "text": "A salt merchant whose bills of lading turn a human body into a unit of freight. Offer her a rival’s route and she may sacrifice a shipment to keep her fleet."}, {"name": "Sister Yanna", "role": "ally", "text": "Keeper of the tidepool of Morgannon, the Wavebringer. She reads wake patterns in wax and will shelter a witness who gives up a secret to the tide."}, {"name": "Nahlus ben Orien", "role": "ally", "text": "A scholar from Meroth determined to publish the first translation of the debt tablets. Give him a rubbing and he finds the same word on both sides of a contract. It means either master or captive, depending on who reads it aloud."}, {"name": "Sahim al-Jawhar", "role": "rival", "text": "A freight broker who pockets the wages of missing porters. He will arrange a private meeting with Sareth to keep a signed receipt out of the customs yard. Confront him in public and he calls for the guards himself."}, {"name": "Councilman Jorath Deyne", "role": "rival", "text": "A patron who wants his name on the expedition’s banner. Offer him the first toast at the homecoming and he pays the widows. Let him choose the speakers and the crew never gets to tell the Council what happened."}, {"name": "Landing detail", "role": "ally", "text": "Two hands from the Widow’s Song go ashore with Garrin. One wants to earn a berth as pilot and marks a safe channel. The other will carry a wounded stranger back to the boat even if ordered to hold the line."}, {"name": "Marrek", "role": "rival", "text": "The harbormaster wants the night duty kept off the public books. Show him a stamped jar in private and he will certify the impression. Give him a crowd and he demands a warrant."}, {"name": "Torren Velas", "role": "ally", "text": "A merchant with a cellar full of rum and no desire to offend the Council. He accepts a witnessed transfer at the shrine. He keeps a second receipt tucked into the bung of the last cask."}, {"name": "Lord Rhovan Trellith", "role": "rival", "text": "The Cindrel collector wants first claim on the recovered silver. He offers a private viewing of the original loan register if the shard stays in his house overnight."}, {"name": "Teyrus", "role": "rival", "text": "The archivist fears the blank spaces in his register more than the names. Offer him a receipt for a missing shipment and he identifies the hand that cut out its page."}, {"name": "Commander Serathis", "role": "rival", "text": "The commander wants the Creeping Marsh rolls sealed until the veterans are paid. A service disk secures an audience. A living deserter makes him insist on a closed door."}], "lore": [{"title": "Before the Binding", "text": "Kharaxis was here before the first settlers. It filled their nets and sheltered their ships, intending to rule the empire they built. They discovered the source of their good fortune and enslaved it for centuries. It answered by binding the people to itself for millennia."}, {"title": "A century of waves", "text": "The old capital drowned a street at a time in a hundred years of tsunamis. Show an upstairs quay built long after the ground floor filled. The Order’s account of a single cursed relic mistakes one link for the whole catastrophe."}, {"title": "Mir and the seven towers", "text": "The Goldarim carries raw Mir from the Netherweald to The Silver City. Oxana, Author of Mir, gave mortals a way to read its currents. Seven districts harness them. Illusion belongs to the Library District. The city banned necromancy after Esperon fell."}, {"title": "The Reclaimers", "text": "Paladins and wizards carry dangerous finds to vaults in The Silver City. A field seal proves access to the stores. Even a perfect impression cannot tell you whether its owner sold a relic, lost it or tried to save it."}, {"title": "Signs of the lattice", "text": "Spirals mark places where the Watcher listens. The chain and eye mark a human command. Let the party test the distinction. A dark node stops answering orders, but an isolated fragment can still speak."}, {"title": "Three proofs", "text": "Black chain shows the method, the silver shard shows the break, and the ledger names the beneficiaries. A living witness can explain one missing proof. Leave House Cindrel, the archivist and the Legion commander open to investigation."}, {"title": "The drowned ranks", "text": "A {ref:creature/drowned-thrall} answers a signal. A {ref:creature/chainbound-thrall} is fixed to its post. A cut tether puts either one to rest without a death burst. At the beacon, expose the anchor of the {ref:creature/abyssal-node-guardian} before attacking its shell."}, {"title": "Beyond the Tower", "text": "Keep these threats in reserve for a stronger company. A {ref:creature/leviathan-spawn-of-kharaxis} can empty the harbor in a breath. A {ref:creature/chainbearer-of-kharaxis} with a full lattice commands entire districts. At the Crown the party faces only a projection. Use {ref:creature/kharaxis-the-bound-abyss} itself if a later expedition descends beneath the foundations."}, {"title": "Relics in play", "text": "Give the {ref:item/pendant-of-tides} to a scout facing the street tethers. The {ref:item/circlet-of-the-drowned} opens the submerged temple approach. Forging {ref:item/the-unbinding-force} lets one hero break the Rune while the others cover the stairs."}, {"title": "A small company", "text": "Give each player one decision for a companion at the start of a scene. A companion can cover a retreat, secure an object or hold a ritual station. In a solo game, let the guide and the scholar act alongside the knight. Keep the two sailors with the boat unless called. Begin with two common {ref:item/potions-of-healing} in the saddlebag and ask who carries them after the horses stay behind."}, {"title": "Three claims on every relic", "text": "At the first surrender, ask a Reclaimer to name the safest home for the find. A keeper wants it sealed. A scholar wants a working example. A collector wants its power used before the enemy returns. Record the name of the person overruled. When the recall arrives, that person has written the terms. Let the party meet those terms, expose the author or send a witness in their place."}, {"title": "Boronias on watch", "text": "Use these as preparation choices when the caster has access to them. The elf can trade *{ref:spell/fire-bolt}* for *{ref:spell/ember-of-reclamation}* to mark the route out. On the road use *{ref:spell/find-steed}* to keep pace with couriers. Before an assault choose between *{ref:spell/bless}* for the landing detail and *{ref:spell/magic-weapon}* for a scout. At the fire, weigh *{ref:spell/cure-wounds}* against ten quiet minutes for *{ref:spell/prayer-of-healing}*. On the far shore, a diamond reserved for *{ref:spell/revivify}* is a promise to the crew. Ask whose name stands first."}, {"title": "The exile’s notebook", "text": "Choose a task for {ref:character/edrath-the-grey} before each departure. At the docks use *{ref:spell/mage-hand}* to lift the wet page and *{ref:spell/prestidigitation}* to dry it. With time for rituals, *{ref:spell/comprehend-languages}* reads the old contract and *{ref:spell/identify}* tests the clasp. In the caves use *{ref:spell/light}* on a floating chip or *{ref:spell/minor-illusion}* to imitate the signal.\n\nFor a dangerous watch prepare *{ref:spell/mage-armor}* before taking post. Reserve a slot for *{ref:spell/shield}* or set up *{ref:spell/mirror-image}* before crossing open stone. At the gate *{ref:spell/ray-of-frost}* slows a runner and *{ref:spell/scorching-ray}* can divide its bolts among the sentries. Warn the powder crew before using *{ref:spell/fireball}* near their stores."}, {"title": "Magic before witnesses", "text": "At the forge let a companion offer *{ref:spell/guidance}* before the prayer. A jailer might use *{ref:spell/command}* to make a guard drop a key, but a coerced confession costs the Council’s trust. Ask the witnesses whether they will speak inside a *{ref:spell/zone-of-truth}*. Record who could hear the questions.\n\nFor the inquiry in the capital, a temple escort can prepare *{ref:spell/hold-person}* to stop a fleeing clerk or *{ref:spell/spirit-guardians}* to defend the archive door. A caster using *{ref:spell/locate-object}* must decide whether to seek the chest or the ledger inside it."}], "hexCrawl": {"guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a route and add the miles on its connecting lines. Distances marked ≈ are estimates. Divide the overland miles by the miles per hex at your table’s scale. Carry a partial hex forward when the party continues along the route. Use a square grid in towns and ruins. Handle the sea crossing aboard ship, outside the crawl.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log.", "risk": ["A shelter bears a friendly watch mark.", "An abandoned pack holds a warning.", "A frightened scout demands a password.", "A lookout starts signaling the nearest camp.", "A bound patrol cuts off the way back.", "A bearer gives the order to take a captive."], "chaos": ["A missing witness returns with a safe route.", "A dropped token identifies a patron.", "The wind holds steady.", "A bell marks the watch.", "The tide spoils an unprotected supply.", "A familiar voice gives a false order to an ally."]}}, "meta": {"createdAt": "2026-12-16", "source": {"kind": "routine"}, "updatedAt": "2026-12-17"}}, "mods": [{"ref": "module/arrival-in-khalurs-haven", "name": "Arrival in Khalur’s Haven", "summary": "Survive a roadside toll and trace three pieces of a drowned soul through the port.", "levels": {"min": 7, "max": 7}, "length": "one-shot", "sections": ["The last mile", "Beds and questions", "A scholar from Meroth", "Dice at the Respite", "The waterfront", "Three fragments"], "maps": ["map/khalurs-haven", "map/the-haven-coast"]}, {"ref": "module/gathering-companions", "name": "Gathering Companions", "summary": "Recover a smuggled shipment, contain a whispering vault and find a way into the sea caves.", "levels": {"min": 7, "max": 7}, "length": "multi-session", "sections": ["A guide and a hound", "Following the load", "Terms at the fire", "An awkward load", "The dry stair", "Wax and water", "Two accounts", "The exile’s price"], "maps": ["map/khalurs-haven", "map/the-haven-coast", "map/the-saltbound-vault"]}, {"ref": "module/the-sea-caves", "name": "The Sea Caves", "summary": "Slip past the cliff alarms and decide the fate of two living porters on a dock worked by the dead.", "levels": {"min": 7, "max": 7}, "length": "one-shot", "sections": ["The kelp alarm", "The salt merchant", "Coffins on the manifest", "The chest under the tarp"], "maps": ["map/the-watchers-sea-caves"]}, {"ref": "module/deeper-into-the-caves", "name": "Deeper Into the Caves", "summary": "Follow a voice through a prison and a breathing shrine to a cache packed in Reclaimer pottery.", "levels": {"min": 7, "max": 7}, "length": "delve", "sections": ["Contact", "The door without a handle", "The west cages", "The control idol", "A portrait in silver", "The cellar mark"], "maps": ["map/the-watchers-sea-caves"]}, {"ref": "module/aftermath-revelation", "name": "Aftermath & Revelation", "summary": "A private report becomes a test of loyalty when the shrine recognizes the smugglers’ packing marks.", "levels": {"min": 7, "max": 7}, "length": "one-shot", "sections": ["Two versions of the report", "The vision", "An oath before witnesses"], "maps": ["map/khalurs-haven"]}, {"ref": "module/voyage-to-the-shattered-coast", "name": "Voyage to the Shattered Coast", "summary": "Charter the Widow’s Song and keep its crew together long enough to establish a beachhead.", "levels": {"min": 7, "max": 7}, "length": "one-shot", "sections": ["The cost of passage", "A public gift", "Terms with Harl", "Muster", "Crossing under whispers", "The first landing"], "maps": ["map/khalurs-haven", "map/the-inlet-camp"]}, {"ref": "module/breaking-the-nodes", "name": "Breaking the Nodes", "summary": "Secure the inlet and test whether cutting the links at street level can silence the buried city.", "levels": {"min": 7, "max": 7}, "length": "delve", "sections": ["Smoke beyond the arch", "Garrin’s watch", "A dry room"], "maps": ["map/the-drowned-capital", "map/the-inlet-camp", "map/the-shattered-coast"]}, {"ref": "module/the-collapsed-temple", "name": "The Collapsed Temple", "summary": "Interrupt a drowned liturgy and decide whether a fallen officer deserves a way home.", "levels": {"min": 7, "max": 7}, "length": "one-shot", "sections": ["Two ways inside", "Custody"], "maps": ["map/the-collapsed-sanctuary"]}, {"ref": "module/the-midnight-ritual", "name": "The Midnight Ritual", "summary": "Risk a midnight cleansing or carry the speaking blade back under guard.", "levels": {"min": 7, "max": 8}, "length": "one-shot", "sections": ["Council before dusk", "Dawn terms"], "maps": ["map/the-inlet-camp"]}, {"ref": "module/the-tower-of-chains", "name": "The Tower of Chains", "summary": "Trace the lattice, choose a weapon against the Master Rune and bring proof back from the drowned capital.", "levels": {"min": 8, "max": 10}, "length": "multi-session", "sections": ["Deposition at dawn", "A light above the surf", "The cove sketch", "The fountain", "A week of sorties", "The powder signal", "Recovery", "The spring circuit", "Invert the chain", "The gate", "Three proofs", "Homecoming", "The unopened case"], "maps": ["map/the-drowned-capital", "map/the-elven-uplands", "map/the-inlet-camp", "map/the-shattered-coast", "map/the-tower-of-chains"]}], "maps": {"map/the-haven-coast": {"name": "The Haven Coast", "summary": "Cliff roads connect the harbor to the smugglers’ camp, a half-drowned ruin and the western caves.", "scale": "region", "within": "map/the-goldarim-and-the-shattered-sea", "hexTerrain": ["Broad grass shelves leave nowhere to hide.", "A low dune screens the mule path.", "Twin tracks split around a stranded boat.", "A limestone arch carries one trail over another.", "Tall chalk walls pinch the trail to single file.", "A tide cut severs the path below a crumbling ledge."], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 208\">\n  \n  <line class=\"door\" x1=\"62\" y1=\"184\" x2=\"62\" y2=\"104\"/>\n  <text class=\"label\" x=\"85\" y=\"148\" aria-label=\"Coastal Pass to Khalur’s Haven, 1 mile\">1 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"104\" x2=\"238\" y2=\"104\"/>\n  <text class=\"label\" x=\"150\" y=\"96\" aria-label=\"Khalur’s Haven to North Trail, about 1 mile\">≈1 mi<\/text>\n  <line class=\"door\" x1=\"238\" y1=\"104\" x2=\"238\" y2=\"24\"/>\n  <text class=\"label\" x=\"263\" y=\"68\" aria-label=\"North Trail to Coastal Ruin, about 1 mile\">≈1 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"104\" x2=\"62\" y2=\"24\"/>\n  <text class=\"label\" x=\"88\" y=\"68\" aria-label=\"Khalur’s Haven to Western Cliffs, about 3 miles\">≈3 mi<\/text>\n  <rect class=\"zone\" id=\"zone-coastal-pass\" x=\"8\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"188\" pointer-events=\"none\">Coastal Pass<\/text>\n  <rect class=\"zone\" id=\"zone-khalurs-haven\" x=\"8\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"108\" pointer-events=\"none\">Khalur’s Haven<\/text>\n  <rect class=\"zone\" id=\"zone-north-trail\" x=\"184\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"108\" pointer-events=\"none\">North Trail<\/text>\n  <rect class=\"zone\" id=\"zone-coastal-ruin\" x=\"184\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"28\" pointer-events=\"none\">Coastal Ruin<\/text>\n  <rect class=\"zone\" id=\"zone-western-cliffs\" x=\"8\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"28\" pointer-events=\"none\">Western Cliffs<\/text>\n<\/svg>\n"}, "map/the-saltbound-vault": {"name": "The Saltbound Vault", "summary": "A sentry arch and spiral stair lead down into a flooded hall of pillars.", "scale": "dungeon", "within": "map/the-haven-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 114\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"232\" y1=\"24\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"68\" y2=\"90\"/>\n  <rect class=\"zone\" id=\"zone-watch-arch\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Watch Arch<\/text>\n  <rect class=\"zone\" id=\"zone-spiral-stair\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">Spiral Stair<\/text>\n  <rect class=\"zone\" id=\"zone-pillars\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Pillars<\/text>\n  <rect class=\"zone\" id=\"zone-warded-dais\" x=\"14\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"94\" pointer-events=\"none\">Warded Dais<\/text>\n<\/svg>\n"}, "map/the-collapsed-sanctuary": {"name": "The Collapsed Sanctuary", "summary": "Two approaches meet in a broken nave where a chant disturbs a pool of ichor.", "scale": "dungeon", "within": "map/the-drowned-capital", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"156\" x2=\"68\" y2=\"90\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"232\" y1=\"24\" x2=\"68\" y2=\"24\"/>\n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"68\" y2=\"90\"/>\n  <rect class=\"zone\" id=\"zone-south-breach\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">South Breach<\/text>\n  <rect class=\"zone\" id=\"zone-nave\" x=\"14\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"94\" pointer-events=\"none\">Nave<\/text>\n  <rect class=\"zone\" id=\"zone-ichor-basin\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Ichor Basin<\/text>\n  <rect class=\"zone\" id=\"zone-altar\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Altar<\/text>\n  <rect class=\"zone\" id=\"zone-east-mosaic\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">East Mosaic<\/text>\n<\/svg>\n"}, "map/the-drowned-capital": {"name": "The Drowned Capital", "summary": "A square and a flooded street lead to two ruined temples and a fountain at the heart of the lattice.", "scale": "zone", "within": "map/the-shattered-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"68\" y2=\"90\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"68\" y2=\"156\"/>\n  <line class=\"door\" x1=\"68\" y1=\"156\" x2=\"232\" y2=\"156\"/>\n  <line class=\"door\" x1=\"232\" y1=\"156\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"232\" y1=\"24\" x2=\"68\" y2=\"24\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"232\" y2=\"90\"/>\n  <rect class=\"zone\" id=\"zone-square\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Square<\/text>\n  <rect class=\"zone\" id=\"zone-flooded-street\" x=\"14\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"94\" pointer-events=\"none\">Flooded Street<\/text>\n  <rect class=\"zone\" id=\"zone-fallen-temple\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">Fallen Temple<\/text>\n  <rect class=\"zone\" id=\"zone-market-fountain\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Market Fountain<\/text>\n  <rect class=\"zone\" id=\"zone-seaward-temple\" x=\"178\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"160\" pointer-events=\"none\">Seaward Temple<\/text>\n  <rect class=\"zone\" id=\"zone-powder-court\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">Powder Court<\/text>\n<\/svg>\n"}, "map/the-tower-of-chains": {"name": "The Tower of Chains", "summary": "A guarded plaza, a nave of waking dead and a moving stair rise to the Master Rune.", "scale": "dungeon", "within": "map/the-shattered-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"156\" x2=\"232\" y2=\"156\"/>\n  <line class=\"door\" x1=\"232\" y1=\"156\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"232\" y1=\"24\" x2=\"68\" y2=\"24\"/>\n  <rect class=\"zone\" id=\"zone-ward-plaza\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">Ward Plaza<\/text>\n  <rect class=\"zone\" id=\"zone-nave\" x=\"178\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"160\" pointer-events=\"none\">Nave<\/text>\n  <rect class=\"zone\" id=\"zone-chain-stair\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Chain Stair<\/text>\n  <rect class=\"zone\" id=\"zone-crown\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">Crown<\/text>\n  <rect class=\"zone\" id=\"zone-sealed-alcove\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Sealed Alcove<\/text>\n<\/svg>\n"}, "map/khalurs-haven": {"name": "Khalur’s Haven", "summary": "The gate road runs past inns and the shrine to the customs yard and quay.", "scale": "zone", "within": "map/the-haven-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"68\" y2=\"90\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"68\" y2=\"156\"/>\n  <line class=\"door\" x1=\"68\" y1=\"156\" x2=\"232\" y2=\"156\"/>\n  <line class=\"door\" x1=\"232\" y1=\"156\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"232\" y1=\"24\" x2=\"68\" y2=\"24\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"232\" y2=\"90\"/>\n  <rect class=\"zone\" id=\"zone-gate-stables\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Gate Stables<\/text>\n  <rect class=\"zone\" id=\"zone-sailors-respite\" x=\"14\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"94\" pointer-events=\"none\">Sailor’s Respite<\/text>\n  <rect class=\"zone\" id=\"zone-east-wharf\" x=\"178\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"160\" pointer-events=\"none\">East Wharf<\/text>\n  <rect class=\"zone\" id=\"zone-customs\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">Customs<\/text>\n  <rect class=\"zone\" id=\"zone-shrine-of-oxana\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Shrine of Oxana<\/text>\n  <rect class=\"zone\" id=\"zone-broken-gull\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">Broken Gull<\/text>\n<\/svg>\n"}, "map/the-watchers-sea-caves": {"name": "The Watcher’s Sea Caves", "summary": "A hidden dock opens onto a psychic gate, holding pens, a breathing altar and a cliff cache.", "scale": "dungeon", "within": "map/the-haven-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"68\" y2=\"90\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"68\" y2=\"156\"/>\n  <line class=\"door\" x1=\"68\" y1=\"156\" x2=\"232\" y2=\"156\"/>\n  <line class=\"door\" x1=\"232\" y1=\"156\" x2=\"232\" y2=\"90\"/>\n  <line class=\"door\" x1=\"232\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"68\" y1=\"90\" x2=\"232\" y2=\"90\"/>\n  <rect class=\"zone\" id=\"zone-kelp-cleft\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Kelp Cleft<\/text>\n  <rect class=\"zone\" id=\"zone-loading-slab\" x=\"14\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"94\" pointer-events=\"none\">Loading Slab<\/text>\n  <rect class=\"zone\" id=\"zone-sealed-door\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">Sealed Door<\/text>\n  <rect class=\"zone\" id=\"zone-west-cages\" x=\"178\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"160\" pointer-events=\"none\">West Cages<\/text>\n  <rect class=\"zone\" id=\"zone-breathing-altar\" x=\"178\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"94\" pointer-events=\"none\">Breathing Altar<\/text>\n  <rect class=\"zone\" id=\"zone-high-cache\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">High Cache<\/text>\n<\/svg>\n"}, "map/the-goldarim-and-the-shattered-sea": {"name": "The Goldarim and the Shattered Sea", "summary": "The Goldarim road joins The Silver City to Khalur’s Haven, where ships sail for the Shattered Coast.", "scale": "world", "within": null, "hexTerrain": ["A level towpath follows a luminous channel.", "A low saddle gives a view of both roads.", "A ford divides around a Legion milepost.", "A raised aqueduct crosses the road overhead.", "A landslip funnels the road through a cutting.", "A broken bridge leaves two ledges divided by a torrent."], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 208\">\n  \n  <line class=\"door\" x1=\"150\" y1=\"24\" x2=\"150\" y2=\"104\"/>\n  <text class=\"label\" x=\"201\" y=\"68\" aria-label=\"The Silver City to Haven Coast, 600 miles by road\">600 mi by road<\/text>\n  <line class=\"door\" x1=\"150\" y1=\"104\" x2=\"150\" y2=\"184\"/>\n  <text class=\"label\" x=\"201\" y=\"148\" aria-label=\"Haven Coast to Shattered Coast, about 180 miles by sea\">≈180 mi by sea<\/text>\n  <rect class=\"zone\" id=\"zone-the-silver-city\" x=\"96\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"150\" y=\"28\" pointer-events=\"none\">The Silver City<\/text>\n  <rect class=\"zone\" id=\"zone-haven-coast\" x=\"96\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"150\" y=\"108\" pointer-events=\"none\">Haven Coast<\/text>\n  <rect class=\"zone\" id=\"zone-shattered-coast\" x=\"96\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"150\" y=\"188\" pointer-events=\"none\">Shattered Coast<\/text>\n<\/svg>\n"}, "map/the-inlet-camp": {"name": "The Inlet Camp", "summary": "A cave above the anchored ship holds a watch post, a prisoner station and a hidden pool.", "scale": "zone", "within": "map/the-shattered-coast", "hexTerrain": null, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\">\n  \n  <line class=\"door\" x1=\"68\" y1=\"24\" x2=\"150\" y2=\"90\"/>\n  <line class=\"door\" x1=\"150\" y1=\"90\" x2=\"232\" y2=\"24\"/>\n  <line class=\"door\" x1=\"150\" y1=\"90\" x2=\"232\" y2=\"156\"/>\n  <line class=\"door\" x1=\"150\" y1=\"90\" x2=\"68\" y2=\"156\"/>\n  <rect class=\"zone\" id=\"zone-mooring\" x=\"14\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"28\" pointer-events=\"none\">Mooring<\/text>\n  <rect class=\"zone\" id=\"zone-fire-circle\" x=\"96\" y=\"74\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"150\" y=\"94\" pointer-events=\"none\">Fire Circle<\/text>\n  <rect class=\"zone\" id=\"zone-prisoner-watch\" x=\"178\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"28\" pointer-events=\"none\">Prisoner Watch<\/text>\n  <rect class=\"zone\" id=\"zone-ichor-pool\" x=\"178\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"232\" y=\"160\" pointer-events=\"none\">Ichor Pool<\/text>\n  <rect class=\"zone\" id=\"zone-sanctum\" x=\"14\" y=\"140\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"68\" y=\"160\" pointer-events=\"none\">Sanctum<\/text>\n<\/svg>\n"}, "map/the-elven-uplands": {"name": "The Elven Uplands", "summary": "A circuit of dry terraces links a protected spring with the remains of an elven settlement.", "scale": "region", "within": "map/the-shattered-coast", "hexTerrain": ["Short turf stretches to the next marker.", "A terrace lip hides the next shelf.", "A double stair splits at a stone hand.", "An overhang shelters a spring channel.", "An exposed switchback overlooks the ruined city.", "A collapsed viaduct leaves a gap above the salt flats."], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 208\">\n  \n  <line class=\"door\" x1=\"62\" y1=\"184\" x2=\"62\" y2=\"24\"/>\n  <text class=\"label\" x=\"35\" y=\"108\" aria-label=\"Spring to Cairn, about 2 miles\">≈2 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"24\" x2=\"150\" y2=\"104\"/>\n  <text class=\"label\" x=\"82\" y=\"76\" aria-label=\"Cairn to Chapel, about 1 mile\">≈1 mi<\/text>\n  <line class=\"door\" x1=\"150\" y1=\"104\" x2=\"238\" y2=\"24\"/>\n  <text class=\"label\" x=\"218\" y=\"76\" aria-label=\"Chapel to Merchant Row, about 1 mile\">≈1 mi<\/text>\n  <line class=\"door\" x1=\"238\" y1=\"24\" x2=\"238\" y2=\"184\"/>\n  <text class=\"label\" x=\"265\" y=\"108\" aria-label=\"Merchant Row to High Shrine, about 2 miles\">≈2 mi<\/text>\n  <line class=\"door\" x1=\"238\" y1=\"184\" x2=\"150\" y2=\"104\"/>\n  <text class=\"label\" x=\"218\" y=\"140\" aria-label=\"High Shrine to Chapel, about 2 miles\">≈2 mi<\/text>\n  <line class=\"door\" x1=\"150\" y1=\"104\" x2=\"62\" y2=\"184\"/>\n  <text class=\"label\" x=\"82\" y=\"140\" aria-label=\"Chapel to Spring, about 1 mile\">≈1 mi<\/text>\n  <rect class=\"zone\" id=\"zone-spring\" x=\"8\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"188\" pointer-events=\"none\">Spring<\/text>\n  <rect class=\"zone\" id=\"zone-cairn\" x=\"8\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"28\" pointer-events=\"none\">Cairn<\/text>\n  <rect class=\"zone\" id=\"zone-chapel\" x=\"96\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"150\" y=\"108\" pointer-events=\"none\">Chapel<\/text>\n  <rect class=\"zone\" id=\"zone-merchant-row\" x=\"184\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"28\" pointer-events=\"none\">Merchant Row<\/text>\n  <rect class=\"zone\" id=\"zone-high-shrine\" x=\"184\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"188\" pointer-events=\"none\">High Shrine<\/text>\n<\/svg>\n"}, "map/the-shattered-coast": {"name": "The Shattered Coast", "summary": "A protected inlet gives access to an abandoned beacon, the capital, its inland heights and the Tower.", "scale": "region", "within": "map/the-goldarim-and-the-shattered-sea", "hexTerrain": ["Flat shell beds give a clear approach.", "A bank of scree conceals a parallel track.", "A fallen arch divides the causeway in two.", "A terrace looks down on a hidden hollow.", "A narrow causeway runs above grasping surf.", "A chasm splits the cliff into isolated stacks."], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 208\">\n  \n  <line class=\"door\" x1=\"62\" y1=\"24\" x2=\"62\" y2=\"104\"/>\n  <text class=\"label\" x=\"35\" y=\"68\" aria-label=\"Inlet to Broken Arch, about 2 miles\">≈2 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"104\" x2=\"62\" y2=\"184\"/>\n  <text class=\"label\" x=\"35\" y=\"148\" aria-label=\"Broken Arch to Drowned City, about 1 mile\">≈1 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"184\" x2=\"238\" y2=\"184\"/>\n  <text class=\"label\" x=\"150\" y=\"176\" aria-label=\"Drowned City to Tower of Chains, about 4 miles\">≈4 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"24\" x2=\"238\" y2=\"24\"/>\n  <text class=\"label\" x=\"150\" y=\"16\" aria-label=\"Inlet to Lighthouse, about 5 miles\">≈5 mi<\/text>\n  <line class=\"door\" x1=\"238\" y1=\"24\" x2=\"62\" y2=\"104\"/>\n  <text class=\"label\" x=\"133\" y=\"56\" aria-label=\"Lighthouse to Broken Arch, about 4 miles\">≈4 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"104\" x2=\"238\" y2=\"104\"/>\n  <text class=\"label\" x=\"150\" y=\"96\" aria-label=\"Broken Arch to Elven Uplands, about 5 miles\">≈5 mi<\/text>\n  <line class=\"door\" x1=\"238\" y1=\"104\" x2=\"238\" y2=\"184\"/>\n  <text class=\"label\" x=\"265\" y=\"148\" aria-label=\"Elven Uplands to Tower of Chains, about 3 miles\">≈3 mi<\/text>\n  <line class=\"door\" x1=\"62\" y1=\"184\" x2=\"238\" y2=\"104\"/>\n  <text class=\"label\" x=\"133\" y=\"136\" aria-label=\"Drowned City to Elven Uplands, about 4 miles\">≈4 mi<\/text>\n  <rect class=\"zone\" id=\"zone-inlet\" x=\"8\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"28\" pointer-events=\"none\">Inlet<\/text>\n  <rect class=\"zone\" id=\"zone-broken-arch\" x=\"8\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"108\" pointer-events=\"none\">Broken Arch<\/text>\n  <rect class=\"zone\" id=\"zone-drowned-city\" x=\"8\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"62\" y=\"188\" pointer-events=\"none\">Drowned City<\/text>\n  <rect class=\"zone\" id=\"zone-tower-of-chains\" x=\"184\" y=\"168\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"188\" pointer-events=\"none\">Tower of Chains<\/text>\n  <rect class=\"zone\" id=\"zone-elven-uplands\" x=\"184\" y=\"88\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"108\" pointer-events=\"none\">Elven Uplands<\/text>\n  <rect class=\"zone\" id=\"zone-lighthouse\" x=\"184\" y=\"8\" width=\"108\" height=\"32\" rx=\"4\"/>\n  <text class=\"label\" x=\"238\" y=\"28\" pointer-events=\"none\">Lighthouse<\/text>\n<\/svg>\n"}}, "names": {"item/potions-of-healing": "Potions of Healing", "spell/mirror-image": "Mirror Image", "spell/hold-person": "Hold Person", "spell/cure-wounds": "Cure Wounds", "variant-rule/3d6-hex-crawl": "3D6 Hex Crawl", "creature/warrior-veteran": "Warrior Veteran", "spell/command": "Command", "spell/comprehend-languages": "Comprehend Languages", "spell/revivify": "Revivify", "spell/magic-weapon": "Magic Weapon", "spell/locate-object": "Locate Object", "character/edrath-the-grey": "Edrath the Grey", "spell/zone-of-truth": "Zone of Truth", "spell/ember-of-reclamation": "Ember of Reclamation", "spell/identify": "Identify", "subclass/oath-of-the-reclaimer": "Oath of the Reclaimer", "item/pendant-of-tides": "Pendant of Tides", "item/circlet-of-the-drowned": "Circlet of the Drowned", "spell/mage-armor": "Mage Armor", "character/boronias": "Boronias", "background/reclaimer-errant": "Reclaimer Errant", "spell/prestidigitation": "Prestidigitation", "spell/prayer-of-healing": "Prayer of Healing", "spell/fireball": "Fireball", "spell/scorching-ray": "Scorching Ray", "spell/mage-hand": "Mage Hand", "spell/find-steed": "Find Steed", "spell/ray-of-frost": "Ray of Frost", "spell/bless": "Bless", "creature/chainbound-thrall": "Chainbound Thrall", "character/ilyana": "Ilyana", "creature/leviathan-spawn-of-kharaxis": "Leviathan Spawn of Kharaxis", "creature/chainbearer-of-kharaxis": "Chainbearer of Kharaxis", "creature/kharaxis-the-bound-abyss": "Kharaxis, the Bound Abyss", "creature/mage": "Mage", "creature/drowned-thrall": "Drowned Thrall", "creature/abyssal-node-guardian": "Abyssal Node Guardian", "spell/fire-bolt": "Fire Bolt", "spell/guidance": "Guidance", "spell/light": "Light", "item/the-unbinding-force": "The Unbinding Force", "spell/shield": "Shield", "creature/mastiff": "Mastiff", "spell/minor-illusion": "Minor Illusion", "spell/spirit-guardians": "Spirit Guardians", "module/arrival-in-khalurs-haven": "Arrival in Khalur’s Haven", "module/gathering-companions": "Gathering Companions", "module/the-sea-caves": "The Sea Caves", "module/deeper-into-the-caves": "Deeper Into the Caves", "module/aftermath-revelation": "Aftermath & Revelation", "module/voyage-to-the-shattered-coast": "Voyage to the Shattered Coast", "module/breaking-the-nodes": "Breaking the Nodes", "module/the-collapsed-temple": "The Collapsed Temple", "module/the-midnight-ritual": "The Midnight Ritual", "module/the-tower-of-chains": "The Tower of Chains", "map/testmore-keep": "Testmore Keep", "map/the-haven-coast": "The Haven Coast", "map/the-saltbound-vault": "The Saltbound Vault", "map/the-repository": "The Repository", "map/the-collapsed-sanctuary": "The Collapsed Sanctuary", "map/the-drowned-capital": "The Drowned Capital", "map/the-tower-of-chains": "The Tower of Chains", "map/ruins-of-prod": "Ruins of Prod", "map/library-of-tabletop": "Library of Tabletop", "map/khalurs-haven": "Khalur’s Haven", "map/the-watchers-sea-caves": "The Watcher’s Sea Caves", "map/the-goldarim-and-the-shattered-sea": "The Goldarim and the Shattered Sea", "map/the-inlet-camp": "The Inlet Camp", "map/greencheck-tavern-upstairs": "Greencheck Tavern Upstairs", "map/the-elven-uplands": "The Elven Uplands", "map/greencheck-tavern": "Greencheck Tavern", "map/whispering-pines-hex": "Whispering Pines Hex", "map/greencheck-tavern-basement": "Greencheck Tavern Basement", "map/the-shattered-coast": "The Shattered Coast"}, "combos": ["| Normal | — | Standard encounter. | Easy, Medium, or Hard CR |", "| Uncommon | 1/6 | A curious encounter, and a chance at a minor magical prize or valuable item. | Hard CR |", "| Rare | 1/36 | A wondrous encounter, and a chance at a valuable artefact or powerful advantage. Boons are significant, and challenges are dangerous. | Deadly CR |", "| Very Rare | 1/216 | A transformative encounter, and a chance at a game-changing effect or item. Consider an encounter that requires the party to make a decision with lasting outcomes, and artefacts with lasting significance in the story. | Deadly CR + 2; consider a persistent enemy the players cannot defeat until they level up and/or complete a quest |", "| Legendary | 1/1296 | A mythic encounter, and a chance at a world-changing and/or campaign-defining outcome. Consider beginning a longer adventure based on what happens in this place (such as a portal to another plane, or finding themselves between two warring deities), and artefacts that shape the world around them and become defining elements of the story. | Consider a persistent enemy the players cannot defeat until they level up at least 3–5 times and/or complete a series of quests |"]};</script>
+<script>
+{
+const C=DATA.camp, S=C.stats, MODS=DATA.mods, MAPS=DATA.maps, NAMES=DATA.names;
+const ROMAN=['I','II','III','IV','V','VI'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPEWORD={module:'Module',map:'Map',spell:'Spell',creature:'Creature',item:'Magic item',character:'Character',background:'Background',subclass:'Subclass','variant-rule':'Variant rule'};
+const link=(ref,text)=>{const t=ref.split('/')[0];return `<a class="ref" data-t="${t}" href="#" title="${TYPEWORD[t]||t}: ${esc(NAMES[ref]||ref)}">${esc(text||NAMES[ref]||ref)}</a>`};
+const inline=s=>esc(s).replace(/\{ref:([a-z-]+\/[a-z0-9-]+)\}/g,(_,r)=>link(r)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+const md=s=>s.split(/\n\n+/).map(p=>`<p>${inline(p)}</p>`).join('');
+const first=s=>{const t=s.replace(/^\{ref:[^}]+\}\s*—\s*/,'');const m=t.match(/^.+?[.!?](\s|$)/);return m?m[0].trim():t};
+const lv=l=>l.min===l.max?`Level ${l.min}`:`Levels ${l.min}–${l.max}`;
+const LEN={'one-shot':'One session','multi-session':'Several sessions','delve':'Delve'};
+
+/* arcs, chapters, maps per arc */
+let n=0;
+const ARCS=S.arcs.map((a,i)=>{const mods=a.modules.map(m=>({...MODS.find(x=>x.ref===m.ref),no:++n}));
+  const maps=[...new Set(mods.flatMap(m=>m.maps))].filter(r=>MAPS[r]);
+  return {...a,i,mods,maps}});
+const allLevels=MODS.flatMap(m=>[m.levels.min,m.levels.max]);
+/* which arcs each person appears in: matched by name in the modules' text (prototype stand-in) */
+const APPEAR={'Kharaxis, the Bound Abyss':[1,2,3,4],'Boronias':[1,2,3,4],'Ilyana':[1,2,3,4],'Zira':[1,2,3,4],'Edrath the Grey':[1,2,3],'Rahima':[1,2,4],
+ 'Captain Harl Veynar':[2,3,4],'Garrin':[2,3,4],'Sir Veynar':[3,4],'Sareth':[1],'Sister Yanna':[1],'Nahlus ben Orien':[1,4],'Sahim al-Jawhar':[1],
+ 'Councilman Jorath Deyne':[2],'Landing detail':[2,3],'Marrek':[1],'Torren Velas':[2],'Lord Rhovan Trellith':[4],'Teyrus':[4],'Commander Serathis':[4]};
+const ROLES=[['villain','Villain'],['signature','Signature characters'],['ally','Allies'],['rival','Rivals']];
+const LORE=[['World and history',['Before the Binding','A century of waves','Mir and the seven towers','The Reclaimers','Signs of the lattice']],
+  ['At the table',['Three proofs','The drowned ranks','Relics in play','Three claims on every relic','A small company','Beyond the Tower','Boronias on watch','The exile’s notebook','Magic before witnesses']]];
+const [premise,between]=S.setting.split(/\n\n+/);
+
+/* overland travel */
+const OVER=(function dfs(r){return [r,...Object.keys(MAPS).filter(k=>MAPS[k].within===r).flatMap(dfs)]})(S.worlds[0].ref).filter(r=>MAPS[r].hexTerrain).map(r=>[r,MAPS[r]]);
+const SHORT={'map/the-goldarim-and-the-shattered-sea':'Goldarim road'};
+const SPACE=[['Open','Clear ground and long sightlines.'],['Screened','A rise or fold hides what lies ahead.'],['Divided','The way splits around an obstacle.'],
+  ['Layered','One level passes over or under another.'],['Narrowed','The way pinches to single file.'],['Severed','A gap or drop cuts the way.']];
+const TIERS=DATA.combos.map(l=>{const c=l.split('|').map(x=>x.trim());return {tier:c[1],odds:c[2],text:c[3],cr:c[4]}});
+const PACES=['Slow','Normal','Fast'];
+const T={region:0,pace:1,mounted:false,exh:0,faces:[3,3,3],log:[],sel:-1};
+const mods=()=>({risk:T.exh?0:T.pace-1,chaos:T.exh,speed:T.exh?.5:(2**(T.pace-1))*(T.mounted?2:1)});
+const band=c=>c<=2?0:c<=4?1:2;
+
+function travel(){
+  const r=OVER[T.region],m=mods(),cur=T.log[T.sel<0?T.log.length-1:T.sel];
+  const sp=m.speed===.5?'2 watches per hex':m.speed===1?'1 hex per watch':`${m.speed} hexes per watch`;
+  const mod=[m.risk?`Risk ${m.risk>0?'+':'−'}${Math.abs(m.risk)}`:'',m.chaos?`Chaos +${m.chaos}`:''].filter(Boolean).join(' · ');
+  const curT=cur&&cur.dice[0].face;
+  return `<div class="setup">
+    <div class="cell"><span class="label">Map</span><span class="seg" role="group" aria-label="Overland map">${OVER.map(([ref,mp],i)=>`<button data-reg="${i}" aria-pressed="${i===T.region}">${esc(SHORT[ref]||mp.name.replace(/^The /,''))}</button>`).join('')}</span></div>
+    <div class="cell"><span class="label">Pace</span><div class="inl"><span class="seg" role="group" aria-label="Pace">${PACES.map((p,i)=>`<button data-pace="${i}" aria-pressed="${T.exh?i===0:i===T.pace}" ${T.exh&&i?'disabled':''}>${p}</button>`).join('')}</span><button class="tog" id="mnt" aria-pressed="${T.mounted&&!T.exh}" ${T.exh?'disabled':''}>Mounted</button></div></div>
+    <div class="cell"><span class="label">Exhaustion</span><span class="step"><button data-exh="-1" aria-label="Less exhaustion">−</button><output>${T.exh}</output><button data-exh="1" aria-label="More exhaustion">+</button></span></div>
+  </div>
+  <div class="travel">
+  <div>
+    <div class="roller">
+      ${['Terrain','Risk','Chaos'].map((a,i)=>`<div class="die"><button data-die="${i}" aria-label="${a} die, ${T.faces[i]}">${T.faces[i]}</button>${a}</div>`).join('')}
+      <div class="rbtn"><button class="btn btn--ink" id="enter">Enter hex</button><button class="btn" id="roll">Roll</button></div>
+      <p class="pace">${sp}${mod?' · '+mod:''}</p>
+    </div>
+    <div class="hex" aria-live="polite">${cur?hexCard(cur,T.sel<0?T.log.length:T.sel+1):'<div class="empty">Set the dice to the players’ rolls, or roll here.</div>'}</div>
+    ${T.log.length?`<ol class="log">${T.log.map((h,i)=>`<li data-sel="${i}" class="${(T.sel<0?T.log.length-1:T.sel)===i?'on':''}"><b>${i+1}</b><span>${esc(h.region)} · ${SPACE[h.dice[0].face-1][0]}</span><span>T${h.dice[0].face} R${h.dice[1].total} C${h.dice[2].total}</span></li>`).join('')}</ol>
+      <div class="logbtn"><button class="btn" id="undo">Undo hex</button><button class="btn" id="reset">New journey</button></div>`:''}
+  </div>
+  <div>
+    <figure class="mapfig"><div class="dia">${r[1].svg}</div><figcaption>${link(r[0])}<span class="muted">${r[1].scale==='world'?'World':'Region'}</span></figcaption></figure>
+    <table class="ttab"><thead><tr><th></th><th>Terrain</th></tr></thead><tbody>
+      ${SPACE.map((x,i)=>`<tr class="${curT===i+1&&cur.mapRef===r[0]?'on':''}"><td>${i+1}</td><td><b>${x[0]}</b> · ${x[1]}<span class="sc">${esc(r[1].hexTerrain[i])}</span></td></tr>`).join('')}
+    </tbody></table>
+    <table class="ttab small"><thead><tr><th>Repeat</th><th>Combination</th><th>Combat</th></tr></thead><tbody>
+      ${TIERS.slice(1).map((t,i)=>`<tr><td>×${i+2}</td><td>${esc(t.tier)}</td><td>${esc(t.cr.split(';')[0])}</td></tr>`).join('')}
+    </tbody></table>
+    <details class="notes"><summary>Campaign travel notes</summary><div class="prose">${md(S.hexCrawl.guide)}</div></details>
+  </div></div>`;
+}
+function hexCard(h,no){
+  const [t,r,c]=h.dice, s=SPACE[t.face-1], rt=Math.max(1,Math.min(6,r.total)), ct=Math.max(1,Math.min(6,c.total));
+  const sm=d=>d.total!==d.face?`<small>${d.face}${d.total>d.face?'+':'−'}${Math.abs(d.total-d.face)}</small>`:'';
+  const combos=h.dice.map((d,i)=>d.streak>1?{axis:['Terrain','Risk','Chaos'][i],d,tier:TIERS[Math.min(d.streak,5)-1]}:null).filter(Boolean);
+  return `<header><b>Hex ${no} · ${esc(h.region)}</b><span class="muted">${esc(h.pace)}</span></header>
+   <div class="res"><div class="f">${t.face}</div><div><h5>${s[0]}<span>Terrain</span></h5><p>${s[1]} <em>${esc(MAPS[h.mapRef].hexTerrain[t.face-1])}</em></p></div></div>
+   <div class="res"><div class="f">${r.total}${sm(r)}</div><div><h5>Risk</h5><div class="meter">${[1,2,3,4,5,6].map(k=>`<i class="${k<=rt?'on':''}"></i>`).join('')}</div><div class="ends"><span>Safe</span><span>Dangerous</span></div></div></div>
+   <div class="res"><div class="f">${c.total}${sm(c)}</div><div><h5>Chaos</h5><div class="luck">${['Good luck','No luck','Bad luck'].map((l,k)=>`<span class="${band(ct)===k?'on':''}">${l}</span>`).join('')}</div></div></div>
+   ${combos.map(x=>`<div class="combo"><b>${x.tier.tier}</b> · ${x.axis} ${x.d.face} ${x.d.streak} hexes running. ${esc(x.tier.text)} <span class="muted">${esc(x.tier.cr)}</span></div>`).join('')}`;
+}
+function enter(faces){
+  const m=mods(), prev=T.log.at(-1), [ref,mp]=OVER[T.region];
+  const dice=faces.map((f,i)=>{const p=prev&&prev.dice[i];return {face:f,total:f+[0,m.risk,m.chaos][i],streak:p&&p.face===f?p.streak+1:1}});
+  T.log.push({region:SHORT[ref]||mp.name.replace(/^The /,''),mapRef:ref,pace:T.exh?'Slow, exhausted':PACES[T.pace]+(T.mounted?', mounted':''),dice});T.sel=-1;
+}
+
+/* shared blocks */
+/* Players, length and complexity are new fields: sample values */
+const META={players:'1–4',length:'Long',complexity:'Intermediate'};
+const facts=()=>`<dl class="facts">
+  <div><dt>Levels</dt><dd>${Math.min(...allLevels)}–${Math.max(...allLevels)}</dd></div>
+  <div><dt>Players</dt><dd>${META.players}</dd></div>
+  <div><dt>Length</dt><dd>${META.length}</dd></div>
+  <div><dt>Complexity</dt><dd>${META.complexity}</dd></div></dl>`;
+const world=()=>{const ref=S.worlds[0].ref;return `<figure class="mapfig"><div class="dia">${MAPS[ref].svg}</div><figcaption>${link(ref)}<span class="muted">World map</span></figcaption></figure>`};
+const marks=acts=>`<span class="acts" aria-label="Chapters ${acts.join(', ')}">${ARCS.map(a=>`<i class="${acts.includes(a.i+1)?'on':''}">${a.i+1}</i>`).join('')}</span>`;
+/* the site's Timeline: medals on a rail, each beside its card */
+const tl=(items,compact)=>`<div class="tl${compact?' tl--c':''}">${items.map(([num,body])=>`<div class="tli"><div class="rail"><div class="mk"><span class="medal">${num}</span></div></div><div class="card">${body}</div></div>`).join('')}</div>`;
+const premiseBlock=()=>`<div class="premise"><div><div class="prose" style="font-size:18px">${md(premise)}</div>
+  <h3 class="minor">Objectives</h3>${tl(S.objectives.map((g,i)=>[i+1,`<p>${inline(g)}</p>`]),true)}</div>${world()}</div>`;
+const levelsOf=a=>lv({min:Math.min(...a.mods.map(m=>m.levels.min)),max:Math.max(...a.mods.map(m=>m.levels.max))});
+const modRange=a=>a.mods.length>1?`Modules ${a.mods[0].no}–${a.mods.at(-1).no}`:`Module ${a.mods[0].no}`;
+const strip=()=>tl(ARCS.map(a=>[a.i+1,`<h3 class="ct"><button data-go="chapter-${a.i+1}">${esc(a.title)}</button></h3><span class="meta">${modRange(a)} · ${levelsOf(a)}</span>
+  <p>${inline(a.objective)}</p><ol class="mini">${a.mods.map(m=>`<li><span class="num">${m.no}</span>${link(m.ref)}</li>`).join('')}</ol>`]));
+const people=i=>S.cast.filter(p=>(APPEAR[p.name]||[]).includes(i+1));
+const personLink=p=>{const m=p.text.match(/^\{ref:(character\/[a-z0-9-]+)\}/);return m?link(m[1],p.name):esc(p.name)};
+const arcDetail=a=>`<div class="arcd" id="arc-${a.i}">
+  <p class="obj">${inline(a.objective)}</p>
+  ${tl(a.mods.map(m=>[m.no,`<h4>${link(m.ref)}</h4><span class="meta">${lv(m.levels)} · ${LEN[m.length]||m.length}</span><p>${esc(m.summary)}</p>
+    ${m.sections.length?`<div class="jumps">${m.sections.map(t=>`<a href="#" title="Section in ${esc(m.name)}">${esc(t)}</a>`).join('')}</div>`:''}`]),true)}
+  <h3 class="minor">Threads</h3><div class="threads">${a.threads.map(t=>`<div class="thread"><b>${esc(t.title)}</b>${inline(t.text)}</div>`).join('')}</div>
+  <h3 class="minor">Characters in this chapter</h3><ul class="who">${people(a.i).map(p=>`<li>${personLink(p)}<span>${p.role}</span></li>`).join('')}</ul>
+  <h3 class="minor">Maps in this chapter</h3><div class="thumbs">${a.maps.map(r=>`<a class="thumb" href="#" title="Map: ${esc(MAPS[r].name)}"><div class="dia">${MAPS[r].svg}</div><span>${esc(MAPS[r].name)}</span></a>`).join('')}</div>
+  ${VARIANTS.length&&OVER.some(([r])=>a.maps.includes(r))?`<div class="trv">${OVER.map(([r],i)=>a.maps.includes(r)?`<button class="tog" data-hex="${i}">3D6 Hex Crawl on ${esc(SHORT[r]||MAPS[r].name.replace(/^The /,''))}</button>`:'').join('')}</div>`:''}
+  ${a.i<ARCS.length-1?`<div class="note"><b>Between chapters</b>${inline(between)}</div>`:''}
+</div>`;
+const castBlock=()=>`<div class="roles">${ROLES.map(([k,l])=>{const ps=S.cast.filter(p=>p.role===k);return ps.length?`<div class="role"><h4>${l}</h4>${ps.map(p=>row(p.name,first(p.text),inline(p.text.replace(/^\{ref:[^}]+\}\s*—\s*/,'')),APPEAR[p.name]||[],personLink(p)!==esc(p.name)?p.text.match(/^\{ref:([^}]+)\}/)[1]:null)).join('')}</div>`:''}).join('')}</div>`;
+function row(name,hook,full,acts,ref){
+  return `<div class="row"><button aria-expanded="false"><span class="nm">${esc(name)}</span>${acts?marks(acts):'<span></span>'}<span class="hook">${inline(hook)}</span></button>
+   <div class="more">${full}${ref?`<br>${link(ref,'Character page')}`:''}</div></div>`;
+}
+let loreSel=null;
+const loreBlock=()=>{const sel=S.lore.find(l=>l.title===loreSel)||S.lore.find(l=>l.title===LORE[0][1][0]);
+  return `<div class="rl"><div class="rl-sheet">${LORE.map(([h,titles])=>`<div class="rl-grp">${h}</div><ul>${titles.map(t=>S.lore.find(l=>l.title===t)).filter(Boolean).map(l=>`<li class="rl-row" data-selected="${l===sel}"><button class="rl-pick" data-lore="${esc(l.title)}"><span class="rl-name">${esc(l.title)}</span><span class="rl-sum">${inline(first(l.text)).replace(/<a [^>]*>(.*?)<\/a>/g,'$1')}</span></button></li>`).join('')}</ul>`).join('')}</div>
+  <aside class="rl-pane rl-pane--text" aria-live="polite"><h3>${esc(sel.title)}</h3><div class="prose">${md(sel.text)}</div></aside></div>`};
+const usedBy=ref=>ARCS.filter(a=>a.maps.includes(ref)).map(a=>a.i+1);
+const kids=ref=>Object.keys(MAPS).filter(k=>MAPS[k].within===ref);
+const tree=(ref,d=0)=>[[ref,d],...kids(ref).flatMap(k=>tree(k,d+1))];
+const SCALE={world:'World',region:'Region',zone:'Site',dungeon:'Interior'};
+let mapSel=S.worlds[0].ref;
+const atlasBlock=()=>{const rows=tree(S.worlds[0].ref),m=MAPS[mapSel];
+  return `<div class="rl"><div class="rl-sheet"><ul>${rows.map(([r,d])=>`<li class="rl-row" data-selected="${r===mapSel}"><button class="rl-pick" data-map="${r}" style="padding-left:calc(14px + ${d} * 18px)">
+    <span class="rl-top"><span class="rl-name">${esc(MAPS[r].name)}</span>${marks(usedBy(r))}</span><span class="rl-sum">${esc(MAPS[r].summary)}</span></button></li>`).join('')}</ul></div>
+  <aside class="rl-pane" aria-live="polite"><div class="dia">${m.svg}</div><h3>${esc(m.name)}</h3>
+    <p class="rl-tag">${SCALE[m.scale]||m.scale}${m.within?` · in ${link(m.within)}`:''}</p><p>${esc(m.summary)}</p>
+    <div class="rl-ch"><span class="label">Chapters</span>${marks(usedBy(mapSel))}</div>
+    <a class="ref" data-t="map" href="#">Open the map</a></aside></div>`};
+/* views: one panel per tab */
+const VARIANTS=(C.requires||[]).filter(r=>r.ref==='variant-rule/3d6-hex-crawl');
+const MAIN=[['overview','Overview'],['chapters','Chapters',ARCS.map(a=>['chapter-'+(a.i+1),'Chapter '+(a.i+1)])],
+  ['characters','Characters'],['lore','Lore'],['maps','Maps']].concat(VARIANTS.length?[['variants','Variants',VARIANTS.map(v=>['hex-crawl',NAMES[v.ref]])]]:[]);
+const PARENT={};MAIN.forEach(([k,,subs])=>(subs||[]).forEach(([s])=>PARENT[s]=k));
+const KEYS=MAIN.flatMap(([k,,subs])=>[k,...(subs||[]).map(x=>x[0])]);
+const land=k=>k==='variants'?MAIN.find(m=>m[0]==='variants')[2][0][0]:k;
+let tab=KEYS.includes(location.hash.slice(1))?land(location.hash.slice(1)):'overview';
+const page=document.getElementById('page');
+const hero=()=>{const top=PARENT[tab]||tab,subs=(MAIN.find(m=>m[0]===top)||[])[2];
+  return `<div class="hero"><div class="eyebrow">Campaign</div><h1>${esc(C.name)}</h1><p class="sum">${esc(C.summary)}</p>${facts()}</div>
+  <div class="nav"><nav class="tabs" role="tablist" aria-label="Campaign">${MAIN.map(([k,l])=>`<button class="tab" role="tab" data-go="${k}" aria-selected="${top===k}">${esc(l)}</button>`).join('')}</nav>
+  ${subs?`<nav class="subtabs" role="tablist" aria-label="${esc(MAIN.find(m=>m[0]===top)[1])}">${subs.map(([k,l])=>`<button class="sub" role="tab" data-go="${k}" aria-selected="${tab===k}">${esc(l)}</button>`).join('')}</nav>`:''}</div>`};
+const sec=(id,title,body,small='')=>`<section id="${id}"><h2 class="sbh">${title}${small?`<small>${small}</small>`:''}</h2>${body}</section>`;
+function panel(){
+  if(tab==='overview') return premiseBlock();
+  if(tab==='chapters') return strip();
+  if(tab.startsWith('chapter-')){const a=ARCS[+tab.slice(8)-1];
+    return `<div class="panelh"><span class="medal" aria-label="Chapter ${a.i+1}">${a.i+1}</span><h2>${esc(a.title)}</h2><span class="acts2 muted">${modRange(a)} · ${levelsOf(a)}</span></div>${arcDetail(a).replace('class="arcd"','class="arcd" style="padding-top:0"')}`;}
+  if(tab==='characters') return castBlock();
+  if(tab==='lore') return loreBlock();
+  if(tab==='maps') return atlasBlock();
+  return `<div class="panelh" data-t="variant-rule"><span class="kind">Variant rule</span><h2>${link('variant-rule/3d6-hex-crawl')}</h2></div><div id="tool" style="margin-top:14px">${travel()}</div>`;
+}
+function render(){
+  page.innerHTML=hero()+`<div class="body solo"><div>${panel()}</div></div>`+'<p class="samp" style="padding-bottom:16px">Sample content from the library’s Chains of Kharaxis. Links don’t go anywhere in this prototype.</p>';
+  page.querySelectorAll('[role=tab][aria-selected=true]').forEach(on=>on.scrollIntoView({block:'nearest',inline:'nearest'}));
+}
+function rerenderTravel(){const s=document.getElementById('tool');if(s)s.innerHTML=travel()}
+function go(k){k=land(k);tab=k;if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);render();
+  const bar=page.querySelector('.nav');if(bar&&bar.getBoundingClientRect().top<0)scrollTo(0,scrollY+bar.getBoundingClientRect().top+1)}
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(KEYS.includes(k)&&land(k)!==tab){tab=land(k);render()}});
+
+/* events */
+page.addEventListener('click',e=>{
+  const el=e.target.closest('button,a');if(!el)return;
+  if(el.matches('a[href="#"]')){e.preventDefault();return}
+  if(el.parentElement&&el.parentElement.classList.contains('row')){const r=el.parentElement,o=!r.hasAttribute('open');r.toggleAttribute('open',o);el.setAttribute('aria-expanded',o);return}
+  const d=el.dataset;
+  if(d.go){go(d.go);return}
+  if(d.lore){loreSel=d.lore;render();const f=[...page.querySelectorAll('[data-lore]')].find(b=>b.dataset.lore===loreSel);f&&f.focus({preventScroll:true});return}
+  if(d.map){mapSel=d.map;render();const f=page.querySelector(`[data-map="${d.map}"]`);f&&f.focus({preventScroll:true});return}
+  if(d.hex!==undefined){T.region=+d.hex;go('hex-crawl');return}
+  let t=true;
+  if(d.reg!==undefined)T.region=+d.reg;
+  else if(d.pace!==undefined)T.pace=+d.pace;
+  else if(el.id==='mnt')T.mounted=!T.mounted;
+  else if(d.exh)T.exh=Math.max(0,Math.min(5,T.exh+ +d.exh));
+  else if(d.die!==undefined){const i=+d.die;T.faces[i]=e.shiftKey?(T.faces[i]+4)%6+1:T.faces[i]%6+1}
+  else if(el.id==='roll'){T.faces=T.faces.map(()=>1+Math.floor(Math.random()*6));enter(T.faces)}
+  else if(el.id==='enter')enter(T.faces);
+  else if(el.id==='undo'){T.log.pop();T.sel=-1}
+  else if(el.id==='reset'){T.log=[];T.sel=-1}
+  else t=false;
+  if(t){rerenderTravel();const f=document.querySelector(`[data-die="${d.die}"]`);if(d.die!==undefined&&f)f.focus()}
+});
+page.addEventListener('click',e=>{const li=e.target.closest('.log li');if(li){T.sel=+li.dataset.sel===T.log.length-1?-1:+li.dataset.sel;rerenderTravel()}});
+page.addEventListener('keydown',e=>{
+  const b=e.target.closest('[data-die]');if(b&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();const i=+b.dataset.die;T.faces[i]=e.key==='ArrowUp'?T.faces[i]%6+1:(T.faces[i]+4)%6+1;rerenderTravel();document.querySelector(`[data-die="${i}"]`).focus();return}
+  const tb=e.target.closest('[role=tab]');if(tb&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();const row=[...tb.parentElement.children],i=row.indexOf(tb),nx=row[(i+(e.key==='ArrowRight'?1:row.length-1))%row.length];go(nx.dataset.go);const f=page.querySelector(`[role=tab][data-go="${nx.dataset.go}"]`)||page.querySelector('.tab[aria-selected=true]');f&&f.focus()}
+});
+render();
+}
+</script>
+</body>
+</html>
