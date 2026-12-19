@@ -48,6 +48,27 @@ for (const width of process.env.EDITOR_ONLY ? [] : [390, 1440]) {
     for (const id of ids) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.goto(url(type, id), { waitUntil: 'networkidle' });
+      const isPageForm = (await page.locator('.page-form').count()) > 0;
+      if (isPageForm) {
+        await page.waitForSelector('.page-form__sheet [data-control-path]', { timeout: 15000 }).catch(() => {});
+        const count = await page.locator('.page-form__sheet [data-control-path]').count();
+        for (let i = 0; i < count; i++) {
+          lines++;
+          const ctrl = page.locator('.page-form__sheet [data-control-path]').nth(i);
+          await ctrl.scrollIntoViewIfNeeded().catch(() => {});
+          await ctrl.click({ timeout: 3000 }).catch(() => {});
+          await page.waitForTimeout(150);
+          const ok = await page.evaluate(() => {
+            const el = document.activeElement;
+            return !!el && !!el.closest('.page-form') && el.matches('input, textarea, select, button, [contenteditable], [tabindex]');
+          });
+          if (ok) reached++;
+          else unreached.push(`${type}/${id}#${i}`);
+          await page.keyboard.press('Escape');
+        }
+        await page.close();
+        continue;
+      }
       await page.waitForSelector('.create-preview [data-field]', { timeout: 15000 }).catch(() => {});
       if (width === 390) await page.click('.create-bar button:has-text("Preview")').catch(() => {});
       const count = await page.locator('.create-preview [data-field]').count();

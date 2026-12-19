@@ -14,13 +14,15 @@ export interface MarginProps {
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
   onProblemClick: (issue: Issue) => void;
-  /** Optional Rules data panel from the form module's `margin` component. */
+  /** Optional Rules data (or Stat blocks) panel from the form module's `margin` component. */
   rulesData?: ComponentChildren;
+  /** Heading for the `rulesData` panel; defaults to "Rules data". */
+  rulesDataTitle?: string;
   /** Optional Nearest panel (the Neighbours strip). */
   neighbours?: ComponentChildren;
 }
 
-export default function Margin({ draft, onChange, author, onAuthorChange, problems, onProblemClick, rulesData, neighbours }: MarginProps) {
+export default function Margin({ draft, onChange, author, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', neighbours }: MarginProps) {
   return (
     <aside class="page-margin" aria-label="Entry margin">
       <section class="page-margin__panel" aria-labelledby="page-margin-problems">
@@ -80,7 +82,7 @@ export default function Margin({ draft, onChange, author, onAuthorChange, proble
 
       {rulesData && (
         <section class="page-margin__panel" aria-labelledby="page-margin-rules">
-          <h2 class="page-margin__heading" id="page-margin-rules">Rules data</h2>
+          <h2 class="page-margin__heading" id="page-margin-rules">{rulesDataTitle}</h2>
           {rulesData}
         </section>
       )}

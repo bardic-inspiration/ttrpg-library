@@ -4,10 +4,9 @@
 import type { Entry } from '#site/lib/data/library.ts';
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
-import SpellForm from './spell-form.tsx';
+import SpellSheet, { SpellMargin } from './spell-sheet.tsx';
 import { pickStatBlocks } from './stat-block.ts';
-import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, ClassicFormModule } from './types.ts';
+import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
 /** Every property of the spell's stats, as `spell.schema.json` lists them. */
 export const SPELL_FIELDS = [
@@ -59,20 +58,51 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: ClassicFormModule = {
-  sections: [
-    { id: 'basics', label: 'Basics' },
-    { id: 'casting', label: 'Casting' },
-    { id: 'effect', label: 'Effect' },
-    { id: 'statBlocks', label: 'Stat blocks' },
-    { id: 'description', label: 'Description' },
-  ],
+/** The control path a spell problem's message concerns, for margin problem links. */
+export function controlOf(message: string): string | undefined {
+  const statBlock = /^stats\.statBlocks\[(\d+)\]\b/.exec(message);
+  if (statBlock) return `statBlocks.${statBlock[1]}`;
+  if (/^stats\.statBlocks\b/.test(message)) return 'statBlocks.0';
+
+  const castField = /^stats\.castingTime\.(amount|unit|trigger|note)\b/.exec(message);
+  if (castField) return `castingTime.${castField[1]}`;
+  if (/^stats\.castingTime\b/.test(message)) return 'castingTime.unit';
+
+  const areaField = /^stats\.range\.area\.(size|shape)\b/.exec(message);
+  if (areaField) return `range.area.${areaField[1]}`;
+  if (/^stats\.range\.area\b/.test(message)) return 'range.area';
+  if (/^stats\.range\.(feet|miles)\b/.test(message)) return 'range.distance';
+  if (/^stats\.range\b/.test(message)) return 'range';
+
+  const matField = /^stats\.components\.m\.(text|costGp|consumed)\b/.exec(message);
+  if (matField) return `components.m.${matField[1]}`;
+  if (/^stats\.components\.m\b/.test(message)) return 'components.m';
+  const compField = /^stats\.components\.(v|s)\b/.exec(message);
+  if (compField) return `components.${compField[1]}`;
+  if (/^stats\.components\b/.test(message)) return 'components.v';
+
+  const durField = /^stats\.duration\.(amount|concentration|upTo)\b/.exec(message);
+  if (durField) return `duration.${durField[1]}`;
+  if (/^stats\.duration\b/.test(message)) return 'duration';
+
+  const statField = /^stats\.(level|school|classes|ritual|effect|higherLevels|cantripUpgrade)\b/.exec(message);
+  if (statField) return statField[1];
+
+  const own = /^(name|summary|description|author)\b/.exec(message);
+  if (own) return own[1];
+  return undefined;
+}
+
+const module: PageFormModule = {
+  layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankSpell(), rest: {} }),
   toDraft,
   toEntry,
-  target: TARGETS.spell!,
-  sectionOf: (message) => sectionOfMessage('spell', message),
-  Form: SpellForm,
+  controlOf,
+  takesParts: true,
+  Sheet: SpellSheet,
+  margin: SpellMargin,
+  marginTitle: 'Stat blocks',
 };
 
 export default module;

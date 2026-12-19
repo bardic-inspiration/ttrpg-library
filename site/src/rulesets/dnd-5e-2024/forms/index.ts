@@ -14,6 +14,6 @@ export const forms: Record<string, FormModule> & {
   creature: ClassicFormModule;
   equipment: PageFormModule;
   feat: PageFormModule;
-  spell: ClassicFormModule;
+  spell: PageFormModule;
   item: ClassicFormModule;
 } = { background, condition, creature, equipment, feat, spell, item };
