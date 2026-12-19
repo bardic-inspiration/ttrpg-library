@@ -16,13 +16,13 @@
     "ac": {
       "value": 13
     },
-    "hitDice": 5,
+    "hitDice": 10,
     "speed": {
       "walk": 30
     },
     "abilities": {
       "str": 10,
-      "dex": 14,
+      "dex": 16,
       "con": 12,
       "int": 6,
       "wis": 10,
@@ -33,7 +33,7 @@
         "Common"
       ]
     },
-    "cr": 0.5,
+    "cr": 2,
     "traits": [
       {
         "name": "Borrowed Face",
@@ -54,7 +54,7 @@
         "reach": 5,
         "damage": [
           {
-            "dice": "1d8",
+            "dice": "3d8",
             "ability": "dex",
             "type": "psychic"
           }
@@ -66,6 +66,7 @@
     "createdAt": "2026-12-19",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-19"
   }
 }

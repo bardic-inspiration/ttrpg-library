@@ -1,0 +1,89 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "cara-reed",
+  "name": "Cara Reed",
+  "summary": "An alpine field assistant fights with a climbing pick and snatches companions out of danger.",
+  "description": "Cara knows which rocks stay dry in a thaw. She carries a tin of salve with four names scratched under the lid so she can tell which pot belongs to which camp.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "humanoid",
+    "alignment": "neutral",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 15,
+    "speed": {
+      "walk": 35,
+      "climb": 25
+    },
+    "abilities": {
+      "str": 16,
+      "dex": 14,
+      "con": 14,
+      "int": 11,
+      "wis": 16,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "str",
+      "wis"
+    ],
+    "skills": {
+      "athletics": "proficient",
+      "medicine": "proficient",
+      "survival": "expertise"
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Cara makes two Ridge Pick attacks."
+      },
+      {
+        "name": "Ridge Pick",
+        "kind": "melee-or-ranged-attack",
+        "ability": "str",
+        "reach": 5,
+        "range": {
+          "normal": 20,
+          "long": 60
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "str",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d4",
+            "type": "slashing"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Catch the Line",
+        "kind": "other",
+        "text": "**Trigger:** A willing creature Cara can see within 10 feet would fall or be moved against its will. **Response:** If the creature is Medium or smaller, Cara can catch it and move it to an unoccupied space within 5 feet of herself."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

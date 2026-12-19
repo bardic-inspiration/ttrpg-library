@@ -10,27 +10,32 @@
     "parts": [
       {
         "part": "description",
-        "text": "A Goldaran Academy pennant snaps above two slumped tents. The cookfire holds cold ash and a spoon is still wedged into the pot. Down by the stakes, three figures try to ease a brass weight onto a sled without dropping it."
+        "text": "A Goldaran Academy pennant snaps above two slumped tents. The cookfire holds cold ash and a spoon is still wedged into the pot. Down by the stakes, a crew with hooked poles try to ease a brass weight onto a sled without dropping it."
       },
       {
         "part": "dm-guide",
-        "text": "**Ground.** The south trail ends at the survey stakes. The quarters are 40 feet north. A ledge branches east and curls around to the calibration station, 60 feet away. Stacked crates give Half {ref:glossary/cover} from the trail. A cut below the ledge gives a concealed route past the sled and up to the bench. Taking that route calls for a DC 13 Dexterity (Stealth) check from the lead character. On a failure, the lookout calls for parley before the party makes the climb.\n\n**The scavengers.** Brin Tinhand, the {ref:creature/kobold-trapwright}, wants enough shiny salvage to satisfy her queen. Pell Tallow, a {ref:creature/kobold-warrior}, wants the silver-rimmed laboratory cabinet for himself and thinks its handle releases it from the rocks. The second warrior, Moss, scouts the gully and wants a safe way home. A silvery crate from the perimeter or the removable counterweight on their sled is enough for a trade. Brin will leave the papers and live equipment alone for the crate or a credible warning. A DC 13 Charisma (Persuasion or Deception) check wins the same promise with words alone. On a miss she wants something she can show the queen. Frightening the crew into leaving is also possible.\n\n**If blades come out.** Brin uses the profile for ordinary movement and attacks. Her Rockfall needs a loose ceiling and the camp is open to the sky. The warriors skirmish around the crates. As soon as one kobold drops or the sled is cut loose and sent downhill, Brin calls a retreat down the trail. The queen stays at her mountain nest. The sound of a skirmish brings no reinforcements.\n\n**Warn before the lever moves.** If the crew remains unbargained with and free to scavenge, once the party finishes its first scene beyond the stakes, Moss shouts, “Pell, leave that black handle alone!” Pell is at the lab’s west cabinet, ready to pull the lever to RUN on his next turn. Give every character one turn to speak, move, or act first. Use actual positions and the marked paths. A shouted warning that cites the live feed or a visible demonstration is enough for Brin to call him off. The lab’s activation rules determine what happens if he pulls. At the first projection the crew abandons the slab for the trail. Omit this trigger if the scavengers are gone or have agreed to stay clear.\n\n**A breather.** Two sealed common {ref:item/potions-of-healing} sit in an Academy first-aid case beneath the empty cookpot. A windbreak beyond the stakes affords an undisturbed {ref:glossary/short-rest} once the scavengers are dealt with, or before approaching the camp if the party hasn’t engaged them."
+        "text": "**Ground.** The south trail ends at the survey stakes. The quarters are 40 feet north. A ledge branches east and curls around to the calibration station, 60 feet away. Stacked crates give Half {ref:glossary/cover} from the trail. A cut below the ledge gives a concealed route past the sled and up to the bench. Taking that route calls for a DC 13 Dexterity (Stealth) check from the lead character. On a failure, the lookout calls for parley before the party makes the climb.\n\n**The scavengers.** {ref:creature/brin-tinhand}, the salvage captain, wants a haul she can present to the queen. {ref:creature/pell-tallow} wants the silver-rimmed cabinet for himself and thinks its handle unbolts it. Moss is scouting the gully and wants a safe way home. Brin will trade a promise to leave the papers and live equipment alone for the silvered crate, a useful load of salvage, or proof that the cabinet is dangerous. A DC 15 Charisma (Persuasion or Deception) check wins the same promise with words alone. On a miss she makes a counteroffer: help the crew shift the brass weight onto the sled. The party can also evade them by the cut or frighten them off with a show of force.\n\n**If blades come out.** Brin starts at the trail end of the sled. Pell starts 10 feet up the ledge, behind a crate. Brin opens with Frost Net if she can catch both opponents and uses her hook to pull them away from cover. Pell fires from cover, then moves near Brin to intercept a hit with Tin Shield. Brin lets combatants who stop attacking pull back to the stakes to talk. If either kobold falls to 0 Hit Points or every fighting kobold is {ref:glossary/bloodied}, they offer to leave the cabinet and the salvage cache in return for safe passage. If refused, they retreat by the cut. The queen stays at her mountain nest.\n\n**Adjust the crew.** For two characters averaging level 8 or lower or still depleted from their last fight, start Brin {ref:glossary/bloodied}. For three characters, Moss fights using Pell’s stat block. For four characters, Moss and a second lookout, Bess, join. Use Pell’s stat block for Moss and Brin’s for Bess. All start at the crates apart from the two leaders. Moss and Bess stay just out of sight if the party slips through the cut successfully.\n\n**Warn before the lever moves.** If the crew remains unbargained with and free to scavenge, once the party finishes its first scene beyond the stakes, Moss shouts, “Pell, leave that black handle alone!” Pell is at the lab’s west cabinet, ready to pull the lever to RUN on his next turn. Give every character one turn to speak, move, or act first. Use actual positions and the marked paths. A shouted warning that cites the live feed or a visible demonstration is enough for Brin to call him off. The lab’s activation rules determine what happens if he pulls. At the first projection the crew abandons the slab for the trail. Omit this trigger if the scavengers are gone or have agreed to stay clear.\n\n**A breather.** Two sealed common {ref:item/potions-of-healing} sit in an Academy first-aid case beneath the empty cookpot. A windbreak beyond the stakes affords an undisturbed {ref:glossary/short-rest} once the scavengers are dealt with, or before approaching the camp if the party hasn’t engaged them."
       },
       {
         "part": "roster",
         "title": "Scavengers",
         "creatures": [
           {
-            "ref": "creature/kobold-trapwright",
+            "ref": "creature/brin-tinhand",
             "count": 1,
             "show": "card"
           },
           {
-            "ref": "creature/kobold-warrior",
-            "count": 2,
+            "ref": "creature/pell-tallow",
+            "count": 1,
             "show": "card"
           }
         ]
+      },
+      {
+        "part": "prose",
+        "title": "Scavengers’ cache",
+        "text": "A red sled pennant marks a cache under the trail-side crates. A character who searches the crates finds it, and Brin will hand it over as part of a surrender. Roll 1d4 once or choose one result.\n\n| d4 | Find |\n|---|---|\n| 1 | **Cedar ice cleats.** A pair of detachable cleats with one sound strap. Tie them on with an action to gain {ref:glossary/advantage} on the next Dexterity saving throw you make against a hazard on icy ground before your next Short or Long Rest. The strap breaks after that save. |\n| 2 | **Slate trail tags.** Three palm-sized tags show a gully, a ledge, and a hidden place to rest. The marks reveal a covered route down from the survey cairn with a dry overhang halfway to the valley road. |\n| 3 | **Queen’s tally.** Three thumb-sized garnets are pressed into a strip of lead. They are worth 5 GP each. Offering the strip unopened gets one straightforward answer from a local kobold about the patrols or trails. |\n| 4 | **Folding pulley.** A little brass {ref:equipment/block-and-tackle} has the queen’s crest filed off. Its handle still locks securely under a load. |"
       }
     ],
     "setIn": {
@@ -42,6 +47,7 @@
     "createdAt": "2026-12-19",
     "source": {
       "kind": "routine"
-    }
+    },
+    "updatedAt": "2026-12-19"
   }
 }

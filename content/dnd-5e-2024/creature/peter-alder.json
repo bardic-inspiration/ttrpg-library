@@ -1,0 +1,83 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "peter-alder",
+  "name": "Peter Alder",
+  "summary": "A survey clerk’s embodied double holds a ridge with a crystal-tipped staff and steps clear of a killing blow.",
+  "description": "Peter notebooks every cairn by the wear on its upper stone. He remembers the north trail being open when he fled the camp, and faint mineral dust falls when he unwraps his hand.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "aberration",
+    "alignment": "neutral",
+    "ac": {
+      "value": 14
+    },
+    "hitDice": 15,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 12,
+      "dex": 16,
+      "con": 14,
+      "int": 12,
+      "wis": 16,
+      "cha": 12
+    },
+    "saveProficiencies": [
+      "wis"
+    ],
+    "skills": {
+      "investigation": "proficient",
+      "perception": "proficient",
+      "survival": "proficient"
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 4,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Peter makes two Survey Staff attacks."
+      },
+      {
+        "name": "Survey Staff",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 10,
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "dex",
+            "type": "bludgeoning"
+          },
+          {
+            "dice": "1d4",
+            "type": "psychic"
+          }
+        ]
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Step Aside",
+        "kind": "other",
+        "text": "**Trigger:** Peter is hit by an attack from a creature he can see. **Response:** Peter moves up to 10 feet without provoking {ref:glossary/opportunity-attacks} after taking the attack’s damage, if he has at least 1 Hit Point remaining."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}
