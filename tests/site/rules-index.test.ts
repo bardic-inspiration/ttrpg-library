@@ -87,7 +87,7 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
     const response = await GET({ params: { ruleset: 'dnd-5e-2024' } } as unknown as Parameters<typeof GET>[0]);
     const items = JSON.parse(await response.text()) as { id: string; html: string }[];
     const html = items.find((item) => item.id === 'glossary-shape-shifting')!.html;
-    expect(html).toContain('href="/ttrpg-library/dnd-5e-2024/class/druid/#class-feature-druid-wild-shape"');
+    expect(html).toContain('href="/dnd-5e-2024/class/druid/#class-feature-druid-wild-shape"');
     expect(items.some((item) => item.html.includes('/class-feature/'))).toBe(false);
   });
 
@@ -121,9 +121,9 @@ describe('rules index (data/<ruleset>/rules.json)', () => {
       names,
       ruleset: 'dnd-5e-2024',
       paths,
-      base: '/ttrpg-library/',
+      base: '/',
     });
-    expect(html).toContain('<a class="ref-link" href="/ttrpg-library/dnd-5e-2024/rules/glossary/#glossary-disadvantage">Disadvantage</a>');
-    expect(html).toContain('<a class="ref-link" href="/ttrpg-library/dnd-5e-2024/spell/fireball/">Fireball</a>');
+    expect(html).toContain('<a class="ref-link" href="/dnd-5e-2024/rules/glossary/#glossary-disadvantage">Disadvantage</a>');
+    expect(html).toContain('<a class="ref-link" href="/dnd-5e-2024/spell/fireball/">Fireball</a>');
   });
 });

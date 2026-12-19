@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/common.schema.json",
+  "$id": "https://library5e.com/rulesets/dnd-5e-2024/schemas/common.schema.json",
   "title": "dnd-5e-2024 shared definitions (docs/rulesets/dnd-5e-2024.md#shared-definitions)",
   "description": "Enums here mirror tables.json; tests/rulesets/dnd-5e-2024/schemas.test.ts keeps them in step.",
   "$defs": {

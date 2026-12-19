@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/spell.schema.json",
+  "$id": "https://library5e.com/rulesets/dnd-5e-2024/schemas/spell.schema.json",
   "title": "dnd-5e-2024 spell stats (docs/rulesets/dnd-5e-2024.md#spells)",
   "description": "Stored inputs only; a spell derives only an embedded stat block's ability modifiers and saves (docs/rulesets.md#the-ruleset-module). Cross-field rules are checks in checks.ts (docs/rulesets/dnd-5e-2024.md#consistency-checks).",
   "type": "object",

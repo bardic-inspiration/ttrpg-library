@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/schemas/skeletons.schema.json",
+  "$id": "https://library5e.com/schemas/skeletons.schema.json",
   "title": "A ruleset's phrase skeletons (docs/rulesets.md#the-ruleset-module)",
   "description": "rulesets/<ruleset>/skeletons.json: SRD-phrased patterns the create forms' rules-text editor inserts at /. Each text is the markdown subset with {slot:<label>} placeholders the editor turns into fields to fill.",
   "type": "array",

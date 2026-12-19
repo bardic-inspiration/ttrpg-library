@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { a11yPages, detailPath } from '#scripts/a11y/index.ts';
 import { resolvePath } from '#scripts/serve/index.ts';
 
@@ -7,7 +7,7 @@ const record = (type: string, id: string, facets: Record<string, unknown>) => ({
   ruleset: 'dnd-5e-2024',
   type,
   name: id,
-  url: `/ttrpg-library/dnd-5e-2024/${type}/${id}/`,
+  url: `/dnd-5e-2024/${type}/${id}/`,
   facets,
 });
 
@@ -66,15 +66,27 @@ describe('a11yPages (docs/styling.md#accessibility)', () => {
 
 describe('resolvePath (static site server)', () => {
   it('serves files under the site base, with index.html for directories', () => {
-    expect(resolvePath('/dist', '/ttrpg-library/')).toBe('/dist/index.html');
-    expect(resolvePath('/dist', '/ttrpg-library/about/')).toBe('/dist/about/index.html');
-    expect(resolvePath('/dist', '/ttrpg-library/library.json')).toBe('/dist/library.json');
+    expect(resolvePath('/dist', '/')).toBe('/dist/index.html');
+    expect(resolvePath('/dist', '/about/')).toBe('/dist/about/index.html');
+    expect(resolvePath('/dist', '/library.json')).toBe('/dist/library.json');
   });
 
-  it('refuses paths outside the base or the root', () => {
-    expect(resolvePath('/dist', '/other/')).toBeUndefined();
-    expect(resolvePath('/dist', '/ttrpg-library/../../etc/passwd')).toBeUndefined();
-    expect(resolvePath('/dist', '/ttrpg-library/%2e%2e/secret')).toBeUndefined();
+  it('refuses paths outside the root', () => {
+    expect(resolvePath('/dist', '/../../etc/passwd')).toBeUndefined();
+    expect(resolvePath('/dist', '/%2e%2e/secret')).toBeUndefined();
+  });
+
+  it('refuses paths outside the base in a build at another base', async () => {
+    vi.resetModules();
+    vi.stubEnv('SITE_BASE', '/next/');
+    try {
+      const { resolvePath: resolveNext } = await import('#scripts/serve/index.ts');
+      expect(resolveNext('/dist', '/next/about/')).toBe('/dist/about/index.html');
+      expect(resolveNext('/dist', '/other/')).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 
@@ -82,11 +94,11 @@ describe('detailPath (docs/workflow.md#deploy)', () => {
   const record = { id: 'lich', type: 'creature', ruleset: 'dnd-5e-2024', name: 'Lich', facets: {} };
 
   it('is the path under the site base, production’s or the preview’s', () => {
-    expect(detailPath({ ...record, url: '/ttrpg-library/dnd-5e-2024/creature/lich/' }, '/ttrpg-library/')).toBe('dnd-5e-2024/creature/lich/');
-    expect(detailPath({ ...record, url: '/ttrpg-library/next/dnd-5e-2024/creature/lich/' }, '/ttrpg-library/next/')).toBe('dnd-5e-2024/creature/lich/');
+    expect(detailPath({ ...record, url: '/dnd-5e-2024/creature/lich/' }, '/')).toBe('dnd-5e-2024/creature/lich/');
+    expect(detailPath({ ...record, url: '/next/dnd-5e-2024/creature/lich/' }, '/next/')).toBe('dnd-5e-2024/creature/lich/');
   });
 
   it('fails on a url outside the base', () => {
-    expect(() => detailPath({ ...record, url: '/ttrpg-library/next/dnd-5e-2024/creature/lich/' }, '/other/')).toThrow('SITE_BASE');
+    expect(() => detailPath({ ...record, url: '/next/dnd-5e-2024/creature/lich/' }, '/other/')).toThrow('SITE_BASE');
   });
 });

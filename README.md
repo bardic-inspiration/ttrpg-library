@@ -7,7 +7,7 @@ things up and prep sessions, on a phone at the table or a laptop at a desk.
 
 New here? Start with the [quick reference guide](GUIDE.md).
 
-**Browse it:** https://bardic-inspiration.github.io/ttrpg-library/
+**Browse it:** https://library5e.com/
 
 ## What you can do
 

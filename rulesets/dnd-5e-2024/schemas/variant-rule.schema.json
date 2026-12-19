@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bardic-inspiration.github.io/ttrpg-library/rulesets/dnd-5e-2024/schemas/variant-rule.schema.json",
+  "$id": "https://library5e.com/rulesets/dnd-5e-2024/schemas/variant-rule.schema.json",
   "title": "dnd-5e-2024 variant-rule stats",
   "description": "A standalone optional, replacement, or expansion rule module with structured metadata and ordered sections.",
   "type": "object",

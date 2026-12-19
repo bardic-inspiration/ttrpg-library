@@ -4,8 +4,11 @@
 /** The site's name, which ends every page's `<title>`. */
 export const SITE_NAME = 'Library 5e';
 
-/** The production site's base: the GitHub Pages project path, with leading and trailing slashes. */
-export const PRODUCTION_BASE = '/ttrpg-library/';
+/** The production site's origin: its custom domain on GitHub Pages, with no trailing slash. */
+export const SITE_ORIGIN = 'https://library5e.com';
+
+/** The production site's base: the domain's root, with leading and trailing slashes. */
+export const PRODUCTION_BASE = '/';
 
 /** The next build's base, where the build of `main` is served beside production. */
 export const NEXT_BASE = `${PRODUCTION_BASE}next/`;

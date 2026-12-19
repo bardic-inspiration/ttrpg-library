@@ -240,7 +240,7 @@ small links, **Attribution**, to the Attribution section of the repository's
 `README.md` on GitHub, which holds the SRD 5.2 statement and the licenses
 ([SRD attribution](licensing.md#srd-attribution)), and **GitHub**, to the
 repository. The site is
-served under the base `/ttrpg-library/`
+served at the root of its domain, base `/`
 ([architecture.md](architecture.md#technology)); a next build's pages
 also carry a next notice above the frame ([Deploy](workflow.md#deploy)).
 

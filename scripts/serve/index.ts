@@ -33,7 +33,7 @@ export function resolvePath(root: string, pathname: string): string | undefined 
 }
 
 export interface SiteServer {
-  /** The site's root URL, ending in the base, such as `http://127.0.0.1:4321/ttrpg-library/`. */
+  /** The site's root URL, ending in the base, such as `http://127.0.0.1:4321/`. */
   url: string;
   close(): Promise<void>;
 }

@@ -7,7 +7,7 @@ A short orientation for someone new to the site or the repo. It points to
 
 A free, static library of D&D 5e content (SRD 5.2) plus original entries, for
 DMs at the table or the desk. Production is at
-https://bardic-inspiration.github.io/ttrpg-library/. The next build, from
+https://library5e.com/. The next build, from
 `main`, is at `/next/` on the same site, with a banner saying so.
 
 More: [`README.md`](README.md), [`docs/architecture.md`](docs/architecture.md).
