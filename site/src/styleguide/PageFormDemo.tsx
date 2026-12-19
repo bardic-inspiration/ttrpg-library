@@ -1,4 +1,4 @@
-// Sample page form for the style guide (docs/site/components.md#page-forms): demonstrates every
+// Sample page form for the style guide (docs/site/create.md#page-forms): demonstrates every
 // page-form primitive and the margin in one interactive sheet.
 import { useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
