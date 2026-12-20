@@ -12,7 +12,8 @@ import { getSubmissionsProvider, type SubmissionResult } from '#site/lib/submiss
 import { decideBlock, textProblem } from '#site/lib/submissions/rules.ts';
 import { refOf } from '#site/lib/submissions/status.ts';
 import type { Submission, SubmissionEvent } from '#site/lib/submissions/types.ts';
-import { collides, QUEUE_FILTERS, QUEUE_LABELS, queueCounts, queueRows, userOptions, type QueueFilter } from '#site/lib/submissions/view.ts';
+import { typePath } from '#site/lib/gallery/library-url.ts';
+import { collision as collisionOf, QUEUE_FILTERS, QUEUE_LABELS, queueCounts, queueRows, userOptions, type Collision, type QueueFilter } from '#site/lib/submissions/view.ts';
 import { ago } from '#site/lib/user-library/view.ts';
 import Button from '../shared/Button.tsx';
 import { Checkbox, Chip, Segmented } from '../shared/Controls.tsx';
@@ -66,6 +67,17 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
   const types = [...new Map(submissions.map((s) => [s.type, s])).values()];
   const users = userOptions(submissions);
   const toggle = (id: string, kind: Box['kind']) => setBox(box?.id === id && box.kind === kind ? undefined : { id, kind });
+  const viewingCollision = viewing ? collisionOf(viewing, submissions, records) : undefined;
+  const viewingDecidable = viewing !== undefined && decideBlock(user, viewing, 'comment') === null;
+  /** A decision from the drawer: closes it and opens the same box on the queue row, with focus in it. */
+  const fromDrawer = (s: Submission, kind: 'approve' | 'comment' | 'reject') => {
+    setViewing(undefined);
+    setBox({ id: s.id, kind });
+    setTimeout(() => {
+      const panel = document.getElementById(`queue-panel-${s.id}`);
+      panel?.querySelector<HTMLElement>('textarea, .button--primary')?.focus();
+    }, 0);
+  };
   const decided = (run: Promise<SubmissionResult>, message: string) =>
     void run.then((res) => {
       if (!res.ok) return showToast('That could not be done.');
@@ -74,7 +86,7 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
     });
 
   const row = (s: Submission) => {
-    const collision = collides(s, submissions, records);
+    const collision = collisionOf(s, submissions, records);
     const comments = threadOf(submissions, events, refOf(s)).filter((e) => e.body !== undefined).length;
     const panelId = `queue-panel-${s.id}`;
     const open = box?.id === s.id ? box.kind : undefined;
@@ -127,7 +139,12 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
         <div class="submission-panel" id={panelId}>
           <p>
             Approve {s.name}? It joins the next release and is published under @{s.ownerUsername} when that release is merged.
-            {collision && <span class="submissions-queue__warn"> Name collision: its id or name matches a library entry or another submission.</span>}
+            {collision && (
+              <span class="submissions-queue__warn">
+                {' '}
+                <CollisionNote base={base} collision={collision} />
+              </span>
+            )}
           </p>
           <div class="submission-panel__actions">
             <Button variant="primary" onClick={() => decided(provider.approve(s.id), `Approved ${s.name}. It joins the next release.`)}>
@@ -214,7 +231,27 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
         <ul class="user-library__ledger submissions-queue__list">{rows.map(row)}</ul>
       )}
       {footer?.(filter)}
-      <SubmissionView base={base} submission={viewing} onClose={() => setViewing(undefined)} registry={registry} />
+      <SubmissionView
+        base={base}
+        submission={viewing}
+        submissions={submissions}
+        onClose={() => setViewing(undefined)}
+        registry={registry}
+        notice={viewingCollision && (
+          <p class="submissions-queue__warn" role="status">
+            <CollisionNote base={base} collision={viewingCollision} />
+          </p>
+        )}
+        foot={viewing && viewingDecidable && (
+          <div class="submission-view__foot">
+            <Button variant="primary" disabled={decideBlock(user, viewing, 'approve') !== null} onClick={() => fromDrawer(viewing, 'approve')}>
+              {viewing.status === 'changes_requested' ? 'Waiting on the author' : 'Approve'}
+            </Button>
+            <Button onClick={() => fromDrawer(viewing, 'comment')}>Comment</Button>
+            <Button onClick={() => fromDrawer(viewing, 'reject')}>Reject</Button>
+          </div>
+        )}
+      />
     </div>
   );
 }
@@ -265,5 +302,19 @@ function RejectBox({ id, username, onCancel, onReject }: { id: string; username:
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Names what a new entry collides with: the library entry, linked, or the other submission and its author. */
+export function CollisionNote({ base, collision }: { base: string; collision: Collision }) {
+  return collision.kind === 'library' ? (
+    <>
+      Name collision with <a href={`${base}${typePath(collision.record.ruleset, collision.record.type)}${collision.record.id}/`}>{collision.record.name}</a> in the
+      Library.
+    </>
+  ) : (
+    <>
+      Name collision with {collision.submission.name}, submitted by @{collision.submission.ownerUsername}.
+    </>
   );
 }

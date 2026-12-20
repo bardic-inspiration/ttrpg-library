@@ -370,7 +370,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
         </div>
       </div>
       {shown.length === 0 ? <p class="user-library__empty">Nothing here with these filters.</p> : <ul class="user-library__ledger">{shown.map(row)}</ul>}
-      <SubmissionView base={base} submission={viewing} onClose={() => setViewing(undefined)} registry={registry} />
+      <SubmissionView base={base} submission={viewing} submissions={submissions} onClose={() => setViewing(undefined)} registry={registry} />
     </div>
   );
 }

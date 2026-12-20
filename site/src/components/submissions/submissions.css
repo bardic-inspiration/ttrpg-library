@@ -92,3 +92,38 @@
     }
   }
 }
+
+@layer components {
+  .submission-view__body {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .submission-view__compare {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-ui);
+  }
+
+  .submission-view__note {
+    margin: 0;
+    color: var(--color-homebrew);
+    font-family: var(--font-ui);
+  }
+
+  /* A line that differs from the other side, marked as the create page's compare marks it. */
+  .submission-view__entry [data-differs='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .submission-view__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
+}

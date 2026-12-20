@@ -187,7 +187,8 @@ two edit independently, and the Drafts dialog lists each draft with its forks un
 
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
 library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
-matches the preview's lines by their `data-field` path).
+matches the preview's lines by their `data-field` path). The submission view's Changes since uses the same helpers
+([user-library.md](user-library.md#reading-a-submission)).
 
 ## Archetype starts
 

@@ -175,11 +175,22 @@ sends nothing.
 "@<who> <what> <when>" with its body; a moderator's event is marked. Under a Changes requested row it has a Reply box and
 "Edit the entry, then Resubmit to send version <n>."; under a Rejected row it shows the reason in the thread.
 
-### The submission view
+### Reading a submission
 
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
-renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values, read-only. Authors
-open it from **View submitted version**.
+renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values and the form's
+preview paths, read-only. Authors open it from **View submitted version**; moderators from a queue row's name.
+
+- **Changes since**, a toggle for version 2 and later and for an update, compares the snapshot with the previous version's
+  (`previousVersion`, whatever became of it) or, for an update, with the live entry from `data/<ruleset>/<type>/<id>.json`.
+  The other side renders hidden, `linesOf`, `differingPaths`, and `markDiffering` mark the lines that differ, as the create
+  page's compare does ([create.md](create.md#fork-and-compare)), and a line names their form sections: "Changes since v1:
+  Defense, Actions". A live entry that can't load says "The live entry couldn't be loaded" and leaves the toggle off.
+- **An unpublish** shows the live entry with "Leaves the Library in the next release".
+- **The foot**, for a moderator whom `decideBlock` allows, holds Approve, Comment, and Reject; each closes the drawer and
+  opens the same box on the queue row, with focus in it.
+- **A collision** the queue found is named above the snapshot and in Approve's confirmation: the library entry, linked, or
+  the other submission and its author (`collision` in `site/src/lib/submissions/view.ts`).
 
 ### Moderation
 

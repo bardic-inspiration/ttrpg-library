@@ -64,16 +64,31 @@ export const pendingCount = (submissions: readonly Submission[]): number => subm
 
 const IN_REVIEW: readonly SubmissionStatus[] = ['pending', 'approved'];
 
+type LibraryRow = { ruleset: string; type: string; id: string; name: string };
+
+/** What a new entry collides with: a library entry, or another submission in review. */
+export type Collision = { kind: 'library'; record: LibraryRow } | { kind: 'submission'; submission: Submission };
+
 /**
- * Whether a new entry's id or name matches a library entry of its type, or another pending or approved submission's. An
+ * What a new entry's id or name matches: a library entry of its type, or another pending or approved submission's. An
  * update or unpublish is its own library entry, so it doesn't collide with it.
  */
-export function collides(s: Submission, submissions: readonly Submission[], library: readonly { ruleset: string; type: string; id: string; name: string }[]): boolean {
-  if (s.kind !== 'new') return false;
+export function collision(s: Submission, submissions: readonly Submission[], library: readonly LibraryRow[]): Collision | undefined {
+  if (s.kind !== 'new') return undefined;
   const name = s.name.toLowerCase();
-  const same = (o: { ruleset: string; type: string; id: string; name: string }) => o.ruleset === s.ruleset && o.type === s.type && (o.id === s.entryId || o.name.toLowerCase() === name);
-  return (
-    library.some((r) => same(r)) ||
-    submissions.some((o) => o.id !== s.id && !isOf(o, refOf(s)) && IN_REVIEW.includes(o.status) && same({ ...o, id: o.entryId }))
-  );
+  const same = (o: LibraryRow) => o.ruleset === s.ruleset && o.type === s.type && (o.id === s.entryId || o.name.toLowerCase() === name);
+  const record = library.find(same);
+  if (record) return { kind: 'library', record };
+  const submission = submissions.find((o) => o.id !== s.id && !isOf(o, refOf(s)) && IN_REVIEW.includes(o.status) && same({ ...o, id: o.entryId }));
+  return submission && { kind: 'submission', submission };
+}
+
+/** Whether a new entry collides with anything. */
+export const collides = (s: Submission, submissions: readonly Submission[], library: readonly LibraryRow[]): boolean => collision(s, submissions, library) !== undefined;
+
+/** The version before `s` of the same entry, whatever became of it, for Changes since. */
+export function previousVersion(s: Submission, submissions: readonly Submission[]): Submission | undefined {
+  let found: Submission | undefined;
+  for (const o of submissions) if (isOf(o, refOf(s)) && o.version < s.version && (!found || o.version > found.version)) found = o;
+  return found;
 }
