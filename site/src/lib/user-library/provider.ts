@@ -1,13 +1,14 @@
 // Swappable user-library provider contract and active provider registry, as the reviews provider does
 // (docs/site/user-library.md#the-provider). A hosted adapter replaces the local one without UI changes.
 import { createLocalUserLibraryProvider } from './local-provider.ts';
+import type { DeleteBlock } from './rules.ts';
 import type { Slot, UserEntry } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the user library. */
 export const USER_LIBRARY_EVENT = 'ttrpg-library:user-library';
 
 /** Why a mutation was refused. */
-export type UserLibraryErrorCode = 'not-found' | 'nothing-to-save' | 'bad-key' | 'taken';
+export type UserLibraryErrorCode = 'not-found' | 'nothing-to-save' | 'bad-key' | 'taken' | DeleteBlock;
 
 export type UserLibraryResult = { ok: true; entry: UserEntry } | { ok: false; code: UserLibraryErrorCode };
 
@@ -24,7 +25,7 @@ export interface UserLibraryProvider {
   discard(key: string): Promise<UserLibraryResult>;
   /** Copies the current slot (working, else saved) to a new draft `<id>-fork`, `-fork-2`, … linked by `forkOf`. */
   fork(key: string): Promise<UserLibraryResult>;
-  /** Deletes the record. */
+  /** Deletes the record; refused while it is submitted (`submitted`) or published (`published`). */
   remove(key: string): Promise<UserLibraryResult>;
   /** Puts back a record exactly as it was, for Undo; refused (`taken`) when its key is in use. */
   restore(entry: UserEntry): Promise<UserLibraryResult>;

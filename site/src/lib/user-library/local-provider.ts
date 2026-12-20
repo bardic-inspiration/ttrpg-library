@@ -8,6 +8,9 @@ import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#s
 import type { StorageBackend } from '#site/lib/auth/types.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { USER_LIBRARY_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
+import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
+import type { Submission } from '#site/lib/submissions/types.ts';
+import { deleteBlock } from './rules.ts';
 import { parseSlot, parseUserEntry, SITE_CONTENT_LICENSE, userEntryKey, type Slot, type UserEntry } from './types.ts';
 
 /** The storage namespace of the user library. */
@@ -21,6 +24,8 @@ export interface LocalUserLibraryOptions {
   /** Whose partition to use; the active auth session's when omitted. */
   scope?: () => PartitionScope;
   now?: () => Date;
+  /** The submissions the delete rule reads; the active submissions provider's when omitted. */
+  submissions?: () => readonly Submission[];
 }
 
 type Records = Record<string, UserEntry>;
@@ -46,7 +51,7 @@ export function freeEntryId(records: Readonly<Records>, at: { ruleset: string; t
 }
 
 /** A record under a new id: its key, `entryId`, and the entry in each slot follow it. */
-function renamed(record: UserEntry, id: string): UserEntry {
+export function renamed(record: UserEntry, id: string): UserEntry {
   const slot = (s: Slot | null): Slot | null => (s ? { ...s, entry: { ...s.entry, id } } : null);
   return { ...record, id: userEntryKey({ ...record, id }), entryId: id, working: slot(record.working), saved: slot(record.saved) };
 }
@@ -100,6 +105,7 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
   const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
   const scope = options.scope ?? (() => currentScope());
   const now = options.now ?? (() => new Date());
+  const submissions = options.submissions ?? (() => getSubmissionsProvider().getSnapshot());
   // Per-partition copies, which hold the records while storage is blocked.
   const pages = new Map<string, Records>();
   const listeners = new Set<() => void>();
@@ -274,6 +280,8 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       const records = read();
       const found = records[key];
       if (!found) return fail('not-found');
+      const blocked = deleteBlock(found, submissions());
+      if (blocked) return fail(blocked);
       const { [key]: _gone, ...rest } = records;
       write(rest);
       return done(found);

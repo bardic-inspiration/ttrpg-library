@@ -1,0 +1,237 @@
+// The default submissions adapter: one browser-wide store in local storage, shared by every profile and the guest, as the
+// reviews are (docs/site/user-library.md#submissions), so a demo moderator sees a demo author's submission. It doesn't use
+// `scopedKey`. With storage blocked, submissions last only for the page.
+import { AUTH_EVENT, getAuthProvider } from '#site/lib/auth/provider.ts';
+import { browserStorage } from '#site/lib/auth/scoped-storage.ts';
+import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
+import { freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
+import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import { userEntryKey, type Slot, type UserEntry } from '#site/lib/user-library/types.ts';
+import { SUBMISSIONS_EVENT, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
+import { submitBlock, textProblem, unpublishBlock } from './rules.ts';
+import { latestSubmission } from './status.ts';
+import { parseEvent, parseSubmission, type Submission, type SubmissionEvent, type SubmissionEventKind, type SubmissionStatus } from './types.ts';
+
+/** The local storage key the shared submissions are kept under. */
+export const SUBMISSIONS_STORAGE_KEY = 'ttrpg-library:submissions';
+
+export interface LocalSubmissionsOptions {
+  /** Storage to use; `window.localStorage` when omitted, nothing when it is blocked. */
+  store?: StorageBackend | null;
+  /** The signed-in profile; the active auth provider's session when omitted. */
+  currentUser?: () => UserProfile | null;
+  /** The signed-in profile's user library; the active one when omitted. */
+  userLibrary?: () => UserLibraryProvider;
+  now?: () => Date;
+}
+
+interface Stored {
+  submissions: Submission[];
+  events: SubmissionEvent[];
+}
+
+function parseStored(raw: string | null): Stored {
+  if (raw === null) return { submissions: [], events: [] };
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return { submissions: [], events: [] };
+  }
+  const v = (typeof value === 'object' && value !== null ? value : {}) as { submissions?: unknown; events?: unknown };
+  const submissions = Array.isArray(v.submissions) ? v.submissions.map(parseSubmission).filter((s): s is Submission => s !== null) : [];
+  const ids = new Set(submissions.map((s) => s.id));
+  const events = Array.isArray(v.events) ? v.events.map(parseEvent).filter((e): e is SubmissionEvent => e !== null && ids.has(e.submissionId)) : [];
+  return { submissions, events };
+}
+
+const nextNumber = (ids: readonly string[], prefix: string): number =>
+  ids.reduce((max, id) => Math.max(max, Number(new RegExp(`^${prefix}-(\\d+)$`).exec(id)?.[1] ?? 0)), 0) + 1;
+
+/** Statuses a submission is in review with: a new entry's id can't be taken while another submission holds it in one. */
+const HOLDS_ID: readonly SubmissionStatus[] = ['pending', 'changes_requested', 'approved'];
+
+export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions = {}): SubmissionsProvider {
+  const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
+  const user = options.currentUser ?? (() => getAuthProvider().getSessionSync()?.user ?? null);
+  const library = options.userLibrary ?? getUserLibraryProvider;
+  const now = options.now ?? (() => new Date());
+  let cache: Stored | null = null;
+  const listeners = new Set<() => void>();
+
+  function write(next: Stored): void {
+    cache = next;
+    try {
+      store()?.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Storage is blocked: the submissions last only for the page.
+    }
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(SUBMISSIONS_EVENT));
+    listeners.forEach((l) => l());
+  }
+
+  function read(): Stored {
+    const s = store();
+    if (s) {
+      try {
+        cache = parseStored(s.getItem(SUBMISSIONS_STORAGE_KEY));
+        return cache;
+      } catch {
+        // Storage is blocked: fall through to the page's copy.
+      }
+    }
+    cache ??= { submissions: [], events: [] };
+    return cache;
+  }
+
+  const fail = (code: SubmissionErrorCode): SubmissionResult => ({ ok: false, code });
+
+  function event(all: Stored, submission: Submission, kind: SubmissionEventKind, actor: UserProfile, body?: string): SubmissionEvent {
+    return {
+      id: `ev-${nextNumber(all.events.map((e) => e.id), 'ev')}`,
+      submissionId: submission.id,
+      actorId: actor.id,
+      actorName: actor.username,
+      kind,
+      ...(body !== undefined && { body }),
+      at: now().toISOString(),
+    };
+  }
+
+  function newSubmission(all: Stored, record: UserEntry, owner: UserProfile, fields: Pick<Submission, 'kind' | 'entry' | 'status' | 'version'>): Submission {
+    return {
+      id: `sub-${nextNumber(all.submissions.map((s) => s.id), 'sub')}`,
+      userEntryId: record.id,
+      ownerId: owner.id,
+      ownerUsername: owner.username,
+      ruleset: record.ruleset,
+      type: record.type,
+      entryId: record.entryId,
+      name: fields.entry.entry.name,
+      submittedAt: now().toISOString(),
+      ...fields,
+    };
+  }
+
+  const recordOf = (key: string): UserEntry | undefined => library().getSnapshot().find((r) => r.id === key);
+
+  /**
+   * A new entry whose id the library or another submission in review already holds takes the next free id, in the
+   * snapshot and the user entry alike. Returns the record under its id, and the note the thread logs, if it moved.
+   */
+  async function claimId(record: UserEntry, all: Stored, libraryIds: readonly string[]): Promise<{ record: UserEntry; note?: string }> {
+    const held = new Set(libraryIds);
+    for (const s of all.submissions) {
+      if (s.userEntryId !== record.id && s.ruleset === record.ruleset && s.type === record.type && HOLDS_ID.includes(s.status)) held.add(s.entryId);
+    }
+    if (!held.has(record.entryId)) return { record };
+    const mine = Object.fromEntries(library().getSnapshot().map((r) => [r.id, r]));
+    const taken: Record<string, true> = Object.fromEntries([...held].map((id) => [userEntryKey({ ...record, id }), true]));
+    const id = freeEntryId({ ...mine, ...taken } as Record<string, UserEntry>, { ...record, id: record.entryId });
+    const moved = renamed(record, id);
+    await library().remove(record.id);
+    await library().restore(moved);
+    // The thread shows the move as "id: <old> → <new>".
+    return { record: moved, note: `id: ${record.entryId} → ${id}` };
+  }
+
+  async function sendVersion(previous: Submission, record: UserEntry, owner: UserProfile, slot: Slot, all: Stored): Promise<SubmissionResult> {
+    const next = newSubmission(all, record, owner, { kind: previous.kind, entry: structuredClone(slot), status: 'pending', version: previous.version + 1 });
+    // A pending or changes-requested version is replaced; a rejected one keeps its decision.
+    const replaced: Submission[] = all.submissions.map((s) => (s.id === previous.id && previous.status !== 'rejected' ? { ...s, status: 'withdrawn' as const } : s));
+    const after = { submissions: [...replaced, next], events: all.events };
+    write({ ...after, events: [...all.events, event(after, next, 'resubmitted', owner)] });
+    return { ok: true, submission: next };
+  }
+
+  return {
+    getSnapshot: () => [...read().submissions],
+    getEvents: () => [...read().events],
+    subscribe(listener) {
+      listeners.add(listener);
+      const onStorage = (e: StorageEvent) => {
+        if (e.key === null || e.key === SUBMISSIONS_STORAGE_KEY) {
+          cache = null;
+          listener();
+        }
+      };
+      const onAuth = () => listener();
+      if (typeof window !== 'undefined') {
+        window.addEventListener('storage', onStorage);
+        window.addEventListener(AUTH_EVENT, onAuth);
+      }
+      return () => {
+        listeners.delete(listener);
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('storage', onStorage);
+          window.removeEventListener(AUTH_EVENT, onAuth);
+        }
+      };
+    },
+    async submit(key, input) {
+      const all = read();
+      const u = user();
+      const found = recordOf(key);
+      const blocked = submitBlock(u, found, input.problems, all.submissions, input.policyChecked === true);
+      if (blocked) return fail(blocked);
+      const previous = latestSubmission(all.submissions, key);
+      const kind = found!.publishedKey !== undefined ? 'update' : 'new';
+      const { record, note } = kind === 'new' ? await claimId(found!, all, input.libraryIds ?? []) : { record: found! };
+      const submission = newSubmission(all, record, u!, { kind, entry: structuredClone(record.saved!), status: 'pending', version: (previous?.version ?? 0) + 1 });
+      const after = { submissions: [...all.submissions, submission], events: all.events };
+      write({ ...after, events: [...all.events, event(after, submission, 'submitted', u!, note)] });
+      return { ok: true, submission };
+    },
+    async resubmit(id, input) {
+      const all = read();
+      const u = user();
+      const found = all.submissions.find((s) => s.id === id);
+      if (!found) return fail('not-found');
+      if (!u) return fail('guest');
+      if (found.ownerId !== u.id) return fail('not-author');
+      if (latestSubmission(all.submissions, found.userEntryId)?.id !== id || !['pending', 'changes_requested', 'rejected'].includes(found.status)) return fail('wrong-status');
+      const record = recordOf(found.userEntryId);
+      const slot = record?.working ?? record?.saved;
+      if (!record || !slot) return fail('no-saved');
+      if (input.problems > 0) return fail('problems');
+      return sendVersion(found, record, u, slot, all);
+    },
+    async withdraw(id) {
+      const all = read();
+      const u = user();
+      const found = all.submissions.find((s) => s.id === id);
+      if (!found) return fail('not-found');
+      if (!u) return fail('guest');
+      if (found.ownerId !== u.id) return fail('not-author');
+      if (found.status !== 'pending') return fail('wrong-status');
+      const withdrawn: Submission = { ...found, status: 'withdrawn' };
+      write({ submissions: all.submissions.map((s) => (s.id === id ? withdrawn : s)), events: [...all.events, event(all, found, 'withdrawn', u)] });
+      return { ok: true, submission: withdrawn };
+    },
+    async unpublish(key) {
+      const all = read();
+      const u = user();
+      const record = recordOf(key);
+      const blocked = unpublishBlock(u, record, all.submissions);
+      if (blocked) return fail(blocked);
+      const previous = latestSubmission(all.submissions, key);
+      const slot = record!.saved!;
+      const submission = newSubmission(all, record!, u!, { kind: 'unpublish', entry: structuredClone(slot), status: 'approved', version: (previous?.version ?? 0) + 1 });
+      const after = { submissions: [...all.submissions, submission], events: all.events };
+      write({ ...after, events: [...all.events, event(after, submission, 'unpublish', u!)] });
+      return { ok: true, submission };
+    },
+    async reply(id, body) {
+      const all = read();
+      const u = user();
+      const found = all.submissions.find((s) => s.id === id);
+      if (!found) return fail('not-found');
+      if (!u) return fail('guest');
+      if (found.ownerId !== u.id) return fail('not-author');
+      const problem = textProblem(body);
+      if (problem) return fail(problem);
+      write({ submissions: all.submissions, events: [...all.events, event(all, found, 'reply', u, body.trim())] });
+      return { ok: true, submission: found };
+    },
+  };
+}

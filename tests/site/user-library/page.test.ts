@@ -41,7 +41,7 @@ function rec(id: string, at: { working?: string; saved?: string }, extra: Partia
 let root: HTMLDivElement;
 const flush = () => act(async () => {});
 const mount = async () => {
-  await act(async () => render(h(UserLibraryPage, { base: '/', now: NOW }), root));
+  await act(async () => render(h(UserLibraryPage, { base: '/', now: NOW, problems: { count: () => 0, libraryIds: () => [] } }), root));
   await flush();
 };
 const text = () => root.textContent ?? '';
@@ -81,8 +81,8 @@ describe('what the page shows', () => {
 
   it('counts drafts, entries, and published entries, and each filter over a type', () => {
     expect(countLine(libraryCounts(records))).toBe('3 drafts · 3 entries · 1 published');
-    expect(filterCounts(ledgerRows(records))).toEqual({ all: 3, progress: 3, review: 0, published: 0 });
-    expect(filterCounts(ledgerRows(records), 'spell')).toEqual({ all: 1, progress: 1, review: 0, published: 0 });
+    expect(filterCounts(ledgerRows(records), [])).toEqual({ all: 3, progress: 2, review: 0, published: 1 });
+    expect(filterCounts(ledgerRows(records), [], 'spell')).toEqual({ all: 1, progress: 0, review: 0, published: 1 });
   });
 
   it('links the published entries on the type with the most of them', () => {
@@ -123,7 +123,7 @@ describe('the page', () => {
     const row = root.querySelector('.entry-row--ledger')!;
     expect(row.textContent).toContain('saved 1 day ago');
     expect(row.querySelector('.status-tag')!.textContent).toBe('Saved');
-    expect(buttons('Submit')[0]!.disabled).toBe(true);
+    expect(buttons('Submit')[0]!.disabled).toBe(false);
     expect(text()).not.toContain('Your published entries in the Library');
   });
 
