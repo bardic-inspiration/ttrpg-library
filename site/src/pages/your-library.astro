@@ -1,0 +1,13 @@
+---
+// Your library (docs/site/user-library.md#the-page): the signed-in author's drafts and entries; the island reads the
+// active profile's records.
+import Base from '../layouts/Base.astro';
+import Sheet from '../components/shared/Sheet.tsx';
+import UserLibraryPage from '../components/user-library/UserLibraryPage.tsx';
+import { url } from '../lib/url.ts';
+---
+<Base title="Your library" noindex>
+  <Sheet class="user-library-sheet" label="Your library">
+    <UserLibraryPage client:load base={url()} />
+  </Sheet>
+</Base>

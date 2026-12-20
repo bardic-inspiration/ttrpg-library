@@ -7,7 +7,7 @@ import type { Slot, UserEntry } from './types.ts';
 export const USER_LIBRARY_EVENT = 'ttrpg-library:user-library';
 
 /** Why a mutation was refused. */
-export type UserLibraryErrorCode = 'not-found' | 'nothing-to-save' | 'bad-key';
+export type UserLibraryErrorCode = 'not-found' | 'nothing-to-save' | 'bad-key' | 'taken';
 
 export type UserLibraryResult = { ok: true; entry: UserEntry } | { ok: false; code: UserLibraryErrorCode };
 
@@ -26,6 +26,8 @@ export interface UserLibraryProvider {
   fork(key: string): Promise<UserLibraryResult>;
   /** Deletes the record. */
   remove(key: string): Promise<UserLibraryResult>;
+  /** Puts back a record exactly as it was, for Undo; refused (`taken`) when its key is in use. */
+  restore(entry: UserEntry): Promise<UserLibraryResult>;
   /** Moves every record of the signed-out guest partition into the signed-in one, renaming clashing ids. Returns how many moved. */
   moveGuestEntries(): Promise<number>;
 }

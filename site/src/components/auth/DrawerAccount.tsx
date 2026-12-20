@@ -71,6 +71,9 @@ export default function DrawerAccount({ base }: DrawerAccountProps) {
         <LinkButton variant="secondary" class="drawer-account__btn" href={profileUrl}>
           Profile
         </LinkButton>
+        <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}your-library/`}>
+          Your library
+        </LinkButton>
         {can(user, 'moderate') && (
           <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}moderation/`}>
             Moderation <Count value={reported} hint="reported reviews" />

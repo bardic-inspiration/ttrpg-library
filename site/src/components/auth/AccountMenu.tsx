@@ -81,6 +81,9 @@ export default function AccountMenu({ base }: AccountMenuProps) {
               <LinkButton variant="secondary" href={profileUrl} onClick={close}>
                 Profile &amp; settings
               </LinkButton>
+              <LinkButton variant="secondary" href={`${base}your-library/`} onClick={close}>
+                Your library
+              </LinkButton>
               {can(user, 'moderate') && (
                 <LinkButton variant="secondary" href={`${base}moderation/`} onClick={close}>
                   Moderation <Count value={reported} hint="reported reviews" />

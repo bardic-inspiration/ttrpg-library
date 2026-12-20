@@ -119,6 +119,17 @@ function contract(make: () => UserLibraryProvider) {
     expect(p.getSnapshot().map((r) => r.id).sort()).toEqual([`${KEY}-fork`, `${KEY}-fork-2`]);
   });
 
+  it('restore puts a record back exactly as it was, and refuses a key in use', async () => {
+    const p = make();
+    await p.autosave(KEY, slot(troll));
+    await p.save(KEY);
+    const [record] = p.getSnapshot();
+    await p.remove(KEY);
+    expect(await p.restore(record!)).toEqual({ ok: true, entry: record });
+    expect(p.getSnapshot()).toEqual([record]);
+    expect(await p.restore(record!)).toEqual({ ok: false, code: 'taken' });
+  });
+
   it('tells subscribers about each change', async () => {
     const p = make();
     let calls = 0;

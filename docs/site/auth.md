@@ -35,10 +35,10 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 
 ### Shell controls and profile page
 
-- **Desktop (`>= 56rem`):** `AccountMenu` sits in the top bar beside the Collection button (`--header-account-display`), showing **Sign in** while signed out or an initials trigger opening a `Popover` menu (profile link, **Moderation** with its count for `moderate`, quick-switch list, **Add account**, **Sign out**) while signed in.
-- **Mobile (`< 56rem`):** the top bar stays uncrowded; `DrawerAccount` (with the same **Moderation** link) sits inside the contents hamburger drawer (`--drawer-account-display`) in the sidebar's binding palette. Opening the sign-in dialog from the drawer closes the drawer first so the main column is no longer inert.
+- **Desktop (`>= 56rem`):** `AccountMenu` sits in the top bar beside the Collection button (`--header-account-display`), showing **Sign in** while signed out or an initials trigger opening a `Popover` menu (profile link, **Your library**, **Moderation** with its count for `moderate`, quick-switch list, **Add account**, **Sign out**) while signed in.
+- **Mobile (`< 56rem`):** the top bar stays uncrowded; `DrawerAccount` (with the same **Your library** and **Moderation** links) sits inside the contents hamburger drawer (`--drawer-account-display`) in the sidebar's binding palette. Opening the sign-in dialog from the drawer closes the drawer first so the main column is no longer inert.
 - **Auth dialog:** `AuthDialog` is hosted once inside `HeaderActions` and opened by any island via `openAuthDialog()` (`ttrpg-library:auth-dialog`).
-- **Profile page:** `/profile/` (`site/src/pages/profile.astro`) renders `ProfilePage` on a `Sheet`, letting readers edit their display name, bio, and (in the local scaffold) profile tier, inspect their active storage partition and capabilities, see and delete the reviews they wrote (**Your reviews**), switch or restore demo profiles, reset the sample reviews, and delete their local account, which also deletes that profile's reviews.
+- **Profile page:** `/profile/` (`site/src/pages/profile.astro`) renders `ProfilePage` on a `Sheet`, letting readers edit their display name, bio, and (in the local scaffold) profile tier, inspect their active storage partition and capabilities, open **Your library** with its draft and entry counts, see and delete the reviews they wrote (**Your reviews**), switch or restore demo profiles, reset the sample reviews, and delete their local account, which also deletes that profile's reviews.
 
 ## Where the rules live
 

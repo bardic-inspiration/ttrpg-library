@@ -502,9 +502,10 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Toast</h3>
-      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
+      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. A message with an action, such as Undo, shows its button and stays 5 seconds. The samples are still copies; the button shows the real one.</p>
       <div class="cluster">
         <Toast sample="Added Aboleth to your collection" />
+        <Toast sample="Deleted Ashen Wight" action="Undo" />
         <Button data-sg-toast="Link to Grappled copied">Show a toast</Button>
       </div>
 

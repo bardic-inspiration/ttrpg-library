@@ -211,6 +211,9 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     const container = await AstroContainer.create();
     expect(await container.renderToString(Toast)).toBe('<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>');
     expect(await container.renderToString(Toast, { props: { sample: 'Link copied' } })).toBe('<p class="toast toast--sample">Link copied</p>');
+    expect(await container.renderToString(Toast, { props: { sample: 'Deleted Ashen Wight', action: 'Undo' } })).toBe(
+      '<p class="toast toast--sample"><span class="toast__message">Deleted Ashen Wight</span><button type="button" class="toast__action">Undo</button></p>',
+    );
   });
 
   it('marks a card link and the card it covers', () => {
