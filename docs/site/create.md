@@ -3,7 +3,7 @@
 The create page opens an entry in a form, shows its stat block as the detail page does, and checks it with the
 validator's own rules. Nothing runs on a server: a draft is an entry file in the browser's storage, and Download and Copy
 JSON hand the author the file. It is built for the types whose registry entry has a [`form`](../site.md#type-registry): condition, creature, feat, spell,
-and item, at `<ruleset>/create/<type>/`.
+item, background, equipment, species, subclass, and class, at `<ruleset>/create/<type>/`.
 
 ## Entry points
 
@@ -22,11 +22,14 @@ Both links render only for a type whose registry entry has a `form`, and `create
 - **Page layout** (`layout: 'page'`): the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest), with no rail, form column, or separate preview. On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
-(rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).
+(rules names the stat block reads), `data/<ruleset>/check.json`, `library.json` (for names), and the build outputs a page module's
+`data` names, such as the class form's `data/<ruleset>/spell-rows.json`.
 
 `?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
 unchanged, and `meta.source` becomes `{ "kind": "user" }`. The copy keeps the original's `source` (an SRD entry's "SRD 5.2")
-until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. `?draft=<key>` opens a saved draft. With neither, the page is blank.
+until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. A page module's
+`copy` can change the draft a copy opens as (a class copy's spells, [The class form](#the-class-form)); that draft is the one the
+copy's `source` is compared with. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
 ## Editing from the preview
 
@@ -49,7 +52,7 @@ passes no target, so its HTML carries no path.
 A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds two pure functions — `toDraft(entry)` and `toEntry(draft, meta)` — plus either:
 
 - a **classic module** (`layout` omitted): `sections`, `Form`, and optional `target(entry)` and `sectionOf(message)`; or
-- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), and optional `takesParts`.
+- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name), optional `copy(draft, original, data)` (the draft a copy opens as), and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
 
 A draft holds the fields a form edits and carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
 
@@ -68,6 +71,7 @@ Page-layout primitives live in `site/src/components/create/page/` and are demons
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
+- **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost`, `text`, and `repeatable`, which a `ToggleChip` turns on and off.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
 ## The condition form
@@ -180,8 +184,9 @@ and a problem reported against a feature by name to its card too. `componentAt` 
 
 `forms/class.ts` holds the model and `forms/class-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property of
 `class.schema.json` by name (`CLASS_FIELDS`, with the nested ones by name too), and its `components['class-feature']` holds each feature
-component's draft (`forms/class-feature.ts`, shared with the subclass form). Option lists aren't edited yet: `optionLists` and `spells` ride in
-`stats` unchanged, and `components['class-option']` carries each option entry as it came (`classOptionPassThrough`). The sheet is the class page:
+component's draft (`forms/class-feature.ts`, shared with the subclass form), and its `components['class-option']` each option component's draft
+(`forms/class-option.ts`, `CLASS_OPTION_FIELDS`), in the order the option lists name them; each list's run of drafts is as long as the list's
+`options`. The sheet is the class page:
 
 - the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, a `CycleChip` reads the
   `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`CycleChip`), the training cell (`armor`,
@@ -195,12 +200,26 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form). Opt
 - the features as an `EntryList` of `class-feature` component entries, each headed "Level N: Name" and edited in a `FeatureCard`;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
-- the starting equipment as `StartingEquipmentCard` options, and the multiclassing text.
+- the starting equipment as `StartingEquipmentCard` options;
+- the spell list, with spellcasting or `spells`: level tabs (chips with each level's count) over a table with Spell, School, Casting time,
+  Range, and Tags, as `SpellListTabs` prints it, from the rows of `data/<ruleset>/spell-rows.json` (the module's `data`). Spells whose
+  `classes` name the class's id show by themselves; spells in `spells` show marked Added, each with a button that removes it. A tab's
+  "Add a spell" `ListPick` offers the library's spells of that level not already listed. The tabs run from C (with a Cantrips column or a
+  listed cantrip) through level 9 for a full caster and 5 for a half caster or Pact Magic, or further where a listed spell is higher;
+- the multiclassing text;
+- each option list as a section: the heading and the intro edit in place, and its options are an `EntryList` of `class-option` components,
+  each edited in an `OptionCard` (name, prerequisite, cost, text, and a Repeatable chip that adds or removes its paragraph). A section's
+  Remove takes the list and its options out, and "+ Option list" adds a section with one option, its card open.
 
 The margin's Rules data edits `grants` and `training`, each as the starting class and as a multiclass. A column's emptied cell saves as `""` in
 place, so the later levels keep theirs. `links` names no entries, so the ruleset's link checks run on the draft's own set: features in level
 order, a feature at the first subclass level, and the warnings for an empty level. `controlOf` routes each problem to its control (a table cell, a
-column's heading card, a feature's card, the track), and `componentAt` returns the open feature for Copy JSON.
+column's heading card, a feature's card, an option list's heading, intro, or option, an option's card, the track, the spell list), and
+`componentAt` returns the open feature or option for Copy JSON. Option refs follow the parent id, as feature refs do.
+
+Make a copy of a class (`copy`) starts the copy's `spells` with every spell whose `classes` names the original, beside any the original lists,
+so the copy's list prints as the original's does: the copy has a new id, which no spell names. An official class's list holds only official
+spells, so its copy takes only those.
 
 ## The stat block editor
 

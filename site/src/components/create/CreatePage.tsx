@@ -88,6 +88,8 @@ interface Loaded {
   profiles: Record<string, Profile>;
   bundle: CheckBundle;
   records: { ruleset: string; type: string; id: string; name: string }[];
+  /** The build outputs a page module's `data` names, by file name (docs/site/create.md#form-modules). */
+  data: Record<string, unknown>;
 }
 
 interface Open {
@@ -100,6 +102,8 @@ interface Open {
   original?: Entry;
   /** The library entry's components, when opened with `?from=` for a parent type. */
   originalComponents?: Entry[];
+  /** The draft the library entry opened as, before any edit: a copy keeps the original's `source` while it is unchanged. */
+  opened?: Draft;
 }
 
 function attachComponentDrafts(form: FormModule, draft: Draft, entries: readonly Entry[]): Draft {
@@ -108,6 +112,22 @@ function attachComponentDrafts(form: FormModule, draft: Draft, entries: readonly
     form.components.map((spec) => [spec.type, spec.toDraft(entries.filter((e) => e.type === spec.type))]),
   );
   return { ...draft, components };
+}
+
+/** The build outputs under `data/<ruleset>/` that `form` names, by file name; one that fails to load is left out. */
+async function loadData(base: string, ruleset: string, form: FormModule): Promise<Record<string, unknown>> {
+  const names = form.layout === 'page' ? (form.data ?? []) : [];
+  const files = await Promise.all(
+    names.map(async (name): Promise<[string, unknown][]> => {
+      try {
+        const response = await fetchFresh(`${base}data/${ruleset}/${name}`);
+        return response.ok ? [[name, await response.json()]] : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return Object.fromEntries(files.flat());
 }
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
@@ -183,8 +203,11 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
         const compResponse = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.components.json`);
         if (compResponse.ok) originalComponents = (await compResponse.json()) as Entry[];
       }
+      const attached = attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []);
+      const draft = loaded.form.layout === 'page' && loaded.form.copy ? loaded.form.copy(attached, original, loaded.data) : attached;
       return {
-        draft: attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []),
+        draft,
+        opened: draft,
         saved: { id: `${original.id}-copy`, createdAt: today() },
         original,
         ...(originalComponents && { originalComponents }),
@@ -233,9 +256,10 @@ export default function CreatePage(props: CreatePageProps) {
         loadCalibration(base, ruleset, type),
       ]);
       if (!bundleResponse.ok) throw new Error('check bundle unavailable');
+      const form = formFile.forms[props.form]!;
       const next: Loaded = {
         module: moduleFile.ruleset,
-        form: formFile.forms[props.form]!,
+        form,
         lookups: lookupsFrom(rules),
         rules,
         tables: moduleFile.tables,
@@ -244,6 +268,7 @@ export default function CreatePage(props: CreatePageProps) {
         profiles: calibration.profiles,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
+        data: await loadData(base, ruleset, form),
       };
       setLoaded(next);
       setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
@@ -260,9 +285,7 @@ export default function CreatePage(props: CreatePageProps) {
 
   const built = useMemo(() => {
     if (!loaded || !open) return undefined;
-    const opened = open.original
-      ? attachComponentDrafts(loaded.form, loaded.form.toDraft(open.original), open.originalComponents ?? [])
-      : undefined;
+    const opened = open.opened ?? (open.original ? attachComponentDrafts(loaded.form, loaded.form.toDraft(open.original), open.originalComponents ?? []) : undefined);
     const effective = opened ? copyDraft(open.draft, opened) : open.draft;
     const meta = metaFor({ ruleset, type, name: effective.name, author, ...(open.saved && { saved: open.saved }) });
     const rawParent = loaded.form.toEntry(effective, meta);
@@ -479,7 +502,7 @@ export default function CreatePage(props: CreatePageProps) {
   const save = () => showToast(`Saved ${store().split('/').pop()}`);
   const openComponent = (() => {
     if (!openCard || components.length === 0) return undefined;
-    if (form.componentAt) return form.componentAt(openCard, components);
+    if (form.componentAt) return form.componentAt(openCard, components, entry);
     const byRef = components.find((c) => `${c.type}/${c.id}` === openCard);
     if (byRef) return byRef;
     const match = /^([a-z-]+)\.(\d+)$/.exec(openCard);
@@ -609,6 +632,8 @@ export default function CreatePage(props: CreatePageProps) {
                 derived={derived}
                 library={rulesetRecords}
                 {...(linked && { linked })}
+                data={loaded.data}
+                {...(entry && { id: entry.id })}
                 author={author}
                 onAuthorChange={setAuthorText}
                 problems={problems}

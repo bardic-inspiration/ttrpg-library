@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The class page form, core (docs/site/create.md#the-class-form): the model and its feature components, option lists passing
-// through, the table's derived slots, the subclass track, the table's columns, and problem links.
-import { readFileSync } from 'node:fs';
+// The class page form (docs/site/create.md#the-class-form): the model and its feature and option components, the table's derived
+// slots, the subclass track, the table's columns, the option lists, the spell list and a copy's spells, and problem links.
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { h, render, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
@@ -9,20 +9,29 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { contextFromBundle } from '#lib/check/bundle.ts';
 import type { Issue } from '#lib/check/index.ts';
 import type { Registry } from '#lib/registry.ts';
+import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
+import { linkedLibrary } from '#rulesets/module.ts';
 import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { assignIds } from '#site/lib/create/components.ts';
 import { draftProblems } from '#site/lib/create/problems.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { blankFeature, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
-import classForm, { blankClass, componentAt, controlOf, links } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
+import { blankOption, type ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
+import classForm, { blankClass, componentAt, controlOf, copy, links, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
+import { spellListTabsData, spellRowRecords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle, read, RULESET } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const CONTENT = join(process.cwd(), 'content', RULESET);
 const load = (type: string, id: string) => JSON.parse(readFileSync(join(CONTENT, type, `${id}.json`), 'utf8')) as Entry;
+const loadAll = (type: string) => readdirSync(join(CONTENT, type)).filter((f) => f.endsWith('.json')).map((f) => load(type, f.replace(/\.json$/, '')));
+
+/** Every library spell as `data/<ruleset>/spell-rows.json` holds it, built with the same helper. */
+const spellRows = spellRowRecords(loadAll('spell'), RULESET);
+const DATA = { [SPELL_ROWS]: spellRows };
 
 /** A class's listed components (features, then options), in the order its stats list them. */
 const loadComponentsFor = (entry: Entry): Entry[] => {
@@ -78,7 +87,7 @@ function buildSet(draft: Draft, meta: DraftMeta = META) {
 const deriveFor = (draft: Draft) => ruleset.derive('class', classForm.toEntry(draft, META).stats) as Record<string, unknown>;
 
 /** A page form over `initial` that keeps its own draft and derived values, as the create page does. */
-function harness(initial: Draft, problems: Issue[] = []) {
+function harness(initial: Draft, problems: Issue[] = [], id = 'fenwarden') {
   const state = { latest: initial };
   function Harness() {
     const [draft, setDraft] = useState(initial);
@@ -86,6 +95,8 @@ function harness(initial: Draft, problems: Issue[] = []) {
       form: classForm,
       type: 'class',
       draft,
+      data: DATA,
+      id,
       derived: deriveFor(draft),
       onChange: (next) => {
         state.latest = next;
@@ -101,6 +112,9 @@ function harness(initial: Draft, problems: Issue[] = []) {
 }
 
 const stats = (draft: Draft) => draft.stats as ClassStats;
+/** A spell level tab's printed label and its count. */
+const count = (tab: HTMLElement) => Number(tab.querySelector('.count')!.textContent);
+const label = (tab: HTMLElement) => tab.textContent!.replace(/^(Cantrip|Level) /, '').slice(0, -String(count(tab)).length);
 const buttons = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
 
 describe('class form model', () => {
@@ -113,13 +127,72 @@ describe('class form model', () => {
     expect(Object.keys(entry.stats as object)).toEqual(['primaryAbility', 'hitDie', 'savingThrows', 'skills', 'weapons', 'armor', 'equipment', 'multiclass', 'features', 'subclassLevels', 'training']);
   });
 
-  it('carries option lists and their class-option components through unchanged', () => {
+  it('opens option lists with their class-option components, and saves them back unchanged', () => {
     const warlock = load('class', 'warlock');
-    const built = buildSet(open('warlock'), { ...META, id: 'warlock', author: warlock.author });
-    expect((built.entry.stats as ClassStats).optionLists).toEqual((warlock.stats as ClassStats).optionLists);
-    const options = loadComponentsFor(warlock).filter((c) => c.type === 'class-option');
+    const draft = open('warlock');
+    const options = draft.components!['class-option'] as ClassOptionDraft[];
     expect(options).toHaveLength(28);
-    expect(built.components.filter((c) => c.type === 'class-option').map((c) => [c.id, c.stats])).toEqual(options.map((c) => [c.id, c.stats]));
+    expect(Object.keys(options[0]!)).toEqual(['id', 'name', 'stats', 'rest']);
+    const built = buildSet(draft, { ...META, id: 'warlock', author: warlock.author });
+    expect((built.entry.stats as ClassStats).optionLists).toEqual((warlock.stats as ClassStats).optionLists);
+    const originals = loadComponentsFor(warlock).filter((c) => c.type === 'class-option');
+    expect(built.components.filter((c) => c.type === 'class-option').map((c) => [c.id, c.stats])).toEqual(originals.map((c) => [c.id, c.stats]));
+  });
+
+  it("lists each option list's options as refs that follow the parent id, and keeps a turned-on Repeatable while empty", () => {
+    const draft: Draft = {
+      ...classForm.blank!(),
+      name: 'Fenwarden',
+      stats: { ...blankClass(), optionLists: [{ name: 'Fen Rites', text: 'You learn two Fen Rites.', options: [{ ref: 'class-option/x' }, { ref: 'class-option/y' }] }, { name: 'Lantern Charms', text: 'Pick one.', options: [{ ref: 'class-option/z' }] }] },
+      components: {
+        'class-feature': [],
+        'class-option': [
+          { ...blankOption(), name: 'Willow Bind', stats: { prerequisite: 'Level 5+ Fenwarden', text: 'Vines hold a foe.' } },
+          { ...blankOption(), name: 'Mire Step', stats: { cost: '1 Lantern', text: 'You glide over mud.', repeatable: '' } },
+          { ...blankOption(), name: 'Glow', stats: { text: 'Your lantern brightens.' } },
+        ],
+      },
+    };
+    const built = buildSet(draft);
+    expect((built.entry.stats as ClassStats).optionLists).toEqual([
+      { name: 'Fen Rites', text: 'You learn two Fen Rites.', options: [{ ref: 'class-option/fenwarden-willow-bind' }, { ref: 'class-option/fenwarden-mire-step' }] },
+      { name: 'Lantern Charms', text: 'Pick one.', options: [{ ref: 'class-option/fenwarden-glow' }] },
+    ]);
+    const options = built.components.filter((c) => c.type === 'class-option');
+    expect(options.map((c) => c.id)).toEqual(['fenwarden-willow-bind', 'fenwarden-mire-step', 'fenwarden-glow']);
+    expect(options[1]!.stats).toEqual({ cost: '1 Lantern', text: 'You glide over mud.', repeatable: '' });
+    const problems = draftProblems(built.entry, context(), [], built.components, []);
+    expect(problems.some((p) => p.message.startsWith('Mire Step: stats.repeatable'))).toBe(true);
+    expect(controlOf(problems.find((p) => p.message.startsWith('Mire Step: stats.repeatable'))!.message)).toBe('option:Mire Step.repeatable');
+  });
+
+  it("writes each spell's row as the class page's spell list prints it", () => {
+    const wizard = load('class', 'wizard');
+    const spells = loadAll('spell');
+    const linked = deriveClassLinked('wizard', wizard.stats as ClassStats, linkedLibrary([...spells, wizard]));
+    const tabs = spellListTabsData(linked, { names: new Map(spells.map((e) => [`spell/${e.id}`, e.name])), ruleset: RULESET });
+    const byId = new Map(spellRows.map((row) => [row.id, row]));
+    expect(spellRows).toHaveLength(spells.length);
+    for (const [i, { spells: listed }] of linked.spellList.entries()) {
+      expect(tabs[i]!.spells).toEqual(listed.map((spell) => {
+        const { id: _id, level: _level, classes: _classes, official: _official, ...row } = byId.get(spell.ref.slice('spell/'.length))!;
+        return row;
+      }));
+    }
+  });
+
+  it('starts a copy of a caster with every spell that names the original, so it lists the same spells by level as its page', () => {
+    for (const id of ['wizard', 'paladin', 'warlock']) {
+      const original = load('class', id);
+      const copied = copy(open(id), original, DATA);
+      const library = linkedLibrary([...loadAll('spell'), original]);
+      const byLevel = (list: ReturnType<typeof deriveClassLinked>['spellList']) => list.map(({ level, spells }) => [level, spells.map((s) => s.ref)]);
+      const page = deriveClassLinked(id, original.stats as ClassStats, library).spellList;
+      const copiedPage = deriveClassLinked(`${id}-copy`, stats(copied), library).spellList;
+      expect(page.length).toBeGreaterThan(0);
+      expect(byLevel(copiedPage)).toEqual(byLevel(page));
+    }
+    expect(copy(open('fighter'), load('class', 'fighter'), DATA).stats).toEqual(open('fighter').stats);
   });
 
   it('lists its features as refs that follow the parent id, and the link checks name the level gaps', () => {
@@ -172,11 +245,23 @@ describe('class form model', () => {
     expect(controlOf('stats.hitDie: must be equal to one of the allowed values')).toBe('hitDie');
     expect(controlOf('stats.armor: must NOT have fewer than 1 characters')).toBe('armor');
     expect(controlOf('Rage: stats.levels: levels 3, 1 must ascend')).toBe('feature:Rage.levels');
+    expect(controlOf('stats.optionLists[1].name: must NOT have fewer than 1 characters')).toBe('optionLists.1.name');
+    expect(controlOf('stats.optionLists[0].text: must NOT have fewer than 1 characters')).toBe('optionLists.0.text');
+    expect(controlOf('stats.optionLists[0].options: must NOT have fewer than 1 items')).toBe('optionLists.0.options');
+    expect(controlOf('stats.optionLists[0].options[2]: listed twice')).toBe('optionLists.0.options.2');
+    expect(controlOf('stats.spells[3]: must match pattern')).toBe('spells');
+    expect(controlOf('Agonizing Blast: stats.prerequisite: must NOT have fewer than 1 characters')).toBe('option:Agonizing Blast.prerequisite');
+    expect(controlOf('Agonizing Blast: stats.text: must NOT have fewer than 1 characters')).toBe('feature:Agonizing Blast.text');
 
     const fighter = load('class', 'fighter');
     const components = loadComponentsFor(fighter);
     expect(componentAt('features.2', components)?.id).toBe(components[2]!.id);
     expect(componentAt('hitDie', components)).toBeUndefined();
+
+    const sorcerer = load('class', 'sorcerer');
+    const sorcererComponents = loadComponentsFor(sorcerer);
+    const metamagic = sorcererComponents.filter((c) => c.type === 'class-option');
+    expect(componentAt('optionLists.0.options.3', sorcererComponents, sorcerer)?.id).toBe(metamagic[3]!.id);
   });
 });
 
@@ -303,5 +388,76 @@ describe('class sheet', () => {
     await flush();
     const index = Number(controlOf(order.message)!.split('.')[1]);
     expect(el.querySelector<HTMLInputElement>(`[data-control-path="features.${index}.name"]`)?.value).toBe(moved[index]!.name);
+  });
+  it('adds an option to a list in its card, and its ref and component follow', async () => {
+    const { el, state } = harness(open('sorcerer'), [], 'sorcerer');
+    await flush();
+    const before = (open('sorcerer').components!['class-option'] as ClassOptionDraft[]).length;
+    buttons(el).find((b) => b.textContent === '+ Add option')!.click();
+    await flush();
+    const name = el.querySelector<HTMLInputElement>(`[data-control-path="optionLists.0.options.${before}.name"]`)!;
+    name.value = 'Lingering Spell';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(stats(state.latest).optionLists![0]!.options).toHaveLength(before + 1);
+    expect(stats(state.latest).optionLists![0]!.options.at(-1)).toEqual({ ref: 'class-option/sorcerer-lingering-spell' });
+    expect((state.latest.components!['class-option'] as ClassOptionDraft[]).at(-1)!.name).toBe('Lingering Spell');
+  });
+
+  it('adds an option list with one option, and removes it', async () => {
+    const { el, state } = harness(open('fighter'));
+    await flush();
+    buttons(el).find((b) => b.textContent === '+ Option list')!.click();
+    await flush();
+    expect(stats(state.latest).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
+    expect(state.latest.components!['class-option']).toHaveLength(1);
+    expect(el.querySelector('[data-control-path="optionLists.0.options.0.name"]')).not.toBeNull();
+    buttons(el).find((b) => b.textContent === 'Remove option list')!.click();
+    await flush();
+    expect(stats(state.latest).optionLists).toBeUndefined();
+    expect(state.latest.components!['class-option']).toEqual([]);
+  });
+
+  it("shows the spell list as level tabs; a tab's add list holds only that level's spells not listed, and an added spell can be removed", async () => {
+    const draft = { ...open('wizard'), name: 'Fenwarden' };
+    const { el, state } = harness(draft);
+    await flush();
+    const section = el.querySelector<HTMLElement>('[data-control-path="spells"]')!;
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[role="group"] button'));
+    expect(tabs.map(label)).toEqual(['C', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    expect(tabs.map(count)).toEqual(Array.from({ length: 10 }, () => 0));
+    tabs[3]!.click();
+    await flush();
+    const pick = () => section.querySelector<HTMLSelectElement>('[data-control-path="spells.add"]')!;
+    const offered = Array.from(pick().options).slice(1).map((o) => o.value);
+    const level3 = spellRows.filter((r) => r.level === 3).map((r) => r.id);
+    expect(offered.sort()).toEqual([...level3].sort());
+    pick().value = 'fireball';
+    pick().dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(stats(state.latest).spells).toEqual([{ ref: 'spell/fireball' }]);
+    expect(Array.from(pick().options).map((o) => o.value)).not.toContain('fireball');
+    const rows = Array.from(section.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('Fireball');
+    expect(rows[0]!.textContent).toContain('Added');
+    buttons(section).find((b) => b.getAttribute('aria-label') === 'Remove Fireball from the list')!.click();
+    await flush();
+    expect(stats(state.latest).spells).toBeUndefined();
+  });
+
+  it("lists a copy's spells by level, as the original's page does, each marked added", async () => {
+    const original = load('class', 'ranger');
+    const copied = copy(open('ranger'), original, DATA);
+    const { el } = harness(copied, [], 'ranger-copy');
+    await flush();
+    const section = el.querySelector<HTMLElement>('[data-control-path="spells"]')!;
+    const page = deriveClassLinked('ranger', original.stats as ClassStats, linkedLibrary([...loadAll('spell'), original])).spellList;
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[role="group"] button'));
+    expect(tabs.map(label)).toEqual(['1', '2', '3', '4', '5']);
+    expect(tabs.map(count)).toEqual(page.map((l) => l.spells.length));
+    const rows = Array.from(section.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(page[0]!.spells.length);
+    expect(rows.every((row) => row.textContent?.includes('Added'))).toBe(true);
   });
 });
