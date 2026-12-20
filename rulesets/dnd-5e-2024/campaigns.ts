@@ -54,11 +54,15 @@ export function deriveCampaign(stats: CampaignStats, library: LinkedLibrary): De
   }
   const maps: DerivedCampaign['maps'] = [];
   const seen = new Set<string>();
+  const chapters = mapChapters(stats, library);
   function visit(ref: string, depth: number) {
     const map = library.resolve(ref)?.stats as MapStats | undefined;
     if (!map || seen.has(ref)) return;
     seen.add(ref);
-    maps.push({ ref, depth, ...(map.hexTerrain && { hexTerrain: map.hexTerrain }) });
+    maps.push({
+      ref, depth, scale: map.scale, ...(map.within && { parent: map.within.ref }),
+      chapters: chapters.get(ref) ?? [], ...(map.hexTerrain && { hexTerrain: map.hexTerrain }),
+    });
     for (const zone of map.zones) {
       for (const child of children.get(`${ref}#${zone.id}`) ?? []) visit(child, depth + 1);
     }

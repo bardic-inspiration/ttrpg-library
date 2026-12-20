@@ -404,6 +404,26 @@
     --tabs-chip-count-size: var(--font-size-hb-tag);
     --tabs-dot-size: 0.3125rem;
     --tabs-dot-gap: 0.125rem;
+    /* Page tabs: a page's primary navigation, on a raised band the width of the sheet. */
+    --tabs-page-font: var(--font-heading);
+    --tabs-page-size: 1.125rem;
+    --tabs-page-block-size: 3.25rem;
+    --tabs-page-padding: var(--space-s) var(--space-m);
+    --tabs-page-band-bg: var(--color-sheet-raised);
+    --tabs-page-active-bg: var(--sheet-bg);
+    --tabs-page-active-bar: inset 0 var(--border-width-strong) 0 var(--accent);
+    /* A sticky tab bar's band, and a nested sticky bar's offset under its parent's (set by initTabs). */
+    --tabs-sticky-bg: var(--sheet-bg);
+    --tabs-sticky-offset: 0rem;
+    --tabs-sticky-z: 3;
+    /* Chapter marks: a campaign's chapters as small numbered cells, the given ones filled. */
+    --chapter-mark-size: 1.25rem;
+    --chapter-mark-gap: var(--space-3xs);
+    --chapter-mark-radius: var(--radius-control);
+    --chapter-mark-text-size: var(--label-size-sm);
+    --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+    --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
+    --chapter-mark-on-text: var(--accent);
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -827,6 +847,10 @@
     --list-group-color: var(--accent);
     --callout-title-color: var(--accent);
     --tabs-active-border: var(--accent);
+    --tabs-page-active-bar: inset 0 var(--border-width-strong) 0 var(--accent);
+    --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+    --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
+    --chapter-mark-on-text: var(--accent);
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --die-color: var(--accent);

@@ -901,5 +901,6 @@ export interface CampaignStats {
 export interface DerivedCampaign {
   levels?: ModuleStats['levels'];
   modules: number;
-  maps: { ref: string; depth: number; hexTerrain?: string[] }[];
+  /** The campaign's maps in tree order: each map's depth, scale, parent, and the chapters that show it (`mapChapters`). */
+  maps: { ref: string; depth: number; scale: MapStats['scale']; parent?: string; chapters: number[]; hexTerrain?: string[] }[];
 }

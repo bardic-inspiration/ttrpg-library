@@ -114,6 +114,36 @@
     }
   }
 
+  /* A tree's depth indents its row (a campaign's maps). */
+  .rules-list__row[style] > .button.rules-list__pick {
+    padding-inline-start: calc(var(--space-s) + var(--rules-list-depth) * var(--space-m));
+  }
+
+  /* A heading over a run of rows that share it. */
+  .rules-list__group {
+    padding: var(--space-s) var(--space-s) var(--space-3xs);
+    border-block-end: var(--list-row-rule);
+  }
+
+  .rules-list__group-title {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--list-group-color);
+  }
+
+  /* The name, and any marks at the row's right. */
+  .rules-list__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
   .rules-list__link {
     display: flex;
     align-items: baseline;

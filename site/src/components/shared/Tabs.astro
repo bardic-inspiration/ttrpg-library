@@ -11,10 +11,22 @@ interface Props {
   activeId?: string;
   /** `chips`: each tab is a chip, the label large and bold with the count beneath, then any dots; a sublabel stays for assistive technology and the fallback. */
   variant?: 'underline' | 'chips';
+  /** `page`: a page's primary tabs, larger, on one line across a raised band. */
+  size?: 'default' | 'page';
+  /** Selecting a tab puts its id in the address's hash, and a hash naming a tab opens it, with any tabs it sits in. Ids must be unique on the page. */
+  hash?: boolean;
+  /** Old hashes and the tab ids they now open (`{ travel: 'hex-crawl' }`). */
+  aliases?: Record<string, string>;
+  /** The bar stays at the top while its panels scroll; a nested sticky bar sits under its parent's. */
+  sticky?: boolean;
+  /** Every panel in order under its label, with no tabs, as print and previews show them. */
+  stacked?: boolean;
   class?: string;
 }
 
-const { id, label, items, activeId = items[0]?.id, variant = 'underline', class: extra } = Astro.props;
+const { id, label, items, activeId = items[0]?.id, variant = 'underline', size = 'default', hash = false, aliases, sticky = false, stacked = false, class: extra } = Astro.props;
+// The tab that takes focus: the selected one, or the first shown when the selected one is kept out of the bar.
+const focusId = items.find((item) => item.id === activeId && !item.hidden)?.id ?? items.find((item) => !item.hidden)?.id;
 const panels = await Promise.all(
   items.map(async (item) => ({
     item,
@@ -22,7 +34,20 @@ const panels = await Promise.all(
   })),
 );
 ---
-<div class:list={['tabs', variant === 'chips' && 'tabs--chips', extra]} id={id} data-tabs>
+{stacked ? (
+  <div class:list={['tabs', 'tabs--stacked', extra]} id={id}>
+    {panels.map(({ item, html }) => (
+      <section class="tabs__panel">{!item.hidden && <p class="tabs__fallback-label">{item.sublabel !== undefined ? `${item.sublabel} · ${item.label}` : item.label}</p>}<Fragment set:html={html} /></section>
+    ))}
+  </div>
+) : (
+<div
+  class:list={['tabs', variant === 'chips' && 'tabs--chips', size === 'page' && 'tabs--page', sticky && 'tabs--sticky', extra]}
+  id={id}
+  data-tabs
+  data-tabs-hash={hash ? '' : undefined}
+  data-tabs-aliases={aliases ? JSON.stringify(aliases) : undefined}
+>
   <div class="tabs__list" role="tablist" aria-label={label} hidden>
     {items.map((item) => {
       const selected = item.id === activeId;
@@ -32,9 +57,11 @@ const panels = await Promise.all(
           role="tab"
           class:list={['tabs__tab', item.sublabel !== undefined && 'tabs__tab--stacked']}
           id={tabDomId(id, item.id)}
+          data-tab-id={item.id}
+          hidden={item.hidden}
           aria-selected={selected ? 'true' : 'false'}
           aria-controls={tabPanelDomId(id, item.id)}
-          tabindex={selected ? 0 : -1}
+          tabindex={item.id === focusId ? 0 : -1}
         >{item.sublabel !== undefined && <span class:list={['tabs__sublabel', variant === 'chips' && 'visually-hidden']}>{item.sublabel}</span>}<span class="tabs__label">{item.label}</span>{item.count !== undefined && <span class="tabs__count">{item.count}</span>}{item.dots && item.dots.count > 0 && <span class="tabs__dots" data-dots={item.dots.count}><span class="visually-hidden">{item.dots.label}</span>{Array.from({ length: item.dots.count }, () => <span class="tabs__dot" aria-hidden="true" />)}</span>}</button>
       );
     })}
@@ -45,9 +72,10 @@ const panels = await Promise.all(
       class="tabs__panel"
       id={tabPanelDomId(id, item.id)}
       aria-labelledby={tabDomId(id, item.id)}
-    ><p class="tabs__fallback-label">{item.sublabel !== undefined ? `${item.sublabel} · ${item.label}` : item.label}</p><Fragment set:html={html} /></div>
+    >{!item.hidden && <p class="tabs__fallback-label">{item.sublabel !== undefined ? `${item.sublabel} · ${item.label}` : item.label}</p>}<Fragment set:html={html} /></div>
   ))}
 </div>
+)}
 
 <script>
   import { initTabs } from '#site/lib/shared/tabs.ts';

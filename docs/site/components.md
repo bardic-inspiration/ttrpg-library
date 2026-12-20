@@ -314,7 +314,24 @@ caller styles it.
   and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only; a tab's optional `dots` draw a row of dots under its count, with their `label` ("4 slots") for assistive technology. `Tabs.astro` renders
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
-  Class and character spell lists (`SpellListTabs`) and detail margin `Referenced by` sections use it.
+  `size="page"` makes a page's primary tabs: larger tabs in the heading face on one line across a
+  raised band, the selected one joined to its panel with an accent bar, the bar scrolling sideways
+  with no scroll bar showing. `hash` writes the selected tab's id to the address's hash with
+  `replaceState`, and opens the tab a hash names on load and on `hashchange`, with the tabs it sits
+  in; a hash naming no tab but starting with a tab's id and a hyphen (an anchor inside its panel, as
+  a `RulesList` row's `#<type>-<id>`) opens that tab. `aliases` maps old hashes to tab ids. `sticky`
+  keeps the bar under the top bar while its panels scroll, and a nested sticky bar under its
+  parent's (`--tabs-sticky-offset`). A tab with `hidden` stays out of the bar and out of keyboard
+  focus: its panel shows until a tab in the bar is chosen, and choosing the parent tab whose id it
+  shares opens it again. `stacked` renders every panel in order under its label with no tablist, as
+  print and previews show a page.
+  Class and character spell lists (`SpellListTabs`), detail margin `Referenced by` sections, and the
+  campaign page use it.
+- **ChapterMarks** (`ChapterMarks.astro`, markup from `chapterMarks` in
+  `site/src/rulesets/dnd-5e-2024/lib/chapter-marks.ts`). A campaign's chapters as a row of small
+  numbered cells, the given ones filled in the accent (`--chapter-mark-*`), read aloud as
+  "Chapters 1, 3"; with none, nothing visible. A `RulesList` row takes the same markup as its
+  `markHtml`.
 - **Callout** (`Callout.tsx`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
   an optional uppercase title in `--accent` (`<p class="callout__title">`,

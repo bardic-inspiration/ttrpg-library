@@ -2,6 +2,7 @@
 // Conditions page, a page's weapon masteries, the glossary. Its items, their related group
 // ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
@@ -323,11 +324,17 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
               </nav>
             )}
             <ul class="rules-list__rows" ref={rowsRef}>
-              {filtered.map((c) => {
+              {filtered.map((c, index) => {
                 const isSelected = selectedId === c.id;
+                const heading = c.group !== undefined && c.group !== filtered[index - 1]?.group;
                 return (
+                  <Fragment key={c.id}>
+                  {heading && (
+                    <li class="rules-list__group">
+                      <h3 class="rules-list__group-title">{c.group}</h3>
+                    </li>
+                  )}
                   <li
-                    key={c.id}
                     ref={(el) => {
                       if (el) rowRefs.current.set(c.id, el);
                       else rowRefs.current.delete(c.id);
@@ -336,6 +343,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     class="rules-list__row"
                     data-letter={railLetter(c.name)}
                     data-selected={isSelected || undefined}
+                    style={c.depth ? { '--rules-list-depth': c.depth } : undefined}
                   >
                     {c.href !== undefined ? (
                       <a
@@ -369,9 +377,12 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       onFocus={() => setFocusedId(c.id)}
                       onKeyDown={(e) => onRowKeyDown(c.id, e)}
                     >
-                      <span class="rules-list__name">
-                        {c.name}
-                        {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
+                      <span class="rules-list__top">
+                        <span class="rules-list__name">
+                          {c.name}
+                          {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
+                        </span>
+                        {c.markHtml && <span class="rules-list__mark-slot" dangerouslySetInnerHTML={{ __html: c.markHtml }} />}
                       </span>
                       {(c.count || c.summary) && (
                         <span class="rules-list__summary">
@@ -389,6 +400,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     )}
                     {chips(c)}
                   </li>
+                  </Fragment>
                 );
               })}
             </ul>

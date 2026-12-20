@@ -1,0 +1,29 @@
+@layer components {
+  /* Chapter marks: a row of small numbered cells, the chapters given filled in the campaign's accent. */
+  .chapter-marks {
+    display: inline-flex;
+    flex: none;
+    gap: var(--chapter-mark-gap);
+    vertical-align: middle;
+  }
+
+  .chapter-marks__cell {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--chapter-mark-size);
+    block-size: var(--chapter-mark-size);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--chapter-mark-radius);
+    font-family: var(--font-ui);
+    font-size: var(--chapter-mark-text-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+
+    &[data-on] {
+      border-color: var(--chapter-mark-on-border);
+      background: var(--chapter-mark-on-bg);
+      color: var(--chapter-mark-on-text);
+      font-weight: var(--font-weight-strong);
+    }
+  }
+}
