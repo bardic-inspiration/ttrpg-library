@@ -19,7 +19,7 @@ The default adapter (`site/src/lib/auth/local-provider.ts`) is an unencrypted lo
 
 ### Profile tiers and capabilities
 
-Every profile holds an immutable `id`, unique case-insensitive `username`, `displayName`, `bio`, `createdAt`, and `role` (`user`, `moderator`, or `admin`).
+Every profile holds an immutable `id`, unique case-insensitive `username`, `displayName`, `bio`, `createdAt`, and `role` (`user`, `moderator`, or `admin`). The usernames `homebrew` and `publisher`, in any casing, are reserved: sign-up refuses them with `INVALID_USERNAME`, because a published user entry's `author` is its username and those two values already have a meaning in the content model ([content-model.md](../content-model.md#source-and-author)).
 
 `site/src/lib/auth/permissions.ts` maps each role to its capabilities (`author`, `review`, `moderate`, `admin`) through `can(user, capability)`, keeping role checks in one place. `review` gates reporting; `moderate` gates the moderation page, **Keep**, and **Remove**; `admin` gates **Restore** ([`reviews.md`](reviews.md)).
 
@@ -31,6 +31,7 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 - **Signed in:** isolates data under `ttrpg-library:user:<userId>:<namespace>`.
 - **Account cleanup:** deleting a local account removes every `ttrpg-library:user:<userId>:*` key without touching Guest or other users' data.
 - **Optional guest copy:** creating a new account while the Guest Collection is non-empty offers a checkbox to copy the Guest Collection into the new account.
+- **Guest drafts move on sign-in:** any session that starts (sign-in, sign-up, or a profile switch from Guest) moves the Guest's [user-library](user-library.md#partitioning-and-migration) records into the account, and the toast says how many.
 
 ### Shell controls and profile page
 
@@ -49,4 +50,4 @@ Every profile holds an immutable `id`, unique case-insensitive `username`, `disp
 
 To partition a new client-side store (such as drafts or user entries), resolve its storage key with `scopedKey('<namespace>')` from `site/src/lib/auth/scoped-storage.ts` and subscribe to `AUTH_EVENT` (`site/src/lib/auth/provider.ts`) alongside the store's own change event.
 
-Reviews are the shared counterpart: one browser-wide store every profile reads, so it doesn't use `scopedKey` ([`reviews.md`](reviews.md)). The Collection is the partitioned example.
+Reviews are the shared counterpart: one browser-wide store every profile reads, so it doesn't use `scopedKey` ([`reviews.md`](reviews.md)). The Collection and the [user library](user-library.md) are the partitioned examples; the user library is also a provider with a contract, for a store a hosted adapter will replace.

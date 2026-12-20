@@ -1,0 +1,299 @@
+// The default user-library adapter (docs/site/user-library.md#partitioning-and-migration): the active profile's records
+// in local storage under `scopedKey('user-library')`, so each profile and the signed-out guest keep their own. Like the
+// Collection's store, every read and write is wrapped: with storage blocked, records last only for the page, and a
+// store that can't be read is reset rather than thrown. The create page's old drafts key migrates in on the first read.
+import { AUTH_SESSION_KEY } from '#site/lib/auth/local-provider.ts';
+import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
+import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
+import type { StorageBackend } from '#site/lib/auth/types.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { USER_LIBRARY_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
+import { parseSlot, parseUserEntry, SITE_CONTENT_LICENSE, userEntryKey, type Slot, type UserEntry } from './types.ts';
+
+/** The storage namespace of the user library. */
+export const USER_LIBRARY_NAMESPACE = 'user-library';
+/** The create page's old drafts key, read once to migrate it, then removed. */
+export const LEGACY_DRAFTS_KEY = 'ttrpg-library:drafts';
+
+export interface LocalUserLibraryOptions {
+  /** Storage to use; `window.localStorage` when omitted, nothing when it is blocked. */
+  store?: StorageBackend | null;
+  /** Whose partition to use; the active auth session's when omitted. */
+  scope?: () => PartitionScope;
+  now?: () => Date;
+}
+
+type Records = Record<string, UserEntry>;
+
+/** The storage key of a partition's records. */
+export const userLibraryStorageKey = (scope?: PartitionScope): string => scopedKey(USER_LIBRARY_NAMESPACE, { scope });
+
+const ownerOf = (scope: PartitionScope): string => (scope.kind === 'user' ? scope.userId : 'guest');
+
+/** Splits a key into its ruleset, type, and id, or returns null when it isn't `<ruleset>/<type>/<id>`. */
+export function parseKey(key: string): { ruleset: string; type: string; id: string } | null {
+  const parts = key.split('/');
+  if (parts.length !== 3 || parts.some((part) => part.length === 0)) return null;
+  const [ruleset, type, id] = parts as [string, string, string];
+  return { ruleset, type, id };
+}
+
+/** The first of `id`, `<id>-2`, `<id>-3`, … whose key no record in `records` has. */
+export function freeEntryId(records: Readonly<Records>, at: { ruleset: string; type: string; id: string }): string {
+  let id = at.id;
+  for (let n = 2; records[userEntryKey({ ...at, id })]; n++) id = `${at.id}-${n}`;
+  return id;
+}
+
+/** A record under a new id: its key, `entryId`, and the entry in each slot follow it. */
+function renamed(record: UserEntry, id: string): UserEntry {
+  const slot = (s: Slot | null): Slot | null => (s ? { ...s, entry: { ...s.entry, id } } : null);
+  return { ...record, id: userEntryKey({ ...record, id }), entryId: id, working: slot(record.working), saved: slot(record.saved) };
+}
+
+function parseRecords(raw: string | null): Records {
+  if (raw === null) return {};
+  const value: unknown = JSON.parse(raw);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('not a user library');
+  const records: Records = {};
+  for (const stored of Object.values(value)) {
+    const record = parseUserEntry(stored);
+    if (record) records[record.id] = record;
+  }
+  return records;
+}
+
+/** Reads the old drafts key as saved records; anything malformed in it is dropped. */
+function legacyRecords(raw: string, ownerId: string): UserEntry[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return [];
+  const found: UserEntry[] = [];
+  for (const [key, draft] of Object.entries(value)) {
+    const where = parseKey(key);
+    const d = draft as { entry?: unknown; components?: unknown; updatedAt?: unknown; forkOf?: unknown };
+    const slot = parseSlot(d);
+    if (!where || !slot || typeof d.updatedAt !== 'string' || (d.forkOf !== undefined && typeof d.forkOf !== 'string')) continue;
+    found.push({
+      id: key,
+      ownerId,
+      ruleset: where.ruleset,
+      type: where.type,
+      entryId: where.id,
+      name: slot.entry.name,
+      working: null,
+      workingAt: null,
+      saved: slot,
+      savedAt: d.updatedAt,
+      ...(typeof d.forkOf === 'string' && { forkOf: d.forkOf }),
+      license: SITE_CONTENT_LICENSE,
+    });
+  }
+  return found;
+}
+
+export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions = {}): UserLibraryProvider {
+  const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
+  const scope = options.scope ?? (() => currentScope());
+  const now = options.now ?? (() => new Date());
+  // Per-partition copies, which hold the records while storage is blocked.
+  const pages = new Map<string, Records>();
+  const listeners = new Set<() => void>();
+
+  function writeKey(storageKey: string, records: Records, notify = true): void {
+    pages.set(storageKey, records);
+    try {
+      store()?.setItem(storageKey, JSON.stringify(records));
+    } catch {
+      // Storage is blocked: the records last only for the page.
+    }
+    if (notify) {
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(USER_LIBRARY_EVENT));
+      listeners.forEach((l) => l());
+    }
+  }
+
+  function readKey(storageKey: string, owner: string): Records {
+    const s = store();
+    if (s) {
+      let raw: string | null;
+      try {
+        raw = s.getItem(storageKey);
+      } catch {
+        return { ...(pages.get(storageKey) ?? {}) };
+      }
+      let records: Records;
+      try {
+        records = parseRecords(raw);
+      } catch {
+        // Unreadable: start over from none, so the next write leaves a good store.
+        records = {};
+        writeKey(storageKey, records, false);
+      }
+      records = migrate(s, storageKey, records, owner);
+      pages.set(storageKey, records);
+      return { ...records };
+    }
+    return { ...(pages.get(storageKey) ?? {}) };
+  }
+
+  /** Moves the old drafts key into this partition as saved records, once, and removes it. */
+  function migrate(s: StorageBackend, storageKey: string, records: Records, owner: string): Records {
+    let raw: string | null;
+    try {
+      raw = s.getItem(LEGACY_DRAFTS_KEY);
+    } catch {
+      return records;
+    }
+    if (raw === null) return records;
+    const next = { ...records };
+    for (const record of legacyRecords(raw, owner)) {
+      const id = freeEntryId(next, { ...record, id: record.entryId });
+      const moved = id === record.entryId ? record : renamed(record, id);
+      next[moved.id] = moved;
+    }
+    writeKey(storageKey, next, false);
+    try {
+      s.removeItem(LEGACY_DRAFTS_KEY);
+    } catch {
+      // Storage is blocked: it migrates again on the next read, onto the same keys.
+    }
+    return next;
+  }
+
+  const active = (): { key: string; owner: string } => {
+    const sc = scope();
+    return { key: userLibraryStorageKey(sc), owner: ownerOf(sc) };
+  };
+  const read = (): Records => {
+    const { key, owner } = active();
+    return readKey(key, owner);
+  };
+  const write = (records: Records): void => writeKey(active().key, records);
+  const fail = (code: UserLibraryErrorCode): UserLibraryResult => ({ ok: false, code });
+  const done = (entry: UserEntry): UserLibraryResult => ({ ok: true, entry });
+
+  return {
+    getSnapshot: () => Object.values(read()),
+    subscribe(listener) {
+      listeners.add(listener);
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === null || event.key === active().key || event.key === AUTH_SESSION_KEY) listener();
+      };
+      const onAuth = () => listener();
+      if (typeof window !== 'undefined') {
+        window.addEventListener('storage', onStorage);
+        window.addEventListener(AUTH_EVENT, onAuth);
+      }
+      return () => {
+        listeners.delete(listener);
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('storage', onStorage);
+          window.removeEventListener(AUTH_EVENT, onAuth);
+        }
+      };
+    },
+    async autosave(key, slot) {
+      const where = parseKey(key);
+      if (!where || slot.entry.ruleset !== where.ruleset || slot.entry.type !== where.type) return fail('bad-key');
+      const records = read();
+      const at = now().toISOString();
+      const copy: Slot = structuredClone({ entry: slot.entry, components: slot.components });
+      const found = records[key];
+      const record: UserEntry = found
+        ? { ...found, name: copy.entry.name, working: copy, workingAt: at }
+        : {
+            id: key,
+            ownerId: active().owner,
+            ruleset: where.ruleset,
+            type: where.type,
+            entryId: where.id,
+            name: copy.entry.name,
+            working: copy,
+            workingAt: at,
+            saved: null,
+            savedAt: null,
+            license: SITE_CONTENT_LICENSE,
+          };
+      write({ ...records, [key]: record });
+      return done(record);
+    },
+    async save(key) {
+      const records = read();
+      const found = records[key];
+      if (!found) return fail('not-found');
+      if (!found.working) return fail('nothing-to-save');
+      const record: UserEntry = { ...found, saved: found.working, savedAt: now().toISOString(), working: null, workingAt: null };
+      write({ ...records, [key]: record });
+      return done(record);
+    },
+    async discard(key) {
+      const records = read();
+      const found = records[key];
+      if (!found) return fail('not-found');
+      const { [key]: _gone, ...rest } = records;
+      if (!found.saved) {
+        write(rest);
+        return done(found);
+      }
+      const record: UserEntry = { ...found, name: found.saved.entry.name, working: null, workingAt: null };
+      write({ ...records, [key]: record });
+      return done(record);
+    },
+    async fork(key) {
+      const records = read();
+      const found = records[key];
+      const source = found?.working ?? found?.saved;
+      if (!found || !source) return fail('not-found');
+      const base = `${found.entryId.replace(/-fork(-\d+)?$/, '')}-fork`;
+      let id = base;
+      for (let n = 2; records[userEntryKey({ ...found, id })]; n++) id = `${base}-${n}`;
+      const slot: Slot = structuredClone({ entry: { ...source.entry, id } as Entry, components: source.components });
+      const record: UserEntry = {
+        id: userEntryKey({ ...found, id }),
+        ownerId: found.ownerId,
+        ruleset: found.ruleset,
+        type: found.type,
+        entryId: id,
+        name: slot.entry.name,
+        working: slot,
+        workingAt: now().toISOString(),
+        saved: null,
+        savedAt: null,
+        forkOf: key,
+        license: found.license,
+      };
+      write({ ...records, [record.id]: record });
+      return done(record);
+    },
+    async remove(key) {
+      const records = read();
+      const found = records[key];
+      if (!found) return fail('not-found');
+      const { [key]: _gone, ...rest } = records;
+      write(rest);
+      return done(found);
+    },
+    async moveGuestEntries() {
+      const sc = scope();
+      if (sc.kind !== 'user') return 0;
+      const guestKey = userLibraryStorageKey({ kind: 'guest' });
+      const guest = readKey(guestKey, 'guest');
+      const moving = Object.values(guest);
+      if (moving.length === 0) return 0;
+      const records = read();
+      for (const record of moving) {
+        const id = freeEntryId(records, { ...record, id: record.entryId });
+        const moved = { ...(id === record.entryId ? record : renamed(record, id)), ownerId: sc.userId };
+        records[moved.id] = moved;
+      }
+      writeKey(guestKey, {}, false);
+      write(records);
+      return moving.length;
+    },
+  };
+}

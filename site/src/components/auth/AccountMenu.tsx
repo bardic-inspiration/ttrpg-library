@@ -9,6 +9,8 @@ import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
+import { watchGuestMove } from '#site/lib/user-library/guest-move.ts';
+import { useEffect } from 'preact/hooks';
 import UserIcon from '#site/icons/User.tsx';
 import Button, { LinkButton } from '#site/components/shared/Button.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
@@ -24,6 +26,8 @@ export default function AccountMenu({ base }: AccountMenuProps) {
   const { user, profiles, isLocalScaffold, switchProfile, signOut } = useAuth();
   const reported = useReviews().filter(isReported).length;
   const profileUrl = `${base}profile/`;
+  // The header is on every page, so it watches for a sign-in that should move a guest's drafts into the account.
+  useEffect(() => watchGuestMove(), []);
 
   if (!user) {
     return (

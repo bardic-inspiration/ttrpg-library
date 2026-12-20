@@ -1,123 +1,110 @@
-// The create page's drafts (docs/site/create.md#drafts): entries in progress, kept in the browser's local storage as
-// `{ [key]: { entry, updatedAt } }`. Like the Collection's store, every read and write is wrapped: with storage
-// blocked, drafts last only for the page, and a store that can't be read is reset rather than thrown.
+// The create page's drafts (docs/site/create.md#drafts): the active profile's user-library records
+// (docs/site/user-library.md), read and written through the user-library provider. These names stay for the create page
+// and its Drafts dialog; each reads a record's working copy, else its saved one.
 import type { Entry } from '#site/lib/data/library.ts';
+import type { StorageBackend } from '#site/lib/auth/types.ts';
+import type { PartitionScope } from '#site/lib/auth/scoped-storage.ts';
+import { createLocalUserLibraryProvider, freeEntryId, LEGACY_DRAFTS_KEY } from '#site/lib/user-library/local-provider.ts';
+import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import { changedAt, currentSlot, userEntryKey, type UserEntry } from '#site/lib/user-library/types.ts';
 
-/** The local storage key drafts are kept under. */
-export const DRAFTS_STORAGE_KEY = 'ttrpg-library:drafts';
+/** The old local storage key drafts were kept under; read once, to migrate it into the user library. */
+export const DRAFTS_STORAGE_KEY = LEGACY_DRAFTS_KEY;
 
-/** The part of storage drafts use; `window.localStorage` in the browser. */
-export interface DraftStore {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+/** Storage for a draft store of its own, outside the active provider; for tests. */
+export type DraftStore = StorageBackend;
 
 export interface SavedDraft {
   entry: Entry;
-  /** An ISO timestamp. */
+  /** Component entries owned by this draft's parent, in order; empty for types without components. */
+  components: Entry[];
+  /** An ISO timestamp: when the record last changed. */
   updatedAt: string;
   /** The key of the draft this one was forked from (docs/site/create.md#fork-and-compare). Kept beside the entry, never in it. */
   forkOf?: string;
 }
 
-export type Drafts = Record<string, SavedDraft>;
-
 /** A draft's key: `<ruleset>/<type>/<id>`. */
-export const draftKey = (entry: { ruleset: string; type: string; id: string }): string => `${entry.ruleset}/${entry.type}/${entry.id}`;
+export const draftKey = userEntryKey;
 
-// The page's own copy, which is every draft while storage is blocked.
-let pageDrafts: Drafts = {};
+// A provider per store passed in (tests), each on the guest partition, with the clock the caller gave.
+let clock = new Date();
+let stores = new WeakMap<DraftStore, UserLibraryProvider>();
 
-function browserStore(): DraftStore | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
+function provider(store: DraftStore | undefined, now?: Date): UserLibraryProvider {
+  if (now) clock = now;
+  if (!store) return getUserLibraryProvider();
+  let found = stores.get(store);
+  if (!found) {
+    const scope = (): PartitionScope => ({ kind: 'guest' });
+    found = createLocalUserLibraryProvider({ store, scope, now: () => clock });
+    stores.set(store, found);
   }
+  return found;
 }
 
-const isSaved = (value: unknown): value is SavedDraft => {
-  if (typeof value !== 'object' || value === null) return false;
-  const { entry, updatedAt, forkOf } = value as Partial<SavedDraft>;
-  return (forkOf === undefined || typeof forkOf === 'string') && typeof updatedAt === 'string' && typeof entry === 'object' && entry !== null && typeof entry.id === 'string';
+const asDraft = (record: UserEntry): SavedDraft & { key: string } => {
+  const slot = currentSlot(record)!;
+  return { key: record.id, entry: slot.entry, components: slot.components, updatedAt: changedAt(record), ...(record.forkOf && { forkOf: record.forkOf }) };
 };
 
-function parse(raw: string | null): Drafts {
-  if (raw === null) return {};
-  const value: unknown = JSON.parse(raw);
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('not a drafts object');
-  return Object.fromEntries(Object.entries(value).filter(([, saved]) => isSaved(saved)));
-}
+const records = (store?: DraftStore): Record<string, UserEntry> => Object.fromEntries(provider(store).getSnapshot().map((r) => [r.id, r]));
 
-function read(store: DraftStore | null): Drafts {
-  if (!store) return pageDrafts;
-  try {
-    pageDrafts = parse(store.getItem(DRAFTS_STORAGE_KEY));
-  } catch {
-    // Unreadable: start over from none, so the next save writes a good store.
-    pageDrafts = {};
-    try {
-      store.setItem(DRAFTS_STORAGE_KEY, '{}');
-    } catch {
-      // Storage is blocked: drafts last only for the page.
-    }
-  }
-  return pageDrafts;
-}
-
-function write(drafts: Drafts, store: DraftStore | null): void {
-  pageDrafts = drafts;
-  try {
-    store?.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
-  } catch {
-    // Storage is blocked: drafts last only for the page.
-  }
-}
-
-/** The drafts of a ruleset and type, most recently saved first. */
-export function listDrafts(ruleset: string, type: string, store: DraftStore | null = browserStore()): (SavedDraft & { key: string })[] {
-  return Object.entries(read(store))
-    .filter(([, { entry }]) => entry.ruleset === ruleset && entry.type === type)
-    .map(([key, saved]) => ({ key, ...saved }))
+/** The drafts of a ruleset and type, most recently changed first. */
+export function listDrafts(ruleset: string, type: string, store?: DraftStore): (SavedDraft & { key: string })[] {
+  return provider(store)
+    .getSnapshot()
+    .filter((r) => r.ruleset === ruleset && r.type === type)
+    .map(asDraft)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export function loadDraft(key: string, store: DraftStore | null = browserStore()): SavedDraft | undefined {
-  return read(store)[key];
+export function loadDraft(key: string, store?: DraftStore): SavedDraft | undefined {
+  const record = records(store)[key];
+  if (!record) return undefined;
+  const { key: _key, ...draft } = asDraft(record);
+  return draft;
 }
 
-/** The id a draft's first save takes: its own, or with `-2`, `-3`, and so on when a saved draft already has it, so a first save never replaces another draft. */
-export function freeId(entry: { ruleset: string; type: string; id: string }, store: DraftStore | null = browserStore()): string {
-  const drafts = read(store);
-  let id = entry.id;
-  for (let n = 2; drafts[draftKey({ ...entry, id })]; n++) id = `${entry.id}-${n}`;
-  return id;
+/** Whether the record under `key` has a saved slot (an entry), not only a working one (a draft). */
+export function isSavedDraft(key: string, store?: DraftStore): boolean {
+  return records(store)[key]?.saved != null;
 }
 
-/** Saves `entry` under its own key, and returns the key. A draft that was forked keeps its link unless `forkOf` says otherwise. */
-export function saveDraft(entry: Entry, now: Date = new Date(), store: DraftStore | null = browserStore(), forkOf?: string): string {
-  const key = draftKey(entry);
-  const drafts = read(store);
-  const link = forkOf ?? drafts[key]?.forkOf;
-  write({ ...drafts, [key]: { entry, updatedAt: now.toISOString(), ...(link && { forkOf: link }) } }, store);
+/**
+ * The id a draft's first save takes: its own, or with `-2`, `-3`, and so on when another record already has it, so a first
+ * save never replaces another draft. `except` is the key of the draft being saved, which doesn't count against itself.
+ */
+export function freeId(entry: { ruleset: string; type: string; id: string }, store?: DraftStore, except?: string): string {
+  const { [except ?? '']: _self, ...others } = records(store);
+  return freeEntryId(others, entry);
+}
+
+/** Writes `entry` (and its `components`) as the working copy under its own key, without saving it. Returns the key. */
+export function autosaveDraft(entry: Entry, now: Date = new Date(), store?: DraftStore, components: Entry[] = [], key: string = draftKey(entry)): string {
+  void provider(store, now).autosave(key, { entry, components });
+  return key;
+}
+
+/** Saves `entry` (and its `components`) under its own key: writes it as the working copy, then checkpoints it. Returns the key. */
+export function saveDraft(entry: Entry, now: Date = new Date(), store?: DraftStore, components: Entry[] = []): string {
+  const key = autosaveDraft(entry, now, store, components);
+  void provider(store, now).save(key);
   return key;
 }
 
 /**
- * Forks a saved draft: a copy of its entry under a new id (`<id>-fork`, then `-fork-2`, and so on), saved with `forkOf` set to the
- * original's key. The two edit independently afterwards. Returns the new key, or undefined when `key` isn't a saved draft.
+ * Forks a draft: a copy of its current entry under a new id (`<id>-fork`, then `-fork-2`, and so on), with `forkOf` set to the
+ * original's key. The two edit independently afterwards. Returns the new key, or undefined when `key` isn't a draft.
  */
-export function forkDraft(key: string, now: Date = new Date(), store: DraftStore | null = browserStore()): string | undefined {
-  const drafts = read(store);
-  const source = drafts[key];
-  if (!source) return undefined;
-  const base = `${source.entry.id.replace(/-fork(-\d+)?$/, '')}-fork`;
-  let id = base;
-  for (let n = 2; drafts[draftKey({ ...source.entry, id })]; n++) id = `${base}-${n}`;
-  return saveDraft(structuredClone({ ...source.entry, id }), now, store, key);
+export function forkDraft(key: string, now: Date = new Date(), store?: DraftStore): string | undefined {
+  const p = provider(store, now);
+  const before = new Set(p.getSnapshot().map((r) => r.id));
+  void p.fork(key);
+  return p.getSnapshot().find((r) => !before.has(r.id))?.id;
 }
 
-/** Saved drafts grouped for the menu: each draft with the forks of it after it, a fork whose original is gone standing alone. */
+/** Drafts grouped for the menu: each draft with the forks of it after it, a fork whose original is gone standing alone. */
 export function groupForks<T extends { key: string; forkOf?: string }>(drafts: T[]): { draft: T; fork: boolean }[] {
   const keys = new Set(drafts.map((d) => d.key));
   const roots = drafts.filter((d) => !d.forkOf || !keys.has(d.forkOf));
@@ -126,12 +113,11 @@ export function groupForks<T extends { key: string; forkOf?: string }>(drafts: T
   return roots.flatMap((d) => [{ draft: d, fork: false }, ...under(d.key)]);
 }
 
-export function deleteDraft(key: string, store: DraftStore | null = browserStore()): void {
-  const { [key]: _gone, ...rest } = read(store);
-  write(rest, store);
+export function deleteDraft(key: string, store?: DraftStore): void {
+  void provider(store).remove(key);
 }
 
-/** Resets the page's copy; for tests. */
+/** Forgets the per-store providers, as a page load does; for tests. */
 export function resetPageDrafts(): void {
-  pageDrafts = {};
+  stores = new WeakMap();
 }
