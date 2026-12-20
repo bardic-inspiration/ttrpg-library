@@ -169,7 +169,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
     });
 
   const row = (record: UserEntry) => {
-    const latest = latestSubmission(submissions, record.id);
+    const latest = latestSubmission(submissions, record);
     const { status, unsaved } = statusIn(record, submissions);
     const name = displayName(record);
     const savedCount = problems.count(record.saved!);
@@ -184,7 +184,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       setOpen(undefined);
     };
     const openSubmit = () => setOpen({ key: record.id, panel: 'submit' });
-    const comments = threadOf(submissions, events, record.id).filter((e) => e.actorId !== record.ownerId && e.body !== undefined).length;
+    const comments = threadOf(submissions, events, record).filter((e) => e.actorId !== record.ownerId && e.body !== undefined).length;
     const panelId = `panel-${record.id.replaceAll('/', '-')}`;
     const panelToggle = (text: string) => (
       <DisclosureButton class="user-library__toggle" controls={panelId} open={open?.key === record.id && open.panel === 'thread'} onToggle={() => toggle(record.id, 'thread')} label={text} />

@@ -1,7 +1,7 @@
 // What the Your library page shows (docs/site/user-library.md#the-page): the drafts list, the entries ledger and its
 // filters, the counts, and the link to the author's published entries, each worked out from the records.
 import { groupForks } from '#site/lib/create/drafts.ts';
-import { entryStatus, latestSubmission, type EntryStatus } from '#site/lib/submissions/status.ts';
+import { entryStatus, isOf, latestSubmission, type EntryStatus } from '#site/lib/submissions/status.ts';
 import type { Submission, SubmissionEvent } from '#site/lib/submissions/types.ts';
 import { changedAt, currentSlot, type UserEntry } from './types.ts';
 
@@ -34,11 +34,11 @@ export function draftRows(records: readonly UserEntry[]): { record: UserEntry; f
 }
 
 /** A record's status, read with its latest submission. */
-export const statusIn = (record: UserEntry, submissions: readonly Submission[]) => entryStatus(record, latestSubmission(submissions, record.id));
+export const statusIn = (record: UserEntry, submissions: readonly Submission[]) => entryStatus(record, latestSubmission(submissions, record));
 
 /** When a record last changed: its slots, or any event of its submissions. */
 export function lastChange(record: UserEntry, submissions: readonly Submission[] = [], events: readonly SubmissionEvent[] = []): string {
-  const ids = new Set(submissions.filter((s) => s.userEntryId === record.id).map((s) => s.id));
+  const ids = new Set(submissions.filter((s) => isOf(s, record)).map((s) => s.id));
   return events.reduce((latest, e) => (ids.has(e.submissionId) && e.at > latest ? e.at : latest), changedAt(record));
 }
 

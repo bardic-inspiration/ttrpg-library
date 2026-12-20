@@ -1,14 +1,14 @@
 // Swappable submissions provider contract and active provider registry, as the reviews provider does
 // (docs/site/user-library.md#submissions). A hosted adapter replaces the local one without UI changes.
 import { createLocalSubmissionsProvider } from './local-provider.ts';
-import type { SubmitBlock, TextProblem, UnpublishBlock } from './rules.ts';
+import type { DecideBlock, SubmitBlock, TextProblem, UnpublishBlock } from './rules.ts';
 import type { Submission, SubmissionEvent } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the submissions. */
 export const SUBMISSIONS_EVENT = 'ttrpg-library:submissions';
 
 /** Why a mutation was refused. */
-export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | TextProblem | 'not-found' | 'not-author' | 'wrong-status';
+export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | DecideBlock | TextProblem | 'not-found' | 'not-author';
 
 export type SubmissionResult = { ok: true; submission: Submission } | { ok: false; code: SubmissionErrorCode };
 
@@ -39,6 +39,12 @@ export interface SubmissionsProvider {
   unpublish(userEntryKey: string): Promise<SubmissionResult>;
   /** The owner answers in the thread. */
   reply(id: string, body: string): Promise<SubmissionResult>;
+  /** A moderator approves a pending submission: it joins the next release. */
+  approve(id: string): Promise<SubmissionResult>;
+  /** A moderator comments; with `needsChanges`, the submission goes back to its author as changes requested. */
+  comment(id: string, body: string, needsChanges: boolean): Promise<SubmissionResult>;
+  /** A moderator rejects a pending or changes-requested submission, with the reason the author sees. */
+  reject(id: string, reason: string): Promise<SubmissionResult>;
 }
 
 let activeProvider: SubmissionsProvider | null = null;

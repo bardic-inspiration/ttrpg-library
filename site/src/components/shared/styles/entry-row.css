@@ -172,6 +172,21 @@
     font-family: var(--font-body);
   }
 
+  /* A ledger name that opens something in place reads as the link it stands for. */
+  .entry-row__open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: var(--space-3xs);
+    cursor: pointer;
+  }
+
   .entry-row--ledger .entry-row__line {
     grid-column: 1;
     grid-row: 2;

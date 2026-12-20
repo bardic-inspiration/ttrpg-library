@@ -1,5 +1,7 @@
-// The moderation page (docs/site/reviews.md#moderation): the queue of reported reviews, and the removed ones.
-// Moderators keep or remove a reported review; admins restore a removed one. The provider enforces the gates.
+// The moderation page (docs/site/reviews.md#moderation): a Reviews | Submissions switch, held in the URL as
+// `?queue=submissions`. Reviews is the queue of reported reviews and the removed ones: moderators keep or remove a
+// reported review; admins restore a removed one. Submissions is the queue of entries authors sent
+// (docs/site/user-library.md#moderation). The providers enforce the gates.
 import { useEffect, useState } from 'preact/hooks';
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can } from '#site/lib/auth/permissions.ts';
@@ -15,6 +17,9 @@ import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import Count from '../shared/Count.tsx';
 import Tag from '../shared/Tag.tsx';
+import SubmissionsQueue from '../moderation/SubmissionsQueue.tsx';
+import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
+import { pendingCount } from '#site/lib/submissions/view.ts';
 import ReviewItem from './ReviewItem.tsx';
 import './reviews.css';
 import './moderation.css';
@@ -27,6 +32,16 @@ export interface ModerationPageProps {
 }
 
 type Tab = 'reported' | 'removed';
+type Queue = 'reviews' | 'submissions';
+
+/** The queue the URL asks for: `?queue=submissions`, else Reviews. */
+const queueFromUrl = (): Queue => {
+  try {
+    return new URLSearchParams(window.location.search).get('queue') === 'submissions' ? 'submissions' : 'reviews';
+  } catch {
+    return 'reviews';
+  }
+};
 
 const oldestReport = (r: Review): string => r.reports.map((x) => x.at).sort()[0] ?? '';
 
@@ -34,6 +49,8 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   const { user, ready } = useAuth();
   const reviews = useReviews();
   const [tab, setTab] = useState<Tab>('reported');
+  const [queue, setQueue] = useState<Queue>(queueFromUrl);
+  const { submissions, events } = useSubmissions();
   const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
   useEffect(() => {
     if (given) return;
@@ -81,58 +98,85 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   const asWritten = (r: Review): Review => ({ ...r, state: 'live' });
 
   const rows = tab === 'reported' ? reported : removed;
+  const switchQueue = (next: Queue) => {
+    setQueue(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === 'submissions') url.searchParams.set('queue', 'submissions');
+      else url.searchParams.delete('queue');
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // No history to write to: the switch still changes the page.
+    }
+  };
   return (
     <div class="moderation">
       <header class="moderation__head">
         <h1>Moderation</h1>
         <p class="meta">
-          <a href={`${base}review-guidelines/`}>Review guidelines</a>
+          <a href={`${base}review-guidelines/`}>Review guidelines</a> · <a href={`${base}content-policy/`}>Content policy</a>
         </p>
       </header>
       <Segmented
-        label="Review queue"
-        value={tab}
-        onChange={setTab}
+        label="Moderation queue"
+        class="moderation__switch"
+        value={queue}
+        onChange={switchQueue}
         options={[
-          { value: 'reported', children: <>Reported <Count value={reported.length} variant="plain" hint="reviews" /></> },
-          { value: 'removed', children: 'Removed' },
+          { value: 'reviews', children: <>Reviews <Count value={reported.length} hint="reported reviews" /></> },
+          { value: 'submissions', children: <>Submissions <Count value={pendingCount(submissions)} hint="pending submissions" /></> },
         ]}
       />
-      {rows.length === 0 ? (
-        <p class="moderation__empty">{tab === 'reported' ? 'Queue is clear.' : 'Nothing removed.'}</p>
+      {queue === 'submissions' ? (
+        <SubmissionsQueue base={base} user={user!} submissions={submissions} events={events} records={records} />
       ) : (
-        <ul class="moderation__list">
-          {rows.map((r) => (
-            <li key={r.id} class="moderation__row">
-              {entryLine(r)}
-              <ul class="reviews__list">
-                <ReviewItem review={asWritten(r)} />
-              </ul>
-              {tab === 'reported' ? (
-                <div class="moderation__actions">
-                  <span class="meta">
-                    {r.reports.length} {r.reports.length === 1 ? 'report' : 'reports'}
-                  </span>
-                  <Button variant="secondary" onClick={() => act(() => provider.keep(r.id), 'Review kept')}>
-                    Keep
-                  </Button>
-                  <Button variant="secondary" onClick={() => act(() => provider.takedown(r.id), 'Review removed')}>
-                    Remove
-                  </Button>
-                </div>
-              ) : (
-                <div class="moderation__actions">
-                  <span class="meta">{r.removedBy ? `Removed by ${r.removedBy}${r.removedAt ? ` on ${r.removedAt.slice(0, 10)}` : ''}` : 'Removed'}</span>
-                  {admin && (
-                    <Button variant="secondary" onClick={() => act(() => provider.restore(r.id), 'Review restored')}>
-                      Restore
-                    </Button>
+        <>
+          <Segmented
+            label="Review queue"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'reported', children: <>Reported <Count value={reported.length} variant="plain" hint="reviews" /></> },
+              { value: 'removed', children: 'Removed' },
+            ]}
+          />
+          {rows.length === 0 ? (
+            <p class="moderation__empty">{tab === 'reported' ? 'Queue is clear.' : 'Nothing removed.'}</p>
+          ) : (
+            <ul class="moderation__list">
+              {rows.map((r) => (
+                <li key={r.id} class="moderation__row">
+                  {entryLine(r)}
+                  <ul class="reviews__list">
+                    <ReviewItem review={asWritten(r)} />
+                  </ul>
+                  {tab === 'reported' ? (
+                    <div class="moderation__actions">
+                      <span class="meta">
+                        {r.reports.length} {r.reports.length === 1 ? 'report' : 'reports'}
+                      </span>
+                      <Button variant="secondary" onClick={() => act(() => provider.keep(r.id), 'Review kept')}>
+                        Keep
+                      </Button>
+                      <Button variant="secondary" onClick={() => act(() => provider.takedown(r.id), 'Review removed')}>
+                        Remove
+                      </Button>
+                    </div>
+                  ) : (
+                    <div class="moderation__actions">
+                      <span class="meta">{r.removedBy ? `Removed by ${r.removedBy}${r.removedAt ? ` on ${r.removedAt.slice(0, 10)}` : ''}` : 'Removed'}</span>
+                      {admin && (
+                        <Button variant="secondary" onClick={() => act(() => provider.restore(r.id), 'Review restored')}>
+                          Restore
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   );

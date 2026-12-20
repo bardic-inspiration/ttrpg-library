@@ -7,7 +7,7 @@ import type { UserEntry } from './types.ts';
 export type DeleteBlock = 'submitted' | 'published';
 
 export function deleteBlock(record: UserEntry, submissions: readonly Submission[]): DeleteBlock | null {
-  const { status } = entryStatus(record, latestSubmission(submissions, record.id));
+  const { status } = entryStatus(record, latestSubmission(submissions, record));
   if (status === 'pending' || status === 'changes_requested' || status === 'approved' || status === 'unpublishing') return 'submitted';
   if (status === 'published') return 'published';
   return null;

@@ -1,0 +1,60 @@
+/* The Submissions queue (docs/site/user-library.md#moderation): its filters, rows, and boxes, in the design system's tokens. */
+@layer components {
+  .submissions-queue {
+    display: grid;
+    gap: var(--flow-text);
+    font-family: var(--font-ui);
+  }
+
+  .submissions-queue__filters {
+    display: var(--user-library-filters-display);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+
+    & select {
+      min-block-size: var(--user-library-target);
+      min-inline-size: 0;
+    }
+  }
+
+  .submissions-queue__filter-wide {
+    display: var(--user-library-filter-wide-display);
+  }
+
+  .submissions-queue__filter-narrow {
+    display: var(--user-library-filter-narrow-display);
+    grid-column: 1 / -1;
+  }
+
+  .submissions-queue__list .entry-row__actions .button {
+    min-block-size: var(--user-library-target);
+  }
+
+  .submissions-queue__warn {
+    color: var(--user-library-warn);
+  }
+
+  .submissions-queue__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* On a narrow row the actions are a full-width row under the entry. */
+  @container (inline-size < 40rem) {
+    .submissions-queue__list .entry-row__actions {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-content: stretch;
+
+      & .button {
+        flex: 1;
+      }
+    }
+  }
+}

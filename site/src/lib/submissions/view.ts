@@ -1,0 +1,79 @@
+// What the moderators' Submissions queue shows (docs/site/user-library.md#moderation): its filters, order, counts, the
+// User filter's options, and the name-collision flag, each worked out from the store.
+import { isOf, refOf } from './status.ts';
+import type { Submission, SubmissionEvent, SubmissionStatus } from './types.ts';
+
+export const QUEUE_FILTERS = ['pending', 'changes_requested', 'approved', 'rejected', 'all'] as const;
+export type QueueFilter = (typeof QUEUE_FILTERS)[number];
+
+export const QUEUE_LABELS: Record<QueueFilter, string> = {
+  pending: 'Pending',
+  changes_requested: 'Changes requested',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  all: 'All',
+};
+
+/** The submissions the queue lists: every version but those withdrawn or replaced. */
+export const listed = (submissions: readonly Submission[]): Submission[] => submissions.filter((s) => s.status !== 'withdrawn');
+
+/** Whether `s` shows under the status filter. */
+export const inQueue = (s: Submission, filter: QueueFilter): boolean => filter === 'all' || s.status === filter;
+
+/** When anything last happened to `s`: its newest event, else when it was submitted. */
+export const lastActivity = (s: Submission, events: readonly SubmissionEvent[]): string =>
+  events.reduce((latest, e) => (e.submissionId === s.id && e.at > latest ? e.at : latest), s.submittedAt);
+
+export interface QueueQuery {
+  filter: QueueFilter;
+  /** An owner's id, or '' for every user. */
+  user: string;
+  /** A type, or '' for every type. */
+  type: string;
+}
+
+const byUserAndType = (s: Submission, q: Pick<QueueQuery, 'user' | 'type'>) => (q.user === '' || s.ownerId === q.user) && (q.type === '' || s.type === q.type);
+
+/** The rows for a query: Pending oldest submitted first, every other filter newest activity first. */
+export function queueRows(submissions: readonly Submission[], events: readonly SubmissionEvent[], q: QueueQuery): Submission[] {
+  const rows = listed(submissions).filter((s) => inQueue(s, q.filter) && byUserAndType(s, q));
+  return q.filter === 'pending'
+    ? rows.sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+    : rows.sort((a, b) => lastActivity(b, events).localeCompare(lastActivity(a, events)));
+}
+
+/** How many rows each status filter holds under the User and type filters. */
+export function queueCounts(submissions: readonly Submission[], q: Pick<QueueQuery, 'user' | 'type'>): Record<QueueFilter, number> {
+  const rows = listed(submissions).filter((s) => byUserAndType(s, q));
+  return Object.fromEntries(QUEUE_FILTERS.map((f) => [f, rows.filter((s) => inQueue(s, f)).length])) as Record<QueueFilter, number>;
+}
+
+/** The User filter's options: everyone with a listed submission, "@name (n)", by name. */
+export function userOptions(submissions: readonly Submission[]): { id: string; label: string }[] {
+  const found = new Map<string, { name: string; n: number }>();
+  for (const s of listed(submissions)) {
+    const u = found.get(s.ownerId) ?? { name: s.ownerUsername, n: 0 };
+    u.n += 1;
+    found.set(s.ownerId, u);
+  }
+  return [...found.entries()].sort(([, a], [, b]) => a.name.localeCompare(b.name)).map(([id, u]) => ({ id, label: `@${u.name} (${u.n})` }));
+}
+
+/** Pending submissions: the moderators' share of the Moderation count. */
+export const pendingCount = (submissions: readonly Submission[]): number => submissions.filter((s) => s.status === 'pending').length;
+
+const IN_REVIEW: readonly SubmissionStatus[] = ['pending', 'approved'];
+
+/**
+ * Whether a new entry's id or name matches a library entry of its type, or another pending or approved submission's. An
+ * update or unpublish is its own library entry, so it doesn't collide with it.
+ */
+export function collides(s: Submission, submissions: readonly Submission[], library: readonly { ruleset: string; type: string; id: string; name: string }[]): boolean {
+  if (s.kind !== 'new') return false;
+  const name = s.name.toLowerCase();
+  const same = (o: { ruleset: string; type: string; id: string; name: string }) => o.ruleset === s.ruleset && o.type === s.type && (o.id === s.entryId || o.name.toLowerCase() === name);
+  return (
+    library.some((r) => same(r)) ||
+    submissions.some((o) => o.id !== s.id && !isOf(o, refOf(s)) && IN_REVIEW.includes(o.status) && same({ ...o, id: o.entryId }))
+  );
+}
