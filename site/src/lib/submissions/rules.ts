@@ -4,7 +4,7 @@ import { can } from '#site/lib/auth/permissions.ts';
 import type { UserProfile } from '#site/lib/auth/types.ts';
 import type { UserEntry } from '#site/lib/user-library/types.ts';
 import { entryStatus, latestSubmission } from './status.ts';
-import { MAX_TEXT, MIN_TEXT, type Submission } from './types.ts';
+import { MAX_TEXT, MIN_TEXT, type Release, type Submission } from './types.ts';
 
 /** Why an entry can't be submitted. */
 export type SubmitBlock = 'guest' | 'not-owner' | 'no-saved' | 'problems' | 'already-pending' | 'policy';
@@ -61,5 +61,17 @@ export function decideBlock(user: Pick<UserProfile, 'id' | 'role'> | null, submi
   if (submission.ownerId === user.id && !can(user, 'admin')) return 'own-submission';
   if (submission.status !== 'pending' && submission.status !== 'changes_requested') return 'wrong-status';
   if (decision === 'approve' && submission.status === 'changes_requested') return 'waiting-on-author';
+  return null;
+}
+
+/** Why a release can't start. */
+export type ReleaseBlock = 'guest' | 'forbidden' | 'empty' | 'running';
+
+/** The first reason `user` can't start a release, or null when they can: admins only, with something approved and no release running. */
+export function releaseBlock(user: Pick<UserProfile, 'role'> | null, submissions: readonly Submission[], releases: readonly Release[] = []): ReleaseBlock | null {
+  if (!user) return 'guest';
+  if (!can(user, 'admin')) return 'forbidden';
+  if (!submissions.some((s) => s.status === 'approved')) return 'empty';
+  if (releases.some((r) => r.status !== 'published')) return 'running';
   return null;
 }

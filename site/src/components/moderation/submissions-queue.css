@@ -58,3 +58,32 @@
     }
   }
 }
+
+@layer components {
+  .release-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-sheet-raised);
+
+    & p {
+      flex: 1 1 var(--size-row-column);
+      margin: 0;
+    }
+  }
+
+  .release-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+
+    & .button {
+      min-block-size: var(--user-library-target);
+    }
+  }
+}

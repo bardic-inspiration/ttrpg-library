@@ -254,7 +254,12 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       items = view ? [view] : [];
     } else if (status === 'published') {
       if (latest?.decidedAt) line.push(<span key="when">published {at(latest.decidedAt)}</span>);
-      primary = <LinkButton href={`${base}${typePath(record.ruleset, record.type)}${record.entryId}/`}>View</LinkButton>;
+      primary =
+        problems.libraryReady && !libraryIds.includes(record.entryId) ? (
+          <span class="meta">Not in this build yet</span>
+        ) : (
+          <LinkButton href={`${base}${typePath(record.ruleset, record.type)}${record.entryId}/`}>View</LinkButton>
+        );
       items = [
         edit,
         ...(savedCount === 0 ? [{ label: 'Submit an update', onSelect: openSubmit }] : []),

@@ -1,14 +1,16 @@
 // Swappable submissions provider contract and active provider registry, as the reviews provider does
 // (docs/site/user-library.md#submissions). A hosted adapter replaces the local one without UI changes.
 import { createLocalSubmissionsProvider } from './local-provider.ts';
-import type { DecideBlock, SubmitBlock, TextProblem, UnpublishBlock } from './rules.ts';
-import type { Submission, SubmissionEvent } from './types.ts';
+import type { DecideBlock, ReleaseBlock, SubmitBlock, TextProblem, UnpublishBlock } from './rules.ts';
+import type { Release, Submission, SubmissionEvent } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the submissions. */
 export const SUBMISSIONS_EVENT = 'ttrpg-library:submissions';
 
 /** Why a mutation was refused. */
-export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | DecideBlock | TextProblem | 'not-found' | 'not-author';
+export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | DecideBlock | ReleaseBlock | TextProblem | 'not-found' | 'not-author';
+
+export type ReleaseResult = { ok: true; release: Release; submissions: Submission[] } | { ok: false; code: SubmissionErrorCode };
 
 export type SubmissionResult = { ok: true; submission: Submission } | { ok: false; code: SubmissionErrorCode };
 
@@ -45,6 +47,13 @@ export interface SubmissionsProvider {
   comment(id: string, body: string, needsChanges: boolean): Promise<SubmissionResult>;
   /** A moderator rejects a pending or changes-requested submission, with the reason the author sees. */
   reject(id: string, reason: string): Promise<SubmissionResult>;
+  /**
+   * An admin starts a release of every approved submission. The local adapter publishes the batch at once: new entries and
+   * updates read published and their user entries take a `publishedKey`; unpublishes read unpublished and lose it.
+   */
+  startRelease(): Promise<ReleaseResult>;
+  /** Every release, oldest first. */
+  releases(): Release[];
 }
 
 let activeProvider: SubmissionsProvider | null = null;

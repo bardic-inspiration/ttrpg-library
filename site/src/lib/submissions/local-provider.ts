@@ -4,13 +4,23 @@
 import { AUTH_EVENT, getAuthProvider } from '#site/lib/auth/provider.ts';
 import { browserStorage } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
-import { freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
+import { createLocalUserLibraryProvider, freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { userEntryKey, type Slot, type UserEntry } from '#site/lib/user-library/types.ts';
-import { SUBMISSIONS_EVENT, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
-import { decideBlock, submitBlock, textProblem, unpublishBlock, type Decision } from './rules.ts';
+import { SUBMISSIONS_EVENT, type ReleaseResult, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
+import { decideBlock, releaseBlock, submitBlock, textProblem, unpublishBlock, type Decision } from './rules.ts';
 import { isOf, latestSubmission, refOf } from './status.ts';
-import { parseEvent, parseSubmission, type Submission, type SubmissionEvent, type SubmissionEventKind, type SubmissionStatus } from './types.ts';
+import {
+  LIBRARY_ACTOR,
+  parseEvent,
+  parseRelease,
+  parseSubmission,
+  type Release,
+  type Submission,
+  type SubmissionEvent,
+  type SubmissionEventKind,
+  type SubmissionStatus,
+} from './types.ts';
 
 /** The local storage key the shared submissions are kept under. */
 export const SUBMISSIONS_STORAGE_KEY = 'ttrpg-library:submissions';
@@ -22,27 +32,31 @@ export interface LocalSubmissionsOptions {
   currentUser?: () => UserProfile | null;
   /** The signed-in profile's user library; the active one when omitted. */
   userLibrary?: () => UserLibraryProvider;
+  /** Any profile's user library, for a release to mark its entries published; a local adapter on that profile's partition when omitted. */
+  userLibraryFor?: (ownerId: string) => UserLibraryProvider;
   now?: () => Date;
 }
 
 interface Stored {
   submissions: Submission[];
   events: SubmissionEvent[];
+  releases?: Release[];
 }
 
 function parseStored(raw: string | null): Stored {
-  if (raw === null) return { submissions: [], events: [] };
+  if (raw === null) return { submissions: [], events: [], releases: [] };
   let value: unknown;
   try {
     value = JSON.parse(raw);
   } catch {
-    return { submissions: [], events: [] };
+    return { submissions: [], events: [], releases: [] };
   }
-  const v = (typeof value === 'object' && value !== null ? value : {}) as { submissions?: unknown; events?: unknown };
+  const v = (typeof value === 'object' && value !== null ? value : {}) as { submissions?: unknown; events?: unknown; releases?: unknown };
   const submissions = Array.isArray(v.submissions) ? v.submissions.map(parseSubmission).filter((s): s is Submission => s !== null) : [];
   const ids = new Set(submissions.map((s) => s.id));
   const events = Array.isArray(v.events) ? v.events.map(parseEvent).filter((e): e is SubmissionEvent => e !== null && ids.has(e.submissionId)) : [];
-  return { submissions, events };
+  const releases = Array.isArray(v.releases) ? v.releases.map(parseRelease).filter((r): r is Release => r !== null) : [];
+  return { submissions, events, releases };
 }
 
 const nextNumber = (ids: readonly string[], prefix: string): number =>
@@ -55,11 +69,16 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
   const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
   const user = options.currentUser ?? (() => getAuthProvider().getSessionSync()?.user ?? null);
   const library = options.userLibrary ?? getUserLibraryProvider;
+  const libraryFor =
+    options.userLibraryFor ??
+    ((ownerId: string): UserLibraryProvider =>
+      ownerId === user()?.id ? library() : createLocalUserLibraryProvider({ store: options.store, scope: () => ({ kind: 'user', userId: ownerId }) }));
   const now = options.now ?? (() => new Date());
   let cache: Stored | null = null;
   const listeners = new Set<() => void>();
 
   function write(next: Stored): void {
+    next = { ...next, releases: next.releases ?? cache?.releases ?? [] };
     cache = next;
     try {
       store()?.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(next));
@@ -80,7 +99,7 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
         // Storage is blocked: fall through to the page's copy.
       }
     }
-    cache ??= { submissions: [], events: [] };
+    cache ??= { submissions: [], events: [], releases: [] };
     return cache;
   }
 
@@ -257,6 +276,36 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
         return { submission: { ...s, status: 'rejected', decidedBy: u.username, decidedAt: now().toISOString() }, kind: 'rejected', body: reason.trim() };
       });
     },
+    async startRelease(): Promise<ReleaseResult> {
+      const all = read();
+      const u = user();
+      const releases = all.releases ?? [];
+      const blocked = releaseBlock(u, all.submissions, releases);
+      if (blocked) return { ok: false, code: blocked };
+      const at = now().toISOString();
+      const batch = all.submissions.filter((s) => s.status === 'approved');
+      const release: Release = {
+        id: `rel-${nextNumber(releases.map((r) => r.id), 'rel')}`,
+        status: 'published',
+        startedBy: u!.username,
+        startedAt: at,
+        submissionIds: batch.map((s) => s.id),
+        mergedAt: at,
+      };
+      const library = { id: LIBRARY_ACTOR, username: LIBRARY_ACTOR } as UserProfile;
+      const done = new Map<string, Submission>();
+      let events = all.events;
+      for (const s of batch) {
+        const unpublish = s.kind === 'unpublish';
+        const next: Submission = { ...s, status: unpublish ? 'unpublished' : 'published', releaseId: release.id };
+        done.set(s.id, next);
+        events = [...events, event({ ...all, events }, s, unpublish ? 'unpublished' : 'published', library)];
+        await libraryFor(s.ownerId).markPublished(s.userEntryId, unpublish ? undefined : `${s.ruleset}/${s.type}/${s.entryId}`);
+      }
+      write({ submissions: all.submissions.map((s) => done.get(s.id) ?? s), events, releases: [...releases, release] });
+      return { ok: true, release, submissions: [...done.values()] };
+    },
+    releases: () => [...(read().releases ?? [])],
     async reply(id, body) {
       const all = read();
       const u = user();
