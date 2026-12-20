@@ -1,5 +1,6 @@
 // The create forms of the ruleset, by the registry's `form` key (docs/site/create.md#form-modules).
 import background from './background.ts';
+import classForm from './class.ts';
 import condition from './condition.ts';
 import creature from './creature.ts';
 import equipment from './equipment.ts';
@@ -12,6 +13,7 @@ import type { ClassicFormModule, FormModule, PageFormModule } from './types.ts';
 
 export const forms: Record<string, FormModule> & {
   background: PageFormModule;
+  class: PageFormModule;
   condition: PageFormModule;
   creature: ClassicFormModule;
   equipment: PageFormModule;
@@ -20,4 +22,4 @@ export const forms: Record<string, FormModule> & {
   species: PageFormModule;
   spell: PageFormModule;
   subclass: PageFormModule;
-} = { background, condition, creature, equipment, feat, item, species, spell, subclass };
+} = { background, class: classForm, condition, creature, equipment, feat, item, species, spell, subclass };

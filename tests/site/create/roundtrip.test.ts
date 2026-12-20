@@ -42,9 +42,9 @@ export function roundTripWithComponents(
 }
 
 describe('set 1 round-trips through the forms', () => {
-  it('lists 60 entries', () => {
-    expect(fixtures).toHaveLength(60);
-    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment', 'species', 'subclass']);
+  it('lists 64 entries', () => {
+    expect(fixtures).toHaveLength(64);
+    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment', 'species', 'subclass', 'class']);
   });
 
   it.each(fixtures.map((f) => [f.type, f.id, f] as const))('%s %s', (type, _id, { entry }) => {
@@ -121,6 +121,7 @@ function parentLoss(entry: Entry, form: FormModule): string[] {
 describe.each([
   { type: 'species', parents: 9, components: 33, noun: 'traits' },
   { type: 'subclass', parents: 29, components: 142, noun: 'features' },
+  { type: 'class', parents: 12, components: 212, noun: 'features and options' },
 ])('every library $type round-trips through its form with its $noun', ({ type, parents, components }) => {
   const dir = join(CONTENT, type);
   const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);

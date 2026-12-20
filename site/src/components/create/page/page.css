@@ -331,6 +331,23 @@
     outline-offset: calc(-1 * var(--border-width));
   }
 
+  /* A level that holds a class feature, on the class form's subclass track. */
+  .page-level-track .page-level-track__cell--marked {
+    position: relative;
+  }
+
+  .page-level-track .page-level-track__cell--marked::after {
+    content: '';
+    position: absolute;
+    inset-block-end: var(--space-3xs);
+    inset-inline-start: 50%;
+    inline-size: var(--space-3xs);
+    block-size: var(--space-3xs);
+    border-radius: 50%;
+    background: currentcolor;
+    transform: translateX(-50%);
+  }
+
   .page-level-track .page-level-track__cell:focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);

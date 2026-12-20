@@ -47,7 +47,8 @@ function pickStartingItem(value: unknown): StartingItem {
   return pickObject<Exclude<StartingItem, string>>(value, STARTING_ITEM_FIELDS) ?? { ref: '' };
 }
 
-function pickEquipment(value: unknown): StartingOption[] | undefined {
+/** The starting-equipment options of a background or class, each property copied by name. */
+export function pickEquipment(value: unknown): StartingOption[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.map((option) => {
     const source = (option ?? {}) as Record<string, unknown>;
