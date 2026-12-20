@@ -70,7 +70,7 @@ const cardContext: ArrangementContext = { ...context, nested: true };
       <span class="label">Module {number}</span>
       {previous && <Chip as="link" href={url(`${entry.ruleset}/${previous}/`)} text={`← ${names.get(previous)}`} />}
       {next && <Chip as="link" href={url(`${entry.ruleset}/${next}/`)} text={`${names.get(next)} →`} />}
-      {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#travel`)} text="Overland travel" />}
+      {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#hex-crawl`)} text="Overland travel" />}
     </nav>
   ))}
   <Contents items={summary} />

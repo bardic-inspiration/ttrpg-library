@@ -313,6 +313,27 @@
       "delve": "Delve",
       "multi-session": "Multi-session"
     },
+    "campaignLength": {
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long",
+      "epic": "Epic"
+    },
+    "campaignComplexity": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "campaignRole": {
+      "villain": "Villain",
+      "signature": "Signature character",
+      "ally": "Ally",
+      "rival": "Rival"
+    },
+    "campaignLoreKind": {
+      "world": "World and history",
+      "table": "At the table"
+    },
     "difficulty": {
       "low": "Low",
       "moderate": "Moderate",

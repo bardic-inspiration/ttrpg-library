@@ -140,7 +140,7 @@ the margin follows the sheet, its sections flowing in columns.
   order, each omitted when empty, each under a small uppercase label
   (Alegreya Sans 700 at `0.74rem`, tracked `0.12em`, muted ink, over a strong
   rule):
-  1. **On this page:** links to the body's top-level `h2` section headings
+  1. **On this page:** (none on a campaign page, whose tabs are its navigation) links to the body's top-level `h2` section headings
      (`bodyHeadings` in `site/src/lib/detail/detail.ts`, reusing existing section or
      accordion ids and adding `section-<slug>` ids to bare headings), then Reviews on a homebrew
      entry, when there are two or more, with a `2px` strong rule on the start edge that takes the

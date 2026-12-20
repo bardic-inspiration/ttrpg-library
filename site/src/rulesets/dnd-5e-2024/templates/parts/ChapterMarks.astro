@@ -1,0 +1,13 @@
+---
+// A campaign's chapter marks: one cell per chapter, the given chapters filled (lib/chapter-marks.ts).
+import { chapterMarks } from '../../lib/chapter-marks.ts';
+import './chapter-marks.css';
+
+interface Props {
+  count: number;
+  chapters: number[];
+}
+
+const { count, chapters } = Astro.props;
+---
+<Fragment set:html={chapterMarks(count, chapters)} />
