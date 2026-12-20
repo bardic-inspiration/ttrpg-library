@@ -49,7 +49,7 @@ passes no target, so its HTML carries no path.
 A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds two pure functions — `toDraft(entry)` and `toEntry(draft, meta)` — plus either:
 
 - a **classic module** (`layout` omitted): `sections`, `Form`, and optional `target(entry)` and `sectionOf(message)`; or
-- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)` and the currently `open` card path), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), and optional `takesParts`.
+- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), and optional `takesParts`.
 
 A draft holds the fields a form edits and carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
 
@@ -67,6 +67,8 @@ Page-layout primitives live in `site/src/components/create/page/` and are demons
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
+- **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
+- **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one.
 
 ## The condition form
 
@@ -160,6 +162,19 @@ holds each trait component's draft (`SPECIES_TRAIT_FIELDS`). The sheet is the sp
 card edits its name, `text`, `modifiers`, and `grants` with `RulesDataEditor`; component ids follow the parent's id, so a trait card has no
 id field. Adding, renaming, moving, or removing a trait keeps the parent's `traits` refs and the component list in step, `controlOf` routes
 a trait's problem message to its card, and `componentAt` returns the open trait for Copy JSON.
+
+## The subclass form
+
+`forms/subclass.ts` holds the model and `forms/subclass-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property
+of `subclass.schema.json` by name (`SUBCLASS_FIELDS`), and its `components['class-feature']` holds each feature component's draft
+(`forms/class-feature.ts`, `CLASS_FEATURE_FIELDS`, which the class form shares). The sheet is the subclass page: the name, the type line with
+the class (`ListPick` over the library's classes) and "Subclass", the `tagline` line under it, the intro (`text`), the class's level track
+(`LevelTrack`, from `subclassTrackData` over the class `links` loads), and the features as an `EntryList` of `class-feature` component
+entries, each headed "Level N: Name" by its first level and edited in a `FeatureCard`. A new feature takes the class's first subclass level
+without a feature. Adding, renaming, moving, or removing a feature keeps the parent's `features` refs and the component list in step;
+component ids follow the parent's id, with `-<level>` for a repeated name. With the class loaded, the ruleset's link checks name a feature at a
+level outside the class's `subclassLevels`, and a subclass level with no feature; `controlOf` routes `stats.features[n]` to that feature's card,
+and a problem reported against a feature by name to its card too. `componentAt` returns the open feature for Copy JSON.
 
 ## The stat block editor
 
@@ -300,7 +315,9 @@ The count in the header is the validator's `checkEntry` ([content-model.md](../c
 the schemas, the ruleset module's checks with the rules data's primitives and groups they read (an item's base item, for one), the text rules,
 the blocklist, the SRD-name rule, and the uniqueness of the name among the library's other entries of the type. For a parent with components,
 `draftProblems` also runs the component listing rules on the set (each component listed once by this parent, id starting with `<parentId>-`,
-matching `source` and `author`, and repeated names adding `-<level>`).
+matching `source` and `author`, and repeated names adding `-<level>`). When the form module names `links`, the ruleset module's `checkLinks` (the checks that read a ref's target, such as a
+subclass's features against its class's subclass levels) also runs on the entry and its components, resolving refs to the linked entries,
+their components, and the draft's own set.
 
 For a draft opened from an entry (and its `<id>.components.json` when the form declares `components`), **round-trip loss** is also a problem:
 any value of the original or its components that `toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the

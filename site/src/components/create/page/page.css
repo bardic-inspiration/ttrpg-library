@@ -271,4 +271,100 @@
     font-weight: var(--font-weight-strong);
     color: var(--color-text-secondary);
   }
+
+  /* A class's level track on a page form, quieter than the subclass page's hero track. */
+  .page-level-track {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .page-level-track__title {
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  .page-level-track__scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .page-level-track__cells,
+  .page-level-track__labels {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(var(--subclass-track-cell-min), 1fr));
+    gap: var(--space-3xs);
+  }
+
+  .page-level-track .page-level-track__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: var(--subclass-track-cell-height);
+    padding: 0;
+    border: none;
+    border-radius: var(--subclass-track-cell-radius);
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-cell-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    background: var(--subclass-track-neutral-bg);
+    color: var(--subclass-track-neutral-text);
+  }
+
+  .page-level-track .page-level-track__cell--subclass {
+    background: var(--subclass-track-subclass-bg);
+    color: var(--subclass-track-subclass-text);
+  }
+
+  .page-level-track .page-level-track__cell--class {
+    background: var(--subclass-track-class-bg);
+    color: var(--subclass-track-class-text);
+  }
+
+  .page-level-track .page-level-track__cell--stray {
+    outline: var(--border-width) dashed var(--create-accent);
+    outline-offset: calc(-1 * var(--border-width));
+  }
+
+  .page-level-track .page-level-track__cell:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .page-level-track__label {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-label-size);
+    color: var(--create-accent);
+    line-height: var(--leading-snug);
+    overflow-wrap: break-word;
+  }
+
+  .page-level-track__label--end {
+    text-align: end;
+  }
+
+  /* A class feature's card: its levels on one wrapping line. */
+  .page-feature-card__levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .page-feature-card__level {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+  }
+
+  .page-feature-card__level-word,
+  .page-feature__heading {
+    font-weight: var(--font-weight-strong);
+  }
 }

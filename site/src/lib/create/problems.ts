@@ -56,14 +56,41 @@ export function roundTripLoss(
   return issues;
 }
 
-/** The validator's issues for `entry` and its `components` (if any), then the round-trip loss of the entry the draft was opened from. */
+/**
+ * The ruleset's checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), run on `entry` and its
+ * `components` against `linked` (the library entries the form reads, with their components) and the draft's own set.
+ */
+function linkProblems(entry: Entry, context: CheckContext, components: readonly Entry[], linked: readonly Entry[]): Issue[] {
+  const checkLinks = context.module.checkLinks;
+  if (!checkLinks) return [];
+  const targets = new Map<string, Entry>();
+  for (const e of [...linked, ...components, entry]) targets.set(`${e.type}/${e.id}`, e);
+  const target = (key: string) => {
+    const found = targets.get(key);
+    return found && found.stats !== undefined ? { type: found.type, stats: found.stats } : undefined;
+  };
+  const named = () => undefined;
+  return [entry, ...components].flatMap((e) =>
+    checkLinks(e.type, e.stats, target, named, `${e.type}/${e.id}`).map((issue) => ({
+      level: issue.level,
+      message: e === entry ? `${issue.path}: ${issue.message}` : `${e.name || e.id}: ${issue.path}: ${issue.message}`,
+    })),
+  );
+}
+
+/**
+ * The validator's issues for `entry` and its `components` (if any), the link checks when the form reads `linked` entries,
+ * then the round-trip loss of the entry the draft was opened from.
+ */
 export function draftProblems(
   entry: Entry,
   context: CheckContext,
   loss: Issue[] = [],
   components: readonly Entry[] = [],
+  linked?: readonly Entry[],
 ): Issue[] {
   const issues: Issue[] = [...checkEntry(entry, context)];
+  if (linked !== undefined) issues.push(...linkProblems(entry, context, components, linked));
   if (components.length > 0) {
     const defs = context.module.definition.components ?? [];
     const parentSource = typeof entry.source === 'string' ? entry.source : undefined;

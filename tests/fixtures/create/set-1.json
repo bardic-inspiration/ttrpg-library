@@ -73,6 +73,12 @@
       "human",
       "elf",
       "dragonborn"
+    ],
+    "subclass": [
+      "champion",
+      "college-of-echoes",
+      "fiend-patron",
+      "hearth-domain"
     ]
   }
 }
