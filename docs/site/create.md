@@ -68,7 +68,7 @@ Page-layout primitives live in `site/src/components/create/page/` and are demons
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
-- **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one.
+- **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
 ## The condition form
 
@@ -175,6 +175,32 @@ without a feature. Adding, renaming, moving, or removing a feature keeps the par
 component ids follow the parent's id, with `-<level>` for a repeated name. With the class loaded, the ruleset's link checks name a feature at a
 level outside the class's `subclassLevels`, and a subclass level with no feature; `controlOf` routes `stats.features[n]` to that feature's card,
 and a problem reported against a feature by name to its card too. `componentAt` returns the open feature for Copy JSON.
+
+## The class form
+
+`forms/class.ts` holds the model and `forms/class-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property of
+`class.schema.json` by name (`CLASS_FIELDS`, with the nested ones by name too), and its `components['class-feature']` holds each feature
+component's draft (`forms/class-feature.ts`, shared with the subclass form). Option lists aren't edited yet: `optionLists` and `spells` ride in
+`stats` unchanged, and `components['class-option']` carries each option entry as it came (`classOptionPassThrough`). The sheet is the class page:
+
+- the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, a `CycleChip` reads the
+  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`CycleChip`), the training cell (`armor`,
+  `weapons`, `tools` as `EditText`), and the skills ("Choose N" as a `Scrub`; the list opens a card of skill chips, and no list reads "any");
+- spellcasting above the table: a "Spellcasting" line whose card turns the Cantrips column on or off and removes it, the ability `ListPick`,
+  and the progression `CycleChip` (full, half, pact), or "+ Spellcasting" without it;
+- the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
+  Features column (each feature opens its card; later subclass levels read "Subclass feature"), the class's columns (each heading opens a card
+  that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
+  per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved;
+- the features as an `EntryList` of `class-feature` component entries, each headed "Level N: Name" and edited in a `FeatureCard`;
+- the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
+  holds a class feature;
+- the starting equipment as `StartingEquipmentCard` options, and the multiclassing text.
+
+The margin's Rules data edits `grants` and `training`, each as the starting class and as a multiclass. A column's emptied cell saves as `""` in
+place, so the later levels keep theirs. `links` names no entries, so the ruleset's link checks run on the draft's own set: features in level
+order, a feature at the first subclass level, and the warnings for an empty level. `controlOf` routes each problem to its control (a table cell, a
+column's heading card, a feature's card, the track), and `componentAt` returns the open feature for Copy JSON.
 
 ## The stat block editor
 

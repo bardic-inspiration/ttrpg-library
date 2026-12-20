@@ -79,6 +79,12 @@
       "college-of-echoes",
       "fiend-patron",
       "hearth-domain"
+    ],
+    "class": [
+      "barbarian",
+      "fighter",
+      "paladin",
+      "warlock"
     ]
   }
 }
