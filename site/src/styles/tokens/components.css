@@ -424,6 +424,13 @@
     --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
     --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
     --chapter-mark-on-text: var(--accent);
+    /* The 3D6 Hex Crawl tool. */
+    --hex-crawl-field-min: 12rem;
+    --hex-crawl-die-size: 4.25rem;
+    --hex-crawl-face-size: 1.75rem;
+    --hex-crawl-cell-size: 0.75rem;
+    --hex-crawl-panel-bg: var(--color-sheet-raised);
+    --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -851,6 +858,7 @@
     --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
     --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
     --chapter-mark-on-text: var(--accent);
+    --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --die-color: var(--accent);

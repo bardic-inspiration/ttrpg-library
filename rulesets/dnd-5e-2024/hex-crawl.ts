@@ -11,3 +11,6 @@ export const TERRAIN = [
   { name: 'Narrowed', line: 'The way pinches to single file.' },
   { name: 'Severed', line: 'A gap or drop cuts the way.' },
 ] as const;
+
+/** The 3D6 Hex Crawl variant rule, whose settings a campaign carries in `hexCrawl`. */
+export const HEX_CRAWL_REF = 'variant-rule/3d6-hex-crawl';

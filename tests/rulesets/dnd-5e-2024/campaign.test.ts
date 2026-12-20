@@ -33,7 +33,9 @@ const stats: CampaignStats = {
 const zones = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
 const all = loadLibrary([
   entry('campaign', 'siege', stats, [{ ref: 'variant-rule/3d6-hex-crawl' }]),
-  entry('variant-rule', '3d6-hex-crawl', { mode: 'expands', domain: 'exploration', sections: [] }),
+  entry('variant-rule', '3d6-hex-crawl', { mode: 'expands', domain: 'exploration', sections: [{
+    id: 'combinations', title: 'Combinations', text: '| Tier | Odds | Encounter & Rewards | Combat CR |\n|---|---|---|---|\n| Normal | — | Standard. | Easy |\n| Uncommon | 1/6 | Curious. | Hard CR |',
+  }] }),
   entry('module', 'outer', { length: 'delve', levels: { min: 3, max: 4 }, parts: [] }),
   entry('module', 'inner', { length: 'delve', levels: { min: 2, max: 6 }, parts: [{ part: 'map', map: { ref: 'map/crypt' } }] }),
   entry('map', 'world', { scale: 'world', zones }),
@@ -57,7 +59,7 @@ describe('campaigns', () => {
         { ref: 'map/village', depth: 1, scale: 'zone', parent: 'map/world', chapters: [] },
       ],
     });
-    expect(campaign.shown?.map((l) => l.entry.id)).toEqual(['world', 'outer', 'inner']);
+    expect(campaign.shown?.map((l) => l.entry.id)).toEqual(['world', 'outer', 'inner', '3d6-hex-crawl']);
   });
 
   it('gives the module navigation in first-appearance order even if a chapter revisits it', () => {
@@ -118,14 +120,19 @@ describe('campaigns', () => {
     expect(screen).toContain('Chapter 2');
     expect(screen).toContain('data-tabs-aliases');
     expect(screen).not.toContain('href="#travel"');
+    for (const { name } of TERRAIN) expect(screen).toContain(name);
+    for (const line of prompts) expect(screen).toContain(line);
+    expect(screen).not.toMatch(/<th[^>]*>(Risk|Chaos)<\/th>/);
     const paper = await container.renderToString(EntryTemplate, { props: { ...props, mode: 'print' } });
     expect(paper).not.toContain('role="tablist"');
     expect(paper).not.toContain('<button');
     for (const label of ['Overview', 'Chapters', 'Characters', 'Lore', 'Maps', 'Variants', 'Chapter 1', 'Chapter 2']) {
       expect(paper).toContain(`<p class="tabs__fallback-label">${label}</p>`);
     }
-    expect(paper.match(/<table>/g)).toHaveLength(1);
-    expect(paper).toContain('Severed: A gap or drop cuts the way. chasm');
+    expect(paper.match(/<table>/g)).toHaveLength(2);
+    expect(paper).toContain('Severed');
+    expect(paper).toContain('<em>chasm</em>');
+    expect(paper).toContain('Hard CR');
   });
 });
 

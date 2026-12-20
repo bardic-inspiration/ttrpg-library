@@ -1,3 +1,4 @@
+import { Lexer, type Tokens } from 'marked';
 import { TERRAIN } from '#rulesets/dnd-5e-2024/hex-crawl.ts';
 
 export const axes = ['Terrain', 'Risk', 'Chaos'] as const;
@@ -53,6 +54,28 @@ export function resolveHex(faces: number[], modifiers: number[], scenery: readon
   });
 }
 
-/** A Terrain table's rows: each face's relationship and its line, then the map's scenery for it. */
-export const terrainRows = (scenery: readonly string[]) =>
-  TERRAIN.map(({ name, line }, i) => `${name}: ${line}${scenery[i] ? ` ${scenery[i]}` : ''}`);
+/** One row of the variant's Combinations table: a tier, its odds, its encounter and rewards, and its combat. */
+export interface CombinationTier {
+  tier: string;
+  odds: string;
+  encounter: string;
+  combat: string;
+}
+
+/** The variant's Combinations table (its `combinations` section's `:::rules-list` table), row by row; none when it has no such table. */
+export function combinationTiers(rule: { sections: { id: string; text: string }[] } | undefined): CombinationTier[] {
+  const text = rule?.sections.find((section) => section.id === 'combinations')?.text ?? '';
+  const table = new Lexer().lex(text).find((token): token is Tokens.Table => token.type === 'table');
+  return (table?.rows ?? []).map(([tier, odds, encounter, combat]) => ({
+    tier: tier?.text ?? '', odds: odds?.text ?? '', encounter: encounter?.text ?? '', combat: combat?.text ?? '',
+  }));
+}
+
+/** The pace's effect, as the tool reads it out: hexes per watch, the Risk modifier, and exhaustion's Chaos. */
+export function paceLine(pace: Pace, mounted: boolean, exhaustion: number): string {
+  const { speed, modifiers } = movement(pace, mounted, exhaustion);
+  const parts = [speed === 0.5 ? '2 watches per hex' : speed === 1 ? '1 hex per watch' : `${speed} hexes per watch`];
+  if (modifiers[1]) parts.push(`Risk ${modifiers[1] > 0 ? '+1' : '−1'}`);
+  if (exhaustion > 0) parts.push(`Chaos +${exhaustion}`);
+  return parts.join(' · ');
+}

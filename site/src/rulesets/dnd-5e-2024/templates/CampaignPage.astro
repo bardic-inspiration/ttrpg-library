@@ -3,7 +3,7 @@
 // tabs a DM finds their way around, each with a hash: Overview, Chapters (a second row of Chapter 1…N),
 // Characters, Lore, Maps, and Variants (one tab per variant rule the campaign requires and configures).
 // Print, capture and previews show every panel in order under its label, with no controls.
-import type { CampaignStats, DerivedCampaign, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { CampaignStats, DerivedCampaign, ModuleStats, VariantRuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
 import type { TabItem } from '#site/lib/shared/tabs.ts';
 import { campaignModules } from '#rulesets/dnd-5e-2024/campaigns.ts';
@@ -16,7 +16,9 @@ import {
 import { campaignVariants } from '../lib/campaign-variants.ts';
 import { levelsText } from '../lib/module.ts';
 import { diagramSource } from '../lib/map.ts';
-import { terrainRows } from '../lib/hex-crawl.ts';
+import { combinationTiers } from '../lib/hex-crawl.ts';
+import { HEX_CRAWL_REF } from '#rulesets/dnd-5e-2024/hex-crawl.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { name } from '../lib/wording.ts';
 import Facts from '#site/components/shared/Facts.tsx';
 import { LinkButton } from '#site/components/shared/Button.tsx';
@@ -31,7 +33,7 @@ import Timeline from '#site/components/templates/parts/Timeline.astro';
 import TimelineItem from '#site/components/templates/parts/TimelineItem.astro';
 import ChapterMarks from './parts/ChapterMarks.astro';
 import HexCrawl from './parts/HexCrawl.tsx';
-import DieTable from './parts/DieTable.tsx';
+import { CombinationTable, TerrainTable } from './parts/HexTables.tsx';
 import './parts/chapter-marks.css';
 
 type Props = TemplateProps;
@@ -52,7 +54,8 @@ const [opening = '', ...rest] = stats.setting.split(/\n\s*\n/);
 const between = rest.join('\n\n');
 const variants = campaignVariants(entry, names);
 const hexCrawl = variants.find((v) => v.id === 'hex-crawl');
-const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ ref, name: label(ref), href: href(ref), terrain: hexTerrain }] : []);
+const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ ref, name: label(ref), ...(href(ref) && { href: href(ref) }), scenery: hexTerrain }] : []);
+const tiers = combinationTiers(byKey.get(HEX_CRAWL_REF)?.entry.stats as VariantRuleStats | undefined);
 const chapters = stats.chapters.map((chapter, i) => {
   const numbers = chapter.modules.map(({ ref }) => modules.indexOf(ref) + 1);
   const ranges = chapter.modules.flatMap(({ ref }) => moduleStats(ref)?.levels ?? []);
@@ -242,10 +245,15 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
     {variants.length > 0 && <div slot="panel-variants" class="campaign-panel">
       <Tabs id="campaign-variants" label="Variants" items={variants.map((v) => ({ id: v.id, label: v.label }))} hash sticky stacked={!full}>
         {stats.hexCrawl && <div slot="panel-hex-crawl" class="flow">
-          <RulesText text={stats.hexCrawl.guide} refs={refs} />
-          {full && areas.length > 0
-            ? <HexCrawl client:visible areas={areas} />
-            : areas.map((area) => <DieTable label={area.name} prompts={terrainRows(area.terrain)} />)}
+          {full && areas.length > 0 ? (
+            <HexCrawl client:visible maps={areas.map((area) => ({ ...area, diagram: thumb(area.ref) }))} guide={renderMarkdown(stats.hexCrawl.guide, refs)} tiers={tiers} />
+          ) : (
+            <>
+              <RulesText text={stats.hexCrawl.guide} refs={refs} />
+              {areas.map((area) => <TerrainTable label={area.name} scenery={area.scenery} />)}
+              {tiers.length > 0 && <CombinationTable tiers={tiers} />}
+            </>
+          )}
         </div>}
       </Tabs>
     </div>}
