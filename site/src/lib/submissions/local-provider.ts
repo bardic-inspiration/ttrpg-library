@@ -8,8 +8,8 @@ import { freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { userEntryKey, type Slot, type UserEntry } from '#site/lib/user-library/types.ts';
 import { SUBMISSIONS_EVENT, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
-import { submitBlock, textProblem, unpublishBlock } from './rules.ts';
-import { latestSubmission } from './status.ts';
+import { decideBlock, submitBlock, textProblem, unpublishBlock, type Decision } from './rules.ts';
+import { isOf, latestSubmission, refOf } from './status.ts';
 import { parseEvent, parseSubmission, type Submission, type SubmissionEvent, type SubmissionEventKind, type SubmissionStatus } from './types.ts';
 
 /** The local storage key the shared submissions are kept under. */
@@ -122,7 +122,7 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
   async function claimId(record: UserEntry, all: Stored, libraryIds: readonly string[]): Promise<{ record: UserEntry; note?: string }> {
     const held = new Set(libraryIds);
     for (const s of all.submissions) {
-      if (s.userEntryId !== record.id && s.ruleset === record.ruleset && s.type === record.type && HOLDS_ID.includes(s.status)) held.add(s.entryId);
+      if (!isOf(s, record) && s.ruleset === record.ruleset && s.type === record.type && HOLDS_ID.includes(s.status)) held.add(s.entryId);
     }
     if (!held.has(record.entryId)) return { record };
     const mine = Object.fromEntries(library().getSnapshot().map((r) => [r.id, r]));
@@ -142,6 +142,23 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
     const after = { submissions: [...replaced, next], events: all.events };
     write({ ...after, events: [...all.events, event(after, next, 'resubmitted', owner)] });
     return { ok: true, submission: next };
+  }
+
+  /** Applies a moderator's decision: checks its gate and text, changes the submission, and logs the event, in one write. */
+  function decide(id: string, decision: Decision, change: (s: Submission, u: UserProfile) => { submission: Submission; kind: SubmissionEventKind; body?: string } | SubmissionErrorCode): SubmissionResult {
+    const all = read();
+    const found = all.submissions.find((s) => s.id === id);
+    if (!found) return fail('not-found');
+    const u = user();
+    const blocked = decideBlock(u, found, decision);
+    if (blocked) return fail(blocked);
+    const result = change(found, u!);
+    if (typeof result === 'string') return fail(result);
+    write({
+      submissions: all.submissions.map((s) => (s.id === id ? result.submission : s)),
+      events: [...all.events, event(all, found, result.kind, u!, result.body)],
+    });
+    return { ok: true, submission: result.submission };
   }
 
   return {
@@ -174,7 +191,7 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       const found = recordOf(key);
       const blocked = submitBlock(u, found, input.problems, all.submissions, input.policyChecked === true);
       if (blocked) return fail(blocked);
-      const previous = latestSubmission(all.submissions, key);
+      const previous = latestSubmission(all.submissions, found!);
       const kind = found!.publishedKey !== undefined ? 'update' : 'new';
       const { record, note } = kind === 'new' ? await claimId(found!, all, input.libraryIds ?? []) : { record: found! };
       const submission = newSubmission(all, record, u!, { kind, entry: structuredClone(record.saved!), status: 'pending', version: (previous?.version ?? 0) + 1 });
@@ -189,7 +206,7 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       if (!found) return fail('not-found');
       if (!u) return fail('guest');
       if (found.ownerId !== u.id) return fail('not-author');
-      if (latestSubmission(all.submissions, found.userEntryId)?.id !== id || !['pending', 'changes_requested', 'rejected'].includes(found.status)) return fail('wrong-status');
+      if (latestSubmission(all.submissions, refOf(found))?.id !== id || !['pending', 'changes_requested', 'rejected'].includes(found.status)) return fail('wrong-status');
       const record = recordOf(found.userEntryId);
       const slot = record?.working ?? record?.saved;
       if (!record || !slot) return fail('no-saved');
@@ -214,12 +231,31 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       const record = recordOf(key);
       const blocked = unpublishBlock(u, record, all.submissions);
       if (blocked) return fail(blocked);
-      const previous = latestSubmission(all.submissions, key);
+      const previous = latestSubmission(all.submissions, record!);
       const slot = record!.saved!;
       const submission = newSubmission(all, record!, u!, { kind: 'unpublish', entry: structuredClone(slot), status: 'approved', version: (previous?.version ?? 0) + 1 });
       const after = { submissions: [...all.submissions, submission], events: all.events };
       write({ ...after, events: [...all.events, event(after, submission, 'unpublish', u!)] });
       return { ok: true, submission };
+    },
+    async approve(id) {
+      return decide(id, 'approve', (s, u) => ({ submission: { ...s, status: 'approved', decidedBy: u.username, decidedAt: now().toISOString() }, kind: 'approved' }));
+    },
+    async comment(id, body, needsChanges) {
+      return decide(id, 'comment', (s) => {
+        const problem = textProblem(body);
+        if (problem) return problem;
+        return needsChanges
+          ? { submission: { ...s, status: 'changes_requested' }, kind: 'changes_requested', body: body.trim() }
+          : { submission: s, kind: 'comment', body: body.trim() };
+      });
+    },
+    async reject(id, reason) {
+      return decide(id, 'reject', (s, u) => {
+        const problem = textProblem(reason);
+        if (problem) return problem;
+        return { submission: { ...s, status: 'rejected', decidedBy: u.username, decidedAt: now().toISOString() }, kind: 'rejected', body: reason.trim() };
+      });
     },
     async reply(id, body) {
       const all = read();

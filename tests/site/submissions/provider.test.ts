@@ -174,6 +174,65 @@ describe('submissions provider contract (local adapter)', () => {
     expect(w.subs.getEvents()[0]!.body).toBe('id: troll → troll-3');
   });
 
+  it('approve, comment, and reject change the status and log the decision', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    w.as(sable);
+    expect((await w.subs.comment(id, 'Nice.', false)).ok).toBe(true);
+    expect(w.subs.getSnapshot()[0]!.status).toBe('pending');
+    const back = await w.subs.comment(id, ' Lower the CR. ', true);
+    expect(back.ok && back.submission.status).toBe('changes_requested');
+    expect(await w.subs.approve(id)).toEqual({ ok: false, code: 'waiting-on-author' });
+    w.as(pip);
+    const v2 = await w.subs.resubmit(id, { problems: 0 });
+    const id2 = v2.ok ? v2.submission.id : '';
+    w.as(sable);
+    const approved = await w.subs.approve(id2);
+    expect(approved.ok && approved.submission).toMatchObject({ status: 'approved', decidedBy: 'sable' });
+    expect(approved.ok && approved.submission.decidedAt).toBeDefined();
+    expect(await w.subs.reject(id2, 'No.')).toEqual({ ok: false, code: 'wrong-status' });
+    expect(kinds(w)).toEqual(['submitted', 'comment', 'changes_requested', 'resubmitted', 'approved']);
+    expect(w.subs.getEvents()[2]).toMatchObject({ body: 'Lower the CR.', actorName: 'sable' });
+  });
+
+  it('reject needs a reason and works on pending and changes requested', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    w.as(sable);
+    expect(await w.subs.reject(id, '  ')).toEqual({ ok: false, code: 'too-short' });
+    expect(await w.subs.comment(id, '', true)).toEqual({ ok: false, code: 'too-short' });
+    const res = await w.subs.reject(id, 'Copies SRD or published text.');
+    expect(res.ok && res.submission).toMatchObject({ status: 'rejected', decidedBy: 'sable' });
+    expect(w.subs.getEvents().at(-1)).toMatchObject({ kind: 'rejected', body: 'Copies SRD or published text.' });
+  });
+
+  it('refuses decisions from a user, and a moderator’s on their own; an admin may approve their own', async () => {
+    const w = world();
+    const archivist: UserProfile = { ...sable, id: 'demo-admin', username: 'archivist', role: 'admin' };
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    expect(await w.subs.approve(id)).toEqual({ ok: false, code: 'forbidden' });
+    w.as(null);
+    expect(await w.subs.reject(id, 'x')).toEqual({ ok: false, code: 'guest' });
+    // Sable's own submission.
+    w.as(sable);
+    await savedEntry(w, 'Sable Troll');
+    const own = await w.subs.submit(KEY, OK);
+    const ownId = own.ok ? own.submission.id : '';
+    expect(await w.subs.approve(ownId)).toEqual({ ok: false, code: 'own-submission' });
+    expect(await w.subs.comment(ownId, 'Me', false)).toEqual({ ok: false, code: 'own-submission' });
+    w.as(archivist);
+    await savedEntry(w, 'Archivist Troll');
+    const mine = await w.subs.submit(KEY, OK);
+    expect((await w.subs.approve(mine.ok ? mine.submission.id : '')).ok).toBe(true);
+    expect(w.subs.getSnapshot().find((s) => s.id === ownId)!.status).toBe('pending');
+  });
+
   it('keeps a submitted or published entry from being deleted', async () => {
     const w = world();
     await savedEntry(w);

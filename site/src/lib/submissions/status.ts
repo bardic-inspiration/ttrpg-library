@@ -11,16 +11,28 @@ export interface StatusOf {
   unsaved: boolean;
 }
 
+/** A user entry, as a submission names it: its key and owner. Keys are per profile, so the owner tells two apart. */
+export interface EntryRef {
+  id: string;
+  ownerId: string;
+}
+
+/** The user entry a submission is of. */
+export const refOf = (s: Submission): EntryRef => ({ id: s.userEntryId, ownerId: s.ownerId });
+
+/** Whether `s` is a submission of `entry`. */
+export const isOf = (s: Submission, entry: EntryRef): boolean => s.userEntryId === entry.id && s.ownerId === entry.ownerId;
+
 /** The submission that speaks for a user entry: its highest version. */
-export function latestSubmission(submissions: readonly Submission[], userEntryId: string): Submission | undefined {
+export function latestSubmission(submissions: readonly Submission[], entry: EntryRef): Submission | undefined {
   let latest: Submission | undefined;
-  for (const s of submissions) if (s.userEntryId === userEntryId && (!latest || s.version > latest.version)) latest = s;
+  for (const s of submissions) if (isOf(s, entry) && (!latest || s.version > latest.version)) latest = s;
   return latest;
 }
 
 /** Every submission of a user entry, oldest version first. */
-export const submissionsOf = (submissions: readonly Submission[], userEntryId: string): Submission[] =>
-  submissions.filter((s) => s.userEntryId === userEntryId).sort((a, b) => a.version - b.version);
+export const submissionsOf = (submissions: readonly Submission[], entry: EntryRef): Submission[] =>
+  submissions.filter((s) => isOf(s, entry)).sort((a, b) => a.version - b.version);
 
 export function entryStatus(record: UserEntry, latest?: Submission): StatusOf {
   const unsaved = record.saved !== null && record.working !== null && (record.workingAt ?? '') > (record.savedAt ?? '');

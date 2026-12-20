@@ -5,6 +5,8 @@ import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can, roleLabel } from '#site/lib/auth/permissions.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
 import { isReported } from '#site/lib/reviews/types.ts';
+import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
+import { pendingCount } from '#site/lib/submissions/view.ts';
 import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
@@ -25,6 +27,7 @@ export interface AccountMenuProps {
 export default function AccountMenu({ base }: AccountMenuProps) {
   const { user, profiles, isLocalScaffold, switchProfile, signOut } = useAuth();
   const reported = useReviews().filter(isReported).length;
+  const pending = pendingCount(useSubmissions().submissions);
   const profileUrl = `${base}profile/`;
   // The header is on every page, so it watches for a sign-in that should move a guest's drafts into the account.
   useEffect(() => watchGuestMove(), []);
@@ -86,7 +89,7 @@ export default function AccountMenu({ base }: AccountMenuProps) {
               </LinkButton>
               {can(user, 'moderate') && (
                 <LinkButton variant="secondary" href={`${base}moderation/`} onClick={close}>
-                  Moderation <Count value={reported} hint="reported reviews" />
+                  Moderation <Count value={reported + pending} hint="reported reviews and pending submissions" />
                 </LinkButton>
               )}
             </div>

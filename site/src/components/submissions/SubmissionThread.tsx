@@ -1,5 +1,6 @@
 // A submission's thread (docs/site/user-library.md#the-submit-step-and-the-thread): every event of an entry's submissions, oldest first, each
 // "<who> <what> <when>" with its body. Moderators' events are marked. The caller adds a reply or comment box under it.
+import { isOf, type EntryRef } from '#site/lib/submissions/status.ts';
 import type { Submission, SubmissionEvent, SubmissionEventKind } from '#site/lib/submissions/types.ts';
 import { ago } from '#site/lib/user-library/view.ts';
 import './submissions.css';
@@ -20,8 +21,8 @@ const WHAT: Record<SubmissionEventKind, (s: Submission | undefined) => string> =
 };
 
 /** The events of an entry's submissions, oldest first. */
-export function threadOf(submissions: readonly Submission[], events: readonly SubmissionEvent[], userEntryId: string): SubmissionEvent[] {
-  const ids = new Set(submissions.filter((s) => s.userEntryId === userEntryId).map((s) => s.id));
+export function threadOf(submissions: readonly Submission[], events: readonly SubmissionEvent[], entry: EntryRef): SubmissionEvent[] {
+  const ids = new Set(submissions.filter((s) => isOf(s, entry)).map((s) => s.id));
   return events.filter((e) => ids.has(e.submissionId)).sort((a, b) => a.at.localeCompare(b.at));
 }
 
@@ -36,7 +37,7 @@ export interface SubmissionThreadProps {
 
 export default function SubmissionThread({ submissions, events, userEntryId, ownerId, now }: SubmissionThreadProps) {
   const byId = new Map(submissions.map((s) => [s.id, s]));
-  const thread = threadOf(submissions, events, userEntryId);
+  const thread = threadOf(submissions, events, { id: userEntryId, ownerId });
   return (
     <ol class="submission-thread">
       {thread.map((e) => (

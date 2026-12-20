@@ -4,6 +4,8 @@ import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can, roleLabel } from '#site/lib/auth/permissions.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
 import { isReported } from '#site/lib/reviews/types.ts';
+import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
+import { pendingCount } from '#site/lib/submissions/view.ts';
 import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
@@ -20,6 +22,7 @@ export interface DrawerAccountProps {
 export default function DrawerAccount({ base }: DrawerAccountProps) {
   const { user, ready, signOut } = useAuth();
   const reported = useReviews().filter(isReported).length;
+  const pending = pendingCount(useSubmissions().submissions);
   if (!ready) return null;
 
   const profileUrl = `${base}profile/`;
@@ -76,7 +79,7 @@ export default function DrawerAccount({ base }: DrawerAccountProps) {
         </LinkButton>
         {can(user, 'moderate') && (
           <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}moderation/`}>
-            Moderation <Count value={reported} hint="reported reviews" />
+            Moderation <Count value={reported + pending} hint="reported reviews and pending submissions" />
           </LinkButton>
         )}
         <Button

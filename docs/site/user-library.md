@@ -155,6 +155,11 @@ reach `useSubmissions()`.
   review), `policy` (the checkbox isn't ticked).
 - `unpublishBlock`: only the owner, only while the entry is published.
 - `textProblem`: a reply, comment, or reason is 1 to 2000 characters after trimming.
+- `decideBlock(user, submission, decision)`: `guest`; `forbidden` without `moderate`; `own-submission` when the owner is the
+  moderator and they lack `admin` (an admin may decide on their own); `wrong-status` unless pending or changes requested;
+  `waiting-on-author` for Approve while changes are requested.
+
+User-entry keys are per profile, so a submission names its entry by key and owner together (`isOf`, `refOf`).
 
 `site/src/lib/user-library/rules.ts` holds `deleteBlock`, which the user library's `remove` enforces: a submitted entry
 (pending, changes requested, approved, unpublishing) withdraws first (`submitted`); a published one is unpublished, never
@@ -175,6 +180,31 @@ sends nothing.
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
 renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values, read-only. Authors
 open it from **View submitted version**.
+
+### Moderation
+
+`/moderation/` has a top **Reviews | Submissions** switch, each with its count (reported reviews; pending submissions), held in
+the URL as `?queue=submissions` ([reviews.md](reviews.md#moderation)). `SubmissionsQueue`
+(`site/src/components/moderation/`) is the Submissions side, for readers with `moderate`:
+
+- **Filters**: status (Pending, Changes requested, Approved, Rejected, All; a withdrawn or replaced version is never listed),
+  each with its count; a User select ("@name (n)" for everyone with a submission); a type select. Pending lists oldest
+  submitted first, every other filter newest activity first. Empty Pending reads "Queue is clear."
+- **Row**: the swatch and name, which opens the submission view, a status `Tag`, and a line: type · @author (sets the User
+  filter) · "v<n>" with ", resubmitted" from v2 · "Update to a published entry" or "Unpublish, no review needed" · submitted
+  when · "✓ No problems" or "Name collision" (a new entry's id or name matches a library entry of the type or another pending
+  or approved submission; `collides` in `site/src/lib/submissions/view.ts`) · "History · <n> comments", which opens the thread.
+- **Actions** on Pending and Changes requested rows: **Approve** (shown as a disabled "Waiting on the author" while changes are
+  requested), **Comment**, **Reject**; on a moderator's own submission, "Your own: only an admin can approve it".
+- **Approve** confirms in place, naming any collision, and the toast says it joins the next release. **Comment** opens the
+  thread with a box and "Needs changes before approval" ticked: ticked, the submission goes back as Changes requested;
+  unticked, it's a note. **Reject** needs a reason, which its chips fill in; an empty reason moves focus to the box.
+- **Phone (below 56rem)**: the status filter is a select with counts over the User and type selects, and a row's actions are a
+  full-width row under the entry.
+
+The moderators' mutations, `approve(id)`, `comment(id, body, needsChanges)`, and `reject(id, reason)`, each check
+`decideBlock` and the text, change the status, set `decidedBy` and `decidedAt` on Approve and Reject, and log the event. The
+account menu's and drawer's **Moderation** count is reported reviews plus pending submissions.
 
 ### Content policy
 

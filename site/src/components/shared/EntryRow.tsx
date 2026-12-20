@@ -63,7 +63,9 @@ interface OptionProps {
 
 interface LedgerProps {
   variant: 'ledger';
-  href: string;
+  /** Where the name links; with `onOpen` instead, the name is a button that opens something in place, such as a drawer. */
+  href?: string;
+  onOpen?: () => void;
   name: string;
   /** Its type, for the swatch's accent. */
   type?: string;
@@ -79,15 +81,21 @@ interface LedgerProps {
 
 export type EntryRowProps = EntryProps | RefProps | OptionProps | LedgerProps;
 
-function LedgerRow({ href, name, type, line, status, actions, children }: LedgerProps) {
+function LedgerRow({ href, onOpen, name, type, line, status, actions, children }: LedgerProps) {
   return (
     <li class="entry-row entry-row--ledger" data-type={type}>
       <div class="entry-row__main">
         <span class="entry-row__head">
           <span class="entry-row__swatch" aria-hidden="true" />
-          <a class="entry-row__name" href={href}>
-            {name}
-          </a>
+          {onOpen ? (
+            <button type="button" class="entry-row__name entry-row__open" onClick={onOpen}>
+              {name}
+            </button>
+          ) : (
+            <a class="entry-row__name" href={href}>
+              {name}
+            </a>
+          )}
         </span>
         {line !== undefined && <span class="entry-row__line">{line}</span>}
         {status !== undefined && <span class="entry-row__status">{status}</span>}
