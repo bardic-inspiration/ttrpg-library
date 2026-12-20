@@ -37,6 +37,7 @@ import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { assignIds, draftZip } from '#site/lib/create/components.ts';
+import { loadLinked } from '#site/lib/create/linked.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -272,6 +273,25 @@ export default function CreatePage(props: CreatePageProps) {
   }, [loaded, open, author]);
   const entry = built?.entry;
   const components = built?.components ?? [];
+  // The library entries the page form reads (its module's `links`), each loaded once with its components.
+  const pageForm = loaded?.form.layout === 'page' ? loaded.form : undefined;
+  const linkKeys = pageForm?.links && open ? pageForm.links(open.draft) : undefined;
+  const [linkedCache, setLinkedCache] = useState<ReadonlyMap<string, Entry[]>>(new Map());
+  useEffect(() => {
+    if (!loaded || !linkKeys) return;
+    const parents = new Set((loaded.module.definition.components ?? []).flatMap((c) => c.parents));
+    for (const key of linkKeys.filter((k) => !linkedCache.has(k))) {
+      loadLinked(base, ruleset, key, parents).then((entries) => setLinkedCache((cache) => new Map(cache).set(key, entries)));
+    }
+  }, [loaded, linkKeys?.join(' ')]);
+  const linkedEntries = useMemo(
+    () => (linkKeys ? linkKeys.flatMap((key) => linkedCache.get(key) ?? []) : undefined),
+    [linkKeys?.join(' '), linkedCache],
+  );
+  const linked = useMemo(
+    () => (linkedEntries ? new Map(linkedEntries.map((e) => [`${e.type}/${e.id}`, e])) : undefined),
+    [linkedEntries],
+  );
   const loss = useMemo(
     () => (loaded && open?.original ? roundTripLoss(open.original, loaded.form, open.originalComponents) : []),
     [loaded, open?.original, open?.originalComponents],
@@ -284,8 +304,8 @@ export default function CreatePage(props: CreatePageProps) {
   );
   const problems: Issue[] = useMemo(() => {
     if (!checkContext || !entry) return [];
-    return draftProblems(entry, { ...checkContext, names: otherNames }, loss, components);
-  }, [checkContext, otherNames, entry, loss, components]);
+    return draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries);
+  }, [checkContext, otherNames, entry, loss, components, linkedEntries]);
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -588,6 +608,7 @@ export default function CreatePage(props: CreatePageProps) {
                 onChange={change}
                 derived={derived}
                 library={rulesetRecords}
+                {...(linked && { linked })}
                 author={author}
                 onAuthorChange={setAuthorText}
                 problems={problems}

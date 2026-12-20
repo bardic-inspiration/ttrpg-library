@@ -7,6 +7,7 @@ import feat from './feat.ts';
 import item from './item.ts';
 import species from './species.ts';
 import spell from './spell.ts';
+import subclass from './subclass.ts';
 import type { ClassicFormModule, FormModule, PageFormModule } from './types.ts';
 
 export const forms: Record<string, FormModule> & {
@@ -18,4 +19,5 @@ export const forms: Record<string, FormModule> & {
   item: PageFormModule;
   species: PageFormModule;
   spell: PageFormModule;
-} = { background, condition, creature, equipment, feat, item, species, spell };
+  subclass: PageFormModule;
+} = { background, condition, creature, equipment, feat, item, species, spell, subclass };

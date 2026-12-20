@@ -42,9 +42,9 @@ export function roundTripWithComponents(
 }
 
 describe('set 1 round-trips through the forms', () => {
-  it('lists 56 entries', () => {
-    expect(fixtures).toHaveLength(56);
-    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment', 'species']);
+  it('lists 60 entries', () => {
+    expect(fixtures).toHaveLength(60);
+    expect(Object.keys(set1.ids)).toEqual(['creature', 'spell', 'item', 'condition', 'feat', 'background', 'equipment', 'species', 'subclass']);
   });
 
   it.each(fixtures.map((f) => [f.type, f.id, f] as const))('%s %s', (type, _id, { entry }) => {
@@ -95,38 +95,43 @@ describe.each([
   });
 });
 
-describe('every library species round-trips through its form with its traits', () => {
-  const dir = join(CONTENT, 'species');
+/** What a parent's round trip through its form loses, in it or in any component, as lines. */
+function parentLoss(entry: Entry, form: FormModule): string[] {
+  const result = roundTripWithComponents(entry, form);
+  const issues = result.loss.map((issue) => `${entry.id}: ${issue.message}`);
+  if (JSON.stringify(Object.keys(result.entry.stats as object).sort()) !== JSON.stringify(Object.keys(entry.stats as object).sort())) {
+    issues.push(`${entry.id}: parent stat keys differ`);
+  }
+  if (JSON.stringify(result.entry.stats) !== JSON.stringify(entry.stats)) issues.push(`${entry.id}: parent stats differ`);
+  if (result.components.length !== result.originals.length) {
+    issues.push(`${entry.id}: component count differs`);
+  } else {
+    for (let i = 0; i < result.originals.length; i++) {
+      const orig = result.originals[i]!;
+      const back = result.components[i]!;
+      if (back.id !== orig.id) issues.push(`${entry.id}/${orig.id}: id became ${back.id}`);
+      if (JSON.stringify(Object.keys(back.stats as object).sort()) !== JSON.stringify(Object.keys(orig.stats as object).sort())) {
+        issues.push(`${entry.id}/${orig.id}: stat keys differ`);
+      }
+    }
+  }
+  return issues;
+}
+
+describe.each([
+  { type: 'species', parents: 9, components: 33, noun: 'traits' },
+  { type: 'subclass', parents: 29, components: 142, noun: 'features' },
+])('every library $type round-trips through its form with its $noun', ({ type, parents, components }) => {
+  const dir = join(CONTENT, type);
   const entries = readdirSync(dir).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Entry);
 
-  it('covers all 9 species and 33 traits', () => {
-    expect(entries).toHaveLength(9);
-    const totalTraits = entries.reduce((sum, entry) => sum + loadComponentsFor(entry).length, 0);
-    expect(totalTraits).toBe(33);
+  it(`covers all ${parents} entries and ${components} components`, () => {
+    expect(entries).toHaveLength(parents);
+    expect(entries.reduce((sum, entry) => sum + loadComponentsFor(entry).length, 0)).toBe(components);
   });
 
-  it('loses nothing in any species or trait', () => {
-    const form = forms.species;
-    const lost = entries.flatMap((entry) => {
-      const result = roundTripWithComponents(entry, form);
-      const issues = result.loss.map((issue) => `${entry.id}: ${issue.message}`);
-      if (JSON.stringify(Object.keys(result.entry.stats as object).sort()) !== JSON.stringify(Object.keys(entry.stats as object).sort())) {
-        issues.push(`${entry.id}: parent stat keys differ`);
-      }
-      if (result.components.length !== result.originals.length) {
-        issues.push(`${entry.id}: component count differs`);
-      } else {
-        for (let i = 0; i < result.originals.length; i++) {
-          const orig = result.originals[i]!;
-          const back = result.components[i]!;
-          if (back.id !== orig.id) issues.push(`${entry.id}/${orig.id}: id became ${back.id}`);
-          if (JSON.stringify(Object.keys(back.stats as object).sort()) !== JSON.stringify(Object.keys(orig.stats as object).sort())) {
-            issues.push(`${entry.id}/${orig.id}: stat keys differ`);
-          }
-        }
-      }
-      return issues;
-    });
-    expect(lost).toEqual([]);
+  it('loses nothing in any parent or component', () => {
+    const form = forms[type]!;
+    expect(entries.flatMap((entry) => parentLoss(entry, form))).toEqual([]);
   });
 });

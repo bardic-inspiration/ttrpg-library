@@ -42,6 +42,8 @@ export interface PageProps extends FormProps {
   focus(path: string): void;
   /** The path of the currently open editor card, if any. */
   open: string | undefined;
+  /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
+  linked?: ReadonlyMap<string, Entry>;
 }
 
 export interface FormSection {
@@ -91,6 +93,11 @@ export interface PageFormModule extends FormModuleBase {
   controlOf?(message: string): string | undefined;
   /** Whether this type takes parts from the Parts bin. */
   takesParts?: boolean;
+  /**
+   * The library entries (`<type>/<id>`) the draft reads beyond its own components, such as a subclass's class. The page loads
+   * each with its components, hands them to the sheet as `linked`, and runs the ruleset's link checks against them.
+   */
+  links?(draft: Draft): string[];
 }
 
 export type FormModule = ClassicFormModule | PageFormModule;

@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
+import type { Entry } from '#site/lib/data/library.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import Margin from './Margin.tsx';
@@ -15,6 +16,8 @@ export interface PageFormProps {
   onChange: (draft: Draft) => void;
   derived?: Record<string, unknown>;
   library?: { type: string; id: string; name: string }[];
+  /** The library entries the module's `links` names, with their components, by `<type>/<id>`. */
+  linked?: ReadonlyMap<string, Entry>;
   author: string;
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
@@ -49,6 +52,7 @@ export default function PageForm({
   onChange,
   derived,
   library,
+  linked,
   author,
   onAuthorChange,
   problems,
@@ -138,6 +142,7 @@ export default function PageForm({
     onChange,
     ...(derived && { derived }),
     ...(library && { library }),
+    ...(linked && { linked }),
     focus,
     open,
   };
