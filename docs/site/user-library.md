@@ -41,6 +41,7 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
 - `discard(key)` drops a saved entry's working copy; on a draft it removes the record.
 - `fork(key)` copies the current slot (working, else saved) to a new draft `<id>-fork`, then `-fork-2`, and so on, with `forkOf`.
 - `remove(key)` deletes the record.
+- `restore(entry)` puts a record back exactly as it was, for Undo; a key already in use is refused (`taken`).
 - `moveGuestEntries()` moves every record of the Guest partition into the signed-in one, giving a clashing id the next free one
   (`-2`, `-3`), and returns how many moved.
 
@@ -60,6 +61,35 @@ from that key as a saved entry (`savedAt` its old `updatedAt`, `forkOf` kept), a
 
 When a session starts, `watchGuestMove` (`guest-move.ts`, started by the header's account control) calls `moveGuestEntries`, and the
 toast says "Moved <n> drafts into your library" when any moved.
+
+### The page
+
+`/your-library/` (`site/src/pages/your-library.astro`) renders `UserLibraryPage` on a `Sheet`. It reads the stores, not
+`library.json`, and never edits an entry itself: names and Edit open the create page at `?draft=<key>`.
+
+- **Header**: "Your library", the count line ("3 drafts · 7 entries · 2 published"), **New** (a `Menu` of every type with a
+  registry `form`, each opening its create page), and **Your published entries in the Library →**, which opens
+  `/<ruleset>/<type>/?f.author=<username>` on the type with the most published entries and is hidden while there are none.
+- **Drafts** ("autosaved, only you can see them"): records with no saved slot, newest first, forks under their parent
+  (`groupForks`). Each line is the type swatch, the name, the type and "autosaved 4 min ago", and a quiet × that deletes
+  the draft with **Undo** on the toast for 5 seconds; Undo puts the record back unchanged (`restore`). With none: "No
+  drafts. Anything you start in a create form appears here."
+- **Entries** ("saved by you"): records with a saved slot, newest change first, each an `EntryRow` of the `ledger` variant
+  with its type and "saved <time>", or "Unsaved changes", under the name, a status `Tag`, a primary action, and a ⋯ `Menu`.
+  A saved entry's primary is **Submit** (not yet offered), its menu Edit, Make a copy (`fork`), and Delete with Undo; with
+  unsaved changes the primary is **Edit** and the menu Discard changes with Undo.
+- **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
+  each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
+  with these filters."
+- **Guest**: "Sign in to keep a library." with a **Sign in** button, and the guest's drafts listed under it with "Signing
+  in moves these into your account."
+- **Phone (below 56rem)**: the filter becomes a select whose options carry counts, beside the type select; a draft's
+  autosave time wraps under its name; a ledger row's status goes under its name with the actions on the right; and every
+  target is at least `--size-target` (44px).
+
+`view.ts` works out the lists, counts, filters, and the published link; the page only lays them out. The sidebar,
+the account menu, the drawer, and `/profile/` link to the page ([auth.md](auth.md#shell-controls-and-profile-page),
+[shell.md](shell.md#contents-sidebar)).
 
 ## Extending
 

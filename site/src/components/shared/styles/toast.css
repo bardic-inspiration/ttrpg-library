@@ -38,6 +38,24 @@
       transform var(--duration-base);
   }
 
+  /* A message with an action takes clicks while it shows; the action is a quiet button in the toast's ink. */
+  .toast--action.toast--shown {
+    pointer-events: auto;
+  }
+
+  .toast__action {
+    min-block-size: var(--toast-action-size);
+    margin-inline-start: var(--space-s);
+    padding-inline: var(--space-2xs);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   /* The style guide's still sample: the toast's look, in place. */
   .toast--sample {
     position: static;

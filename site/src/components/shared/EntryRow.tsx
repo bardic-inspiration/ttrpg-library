@@ -2,9 +2,10 @@
 // accent, and an optional second line in the muted ink. An `action`, such as the Collection's
 // Remove, sits after the link, at the row's end.
 //
-// Two more variants, for Preact only. `ref` is an object a part refers to: its optional thumbnail
+// Three more variants, for Preact only. `ref` is an object a part refers to: its optional thumbnail
 // and its line, from inline Markdown. `option` is a listbox option, a link or a plain row, its name
-// with the query's match underlined.
+// with the query's match underlined. `ledger` is a row of a list a reader works through, such as Your library's
+// entries: the type swatch and name, a line under it, a status, and actions at the right, with a panel under the row.
 import type { ComponentChildren } from 'preact';
 import { highlightMatch } from '#site/lib/search/search.ts';
 import Rating from './Rating.tsx';
@@ -60,7 +61,42 @@ interface OptionProps {
   onClick?: (event: MouseEvent) => void;
 }
 
-export type EntryRowProps = EntryProps | RefProps | OptionProps;
+interface LedgerProps {
+  variant: 'ledger';
+  href: string;
+  name: string;
+  /** Its type, for the swatch's accent. */
+  type?: string;
+  /** The line under the name: its type, when it changed, and any flag. */
+  line?: ComponentChildren;
+  /** Its status, usually a Tag. */
+  status?: ComponentChildren;
+  /** The primary action and the ⋯ menu, at the right. */
+  actions?: ComponentChildren;
+  /** A panel under the row, such as a thread or a confirmation. */
+  children?: ComponentChildren;
+}
+
+export type EntryRowProps = EntryProps | RefProps | OptionProps | LedgerProps;
+
+function LedgerRow({ href, name, type, line, status, actions, children }: LedgerProps) {
+  return (
+    <li class="entry-row entry-row--ledger" data-type={type}>
+      <div class="entry-row__main">
+        <span class="entry-row__head">
+          <span class="entry-row__swatch" aria-hidden="true" />
+          <a class="entry-row__name" href={href}>
+            {name}
+          </a>
+        </span>
+        {line !== undefined && <span class="entry-row__line">{line}</span>}
+        {status !== undefined && <span class="entry-row__status">{status}</span>}
+        {actions !== undefined && <span class="entry-row__actions">{actions}</span>}
+      </div>
+      {children}
+    </li>
+  );
+}
 
 /** A list of rows: the entry rows flow in columns, the ref rows stack. */
 export function RowList({ variant = 'entry', children }: { variant?: 'entry' | 'ref'; children: ComponentChildren }) {
@@ -98,6 +134,7 @@ function OptionRow({ id, name, query, keyLine, type, href, active, class: extra,
 
 export default function EntryRow(props: EntryRowProps) {
   if (props.variant === 'option') return <OptionRow {...props} />;
+  if (props.variant === 'ledger') return <LedgerRow {...props} />;
   if (props.variant === 'ref') {
     return (
       <li class="entry-row entry-row--ref">

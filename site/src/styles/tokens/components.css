@@ -82,6 +82,20 @@
     --auth-dialog-max-height: 90dvb;
     --profile-avatar-size: var(--size-7);
     --profile-max-width: var(--size-detail-summary-width);
+    /*
+     * Your library (docs/site/user-library.md#the-page): below 56rem, the ledger's filter is a select with counts beside
+     * the type select, a draft's autosave time wraps under its name, and every target is at least 44px; from 56rem up,
+     * the filter is a segmented control.
+     */
+    --user-library-warn: var(--color-accent);
+    --user-library-target: var(--size-target);
+    --user-library-filters-display: grid;
+    --user-library-filters-width: 100%;
+    --user-library-filter-wide-display: none;
+    --user-library-filter-narrow-display: block;
+    --user-library-draft-meta-flex: 1 1 100%;
+    --user-library-draft-meta-indent: calc(var(--size-swatch) + var(--space-xs));
+    --user-library-draft-meta-order: 3;
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
@@ -436,6 +450,10 @@
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
+    /* A ledger row's status and actions columns, and its swatch's corner. */
+    --entry-row-ledger-status: 10rem;
+    --entry-row-ledger-actions: 14rem;
+    --radius-swatch: var(--radius-1);
     --number-field-width: var(--size-number-field);
     --calculator-row-min-width: var(--size-calculator-row);
     --calculator-label-width: var(--size-calculator-label);
@@ -479,6 +497,7 @@
     --toast-size: var(--font-size-control);
     --toast-offset: var(--size-toast-offset);
     --toast-rise: var(--space-s);
+    --toast-action-size: var(--size-button-small);
     /* Above the drawer and its scrim, the highest of the frame's layers. */
     --toast-z: 10;
 
@@ -972,6 +991,14 @@
       --header-account-display: flex;
       --drawer-account-display: none;
       --contents-order: 0;
+      --user-library-target: auto;
+      --user-library-filters-display: flex;
+      --user-library-filters-width: auto;
+      --user-library-filter-wide-display: inline-flex;
+      --user-library-filter-narrow-display: none;
+      --user-library-draft-meta-flex: 0 1 auto;
+      --user-library-draft-meta-indent: 0;
+      --user-library-draft-meta-order: 0;
       --contents-position: sticky;
       --contents-block-size: 100dvb;
       --drawer-position: sticky;

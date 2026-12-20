@@ -278,6 +278,15 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       write(rest);
       return done(found);
     },
+    async restore(entry) {
+      const record = parseUserEntry(entry);
+      if (!record || !parseKey(record.id)) return fail('bad-key');
+      const records = read();
+      if (records[record.id]) return fail('taken');
+      const owned = { ...structuredClone(record), ownerId: active().owner };
+      write({ ...records, [owned.id]: owned });
+      return done(owned);
+    },
     async moveGuestEntries() {
       const sc = scope();
       if (sc.kind !== 'user') return 0;

@@ -208,6 +208,8 @@
     /* A button's height, a small button's height, a segmented control's height, a slider's minimum width, a pager button's widest, a count badge's least size, and the toast's lift off the bottom edge. */
     --size-button: 2.4rem;
     --size-button-small: 2rem;
+    /* The smallest touch target on a phone (WCAG 2.5.5's 44px). */
+    --size-target: 2.75rem;
     --size-segmented-height: 2.25rem;
     --size-slider-min-width: 12rem;
     --size-pager-max: 14rem;

@@ -9,6 +9,8 @@ import { profileInitials, USER_ROLES, type UserRole } from '#site/lib/auth/types
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { collectionKey, COLLECTION_STORAGE_KEY } from '#site/lib/collection/store.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
+import { useUserLibrary } from '#site/lib/user-library/use-user-library.ts';
+import { libraryCounts } from '#site/lib/user-library/view.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { getReviewsProvider } from '#site/lib/reviews/provider.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
@@ -50,6 +52,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
     resetDemoProfiles,
   } = useAuth();
   const collection = useCollection();
+  const library = libraryCounts(useUserLibrary());
   const reviews = useReviews();
   const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
   useEffect(() => {
@@ -304,6 +307,19 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
               <Count value={collection.length} />
               <LinkButton variant="secondary" href={base}>
                 Browse library
+              </LinkButton>
+            </div>
+          </li>
+          <li class="profile-summary-item">
+            <div class="profile-summary-item__info">
+              <p class="profile-summary-item__title">Your library</p>
+              <p class="meta">
+                {library.drafts} {library.drafts === 1 ? 'draft' : 'drafts'} · {library.entries} {library.entries === 1 ? 'entry' : 'entries'}
+              </p>
+            </div>
+            <div class="profile-actions">
+              <LinkButton variant="secondary" href={`${base}your-library/`}>
+                Your library
               </LinkButton>
             </div>
           </li>
