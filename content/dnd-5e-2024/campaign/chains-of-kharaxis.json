@@ -24,7 +24,7 @@
         "ref": "map/the-goldarim-and-the-shattered-sea"
       }
     ],
-    "arcs": [
+    "chapters": [
       {
         "title": "The coffin trade",
         "objective": "Follow a voice from the mountain road into the holds of the Silent Marlin. Find out who is buying the dead.",
@@ -120,184 +120,270 @@
         ]
       }
     ],
+    "players": {
+      "min": 1,
+      "max": 4
+    },
+    "length": "long",
+    "complexity": "intermediate",
     "cast": [
       {
         "name": "Kharaxis, the Bound Abyss",
         "role": "villain",
-        "text": "An ancient intelligence that nourishes cities until it can rule them. Speak through familiar voices and offer a genuine rescue for one small promise. The Tower is its instrument. Its body lies far below."
+        "text": "An ancient intelligence that nourishes cities until it can rule them. Speak through familiar voices and offer a genuine rescue for one small promise. The Tower is its instrument. Its body lies far below.",
+        "chapters": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "name": "Boronias",
         "role": "signature",
-        "text": "{ref:character/boronias} — A high elf paladin, Legion veteran and sworn Reclaimer. Ask what relic he could never bring himself to destroy. Give his divided loyalties to a player character if he is absent. Start with {ref:background/reclaimer-errant} and {ref:subclass/oath-of-the-reclaimer}. His field seal buys one night of shelter, a fresh mount or a private interview at a friendly house. Each use leaves a dated record for Teyrus."
+        "text": "{ref:character/boronias} — A high elf paladin, Legion veteran and sworn Reclaimer. Ask what relic he could never bring himself to destroy. Give his divided loyalties to a player character if he is absent. Start with {ref:background/reclaimer-errant} and {ref:subclass/oath-of-the-reclaimer}. His field seal buys one night of shelter, a fresh mount or a private interview at a friendly house. Each use leaves a dated record for Teyrus.",
+        "chapters": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "name": "Ilyana",
         "role": "signature",
-        "text": "{ref:character/ilyana} — A local guide who wants everyone paid and everyone home. She calls for retreat before the scholar does. For a quick NPC profile use {ref:creature/warrior-veteran}. Pay her in advance and she scouts the exit before entering a room. Conceal a curse from her and she puts the next payment in the hands of the porters."
+        "text": "{ref:character/ilyana} — A local guide who wants everyone paid and everyone home. She calls for retreat before the scholar does. For a quick NPC profile use {ref:creature/warrior-veteran}. Pay her in advance and she scouts the exit before entering a room. Conceal a curse from her and she puts the next payment in the hands of the porters.",
+        "chapters": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "name": "Zira",
         "role": "signature",
-        "text": "A hunting hound who smells the curse before it speaks. Let her refuse a familiar hand when it carries a tainted keepsake. Use {ref:creature/mastiff} and give her a way out of danger. Give her a strip of cloth from a missing sailor. At a fork she follows the living scent and lies flat before a voice without a body. After the powder fight she expects bacon from every watch."
+        "text": "A hunting hound who smells the curse before it speaks. Let her refuse a familiar hand when it carries a tainted keepsake. Use {ref:creature/mastiff} and give her a way out of danger. Give her a strip of cloth from a missing sailor. At a fork she follows the living scent and lies flat before a voice without a body. After the powder fight she expects bacon from every watch.",
+        "chapters": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "name": "Edrath the Grey",
         "role": "signature",
-        "text": "{ref:character/edrath-the-grey} — An exiled wizard who wants a record of the lattice before it falls. He can reverse its marks if someone buys him time. For a quick NPC profile use {ref:creature/mage}. He will risk his journal to pull the dog clear of a surge. Ask who saves his notes. If they wash away, recovering a lost rubbing gives him a reason to trust a former enemy."
+        "text": "{ref:character/edrath-the-grey} — An exiled wizard who wants a record of the lattice before it falls. He can reverse its marks if someone buys him time. For a quick NPC profile use {ref:creature/mage}. He will risk his journal to pull the dog clear of a surge. Ask who saves his notes. If they wash away, recovering a lost rubbing gives him a reason to trust a former enemy.",
+        "chapters": [
+          1,
+          2,
+          3
+        ]
       },
       {
         "name": "Rahima",
         "role": "ally",
-        "text": "A priest of Oxana, Author of Mir. She will hide a relic or send a warning, but wants the party to decide whose name goes on the letter. She keeps a second ledger for families who have already buried someone. She can match a stolen voice to a petitioner even if every cargo mark has burned."
+        "text": "A priest of Oxana, Author of Mir. She will hide a relic or send a warning, but wants the party to decide whose name goes on the letter. She keeps a second ledger for families who have already buried someone. She can match a stolen voice to a petitioner even if every cargo mark has burned.",
+        "chapters": [
+          1,
+          2,
+          4
+        ]
       },
       {
         "name": "Captain Harl Veynar",
         "role": "ally",
-        "text": "Master of the Widow’s Song. He knows what it costs to leave sailors behind. He demands a signal for withdrawal before committing his crew."
+        "text": "Master of the Widow’s Song. He knows what it costs to leave sailors behind. He demands a signal for withdrawal before committing his crew.",
+        "chapters": [
+          1,
+          2,
+          4
+        ]
       },
       {
         "name": "Garrin",
         "role": "ally",
-        "text": "A deserter from the Westmarch Legion. He can recognize a comrade through a filed badge and insists on hearing the prisoner’s story."
+        "text": "A deserter from the Westmarch Legion. He can recognize a comrade through a filed badge and insists on hearing the prisoner’s story.",
+        "chapters": [
+          2,
+          3,
+          4
+        ]
       },
       {
         "name": "Sir Veynar",
         "role": "rival",
-        "text": "The Binder of Chains, a fallen officer distinct from Captain Harl. He wants a chance to make amends without answering for his victims. Help in battle earns a hearing, never an automatic pardon. At the stair he asks for a blade. Lend him a small one and he cuts a trapped climber free. Refuse and he calls the cadence instead. At home he repeats the exact terms of his surrender."
+        "text": "The Binder of Chains, a fallen officer distinct from Captain Harl. He wants a chance to make amends without answering for his victims. Help in battle earns a hearing, never an automatic pardon. At the stair he asks for a blade. Lend him a small one and he cuts a trapped climber free. Refuse and he calls the cadence instead. At home he repeats the exact terms of his surrender.",
+        "chapters": [
+          3,
+          4
+        ]
       },
       {
         "name": "Sareth",
         "role": "rival",
-        "text": "A salt merchant whose bills of lading turn a human body into a unit of freight. Offer her a rival’s route and she may sacrifice a shipment to keep her fleet."
+        "text": "A salt merchant whose bills of lading turn a human body into a unit of freight. Offer her a rival’s route and she may sacrifice a shipment to keep her fleet.",
+        "chapters": [
+          1
+        ]
       },
       {
         "name": "Sister Yanna",
         "role": "ally",
-        "text": "Keeper of the tidepool of Morgannon, the Wavebringer. She reads wake patterns in wax and will shelter a witness who gives up a secret to the tide."
+        "text": "Keeper of the tidepool of Morgannon, the Wavebringer. She reads wake patterns in wax and will shelter a witness who gives up a secret to the tide.",
+        "chapters": [
+          1
+        ]
       },
       {
         "name": "Nahlus ben Orien",
         "role": "ally",
-        "text": "A scholar from Meroth determined to publish the first translation of the debt tablets. Give him a rubbing and he finds the same word on both sides of a contract. It means either master or captive, depending on who reads it aloud."
+        "text": "A scholar from Meroth determined to publish the first translation of the debt tablets. Give him a rubbing and he finds the same word on both sides of a contract. It means either master or captive, depending on who reads it aloud.",
+        "chapters": [
+          1,
+          4
+        ]
       },
       {
         "name": "Sahim al-Jawhar",
         "role": "rival",
-        "text": "A freight broker who pockets the wages of missing porters. He will arrange a private meeting with Sareth to keep a signed receipt out of the customs yard. Confront him in public and he calls for the guards himself."
+        "text": "A freight broker who pockets the wages of missing porters. He will arrange a private meeting with Sareth to keep a signed receipt out of the customs yard. Confront him in public and he calls for the guards himself.",
+        "chapters": [
+          1
+        ]
       },
       {
         "name": "Councilman Jorath Deyne",
         "role": "rival",
-        "text": "A patron who wants his name on the expedition’s banner. Offer him the first toast at the homecoming and he pays the widows. Let him choose the speakers and the crew never gets to tell the Council what happened."
+        "text": "A patron who wants his name on the expedition’s banner. Offer him the first toast at the homecoming and he pays the widows. Let him choose the speakers and the crew never gets to tell the Council what happened.",
+        "chapters": [
+          2
+        ]
       },
       {
         "name": "Landing detail",
         "role": "ally",
-        "text": "Two hands from the Widow’s Song go ashore with Garrin. One wants to earn a berth as pilot and marks a safe channel. The other will carry a wounded stranger back to the boat even if ordered to hold the line."
+        "text": "Two hands from the Widow’s Song go ashore with Garrin. One wants to earn a berth as pilot and marks a safe channel. The other will carry a wounded stranger back to the boat even if ordered to hold the line.",
+        "chapters": [
+          2
+        ]
       },
       {
         "name": "Marrek",
         "role": "rival",
-        "text": "The harbormaster wants the night duty kept off the public books. Show him a stamped jar in private and he will certify the impression. Give him a crowd and he demands a warrant."
+        "text": "The harbormaster wants the night duty kept off the public books. Show him a stamped jar in private and he will certify the impression. Give him a crowd and he demands a warrant.",
+        "chapters": [
+          1
+        ]
       },
       {
         "name": "Torren Velas",
         "role": "ally",
-        "text": "A merchant with a cellar full of rum and no desire to offend the Council. He accepts a witnessed transfer at the shrine. He keeps a second receipt tucked into the bung of the last cask."
+        "text": "A merchant with a cellar full of rum and no desire to offend the Council. He accepts a witnessed transfer at the shrine. He keeps a second receipt tucked into the bung of the last cask.",
+        "chapters": [
+          2
+        ]
       },
       {
         "name": "Lord Rhovan Trellith",
         "role": "rival",
-        "text": "The Cindrel collector wants first claim on the recovered silver. He offers a private viewing of the original loan register if the shard stays in his house overnight."
+        "text": "The Cindrel collector wants first claim on the recovered silver. He offers a private viewing of the original loan register if the shard stays in his house overnight.",
+        "chapters": [
+          4
+        ]
       },
       {
         "name": "Teyrus",
         "role": "rival",
-        "text": "The archivist fears the blank spaces in his register more than the names. Offer him a receipt for a missing shipment and he identifies the hand that cut out its page."
+        "text": "The archivist fears the blank spaces in his register more than the names. Offer him a receipt for a missing shipment and he identifies the hand that cut out its page.",
+        "chapters": [
+          4
+        ]
       },
       {
         "name": "Commander Serathis",
         "role": "rival",
-        "text": "The commander wants the Creeping Marsh rolls sealed until the veterans are paid. A service disk secures an audience. A living deserter makes him insist on a closed door."
+        "text": "The commander wants the Creeping Marsh rolls sealed until the veterans are paid. A service disk secures an audience. A living deserter makes him insist on a closed door.",
+        "chapters": [
+          4
+        ]
       }
     ],
     "lore": [
       {
         "title": "Before the Binding",
+        "kind": "world",
         "text": "Kharaxis was here before the first settlers. It filled their nets and sheltered their ships, intending to rule the empire they built. They discovered the source of their good fortune and enslaved it for centuries. It answered by binding the people to itself for millennia."
       },
       {
         "title": "A century of waves",
+        "kind": "world",
         "text": "The old capital drowned a street at a time in a hundred years of tsunamis. Show an upstairs quay built long after the ground floor filled. The Order’s account of a single cursed relic mistakes one link for the whole catastrophe."
       },
       {
         "title": "Mir and the seven towers",
+        "kind": "world",
         "text": "The Goldarim carries raw Mir from the Netherweald to The Silver City. Oxana, Author of Mir, gave mortals a way to read its currents. Seven districts harness them. Illusion belongs to the Library District. The city banned necromancy after Esperon fell."
       },
       {
         "title": "The Reclaimers",
+        "kind": "world",
         "text": "Paladins and wizards carry dangerous finds to vaults in The Silver City. A field seal proves access to the stores. Even a perfect impression cannot tell you whether its owner sold a relic, lost it or tried to save it."
       },
       {
         "title": "Signs of the lattice",
+        "kind": "world",
         "text": "Spirals mark places where the Watcher listens. The chain and eye mark a human command. Let the party test the distinction. A dark node stops answering orders, but an isolated fragment can still speak."
       },
       {
         "title": "Three proofs",
+        "kind": "table",
         "text": "Black chain shows the method, the silver shard shows the break, and the ledger names the beneficiaries. A living witness can explain one missing proof. Leave House Cindrel, the archivist and the Legion commander open to investigation."
       },
       {
         "title": "The drowned ranks",
+        "kind": "table",
         "text": "A {ref:creature/drowned-thrall} answers a signal. A {ref:creature/chainbound-thrall} is fixed to its post. A cut tether puts either one to rest without a death burst. At the beacon, expose the anchor of the {ref:creature/abyssal-node-guardian} before attacking its shell."
       },
       {
         "title": "Beyond the Tower",
+        "kind": "table",
         "text": "Keep these threats in reserve for a stronger company. A {ref:creature/leviathan-spawn-of-kharaxis} can empty the harbor in a breath. A {ref:creature/chainbearer-of-kharaxis} with a full lattice commands entire districts. At the Crown the party faces only a projection. Use {ref:creature/kharaxis-the-bound-abyss} itself if a later expedition descends beneath the foundations."
       },
       {
         "title": "Relics in play",
+        "kind": "table",
         "text": "Give the {ref:item/pendant-of-tides} to a scout facing the street tethers. The {ref:item/circlet-of-the-drowned} opens the submerged temple approach. Forging {ref:item/the-unbinding-force} lets one hero break the Rune while the others cover the stairs."
       },
       {
         "title": "A small company",
+        "kind": "table",
         "text": "Give each player one decision for a companion at the start of a scene. A companion can cover a retreat, secure an object or hold a ritual station. In a solo game, let the guide and the scholar act alongside the knight. Keep the two sailors with the boat unless called. Begin with two common {ref:item/potions-of-healing} in the saddlebag and ask who carries them after the horses stay behind."
       },
       {
         "title": "Three claims on every relic",
+        "kind": "table",
         "text": "At the first surrender, ask a Reclaimer to name the safest home for the find. A keeper wants it sealed. A scholar wants a working example. A collector wants its power used before the enemy returns. Record the name of the person overruled. When the recall arrives, that person has written the terms. Let the party meet those terms, expose the author or send a witness in their place."
       },
       {
         "title": "Boronias on watch",
+        "kind": "table",
         "text": "Use these as preparation choices when the caster has access to them. The elf can trade *{ref:spell/fire-bolt}* for *{ref:spell/ember-of-reclamation}* to mark the route out. On the road use *{ref:spell/find-steed}* to keep pace with couriers. Before an assault choose between *{ref:spell/bless}* for the landing detail and *{ref:spell/magic-weapon}* for a scout. At the fire, weigh *{ref:spell/cure-wounds}* against ten quiet minutes for *{ref:spell/prayer-of-healing}*. On the far shore, a diamond reserved for *{ref:spell/revivify}* is a promise to the crew. Ask whose name stands first."
       },
       {
         "title": "The exile’s notebook",
+        "kind": "table",
         "text": "Choose a task for {ref:character/edrath-the-grey} before each departure. At the docks use *{ref:spell/mage-hand}* to lift the wet page and *{ref:spell/prestidigitation}* to dry it. With time for rituals, *{ref:spell/comprehend-languages}* reads the old contract and *{ref:spell/identify}* tests the clasp. In the caves use *{ref:spell/light}* on a floating chip or *{ref:spell/minor-illusion}* to imitate the signal.\n\nFor a dangerous watch prepare *{ref:spell/mage-armor}* before taking post. Reserve a slot for *{ref:spell/shield}* or set up *{ref:spell/mirror-image}* before crossing open stone. At the gate *{ref:spell/ray-of-frost}* slows a runner and *{ref:spell/scorching-ray}* can divide its bolts among the sentries. Warn the powder crew before using *{ref:spell/fireball}* near their stores."
       },
       {
         "title": "Magic before witnesses",
+        "kind": "table",
         "text": "At the forge let a companion offer *{ref:spell/guidance}* before the prayer. A jailer might use *{ref:spell/command}* to make a guard drop a key, but a coerced confession costs the Council’s trust. Ask the witnesses whether they will speak inside a *{ref:spell/zone-of-truth}*. Record who could hear the questions.\n\nFor the inquiry in the capital, a temple escort can prepare *{ref:spell/hold-person}* to stop a fleeing clerk or *{ref:spell/spirit-guardians}* to defend the archive door. A caster using *{ref:spell/locate-object}* must decide whether to seek the chest or the ledger inside it."
       }
     ],
     "hexCrawl": {
-      "guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a route and add the miles on its connecting lines. Distances marked ≈ are estimates. Divide the overland miles by the miles per hex at your table’s scale. Carry a partial hex forward when the party continues along the route. Use a square grid in towns and ruins. Handle the sea crossing aboard ship, outside the crawl.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log.",
-      "risk": [
-        "A shelter bears a friendly watch mark.",
-        "An abandoned pack holds a warning.",
-        "A frightened scout demands a password.",
-        "A lookout starts signaling the nearest camp.",
-        "A bound patrol cuts off the way back.",
-        "A bearer gives the order to take a captive."
-      ],
-      "chaos": [
-        "A missing witness returns with a safe route.",
-        "A dropped token identifies a patron.",
-        "The wind holds steady.",
-        "A bell marks the watch.",
-        "The tide spoils an unprotected supply.",
-        "A familiar voice gives a false order to an ally."
-      ]
+      "guide": "Use {ref:variant-rule/3d6-hex-crawl} on the Goldarim road, the Haven trails, the exposed Coast and the upland circuit. Choose a route and add the miles on its connecting lines. Distances marked ≈ are estimates. Divide the overland miles by the miles per hex at your table’s scale. Carry a partial hex forward when the party continues along the route. Use a square grid in towns and ruins. Handle the sea crossing aboard ship, outside the crawl.\n\nAt each new stop, ask three players for Terrain, Risk and Chaos. Carry one detail forward from the last hex. Use the nearest end of a table for modified totals outside 1–6. Repeated faces in the same column earn a combination. Give the first repeat a clue, the next a lost ally, then a chance to change a faction’s allegiance or the fate of the Coast. For a hex passed through at speed, read a Terrain roll only and leave it out of the journey log."
     }
   },
   "meta": {

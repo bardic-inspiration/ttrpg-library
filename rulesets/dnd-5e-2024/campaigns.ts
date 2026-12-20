@@ -1,22 +1,22 @@
 import type { Issue, LinkedLibrary, LinkTarget } from '../module.ts';
 import type { CampaignStats, DerivedCampaign, DerivedModule, MapStats, ModuleStats } from './types.ts';
 
-/** A shared chapter keeps its first position, even when two arcs converge on it. */
-export const campaignChapters = (stats: CampaignStats) => [...new Set(stats.arcs.flatMap((arc) => arc.modules.map(({ ref }) => ref)))];
+/** A shared module keeps its first position, even when two chapters converge on it. */
+export const campaignModules = (stats: CampaignStats) => [...new Set(stats.chapters.flatMap((chapter) => chapter.modules.map(({ ref }) => ref)))];
 
-export const campaignRefs = (stats: CampaignStats) => [...stats.worlds.map(({ ref }) => ref), ...campaignChapters(stats)];
+export const campaignRefs = (stats: CampaignStats) => [...stats.worlds.map(({ ref }) => ref), ...campaignModules(stats)];
 
 /** Reading order belongs to the campaign. A module can be used in more than one. */
 export function campaignNavigation(key: string, library: LinkedLibrary): Pick<DerivedModule, 'campaigns'> {
   const campaigns = library.entries.flatMap((entry) => {
     if (entry.type !== 'campaign') return [];
     const stats = entry.stats as CampaignStats;
-    const chapters = campaignChapters(stats);
-    const index = chapters.indexOf(key);
+    const modules = campaignModules(stats);
+    const index = modules.indexOf(key);
     if (index < 0) return [];
     return [{
-      ref: `campaign/${entry.id}`, act: index + 1,
-      previous: chapters[index - 1], next: chapters[index + 1], travel: !!stats.hexCrawl,
+      ref: `campaign/${entry.id}`, number: index + 1,
+      previous: modules[index - 1], next: modules[index + 1], travel: !!stats.hexCrawl,
     }];
   });
   return campaigns.length ? { campaigns } : {};
@@ -24,7 +24,13 @@ export function campaignNavigation(key: string, library: LinkedLibrary): Pick<De
 
 export function checkCampaignLinks(stats: CampaignStats, target: LinkTarget): Issue[] {
   const issues: Issue[] = [];
-  if (campaignChapters(stats).length < 2) issues.push({ level: 'error', path: 'stats.arcs', message: 'A campaign needs at least two distinct modules.' });
+  if (campaignModules(stats).length < 2) issues.push({ level: 'error', path: 'stats.chapters', message: 'A campaign needs at least two distinct modules.' });
+  if (stats.players.max < stats.players.min) issues.push({ level: 'error', path: 'stats.players', message: 'The most players can’t be fewer than the fewest.' });
+  stats.cast?.forEach((person, i) => person.chapters?.forEach((n, j) => {
+    if (n > stats.chapters.length) {
+      issues.push({ level: 'error', path: `stats.cast[${i}].chapters[${j}]`, message: `Chapter ${n} doesn’t exist; the campaign has ${stats.chapters.length}.` });
+    }
+  }));
   stats.worlds.forEach(({ ref }, index) => {
     const map = target(ref);
     if (map && (map.stats as MapStats).scale !== 'world') {
@@ -34,10 +40,10 @@ export function checkCampaignLinks(stats: CampaignStats, target: LinkTarget): Is
   return issues;
 }
 
-/** Arcs can share a module. Walk each map once, in the parent's zone order. */
+/** Chapters can share a module. Walk each map once, in the parent's zone order. */
 export function deriveCampaign(stats: CampaignStats, library: LinkedLibrary): DerivedCampaign {
-  const chapters = campaignChapters(stats);
-  const ranges = chapters.flatMap((ref) => (library.resolve(ref)?.stats as ModuleStats | undefined)?.levels ?? []);
+  const modules = campaignModules(stats);
+  const ranges = modules.flatMap((ref) => (library.resolve(ref)?.stats as ModuleStats | undefined)?.levels ?? []);
   const children = new Map<string, string[]>();
   for (const entry of library.entries) {
     if (entry.type !== 'map') continue;
@@ -59,8 +65,45 @@ export function deriveCampaign(stats: CampaignStats, library: LinkedLibrary): De
   }
   for (const world of stats.worlds) visit(world.ref, 0);
   return {
-    modules: chapters.length,
+    modules: modules.length,
     ...(ranges.length && { levels: { min: Math.min(...ranges.map((r) => r.min)), max: Math.max(...ranges.map((r) => r.max)) } }),
     maps,
   };
+}
+
+const MAP_REF = /\bmap\/[a-z0-9]+(?:-[a-z0-9]+)*/g;
+
+/**
+ * Each map's chapters (1-based): the chapters whose modules show the map in a `map` part or name it in
+ * a ref, through their contained arrangements, or show a map below it in the `within` tree.
+ */
+export function mapChapters(stats: CampaignStats, library: LinkedLibrary): Map<string, number[]> {
+  const parent = new Map<string, string>();
+  for (const entry of library.entries) {
+    const within = entry.type === 'map' ? (entry.stats as MapStats).within : undefined;
+    if (within) parent.set(`map/${entry.id}`, within.ref);
+  }
+  const found = new Map<string, Set<number>>();
+  stats.chapters.forEach((chapter, index) => {
+    const shown = new Set<string>();
+    const seen = new Set<string>();
+    const walk = (ref: string) => {
+      const target = seen.has(ref) ? undefined : library.resolve(ref);
+      seen.add(ref);
+      if (!target) return;
+      for (const [map] of JSON.stringify(target.stats).matchAll(MAP_REF)) shown.add(map);
+      for (const part of (target.stats as { parts?: { part: string; arrangement?: { ref: string } }[] }).parts ?? []) {
+        if (part.part === 'arrangement' && part.arrangement) walk(part.arrangement.ref);
+      }
+    };
+    for (const { ref } of chapter.modules) walk(ref);
+    for (const map of shown) {
+      const up = new Set<string>();
+      for (let ref: string | undefined = map; ref && !up.has(ref); ref = parent.get(ref)) {
+        up.add(ref);
+        found.set(ref, (found.get(ref) ?? new Set()).add(index + 1));
+      }
+    }
+  });
+  return new Map([...found].map(([ref, chapters]) => [ref, [...chapters].sort((a, b) => a - b)]));
 }

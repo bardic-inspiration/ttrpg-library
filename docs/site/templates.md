@@ -22,13 +22,14 @@ The templates that render every entry, their parts, and the difficulty calculato
   from the registry's `template`, falling back to `generic`. The generic lines render a ref as its
   target's name, linked to its page or rules anchor; a rules page renders a primitive's `stats` with
   the same lines.
-- The `campaign-page` template combines a linked atlas, an act timeline for
-  each story arc, the cast, lore and optional overland travel. A map with
+- The `campaign-page` template combines a linked atlas, a module timeline
+  for each chapter, the cast, lore and optional overland travel. A map with
   `hexTerrain` shows its D6 table on its own page. The campaign travel tool
   links to the selected map in a new tab so the DM can check distances
-  while keeping the current journey open. It uses the same tables and
-  tracks consecutive rolls while the page is open.
-  Print, capture and previews show the tables with no controls.
+  while keeping the current journey open. Terrain gives the variant's
+  spatial relationship with the map's scenery; Risk and Chaos are scores.
+  It tracks consecutive rolls while the page is open. Print, capture and
+  previews show the Terrain tables with no controls.
 - **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
   ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived
   values, and its refs; `props` may return a list to render the part once per item, `when` hides it,
