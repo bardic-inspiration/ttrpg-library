@@ -1,0 +1,223 @@
+// @vitest-environment happy-dom
+// The submissions provider contract (docs/site/user-library.md#submissions), run against any adapter `make` builds over a
+// user library, and `entryStatus` over every slot and submission combination.
+import { describe, expect, it } from 'vitest';
+import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { createLocalSubmissionsProvider } from '#site/lib/submissions/local-provider.ts';
+import type { SubmissionsProvider } from '#site/lib/submissions/provider.ts';
+import { entryStatus } from '#site/lib/submissions/status.ts';
+import type { Submission } from '#site/lib/submissions/types.ts';
+import { createLocalUserLibraryProvider } from '#site/lib/user-library/local-provider.ts';
+import type { UserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import type { Slot, UserEntry } from '#site/lib/user-library/types.ts';
+import { fixtures } from '../create/helpers.ts';
+
+const troll = fixtures.find((f) => f.id === 'troll')!.entry;
+const KEY = 'dnd-5e-2024/creature/troll';
+const pip: UserProfile = { id: 'demo-user', username: 'pip', displayName: 'Pip', role: 'user', bio: '', createdAt: '' };
+const sable: UserProfile = { id: 'demo-moderator', username: 'sable', displayName: 'Sable', role: 'moderator', bio: '', createdAt: '' };
+
+function memory(): StorageBackend {
+  const map = new Map<string, string>();
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: (k) => void map.delete(k) };
+}
+function ticking(): () => Date {
+  let t = Date.parse('2026-01-01T00:00:00Z');
+  return () => new Date((t += 60_000));
+}
+const slot = (name = troll.name, id = 'troll'): Slot => ({ entry: { ...(troll as Entry), id, name }, components: [] });
+
+interface World {
+  subs: SubmissionsProvider;
+  lib: UserLibraryProvider;
+  as: (u: UserProfile | null) => void;
+}
+
+/** A user library and a submissions store that read the same signed-in profile and clock. */
+function world(): World {
+  let who: UserProfile | null = pip;
+  const now = ticking();
+  let subs: SubmissionsProvider;
+  const lib = createLocalUserLibraryProvider({
+    store: memory(),
+    scope: () => (who ? { kind: 'user', userId: who.id } : { kind: 'guest' }),
+    now,
+    submissions: () => subs.getSnapshot(),
+  });
+  subs = createLocalSubmissionsProvider({ store: memory(), currentUser: () => who, userLibrary: () => lib, now });
+  return { subs, lib, as: (u) => void (who = u) };
+}
+
+async function savedEntry(w: World, name = troll.name, key = KEY): Promise<void> {
+  await w.lib.autosave(key, slot(name, key.split('/').pop()));
+  await w.lib.save(key);
+}
+const record = (w: World, key = KEY): UserEntry => w.lib.getSnapshot().find((r) => r.id === key)!;
+const statusOf = (w: World, key = KEY) => entryStatus(record(w, key), w.subs.getSnapshot().filter((s) => s.userEntryId === key).sort((a, b) => b.version - a.version)[0]).status;
+const kinds = (w: World) => w.subs.getEvents().map((e) => e.kind);
+const OK = { problems: 0, policyChecked: true };
+
+describe('submissions provider contract (local adapter)', () => {
+  it('submit snapshots the saved slot as pending version 1 and logs it', async () => {
+    const w = world();
+    await savedEntry(w);
+    await w.lib.autosave(KEY, slot('Working copy'));
+    const res = await w.subs.submit(KEY, OK);
+    expect(res.ok && res.submission).toMatchObject({ userEntryId: KEY, ownerUsername: 'pip', version: 1, kind: 'new', status: 'pending', name: troll.name });
+    expect(res.ok && res.submission.entry.entry.name).toBe(troll.name);
+    expect(kinds(w)).toEqual(['submitted']);
+    expect(statusOf(w)).toBe('pending');
+  });
+
+  it('refuses every blocked submit with its code and changes nothing', async () => {
+    const w = world();
+    await w.lib.autosave(KEY, slot());
+    expect(await w.subs.submit(KEY, OK)).toEqual({ ok: false, code: 'no-saved' });
+    await w.lib.save(KEY);
+    expect(await w.subs.submit(KEY, { problems: 2, policyChecked: true })).toEqual({ ok: false, code: 'problems' });
+    expect(await w.subs.submit(KEY, { problems: 0 })).toEqual({ ok: false, code: 'policy' });
+    expect(await w.subs.submit('dnd-5e-2024/creature/none', OK)).toEqual({ ok: false, code: 'not-owner' });
+    w.as(null);
+    expect(await w.subs.submit(KEY, OK)).toEqual({ ok: false, code: 'guest' });
+    w.as(pip);
+    await w.subs.submit(KEY, OK);
+    expect(await w.subs.submit(KEY, OK)).toEqual({ ok: false, code: 'already-pending' });
+    expect(w.subs.getSnapshot()).toHaveLength(1);
+  });
+
+  it('never changes a snapshot after it is taken; resubmit sends the working copy as version n+1', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const v1 = first.ok ? first.submission : (undefined as never);
+    await w.lib.autosave(KEY, slot('Troll, revised'));
+    const second = await w.subs.resubmit(v1.id, { problems: 0 });
+    expect(second.ok && second.submission).toMatchObject({ version: 2, status: 'pending' });
+    expect(second.ok && second.submission.entry.entry.name).toBe('Troll, revised');
+    const old = w.subs.getSnapshot().find((s) => s.id === v1.id)!;
+    expect(old.entry).toEqual(v1.entry);
+    expect(old.status).toBe('withdrawn');
+    expect(kinds(w)).toEqual(['submitted', 'resubmitted']);
+    expect(await w.subs.resubmit(v1.id, { problems: 0 })).toEqual({ ok: false, code: 'wrong-status' });
+    expect(await w.subs.resubmit(second.ok ? second.submission.id : '', { problems: 1 })).toEqual({ ok: false, code: 'problems' });
+  });
+
+  it('submit again after a rejection starts the next version and keeps the rejected one', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    // A rejection as the moderator's side writes it (#881).
+    const raw = w.subs.getSnapshot().map((s): Submission => (s.id === id ? { ...s, status: 'rejected', decidedBy: 'sable' } : s));
+    const again = await rejectThen(w, raw, id);
+    expect(again.ok && again.submission.version).toBe(2);
+    expect(w.subs.getSnapshot().find((s) => s.id === id)!.status).toBe('rejected');
+  });
+
+  it('withdraw returns a pending entry to Saved, and it can be submitted again', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    w.as(sable);
+    expect(await w.subs.withdraw(id)).toEqual({ ok: false, code: 'not-author' });
+    w.as(pip);
+    expect((await w.subs.withdraw(id)).ok).toBe(true);
+    expect(statusOf(w)).toBe('saved');
+    expect(await w.subs.withdraw(id)).toEqual({ ok: false, code: 'wrong-status' });
+    const again = await w.subs.submit(KEY, OK);
+    expect(again.ok && again.submission.version).toBe(2);
+    expect(kinds(w)).toEqual(['submitted', 'withdrawn', 'submitted']);
+  });
+
+  it('unpublish is approved with no moderator, only on a published entry, and an update submits as kind update', async () => {
+    const w = world();
+    await savedEntry(w);
+    expect(await w.subs.unpublish(KEY)).toEqual({ ok: false, code: 'not-published' });
+    const before = record(w);
+    await w.lib.remove(KEY);
+    await w.lib.restore({ ...before, publishedKey: KEY });
+    expect(statusOf(w)).toBe('published');
+    const update = await w.subs.submit(KEY, OK);
+    expect(update.ok && update.submission.kind).toBe('update');
+    await w.subs.withdraw(update.ok ? update.submission.id : '');
+    expect(statusOf(w)).toBe('published');
+    const res = await w.subs.unpublish(KEY);
+    expect(res.ok && res.submission).toMatchObject({ kind: 'unpublish', status: 'approved' });
+    expect(res.ok && res.submission.decidedBy).toBeUndefined();
+    expect(statusOf(w)).toBe('unpublishing');
+    expect(kinds(w).at(-1)).toBe('unpublish');
+  });
+
+  it('reply adds the owner’s event, and refuses empty or long text and other profiles', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    const id = first.ok ? first.submission.id : '';
+    expect(await w.subs.reply(id, '   ')).toEqual({ ok: false, code: 'too-short' });
+    expect(await w.subs.reply(id, 'x'.repeat(2001))).toEqual({ ok: false, code: 'too-long' });
+    w.as(sable);
+    expect(await w.subs.reply(id, 'Hi')).toEqual({ ok: false, code: 'not-author' });
+    w.as(pip);
+    expect((await w.subs.reply(id, '  Fixed the CR.  ')).ok).toBe(true);
+    expect(w.subs.getEvents().at(-1)).toMatchObject({ kind: 'reply', body: 'Fixed the CR.', actorName: 'pip' });
+  });
+
+  it('gives a new entry whose id is taken the next free id, in the snapshot and the user entry', async () => {
+    const w = world();
+    await savedEntry(w);
+    const res = await w.subs.submit(KEY, { ...OK, libraryIds: ['troll', 'troll-2'] });
+    expect(res.ok && res.submission).toMatchObject({ entryId: 'troll-3', userEntryId: `${KEY}-3` });
+    expect(res.ok && res.submission.entry.entry.id).toBe('troll-3');
+    expect(w.lib.getSnapshot().map((r) => r.id)).toEqual([`${KEY}-3`]);
+    expect(w.subs.getEvents()[0]!.body).toBe('id: troll → troll-3');
+  });
+
+  it('keeps a submitted or published entry from being deleted', async () => {
+    const w = world();
+    await savedEntry(w);
+    await w.subs.submit(KEY, OK);
+    expect(await w.lib.remove(KEY)).toEqual({ ok: false, code: 'submitted' });
+    expect(w.lib.getSnapshot()).toHaveLength(1);
+  });
+});
+
+/** Writes a rejected version straight into the store the adapter reads, then submits again. */
+async function rejectThen(w: World, submissions: Submission[], id: string) {
+  // The local adapter re-reads storage on every call, so a test can stand in for the moderator by writing it.
+  const events = w.subs.getEvents();
+  const store = memory();
+  store.setItem('ttrpg-library:submissions', JSON.stringify({ submissions, events }));
+  const rejected = createLocalSubmissionsProvider({ store, currentUser: () => pip, userLibrary: () => w.lib });
+  const res = await rejected.resubmit(id, { problems: 0 });
+  Object.assign(w, { subs: rejected });
+  return res;
+}
+
+describe('entryStatus', () => {
+  const base: UserEntry = {
+    id: KEY, ownerId: 'demo-user', ruleset: 'dnd-5e-2024', type: 'creature', entryId: 'troll', name: 'Troll',
+    working: null, workingAt: null, saved: slot(), savedAt: '2026-01-02', license: 'CC-BY-4.0',
+  };
+  const sub = (status: Submission['status'], kind: Submission['kind'] = 'new'): Submission => ({
+    id: 'sub-1', userEntryId: KEY, ownerId: 'demo-user', ownerUsername: 'pip', ruleset: 'dnd-5e-2024', type: 'creature', entryId: 'troll', name: 'Troll',
+    version: 1, kind, entry: slot(), status, submittedAt: '2026-01-03',
+  });
+  it.each([
+    [{ saved: null, savedAt: null, working: slot(), workingAt: '2026-01-01' }, undefined, 'draft', false],
+    [{}, undefined, 'saved', false],
+    [{ working: slot('New'), workingAt: '2026-01-05' }, undefined, 'saved', true],
+    [{}, sub('pending'), 'pending', false],
+    [{}, sub('changes_requested'), 'changes_requested', false],
+    [{}, sub('approved'), 'approved', false],
+    [{}, sub('approved', 'unpublish'), 'unpublishing', false],
+    [{}, sub('rejected'), 'rejected', false],
+    [{}, sub('withdrawn'), 'saved', false],
+    [{ publishedKey: KEY }, sub('published'), 'published', false],
+    [{ publishedKey: KEY }, sub('withdrawn', 'update'), 'published', false],
+    [{}, sub('unpublished', 'unpublish'), 'saved', false],
+  ] as const)('reads %o with %o as %s', (patch, latest, status, unsaved) => {
+    expect(entryStatus({ ...base, ...patch } as UserEntry, latest)).toEqual({ status, unsaved });
+  });
+});

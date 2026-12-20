@@ -24,9 +24,23 @@ entry's id is fixed when its record is created.
 
 ### Status
 
-`entryStatus` (`site/src/lib/submissions/status.ts`) is the only place a status is read off records; no status is stored. A record
-with no saved slot is a **draft**; one with a saved slot is **saved**. A saved entry whose working copy is newer than its saved one
-also reads `unsaved: true` (**Unsaved changes**), a flag on the row rather than a state.
+`entryStatus(record, latest?)` (`site/src/lib/submissions/status.ts`) is the only place a status is read off records; no status is
+stored on a user entry or written into an entry. It reads the record's slots and its latest submission (`latestSubmission`, the
+highest version for the record):
+
+| Status | When |
+|---|---|
+| Draft | No saved slot |
+| Saved | A saved slot, and no submission in review: none, withdrawn, or unpublished |
+| Pending review | The latest submission is `pending` |
+| Changes requested | The latest is `changes_requested` |
+| Approved | The latest is `approved`, a new entry or an update |
+| Unpublishing | The latest is an `approved` unpublish |
+| Published | The record has a `publishedKey`, and nothing newer is in review |
+| Rejected | The latest is `rejected` |
+
+A saved entry whose working copy is newer than its saved one also reads `unsaved: true` (**Unsaved changes**), a flag on the row
+rather than a state.
 
 ### The provider
 
@@ -74,10 +88,24 @@ toast says "Moved <n> drafts into your library" when any moved.
   (`groupForks`). Each line is the type swatch, the name, the type and "autosaved 4 min ago", and a quiet × that deletes
   the draft with **Undo** on the toast for 5 seconds; Undo puts the record back unchanged (`restore`). With none: "No
   drafts. Anything you start in a create form appears here."
-- **Entries** ("saved by you"): records with a saved slot, newest change first, each an `EntryRow` of the `ledger` variant
-  with its type and "saved <time>", or "Unsaved changes", under the name, a status `Tag`, a primary action, and a ⋯ `Menu`.
-  A saved entry's primary is **Submit** (not yet offered), its menu Edit, Make a copy (`fork`), and Delete with Undo; with
-  unsaved changes the primary is **Edit** and the menu Discard changes with Undo.
+- **Entries** ("saved by you"): records with a saved slot, newest change first (a slot or any event of its submissions),
+  each an `EntryRow` of the `ledger` variant with its type and a line under the name, a status `Tag`, a primary action, a ⋯
+  `Menu`, and a panel under the row for the Submit step or the thread:
+
+  | Status | Line | Primary | Menu |
+  |---|---|---|---|
+  | Saved | saved <time> | **Submit** | Edit, Make a copy, Delete (Undo) |
+  | Saved, unsaved changes | Unsaved changes | **Edit** | Discard changes (Undo), Submit last saved |
+  | Pending review | v<n> submitted <time> | **Withdraw** (Undo submits it again) | View submitted version |
+  | Changes requested | <n> comments ▾ (opens the thread and Reply) | **Resubmit** | Edit, View submitted version |
+  | Approved | In the next release; it appears in the Library once that release is merged | | View submitted version |
+  | Published | published <time> | **View** (the live page) | Edit, Submit an update, Unpublish |
+  | Unpublishing | Leaves the Library in the next release, and stays here as Saved | | |
+  | Rejected | Reason ▾ (opens the thread) | **Submit again** | Delete (Undo) |
+
+  Submit is disabled while the validator finds problems in the saved slot, and the line links "<n> problems" to the form;
+  Resubmit and Submit again are disabled likewise for the slot they would send. The counts are the create page's checks
+  ([create.md](create.md#problems)), run on the page with the same `check.json` bundle (`use-problems.ts`).
 - **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
   each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
   with these filters."
@@ -90,6 +118,69 @@ toast says "Moved <n> drafts into your library" when any moved.
 `view.ts` works out the lists, counts, filters, and the published link; the page only lays them out. The sidebar,
 the account menu, the drawer, and `/profile/` link to the page ([auth.md](auth.md#shell-controls-and-profile-page),
 [shell.md](shell.md#contents-sidebar)).
+
+### Submissions
+
+`Submission` (`site/src/lib/submissions/types.ts`) is one version of a user entry sent to the moderators: the user entry's key,
+the owner and their username (the `author` a published entry carries), the ruleset, type, entry id, and name, the `version`,
+the `kind` (`new`, `update` of a published entry, or `unpublish`), the snapshot `entry` (a slot, which never changes after it is
+taken), its `status` (`pending`, `changes_requested`, `approved`, `published`, `unpublished`, `rejected`, `withdrawn`),
+`submittedAt`, and once decided `decidedBy` and `decidedAt`. `SubmissionEvent` is one append-only line of the thread: who, what
+(`submitted`, `resubmitted`, `comment`, `reply`, `changes_requested`, `approved`, `rejected`, `withdrawn`, `unpublish`, `dropped`,
+`published`, `unpublished`), an optional body, and when.
+
+`SubmissionsProvider` (`site/src/lib/submissions/provider.ts`) follows the user library's contract: `getSnapshot`, `getEvents`,
+`subscribe`, and async mutations returning `{ ok: true, submission }` or `{ ok: false, code }`. The author's mutations:
+
+- `submit(key, { problems, policyChecked, libraryIds })` snapshots the saved slot as `pending`, version 1 or the previous + 1,
+  kind `new` or, for a published entry, `update`, and logs `submitted`. A new entry whose id the library or another submission
+  in review holds takes the next free id (`-2`, `-3`) in the snapshot and the user entry alike, and the event's body says so.
+- `resubmit(id, { problems })` on the latest submission, while `pending`, `changes_requested`, or `rejected`, sends the working
+  slot, else the saved one, as the next version and logs `resubmitted`. A pending or changes-requested version it replaces
+  becomes `withdrawn` and keeps its snapshot; a rejected one keeps its decision.
+- `withdraw(id)` takes a `pending` submission back (`withdrawn`); the entry reads Saved again.
+- `unpublish(key)` creates an `unpublish` submission already `approved`, with no moderator, and logs `unpublish`.
+- `reply(id, body)` adds the owner's `reply`.
+
+The local adapter (`local-provider.ts`) keeps every submission and event in one browser-wide key, `ttrpg-library:submissions`,
+shared by every profile and not partitioned, as the reviews are ([reviews.md](reviews.md#the-store)), so a demo moderator sees a
+demo author's submission. Its storage is wrapped, a record that fails the shape check is dropped, and changes in another tab
+reach `useSubmissions()`.
+
+### Submission rules
+
+`site/src/lib/submissions/rules.ts` holds the gates, and the providers enforce them at their boundaries:
+
+- `submitBlock`: `guest`, `not-owner`, `no-saved`, `problems` (the slot isn't clean), `already-pending` (a submission is in
+  review), `policy` (the checkbox isn't ticked).
+- `unpublishBlock`: only the owner, only while the entry is published.
+- `textProblem`: a reply, comment, or reason is 1 to 2000 characters after trimming.
+
+`site/src/lib/user-library/rules.ts` holds `deleteBlock`, which the user library's `remove` enforces: a submitted entry
+(pending, changes requested, approved, unpublishing) withdraws first (`submitted`); a published one is unpublished, never
+deleted (`published`).
+
+### The Submit step and the thread
+
+**Submit** opens a panel under the row: "Submitting sends <name> to the moderators. Content on the site follows the content
+policy.", the checkbox "I've read the content policy", Cancel, and Submit. Submit with the box unticked moves focus to it and
+sends nothing.
+
+`SubmissionThread` (`site/src/components/submissions/`) lists every event of the entry's submissions, oldest first, each
+"@<who> <what> <when>" with its body; a moderator's event is marked. Under a Changes requested row it has a Reply box and
+"Edit the entry, then Resubmit to send version <n>."; under a Rejected row it shows the reason in the thread.
+
+### The submission view
+
+`SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
+renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values, read-only. Authors
+open it from **View submitted version**.
+
+### Content policy
+
+`/content-policy/` (`site/src/pages/content-policy.astro`) is the one home of the policy: entries published on the site keep to
+the SRD's terms and Wizards of the Coast's guidance for creators, with links to the
+[SRD](https://www.dndbeyond.com/srd) and the [Creator FAQ](https://www.dndbeyond.com/creator-faq). The Submit step links it.
 
 ## Extending
 

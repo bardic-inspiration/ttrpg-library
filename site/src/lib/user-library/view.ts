@@ -1,7 +1,8 @@
 // What the Your library page shows (docs/site/user-library.md#the-page): the drafts list, the entries ledger and its
 // filters, the counts, and the link to the author's published entries, each worked out from the records.
 import { groupForks } from '#site/lib/create/drafts.ts';
-import { entryStatus, type EntryStatus } from '#site/lib/submissions/status.ts';
+import { entryStatus, latestSubmission, type EntryStatus } from '#site/lib/submissions/status.ts';
+import type { Submission, SubmissionEvent } from '#site/lib/submissions/types.ts';
 import { changedAt, currentSlot, type UserEntry } from './types.ts';
 
 /** The ledger's filters, in their order. */
@@ -32,15 +33,24 @@ export function draftRows(records: readonly UserEntry[]): { record: UserEntry; f
   return groupForks(drafts).map(({ draft, fork }) => ({ record: draft.record, fork }));
 }
 
+/** A record's status, read with its latest submission. */
+export const statusIn = (record: UserEntry, submissions: readonly Submission[]) => entryStatus(record, latestSubmission(submissions, record.id));
+
+/** When a record last changed: its slots, or any event of its submissions. */
+export function lastChange(record: UserEntry, submissions: readonly Submission[] = [], events: readonly SubmissionEvent[] = []): string {
+  const ids = new Set(submissions.filter((s) => s.userEntryId === record.id).map((s) => s.id));
+  return events.reduce((latest, e) => (ids.has(e.submissionId) && e.at > latest ? e.at : latest), changedAt(record));
+}
+
 /** The entries (records with a saved slot), most recently changed first. */
-export function ledgerRows(records: readonly UserEntry[]): UserEntry[] {
-  return records.filter((r) => r.saved !== null).sort((a, b) => changedAt(b).localeCompare(changedAt(a)));
+export function ledgerRows(records: readonly UserEntry[], submissions: readonly Submission[] = [], events: readonly SubmissionEvent[] = []): UserEntry[] {
+  return records.filter((r) => r.saved !== null).sort((a, b) => lastChange(b, submissions, events).localeCompare(lastChange(a, submissions, events)));
 }
 
 /** How many entries each filter holds, over the entries of `type` (or all types). */
-export function filterCounts(entries: readonly UserEntry[], type = ''): Record<LedgerFilter, number> {
+export function filterCounts(entries: readonly UserEntry[], submissions: readonly Submission[], type = ''): Record<LedgerFilter, number> {
   const ofType = entries.filter((r) => type === '' || r.type === type);
-  return Object.fromEntries(LEDGER_FILTERS.map((f) => [f, ofType.filter((r) => inFilter(entryStatus(r).status, f)).length])) as Record<LedgerFilter, number>;
+  return Object.fromEntries(LEDGER_FILTERS.map((f) => [f, ofType.filter((r) => inFilter(statusIn(r, submissions).status, f)).length])) as Record<LedgerFilter, number>;
 }
 
 /** The header's counts. */

@@ -96,6 +96,9 @@
     --user-library-draft-meta-flex: 1 1 100%;
     --user-library-draft-meta-indent: calc(var(--size-swatch) + var(--space-xs));
     --user-library-draft-meta-order: 3;
+    /* Submission panels under a ledger row (docs/site/user-library.md#submissions): set in from the row's name on a wide sheet. */
+    --submission-panel-indent: 0;
+    --submission-reply-height: 5rem;
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
@@ -999,6 +1002,7 @@
       --user-library-draft-meta-flex: 0 1 auto;
       --user-library-draft-meta-indent: 0;
       --user-library-draft-meta-order: 0;
+      --submission-panel-indent: calc(var(--size-swatch) + var(--space-xs));
       --contents-position: sticky;
       --contents-block-size: 100dvb;
       --drawer-position: sticky;

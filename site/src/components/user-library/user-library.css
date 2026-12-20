@@ -149,6 +149,32 @@
   .status-tag[data-status] {
     border-color: var(--status-tag-color);
     color: var(--status-tag-color);
+    white-space: nowrap;
     --status-tag-color: var(--color-text-muted);
+  }
+
+  .status-tag[data-status='pending'],
+  .status-tag[data-status='approved'] {
+    --status-tag-color: var(--color-official);
+  }
+
+  .status-tag[data-status='changes_requested'],
+  .status-tag[data-status='unpublishing'] {
+    --status-tag-color: var(--color-homebrew);
+  }
+
+  .status-tag[data-status='rejected'] {
+    --status-tag-color: var(--color-accent);
+  }
+
+  .status-tag[data-status='published'] {
+    border-color: var(--color-confirm);
+    background: var(--color-confirm);
+    color: var(--color-on-status);
+  }
+
+  /* A row's panel toggle (comments, reason) in the row's line, in the accent. */
+  .user-library__toggle {
+    color: var(--color-accent);
   }
 }
