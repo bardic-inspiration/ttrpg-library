@@ -4,19 +4,26 @@ import Button from '#site/components/shared/Button.tsx';
 import Callout from '#site/components/shared/Callout.tsx';
 import { Checkbox, Chip } from '#site/components/shared/Controls.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
-import { axes, movement, paces, resolveHex, type DieResult, type Pace } from '../../lib/hex-crawl.ts';
+import { axes, chaosBand, movement, paces, resolveHex, riskLevel, terrainRows, type DieResult, type Pace } from '../../lib/hex-crawl.ts';
 import DieTable from './DieTable.tsx';
 import './hex-crawl.css';
 
 interface Props {
   areas: { name: string; href: string | undefined; terrain: string[] }[];
-  risk: string[];
-  chaos: string[];
+}
+
+const luck = { good: 'Good luck', none: 'No luck', bad: 'Bad luck' } as const;
+
+/** A die's reading: Terrain's relationship and scenery, Risk's level, Chaos's luck. */
+function reading({ total, relationship, scenery }: DieResult, i: number) {
+  if (i === 0) return <>{relationship!.name} · {relationship!.line}{scenery && <> <em>{scenery}</em></>}</>;
+  if (i === 1) return <>{riskLevel(total)} of 6 (Safe to Dangerous)</>;
+  return <>{luck[chaosBand(total)]}</>;
 }
 
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 
-export default function HexCrawl({ areas, risk, chaos }: Props) {
+export default function HexCrawl({ areas }: Props) {
   const id = useId();
   const [index, setIndex] = useState(0);
   const [pace, setPace] = useState<Pace>('Normal');
@@ -27,10 +34,9 @@ export default function HexCrawl({ areas, risk, chaos }: Props) {
   const area = areas[index]!;
   const { speed, modifiers } = movement(pace, mounted, exhaustion);
   const current = log.at(-1);
-  const tables = [area.terrain, risk, chaos];
   function enter(rolls: number[]) {
     setFaces(rolls);
-    setLog([...log, { name: area.name, dice: resolveHex(rolls, modifiers, tables, current?.dice) }]);
+    setLog([...log, { name: area.name, dice: resolveHex(rolls, modifiers, area.terrain, current?.dice) }]);
   }
   return (
     <div class="hex-crawl flow">
@@ -38,7 +44,7 @@ export default function HexCrawl({ areas, risk, chaos }: Props) {
         {areas.map(({ name }, i) => <Chip key={i} tone="type" pressed={i === index} onChange={() => setIndex(i)}>{name}</Chip>)}
       </div>
       <a class="ref-link" href={area.href} target="_blank" rel="noopener">View routes on {area.name} (new tab)</a>
-      <DieTable label={`${area.name} terrain`} prompts={area.terrain} />
+      <DieTable label={`${area.name} terrain`} prompts={terrainRows(area.terrain)} />
       <div class="hex-crawl__row" role="group" aria-label="Travel pace">
         <strong>Pace</strong>
         {exhaustion ? <Chip as="static">Slow</Chip> : paces.map((p) =>
@@ -62,8 +68,8 @@ export default function HexCrawl({ areas, risk, chaos }: Props) {
       </div>
       <div aria-live="polite" aria-atomic="true">
         {current && <Callout title={`Hex ${log.length} · ${current.name}`}>
-          {current.dice.map(({ face, total, prompt, streak, tier }, i) =>
-            <p key={i}><strong>{axes[i]} {face}{face !== total && ` → ${total}`}{streak > 1 && ` · ${tier} ×${streak}`}</strong> {prompt}</p>)}
+          {current.dice.map((die, i) =>
+            <p key={i}><strong>{axes[i]} {die.face}{die.face !== die.total && ` → ${die.total}`}{die.streak > 1 && ` · ${die.tier} ×${die.streak}`}</strong> {reading(die, i)}</p>)}
         </Callout>}
       </div>
       {log.length > 1 && <Details summary="Previous hexes">
@@ -71,15 +77,11 @@ export default function HexCrawl({ areas, risk, chaos }: Props) {
           {log.slice(0, -1).map(({ name, dice }, i) => (
             <li key={i}>
               <strong>{name}</strong>
-              {dice.map(({ face, prompt }, j) => <p key={j}>{axes[j]} {face} · {prompt}</p>)}
+              {dice.map((die, j) => <p key={j}>{axes[j]} {die.face} · {reading(die, j)}</p>)}
             </li>
           ))}
         </ol>
       </Details>}
-      <Details summary="Risk and Chaos tables">
-        <DieTable label="Risk" prompts={risk} />
-        <DieTable label="Chaos" prompts={chaos} />
-      </Details>
     </div>
   );
 }

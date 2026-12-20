@@ -1,7 +1,7 @@
 ---
 import type { CampaignStats, DerivedCampaign, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
-import { campaignChapters } from '#rulesets/dnd-5e-2024/campaigns.ts';
+import { campaignModules } from '#rulesets/dnd-5e-2024/campaigns.ts';
 import { entryKey } from '#lib/refs.ts';
 import { url } from '#site/lib/url.ts';
 import { campaignLines } from '../lib/campaign.ts';
@@ -19,6 +19,7 @@ import Timeline from '#site/components/templates/parts/Timeline.astro';
 import TimelineItem from '#site/components/templates/parts/TimelineItem.astro';
 import HexCrawl from './parts/HexCrawl.tsx';
 import DieTable from './parts/DieTable.tsx';
+import { terrainRows } from '../lib/hex-crawl.ts';
 
 type Props = TemplateProps;
 const { entry, derived, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded, omitIntro } = Astro.props;
@@ -32,10 +33,10 @@ const full = mode === 'screen' && !embedded;
 const anchor = (id: string) => full ? id : undefined;
 const sub = level + 1;
 const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ name: label(ref), href: href(ref), terrain: hexTerrain }] : []);
-const chapters = campaignChapters(stats);
+const modules = campaignModules(stats);
 const contents = [
   { id: 'atlas', label: 'World maps' },
-  ...stats.arcs.map((arc, i) => ({ id: `arc-${i}`, label: arc.title })),
+  ...stats.chapters.map((chapter, i) => ({ id: `chapter-${i + 1}`, label: chapter.title })),
   ...(stats.cast ? [{ id: 'cast', label: 'Key characters' }] : []),
   { id: 'lore', label: 'Lore' },
   ...(stats.hexCrawl ? [{ id: 'travel', label: 'Overland travel' }] : []),
@@ -73,29 +74,29 @@ const contents = [
       );
     })}
   </section>
-  {stats.arcs.map((arc, i) => (
-    <section class="flow" id={anchor(`arc-${i}`)}>
-      <Heading class="statblock-heading" level={sub}>{arc.title}</Heading>
-      <RulesText text={arc.objective} refs={refs} />
+  {stats.chapters.map((chapter, i) => (
+    <section class="flow" id={anchor(`chapter-${i + 1}`)}>
+      <Heading class="statblock-heading" level={sub}>{chapter.title}</Heading>
+      <RulesText text={chapter.objective} refs={refs} />
       <Timeline compact>
-        {arc.modules.map(({ ref }) => {
-          const chapter = byKey.get(ref)?.entry;
-          const range = (chapter?.stats as ModuleStats | undefined)?.levels;
+        {chapter.modules.map(({ ref }) => {
+          const module = byKey.get(ref)?.entry;
+          const range = (module?.stats as ModuleStats | undefined)?.levels;
           return (
-            <TimelineItem medal={{ top: 'Act', num: chapters.indexOf(ref) + 1 }}>
+            <TimelineItem medal={{ top: 'Module', num: modules.indexOf(ref) + 1 }}>
               <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">
                 <a class="ref-link" href={href(ref)}>{label(ref)}</a>
               </Heading>
-              {chapter && range && <>
+              {module && range && <>
                 <span class="label">{range.min === range.max ? 'Level' : 'Levels'} {levelsText(range)}</span>
-                <p>{chapter.summary}</p>
+                <p>{module.summary}</p>
               </>}
             </TimelineItem>
           );
         })}
       </Timeline>
       <Callout title="Story threads">
-        {arc.threads.map((thread) => <RulesText text={thread.text} label={thread.title} refs={refs} />)}
+        {chapter.threads.map((thread) => <RulesText text={thread.text} label={thread.title} refs={refs} />)}
       </Callout>
     </section>
   ))}
@@ -119,12 +120,8 @@ const contents = [
     <Heading class="statblock-heading" level={sub}>Overland travel</Heading>
     <RulesText text={stats.hexCrawl.guide} refs={refs} />
     {full && areas.length > 0
-      ? <HexCrawl client:visible areas={areas} risk={stats.hexCrawl.risk} chaos={stats.hexCrawl.chaos} />
-      : <>
-        {areas.map((area) => <DieTable label={area.name} prompts={area.terrain} />)}
-        <DieTable label="Risk" prompts={stats.hexCrawl.risk} />
-        <DieTable label="Chaos" prompts={stats.hexCrawl.chaos} />
-      </>}
+      ? <HexCrawl client:visible areas={areas} />
+      : areas.map((area) => <DieTable label={area.name} prompts={terrainRows(area.terrain)} />)}
   </section>}
 </StatBlock>
 

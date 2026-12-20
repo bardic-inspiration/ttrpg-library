@@ -66,7 +66,7 @@ the margin follows the sheet, its sections flowing in columns.
       the hero's foot, each a small caps label over its content. On a class page (`ClassGlanceStrip.astro`),
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
-      skills. On a campaign page, levels and counts of arcs, modules and maps.
+      skills. On a campaign page, Levels, Players, Length and Complexity.
       On a module page (`ModuleGlanceStrip.astro`), the module's
       [lines](templates.md#parts), Length, Levels, Encounters, and Maps, each value set
       large in the display face; the template then leaves its lines out of the
