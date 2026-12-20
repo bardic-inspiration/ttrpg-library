@@ -1,10 +1,12 @@
 import type { Issue, LinkedLibrary, LinkTarget } from '../module.ts';
+import { HEX_CRAWL_REF } from './hex-crawl.ts';
 import type { CampaignStats, DerivedCampaign, DerivedModule, MapStats, ModuleStats } from './types.ts';
 
 /** A shared module keeps its first position, even when two chapters converge on it. */
 export const campaignModules = (stats: CampaignStats) => [...new Set(stats.chapters.flatMap((chapter) => chapter.modules.map(({ ref }) => ref)))];
 
-export const campaignRefs = (stats: CampaignStats) => [...stats.worlds.map(({ ref }) => ref), ...campaignModules(stats)];
+/** The entries a campaign's page shows: its worlds, its modules, and the 3D6 Hex Crawl rule when it carries its settings. */
+export const campaignRefs = (stats: CampaignStats) => [...stats.worlds.map(({ ref }) => ref), ...campaignModules(stats), ...(stats.hexCrawl ? [HEX_CRAWL_REF] : [])];
 
 /** Reading order belongs to the campaign. A module can be used in more than one. */
 export function campaignNavigation(key: string, library: LinkedLibrary): Pick<DerivedModule, 'campaigns'> {

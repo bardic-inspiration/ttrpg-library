@@ -33,11 +33,16 @@ The templates that render every entry, their parts, and the difficulty calculato
   shows its diagram, scale and parent, and links to its page), and **Variants**, one tab per
   variant rule the campaign requires and configures (`campaignVariants` in
   `lib/campaign-variants.ts`). `#travel` opens the 3D6 Hex Crawl tab. A map with `hexTerrain` shows
-  its D6 table on its own page. The travel tool links to the selected map in a new tab so the DM
-  can check distances while keeping the current journey open. Terrain gives the variant's spatial
-  relationship with the map's scenery; Risk and Chaos are scores. It tracks consecutive rolls
-  while the page is open. Print, capture and previews show every panel in order under its label,
-  with the Terrain tables and no controls.
+  its D6 table on its own page. The 3D6 Hex Crawl tab (`HexCrawl.tsx`) has a setup panel (map, pace
+  and mounted, exhaustion, each label above its control), three dice to step or roll beside
+  **Enter hex** and **Roll**, the pace's effect, and a hex card: Terrain as the variant's spatial
+  relationship with the map's scenery, Risk on a meter from Safe to Dangerous, Chaos in its luck
+  band, and a line for each die on a streak with the variant's tier, encounter and combat. The
+  journey lists each hex, and a row reopens it. A reference column holds the selected map's diagram
+  (its route distances) linking to its page, its Terrain table with the last face marked, the
+  variant's combinations, and the campaign's travel notes. A chapter's travel button selects its
+  map (`campaign:travel`). Print, capture and previews show every panel in order under its label,
+  with the travel notes, a Terrain table per overland map, the combinations, and no controls.
 - **A config** gives a stat block's label and `type` (and an item's rarity), its `subtitle`, and an
   ordered list of `parts`. Each part names a part and a `props` function of the entry, its derived
   values, and its refs; `props` may return a list to render the part once per item, `when` hides it,

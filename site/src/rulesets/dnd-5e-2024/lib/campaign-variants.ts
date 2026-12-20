@@ -1,6 +1,7 @@
 // The variant rules a campaign page shows as tabs (docs/site/templates.md "campaign-page"): a registry row
 // names the rule, the tab's id, and the campaign stat that carries its settings. A rule becomes a tab
 // when the campaign requires it and carries that stat; a new variant adds a row and its component.
+import { HEX_CRAWL_REF } from '#rulesets/dnd-5e-2024/hex-crawl.ts';
 import type { CampaignStats } from '#rulesets/dnd-5e-2024/types.ts';
 
 export interface CampaignVariant {
@@ -13,7 +14,7 @@ export interface CampaignVariant {
 }
 
 const REGISTRY: Omit<CampaignVariant, 'label'>[] = [
-  { id: 'hex-crawl', ref: 'variant-rule/3d6-hex-crawl', configKey: 'hexCrawl' },
+  { id: 'hex-crawl', ref: HEX_CRAWL_REF, configKey: 'hexCrawl' },
 ];
 
 /** The campaign's variant tabs, in registry order. */
