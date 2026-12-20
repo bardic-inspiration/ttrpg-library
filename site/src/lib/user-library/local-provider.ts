@@ -295,6 +295,15 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       write({ ...records, [owned.id]: owned });
       return done(owned);
     },
+    async markPublished(key, publishedKey) {
+      const records = read();
+      const found = records[key];
+      if (!found) return fail('not-found');
+      const { publishedKey: _old, ...rest } = found;
+      const record: UserEntry = publishedKey === undefined ? rest : { ...rest, publishedKey };
+      write({ ...records, [key]: record });
+      return done(record);
+    },
     async moveGuestEntries() {
       const sc = scope();
       if (sc.kind !== 'user') return 0;

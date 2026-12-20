@@ -56,6 +56,7 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
 - `fork(key)` copies the current slot (working, else saved) to a new draft `<id>-fork`, then `-fork-2`, and so on, with `forkOf`.
 - `remove(key)` deletes the record.
 - `restore(entry)` puts a record back exactly as it was, for Undo; a key already in use is refused (`taken`).
+- `markPublished(key, publishedKey)` sets or clears a record's `publishedKey`, for a release.
 - `moveGuestEntries()` moves every record of the Guest partition into the signed-in one, giving a clashing id the next free one
   (`-2`, `-3`), and returns how many moved.
 
@@ -216,6 +217,26 @@ the URL as `?queue=submissions` ([reviews.md](reviews.md#moderation)). `Submissi
 The moderators' mutations, `approve(id)`, `comment(id, body, needsChanges)`, and `reject(id, reason)`, each check
 `decideBlock` and the text, change the status, set `decidedBy` and `decidedAt` on Approve and Reject, and log the event. The
 account menu's and drawer's **Moderation** count is reported reviews plus pending submissions.
+
+### Releases
+
+Approved submissions collect as the next **release**, which an admin starts by hand. `Release` (`site/src/lib/submissions/types.ts`)
+holds its id, status (`collecting`, `validating`, `open`, `merged`, `published`), who started it and when, its submission ids,
+and later its pull request and merge time. `releaseBlock` allows only an `admin`, only with something approved, and not while
+another release is unfinished (`guest`, `forbidden`, `empty`, `running`).
+
+Under the queue's Approved filter, the **release bar** (`ReleaseBar`) says how many approved entries wait, with **Start release**
+for an admin (disabled with its reason) and "Admins only" for a moderator; with none, "Nothing waiting for a release."
+
+In the local scaffold `startRelease` publishes the batch at once: each new entry or update becomes `published` and each unpublish
+`unpublished`, each logged by the Library; each owner's user entry takes its `publishedKey` (`<ruleset>/<type>/<entryId>`), or
+loses it on an unpublish (`markPublished`); and the release is marked `published`. The bar then offers **Download release**,
+`release-<id>.zip` (`release-files.ts`, with the store-only `zip` exporter): `content/<ruleset>/<type>/<id>.json` for each published
+entry and component, written as the create page's Download writes them, and `REMOVE.txt` listing the files of unpublished
+entries, from which an admin can open a `manual/` pull request until the release job exists.
+
+In Your library a published entry's **View** opens `/<ruleset>/<type>/<entryId>/` when `library.json` has it, and otherwise reads
+"Not in this build yet"; the count line counts it, and the header's link to the published entries appears.
 
 ### Content policy
 

@@ -22,16 +22,22 @@ export interface Problems {
   count: (slot: Slot) => number | undefined;
   /** The ids the library holds for a ruleset's type. */
   libraryIds: (ruleset: string, type: string) => string[];
+  /** Whether `library.json` has loaded, so an id it lacks isn't in this build. */
+  libraryReady?: boolean;
 }
 
 export function useProblems(base: string, records: readonly UserEntry[], enabled = true): Problems {
   const rulesets = enabled ? [...new Set(records.map((r) => r.ruleset))].sort().join(',') : '';
   const [contexts, setContexts] = useState<Record<string, CheckContext>>({});
   const [library, setLibrary] = useState<LibraryRecord[]>([]);
+  const [libraryReady, setLibraryReady] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     loadLibrary(base)
-      .then((rows) => setLibrary(rows as LibraryRecord[]))
+      .then((rows) => {
+        setLibrary(rows as LibraryRecord[]);
+        setLibraryReady(true);
+      })
       .catch(() => {});
   }, [base, enabled]);
   useEffect(() => {
@@ -66,6 +72,7 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
         return n;
       },
       libraryIds: (ruleset, type) => library.filter((r) => r.ruleset === ruleset && r.type === type).map((r) => r.id),
+      libraryReady,
     };
-  }, [contexts, library]);
+  }, [contexts, library, libraryReady]);
 }

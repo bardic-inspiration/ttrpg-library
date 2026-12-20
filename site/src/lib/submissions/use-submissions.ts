@@ -2,14 +2,20 @@
 // another tab, and with the signed-in profile.
 import { useEffect, useState } from 'preact/hooks';
 import { getSubmissionsProvider } from './provider.ts';
-import type { Submission, SubmissionEvent } from './types.ts';
+import type { Release, Submission, SubmissionEvent } from './types.ts';
 
-/** Every submission and event in the store; empty until the island mounts. */
-export function useSubmissions(): { submissions: Submission[]; events: SubmissionEvent[] } {
-  const [state, setState] = useState<{ submissions: Submission[]; events: SubmissionEvent[] }>({ submissions: [], events: [] });
+interface SubmissionsState {
+  submissions: Submission[];
+  events: SubmissionEvent[];
+  releases: Release[];
+}
+
+/** Every submission, event, and release in the store; empty until the island mounts. */
+export function useSubmissions(): SubmissionsState {
+  const [state, setState] = useState<SubmissionsState>({ submissions: [], events: [], releases: [] });
   useEffect(() => {
     const provider = getSubmissionsProvider();
-    const update = () => setState({ submissions: provider.getSnapshot(), events: provider.getEvents() });
+    const update = () => setState({ submissions: provider.getSnapshot(), events: provider.getEvents(), releases: provider.releases() });
     update();
     return provider.subscribe(update);
   }, []);

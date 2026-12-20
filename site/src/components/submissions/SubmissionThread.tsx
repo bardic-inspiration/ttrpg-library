@@ -1,7 +1,7 @@
 // A submission's thread (docs/site/user-library.md#the-submit-step-and-the-thread): every event of an entry's submissions, oldest first, each
 // "<who> <what> <when>" with its body. Moderators' events are marked. The caller adds a reply or comment box under it.
 import { isOf, type EntryRef } from '#site/lib/submissions/status.ts';
-import type { Submission, SubmissionEvent, SubmissionEventKind } from '#site/lib/submissions/types.ts';
+import { LIBRARY_ACTOR, type Submission, type SubmissionEvent, type SubmissionEventKind } from '#site/lib/submissions/types.ts';
 import { ago } from '#site/lib/user-library/view.ts';
 import './submissions.css';
 
@@ -41,11 +41,11 @@ export default function SubmissionThread({ submissions, events, userEntryId, own
   return (
     <ol class="submission-thread">
       {thread.map((e) => (
-        <li key={e.id} class="submission-thread__event" data-moderator={e.actorId !== ownerId ? '' : undefined}>
+        <li key={e.id} class="submission-thread__event" data-moderator={e.actorId !== ownerId && e.actorId !== LIBRARY_ACTOR ? '' : undefined}>
           <span class="submission-thread__mark" aria-hidden="true" />
           <p class="submission-thread__line">
-            <strong>@{e.actorName}</strong> {WHAT[e.kind](byId.get(e.submissionId))} <span class="meta">{ago(e.at, now)}</span>
-            {e.actorId !== ownerId && <span class="visually-hidden"> (moderator)</span>}
+            <strong>{e.actorId === LIBRARY_ACTOR ? 'Library' : `@${e.actorName}`}</strong> {WHAT[e.kind](byId.get(e.submissionId))} <span class="meta">{ago(e.at, now)}</span>
+            {e.actorId !== ownerId && e.actorId !== LIBRARY_ACTOR && <span class="visually-hidden"> (moderator)</span>}
           </p>
           {e.body !== undefined && <p class="submission-thread__body">{e.body}</p>}
         </li>

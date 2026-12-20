@@ -18,6 +18,7 @@ import { Segmented } from '../shared/Controls.tsx';
 import Count from '../shared/Count.tsx';
 import Tag from '../shared/Tag.tsx';
 import SubmissionsQueue from '../moderation/SubmissionsQueue.tsx';
+import ReleaseBar from '../moderation/ReleaseBar.tsx';
 import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
 import { pendingCount } from '#site/lib/submissions/view.ts';
 import ReviewItem from './ReviewItem.tsx';
@@ -46,11 +47,11 @@ const queueFromUrl = (): Queue => {
 const oldestReport = (r: Review): string => r.reports.map((x) => x.at).sort()[0] ?? '';
 
 export default function ModerationPage({ base, records: given }: ModerationPageProps) {
-  const { user, ready } = useAuth();
+  const { user, ready, isLocalScaffold } = useAuth();
   const reviews = useReviews();
   const [tab, setTab] = useState<Tab>('reported');
   const [queue, setQueue] = useState<Queue>(queueFromUrl);
-  const { submissions, events } = useSubmissions();
+  const { submissions, events, releases } = useSubmissions();
   const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
   useEffect(() => {
     if (given) return;
@@ -128,7 +129,14 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
         ]}
       />
       {queue === 'submissions' ? (
-        <SubmissionsQueue base={base} user={user!} submissions={submissions} events={events} records={records} />
+        <SubmissionsQueue
+          base={base}
+          user={user!}
+          submissions={submissions}
+          events={events}
+          records={records}
+          footer={(filter) => filter === 'approved' && <ReleaseBar user={user!} submissions={submissions} releases={releases} local={isLocalScaffold} />}
+        />
       ) : (
         <>
           <Segmented

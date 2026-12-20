@@ -87,3 +87,34 @@ export function parseEvent(value: unknown): SubmissionEvent | null {
   if (r.body !== undefined && !isString(r.body)) return null;
   return r as unknown as SubmissionEvent;
 }
+
+export const RELEASE_STATUSES = ['collecting', 'validating', 'open', 'merged', 'published'] as const;
+export type ReleaseStatus = (typeof RELEASE_STATUSES)[number];
+
+/** A batch of approved submissions published together (docs/site/user-library.md#releases). */
+export interface Release {
+  /** `rel-<n>`, unique in the store. */
+  id: string;
+  status: ReleaseStatus;
+  /** The admin's username. */
+  startedBy: string;
+  startedAt: string;
+  submissionIds: string[];
+  prNumber?: number;
+  mergedAt?: string;
+}
+
+/** The actor a release's own events are logged under. */
+export const LIBRARY_ACTOR = 'library';
+
+/** Reads a stored value as a release, or null when it isn't fully valid. */
+export function parseRelease(value: unknown): Release | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const r = value as Record<string, unknown>;
+  if (![r.id, r.startedBy, r.startedAt].every(isString)) return null;
+  if (!RELEASE_STATUSES.includes(r.status as ReleaseStatus)) return null;
+  if (!Array.isArray(r.submissionIds) || !r.submissionIds.every(isString)) return null;
+  if (r.prNumber !== undefined && typeof r.prNumber !== 'number') return null;
+  if (r.mergedAt !== undefined && !isString(r.mergedAt)) return null;
+  return r as unknown as Release;
+}

@@ -29,6 +29,8 @@ export interface UserLibraryProvider {
   remove(key: string): Promise<UserLibraryResult>;
   /** Puts back a record exactly as it was, for Undo; refused (`taken`) when its key is in use. */
   restore(entry: UserEntry): Promise<UserLibraryResult>;
+  /** Sets or clears a record's `publishedKey`, for a release; a record whose key is gone is `not-found`. */
+  markPublished(key: string, publishedKey: string | undefined): Promise<UserLibraryResult>;
   /** Moves every record of the signed-out guest partition into the signed-in one, renaming clashing ids. Returns how many moved. */
   moveGuestEntries(): Promise<number>;
 }

@@ -155,6 +155,13 @@ describe('each status', () => {
     expect(row().querySelector('.status-tag')!.textContent).toBe('Unpublishing');
   });
 
+  it('published but not in this build: says so in place of View', async () => {
+    await seed(record({ publishedKey: KEY }), [submission({ status: 'published', decidedAt: '2026-05-31T12:00:00Z' })]);
+    await mount({ count: () => 0, libraryIds: () => [], libraryReady: true });
+    expect(row().textContent).toContain('Not in this build yet');
+    expect(row().querySelector('a[href="/dnd-5e-2024/creature/troll/"]')).toBeNull();
+  });
+
   it('rejected: the reason opens under the row, and Submit again sends the next version', async () => {
     await seed(record(), [submission({ status: 'rejected', decidedBy: 'sable' })], [
       ev({}),
