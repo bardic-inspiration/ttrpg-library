@@ -1,15 +1,18 @@
 // The class create form (docs/site/create.md#the-class-form). The draft's `stats` is the class's stored stats, every property of
-// `class.schema.json` copied by name, and its `components['class-feature']` holds each feature's draft (`forms/class-feature.ts`).
-// Option lists and their class-option components pass through unedited for now: `optionLists` and `spells` ride in `stats` as
-// they were, and `components['class-option']` holds each option entry as it came.
+// `class.schema.json` copied by name. Its `components['class-feature']` holds each feature's draft (`forms/class-feature.ts`), and
+// `components['class-option']` each option's (`forms/class-option.ts`), in the order the option lists name them.
 import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { featureControlOf } from '#site/components/create/page/FeatureCard.tsx';
+import { optionControlOf } from '#site/components/create/page/OptionCard.tsx';
+import { isOfficial } from '#rulesets/module.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { pickEquipment } from './background.ts';
 import { classFeatureComponent, featureRefs, type ClassFeatureDraft } from './class-feature.ts';
+import { classOptionComponent, optionListDrafts, OPTION_LIST_FIELDS, storeOptionLists, type ClassOptionDraft } from './class-option.ts';
 import ClassSheet, { ClassMargin } from './class-sheet.tsx';
 import { prune } from './creature.ts';
-import type { ComponentSpec, Draft, DraftMeta, PageFormModule } from './types.ts';
+import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
 /** Every property of the class's stats, as `class.schema.json` lists them, in its order. */
 export const CLASS_FIELDS = [
@@ -98,6 +101,13 @@ export function toDraft(entry: Entry): Draft {
       if (key === 'features') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : []];
       if (key === 'columns') return [key, Array.isArray(value) ? value.map((column) => pick(column, COLUMN_FIELDS)) : value];
       if (key === 'spellcasting') return [key, pick(value, SPELLCASTING_FIELDS)];
+      if (key === 'optionLists') {
+        return [key, Array.isArray(value) ? value.map((list) => {
+          const picked = pick<Record<string, unknown>>(list, OPTION_LIST_FIELDS) ?? {};
+          return Array.isArray(picked.options) ? { ...picked, options: picked.options.map((ref) => pick(ref, REF_FIELDS)) } : picked;
+        }) : value];
+      }
+      if (key === 'spells') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : value];
       return [key, structuredClone(value)];
     }),
   ) as unknown as ClassStats;
@@ -125,7 +135,13 @@ const saveSpellcasting = (spellcasting: Partial<NonNullable<ClassStats['spellcas
 });
 
 /** One stats property as saved, or undefined to leave it out. */
-function saveField(key: (typeof CLASS_FIELDS)[number], raw: Partial<ClassStats>, features: ClassFeatureDraft[] | undefined, parentId: string): unknown {
+function saveField(
+  key: (typeof CLASS_FIELDS)[number],
+  raw: Partial<ClassStats>,
+  features: ClassFeatureDraft[] | undefined,
+  options: ClassOptionDraft[] | undefined,
+  parentId: string,
+): unknown {
   switch (key) {
     case 'primaryAbility': {
       const abilities = [...(raw.primaryAbility?.abilities ?? [])];
@@ -139,6 +155,16 @@ function saveField(key: (typeof CLASS_FIELDS)[number], raw: Partial<ClassStats>,
     }
     case 'features':
       return features !== undefined ? featureRefs(features, parentId) : (raw.features ?? []);
+    case 'optionLists': {
+      const lists = raw.optionLists ?? [];
+      if (lists.length === 0) return undefined;
+      if (options === undefined) return lists;
+      return storeOptionLists(optionListDrafts(lists, options), parentId).optionLists;
+    }
+    case 'spells': {
+      const refs = [...new Set((raw.spells ?? []).map((spell) => spell.ref))];
+      return refs.length > 0 ? refs.map((ref) => ({ ref })) : undefined;
+    }
     case 'columns':
       return raw.columns && raw.columns.length > 0 ? raw.columns.map(saveColumn) : undefined;
     case 'spellcasting':
@@ -159,9 +185,10 @@ function saveField(key: (typeof CLASS_FIELDS)[number], raw: Partial<ClassStats>,
 export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   const raw = (draft.stats ?? blankClass()) as Partial<ClassStats>;
   const features = draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined;
+  const options = draft.components?.['class-option'] as ClassOptionDraft[] | undefined;
   const stats = Object.fromEntries(
     CLASS_FIELDS.flatMap((key) => {
-      const value = saveField(key, raw, features, meta.id);
+      const value = saveField(key, raw, features, options, meta.id);
       return value === undefined ? [] : [[key, value]];
     }),
   );
@@ -179,15 +206,30 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
+/** The build output the class form reads: every library spell as its spell list's row, for the spell list. */
+export const SPELL_ROWS = 'spell-rows.json';
+
+/** The spell rows the page loaded, or none while they load. */
+export const spellRowsOf = (data: Readonly<Record<string, unknown>> | undefined): SpellRowRecord[] => (data?.[SPELL_ROWS] as SpellRowRecord[] | undefined) ?? [];
+
 /**
- * The class-option components, carried through as they came until the form edits option lists: each draft is the option's
- * entry, and saving takes the parent's ruleset, author, and meta (the parent's id and source come from `assignIds`).
+ * The spells whose own `classes` name `classRef`, as the class's page lists them: an official class's list holds official spells
+ * only (`deriveClassLinked`), and any other class's every spell.
  */
-export const classOptionPassThrough: ComponentSpec<Entry> = {
-  type: 'class-option',
-  toDraft: (entries) => entries.map((entry) => structuredClone(entry)),
-  toEntries: (drafts, meta) => drafts.map((entry) => ({ ...structuredClone(entry), ruleset: meta.ruleset, author: meta.author, meta: meta.meta })),
-};
+export const spellsNaming = (rows: readonly SpellRowRecord[], classRef: string, official: boolean): SpellRowRecord[] =>
+  rows.filter((row) => row.classes.includes(classRef) && (!official || row.official));
+
+/**
+ * A copy of a class (`?from=`) starts its `spells` with every spell whose `classes` names the original, beside the ones the
+ * original lists itself, so the copy's list prints as the original's does: the copy has a new id, which no spell names.
+ */
+export function copy(draft: Draft, original: Entry, data: Readonly<Record<string, unknown>>): Draft {
+  const stats = draft.stats as ClassStats;
+  const named = spellsNaming(spellRowsOf(data), `class/${original.id}`, isOfficial(original)).map((row) => `spell/${row.id}`);
+  const refs = [...new Set([...(stats.spells ?? []).map((spell) => spell.ref), ...named])];
+  if (refs.length === 0) return draft;
+  return { ...draft, stats: { ...stats, spells: refs.map((ref) => ({ ref })) } };
+}
 
 /** The library entries the class form reads beyond its own components: none, so the ruleset's link checks run on the draft's set. */
 export const links = (): string[] => [];
@@ -214,6 +256,15 @@ export function controlOf(message: string): string | undefined {
   if (casting) return `spellcasting.${casting[1]}`;
   if (/^stats\.spellcasting\b/.test(message)) return 'spellcasting.card';
 
+  const optionRef = /^stats\.optionLists\[(\d+)\]\.options\[(\d+)\]/.exec(message);
+  if (optionRef) return `optionLists.${optionRef[1]}.options.${optionRef[2]}`;
+  const listPart = /^stats\.optionLists\[(\d+)\]\.(name|text|options)\b/.exec(message);
+  if (listPart) return `optionLists.${listPart[1]}.${listPart[2]}`;
+  const list = /^stats\.optionLists\[(\d+)\]/.exec(message);
+  if (list) return `optionLists.${list[1]}.name`;
+  if (/^stats\.optionLists\b/.test(message)) return 'optionLists.0.name';
+  if (/^stats\.spells\b/.test(message)) return 'spells';
+
   if (/^stats\.primaryAbility\.join\b/.test(message)) return 'primaryAbility.join';
   if (/^stats\.primaryAbility\b/.test(message)) return 'primaryAbility';
   if (/^stats\.skills\.choose\b/.test(message)) return 'skills.choose';
@@ -238,14 +289,18 @@ export function controlOf(message: string): string | undefined {
   if (statField) return statField[1];
   const own = /^(name|summary|description|author)\b/.exec(message);
   if (own) return own[1];
-  return featureControlOf(message);
+  return optionControlOf(message) ?? featureControlOf(message);
 }
 
-/** The feature component whose editor card is open, for Copy JSON. */
-export function componentAt(open: string, components: readonly Entry[]): Entry | undefined {
-  const match = /^features\.(\d+)$/.exec(open);
-  if (!match) return undefined;
-  return components.filter((c) => c.type === 'class-feature')[Number(match[1])];
+/** The feature or option component whose editor card is open, for Copy JSON; an option is found through the class's lists. */
+export function componentAt(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined {
+  const feature = /^features\.(\d+)$/.exec(open);
+  if (feature) return components.filter((c) => c.type === 'class-feature')[Number(feature[1])];
+  const option = /^optionLists\.(\d+)\.options\.(\d+)$/.exec(open);
+  if (!option) return undefined;
+  const lists = ((entry?.stats ?? {}) as Partial<ClassStats>).optionLists ?? [];
+  const before = lists.slice(0, Number(option[1])).reduce((sum, list) => sum + list.options.length, 0);
+  return components.filter((c) => c.type === 'class-option')[before + Number(option[2])];
 }
 
 const module: PageFormModule = {
@@ -259,7 +314,9 @@ const module: PageFormModule = {
   }),
   toDraft,
   toEntry,
-  components: [classFeatureComponent, classOptionPassThrough],
+  components: [classFeatureComponent, classOptionComponent],
+  data: [SPELL_ROWS],
+  copy,
   componentAt,
   controlOf,
   links,

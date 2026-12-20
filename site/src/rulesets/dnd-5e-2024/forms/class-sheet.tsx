@@ -1,7 +1,9 @@
 // The class create form's sheet (docs/site/create.md#the-class-form): the name, the core traits as the class page's glance tiles,
 // spellcasting above the class table, the table with its features, columns, and per-level counts, the features as class-feature
-// components, the subclass track, starting equipment, and multiclassing. Rules data (grants, training) sits in the margin.
+// components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
+// components. Rules data (grants, training) sits in the margin.
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
@@ -21,15 +23,18 @@ import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
+import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import Tag from '#site/components/shared/Tag.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { classProgressionData, classWords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
-import { blankClass, blankColumn, blankSpellcasting, LEVELS } from './class.ts';
+import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
+import { blankClass, blankColumn, blankSpellcasting, LEVELS, spellRowsOf, spellsNaming } from './class.ts';
 import type { PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
@@ -80,7 +85,126 @@ function progression(
   return classProgressionData(parent, name || 'Class', { ...derived, ...linked }, byRef, { names, ruleset: RULESET });
 }
 
-export default function ClassSheet({ draft, onChange, derived, library = [], focus }: PageProps) {
+/** The highest spell level a progression's slots cast: 9 for a full caster, 5 for a half caster or Pact Magic. */
+const TOP_LEVEL: Record<NonNullable<ClassStats['spellcasting']>['progression'], number> = { full: 9, half: 5, pact: 5 };
+
+/** A spell list row as the sheet shows it: whether the class's own `spells` add it, rather than its `classes` naming the class. */
+interface ListedSpell {
+  row: SpellRowRecord;
+  added: boolean;
+}
+
+/**
+ * The class's spell list as level tabs over a table, as the class page prints it (`SpellListTabs`): spells whose `classes` name
+ * the class show by themselves, and the class's own `spells` show marked as added, each with Remove. A tab's add list offers the
+ * library's spells of that level not already listed. The tabs run from the cantrips (with a Cantrips column or a listed cantrip)
+ * through the progression's top spell level, or further where a listed spell is higher.
+ */
+function SpellList({ className, classId, stats, rows, onChange }: { className: string; classId: string; stats: ClassStats; rows: readonly SpellRowRecord[]; onChange: (spells: ClassStats['spells']) => void }) {
+  const own = (stats.spells ?? []).map((spell) => spell.ref);
+  const ownSet = new Set(own);
+  const naming = new Set(spellsNaming(rows, `class/${classId}`, false).map((row) => row.id));
+  const listed: ListedSpell[] = rows
+    .filter((row) => naming.has(row.id) || ownSet.has(`spell/${row.id}`))
+    .map((row) => ({ row, added: !naming.has(row.id) }));
+  const top = Math.max(stats.spellcasting ? TOP_LEVEL[stats.spellcasting.progression] : 0, ...listed.map((spell) => spell.row.level));
+  const cantrips = stats.spellcasting?.cantrips !== undefined || listed.some((spell) => spell.row.level === 0);
+  const levels = [...(cantrips ? [0] : []), ...Array.from({ length: top }, (_, i) => i + 1)];
+  const [picked, setPicked] = useState<number | undefined>(undefined);
+  const tab = picked !== undefined && levels.includes(picked) ? picked : levels[0];
+  const words = classWords(className);
+
+  const setSpells = (refs: string[]) => onChange(refs.length > 0 ? refs.map((ref) => ({ ref })) : undefined);
+  const shown = listed.filter((spell) => spell.row.level === tab);
+  const listedIds = new Set(listed.map((spell) => spell.row.id));
+  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id));
+  const levelWord = (level: number) => (level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }));
+
+  const columns: StaticColumn[] = [
+    { key: 'spell', label: sayText('class.spellColSpell') },
+    { key: 'school', label: sayText('class.spellColSchool') },
+    { key: 'castingTime', label: sayText('class.spellColCastingTime') },
+    { key: 'range', label: sayText('class.spellColRange') },
+    { key: 'tags', label: sayText('class.spellColTags') },
+    { key: 'remove', label: <span class="visually-hidden">Remove</span> },
+  ];
+  const tableRows: StaticRow[] = shown.map(({ row, added }) => ({
+    key: row.id,
+    cells: {
+      spell: (
+        <>
+          {row.name}
+          {added && (
+            <>
+              {' '}
+              <Tag variant="badge" text="Added" />
+            </>
+          )}
+        </>
+      ),
+      school: { kind: 'school', school: row.schoolKey, letter: row.school.slice(0, 1).toUpperCase(), text: row.school, small: true },
+      castingTime: row.castingTime,
+      range: row.range,
+      tags: row.tags.length > 0 ? { kind: 'flags', flags: row.tags } : { kind: 'missing' },
+      remove: added ? (
+        <Button variant="ghost" label={`Remove ${row.name} from the list`} onClick={() => setSpells(own.filter((ref) => ref !== `spell/${row.id}`))}>
+          ×
+        </Button>
+      ) : (
+        ''
+      ),
+    },
+  }));
+
+  return (
+    <section class="statblock-section class-sheet__spells" data-control-path="spells">
+      <h3 class="statblock-section__title">{words.spellList}</h3>
+      <div class="page-ability-chips" role="group" aria-label={words.spellList}>
+        {levels.map((level) => (
+          <Chip key={level} as="toggle" tone="type" pressed={level === tab} count={listed.filter((spell) => spell.row.level === level).length} onChange={() => setPicked(level)}>
+            <span class="visually-hidden">{level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('class.spellTabLevelSublabel')} </span>
+            {level === 0 ? sayText('class.spellTabCantripLabel') : String(level)}
+          </Chip>
+        ))}
+      </div>
+      {tab !== undefined && (
+        <>
+          <DataTable layout="static" density="compact" scroll zebra label={levelWord(tab)} columns={columns} rows={tableRows} />
+          {addable.length > 0 && (
+            <ListPick
+              label={`Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`} to the list`}
+              path="spells.add"
+              value=""
+              placeholder={`+ Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`}`}
+              options={addable.map((row) => ({ value: row.id, label: row.name }))}
+              onChange={(id) => {
+                if (id) setSpells([...own, `spell/${id}`]);
+              }}
+            />
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** One option as the class page prints it: its name, its prerequisite and cost lines, its text, and its Repeatable paragraph. */
+function OptionSummary({ option, index }: { option: ClassOptionDraft; index: number }) {
+  return (
+    <div class="class-sheet__option">
+      <p>
+        <strong class="page-feature__heading">{option.name || `Option ${index + 1}`}</strong>
+      </p>
+      {optionLines(option.stats).map((line, i) => (
+        <RulesTextBody key={i} text={line} />
+      ))}
+      {option.stats.text ? <RulesTextBody text={option.stats.text} /> : <p class="page-placeholder">Describe this option…</p>}
+      {option.stats.repeatable !== undefined && <RulesTextBody label={OPTION_REPEATABLE} text={option.stats.repeatable} />}
+    </div>
+  );
+}
+
+export default function ClassSheet({ draft, onChange, derived, library = [], focus, data, id }: PageProps) {
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
   const features = (draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined) ?? [];
   const parentSlug = slug(draft.name) || 'untitled';
@@ -94,6 +218,22 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
       stats: { ...stats, features: featureRefs(next, parentSlug) },
       components: { ...draft.components, 'class-feature': next },
     });
+
+  // Option lists: each list's heading and intro in `stats`, its options' drafts in `components['class-option']`.
+  const optionLists = optionListDrafts(stats.optionLists ?? [], (draft.components?.['class-option'] as ClassOptionDraft[] | undefined) ?? []);
+  const setOptionLists = (next: OptionListDraft[]) => {
+    const { optionLists: stored, options } = storeOptionLists(next, parentSlug);
+    const { optionLists: _optionLists, ...rest } = stats;
+    onChange({
+      ...draft,
+      stats: stored.length > 0 ? { ...rest, optionLists: stored } : rest,
+      components: { ...draft.components, 'class-option': options },
+    });
+  };
+  const setSpells = (spells: ClassStats['spells']) => {
+    const { spells: _spells, ...rest } = stats;
+    onChange({ ...draft, stats: spells ? { ...rest, spells } : rest });
+  };
 
   // Core traits.
   const abilities = stats.primaryAbility.abilities;
@@ -411,10 +551,54 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
         </div>
       </section>
 
+      {(spellcasting || stats.spells) && (
+        <SpellList className={draft.name || 'Class'} classId={id ?? parentSlug} stats={stats} rows={spellRowsOf(data)} onChange={setSpells} />
+      )}
+
       <section class="statblock-section">
         <h3 class="statblock-section__title">{words.multiclassSection}</h3>
         <EditText label="Multiclassing" path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
       </section>
+
+      {optionLists.map((list, i) => (
+        <section key={i} class="statblock-section" data-control-path={`optionLists.${i}`}>
+          <h3 class="statblock-section__title">
+            <EditText
+              label={`Option list ${i + 1} name`}
+              path={`optionLists.${i}.name`}
+              value={list.name}
+              placeholder="Option list name"
+              onChange={(name) => setOptionLists(replaceAt(optionLists, i, { ...list, name: name ?? '' }))}
+            />
+          </h3>
+          <EditText
+            label={`${list.name || `Option list ${i + 1}`} intro`}
+            path={`optionLists.${i}.text`}
+            value={list.text}
+            prose
+            onChange={(text) => setOptionLists(replaceAt(optionLists, i, { ...list, text: text ?? '' }))}
+          />
+          <EntryList
+            path={`optionLists.${i}.options`}
+            label={list.name || `Option list ${i + 1}`}
+            noun="option"
+            items={list.options}
+            onChange={(options) => setOptionLists(replaceAt(optionLists, i, { ...list, options }))}
+            create={blankOption}
+            controls={(index) => optionControls(`optionLists.${i}.options.${index}`, list.options[index])}
+            summary={(option, index) => <OptionSummary option={option} index={index} />}
+            render={(option, index, update) => <OptionCard path={`optionLists.${i}.options.${index}`} option={option} onChange={update} />}
+          />
+          <Button variant="ghost" onClick={() => setOptionLists(replaceAt(optionLists, i))}>
+            Remove {list.name || 'option list'}
+          </Button>
+        </section>
+      ))}
+      <GhostAdd
+        label="Option list"
+        openPath={`optionLists.${optionLists.length}.options.0`}
+        onAdd={() => setOptionLists([...optionLists, { name: '', text: '', options: [blankOption()] }])}
+      />
     </StatBlock>
   );
 }

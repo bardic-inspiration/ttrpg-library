@@ -104,6 +104,7 @@
         "plural": "Classes",
         "spine": { "width": "l" },
         "template": "class-page",
+        "form": "class",
         "guideline": "rulesets/dnd-5e-2024/guidelines/class.md",
         "facets": [
           { "path": "stats.primaryAbility.abilities", "label": "Primary ability", "kind": "enum", "vocabulary": "ability" },

@@ -44,6 +44,10 @@ export interface PageProps extends FormProps {
   open: string | undefined;
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The build outputs the module's `data` names, by file name, once they load. */
+  data?: Readonly<Record<string, unknown>>;
+  /** The id a save writes the draft's entry under. */
+  id?: string;
 }
 
 export interface FormSection {
@@ -59,8 +63,8 @@ interface FormModuleBase {
   /** Component types this parent owns and edits alongside its own stats. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   components?: ComponentSpec<any>[];
-  /** The component entry whose editor card is open, when Copy JSON should copy it instead of the parent. */
-  componentAt?(open: string, components: readonly Entry[]): Entry | undefined;
+  /** The component entry whose editor card is open, when Copy JSON should copy it instead of the parent; `entry` is the parent as saved. */
+  componentAt?(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined;
 }
 
 export interface ClassicFormModule extends FormModuleBase {
@@ -98,6 +102,13 @@ export interface PageFormModule extends FormModuleBase {
    * each with its components, hands them to the sheet as `linked`, and runs the ruleset's link checks against them.
    */
   links?(draft: Draft): string[];
+  /**
+   * Build outputs under `data/<ruleset>/` the page loads for this form alone, by file name, such as a class's
+   * `spell-rows.json`. The sheet gets them as `data`, and so does `copy`.
+   */
+  data?: string[];
+  /** The draft a copy (`?from=`) opens as, from the one `toDraft` and the components give, with the module's `data` loaded. */
+  copy?(draft: Draft, original: Entry, data: Readonly<Record<string, unknown>>): Draft;
 }
 
 export type FormModule = ClassicFormModule | PageFormModule;

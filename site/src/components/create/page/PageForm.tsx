@@ -18,6 +18,10 @@ export interface PageFormProps {
   library?: { type: string; id: string; name: string }[];
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The build outputs the module's `data` names, by file name. */
+  data?: Readonly<Record<string, unknown>>;
+  /** The id a save writes the draft's entry under. */
+  id?: string;
   author: string;
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
@@ -53,6 +57,8 @@ export default function PageForm({
   derived,
   library,
   linked,
+  data,
+  id,
   author,
   onAuthorChange,
   problems,
@@ -143,6 +149,8 @@ export default function PageForm({
     ...(derived && { derived }),
     ...(library && { library }),
     ...(linked && { linked }),
+    ...(data && { data }),
+    ...(id !== undefined && { id }),
     focus,
     open,
   };
