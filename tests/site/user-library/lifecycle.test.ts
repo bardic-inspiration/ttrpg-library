@@ -174,8 +174,8 @@ describe('each status', () => {
       await mount();
       await menu('View submitted version');
       expect(root.querySelector('#submission-view-title')!.textContent).toBe('Review mode · v1 by @pip');
-      await act(async () => new Promise((r) => setTimeout(r, 50)));
-      expect(root.querySelector('.submission-view__body')!.textContent).toContain(troll.name);
+      for (let i = 0; i < 100 && !root.querySelector('.submission-view__entry'); i++) await act(async () => new Promise((r) => setTimeout(r, 50)));
+      expect(root.querySelector('.submission-view__entry')!.textContent).toContain(troll.name);
     } finally {
       vi.unstubAllGlobals();
     }
