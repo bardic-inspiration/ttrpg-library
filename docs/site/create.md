@@ -200,16 +200,20 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 ## Drafts
 
-`lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
-`<ruleset>/<type>/<id>`, as the [Collection's store](collection.md#the-collection) does: every read and write is wrapped, storage
-that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. A draft's first save never replaces another
-saved draft: when its id is taken, it gets `-2`, then `-3`, and so on.
+A draft is a record in the active profile's [user library](user-library.md), keyed `<ruleset>/<type>/<id>`. `lib/create/drafts.ts`
+keeps the create page's names for it (`listDrafts`, `loadDraft`, `autosaveDraft`, `saveDraft`, `forkDraft`, `freeId`, `groupForks`,
+`deleteDraft`) over the user-library provider; each reads a record's working copy, else its saved one. **More › Drafts** lists the
+profile's records of the type, so two profiles never see each other's. A draft's first write never replaces another record: when its
+id is taken, it gets `-2`, then `-3`, and so on.
 
 ## Saving
 
-Save writes the entry to the draft store. The envelope comes from `lib/create/meta.ts`: the `id` is the slug of the name at the first
-save and fixed after, `author` is the Author field (remembered in local storage), `createdAt` is the date of the first save, and
-`meta.source.kind` is `user`. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
+Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
+**Save** autosaves and then moves the working copy into the saved slot; reopening `?draft=<key>` shows the working copy, else the saved
+one. The envelope comes from `lib/create/meta.ts`: the `id` is the slug of the name at the first autosave and fixed after (a draft whose
+name is still too short for an id waits to autosave), `author` is the Author field, `createdAt` is the date of the first write, and
+`meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`) is the account's username, read-only, with "Your username";
+a guest types one, remembered in local storage. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
 
 ## Problems
 

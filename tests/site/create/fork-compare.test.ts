@@ -21,7 +21,7 @@ import { fixtures } from './helpers.ts';
 
 const memory = (): DraftStore => {
   const values = new Map<string, string>();
-  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value) };
+  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value), removeItem: (key) => void values.delete(key) };
 };
 const troll = fixtures.find((f) => f.type === 'creature' && f.id === 'troll')!.entry;
 const lookups = lookupsFrom(JSON.parse(JSON.stringify(lookupEntries(loadRules().filter((r) => r.ruleset === 'dnd-5e-2024')))));
