@@ -18,7 +18,10 @@ export function componentId(parentId: string, name: string, level?: number): str
 function firstLevel(stats: unknown): number | undefined {
   if (typeof stats !== 'object' || stats === null) return undefined;
   const record = stats as Record<string, unknown>;
-  if (Array.isArray(record.levels) && typeof record.levels[0] === 'number') return record.levels[0];
+  const first: unknown = Array.isArray(record.levels) ? record.levels[0] : undefined;
+  if (typeof first === 'number') return first;
+  // A level with a note: `{ level, note }`.
+  if (typeof first === 'object' && first !== null && typeof (first as { level?: unknown }).level === 'number') return (first as { level: number }).level;
   if (typeof record.level === 'number') return record.level;
   return undefined;
 }

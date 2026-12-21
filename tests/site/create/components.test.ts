@@ -94,6 +94,14 @@ describe('componentId and assignIds', () => {
     ]);
   });
 
+  it('adds the level of a noted first level to a repeated name', () => {
+    const warlock = read('content', RULESET, 'class', 'warlock.json') as Entry;
+    const feature = (name: string, levels: unknown[]): Entry =>
+      ({ ruleset: RULESET, type: 'class-feature', id: 'x', name, author: warlock.author, meta: warlock.meta, stats: { levels, text: '' } }) as unknown as Entry;
+    const result = assignIds(warlock, [feature('Arcanum', [11]), feature('Arcanum', [{ level: 13, note: 'level 7 spell' }])]);
+    expect(result.components.map((c) => c.id)).toEqual(['warlock-arcanum', 'warlock-arcanum-13']);
+  });
+
   it('lays out draftFiles and draftZip under content/<ruleset>/<type>/<id>.json', () => {
     const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
     const darkvision = read('content', RULESET, 'species-trait', 'dwarf-darkvision.json') as Entry;
