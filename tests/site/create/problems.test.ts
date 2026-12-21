@@ -44,13 +44,14 @@ describe('problems', () => {
   });
 
   it('runs the link checks on every form’s blank draft without failing', () => {
+    const checks = context();
     for (const [type, form] of Object.entries(forms)) {
       const draft = form.blank?.();
       if (!draft) continue;
       const meta = { ruleset: RULESET, type, id: 'blank', author: 'x', meta: { createdAt: '2026-12-21', source: { kind: 'user' as const } } };
       const entry = form.toEntry(draft, meta);
-      expect(linkedKeys(entry, context()), type).toEqual([]);
-      expect(draftProblems(entry, context(), [], [], []).length, type).toBeGreaterThan(0);
+      expect(linkedKeys(entry, checks), type).toEqual([]);
+      expect(draftProblems(entry, checks, [], [], []).length, type).toBeGreaterThan(0);
     }
   });
 
