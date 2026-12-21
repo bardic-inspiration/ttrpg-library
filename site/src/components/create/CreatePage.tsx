@@ -15,7 +15,7 @@ import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
 import { termMatcher } from '#lib/text.ts';
 import { srdNamesOf } from '#lib/check/names.ts';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
@@ -61,6 +61,9 @@ import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
 import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
+import EntryWithParts from '#site/components/templates/EntryWithParts.tsx';
+import { changesBetween } from '#site/lib/create/changes.ts';
+import type { Slot } from '#site/lib/user-library/types.ts';
 import PageForm from './page/PageForm.tsx';
 import './create.css';
 
@@ -363,9 +366,18 @@ export default function CreatePage(props: CreatePageProps) {
     const timer = setTimeout(() => setSettled(entry), 200);
     return () => clearTimeout(timer);
   }, [entry]);
+  const parts = open?.draft.components;
+  const ownParts = useMemo(
+    () =>
+      Object.entries(parts ?? {}).flatMap(([partType, drafts]) =>
+        (drafts as { id?: string; name: string }[]).flatMap((d) => (d.id ? [{ type: partType, id: d.id, name: d.name }] : [])),
+      ),
+    [parts],
+  );
   const env = useMemo<EditorEnv | null>(() => {
     if (!loaded) return null;
-    const records = loaded.records.filter((r) => r.ruleset === ruleset);
+    // A draft's own parts are named by the ids they opened with, which its text's refs use until it saves.
+    const records = [...loaded.records.filter((r) => r.ruleset === ruleset), ...ownParts];
     const { tables, rules, bundle } = loaded;
     let derived: DerivedCreature | undefined;
     if (type === 'creature' && settled) {
@@ -388,12 +400,13 @@ export default function CreatePage(props: CreatePageProps) {
       refs: (query) => refChoices(query, records, rules),
       refLabel: refNames(records, rules),
       textRefs: textRefs(records, rules, ruleset),
+      baseItem: loaded.lookups.base,
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
       srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
     };
-  }, [loaded, checkContext, settled, type]);
+  }, [loaded, checkContext, settled, type, ownParts]);
 
   // Suggestions follow the settled draft, so a long edit works them out once.
   const suggestions = useMemo(() => {
@@ -579,6 +592,7 @@ export default function CreatePage(props: CreatePageProps) {
     }
   }
   const rulesetRecords = loaded.records.filter((r) => r.ruleset === ruleset);
+  const pageRecords = isPage ? pickRecords(rulesetRecords, loaded.rules) : rulesetRecords;
   const formElement = !isPage ? (
     <LockContext.Provider value={lockEnv}>
       <SuggestContext.Provider value={suggestEnv}>
@@ -650,17 +664,18 @@ export default function CreatePage(props: CreatePageProps) {
     ...drafts.map(({ draft }) => ({ value: `draft:${draft.key}`, label: draft.entry.name || draft.entry.id, group: 'Saved drafts' })),
     ...loaded.records.filter((r) => r.ruleset === ruleset && r.type === type).map((r) => ({ value: `library:${r.id}`, label: r.name, group: 'Library' })),
   ];
-  const loadSide = async (value: string): Promise<Entry | undefined> => {
-    if (value === 'current') return entry;
-    if (value.startsWith('draft:')) return loadDraft(value.slice(6))?.entry;
-    const response = await fetchFresh(`${base}data/${ruleset}/${type}/${value.slice(8)}.json`);
-    return response.ok ? ((await response.json()) as Entry) : undefined;
+  const loadSide = async (value: string): Promise<Slot | undefined> => {
+    if (value === 'current') return { entry, components };
+    if (value.startsWith('draft:')) return loadDraft(value.slice(6));
+    const parents = new Set((loaded.module.definition.components ?? []).flatMap((c) => c.parents));
+    const [found, ...parts] = await loadLinked(base, ruleset, `${type}/${value.slice(8)}`, parents);
+    return found && { entry: found, components: parts };
   };
-  const renderSide = (other: Entry) => {
-    const sideTarget = !isPage ? form.target?.(other) : undefined;
+  const renderSide = (other: Slot) => {
+    const sideTarget = !isPage ? form.target?.(other.entry) : undefined;
     return (
       <PreviewBoundary>
-        <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
+        <EntryWithParts template={template} entry={other.entry} components={other.components} derived={deriveFor(other.entry.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
       </PreviewBoundary>
     );
   };
@@ -739,7 +754,7 @@ export default function CreatePage(props: CreatePageProps) {
                 draft={open.draft}
                 onChange={change}
                 derived={derived}
-                library={rulesetRecords}
+                library={pageRecords}
                 {...(linked && { linked })}
                 data={loaded.data}
                 {...(entry && { id: entry.id })}
@@ -850,7 +865,7 @@ export default function CreatePage(props: CreatePageProps) {
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
         />
       )}
-      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} />
+      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} {...(isPage && { changes: changesBetween })} />
       {canStart && (
         <ArchetypeDialog
           open={starting}

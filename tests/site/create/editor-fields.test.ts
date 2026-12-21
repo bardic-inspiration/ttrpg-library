@@ -12,7 +12,7 @@ import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import { TextField } from '#site/components/create/fields.tsx';
 import { nextSlot } from '#site/components/shared/RulesTextEditor.tsx';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { docFrom } from '#site/lib/create/rules-text-schema.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
@@ -90,5 +90,14 @@ describe('slots', () => {
     expect(doc.textBetween(second.from, second.to)).toBe('‹Damage›');
     expect(nextSlot(doc, second.to)).toBeNull();
     expect(TextSelection.create(doc, first.from, first.to).empty).toBe(false);
+  });
+});
+
+describe('what a page form’s pickers offer', () => {
+  it('is the library’s entries and the rules data’s equipment and groups, each once', () => {
+    const own = { type: 'equipment', id: 'thieves-tools', name: 'Fine Thieves’ Tools' };
+    const offered = pickRecords([own], rules).filter((r) => r.type === 'equipment');
+    expect(offered.filter((r) => r.id === 'thieves-tools')).toEqual([own]);
+    expect(offered.map((r) => r.name)).toEqual(expect.arrayContaining(['Longsword', 'Holy Symbol']));
   });
 });

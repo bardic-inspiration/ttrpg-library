@@ -6,7 +6,10 @@ import Dialog from '#site/components/shared/Dialog.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import { Segmented } from '#site/components/shared/Controls.tsx';
 import { differingPaths, linesOf, markDiffering } from '#site/lib/create/compare.ts';
-import type { Entry } from '#site/lib/data/library.ts';
+import type { Slot } from '#site/lib/user-library/types.ts';
+
+/** How many differences the line names before it counts the rest: two unrelated classes differ in every feature. */
+const NAMED = 12;
 
 export interface CompareOption {
   /** "current", "draft:<key>", or "library:<id>". */
@@ -21,9 +24,11 @@ export interface CompareDialogProps {
   phone: boolean;
   options: CompareOption[];
   /** The entry an option names. */
-  load: (value: string) => Promise<Entry | undefined>;
-  /** The entry's stat block, with the preview's paths so lines can be matched. */
-  render: (entry: Entry) => ComponentChildren;
+  load: (value: string) => Promise<Slot | undefined>;
+  /** The entry's stat block and its components', with the preview's paths so lines can be matched. */
+  render: (side: Slot) => ComponentChildren;
+  /** Names what differs, for a type whose lines have no paths to match. */
+  changes?: (a: Slot, b: Slot) => string[];
 }
 
 function SidePicker({ label, value, options, onChange }: { label: string; value: string; options: CompareOption[]; onChange: (value: string) => void }) {
@@ -44,9 +49,9 @@ function SidePicker({ label, value, options, onChange }: { label: string; value:
   );
 }
 
-export default function CompareDialog({ open, onClose, phone, options, load, render }: CompareDialogProps) {
+export default function CompareDialog({ open, onClose, phone, options, load, render, changes }: CompareDialogProps) {
   const [sides, setSides] = useState<[string, string]>(['current', '']);
-  const [entries, setEntries] = useState<[Entry | undefined, Entry | undefined]>([undefined, undefined]);
+  const [entries, setEntries] = useState<[Slot | undefined, Slot | undefined]>([undefined, undefined]);
   const [shown, setShown] = useState<'a' | 'b'>('a');
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -75,6 +80,8 @@ export default function CompareDialog({ open, onClose, phone, options, load, ren
     markDiffering(right, paths);
   }, [entries, shown, phone]);
 
+  const differing = changes && entries[0] && entries[1] ? changes(entries[0], entries[1]) : undefined;
+
   return (
     <Dialog id="create-compare" class="create-dialog" label="Compare" open={open} onClose={onClose}>
       <h2>Compare</h2>
@@ -82,6 +89,7 @@ export default function CompareDialog({ open, onClose, phone, options, load, ren
         <SidePicker label="Left" value={a} options={options} onChange={(value) => setSides([value, b])} />
         <SidePicker label="Right" value={b} options={options} onChange={(value) => setSides([a, value])} />
       </div>
+      {differing && <p role="status">{differing.length === 0 ? 'Nothing differs' : `Differs: ${differing.slice(0, NAMED).join(', ')}${differing.length > NAMED ? `, and ${differing.length - NAMED} more` : ''}`}</p>}
       {phone && (
         <Segmented label="Show" value={shown} onChange={setShown} options={[{ value: 'a', children: 'Left' }, { value: 'b', children: 'Right' }]} />
       )}

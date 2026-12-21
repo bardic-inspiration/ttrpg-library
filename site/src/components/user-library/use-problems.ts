@@ -1,14 +1,17 @@
 // The validator's problem counts for Your library's entries (docs/site/user-library.md#the-page): the create page's
 // checks (docs/site/create.md#problems), run in the browser with the same `check.json` bundle, on each slot an action
 // would send. Also the library's ids per type, which a new entry's id can't take. Undefined until loaded.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { CheckContext } from '#lib/check/index.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import { draftProblems } from '#site/lib/create/problems.ts';
+import { loadLinked } from '#site/lib/create/linked.ts';
+import { draftProblems, linkedKeys } from '#site/lib/create/problems.ts';
+import { currentSlot } from '#site/lib/user-library/types.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import type { Entry } from '#site/lib/data/library.ts';
 import { loadLibrary } from '#site/lib/data/library-view.ts';
 import type { Slot, UserEntry } from '#site/lib/user-library/types.ts';
 
@@ -53,6 +56,22 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
         .catch(() => {});
     }
   }, [base, rulesets]);
+  // The library entries the slots' link checks read, such as a subclass's class: each loads once, an empty list when it can't.
+  const [linked, setLinked] = useState<ReadonlyMap<string, readonly Entry[]>>(new Map());
+  const requested = useRef(new Set<string>());
+  useEffect(() => {
+    for (const slot of records.flatMap((r) => [r.saved, currentSlot(r)])) {
+      const context = slot && contexts[slot.entry.ruleset];
+      if (!slot || !context) continue;
+      const parents = new Set((context.module.definition.components ?? []).flatMap((c) => c.parents));
+      for (const key of linkedKeys(slot.entry, context, slot.components)) {
+        const at = `${slot.entry.ruleset}/${key}`;
+        if (requested.current.has(at)) continue;
+        requested.current.add(at);
+        void loadLinked(base, slot.entry.ruleset, key, parents).then((entries) => setLinked((now) => new Map(now).set(at, entries)));
+      }
+    }
+  }, [base, contexts, records]);
   return useMemo(() => {
     const cache = new WeakMap<Slot, number>();
     return {
@@ -62,15 +81,18 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
         if (!context || !libraryReady) return undefined;
         const found = cache.get(slot);
         if (found !== undefined) return found;
+        const keys = linkedKeys(slot.entry, context, slot.components);
+        const targets = keys.map((key) => linked.get(`${slot.entry.ruleset}/${key}`));
+        if (targets.some((entries) => entries === undefined)) return undefined;
         const names = new Set(library.filter((r) => r.ruleset === slot.entry.ruleset && r.type === slot.entry.type && r.id !== slot.entry.id).map((r) => r.name));
         let n: number;
         try {
           const found = draftProblems(slot.entry, { ...context, names }, [], slot.components);
-          // What the validator finds between a parent and its own parts fails the release too, so those errors count.
-          // Refs to other entries (a subclass's class) aren't loaded here.
+          // What the validator finds between an entry, its own parts, and the entries they name fails the release too, so
+          // those errors count, and so does a named entry that can't be read.
           const errors = (issues: typeof found) => issues.filter((issue) => issue.level === 'error').length;
-          const linked = slot.components.length > 0 ? errors(draftProblems(slot.entry, { ...context, names }, [], slot.components, [])) - errors(found) : 0;
-          n = found.length + linked;
+          const between = errors(draftProblems(slot.entry, { ...context, names }, [], slot.components, targets.flatMap((entries) => entries!))) - errors(found);
+          n = found.length + between + targets.filter((entries) => entries!.length === 0).length;
         } catch {
           n = 1;
         }
@@ -80,5 +102,5 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
       libraryIds: (ruleset, type) => library.filter((r) => r.ruleset === ruleset && r.type === type).map((r) => r.id),
       libraryReady,
     };
-  }, [contexts, library, libraryReady]);
+  }, [contexts, library, libraryReady, linked]);
 }

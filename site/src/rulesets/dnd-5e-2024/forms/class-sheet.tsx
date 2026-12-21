@@ -622,10 +622,10 @@ export function ClassMargin({ draft, onChange }: PageProps) {
 
   return (
     <div class="flow">
-      <RulesDataEditor kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
-      <RulesDataEditor kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
-      <RulesDataEditor kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
-      <RulesDataEditor kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
+      <RulesDataEditor heading kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
+      <RulesDataEditor heading kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
+      <RulesDataEditor heading kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
+      <RulesDataEditor heading kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
     </div>
   );
 }

@@ -70,7 +70,7 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
 - **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
-- **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text.
+- **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card under it (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline, and its card opens on a line of its own under the text.
 - **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card, plus a `GhostAdd` button.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
@@ -166,8 +166,9 @@ last charge spent. The spells card holds each spell as a library `RefPick` with 
 (and most charges, for a variable cost), save DC, and attack bonus, each added by a ghost add and removed by its ×.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
-writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, and going from two variants to one keeps the
-first variant's values. The margin's **Rules data** panel edits `modifiers`, and its **Stat blocks** panel lists embedded creature stat
+writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, which the draft holds as rows (`variantValues`): a renamed
+variant keeps its value, a removed one's goes, a new one starts at the last value, and going from two to one keeps the remaining variant's.
+Two variants with one name are a problem. The margin's **Rules data** panel edits `modifiers`, and its **Stat blocks** panel lists embedded creature stat
 blocks in `StatBlockEditor` cards alongside links to each of the item's `spells` that open the Spells card on that spell; More › Parts still
 takes stat blocks and spells.
 
@@ -337,7 +338,9 @@ two edit independently, and the Drafts dialog lists each draft with its forks un
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
 library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
 matches the preview's lines by their `data-field` path). The submission view's Changes since uses the same helpers
-([user-library.md](user-library.md#reading-a-submission)).
+([user-library.md](user-library.md#reading-a-submission)). A page form has no such paths, so a line above the two names the fields and
+components that differ (`lib/create/changes.ts`). `EntryWithParts` draws each side: a type with a page template of its own (class, subclass,
+species) as the generic block, then each of its components.
 
 ## Archetype starts
 
@@ -356,7 +359,7 @@ keeps the create page's names for it (`listDrafts`, `loadDraft`, `autosaveDraft`
 profile's records of the type, so two profiles never see each other's. A draft's first write never replaces another record: when its
 id is taken, it gets `-2`, then `-3`, and so on. For a class, subclass, or species, the record's copy also holds `components`, the
 component entries the parent lists, in order; whenever the draft's id changes (a first save, a fork, a move), their ids and the
-parent's refs follow it.
+parent's refs follow it, and so do the `{ref:…}` tokens in the text that name the parent's own components.
 
 ## Saving
 

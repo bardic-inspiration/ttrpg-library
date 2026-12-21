@@ -5,7 +5,7 @@ import type { Registry } from '#lib/registry.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { loadCheckContext } from '../../../scripts/validate/context.ts';
 import { metaFor, idFor } from '#site/lib/create/meta.ts';
-import { draftProblems, lostPaths, roundTripLoss } from '#site/lib/create/problems.ts';
+import { draftProblems, linkedKeys, lostPaths, roundTripLoss } from '#site/lib/create/problems.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
@@ -41,6 +41,26 @@ describe('problems', () => {
     expect(draftProblems(custom, context())).toEqual([]);
     const grouped = { ...custom, stats: { ...(custom.stats as object), baseItem: { oneOf: [{ ref: 'equipment/medium-armor' }] } } };
     expect(draftProblems(grouped, context()).map((i) => i.message)).toEqual(['stats.baseItem.oneOf[0]: equipment/medium-armor is a group; name groups under "any"']);
+  });
+
+  it('runs the link checks on every form’s blank draft without failing', () => {
+    for (const [type, form] of Object.entries(forms)) {
+      const draft = form.blank?.();
+      if (!draft) continue;
+      const meta = { ruleset: RULESET, type, id: 'blank', author: 'x', meta: { createdAt: '2026-12-21', source: { kind: 'user' as const } } };
+      const entry = form.toEntry(draft, meta);
+      expect(linkedKeys(entry, context()), type).toEqual([]);
+      expect(draftProblems(entry, context(), [], [], []).length, type).toBeGreaterThan(0);
+    }
+  });
+
+  it('counts a background’s feat that isn’t an origin feat, read from the library', () => {
+    const acolyte = read('content', RULESET, 'background', 'acolyte.json') as Entry;
+    const grappler = read('content', RULESET, 'feat', 'grappler.json') as Entry;
+    const custom = { ...acolyte, stats: { ...(acolyte.stats as object), feat: { ref: 'feat/grappler' } } };
+    expect(linkedKeys(custom, context())).toEqual(['feat/grappler']);
+    expect(forms.background!.links!(forms.background!.toDraft(custom))).toEqual(['feat/grappler']);
+    expect(draftProblems(custom, context(), [], [], [grappler]).map((i) => i.message).join('\n')).toContain('origin feat');
   });
 
   it('counts a field the form drops as a problem', () => {

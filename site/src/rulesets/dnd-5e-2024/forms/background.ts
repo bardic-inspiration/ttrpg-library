@@ -99,6 +99,15 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
+/** A feat ref the schema takes. */
+const FEAT_REF = /^feat\/[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The library entry the form's checks read: the feat, which must be an origin feat. */
+export function links(draft: Draft): string[] {
+  const ref = (draft.stats as Partial<BackgroundStats> | undefined)?.feat?.ref;
+  return ref && FEAT_REF.test(ref) ? [ref] : [];
+}
+
 /** The control path a background problem's message concerns, for margin problem links. */
 export function controlOf(message: string): string | undefined {
   const equipItemField = /^stats\.equipment\[(\d+)\]\.items\[(\d+)\]\.(ref|count|note)\b/.exec(message);
@@ -129,6 +138,7 @@ const module: PageFormModule = {
   toDraft,
   toEntry,
   controlOf,
+  links,
   Sheet: BackgroundSheet,
 };
 

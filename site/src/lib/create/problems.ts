@@ -4,6 +4,7 @@
 import { checkEntry, type CheckContext, type Issue } from '#lib/check/index.ts';
 import { checkComponents, type ComponentListing } from '#lib/check/components.ts';
 import { objectRefs } from '#lib/refs.ts';
+import type { Issue as LinkIssue, LinkTarget } from '#rulesets/module.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { DraftMeta, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
@@ -56,22 +57,43 @@ export function roundTripLoss(
   return issues;
 }
 
+/** The ruleset's link checks on one entry; none for stats the schema refuses that they can't read, whose problems it names. */
+function checkedLinks(entry: Entry, context: CheckContext, target: LinkTarget): LinkIssue[] {
+  try {
+    return context.module.checkLinks?.(entry.type, entry.stats, target, () => undefined, `${entry.type}/${entry.id}`) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** The refs outside its own set that `entry`'s and its `components`' link checks read, such as a subclass's class. */
+export function linkedKeys(entry: Entry, context: CheckContext, components: readonly Entry[] = []): string[] {
+  const own = new Map([entry, ...components].map((e) => [`${e.type}/${e.id}`, e]));
+  const partTypes = new Set((context.module.definition.components ?? []).map((c) => c.type));
+  const wanted = new Set<string>();
+  const target = (key: string) => {
+    const found = own.get(key);
+    // An empty ref, or one to a part this set lacks, is the schema's or the listing's problem.
+    if (!found && /^[a-z-]+\/[a-z0-9-]+$/.test(key) && !partTypes.has(key.split('/')[0]!)) wanted.add(key);
+    return found && { type: found.type, stats: found.stats };
+  };
+  for (const e of [entry, ...components]) checkedLinks(e, context, target);
+  return [...wanted];
+}
+
 /**
  * The ruleset's checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), run on `entry` and its
  * `components` against `linked` (the library entries the form reads, with their components) and the draft's own set.
  */
 function linkProblems(entry: Entry, context: CheckContext, components: readonly Entry[], linked: readonly Entry[]): Issue[] {
-  const checkLinks = context.module.checkLinks;
-  if (!checkLinks) return [];
   const targets = new Map<string, Entry>();
   for (const e of [...linked, ...components, entry]) targets.set(`${e.type}/${e.id}`, e);
   const target = (key: string) => {
     const found = targets.get(key);
     return found && found.stats !== undefined ? { type: found.type, stats: found.stats } : undefined;
   };
-  const named = () => undefined;
   return [entry, ...components].flatMap((e) =>
-    checkLinks(e.type, e.stats, target, named, `${e.type}/${e.id}`).map((issue) => ({
+    checkedLinks(e, context, target).map((issue) => ({
       level: issue.level,
       message: e === entry ? `${issue.path}: ${issue.message}` : `${e.name || e.id}: ${issue.path}: ${issue.message}`,
     })),

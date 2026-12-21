@@ -461,7 +461,17 @@ function Rows({ table, noun, prefix, label, path, value, onChange, start }: {
   );
 }
 
-export default function RulesDataEditor(props: RulesDataEditorProps & { prefix?: string }) {
+export default function RulesDataEditor({ heading, ...props }: RulesDataEditorProps & { prefix?: string; /** Prints the label over the rows, where more than one editor sits together. */ heading?: boolean }) {
+  if (!heading) return <RulesDataRows {...props} />;
+  return (
+    <div>
+      <span class="page-margin__label" aria-hidden="true">{props.label}</span>
+      <RulesDataRows {...props} />
+    </div>
+  );
+}
+
+function RulesDataRows(props: RulesDataEditorProps & { prefix?: string }) {
   const properties = useRuleNames('weapon-property/');
   if (props.kind === 'training') {
     const training = props.value ?? {};
