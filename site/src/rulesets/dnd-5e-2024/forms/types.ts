@@ -50,11 +50,6 @@ export interface PageProps extends FormProps {
   id?: string;
 }
 
-export interface FormSection {
-  id: string;
-  label: string;
-}
-
 interface FormModuleBase {
   /** A new entry's draft, when the type's blank is more than empty stats. */
   blank?(): Draft;
@@ -67,16 +62,6 @@ interface FormModuleBase {
   componentAt?(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined;
 }
 
-export interface ClassicFormModule extends FormModuleBase {
-  layout?: 'classic';
-  sections: FormSection[];
-  /** The paths of the preview's parts and lines for `entry`, which a click on the preview follows to a control. */
-  target?(entry: Entry): Omit<PreviewTarget, 'active'>;
-  /** The section a problem's message belongs to, for the rail's counts. */
-  sectionOf?(message: string): string | undefined;
-  Form: ComponentType<FormProps>;
-}
-
 export interface MarginPanel {
   id: string;
   title: string;
@@ -85,6 +70,12 @@ export interface MarginPanel {
 
 export interface PageFormModule extends FormModuleBase {
   layout: 'page';
+  /** The paths of the stat block's lines for `entry`, by which Compare marks the ones that differ; without it, it names them. */
+  target?(entry: Entry): PreviewTarget;
+  /** The module's own fields in the margin's Entry panel. */
+  entryFields?: ComponentType<PageProps>;
+  /** The sheet edits the description, so the margin doesn't. */
+  descriptionOnSheet?: boolean;
   /** The entry's page, edited in place. */
   Sheet: ComponentType<PageProps>;
   /** Optional Rules data (or Stat blocks) panel rendered inside the margin. */
@@ -111,4 +102,4 @@ export interface PageFormModule extends FormModuleBase {
   copy?(draft: Draft, original: Entry, data: Readonly<Record<string, unknown>>): Draft;
 }
 
-export type FormModule = ClassicFormModule | PageFormModule;
+export type FormModule = PageFormModule;

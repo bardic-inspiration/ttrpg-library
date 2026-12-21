@@ -1,16 +1,8 @@
 /* Page form layout and primitives (docs/site/create.md#page-forms), in the components layer. */
 @layer components {
-  .create-page--page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'head' 'page';
-    gap: var(--create-gap);
-  }
-
   .page-form {
     --create-accent: var(--accent);
 
-    grid-area: page;
     display: grid;
     grid-template-columns: var(--create-page-columns);
     gap: var(--create-gap);
@@ -381,6 +373,86 @@
     & > .facts__cell {
       flex: 1 1 var(--glance-min-width);
     }
+  }
+
+  /* A card whose rows and lists take its width. */
+  .page-card-fields--stretch {
+    align-items: stretch;
+  }
+
+  .page-card-row,
+  .page-ref-rows__row,
+  .creature-sheet__skill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .creature-sheet__skill > span:first-child {
+    flex: 0 0 var(--create-label-width);
+  }
+
+  .page-ref-rows {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  /* A creature's sheet: its lines beside its sections from the sheet width at which the detail page takes two columns. Grid
+     columns, so an open card doesn't move the other column. */
+  .page-form[data-type='creature'] > .page-form__sheet {
+    container: entry-sheet / inline-size;
+  }
+
+  .creature-sheet {
+    display: grid;
+    grid-template-columns: repeat(var(--creature-columns), minmax(0, 1fr));
+    gap: var(--statblock-gap) var(--detail-column-gap);
+  }
+
+  .creature-sheet__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--statblock-gap);
+    min-inline-size: 0;
+  }
+
+  .creature-sheet__column + .creature-sheet__column {
+    border-inline-start: var(--creature-column-rule);
+  }
+
+  @container entry-sheet (width >= 42rem) {
+    .creature-sheet__column + .creature-sheet__column {
+      padding-inline-start: var(--detail-column-gap);
+    }
+  }
+
+  .creature-sheet .ability-strip .page-scrub {
+    min-inline-size: var(--create-cell-min);
+  }
+
+  /* A card in a column stays inside it, a long picker included. */
+  .creature-sheet .facts[data-layout='lines'] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .creature-sheet .page-editor-card,
+  .creature-sheet .page-ref-rows__row > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .creature-sheet__lore {
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-s);
+  }
+
+  .statblock-header__subtitle .page-list-pick,
+  .statblock-header__subtitle .page-edit-text {
+    font-style: italic;
   }
 
   /* Margin panels. */

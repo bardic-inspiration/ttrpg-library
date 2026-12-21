@@ -1,38 +1,15 @@
-// Which control edits each line of the preview (docs/site/create.md#editing-from-the-preview): a path is a form section's id, or
-// `<list>.<index>` for one item of a RepeatList. The create page hands the result to `StatBlockView`.
+// The paths of a creature stat block's parts and lines, by which Compare (docs/site/create.md#fork-and-compare) and a
+// submission's Changes since match one side's lines to the other's.
 import type { Entry } from '#site/lib/data/library.ts';
 import type { PartName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import type { PartTarget, PreviewTarget } from '#site/lib/create/preview-target.ts';
-
-type Target = Omit<PreviewTarget, 'active'>;
-
-/** The section each of a type's stat keys belongs to, for the problems each section counts. */
-const SECTIONS: Record<string, Record<string, string>> = {
-  creature: {
-    size: 'basics', creatureType: 'basics', shortName: 'basics', swarm: 'basics', descriptors: 'basics', alignment: 'basics', cr: 'basics', lair: 'basics',
-    ac: 'defense', initiative: 'defense', hitDice: 'defense', vulnerabilities: 'defense', resistances: 'defense', immunities: 'defense',
-    speed: 'speed', abilities: 'abilities', saveProficiencies: 'abilities', skills: 'skills', senses: 'senses', languages: 'senses', gear: 'gear',
-    traits: 'traits', actions: 'actions', bonusActions: 'bonusActions', reactions: 'reactions', legendaryActions: 'legendary', spellcasting: 'spellcasting',
-  },
-};
-
-/** The section a problem's message belongs to, from the path it opens with (`stats.actions[0].name: …`). */
-export function sectionOfMessage(type: string, message: string): string | undefined {
-  const at = /^(\w+)(?:\.(\w+))?/.exec(message);
-  if (!at) return undefined;
-  if (at[1] === 'stats') return at[2] ? SECTIONS[type]?.[at[2]] : undefined;
-  if (at[1] === 'name' || at[1] === 'summary') return 'basics';
-  if (at[1] === 'description') return 'description';
-  return undefined;
-}
-
 const CREATURE_LISTS = { Traits: 'traits', Actions: 'actions', 'Bonus Actions': 'bonusActions', Reactions: 'reactions' } as const;
 const CREATURE_LINES: Record<string, string> = {
   AC: 'defense', Initiative: 'defense', HP: 'defense', Vulnerabilities: 'defense', Resistances: 'defense', Immunities: 'defense',
   Speed: 'speed', Skills: 'skills', Gear: 'gear', Senses: 'senses', Languages: 'senses', CR: 'basics',
 };
 
-const creature = (entry: Entry): Target => {
+export const creatureTarget = (entry: Entry): PreviewTarget => {
   const stats = entry.stats as Record<string, { length?: number } | undefined>;
   return {
     header: 'basics',
@@ -49,5 +26,3 @@ const creature = (entry: Entry): Target => {
     },
   };
 };
-
-export const TARGETS: Record<string, (entry: Entry) => Target> = { creature };

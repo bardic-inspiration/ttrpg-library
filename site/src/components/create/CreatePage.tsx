@@ -1,7 +1,6 @@
-// The create page (docs/site/create.md#the-create-page): a header with the draft's name, its problems, Save, Download, and
-// Copy JSON; a section rail; the form column; and the live preview, the detail page's own stat block rendered from the
-// draft. On a phone a Form | Preview bar picks which shows. The form module, the check bundle, the lookups, and the
-// library's names load here, so only the create pages carry them.
+// The create page (docs/site/create.md#the-create-page): a header with the draft's name, its problems, Save, and More, over
+// the form module's page form (the entry's sheet, edited in place, beside the margin). The form module, the check bundle,
+// the lookups, and the library's names load here, so only the create pages carry them.
 import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
@@ -36,7 +35,7 @@ import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, li
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { USER_LIBRARY_RENAMED_EVENT } from '#site/lib/user-library/provider.ts';
 import { watchDraftOwner, type DraftOwner } from '#site/lib/create/draft-owner.ts';
-import AuthorField, { authorFor } from './AuthorField.tsx';
+import { authorFor } from './AuthorField.tsx';
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
@@ -57,10 +56,7 @@ import Dialog from '#site/components/shared/Dialog.tsx';
 import UndoIcon from '#site/icons/Undo.tsx';
 import RedoIcon from '#site/icons/Redo.tsx';
 import Menu, { type MenuItem } from '#site/components/shared/Menu.tsx';
-import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
-import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
-import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 import EntryWithParts from '#site/components/templates/EntryWithParts.tsx';
 import { changesBetween } from '#site/lib/create/changes.ts';
 import type { Slot } from '#site/lib/user-library/types.ts';
@@ -125,7 +121,7 @@ function attachComponentDrafts(form: FormModule, draft: Draft, entries: readonly
 
 /** The build outputs under `data/<ruleset>/` that `form` names, by file name; one that fails to load is left out. */
 async function loadData(base: string, ruleset: string, form: FormModule): Promise<Record<string, unknown>> {
-  const names = form.layout === 'page' ? (form.data ?? []) : [];
+  const names = form.data ?? [];
   const files = await Promise.all(
     names.map(async (name): Promise<[string, unknown][]> => {
       try {
@@ -226,7 +222,7 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
         originalComponents = (await compResponse.json()) as Entry[];
       }
       const attached = attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []);
-      const draft = loaded.form.layout === 'page' && loaded.form.copy ? loaded.form.copy(attached, original, loaded.data) : attached;
+      const draft = loaded.form.copy ? loaded.form.copy(attached, original, loaded.data) : attached;
       return {
         draft,
         opened: draft,
@@ -251,17 +247,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [edits, setEdits] = useState(0);
   /** When the last autosave wrote, which the header shows for a moment; 0 before any. */
   const [autosavedAt, setAutosavedAt] = useState(0);
-  const [pane, setPane] = useState<'form' | 'preview'>(() => (isPhone() ? 'preview' : 'form'));
   const [phone, setPhone] = useState(isPhone);
   const [history, setHistory] = useState<History<Draft>>(emptyHistory);
-  /** The path of the form control being edited, which the preview marks. */
-  const [active, setActive] = useState<string>();
-  /** The path a tap on the preview opened in the phone's bottom sheet. */
-  const [sheet, setSheet] = useState<string>();
-  const formRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
   const [dialog, setDialog] = useState(false);
   const [menu, setMenu] = useState(false);
   const [, bump] = useState(0);
@@ -327,8 +314,7 @@ export default function CreatePage(props: CreatePageProps) {
   const entry = built?.entry;
   const components = built?.components ?? [];
   // The library entries the page form reads (its module's `links`), each loaded once with its components.
-  const pageForm = loaded?.form.layout === 'page' ? loaded.form : undefined;
-  const linkKeys = pageForm?.links && open ? pageForm.links(open.draft) : undefined;
+  const linkKeys = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
   const [linkedCache, setLinkedCache] = useState<ReadonlyMap<string, Entry[]>>(new Map());
   useEffect(() => {
     if (!loaded || !linkKeys) return;
@@ -441,26 +427,6 @@ export default function CreatePage(props: CreatePageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // The preview follows the control being edited: its lines scroll into view when the preview shows.
-  useEffect(() => {
-    const preview = previewRef.current;
-    if (!preview || !active) return;
-    const [line] = previewLines(preview, active);
-    if (line && preview.offsetParent !== null) line.scrollIntoView?.({ block: 'nearest' });
-  }, [active]);
-
-  // A tap on the preview opens the bottom sheet on that part: its section alone, with the tapped item open and focused.
-  useEffect(() => {
-    const body = sheetRef.current;
-    if (!body || sheet === undefined) return;
-    const section = `create-${sheet.split('.')[0]}`;
-    for (const found of body.querySelectorAll<HTMLElement>('.create-section')) {
-      if (found.id === section) found.removeAttribute('data-sheet-hidden');
-      else found.setAttribute('data-sheet-hidden', '');
-    }
-    reveal(body, sheet);
-  }, [sheet]);
-
   // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first autosave takes
   // a free id and fixes it, as a first save does; a draft whose name doesn't give an id yet waits for one.
   const latest = useRef<{ open?: Open; entry?: Entry; components: Entry[] }>({ components: [] });
@@ -568,40 +534,8 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
 
-  const isPage = form.layout === 'page';
-
-  // The paths of the preview's lines, which a tap follows to the control that edits them.
-  const target: PreviewTarget | undefined = !isPage && form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
-  const select = (line: HTMLElement) => {
-    const path = line.dataset.field;
-    if (!path) return;
-    if (phone) {
-      opener.current = line;
-      setSheet(path);
-    } else {
-      setActive(path);
-      reveal(formRef.current ?? document, path);
-    }
-  };
-  // Problems by section, for the rail.
-  const perSection = new Map<string, number>();
-  if (!isPage) {
-    for (const issue of problems) {
-      const section = form.sectionOf?.(issue.message);
-      if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
-    }
-  }
   const rulesetRecords = loaded.records.filter((r) => r.ruleset === ruleset);
-  const pageRecords = isPage ? pickRecords(rulesetRecords, loaded.rules) : rulesetRecords;
-  const formElement = !isPage ? (
-    <LockContext.Provider value={lockEnv}>
-      <SuggestContext.Provider value={suggestEnv}>
-        <EditorEnvContext.Provider value={env}>
-          <form.Form draft={open.draft} onChange={change} derived={derived} library={rulesetRecords} />
-        </EditorEnvContext.Provider>
-      </SuggestContext.Provider>
-    </LockContext.Provider>
-  ) : null;
+  const pageRecords = pickRecords(rulesetRecords, loaded.rules);
 
   // Writes the draft (and its components, if any) to the store and returns its key. A first save takes a free id, so it never replaces another draft.
   const store = (): string | undefined => {
@@ -672,7 +606,7 @@ export default function CreatePage(props: CreatePageProps) {
     return found && { entry: found, components: parts };
   };
   const renderSide = (other: Slot) => {
-    const sideTarget = !isPage ? form.target?.(other.entry) : undefined;
+    const sideTarget = form.target?.(other.entry);
     return (
       <PreviewBoundary>
         <EntryWithParts template={template} entry={other.entry} components={other.components} derived={deriveFor(other.entry.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
@@ -695,7 +629,7 @@ export default function CreatePage(props: CreatePageProps) {
     changeByTool({ ...open.draft, stats });
   };
 
-  const showParts = !isPage || Boolean(form.takesParts);
+  const showParts = Boolean(form.takesParts);
   const moreItems: MenuItem[] = [
     { label: 'Download', onSelect: download },
     { label: 'Copy JSON', onSelect: () => void copy() },
@@ -730,7 +664,7 @@ export default function CreatePage(props: CreatePageProps) {
     ) : undefined;
 
   return (
-    <div class={isPage ? 'create-page create-page--page' : 'create-page'} data-type={type} {...(!isPage && { 'data-pane': pane })}>
+    <div class="create-page" data-type={type}>
       <header class="create-header">
         <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
         <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
@@ -744,92 +678,30 @@ export default function CreatePage(props: CreatePageProps) {
           <Menu id="create-more" label="More" items={moreItems} />
         </div>
       </header>
-      {isPage ? (
-        <LockContext.Provider value={lockEnv}>
-          <SuggestContext.Provider value={suggestEnv}>
-            <EditorEnvContext.Provider value={env}>
-              <PageForm
-                form={form}
-                type={type}
-                draft={open.draft}
-                onChange={change}
-                derived={derived}
-                library={pageRecords}
-                {...(linked && { linked })}
-                data={loaded.data}
-                {...(entry && { id: entry.id })}
-                author={author}
-                user={user}
-                onAuthorChange={setAuthorText}
-                problems={problems}
-                phone={phone}
-                onOpenChange={setOpenCard}
-                {...(neighboursNode && { neighbours: neighboursNode })}
-              />
-            </EditorEnvContext.Provider>
-          </SuggestContext.Provider>
-        </LockContext.Provider>
-      ) : (
-        <>
-          {neighboursNode}
-          <div class="create-bar">
-            <Segmented
-              label="Show"
-              value={pane}
-              onChange={setPane}
-              options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
+      <LockContext.Provider value={lockEnv}>
+        <SuggestContext.Provider value={suggestEnv}>
+          <EditorEnvContext.Provider value={env}>
+            <PageForm
+              form={form}
+              type={type}
+              draft={open.draft}
+              onChange={change}
+              derived={derived}
+              library={pageRecords}
+              {...(linked && { linked })}
+              data={loaded.data}
+              {...(entry && { id: entry.id })}
+              author={author}
+              user={user}
+              onAuthorChange={setAuthorText}
+              problems={problems}
+              phone={phone}
+              onOpenChange={setOpenCard}
+              {...(neighboursNode && { neighbours: neighboursNode })}
             />
-            <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
-            <Button variant="primary" onClick={save}>Save</Button>
-          </div>
-          <nav class="create-rail" aria-label="Sections">
-            {form.sections.map((section) => (
-              <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
-                {section.label}
-              </Chip>
-            ))}
-          </nav>
-          <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-            <AuthorField user={user} guestAuthor={guestAuthor} onInput={setAuthorText} />
-            {sheet === undefined && formElement}
-          </div>
-          <div
-            class="create-preview"
-            ref={previewRef}
-            onClick={(event) => {
-              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-              if (!line) return;
-              // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
-              if ((event.target as Element).closest('a')) event.preventDefault();
-              select(line);
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter' && event.key !== ' ') return;
-              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-              if (!line || line !== event.target) return;
-              event.preventDefault();
-              select(line);
-            }}
-          >
-            <PreviewBoundary key={JSON.stringify(entry)}>
-              <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
-            </PreviewBoundary>
-          </div>
-          <Dialog
-            id="create-sheet"
-            placement="bottom"
-            label="Edit this part"
-            open={sheet !== undefined}
-            onClose={() => setSheet(undefined)}
-            returnFocus={() => opener.current}
-            head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
-          >
-            <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-              {sheet !== undefined && formElement}
-            </div>
-          </Dialog>
-        </>
-      )}
+          </EditorEnvContext.Provider>
+        </SuggestContext.Provider>
+      </LockContext.Provider>
       <PartsBin
         open={bin}
         onClose={() => setBin(false)}
@@ -865,7 +737,7 @@ export default function CreatePage(props: CreatePageProps) {
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
         />
       )}
-      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} {...(isPage && { changes: changesBetween })} />
+      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} {...(!form.target && { changes: changesBetween })} />
       {canStart && (
         <ArchetypeDialog
           open={starting}

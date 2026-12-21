@@ -1,14 +1,12 @@
-/* The create page (docs/site/create.md#the-create-page): header, rail, form, and preview, in the design system's tokens. */
+/* The create page (docs/site/create.md#the-create-page): the header, the dialogs, and the fields its tools share, in the design system's tokens. */
 @layer components {
   .create-page {
     display: grid;
-    grid-template-columns: var(--create-columns);
-    grid-template-areas: var(--create-areas);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--create-gap);
     padding-block: var(--space-m);
   }
   .create-header {
-    grid-area: head;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -30,39 +28,11 @@
     gap: var(--space-xs);
     max-inline-size: 100%;
   }
-  /* The phone's Form | Preview bar holds Problems and Save, so the header drops its copies there. */
-  .create-header .create-header__problems,
-  .create-header .create-header__save {
-    display: var(--create-header-repeat-display);
-  }
   .create-drafts {
     flex-basis: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .create-bar {
-    display: var(--create-bar-display);
-    grid-area: bar;
-  }
-  .create-rail {
-    grid-area: rail;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-  .create-form {
-    grid-area: form;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-  }
-  .create-preview {
-    grid-area: preview;
-    align-self: start;
-    background: var(--create-preview-bg);
-    padding: var(--create-preview-padding);
-    border-radius: var(--create-preview-radius);
   }
   .create-fields {
     display: flex;
@@ -114,14 +84,6 @@
     flex-direction: column;
     gap: var(--space-2xs);
   }
-  .create-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-  }
-  .create-section__title {
-    margin: 0;
-  }
   .create-field__hint {
     color: var(--color-text-muted);
   }
@@ -153,17 +115,7 @@
   .create-field__notes {
     margin-block-start: var(--space-3xs);
   }
-  .create-chips,
-  .create-add,
-  .create-optional {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-  .create-ref,
-  .create-abilities,
-  .create-skill {
+  .create-abilities {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
@@ -200,17 +152,9 @@
   .create-page__status {
     padding-block: var(--space-xl);
   }
-
-  .create-page[data-pane='form'] .create-preview {
-    display: var(--create-preview-when-form);
-  }
-  .create-page[data-pane='preview'] .create-form,
-  .create-page[data-pane='preview'] .create-rail {
-    display: var(--create-form-when-preview);
-  }
 }
 
-/* Suggestions (docs/site/create.md#suggestions): chips, the percentile strip, and the neighbours strip. */
+/* Suggestions (docs/site/create.md#suggestions): chips, the percentile strip, and the margin's nearest cards. */
 @layer components {
   .suggest {
     display: flex;
@@ -254,9 +198,6 @@
     inline-size: var(--suggest-you-size);
     block-size: var(--suggest-you-size);
     background: var(--accent);
-  }
-  .neighbours {
-    grid-area: neighbours;
   }
   .neighbours__title {
     margin: 0;
@@ -314,43 +255,11 @@
   }
 }
 
-/* Editing from the preview (docs/site/create.md#editing-from-the-preview): lines that open their control, the part being edited,
-   the phone's sticky bar and bottom sheet. */
-@layer components {
-  .create-preview [data-field] {
-    cursor: pointer;
-    border-radius: var(--radius-1);
-  }
-  .create-preview [data-field]:hover,
-  .create-preview [data-field]:focus-visible {
-    outline: var(--border-width) solid var(--color-rule-strong);
-    outline-offset: var(--space-3xs);
-  }
-  .create-preview [data-active='true'] {
-    outline: var(--border-width) solid var(--accent);
-    outline-offset: var(--space-3xs);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-  .create-bar {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--create-bar-z);
-    align-items: center;
-    gap: var(--space-s);
-    padding-block: var(--space-xs);
-    background: var(--color-surface);
-  }
-  .create-rail {
-    flex-direction: var(--create-rail-direction);
-    flex-wrap: wrap;
-  }
-  [data-sheet-hidden] {
-    display: none;
-  }
-}
-
 /* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
 @layer components {
+  .create-compare [data-field] {
+    border-radius: var(--radius-1);
+  }
   .create-lock[aria-pressed='true'] {
     color: var(--accent);
   }

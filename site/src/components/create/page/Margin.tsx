@@ -23,11 +23,15 @@ export interface MarginProps {
   rulesDataTitle?: string;
   /** Optional list of margin panels when a form has more than one. */
   panels?: { id: string; title: string; content: ComponentChildren }[];
+  /** The form module's own fields in the Entry panel. */
+  entryFields?: ComponentChildren;
+  /** The sheet edits the description, so the Entry panel doesn't. */
+  descriptionOnSheet?: boolean;
   /** Optional Nearest panel (the Neighbours strip). */
   neighbours?: ComponentChildren;
 }
 
-export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, neighbours }: MarginProps) {
+export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, entryFields, descriptionOnSheet, neighbours }: MarginProps) {
   return (
     <aside class="page-margin" aria-label="Entry margin">
       <section class="page-margin__panel" aria-labelledby="page-margin-problems">
@@ -63,16 +67,19 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
             />
           </div>
           <AuthorField user={user ?? null} guestAuthor={author} onInput={onAuthorChange} path="author" />
-          <div class="page-margin__field">
-            <EditText
-              label="Description"
-              path="description"
-              prose
-              lore
-              value={draft.description}
-              onChange={(description) => onChange({ ...draft, ...(description !== undefined ? { description } : { description: undefined }) })}
-            />
-          </div>
+          {entryFields}
+          {!descriptionOnSheet && (
+            <div class="page-margin__field">
+              <EditText
+                label="Description"
+                path="description"
+                prose
+                lore
+                value={draft.description}
+                onChange={(description) => onChange({ ...draft, ...(description !== undefined ? { description } : { description: undefined }) })}
+              />
+            </div>
+          )}
         </div>
       </section>
 

@@ -3,9 +3,9 @@
 // model doesn't list is lost, and the round-trip test over every library creature says so.
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import CreatureForm from './creature-form.tsx';
-import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, ClassicFormModule } from './types.ts';
+import CreatureSheet, { CreatureEntryFields } from './creature-sheet.tsx';
+import { creatureTarget } from './targets.ts';
+import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
 /** Every property of the creature's stats, as `creature.schema.json` lists them. */
 export const CREATURE_FIELDS = [
@@ -103,29 +103,36 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: ClassicFormModule = {
-  sections: [
-    { id: 'basics', label: 'Basics' },
-    { id: 'defense', label: 'Defense' },
-    { id: 'speed', label: 'Speed' },
-    { id: 'abilities', label: 'Abilities and saves' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'senses', label: 'Senses and languages' },
-    { id: 'gear', label: 'Gear' },
-    { id: 'traits', label: 'Traits' },
-    { id: 'actions', label: 'Actions' },
-    { id: 'bonusActions', label: 'Bonus actions' },
-    { id: 'reactions', label: 'Reactions' },
-    { id: 'legendary', label: 'Legendary actions' },
-    { id: 'spellcasting', label: 'Spellcasting' },
-    { id: 'description', label: 'Description' },
-  ],
+/** The control path a creature problem's message concerns, for margin problem links. */
+export function controlOf(message: string): string | undefined {
+  const own = /^(name|summary|description|author)\b/.exec(message);
+  if (own) return own[1];
+  const found = /^stats\.(\w+)((?:\[\d+\]|\.\w+)*)/.exec(message);
+  if (!found) return undefined;
+  const key = found[1]!;
+  const rest = found[2]!.replace(/\[(\d+)\]/g, '.$1').split('.').filter(Boolean);
+  if ((ACTION_LISTS as readonly string[]).includes(key)) return [key, ...rest.slice(0, rest[1] === 'save' ? 3 : 2)].join('.');
+  if (key === 'legendaryActions') {
+    if (rest[0] === 'items' && rest.length > 1) return ['legendary', ...rest.slice(1, rest[2] === 'save' ? 4 : 3)].join('.');
+    return rest[0] && rest[0] !== 'items' ? `legendaryActions.${rest[0]}` : 'legendary';
+  }
+  if (key === 'abilities') return `abilities.${rest[0] ?? 'str'}`;
+  if (key === 'speed') return rest[0] === 'walk' || !rest[0] ? 'speed.walk' : rest[0] === 'hover' || rest[0] === 'note' ? 'speed' : `speed.${rest[0]}`;
+  if (key === 'ac') return rest[0] === 'note' ? 'ac.note' : 'ac';
+  return key;
+}
+
+const module: PageFormModule = {
+  layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankStats(), rest: {} }),
   toDraft,
   toEntry,
-  target: TARGETS.creature!,
-  sectionOf: (message) => sectionOfMessage('creature', message),
-  Form: CreatureForm,
+  controlOf,
+  takesParts: true,
+  target: creatureTarget,
+  Sheet: CreatureSheet,
+  entryFields: CreatureEntryFields,
+  descriptionOnSheet: true,
 };
 
 export default module;

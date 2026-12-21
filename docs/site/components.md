@@ -296,11 +296,11 @@ caller styles it.
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
   at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
-- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items for the create forms: `items`,
+- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items, such as the stat block editor's: `items`,
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
-  line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A create
-  form builds no reorderable list of its own.
+  line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A page
+  form's own lists are its `EntryList`.
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
@@ -586,12 +586,12 @@ caller styles it.
   secondary ink. A page renders no `<kbd>` of its own; the scan above fails
   one.
 - **Page forms** (`site/src/components/create/page/`). Inline-editing primitives
-  for `layout: 'page'` create forms ([Page forms](create.md#page-forms)):
+  for the create forms ([Page forms](create.md#page-forms)):
   `PageForm` (the sheet in a `Sheet` beside the `Margin`, a single open editor
   card, focus back to the line a card closes from, problem-link focus),
-  `EditText` (plain line or `RulesField` prose), `Scrub` (sideways drag,
+  `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (sideways drag,
   ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
-  `CycleChip`, `AbilityChips`, `ListPick`, `RefPick` (a library ref by name),
+  `CycleChip`, `AbilityChips`, `ChipSet`, `ListPick`, `RefRows`, `RefPick` (a library ref by name),
   `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,

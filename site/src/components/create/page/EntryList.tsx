@@ -25,6 +25,10 @@ export interface EntryListProps<T> {
   render: (item: T, index: number, update: (next: T) => void) => ComponentChildren;
   /** Optional control paths inside item `index` for problem-link routing. */
   controls?: (index: number) => readonly string[];
+  /** More actions for item `index`'s card, before Remove, such as a lock. */
+  actions?: (index: number) => ComponentChildren;
+  /** Printed after the items and before the add button, such as a creature's Spellcasting. */
+  after?: ComponentChildren;
   class?: string;
 }
 
@@ -38,6 +42,8 @@ export default function EntryList<T>({
   summary,
   render,
   controls,
+  actions,
+  after,
   class: extra,
 }: EntryListProps<T>) {
   const { setOpen } = useContext(PageFormContext);
@@ -92,6 +98,7 @@ export default function EntryList<T>({
                 >
                   ↓
                 </Button>
+                {actions?.(index)}
                 <Button variant="ghost" onClick={() => removeAt(index)}>
                   Remove
                 </Button>
@@ -102,6 +109,7 @@ export default function EntryList<T>({
           </EditableLine>
         );
       })}
+      {after}
       <GhostAdd label={`Add ${noun}`} onAdd={add} />
     </div>
   );

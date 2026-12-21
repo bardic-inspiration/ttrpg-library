@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import ModerationPage from '#site/components/reviews/ModerationPage.tsx';
-import SubmissionView, { changedNames } from '#site/components/submissions/SubmissionView.tsx';
+import SubmissionView from '#site/components/submissions/SubmissionView.tsx';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { differingPaths, linesOf } from '#site/lib/create/compare.ts';
@@ -22,6 +22,7 @@ import { SUBMISSIONS_STORAGE_KEY } from '#site/lib/submissions/local-provider.ts
 import { resetSubmissionsProvider } from '#site/lib/submissions/provider.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
+import { changesBetween } from '#site/lib/create/changes.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fixtures } from '../create/helpers.ts';
@@ -102,7 +103,7 @@ describe('Changes since', () => {
     const expected = expectedPaths(changed, troll);
     expect(marked).toEqual(expected);
     expect(expected.size).toBeGreaterThan(0);
-    expect(root.querySelector('.submission-view__compare')!.textContent).toContain(`Changes since v1: ${changedNames(expected, forms.creature!.sections).join(', ')}`);
+    expect(root.querySelector('.submission-view__compare')!.textContent).toContain(`Changes since v1: ${changesBetween({ entry: troll, components: [] }, { entry: changed, components: [] }).join(', ')}`);
     await act(async () => toggle()!.click());
     expect(root.querySelector('[data-differs="true"]')).toBeNull();
   });

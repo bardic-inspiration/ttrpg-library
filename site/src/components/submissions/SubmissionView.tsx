@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { objectRefs } from '#lib/refs.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import { changedParts, changesBetween } from '#site/lib/create/changes.ts';
+import { changesBetween } from '#site/lib/create/changes.ts';
 import { differingPaths, linesOf, markDiffering } from '#site/lib/create/compare.ts';
 import { refTargetNames } from '#site/lib/create/editor-support.ts';
 import { loadLookupEntries } from '#site/lib/create/lookups.ts';
@@ -90,12 +90,6 @@ async function loadLive(base: string, s: Submission): Promise<{ entry: Entry; co
   return { entry, components: listed ? await get<Entry[]>(`${at}.components.json`) : [] };
 }
 
-/** A differing line's name: its form section's label, each once, in order. */
-export const changedNames = (paths: Iterable<string>, sections: readonly { id: string; label: string }[]): string[] => {
-  const labels = new Map(sections.map((s) => [s.id, s.label]));
-  return [...new Set([...paths].map((path) => labels.get(path.split('.')[0]!) ?? path.split('.')[0]!))];
-};
-
 export default function SubmissionView({ base, submission, submissions = [], onClose, returnFocus, registry = registryJson as unknown as Registry, foot, notice }: SubmissionViewProps) {
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
@@ -109,8 +103,6 @@ export default function SubmissionView({ base, submission, submissions = [], onC
   const formKey = typeof config?.form === 'string' ? config.form : undefined;
   const key = `${ruleset}/${formKey}`;
   const form = loaded?.key === key ? loaded.form : undefined;
-  // Only a classic form has preview lines to mark; a page form's changes are named by field.
-  const classic = form && form.layout !== 'page' ? form : undefined;
   const previous = submission ? previousVersion(submission, submissions) : undefined;
   const live = submission?.kind === 'update' || submission?.kind === 'unpublish';
   const comparable = submission !== undefined && submission.kind !== 'unpublish' && (submission.kind === 'update' || previous !== undefined);
@@ -147,9 +139,8 @@ export default function SubmissionView({ base, submission, submissions = [], onC
       markDiffering(shown, new Set());
       return setChanged(undefined);
     }
-    const paths = differingPaths(linesOf(shown), linesOf(against));
-    markDiffering(shown, paths);
-    setChanged(classic ? [...changedNames(paths, classic.sections), ...changedParts(other, submission!.entry)] : changesBetween(other, submission!.entry));
+    markDiffering(shown, differingPaths(linesOf(shown), linesOf(against)));
+    setChanged(changesBetween(other, submission!.entry));
   }, [comparing, other, loaded, submission?.id]);
 
   const template = config ? templateFor(config.template) : undefined;
@@ -161,14 +152,14 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     } catch {
       // A snapshot the module can't derive still shows what it can.
     }
-    let target: Omit<PreviewTarget, 'active'> | undefined;
+    let target: PreviewTarget | undefined;
     try {
-      target = classic?.target?.(entry);
+      target = form?.target?.(entry);
     } catch {
       target = undefined;
     }
     const refs = { names: loaded.names, ruleset: entry.ruleset, plain: true };
-    return <EntryWithParts template={template} entry={entry} components={parts} derived={derived} refs={refs} lookups={loaded.lookups} module={loaded.module} {...(target && { target: target as PreviewTarget })} />;
+    return <EntryWithParts template={template} entry={entry} components={parts} derived={derived} refs={refs} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />;
   };
 
   const titleId = 'submission-view-title';

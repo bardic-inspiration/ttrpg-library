@@ -15,11 +15,13 @@ Both links render only for a type whose registry entry has a `form`, and `create
 ## The create page
 
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
-`components/create/CreatePage.tsx`. The page supports two layouts, chosen by the form module's `layout` property:
+`components/create/CreatePage.tsx`, which is a header over a [page form](#page-forms):
 
-- **Header** (shared by both layouts): the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts.
-- **Classic layout** (default, `layout` omitted): a **section rail** from the form module's section list, the **form column** (an Author field, then the form module's fields), and the **preview** (`StatBlockView` rendered from the draft's entry, with `derived` from the ruleset module). At 820px and below, the Form | Preview bar follows the header and shows one at a time, the preview first; the header's buttons and the neighbours strip scroll sideways in one row, so the preview stays near the top.
-- **Page layout** (`layout: 'page'`): the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest), with no rail, form column, or separate preview. On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
+- **Header**: the draft's name, the problems count (opens a dialog with the entry's JSON and its problems), Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts.
+- **Sheet and margin**: the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest). On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
+
+Ctrl/Cmd+Z and Shift+Z step through the last 50 states of the draft, as the header's Undo and Redo do
+(`lib/create/history.ts`); edits within a moment of each other are one step. Inside a text field the key is the field's own.
 
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
 (rules names the stat block reads), `data/<ruleset>/check.json`, `library.json` (for names), and the build outputs a page module's
@@ -31,30 +33,11 @@ until its draft differs from the one the original opens as; then the `source` is
 `copy` can change the draft a copy opens as (a class copy's spells, [The class form](#the-class-form)); that draft is the one the
 copy's `source` is compared with. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
-## Editing from the preview
-
-Applies to classic form modules; page modules edit directly on the sheet instead ([Page forms](#page-forms)). `StatBlockView` takes an optional `target` (`lib/create/preview-target.ts`) that the form module supplies
-(`target(entry)`, from `forms/targets.ts`): a path on the name and type line, on each part, and on each line or item a part prints. A
-path is a form section's id (`defense`), or one item of a RepeatList (`legendary.2`, the `data-target` on its list item). The detail page
-passes no target, so its HTML carries no path.
-
-- **Desktop**: clicking a line, or pressing Enter on it, opens its item, scrolls to it, and focuses its first control. Focusing any control marks
-  the lines of its section or item in the preview (`data-active`) and scrolls the preview to them.
-- **Phone (820px and below)**: the preview shows first. Tapping a line opens a bottom [Dialog](components.md#component-reference) holding the
-  form for that section alone, with the tapped item open and focused. Done returns focus to the line.
-- **Rail**: each section's link shows how many problems the draft has in it (`sectionOf` in the form module reads the path a message opens
-  with); on a phone the rail is a row of chips. The bar above it stays at the top, with Form | Preview, the problems count, and Save.
-- **Undo and redo**: the header's buttons, Ctrl/Cmd+Z, and Shift+Z step through the last 50 states of the draft (`lib/create/history.ts`);
-  edits within a moment of each other are one step. Inside a text field the key is the field's own.
-
 ## Form modules
 
-A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions — `toDraft(entry)` and `toEntry(draft, meta)` — plus either:
+A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions, `toDraft(entry)` and `toEntry(draft, meta)`, and the page form: `layout: 'page'`; `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`); optional `margin` (rendered in the margin's Rules data panel, under `marginTitle` when given) or `marginPanels` (several titled panels, such as an item's Rules data and Stat blocks); optional `entryFields` (the module's own fields in the Entry panel) and `descriptionOnSheet` (the sheet edits the description, so the margin doesn't); optional `controlOf(message)` (returning the control path a problem's message concerns); optional `target(entry)` (the paths of the stat block's lines, which [Compare](#fork-and-compare) marks); optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`); optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name); optional `copy(draft, original, data)` (the draft a copy opens as); and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
 
-- a **classic module** (`layout` omitted): `sections`, `Form`, and optional `target(entry)` and `sectionOf(message)`; or
-- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel, under `marginTitle` when given) or `marginPanels` (several titled panels, such as an item's Rules data and Stat blocks), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name), optional `copy(draft, original, data)` (the draft a copy opens as), and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
-
-Either kind may give `blank()`, a new entry's draft when it is more than empty stats, and a parent type gives `components`, one spec
+A module may give `blank()`, a new entry's draft when it is more than empty stats, and a parent type gives `components`, one spec
 per component type it owns (`toDraft` and `toEntries` for that type's drafts in `draft.components`).
 
 A draft holds the fields a form edits and carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
@@ -66,13 +49,14 @@ their colours, spacing, and type from tokens (`--create-*` in `tokens/components
 read from the page form's `data-type`, and marks the sheet's rule, the chips, an open line, and a focused value's underline.
 
 - **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it.
-- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text; with `prose`, mounts `RulesField` (the shared rules-text editor).
+- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text; with `prose`, mounts `RulesField` (the shared rules-text editor). `EditList` is a printed list typed as one comma-separated line.
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
-- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label.
+- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
+- **`RefRows`** (`RefRows.tsx`): a list of refs or plain names, a row each with its note and count, such as a creature's gear and spells.
 - **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card under it (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline, and its card opens on a line of its own under the text.
-- **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card, plus a `GhostAdd` button.
+- **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share.
@@ -82,7 +66,7 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
-own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` but the creature form imports the classic
+own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` imports the stat block editor's
 fields (`fields.tsx`) or `RepeatList` (`tests/site/create/page-form-imports.test.ts`).
 
 ## The condition form
@@ -128,18 +112,29 @@ two-row variants table and clears top-level cost and weight. `controlOf` routes 
 
 ## The creature form
 
-`forms/creature.ts` holds the model and `forms/creature-form.tsx` the fields. The draft's `stats` are the creature's stored stats,
-each property of `creature.schema.json` and of its `Action` copied by name (`CREATURE_FIELDS`, `ACTION_FIELDS`), so the model passes nothing
-through: a property it doesn't list is lost, and the round-trip test over every creature in the library says so. A blank draft is
-`blankStats()`. `toEntry` leaves out what the form left empty (blank text, an empty list or object), which the schema rejects;
-`languages.spoken` may stay empty.
+`forms/creature.ts` holds the model and `forms/creature-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` are the
+creature's stored stats, each property of `creature.schema.json` and of its `Action` copied by name (`CREATURE_FIELDS`,
+`ACTION_FIELDS`), so the model passes nothing through: a property it doesn't list is lost, and the round-trip test over every
+creature in the library says so. A blank draft is `blankStats()`. `toEntry` leaves out what the form left empty (blank text, an
+empty list or object), which the schema rejects; `languages.spoken` may stay empty.
 
-The sections, in rail order: Basics (name, summary, size, type, descriptors, swarm, alignment, short name, CR, lair), Defense (AC and
-its note, hit dice, initiative, resistances, vulnerabilities, immunities), Speed, Abilities and saves, Skills, Senses and languages,
-Gear, Traits, Actions, Bonus actions, Reactions, Legendary actions, Spellcasting, and Description. An action's fields follow its
-kind: changing the kind drops the fields the new kind forbids and starts the ones it requires. Each list is a
-[RepeatList](components.md#component-reference) whose collapsed line is the stat block's own rendering of the action. A ref field
-picks from the library by name, and a field that allows plain text takes it. Prose fields are the [rules-text editor](#the-editor-in-the-forms).
+The sheet is the creature stat block, its wording from `lib/creature.ts`, in two columns where the detail page takes two:
+
+- the name, and the type line: size and type as `ListPick`, descriptors and alignment as text, with a card for a second size and a
+  swarm;
+- AC and its note, the initiative proficiency and adjust, hit dice, and Speed (walk in place, the other speeds in a card);
+- the ability strip (`DataTable`), each score a `Scrub` and each save a chip that turns its proficiency on;
+- Skills, Vulnerabilities, Resistances, Immunities, Gear, Senses, and Languages, each a line that opens its card; an empty line but
+  Senses and Languages is a ghost add;
+- CR as a `Scrub` with its XP and PB derived, and the Lair chip;
+- Traits, Actions, Bonus Actions, Reactions, and Legendary Actions, each an `EntryList` whose card holds the fields of the action's
+  kind (`creature-action.tsx`): changing the kind drops the fields the new kind forbids and starts the ones it requires.
+  Spellcasting is a card under Actions, and the legendary uses and intro are a card under their heading;
+- the description, at the foot.
+
+The margin's Entry panel adds the short name prose uses. Lock toggles sit beside AC, hit dice, the ability scores, and CR, and in
+each action's and Spellcasting's card; a locked line says so. Suggestions show under AC, HP, and CR. `controlOf` routes each
+problem to its control or card.
 
 ## The spell form
 
@@ -292,7 +287,7 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
 - **Percentiles**, a dot strip under the number (or under the effect on a spell): among the library's entries at the same CR (creature),
   level (spell, by average damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows
   none. The entry the draft was opened from, and the draft itself, aren't counted.
-- **Neighbours**, a strip under the header (or the **Nearest** panel in the margin on a page form, such as spells): the 3 nearest rows by CR
+- **Neighbours**, the margin's **Nearest** panel: the 3 nearest rows by CR
   then HP (creature), level then school (spell), or category then rarity (item), with the numbers that differ from the draft's marked.
   Compare opens the draft's stat block and the neighbour's side by side. Borrow lists the neighbour's parts the draft can hold and takes
   the one picked, as the [parts bin](#the-parts-bin) does.
@@ -306,8 +301,8 @@ Three tools act on a draft, and none is required: every field stays editable by 
 
 ### Locks
 
-A **Lock** toggle sits on a creature's challenge rating, Armor Class, hit dice, ability scores, and spellcasting, and on every item of a
-[RepeatList](components.md#component-reference) (`<field>.<index>`, such as `actions.1`; a legendary action is `legendary.0`). The locks are the draft's `locks`
+A **Lock** toggle sits on a creature's challenge rating, Armor Class, hit dice, ability scores, and spellcasting, and in the card of every
+action (`<field>.<index>`, such as `actions.1`; a legendary action is `legendary.0`). The locks are the draft's `locks`
 list (`lib/create/tools.ts`): they live with the draft on the page, are never written to the entry, and are lost on reload. A tool's change goes
 through `keepLocked`, which puts every locked field and item back as it was. A lock follows its item when the item is moved, goes with it when it is removed, and
 stays at its place when the item is edited (`remapLocks`).
@@ -336,11 +331,12 @@ keeps `forkOf`, the key of the draft it came from, beside the entry (`forkDraft`
 two edit independently, and the Drafts dialog lists each draft with its forks under it.
 
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
-library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
-matches the preview's lines by their `data-field` path). The submission view's Changes since uses the same helpers
-([user-library.md](user-library.md#reading-a-submission)). A page form has no such paths, so a line above the two names the fields and
-components that differ (`lib/create/changes.ts`). `EntryWithParts` draws each side: a type with a page template of its own (class, subclass,
-species) as the generic block, then each of its components.
+library entry of the type. Where the form module names `target`, as the creature's does, the lines that read differently on the
+two sides, or that one side lacks, are marked (`lib/create/compare.ts` matches them by their `data-field` path, from
+`forms/targets.ts`; the detail page passes no target, so its HTML carries none). Otherwise a line above the two names the fields
+and components that differ (`lib/create/changes.ts`). The submission view's Changes since uses the same helpers
+([user-library.md](user-library.md#reading-a-submission)). `EntryWithParts` draws each side: a type with a page template of its own
+(class, subclass, species) as the generic block, then each of its components.
 
 ## Archetype starts
 

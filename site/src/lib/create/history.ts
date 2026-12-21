@@ -1,4 +1,4 @@
-// The draft's undo history (docs/site/create.md#editing-from-the-preview): the last 50 states, kept apart from the rules-text
+// The draft's undo history (docs/site/create.md#the-create-page): the last 50 states, kept apart from the rules-text
 // editor's own history, which stays inside its field. Edits that follow one another closely are one step.
 
 export const HISTORY_LIMIT = 50;

@@ -1,15 +1,12 @@
-// The creature form (docs/site/create.md#the-creature-form): every schema property has a control, and an edit reaches
-// the preview's derived values and the entry it writes.
+// The creature form (docs/site/create.md#the-creature-form): the model holds every schema property, an edit reaches the
+// derived values and the entry it writes, and the stat block is the form.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { h } from 'preact';
-import { renderToString } from 'preact-render-to-string';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { ACTION_FIELDS, CREATURE_FIELDS, blankAction, blankStats, prune } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
-import CreatureForm from '#site/rulesets/dnd-5e-2024/forms/creature-form.tsx';
 import { checkEntry } from '#lib/check/index.ts';
 import { contextFromBundle } from '#lib/check/bundle.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
@@ -69,12 +66,5 @@ describe('editing through the form', () => {
       const entry = form.toEntry({ ...form.blank!(), name: 'Test', summary: 'A test creature, for the form.', stats: { ...blankStats(), actions: [action] } }, { ...meta, id: 'test' });
       expect(checkEntry(entry, context).filter((issue) => issue.level === 'error'), kind).toEqual([]);
     }
-  });
-
-  it('renders every section on an opened creature', () => {
-    const nightlord = fixtures.find((f) => f.id === 'elder-nightlord')?.entry ?? jackal;
-    const draft = form.toDraft(nightlord);
-    const html = renderToString(h(CreatureForm, { draft, onChange: () => {}, derived: derive(draft.stats as CreatureStats) as unknown as Record<string, unknown>, library: [] }));
-    for (const section of form.sections) expect(html, section.id).toContain(`id="create-${section.id}"`);
   });
 });

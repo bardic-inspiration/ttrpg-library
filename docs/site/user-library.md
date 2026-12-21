@@ -203,16 +203,16 @@ sends nothing.
 ### Reading a submission
 
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
-renders the snapshot's entry through the type's own `StatBlockView`, its refs printed as the names the library and the rules data have, with the ruleset module's derived values and, for a
-classic form, its preview paths, read-only. A type with a page template of its own (class, subclass, species) shows as the
+renders the snapshot's entry through the type's own `StatBlockView`, its refs printed as the names the library and the rules data have, with the ruleset module's derived values,
+read-only. A type with a page template of its own (class, subclass, species) shows as the
 generic block, and each component follows as a generic block of its own. Authors open it from **View submitted version**; moderators from a queue row's name.
 
 - **Changes since**, a toggle for version 2 and later and for an update, compares the snapshot with the previous version's
   (`previousVersion`, whatever became of it) or, for an update, with the live entry from `data/<ruleset>/<type>/<id>.json`.
-  The other side renders hidden, `linesOf`, `differingPaths`, and `markDiffering` mark the lines that differ, as the create
-  page's compare does ([create.md](create.md#fork-and-compare)), and a line names their form sections: "Changes since v1:
-  Defense, Actions". A page form has no preview paths, so its changes are named by field, and a component that was added,
-  removed, or changed is named after them: "Changes since v1: Hit die, Rage". A live entry that can't load says "The live entry couldn't be loaded" and leaves the toggle off.
+  The other side renders hidden, and a line names the fields and components that differ: "Changes since v1: Armor class, Actions".
+  Where the type's form names line paths, as the creature's does, `linesOf`, `differingPaths`, and `markDiffering` also mark the
+  lines that differ, as the create page's compare does ([create.md](create.md#fork-and-compare)). A live entry that can't load says
+  "The live entry couldn't be loaded" and leaves the toggle off.
 - **An unpublish** shows the live entry with "Leaves the Library in the next release".
 - **The foot**, for a moderator whom `decideBlock` allows, holds Approve, Comment, and Reject; each closes the drawer and
   opens the same box on the queue row, with focus in it.
