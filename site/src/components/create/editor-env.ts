@@ -4,6 +4,7 @@ import { createContext } from 'preact';
 import type { TermMatcher } from '#lib/text.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Lookups } from '#site/lib/rules/lookups.ts';
 import type { MentionFinder, RefHit, SnippetItem, TokenItem } from '#site/components/shared/RulesTextEditor.tsx';
 
 export interface EditorEnv {
@@ -18,6 +19,8 @@ export interface EditorEnv {
   refLabel: (body: string) => string | undefined;
   /** What the sheet's printed lines resolve `{ref:…}` against. */
   textRefs: TextRefs;
+  /** The rules data's names for a base item's equipment and groups. */
+  baseItem?: Lookups['base'];
   mentions: MentionFinder;
   snippets: SnippetItem[];
   blocklist?: TermMatcher;

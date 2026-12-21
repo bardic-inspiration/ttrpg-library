@@ -1,6 +1,8 @@
 // The item create form's sheet and margin panels (docs/site/create.md#the-item-form).
+import { useContext } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
-import type { Ability, BaseItem, ItemModifier, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
+import { toPlain } from '#lib/wording/phrase.ts';
+import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { StatBlockEditor } from '#site/components/create/StatBlockEditor.tsx';
@@ -14,7 +16,9 @@ import RefPick, { type RefRecord as LibraryRecord } from '#site/components/creat
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { chargesLine } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
+import { EditorEnvContext } from '#site/components/create/editor-env.ts';
+import { baseItemPhrase, chargesLine, type BaseLookup } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
+import type { ModifierDraft, VariantValue } from './item.ts';
 import { blankStatBlock } from './stat-block.ts';
 import type { PageProps } from './types.ts';
 
@@ -59,7 +63,7 @@ const KIND_LABELS: Record<(typeof KINDS)[number], string> = {
 };
 const BASE_MODES = ['oneOf', 'any'] as const;
 
-type Modifier = ItemModifier & { ability?: Ability; weapon?: ModifierWeapon; while?: ModifierWhile[]; value?: number; byVariant?: Record<string, number> };
+type Modifier = ModifierDraft & { ability?: Ability; weapon?: ModifierWeapon; while?: ModifierWhile[]; value?: number };
 type Mode = (typeof BASE_MODES)[number];
 type Variant = { rarity: string; variant: string };
 
@@ -76,8 +80,8 @@ export const itemSpellLine = (spell: ItemSpell, library: LibraryRecord[]): strin
 /** A modifier's printed line: what it adds, and for each variant. */
 export const modifierLine = (modifier: Modifier): string => {
   const label = modifier.kind === 'ability-set' ? `${(modifier.ability ?? '').toUpperCase()} score` : KIND_LABELS[modifier.kind as (typeof KINDS)[number]];
-  const amount = modifier.byVariant
-    ? Object.entries(modifier.byVariant).map(([variant, value]) => `${variant}: ${modifier.kind === 'ability-set' ? value : signed(value)}`).join(', ')
+  const amount = modifier.variantValues
+    ? modifier.variantValues.map(([variant, value]) => `${variant}: ${modifier.kind === 'ability-set' ? value : signed(value)}`).join(', ')
     : modifier.value === undefined ? '' : modifier.kind === 'ability-set' ? String(modifier.value) : signed(modifier.value);
   return `${label}${amount ? `, ${amount}` : ''}`;
 };
@@ -88,62 +92,42 @@ function withKind(modifier: Modifier, kind: Modifier['kind']): Modifier {
   return {
     kind,
     ...(kind === 'ability-set' && { ability: modifier.ability ?? 'str' }),
-    ...(modifier.byVariant ? { byVariant: modifier.byVariant } : { value: modifier.value ?? 1 }),
+    ...(modifier.variantValues ? { variantValues: modifier.variantValues } : { value: modifier.value ?? 1 }),
     ...(has('weapon') && modifier.weapon && { weapon: modifier.weapon }),
     ...(has('while') && modifier.while && { while: modifier.while }),
   } as Modifier;
 }
 
-/** Adjust modifiers when variant count crosses between single-value and multi-variant. */
-function syncModifiersForVariants(modifiers: ItemModifier[] | undefined, prevCount: number, nextVariants: Variant[]): ItemModifier[] | undefined {
-  if (!modifiers?.length) return modifiers;
-  const nextCount = nextVariants.length;
-  if (prevCount >= 2 && nextCount === 1) {
-    return modifiers.map((m) => {
-      const mod = m as Modifier;
-      if (!mod.byVariant) return m;
-      const firstVal = Object.values(mod.byVariant)[0] ?? 1;
-      const { byVariant: _, ...rest } = mod;
-      return { ...rest, value: firstVal } as ItemModifier;
-    });
-  }
-  if (prevCount < 2 && nextCount >= 2) {
-    return modifiers.map((m) => {
-      const mod = m as Modifier;
-      if (mod.byVariant) return m;
-      const base = mod.value ?? 1;
-      const { value: _, ...rest } = mod;
-      const byVariant = Object.fromEntries(nextVariants.map((v, i) => [v.variant || `+${i + 1}`, base]));
-      return { ...rest, byVariant } as ItemModifier;
-    });
-  }
-  return modifiers;
-}
-
-/**
- * The `byVariant` key each variant's value is stored under. Two variants that read the same, as happens while one name is typed
- * through another, keep keys of their own, so neither value is lost.
- */
-function variantKeys(variants: readonly Variant[]): string[] {
-  const seen = new Map<string, number>();
-  return variants.map((v, i) => {
-    const name = v.variant || `+${i + 1}`;
-    const count = seen.get(name) ?? 0;
-    seen.set(name, count + 1);
-    return name + '\u0000'.repeat(count);
+/** The index of each variant's row in `rows`: the first row under its name that no earlier variant took, or -1. */
+function rowsOf(variants: readonly Variant[], rows: readonly VariantValue[]): number[] {
+  const taken = new Set<number>();
+  return variants.map((v) => {
+    const at = rows.findIndex(([name], i) => name === v.variant && !taken.has(i));
+    if (at >= 0) taken.add(at);
+    return at;
   });
 }
 
-/** The modifiers with their `byVariant` keys following variants that were renamed. */
-function renameVariantKeys(modifiers: ItemModifier[] | undefined, prev: readonly Variant[], next: readonly Variant[]): ItemModifier[] | undefined {
-  const after = variantKeys(next);
-  const renamed = new Map(variantKeys(prev).flatMap((key, i): [string, string][] => (key === after[i] ? [] : [[key, after[i]!]])));
-  if (!modifiers?.length || !renamed.size) return modifiers;
-  return modifiers.map((m) => {
-    const mod = m as Modifier;
-    if (!mod.byVariant) return m;
-    const byVariant = Object.fromEntries(Object.entries(mod.byVariant).map(([key, value]) => [renamed.get(key) ?? key, value]));
-    return { ...mod, byVariant } as ItemModifier;
+/**
+ * The modifiers after the variants change from `prev` to `next`: a renamed variant's value keeps its place under the new
+ * name, a removed one's goes, and a new one starts at the last value. One value becomes one per variant at two, and back at one.
+ */
+function followVariants(modifiers: Modifier[] | undefined, prev: readonly Variant[], next: readonly Variant[]): Modifier[] | undefined {
+  if (!modifiers?.length) return modifiers;
+  return modifiers.map((modifier) => {
+    const { variantValues, value, ...rest } = modifier;
+    if (!variantValues) return next.length >= 2 ? { ...rest, variantValues: next.map((v): VariantValue => [v.variant, value ?? 1]) } : modifier;
+    const at = rowsOf(prev, variantValues);
+    if (next.length === prev.length) {
+      const names = new Map(at.map((row, i) => [row, next[i]!.variant]));
+      return { ...rest, variantValues: variantValues.map(([name, v], row): VariantValue => [names.get(row) ?? name, v]) };
+    }
+    if (next.length < prev.length) {
+      const gone = new Set(at.filter((_, i) => !next.includes(prev[i]!)));
+      const kept = variantValues.filter((_, row) => !gone.has(row));
+      return next.length === 1 ? { ...rest, value: (kept[0] ?? variantValues[0])?.[1] ?? 1 } : { ...rest, variantValues: kept };
+    }
+    return { ...rest, variantValues: [...variantValues, ...next.slice(prev.length).map((v): VariantValue => [v.variant, variantValues.at(-1)?.[1] ?? 1])] };
   });
 }
 
@@ -173,13 +157,14 @@ function EquipmentRefs({ path, label, refs, equipment, onChange }: { path: strin
   );
 }
 
-function baseItemSummary(base: BaseItem | undefined, library: LibraryRecord[]): string {
+/** The base item as the item's type line words it ("Any Medium or Heavy Armor"). */
+function baseItemSummary(base: BaseItem | undefined, lookup: BaseLookup): string {
   if (!base) return 'any';
-  const nameOf = (ref: string) => library.find((r) => `${r.type}/${r.id}` === ref)?.name ?? ref.replace(/^equipment\//, '');
-  if (base.oneOf) return base.oneOf.length ? base.oneOf.map((r) => nameOf(r.ref)).join(' or ') : 'choose equipment';
-  const anyText = base.any.length ? `Any ${base.any.map((r) => nameOf(r.ref)).join(' or ')}` : 'Any';
-  if (base.except?.length) return `${anyText}, except ${base.except.map((r) => nameOf(r.ref)).join(' and ')}`;
-  return anyText;
+  const refs = base.oneOf ?? base.any;
+  if (!refs.some((r) => r.ref)) return 'choose equipment';
+  const chosen = (list: Ref[]) => list.filter((r) => r.ref);
+  const except = base.except && chosen(base.except);
+  return toPlain(baseItemPhrase(base.oneOf ? { oneOf: chosen(base.oneOf) } : { any: chosen(base.any), ...(except?.length && { except }) }, lookup));
 }
 
 function BaseItemEditor({ base, library, onChange }: { base: BaseItem | undefined; library: LibraryRecord[]; onChange: (base: BaseItem | undefined) => void }) {
@@ -229,10 +214,9 @@ function OptionalScrub({ label, path, value, min, max, start, onChange }: { labe
 
 function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { path: string; modifier: Modifier; multiVariant: boolean; variants: Variant[]; onChange: (modifier: Modifier) => void }) {
   const set = (patch: Partial<Modifier>) => onChange({ ...modifier, ...patch } as Modifier);
-  const byVariant = modifier.byVariant;
-  const rows: [string, number][] = byVariant ? Object.entries(byVariant) : variants.map((v, i) => [v.variant || `+${i + 1}`, modifier.value ?? 1]);
-  const setRows = (next: [string, number][]) => set({ byVariant: Object.fromEntries(next), value: undefined });
-  const setRow = (i: number, row: [string, number]) => setRows(rows.map((r, at) => (at === i ? row : r)));
+  const rows: VariantValue[] = modifier.variantValues ?? variants.map((v) => [v.variant, modifier.value ?? 1]);
+  const setRows = (next: VariantValue[]) => set({ variantValues: next, value: undefined });
+  const setRow = (i: number, row: VariantValue) => setRows(rows.map((r, at) => (at === i ? row : r)));
 
   return (
     <div class="page-card-fields">
@@ -281,11 +265,11 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
           <Scrub
             label="Value"
             path={`${path}.value`}
-            value={modifier.value ?? (byVariant ? (Object.values(byVariant)[0] ?? 1) : 1)}
+            value={modifier.value ?? modifier.variantValues?.[0]?.[1] ?? 1}
             min={modifier.kind === 'ability-set' ? 1 : -20}
             max={modifier.kind === 'ability-set' ? 30 : 20}
             format={(n) => (modifier.kind === 'ability-set' ? String(n) : signed(n))}
-            onChange={(value) => onChange({ ...modifier, value, byVariant: undefined } as Modifier)}
+            onChange={(value) => onChange({ ...modifier, value, variantValues: undefined })}
           />
         </span>
       )}
@@ -374,6 +358,12 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
   const stats = draft.stats as ItemStats;
   const update = (patch: Partial<ItemStats>) => onChange({ ...draft, stats: { ...stats, ...patch } });
   const { attunement } = stats;
+  const rulesBase = useContext(EditorEnvContext)?.baseItem;
+  const baseLookup: BaseLookup = (key) => {
+    const found = rulesBase?.(key);
+    const name = found?.name ?? library.find((r) => `${r.type}/${r.id}` === key)?.name;
+    return name === undefined ? undefined : { group: false, ...found, name };
+  };
   const variants = (stats.rarityVariants ?? []) as Variant[];
   const isVaries = stats.rarity === 'varies';
   const oneVariant = isVaries && variants.length === 1 ? variants[0] : undefined;
@@ -383,12 +373,10 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
   const showBaseItem = stats.baseItem !== undefined || stats.category === 'weapon' || stats.category === 'armor';
 
   const setVariants = (next: Variant[]) => {
-    // The same count is an edit in place, so a changed name is a rename.
-    const renamed = next.length === variants.length ? renameVariantKeys(stats.modifiers, variants, next) : stats.modifiers;
-    const synced = syncModifiersForVariants(renamed, variants.length, next);
+    const synced = followVariants(stats.modifiers as Modifier[] | undefined, variants, next);
     update({
       rarityVariants: next.length ? next : undefined,
-      ...(synced !== stats.modifiers && { modifiers: synced }),
+      ...(synced && { modifiers: synced as ItemStats['modifiers'] }),
     });
   };
 
@@ -435,7 +423,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                   )
                 }
               >
-                {baseItemSummary(stats.baseItem, library)}
+                {baseItemSummary(stats.baseItem, baseLookup)}
               </EditableLine>
               {')'}
             </>
@@ -451,11 +439,11 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               const nextVariants = nextRarity === 'varies' && !variants.length
                 ? [{ rarity: 'uncommon', variant: '+1' }, { rarity: 'rare', variant: '+2' }]
                 : variants;
-              const synced = nextRarity === 'varies' ? syncModifiersForVariants(stats.modifiers, variants.length, nextVariants) : stats.modifiers;
+              const synced = nextRarity === 'varies' ? followVariants(stats.modifiers as Modifier[] | undefined, variants, nextVariants) : undefined;
               update({
                 rarity: nextRarity,
                 ...(nextRarity === 'varies' && { rarityVariants: nextVariants }),
-                ...(synced !== stats.modifiers && { modifiers: synced }),
+                ...(synced && { modifiers: synced as ItemStats['modifiers'] }),
               });
             }}
           />
@@ -635,20 +623,22 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
 export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
   const stats = draft.stats as ItemStats;
   const variants = (stats.rarityVariants ?? []) as Variant[];
+  // An item may give a value per variant it names only in its text, with no rarity of its own to list.
+  const perVariant = (modifier: Modifier) => stats.rarity === 'varies' && (variants.length >= 2 || (variants.length === 0 && modifier.variantValues !== undefined));
   const multiVariant = stats.rarity === 'varies' && variants.length >= 2;
   const modifiers = (stats.modifiers ?? []) as Modifier[];
 
   const setModifiers = (next: Modifier[]) => {
     onChange({
       ...draft,
-      stats: { ...stats, modifiers: next.length > 0 ? next : undefined },
+      stats: { ...stats, modifiers: next.length > 0 ? (next as ItemStats['modifiers']) : undefined },
     });
   };
 
   const addModifier = () => {
     const nextIndex = modifiers.length;
     const created: Modifier = multiVariant
-      ? ({ kind: 'attack-bonus', byVariant: Object.fromEntries(variants.map((v, i) => [v.variant || `+${i + 1}`, i + 1])) } as Modifier)
+      ? ({ kind: 'attack-bonus', variantValues: variants.map((v, i): VariantValue => [v.variant, i + 1]) } as Modifier)
       : ({ kind: 'attack-bonus', value: 1 } as Modifier);
     setModifiers([...modifiers, created]);
     focus(`modifiers.${nextIndex}`);
@@ -665,7 +655,7 @@ export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
             <ModifierEditor
               path={`modifiers.${i}`}
               modifier={modifier}
-              multiVariant={multiVariant}
+              multiVariant={perVariant(modifier)}
               variants={variants}
               onChange={(next) => setModifiers(modifiers.map((m, at) => (at === i ? next : m)))}
             />

@@ -11,6 +11,7 @@ import { checkEntry } from '#lib/check/index.ts';
 import { contextFromBundle } from '#lib/check/bundle.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { PageFormContext } from '#site/components/create/page/context.ts';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
@@ -19,7 +20,7 @@ import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
-import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS, controlOf } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
+import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS, controlOf, pickModifier } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
 import type { PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -106,7 +107,7 @@ describe('one-variant rarity', () => {
         ...stats,
         rarity: 'varies' as const,
         rarityVariants: [{ rarity: 'uncommon', variant: '+1' }],
-        modifiers: [{ kind: 'attack-bonus' as const, byVariant: { '+1': 1, '+2': 2 } }],
+        modifiers: [pickModifier({ kind: 'attack-bonus', byVariant: { '+1': 1, '+2': 2 } })],
       },
     };
     const saved = form.toEntry(single, meta).stats as Record<string, unknown>;
@@ -131,7 +132,7 @@ describe('one-variant rarity', () => {
           { rarity: 'uncommon', variant: '+1' },
           { rarity: 'rare', variant: '+2' },
         ],
-        modifiers: [{ kind: 'attack-bonus' as const, byVariant: { '+1': 1, '+2': 2 } }],
+        modifiers: [pickModifier({ kind: 'attack-bonus', byVariant: { '+1': 1, '+2': 2 } })],
       },
     };
     const saved = form.toEntry(two, meta).stats as Record<string, unknown>;
@@ -215,5 +216,16 @@ describe('spell links in the Stat blocks panel', () => {
     const draft = form.toDraft(weapon);
     const html = renderToString(h(ItemModifiersMargin, { draft, onChange: () => {}, library: [], focus: () => {}, open: undefined }));
     expect(html).toContain('Attack roll bonus');
+  });
+});
+
+describe('the base item line', () => {
+  it('reads as the item’s page words it, with the rules data’s names', () => {
+    const base = lookupsFrom(lookupEntries(loadRules().filter((r) => r.ruleset === 'dnd-5e-2024'))).base;
+    const draft = form.toDraft(weapon);
+    const html = renderToString(h(EditorEnvContext.Provider, { value: { baseItem: base } as EditorEnv }, h(form.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: [] })));
+    const text = html.replace(/<[^>]*>/g, '');
+    expect(text).toContain('Any Simple or Martial');
+    expect(text).not.toMatch(/simple-weapons|martial-weapons/);
   });
 });

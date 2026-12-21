@@ -32,8 +32,30 @@ const each = (list: unknown, keys: readonly string[]) => (Array.isArray(list) ? 
 /** A new item's stats: the required properties, at a wondrous item with no attunement. */
 export const blankItem = (): ItemStats => ({ category: 'wondrous-item', rarity: 'uncommon', attunement: { required: false }, effect: '' });
 
+/** A modifier's value for each variant, in the variants' order: the draft's own form of `byVariant`, so two variants may read the same while one is typed. */
+export type VariantValue = [variant: string, value: number];
+/** An item modifier as the draft edits it: `byVariant` as rows. */
+export type ModifierDraft = Omit<ItemModifier, 'byVariant'> & { variantValues?: VariantValue[] };
+
 /** A modifier opened for editing, each property copied by name. */
-export const pickModifier = (modifier: unknown): ItemModifier => pick(modifier, MODIFIER_FIELDS) as unknown as ItemModifier;
+export function pickModifier(modifier: unknown): ModifierDraft {
+  const { byVariant, ...rest } = pick(modifier, MODIFIER_FIELDS) as unknown as ItemModifier;
+  return { ...rest, ...(byVariant && { variantValues: Object.entries(byVariant) }) };
+}
+
+const firstOfEach = (rows: readonly VariantValue[]): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const [variant, value] of rows) if (!Object.hasOwn(out, variant)) out[variant] = value;
+  return out;
+};
+
+/** A draft's modifier as written. Without variants to choose from (`single`), the first variant's value is its value. */
+function modifierEntry({ variantValues, ...rest }: ModifierDraft, single: boolean): ItemModifier {
+  if (!variantValues) return rest as ItemModifier;
+  if (single) return { ...rest, ...(variantValues[0] && { value: variantValues[0][1] }) } as ItemModifier;
+  // The first of two that read the same is written; the entry has a problem until they differ.
+  return { ...rest, byVariant: firstOfEach(variantValues) } as ItemModifier;
+}
 
 function pickStats(source: Record<string, unknown>): ItemStats {
   const out = pick(source, ITEM_FIELDS);
@@ -73,20 +95,11 @@ export function toStats(stats: ItemStats): Record<string, unknown> {
   if (pruned.rarity === 'varies' && variants.length === 1) {
     pruned.rarity = variants[0]!.rarity;
     delete pruned.rarityVariants;
-    if (Array.isArray(pruned.modifiers)) {
-      pruned.modifiers = pruned.modifiers.map((m) => {
-        const mod = m as unknown as Record<string, unknown>;
-        if (mod.byVariant && typeof mod.byVariant === 'object') {
-          const firstVal = Object.values(mod.byVariant as Record<string, number>)[0];
-          const { byVariant: _, ...rest } = mod;
-          return { ...rest, ...(firstVal !== undefined ? { value: firstVal } : {}) } as unknown as ItemModifier;
-        }
-        return m;
-      });
-    }
   } else if (pruned.rarity !== 'varies') {
     delete pruned.rarityVariants;
   }
+  // Read off the draft, since pruning would drop a variant's empty name from its row.
+  if (Array.isArray(pruned.modifiers)) pruned.modifiers = (stats.modifiers as ModifierDraft[]).map((m) => prune(modifierEntry(m, pruned.rarity !== 'varies')) as ItemModifier);
   if (!stats.cursed) delete pruned.cursed;
   return pruned;
 }
