@@ -119,6 +119,33 @@ function syncModifiersForVariants(modifiers: ItemModifier[] | undefined, prevCou
   return modifiers;
 }
 
+/**
+ * The `byVariant` key each variant's value is stored under. Two variants that read the same, as happens while one name is typed
+ * through another, keep keys of their own, so neither value is lost.
+ */
+function variantKeys(variants: readonly Variant[]): string[] {
+  const seen = new Map<string, number>();
+  return variants.map((v, i) => {
+    const name = v.variant || `+${i + 1}`;
+    const count = seen.get(name) ?? 0;
+    seen.set(name, count + 1);
+    return name + '\u0000'.repeat(count);
+  });
+}
+
+/** The modifiers with their `byVariant` keys following variants that were renamed. */
+function renameVariantKeys(modifiers: ItemModifier[] | undefined, prev: readonly Variant[], next: readonly Variant[]): ItemModifier[] | undefined {
+  const after = variantKeys(next);
+  const renamed = new Map(variantKeys(prev).flatMap((key, i): [string, string][] => (key === after[i] ? [] : [[key, after[i]!]])));
+  if (!modifiers?.length || !renamed.size) return modifiers;
+  return modifiers.map((m) => {
+    const mod = m as Modifier;
+    if (!mod.byVariant) return m;
+    const byVariant = Object.fromEntries(Object.entries(mod.byVariant).map(([key, value]) => [renamed.get(key) ?? key, value]));
+    return { ...mod, byVariant } as ItemModifier;
+  });
+}
+
 /** A list of equipment refs, each picked from the library by name, with its note. */
 function EquipmentRefs({ path, label, refs, equipment, onChange }: { path: string; label: string; refs: Ref[]; equipment: LibraryRecord[]; onChange: (refs: Ref[] | undefined) => void }) {
   const set = (next: Ref[]) => onChange(next.length ? next : undefined);
@@ -355,7 +382,9 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
   const showBaseItem = stats.baseItem !== undefined || stats.category === 'weapon' || stats.category === 'armor';
 
   const setVariants = (next: Variant[]) => {
-    const synced = syncModifiersForVariants(stats.modifiers, variants.length, next);
+    // The same count is an edit in place, so a changed name is a rename.
+    const renamed = next.length === variants.length ? renameVariantKeys(stats.modifiers, variants, next) : stats.modifiers;
+    const synced = syncModifiersForVariants(renamed, variants.length, next);
     update({
       rarityVariants: next.length ? next : undefined,
       ...(synced !== stats.modifiers && { modifiers: synced }),
