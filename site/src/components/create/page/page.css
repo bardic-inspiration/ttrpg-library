@@ -193,6 +193,8 @@
 
   .page-line__content {
     flex: 1 1 auto;
+    /* A table in the line scrolls within it rather than widening the page. */
+    min-inline-size: 0;
   }
 
   .page-editor-card {
