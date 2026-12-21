@@ -2,6 +2,7 @@
 import { capitalize } from '#lib/wording/grammar.ts';
 import type { Ability, BaseItem, ItemModifier, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
+import Facts from '#site/components/shared/Facts.tsx';
 import { StatBlockEditor } from '#site/components/create/StatBlockEditor.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
@@ -493,11 +494,11 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
         </div>
       </header>
 
-      <dl class="property-list">
+      <Facts>
         {isVaries && (
-          <div class="property-list__item" data-control-path="rarityVariants">
+          <>
             <dt>By variant</dt>
-            <dd>
+            <dd data-control-path="rarityVariants">
               <div class="page-margin__fields">
                 {variants.map((v, i) => (
                   <div key={i} class="page-inline-row">
@@ -531,11 +532,11 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                 />
               </div>
             </dd>
-          </div>
+          </>
         )}
 
         {charges ? (
-          <div class="property-list__item">
+          <>
             <dt>Charges</dt>
             <dd>
               <EditableLine
@@ -565,19 +566,19 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               </EditableLine>
               <Suggest field="rarity" only="percentile" />
             </dd>
-          </div>
+          </>
         ) : (
-          <div class="property-list__item">
+          <>
             <dt>Charges</dt>
             <dd>
               <GhostAdd label="Charges" onAdd={() => update({ charges: { max: 3 } })} openPath="charges" />
               <Suggest field="rarity" only="percentile" />
             </dd>
-          </div>
+          </>
         )}
 
         {spells.length > 0 ? (
-          <div class="property-list__item">
+          <>
             <dt>Spells</dt>
             <dd>
               <EditableLine
@@ -606,16 +607,16 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                 {spells.map((spell) => itemSpellLine(spell, library)).join('; ')}
               </EditableLine>
             </dd>
-          </div>
+          </>
         ) : (
-          <div class="property-list__item">
+          <>
             <dt>Spells</dt>
             <dd>
               <GhostAdd label="Spells" onAdd={() => update({ spells: [{ spell: '' }] })} openPath="spells" />
             </dd>
-          </div>
+          </>
         )}
-      </dl>
+      </Facts>
 
       <div class="flow">
         <EditText

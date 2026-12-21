@@ -1,6 +1,7 @@
 // The spell create form's sheet and margin Stat blocks panel (docs/site/create.md#the-spell-form).
 import type { SpellStats, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
+import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { StatBlockEditor } from '#site/components/create/StatBlockEditor.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
@@ -211,8 +212,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
         </div>
       </header>
 
-      <dl class="property-list">
-        <div class="property-list__item">
+      <Facts>
+        <>
           <dt>Casting Time</dt>
           <dd class="page-inline-row">
             {showCastAmount && (
@@ -270,9 +271,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               onChange={(ritual) => update({ ritual })}
             />
           </dd>
-        </div>
+        </>
 
-        <div class="property-list__item">
+        <>
           <dt>Range</dt>
           <dd class="page-inline-row">
             {range.kind === 'distance' && (
@@ -335,9 +336,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               </EditableLine>
             )}
           </dd>
-        </div>
+        </>
 
-        <div class="property-list__item">
+        <>
           <dt>Components</dt>
           <dd class="page-inline-row">
             <ToggleChip
@@ -437,9 +438,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               </>
             )}
           </dd>
-        </div>
+        </>
 
-        <div class="property-list__item">
+        <>
           <dt>Duration</dt>
           <dd class="page-inline-row">
             <ToggleChip
@@ -474,8 +475,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               onChange={onDurationSelect}
             />
           </dd>
-        </div>
-      </dl>
+        </>
+      </Facts>
 
       <div class="flow">
         <EditText
