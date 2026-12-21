@@ -52,27 +52,38 @@ passes no target, so its HTML carries no path.
 A form module in `site/src/rulesets/<ruleset>/forms/<name>.ts`, collected by that folder's `index.ts`, holds two pure functions — `toDraft(entry)` and `toEntry(draft, meta)` — plus either:
 
 - a **classic module** (`layout` omitted): `sections`, `Form`, and optional `target(entry)` and `sectionOf(message)`; or
-- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name), optional `copy(draft, original, data)` (the draft a copy opens as), and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
+- a **page module** (`layout: 'page'`): `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`), optional `margin` (rendered in the margin's Rules data panel, under `marginTitle` when given) or `marginPanels` (several titled panels, such as an item's Rules data and Stat blocks), optional `controlOf(message)` (returning the control path a problem's message concerns), optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`), optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name), optional `copy(draft, original, data)` (the draft a copy opens as), and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
+
+Either kind may give `blank()`, a new entry's draft when it is more than empty stats, and a parent type gives `components`, one spec
+per component type it owns (`toDraft` and `toEntries` for that type's drafts in `draft.components`).
 
 A draft holds the fields a form edits and carries every other content field of the entry through unchanged, so a form never drops a value it doesn't yet edit.
 
 ## Page forms
 
-Page-layout primitives live in `site/src/components/create/page/` and are demonstrated in `/styleguide/` under **Page forms**:
+Page-layout primitives live in `site/src/components/create/page/` and are demonstrated in `/styleguide/` under **Page forms**. They take
+their colours, spacing, and type from tokens (`--create-*` in `tokens/components.css`); `--create-accent` is the type's category colour,
+read from the page form's `data-type`, and marks the sheet's rule, the chips, an open line, and a focused value's underline.
 
-- **`PageForm`** (`PageForm.tsx`): renders the sheet and the `Margin`, owns the single open editor card, returns focus on close, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches).
-- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline; with `prose`, mounts `RulesField` (the shared rules-text editor).
+- **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it.
+- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text; with `prose`, mounts `RulesField` (the shared rules-text editor).
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
 - **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
-- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card inline (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it and returns focus to the line.
+- **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text.
+- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card under it (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline, and its card opens on a line of its own under the text.
 - **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card, plus a `GhostAdd` button.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
-- **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data, and Nearest.
+- **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`.
+- **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (an equipment ref with count and note, or a text item) and its gold; the background and class forms share it.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost`, `text`, and `repeatable`, which a `ToggleChip` turns on and off.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
+
+In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
+own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` but the creature form imports the classic
+fields (`fields.tsx`) or `RepeatList` (`tests/site/create/page-form-imports.test.ts`).
 
 ## The condition form
 
@@ -149,6 +160,10 @@ each property of `item.schema.json` by name, and of its parts (`ITEM_FIELDS`, `C
 the rest), so a property the model doesn't list is lost and the round-trip test over every library item says so. The sheet is the item page:
 the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle and
 requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Charges** (with percentiles below), **Spells**, and **Effect**.
+The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefPick`
+with its note. The charges card holds the count as a `Scrub`, or as rolled dice text with the Rolled chip, the recharge, and the text for the
+last charge spent. The spells card holds each spell as a library `RefPick` with its note, or a spell named in text, and its charges per casting
+(and most charges, for a variable cost), save DC, and attack bonus, each added by a ghost add and removed by its ×.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
 writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, and going from two variants to one keeps the
@@ -226,8 +241,8 @@ spells, so its copy takes only those.
 `components/create/StatBlockEditor.tsx` edits the `StatBlock` shape of `common.schema.json`, as printed: the name and type line, each
 printed line (AC, Initiative, HP, Speed, Skills, the damage lines, Gear, Senses, Languages, CR) as text, the six ability scores as numbers,
 and Traits, Actions, Bonus actions, and Reactions as [RepeatLists](components.md#component-reference) whose collapsed line is the item's
-own rendering. `forms/stat-block.ts` copies each property by name (`STAT_BLOCK_FIELDS`). Spells use it for their Stat blocks section, and the
-item form will. The preview is the stat block's own `EmbeddedStatBlock` part, rendered with the rest of the entry.
+own rendering. `forms/stat-block.ts` copies each property by name (`STAT_BLOCK_FIELDS`). The spell and item forms open it in an editor card
+from the margin's Stat blocks panel, one card per stat block.
 
 ## The rules-text editor
 
@@ -247,7 +262,7 @@ in the library, a test). There is no toolbar:
 
 ## The editor in the forms
 
-Every prose field of the three forms, and of the stat block editor, is the rules-text editor; the name and the summary stay one plain line. The
+Every prose field of the forms, and of the stat block editor, is the rules-text editor; the name and the summary stay one plain line. The
 create page builds one environment (`components/create/editor-env.ts`) from the ruleset, the library, and the draft's derived values, and
 `components/create/RulesField.tsx` reads it:
 

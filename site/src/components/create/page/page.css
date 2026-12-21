@@ -388,10 +388,21 @@
     gap: var(--space-2xs);
   }
 
-  .page-margin__problem {
+  /* A problem's link wraps in the narrow margin: the list outweighs the shared button's fixed height and nowrap. */
+  .page-margin__problems .page-margin__problem {
     text-align: start;
     justify-content: flex-start;
+    block-size: auto;
+    min-block-size: 0;
+    padding-block: var(--space-3xs);
     font-size: var(--text-small);
+    white-space: normal;
+  }
+
+  /* The margin's one-line fields take the panel's width. */
+  .page-margin__field .page-edit-text {
+    inline-size: 100%;
+    field-sizing: fixed;
   }
 
   .page-margin__fields {
