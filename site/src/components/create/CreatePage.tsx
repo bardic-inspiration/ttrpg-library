@@ -371,7 +371,12 @@ export default function CreatePage(props: CreatePageProps) {
   // Suggestions follow the settled draft, so a long edit works them out once.
   const suggestions = useMemo(() => {
     if (!loaded || !settled) return undefined;
-    return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+    try {
+      return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+    } catch {
+      // A suggestion never stops the form.
+      return undefined;
+    }
   }, [loaded, settled, open?.original, type]);
   const suggestEnv = useMemo<SuggestEnv>(() => ({
     field: (name) => {
