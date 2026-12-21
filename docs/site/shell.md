@@ -57,7 +57,9 @@ records `library.json` lists: every entry of a registered type. It holds, in ord
 
 1. **The logo** (`site/src/assets/logo.webp`), `--logo-contents-height` high,
    linking to the ruleset's landing page.
-2. **Library home**, linking to the ruleset's landing page.
+2. **Library home**, linking to the ruleset's landing page, and **Your library**, linking to `/your-library/`
+   ([User library](user-library.md#the-page)), with the count of the active profile's drafts and entries from a small
+   island (`LibraryCount`), so the sidebar stays static.
 3. **The chapters**: the ruleset's types with entries, under the registry's
    `chapters` groups, each heading in letter-spaced capitals, each type by its
    `plural` with a swatch of its accent and its count of entries (every

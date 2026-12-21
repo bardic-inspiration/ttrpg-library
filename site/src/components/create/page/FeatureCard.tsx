@@ -1,0 +1,126 @@
+// The editor card's fields for one class feature (docs/site/create.md#the-subclass-form): its name, its levels
+// (each a level Scrub with an optional note, kept ascending), its text, and its modifiers and grants.
+// The subclass form edits its features with it, and the class form reuses it.
+import type { FeatureLevel, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
+import Button from '#site/components/shared/Button.tsx';
+import { levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
+import EditText from './EditText.tsx';
+import GhostAdd from './GhostAdd.tsx';
+import RulesDataEditor, { type GrantRow, type ModifierRow } from './RulesDataEditor.tsx';
+import Scrub from './Scrub.tsx';
+
+export interface FeatureCardProps {
+  /** The feature's card path, such as `features.2`; its controls are `<path>.name`, `<path>.levels.<n>`, and so on. */
+  path: string;
+  feature: ClassFeatureDraft;
+  onChange: (next: ClassFeatureDraft) => void;
+}
+
+const MAX_LEVEL = 20;
+
+/** A level with its note, or the bare number when the note is empty. */
+const withNote = (level: number, note: string | undefined): FeatureLevel => (note ? { level, note } : level);
+
+const FEATURE_PARTS = ['name', 'levels', 'text', 'modifiers', 'grants'] as const;
+
+/**
+ * The control paths inside a feature's card, for problem-link routing: its own fields, and `feature:<name>` with each part,
+ * which a form's `controlOf` returns for a problem the checks report against the component by its name.
+ */
+export const featureControls = (path: string, feature: ClassFeatureDraft | undefined): string[] => {
+  const own = [...FEATURE_PARTS.map((part) => `${path}.${part}`), ...(feature?.stats.levels ?? []).map((_, i) => `${path}.levels.${i}`)];
+  const label = feature?.name || feature?.id;
+  return label ? [...own, `feature:${label}`, ...FEATURE_PARTS.map((part) => `feature:${label}.${part}`)] : own;
+};
+
+/** The `feature:<name>.<part>` control a problem reported against a class-feature component concerns, for a form's `controlOf`. */
+export function featureControlOf(message: string): string | undefined {
+  const field = /^([^:]+): (?:name|stats\.(levels|text|modifiers|grants))\b/.exec(message);
+  if (field) return `feature:${field[1]!.trim()}.${field[2] ?? 'name'}`;
+  const any = /^([^:]+): /.exec(message);
+  if (any && !any[1]!.startsWith('stats')) return `feature:${any[1]!.trim()}`;
+  return undefined;
+}
+
+export default function FeatureCard({ path, feature, onChange }: FeatureCardProps) {
+  const levels = feature.stats.levels ?? [];
+  const setStats = (part: Partial<ClassFeatureDraft['stats']>) => onChange({ ...feature, stats: { ...feature.stats, ...part } });
+  const setLevels = (next: FeatureLevel[]) => setStats({ levels: next });
+  const updateLevel = (index: number, level: number, note: string | undefined) =>
+    setLevels(levels.map((item, i) => (i === index ? withNote(level, note) : item)));
+  const last = levels.length > 0 ? levelNumber(levels[levels.length - 1]!) : 0;
+
+  const setRules = (key: 'modifiers' | 'grants', rows: unknown[] | undefined) => {
+    const stats = { ...feature.stats };
+    if (rows && rows.length > 0) (stats as Record<string, unknown>)[key] = rows;
+    else delete stats[key];
+    onChange({ ...feature, stats });
+  };
+
+  return (
+    <div class="page-feature-card flow">
+      <EditText
+        label="Feature name"
+        path={`${path}.name`}
+        value={feature.name}
+        placeholder="Feature name"
+        onChange={(name) => onChange({ ...feature, name: name ?? '' })}
+      />
+      <div class="page-feature-card__levels" role="group" aria-label="Levels" data-control-path={`${path}.levels`}>
+        {levels.map((item, index) => {
+          const level = levelNumber(item);
+          const note = typeof item === 'number' ? undefined : item.note;
+          const prev = index > 0 ? levelNumber(levels[index - 1]!) : 0;
+          const next = index + 1 < levels.length ? levelNumber(levels[index + 1]!) : MAX_LEVEL + 1;
+          return (
+            <span key={index} class="page-feature-card__level">
+              <span class="page-feature-card__level-word">Level</span>
+              <Scrub
+                label={index === 0 ? 'Level' : `Repeat level ${index}`}
+                path={`${path}.levels.${index}`}
+                value={level}
+                min={prev + 1}
+                max={next - 1}
+                onChange={(value) => updateLevel(index, value, note)}
+              />
+              <EditText
+                label={index === 0 ? 'Level note' : `Repeat level ${index} note`}
+                path={`${path}.levels.${index}.note`}
+                value={note}
+                placeholder="note"
+                onChange={(value) => updateLevel(index, level, value)}
+              />
+              {index > 0 && (
+                <Button variant="ghost" label={`Remove repeat level ${index}`} onClick={() => setLevels(levels.filter((_, i) => i !== index))}>
+                  ×
+                </Button>
+              )}
+            </span>
+          );
+        })}
+        {last < MAX_LEVEL && <GhostAdd label="Level" onAdd={() => setLevels([...levels, last + 1])} />}
+      </div>
+      <EditText
+        label="Feature text"
+        path={`${path}.text`}
+        value={feature.stats.text}
+        prose
+        onChange={(text) => setStats({ text: text ?? '' })}
+      />
+      <RulesDataEditor
+        kind="modifiers"
+        label="Modifiers"
+        path={`${path}.modifiers`}
+        value={feature.stats.modifiers as ModifierRow[] | undefined}
+        onChange={(rows) => setRules('modifiers', rows as unknown as Modifier[] | undefined)}
+      />
+      <RulesDataEditor
+        kind="grants"
+        label="Grants"
+        path={`${path}.grants`}
+        value={feature.stats.grants as GrantRow[] | undefined}
+        onChange={(rows) => setRules('grants', rows as unknown as Grant[] | undefined)}
+      />
+    </div>
+  );
+}

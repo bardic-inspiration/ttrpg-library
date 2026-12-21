@@ -1,12 +1,11 @@
 // The embedded stat block editor (docs/site/create.md#the-stat-block-editor): one editor for the `StatBlock` shape, used by
-// the spell and item forms. The block is authored as printed, so its lines are text; only the scores are numbers.
+// the spell and item forms' cards. The block is authored as printed, so its lines are text; only the scores are numbers.
 import type { Ability, StatBlock, StatBlockItem } from '#rulesets/dnd-5e-2024/types.ts';
 import { TextField } from '#site/components/create/fields.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
-import { lockItem } from './LockToggle.tsx';
 import RepeatList from '#site/components/shared/RepeatList.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
-import { STAT_BLOCK_LINES, STAT_BLOCK_LISTS, blankStatBlock } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
+import { STAT_BLOCK_LINES, STAT_BLOCK_LISTS } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
 
 const ABILITIES: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
@@ -74,33 +73,5 @@ export function StatBlockEditor({ id, block, onChange }: EditorProps) {
         />
       ))}
     </div>
-  );
-}
-
-interface ListProps {
-  id: string;
-  blocks: StatBlock[] | undefined;
-  onChange: (blocks: StatBlock[] | undefined) => void;
-}
-
-/** The stat blocks a spell or item prints, as a list of editors. */
-export function StatBlockList({ id, blocks, onChange }: ListProps) {
-  return (
-    <RepeatList<StatBlock>
-      label="Stat blocks"
-      field="statBlocks"
-      lock={lockItem('statBlocks', 'stat block')}
-      noun="stat block"
-      items={blocks ?? []}
-      create={blankStatBlock}
-      onChange={(items) => onChange(items.length ? items : undefined)}
-      summary={(block) => (
-        <>
-          {block.name || 'Unnamed'}
-          {block.typeLine ? `, ${block.typeLine}` : ''}
-        </>
-      )}
-      render={(block, i) => <StatBlockEditor id={`${id}-${i}`} block={block} onChange={(next) => onChange((blocks ?? []).map((b, at) => (at === i ? next : b)))} />}
-    />
   );
 }

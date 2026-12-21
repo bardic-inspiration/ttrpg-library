@@ -172,6 +172,18 @@ export function checkItem(stats: ItemStats): Issue[] {
   if (stats.rarityVariants !== undefined && stats.rarity !== 'varies') {
     error('stats.rarityVariants', 'rarityVariants are allowed only when rarity is "varies"');
   }
+  if (stats.rarityVariants !== undefined) {
+    // A modifier's `byVariant` and a character's `variant` name a variant, so each name is one variant's.
+    const variants = stats.rarityVariants.map((v) => v.variant);
+    variants.forEach((variant, i) => {
+      if (variants.indexOf(variant) !== i) error(`stats.rarityVariants[${i}].variant`, `"${variant}" is already another variant's name`);
+    });
+    (stats.modifiers ?? []).forEach((modifier, i) => {
+      for (const key of Object.keys(modifier.byVariant ?? {})) {
+        if (!variants.includes(key)) error(`stats.modifiers[${i}].byVariant`, `"${key}" isn't one of the item's variants (${variants.join(', ')})`);
+      }
+    });
+  }
   if (stats.attunement.requirement !== undefined && !stats.attunement.required) {
     error('stats.attunement.requirement', 'a requirement is allowed only when attunement.required is true');
   }

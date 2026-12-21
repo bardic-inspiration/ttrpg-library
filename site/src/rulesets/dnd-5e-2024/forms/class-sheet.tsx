@@ -1,0 +1,631 @@
+// The class create form's sheet (docs/site/create.md#the-class-form): the name, the core traits as the class page's glance tiles,
+// spellcasting above the class table, the table with its features, columns, and per-level counts, the features as class-feature
+// components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
+// components. Rules data (grants, training) sits in the margin.
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import { slug } from '#lib/check/names.ts';
+import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
+import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
+import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
+import type { Ability, ClassStats, DerivedClass, Grant, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
+import Button from '#site/components/shared/Button.tsx';
+import { Chip } from '#site/components/shared/Controls.tsx';
+import DataTable, { type StaticColumn, type StaticRow } from '#site/components/shared/DataTable.tsx';
+import Facts from '#site/components/shared/Facts.tsx';
+import FactsCell from '#site/components/shared/FactsCell.tsx';
+import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditText from '#site/components/create/page/EditText.tsx';
+import EntryList from '#site/components/create/page/EntryList.tsx';
+import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
+import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
+import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
+import ListPick from '#site/components/create/page/ListPick.tsx';
+import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
+import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
+import Scrub from '#site/components/create/page/Scrub.tsx';
+import Tag from '#site/components/shared/Tag.tsx';
+import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
+import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
+import '#site/components/templates/parts/statblock.css';
+import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { blankFeature, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
+import { blankClass, blankColumn, blankSpellcasting, LEVELS, spellRowsOf, spellsNaming } from './class.ts';
+import type { PageProps } from './types.ts';
+
+const RULESET = 'dnd-5e-2024';
+
+const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
+
+const HIT_DICE = ['d6', 'd8', 'd10', 'd12'] as const;
+
+const PROGRESSIONS = (['full', 'half', 'pact'] as const).map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
+
+/** The join a primary ability of two or more prints with: "or" reads "either one", "and" reads "both". */
+const JOINS = [
+  { value: 'or' as const, label: 'either one' },
+  { value: 'and' as const, label: 'both' },
+];
+
+const ABILITY_OPTIONS = ABILITIES.map((ability) => ({ value: ability.id, label: ability.name }));
+
+/** A list with every item but the one at `index` kept, and `next` there when given. */
+const replaceAt = <T,>(items: readonly T[], index: number, next?: T): T[] =>
+  next === undefined ? items.filter((_, i) => i !== index) : items.map((item, i) => (i === index ? next : item));
+
+/** The class's derived table values, when the ruleset could derive them from the draft's entry. */
+const derivedClass = (derived: Record<string, unknown> | undefined): DerivedClass | undefined =>
+  Array.isArray(derived?.levels) && (derived.levels as unknown[]).length === LEVELS ? (derived as unknown as DerivedClass) : undefined;
+
+/**
+ * The class table's rows through the class page's own progression data (`classProgressionData`), with the draft's features as
+ * the linked library: each feature is keyed by its index, so a row's feature opens that feature's card.
+ */
+function progression(
+  name: string,
+  stats: ClassStats,
+  features: readonly ClassFeatureDraft[],
+  derived: DerivedClass,
+  names: Map<string, string>,
+) {
+  const parent = slug(name) || 'untitled';
+  const entries: LinkedEntry[] = features.map((f, index) => ({
+    type: 'class-feature',
+    id: String(index),
+    name: f.name || `Feature ${index + 1}`,
+    stats: { ...f.stats, levels: f.stats.levels ?? [] },
+  }));
+  const indexed: ClassStats = { ...stats, features: features.map((_, index) => ({ ref: `class-feature/${index}` })) };
+  const linked = deriveClassLinked(parent, indexed, linkedLibrary(entries));
+  const byRef = new Map(entries.map((e) => [`class-feature/${e.id}`, { id: e.id, name: e.name, text: (e.stats as { text?: string }).text ?? '' }]));
+  return classProgressionData(parent, name || 'Class', { ...derived, ...linked }, byRef, { names, ruleset: RULESET });
+}
+
+/** The highest spell level a progression's slots cast: 9 for a full caster, 5 for a half caster or Pact Magic. */
+const TOP_LEVEL: Record<NonNullable<ClassStats['spellcasting']>['progression'], number> = { full: 9, half: 5, pact: 5 };
+
+/** A spell list row as the sheet shows it: whether the class's own `spells` add it, rather than its `classes` naming the class. */
+interface ListedSpell {
+  row: SpellRowRecord;
+  added: boolean;
+}
+
+/**
+ * The class's spell list as level tabs over a table, as the class page prints it (`SpellListTabs`): spells whose `classes` name
+ * the class show by themselves, and the class's own `spells` show marked as added, each with Remove. A tab's add list offers the
+ * library's spells of that level not already listed. The tabs run from the cantrips (with a Cantrips column or a listed cantrip)
+ * through the progression's top spell level, or further where a listed spell is higher.
+ */
+function SpellList({ className, classId, stats, rows, onChange }: { className: string; classId: string; stats: ClassStats; rows: readonly SpellRowRecord[]; onChange: (spells: ClassStats['spells']) => void }) {
+  const own = (stats.spells ?? []).map((spell) => spell.ref);
+  const ownSet = new Set(own);
+  const naming = new Set(spellsNaming(rows, `class/${classId}`, false).map((row) => row.id));
+  const listed: ListedSpell[] = rows
+    .filter((row) => naming.has(row.id) || ownSet.has(`spell/${row.id}`))
+    .map((row) => ({ row, added: !naming.has(row.id) }));
+  const top = Math.max(stats.spellcasting ? TOP_LEVEL[stats.spellcasting.progression] : 0, ...listed.map((spell) => spell.row.level));
+  const cantrips = stats.spellcasting?.cantrips !== undefined || listed.some((spell) => spell.row.level === 0);
+  const levels = [...(cantrips ? [0] : []), ...Array.from({ length: top }, (_, i) => i + 1)];
+  const [picked, setPicked] = useState<number | undefined>(undefined);
+  const tab = picked !== undefined && levels.includes(picked) ? picked : levels[0];
+  const words = classWords(className);
+
+  const setSpells = (refs: string[]) => onChange(refs.length > 0 ? refs.map((ref) => ({ ref })) : undefined);
+  const shown = listed.filter((spell) => spell.row.level === tab);
+  const listedIds = new Set(listed.map((spell) => spell.row.id));
+  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id));
+  const levelWord = (level: number) => (level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }));
+
+  const columns: StaticColumn[] = [
+    { key: 'spell', label: sayText('class.spellColSpell') },
+    { key: 'school', label: sayText('class.spellColSchool') },
+    { key: 'castingTime', label: sayText('class.spellColCastingTime') },
+    { key: 'range', label: sayText('class.spellColRange') },
+    { key: 'tags', label: sayText('class.spellColTags') },
+    { key: 'remove', label: <span class="visually-hidden">Remove</span> },
+  ];
+  const tableRows: StaticRow[] = shown.map(({ row, added }) => ({
+    key: row.id,
+    cells: {
+      spell: (
+        <>
+          {row.name}
+          {added && (
+            <>
+              {' '}
+              <Tag variant="badge" text="Added" />
+            </>
+          )}
+        </>
+      ),
+      school: { kind: 'school', school: row.schoolKey, letter: row.school.slice(0, 1).toUpperCase(), text: row.school, small: true },
+      castingTime: row.castingTime,
+      range: row.range,
+      tags: row.tags.length > 0 ? { kind: 'flags', flags: row.tags } : { kind: 'missing' },
+      remove: added ? (
+        <Button variant="ghost" label={`Remove ${row.name} from the list`} onClick={() => setSpells(own.filter((ref) => ref !== `spell/${row.id}`))}>
+          ×
+        </Button>
+      ) : (
+        ''
+      ),
+    },
+  }));
+
+  return (
+    <section class="statblock-section class-sheet__spells" data-control-path="spells">
+      <h3 class="statblock-section__title">{words.spellList}</h3>
+      <div class="page-ability-chips" role="group" aria-label={words.spellList}>
+        {levels.map((level) => (
+          <Chip key={level} as="toggle" tone="type" pressed={level === tab} count={listed.filter((spell) => spell.row.level === level).length} onChange={() => setPicked(level)}>
+            <span class="visually-hidden">{level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('class.spellTabLevelSublabel')} </span>
+            {level === 0 ? sayText('class.spellTabCantripLabel') : String(level)}
+          </Chip>
+        ))}
+      </div>
+      {tab !== undefined && (
+        <>
+          <DataTable layout="static" density="compact" scroll zebra label={levelWord(tab)} columns={columns} rows={tableRows} />
+          {addable.length > 0 && (
+            <ListPick
+              label={`Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`} to the list`}
+              path="spells.add"
+              value=""
+              placeholder={`+ Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`}`}
+              options={addable.map((row) => ({ value: row.id, label: row.name }))}
+              onChange={(id) => {
+                if (id) setSpells([...own, `spell/${id}`]);
+              }}
+            />
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** One option as the class page prints it: its name, its prerequisite and cost lines, its text, and its Repeatable paragraph. */
+function OptionSummary({ option, index }: { option: ClassOptionDraft; index: number }) {
+  return (
+    <div class="class-sheet__option">
+      <p>
+        <strong class="page-feature__heading">{option.name || `Option ${index + 1}`}</strong>
+      </p>
+      {optionLines(option.stats).map((line, i) => (
+        <PrintedText key={i} text={line} />
+      ))}
+      {option.stats.text ? <PrintedText text={option.stats.text} /> : <p class="page-placeholder">Describe this option…</p>}
+      {option.stats.repeatable !== undefined && <PrintedText label={OPTION_REPEATABLE} text={option.stats.repeatable} />}
+    </div>
+  );
+}
+
+export default function ClassSheet({ draft, onChange, derived, library = [], focus, data, id }: PageProps) {
+  const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
+  const features = (draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined) ?? [];
+  const parentSlug = slug(draft.name) || 'untitled';
+  const words = classWords(draft.name || 'Class');
+  const names = new Map(library.map((record) => [`${record.type}/${record.id}`, record.name]));
+
+  const patch = (next: Partial<ClassStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
+  const setFeatures = (next: ClassFeatureDraft[]) =>
+    onChange({
+      ...draft,
+      stats: { ...stats, features: featureRefs(next, parentSlug) },
+      components: { ...draft.components, 'class-feature': next },
+    });
+
+  // Option lists: each list's heading and intro in `stats`, its options' drafts in `components['class-option']`.
+  const optionLists = optionListDrafts(stats.optionLists ?? [], (draft.components?.['class-option'] as ClassOptionDraft[] | undefined) ?? []);
+  const setOptionLists = (next: OptionListDraft[]) => {
+    const { optionLists: stored, options } = storeOptionLists(next, parentSlug);
+    const { optionLists: _optionLists, ...rest } = stats;
+    onChange({
+      ...draft,
+      stats: stored.length > 0 ? { ...rest, optionLists: stored } : rest,
+      components: { ...draft.components, 'class-option': options },
+    });
+  };
+  const setSpells = (spells: ClassStats['spells']) => {
+    const { spells: _spells, ...rest } = stats;
+    onChange({ ...draft, stats: spells ? { ...rest, spells } : rest });
+  };
+
+  // Core traits.
+  const abilities = stats.primaryAbility.abilities;
+  const setPrimary = (next: string[]) => {
+    const join = next.length > 1 ? (stats.primaryAbility.join ?? 'or') : undefined;
+    patch({ primaryAbility: { abilities: next as Ability[], ...(join && { join }) } });
+  };
+  const skillsFrom = stats.skills.from ?? [];
+  const toggleSkill = (id: string, pressed: boolean) => {
+    const from = pressed ? (skillsFrom.includes(id) ? skillsFrom : SKILLS.filter((s) => s === id || skillsFrom.includes(s))) : skillsFrom.filter((s) => s !== id);
+    const { from: _from, ...rest } = stats.skills;
+    patch({ skills: from.length > 0 ? { ...rest, from } : rest });
+  };
+  const setTool = (tools: string | undefined) => {
+    const { tools: _tools, ...rest } = stats;
+    onChange({ ...draft, stats: tools ? { ...rest, tools } : rest });
+  };
+
+  // Table.
+  const columns = stats.columns ?? [];
+  const setColumns = (next: ClassStats['columns']) => {
+    const { columns: _columns, ...rest } = stats;
+    onChange({ ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest });
+  };
+  const setCell = (column: number, level: number, value: string | undefined) => {
+    const target = columns[column]!;
+    setColumns(replaceAt(columns, column, { ...target, values: replaceAt(target.values, level, value ?? '') }));
+  };
+  const spellcasting = stats.spellcasting;
+  const setSpellcasting = (next: ClassStats['spellcasting']) => {
+    const { spellcasting: _spellcasting, ...rest } = stats;
+    onChange({ ...draft, stats: next ? { ...rest, spellcasting: next } : rest });
+  };
+  const setCount = (key: 'cantrips' | 'prepared', level: number, value: number) => {
+    if (!spellcasting) return;
+    const list = spellcasting[key] ?? [];
+    setSpellcasting({ ...spellcasting, [key]: replaceAt(list, level, value) });
+  };
+
+  const valid = derivedClass(derived);
+  const rows = valid ? progression(draft.name, stats, features, valid, names).levels : undefined;
+  const casterHead = spellcasting?.progression === 'pact' ? sayText('class.progressionPactSlots') : sayText('class.progressionSpellSlots');
+
+  const tableColumns: StaticColumn[] = [
+    { key: 'level', label: 'Level', align: 'center' },
+    { key: 'pb', label: sayText('class.progressionPb'), align: 'center' },
+    { key: 'features', label: 'Class Features' },
+    ...columns.map((column, i): StaticColumn => ({
+      key: `column-${i}`,
+      align: 'center',
+      label: (
+        <EditableLine
+          path={`columns.${i}.heading`}
+          label={`Column ${i + 1}`}
+          controls={[`columns.${i}.name`]}
+          editor={
+            <EditText
+              label="Column name"
+              path={`columns.${i}.name`}
+              value={column.name}
+              placeholder="Column name"
+              onChange={(next) => setColumns(replaceAt(columns, i, { ...column, name: next ?? '' }))}
+            />
+          }
+          actions={
+            <Button variant="ghost" onClick={() => setColumns(replaceAt(columns, i))}>
+              Remove
+            </Button>
+          }
+        >
+          {column.name || <span class="page-placeholder">Column</span>}
+        </EditableLine>
+      ),
+    })),
+    ...(spellcasting?.cantrips ? [{ key: 'cantrips', label: sayText('class.progressionCantrips'), align: 'center' as const }] : []),
+    ...(spellcasting ? [{ key: 'prepared', label: sayText('class.progressionPrepared'), align: 'center' as const }] : []),
+    ...(spellcasting ? [{ key: 'slots', label: casterHead, class: 'class-sheet__derived' }] : []),
+  ];
+
+  const tableRows: StaticRow[] = Array.from({ length: LEVELS }, (_, k) => {
+    const level = k + 1;
+    const row = rows?.[k];
+    const featureCells: ComponentChildren[] = [
+      ...(row?.features ?? []).map((f) => (
+        <Button key={f.id} variant="link" onClick={() => focus(`features.${f.id}`)}>
+          {f.name}
+        </Button>
+      )),
+      ...(row?.subclass ? [<em key="subclass">{sayText('class.subclassFeature')}</em>] : []),
+    ].map((cell, i) => (i > 0 ? [', ', cell] : cell));
+    const cells: StaticRow['cells'] = {
+      pb: row?.pb ?? sayText('class.noFeature'),
+      features: featureCells.length > 0 ? <>{featureCells}</> : sayText('class.noFeature'),
+    };
+    columns.forEach((column, i) => {
+      cells[`column-${i}`] = (
+        <EditText
+          label={`${column.name || `Column ${i + 1}`} at level ${level}`}
+          path={`columns.${i}.values.${k}`}
+          value={column.values[k]}
+          onChange={(value) => setCell(i, k, value)}
+        />
+      );
+    });
+    if (spellcasting?.cantrips) {
+      cells.cantrips = (
+        <Scrub
+          label={`Cantrips at level ${level}`}
+          path={`spellcasting.cantrips.${k}`}
+          value={spellcasting.cantrips[k] ?? 0}
+          min={0}
+          onChange={(value) => setCount('cantrips', k, value)}
+        />
+      );
+    }
+    if (spellcasting) {
+      cells.prepared = (
+        <Scrub
+          label={`Prepared spells at level ${level}`}
+          path={`spellcasting.prepared.${k}`}
+          value={spellcasting.prepared[k] ?? 0}
+          min={0}
+          onChange={(value) => setCount('prepared', k, value)}
+        />
+      );
+      cells.slots = row?.spellSlotsText ?? row?.pactSlotsText ?? sayText('class.noFeature');
+    }
+    return { key: String(level), header: String(level), cells };
+  });
+
+  // Features and the subclass track.
+  const featureLevels = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
+  /** A new feature's level: the first level with no feature and no subclass feature, else the last feature's. */
+  const nextLevel = (): number => {
+    const later = new Set(stats.subclassLevels.slice(1));
+    const open = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
+    return open ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
+  };
+  const toggleSubclassLevel = (level: number) => {
+    const on = stats.subclassLevels.includes(level);
+    const next = on ? stats.subclassLevels.filter((l) => l !== level) : [...new Set([...stats.subclassLevels, level])].sort((a, b) => a - b);
+    patch({ subclassLevels: next });
+  };
+  const trackCells: LevelTrackCell[] = Array.from({ length: LEVELS }, (_, i) => {
+    const level = i + 1;
+    const pressed = stats.subclassLevels.includes(level);
+    return {
+      level,
+      kind: pressed ? 'subclass' : 'neutral',
+      pressed,
+      marked: featureLevels.has(level),
+      label: `Level ${level}${pressed ? ': subclass feature' : ''}${featureLevels.has(level) ? ' (class feature)' : ''}`,
+      onSelect: () => toggleSubclassLevel(level),
+    };
+  });
+
+  // Starting equipment.
+  const options = stats.equipment ?? [];
+  const setOptions = (next: StartingOption[]) => patch({ equipment: next });
+
+  return (
+    <StatBlock name={`${draft.name || 'Class'} class`} type="class">
+      <header class="statblock-header">
+        <h2 class="statblock-header__name">
+          <EditText label="Name" path="name" value={draft.name} placeholder="Class name" onChange={(next) => onChange({ ...draft, name: next ?? '' })} />
+        </h2>
+        <div class="statblock-header__subtitle">Class</div>
+      </header>
+
+      <Facts layout="tiles" type="class" class="class-sheet__traits">
+        <FactsCell label={sayText('class.glancePrimaryAbility')}>
+          <AbilityChips label="Primary ability" path="primaryAbility" value={abilities} onChange={setPrimary} />
+          {abilities.length > 1 && (
+            <CycleChip
+              label="Either one or both"
+              path="primaryAbility.join"
+              value={stats.primaryAbility.join ?? 'or'}
+              options={JOINS}
+              onChange={(join) => patch({ primaryAbility: { abilities, join } })}
+            />
+          )}
+        </FactsCell>
+        <FactsCell label={sayText('class.glanceSavingThrows')}>
+          <AbilityChips label="Saving throws" path="savingThrows" value={stats.savingThrows} max={2} onChange={(next) => patch({ savingThrows: next as Ability[] })} />
+        </FactsCell>
+        <FactsCell label={sayText('class.glanceHitDie')}>
+          <CycleChip label="Hit die" path="hitDie" value={stats.hitDie} options={HIT_DICE} onChange={(hitDie) => patch({ hitDie })} />
+        </FactsCell>
+        <FactsCell label={sayText('class.glanceTraining')}>
+          <p>
+            {sayText('class.glanceTrainingArmor')}{' '}
+            <EditText label="Armor training" path="armor" value={stats.armor} placeholder="None" onChange={(armor) => patch({ armor: armor ?? '' })} />
+          </p>
+          <p>
+            {sayText('class.glanceTrainingWeapons')}{' '}
+            <EditText label="Weapon proficiencies" path="weapons" value={stats.weapons} placeholder="None" onChange={(weapons) => patch({ weapons: weapons ?? '' })} />
+          </p>
+          <p>
+            {sayText('class.glanceTrainingTools')}{' '}
+            <EditText label="Tool proficiencies" path="tools" value={stats.tools} placeholder="None" onChange={setTool} />
+          </p>
+        </FactsCell>
+        <FactsCell label="Skills">
+          <p>
+            Choose{' '}
+            <Scrub label="Skills to choose" path="skills.choose" value={stats.skills.choose} min={1} max={SKILLS.length} onChange={(choose) => patch({ skills: { ...stats.skills, choose } })} />
+          </p>
+          <EditableLine
+            path="skills.from"
+            label="Skills to choose from"
+            editor={
+              <div class="page-ability-chips" role="group" aria-label="Skills to choose from">
+                {SKILLS.map((skill) => (
+                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
+                ))}
+              </div>
+            }
+          >
+            {skillsFrom.length > 0 ? skillsFrom.map((skill) => vocabularyName('skill', skill)).join(', ') : sayText('class.glanceAnySkills', { count: String(stats.skills.choose) })}
+          </EditableLine>
+        </FactsCell>
+      </Facts>
+
+      <section class="statblock-section" data-control-path="columns">
+        <h3 class="statblock-section__title">{sayText('class.featuresTable', { class: draft.name || 'Class' })}</h3>
+        {spellcasting ? (
+          <p class="class-sheet__spellcasting">
+            <EditableLine
+              path="spellcasting.card"
+              label="Spellcasting"
+              controls={['spellcasting.cantrips']}
+              editor={
+                <ToggleChip
+                  label={sayText('class.progressionCantrips')}
+                  path="spellcasting.cantrips"
+                  value={spellcasting.cantrips !== undefined}
+                  onChange={(on) => {
+                    const { cantrips: _cantrips, ...rest } = spellcasting;
+                    setSpellcasting(on ? { ...rest, cantrips: Array.from({ length: LEVELS }, () => 0) } : rest);
+                  }}
+                />
+              }
+              actions={
+                <Button variant="ghost" onClick={() => setSpellcasting(undefined)}>
+                  Remove
+                </Button>
+              }
+            >
+              {sayText('class.glanceSpellcasting')}
+            </EditableLine>{' '}
+            <ListPick label="Spellcasting ability" path="spellcasting.ability" value={spellcasting.ability} options={ABILITY_OPTIONS} onChange={(ability) => setSpellcasting({ ...spellcasting, ability: ability as Ability })} />{' '}
+            <CycleChip
+              label="Progression"
+              path="spellcasting.progression"
+              value={spellcasting.progression}
+              options={PROGRESSIONS}
+              onChange={(progression) => setSpellcasting({ ...spellcasting, progression })}
+            />
+          </p>
+        ) : (
+          <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting())} />
+        )}
+        <DataTable layout="static" density="compact" rowHeader label={sayText('class.featuresTable', { class: draft.name || 'Class' })} columns={tableColumns} rows={tableRows} />
+        <GhostAdd label="Column" openPath={`columns.${columns.length}.heading`} onAdd={() => setColumns([...columns, blankColumn()])} />
+      </section>
+
+      <section class="statblock-section">
+        <h3 class="statblock-section__title">Features</h3>
+        <EntryList
+          path="features"
+          label="Features"
+          noun="feature"
+          items={features}
+          onChange={setFeatures}
+          create={() => blankFeature(nextLevel())}
+          controls={(index) => featureControls(`features.${index}`, features[index])}
+          summary={(feature, index) => {
+            const level = firstLevel(feature);
+            const featureName = feature.name || `Feature ${index + 1}`;
+            return (
+              <div class="class-sheet__feature">
+                <p>
+                  <strong class="page-feature__heading">
+                    {level === undefined ? featureName : sayText('classFeature.heading', { level: String(level), name: featureName })}
+                  </strong>
+                </p>
+                {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
+              </div>
+            );
+          }}
+          render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} onChange={update} />}
+        />
+      </section>
+
+      <LevelTrack title="Subclass features" path="subclassLevels" cells={trackCells} />
+
+      <section class="statblock-section" data-control-path="equipment">
+        <h3 class="statblock-section__title">{words.startingEquipment}</h3>
+        <div class="flow">
+          {options.map((option, i) => (
+            <StartingEquipmentCard
+              key={i}
+              index={i}
+              path={`equipment.${i}`}
+              option={option}
+              library={library}
+              canRemove={options.length > 1}
+              onChange={(next) => setOptions(replaceAt(options, i, next))}
+              onRemove={() => setOptions(replaceAt(options, i))}
+            />
+          ))}
+          <GhostAdd label="Option" openPath={`equipment.${options.length}`} onAdd={() => setOptions([...options, { items: [] }])} />
+        </div>
+      </section>
+
+      {(spellcasting || stats.spells) && (
+        <SpellList className={draft.name || 'Class'} classId={id ?? parentSlug} stats={stats} rows={spellRowsOf(data)} onChange={setSpells} />
+      )}
+
+      <section class="statblock-section">
+        <h3 class="statblock-section__title">{words.multiclassSection}</h3>
+        <EditText label="Multiclassing" path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
+      </section>
+
+      {optionLists.map((list, i) => (
+        <section key={i} class="statblock-section" data-control-path={`optionLists.${i}`}>
+          <h3 class="statblock-section__title">
+            <EditText
+              label={`Option list ${i + 1} name`}
+              path={`optionLists.${i}.name`}
+              value={list.name}
+              placeholder="Option list name"
+              onChange={(name) => setOptionLists(replaceAt(optionLists, i, { ...list, name: name ?? '' }))}
+            />
+          </h3>
+          <EditText
+            label={`${list.name || `Option list ${i + 1}`} intro`}
+            path={`optionLists.${i}.text`}
+            value={list.text}
+            prose
+            onChange={(text) => setOptionLists(replaceAt(optionLists, i, { ...list, text: text ?? '' }))}
+          />
+          <EntryList
+            path={`optionLists.${i}.options`}
+            label={list.name || `Option list ${i + 1}`}
+            noun="option"
+            items={list.options}
+            onChange={(options) => setOptionLists(replaceAt(optionLists, i, { ...list, options }))}
+            create={blankOption}
+            controls={(index) => optionControls(`optionLists.${i}.options.${index}`, list.options[index])}
+            summary={(option, index) => <OptionSummary option={option} index={index} />}
+            render={(option, index, update) => <OptionCard path={`optionLists.${i}.options.${index}`} option={option} onChange={update} />}
+          />
+          <Button variant="ghost" onClick={() => setOptionLists(replaceAt(optionLists, i))}>
+            Remove {list.name || 'option list'}
+          </Button>
+        </section>
+      ))}
+      <GhostAdd
+        label="Option list"
+        openPath={`optionLists.${optionLists.length}.options.0`}
+        onAdd={() => setOptionLists([...optionLists, { name: '', text: '', options: [blankOption()] }])}
+      />
+    </StatBlock>
+  );
+}
+
+/** The margin's Rules data: the class's grants and training as the starting class and as a multiclass. */
+export function ClassMargin({ draft, onChange }: PageProps) {
+  const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
+
+  const setGrants = (key: 'start' | 'multiclass', rows: GrantRow[] | undefined) => {
+    const grants = { ...stats.grants };
+    if (rows && rows.length > 0) grants[key] = rows as unknown as Grant[];
+    else delete grants[key];
+    const { grants: _grants, ...rest } = stats;
+    onChange({ ...draft, stats: Object.keys(grants).length > 0 ? { ...rest, grants } : rest });
+  };
+  const setTraining = (key: 'start' | 'multiclass', value: TrainingData | undefined) => {
+    const training = { ...stats.training };
+    if (value && Object.keys(value).length > 0) training[key] = value as ClassStats['training']['start'];
+    else if (key === 'start') training.start = {} as ClassStats['training']['start'];
+    else delete training.multiclass;
+    onChange({ ...draft, stats: { ...stats, training } });
+  };
+
+  return (
+    <div class="flow">
+      <RulesDataEditor heading kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
+      <RulesDataEditor heading kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
+      <RulesDataEditor heading kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
+      <RulesDataEditor heading kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
+    </div>
+  );
+}

@@ -43,6 +43,48 @@
       "garrote-of-mourning-silk",
       "crown-of-the-blood-cathedral",
       "fang-of-the-first-night"
+    ],
+    "condition": [
+      "fading",
+      "fey-touched",
+      "frostbitten"
+    ],
+    "feat": [
+      "grappler",
+      "archery",
+      "ability-score-improvement",
+      "magic-initiate",
+      "boon-of-combat-prowess"
+    ],
+    "background": [
+      "acolyte",
+      "criminal",
+      "feychild",
+      "soldier"
+    ],
+    "equipment": [
+      "hooked-glaive",
+      "silvered-chain-coat",
+      "astronomers-tools",
+      "garlic-braid"
+    ],
+    "species": [
+      "dwarf",
+      "human",
+      "elf",
+      "dragonborn"
+    ],
+    "subclass": [
+      "champion",
+      "college-of-echoes",
+      "fiend-patron",
+      "hearth-domain"
+    ],
+    "class": [
+      "barbarian",
+      "fighter",
+      "paladin",
+      "warlock"
     ]
   }
 }

@@ -3,10 +3,10 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { renderToString } from 'preact-render-to-string';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Slider from '#site/components/shared/Slider.tsx';
 import { inRangeInput } from '#site/lib/detail/set.ts';
-import { initTabs, nextTabIndex } from '#site/lib/shared/tabs.ts';
+import { initTabs, nextTabIndex, openTabFromHash } from '#site/lib/shared/tabs.ts';
 
 describe('Slider', () => {
   let root: HTMLElement;
@@ -140,4 +140,121 @@ describe('Tabs and initTabs', () => {
     expect(panels[0]!.hidden).toBe(false);
     expect(panels[1]!.hidden).toBe(true);
   });
+});
+
+describe('Tabs with hash links', () => {
+  let root: HTMLElement;
+  const tab = (prefix: string, id: string, selected: boolean, hidden = false) =>
+    `<button type="button" role="tab" class="tabs__tab" id="${prefix}-tab-${id}" data-tab-id="${id}" aria-selected="${selected}" aria-controls="${prefix}-panel-${id}" tabindex="${selected ? 0 : -1}"${hidden ? ' hidden' : ''}>${id}</button>`;
+  const panel = (prefix: string, id: string, html: string) =>
+    `<div role="tabpanel" class="tabs__panel" id="${prefix}-panel-${id}" aria-labelledby="${prefix}-tab-${id}">${html}</div>`;
+
+  beforeEach(() => {
+    history.replaceState(null, '', location.pathname);
+    root = document.createElement('div');
+    root.innerHTML = `
+      <div class="tabs tabs--page" id="campaign" data-tabs data-tabs-hash data-tabs-aliases='{"travel":"hex-crawl"}'>
+        <div class="tabs__list" role="tablist" aria-label="Campaign" hidden>${tab('campaign', 'overview', true)}${tab('campaign', 'chapters', false)}${tab('campaign', 'variants', false)}</div>
+        ${panel('campaign', 'overview', '<p>Premise</p>')}
+        ${panel('campaign', 'chapters', `
+          <div class="tabs" id="campaign-chapters" data-tabs data-tabs-hash>
+            <div class="tabs__list" role="tablist" aria-label="Chapters" hidden>${tab('campaign-chapters', 'chapters', true, true)}${tab('campaign-chapters', 'chapter-1', false)}${tab('campaign-chapters', 'chapter-2', false)}</div>
+            ${panel('campaign-chapters', 'chapters', '<p>All chapters</p>')}${panel('campaign-chapters', 'chapter-1', '<p>One</p>')}${panel('campaign-chapters', 'chapter-2', '<p>Two</p>')}
+          </div>`)}
+        ${panel('campaign', 'variants', `
+          <div class="tabs" id="campaign-variants" data-tabs data-tabs-hash>
+            <div class="tabs__list" role="tablist" aria-label="Variants" hidden>${tab('campaign-variants', 'hex-crawl', true)}</div>
+            ${panel('campaign-variants', 'hex-crawl', '<p>Travel</p>')}
+          </div>`)}
+      </div>`;
+    document.body.appendChild(root);
+  });
+
+  afterEach(() => {
+    root.remove();
+    history.replaceState(null, '', location.pathname);
+  });
+
+  const shownPanels = () => [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')].filter((p) => !p.hidden).map((p) => p.id);
+
+  it('opens a nested tab and the tab it sits in from the hash', () => {
+    history.replaceState(null, '', '#chapter-2');
+    initTabs(root);
+    expect(shownPanels()).toEqual(['campaign-panel-chapters', 'campaign-chapters-panel-chapter-2', 'campaign-variants-panel-hex-crawl']);
+    expect(root.querySelector('#campaign-tab-chapters')!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('resolves an alias and follows a later hash change', () => {
+    initTabs(root);
+    expect(openTabFromHash('#travel')).toBe(true);
+    expect(root.querySelector('#campaign-tab-variants')!.getAttribute('aria-selected')).toBe('true');
+    history.replaceState(null, '', '#chapter-1');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(root.querySelector<HTMLElement>('#campaign-chapters-panel-chapter-1')!.hidden).toBe(false);
+  });
+
+  it('writes the chosen tab to the hash without a history entry, and choosing Chapters again shows every chapter', () => {
+    initTabs(root);
+    const length = history.length;
+    root.querySelector<HTMLButtonElement>('#campaign-chapters-tab-chapter-2')!.click();
+    expect(location.hash).toBe('#chapter-2');
+    expect(history.length).toBe(length);
+    root.querySelector<HTMLButtonElement>('#campaign-tab-chapters')!.click();
+    expect(location.hash).toBe('#chapters');
+    expect(root.querySelector<HTMLElement>('#campaign-chapters-panel-chapters')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('#campaign-chapters-panel-chapter-2')!.hidden).toBe(true);
+  });
+
+  it('opens the tab whose id starts an anchor inside its panel, and keeps a kept-out tab out of keys and focus', () => {
+    initTabs(root);
+    expect(openTabFromHash('#variants-hex-3')).toBe(true);
+    expect(root.querySelector('#campaign-tab-variants')!.getAttribute('aria-selected')).toBe('true');
+    expect(openTabFromHash('#nothing')).toBe(false);
+    openTabFromHash('#chapters');
+    const kept = root.querySelector<HTMLButtonElement>('#campaign-chapters-tab-chapters')!;
+    const first = root.querySelector<HTMLButtonElement>('#campaign-chapters-tab-chapter-1')!;
+    expect(kept.tabIndex).toBe(-1);
+    expect(first.tabIndex).toBe(0);
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(root.querySelector('#campaign-chapters-tab-chapter-2')!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  const rect = (top: number, left = 0, width = 100) => ({ top, bottom: top + 40, left, right: left + width, width, height: 40, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+  const arrive = (hash: string) => {
+    history.replaceState(null, '', hash);
+    window.dispatchEvent(new Event('hashchange'));
+  };
+
+  it('scrolls to the opened tab’s bar on a hash change when it is off-screen, and never on a tab click', () => {
+    initTabs(root);
+    const variants = root.querySelector<HTMLElement>('#campaign-variants')!;
+    const top = vi.spyOn(variants, 'getBoundingClientRect').mockReturnValue(rect(-500));
+    const scroll = vi.fn();
+    variants.scrollIntoView = scroll;
+    root.querySelector<HTMLButtonElement>('#campaign-tab-variants')!.click();
+    root.querySelector<HTMLButtonElement>('#campaign-variants-tab-hex-crawl')!.click();
+    expect(scroll).not.toHaveBeenCalled();
+    arrive('#hex-crawl');
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    scroll.mockClear();
+    top.mockReturnValue(rect(200));
+    arrive('#hex-crawl');
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('treats a malformed hash as naming no tab', () => {
+    history.replaceState(null, '', '#%');
+    expect(() => initTabs(root)).not.toThrow();
+    expect(openTabFromHash('#%')).toBe(false);
+  });
+
+  it('scrolls the bar sideways, not the page, to the selected tab', () => {
+    const list = root.querySelector<HTMLElement>('#campaign > [role="tablist"]')!;
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 200));
+    vi.spyOn(root.querySelector<HTMLElement>('#campaign-tab-variants')!, 'getBoundingClientRect').mockReturnValue(rect(0, 300));
+    history.replaceState(null, '', '#variants');
+    initTabs(root);
+    expect(list.scrollLeft).toBe(200);
+  });
+
 });

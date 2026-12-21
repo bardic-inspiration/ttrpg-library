@@ -1,6 +1,7 @@
 // The create page's suggestions (docs/site/create.md#suggestions): chips from the estimators, percentiles among the
 // library's own entries, and the nearest neighbours. Pure functions of the draft's numbers, the balance targets, and the
 // calibration rows; nothing here changes a value.
+import { name as vocabularyWord } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import {
   creatureDpr,
   estimateCr,
@@ -189,7 +190,7 @@ export function spellNeighbourhood(stats: { level: number; school: string }, row
     distance: (row) => Math.abs((row.level as number) - stats.level) * 10 + (row.school === stats.school ? 0 : 1),
     facts: [
       { label: 'Level', column: 'level' },
-      { label: 'School', column: 'school' },
+      { label: 'School', column: 'school', show: (v) => vocabularyWord('school', v as string) },
     ],
   };
   return nearest(rows, draftful.distance, exclude).map((row) => neighbour(row, draftful));
@@ -203,8 +204,8 @@ export function itemNeighbourhood(stats: ItemStats, balance: Balance, rows: Row[
     numbers: { rarity: stats.rarity, category: stats.category },
     distance: (row) => (row.category === stats.category ? 0 : 100) + Math.abs(order.indexOf(row.rarity as string) - at),
     facts: [
-      { label: 'Rarity', column: 'rarity' },
-      { label: 'Category', column: 'category' },
+      { label: 'Rarity', column: 'rarity', show: (v) => vocabularyWord('rarity', v as string) },
+      { label: 'Category', column: 'category', show: (v) => vocabularyWord('itemCategory', v as string) },
     ],
   };
   return nearest(rows, draftful.distance, exclude).map((row) => neighbour(row, draftful));

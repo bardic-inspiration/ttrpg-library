@@ -7,6 +7,7 @@ import { buildIndex, writeIndex } from '#scripts/build-index/index.ts';
 import { loadRegistry } from '#scripts/validate/schema.ts';
 import { CONTROLS } from '#site/lib/gallery/config.ts';
 import { displayIssues, isChip, isFlag, type Schema } from '#lib/schema-walk.ts';
+import { objectRefs } from '#lib/refs.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import { FIXTURES, ROOT, cinderHound, frostLance, tempLibrary, wandOfFrostLances } from '#tests/support/helpers.ts';
 
@@ -252,6 +253,34 @@ describe('the build', () => {
     const spell = JSON.parse(await readFile(join(out, 'data/dnd-5e-2024/spell/frost-lance.export.json'), 'utf8')) as { names: Record<string, string> };
     expect(spell.names).toMatchObject({ 'class/sorcerer': 'Sorcerer', 'class/wizard': 'Wizard' });
   });
+
+  it('writes a components file for each of the 50 parents (12 classes, 29 subclasses, 9 species), listing its refs in order', async () => {
+    const out = await tempDir();
+    const contentRoot = join(ROOT, 'content');
+    const result = await buildIndex(contentRoot);
+    expect(result.errors).toEqual([]);
+    await writeIndex(contentRoot, out, result);
+
+    const byType = new Map<string, number>();
+    for (const bundle of result.components) {
+      byType.set(bundle.type, (byType.get(bundle.type) ?? 0) + 1);
+      const written = JSON.parse(
+        await readFile(join(out, 'data', bundle.ruleset, bundle.type, `${bundle.id}.components.json`), 'utf8'),
+      ) as { type: string; id: string }[];
+      const parent = JSON.parse(
+        await readFile(join(contentRoot, bundle.ruleset, bundle.type, `${bundle.id}.json`), 'utf8'),
+      ) as { stats: unknown };
+      const componentTypes = new Set(['class-feature', 'class-option', 'species-trait']);
+      const expectedRefs = objectRefs(parent.stats)
+        .map((r) => r.ref)
+        .filter((key) => componentTypes.has(key.split('/')[0]!));
+      expect(written.map((c) => `${c.type}/${c.id}`)).toEqual(expectedRefs);
+    }
+    expect(result.components).toHaveLength(50);
+    expect(byType.get('class')).toBe(12);
+    expect(byType.get('subclass')).toBe(29);
+    expect(byType.get('species')).toBe(9);
+  }, 30_000);
 
   it('removes the copy of a deleted entry', async () => {
     const out = await tempDir();

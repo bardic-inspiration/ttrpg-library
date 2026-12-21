@@ -1,0 +1,30 @@
+// Faint "+ Part" button for page forms (docs/site/create.md#page-forms): sits where an optional
+// part would print, adds the part, and optionally opens its editor card.
+import { useContext } from 'preact/hooks';
+import Button from '#site/components/shared/Button.tsx';
+import { PageFormContext } from './context.ts';
+
+export interface GhostAddProps {
+  /** Label shown after "+ " (e.g. "Add effect", "Prerequisite"). */
+  label: string;
+  onAdd: () => void;
+  /** Optional editor card path to open after adding. */
+  openPath?: string;
+  class?: string;
+}
+
+export default function GhostAdd({ label, onAdd, openPath, class: extra }: GhostAddProps) {
+  const { setOpen } = useContext(PageFormContext);
+  return (
+    <Button
+      variant="ghost"
+      class={['page-ghost-add', extra].filter(Boolean).join(' ')}
+      onClick={() => {
+        onAdd();
+        if (openPath) setOpen(openPath);
+      }}
+    >
+      + {label}
+    </Button>
+  );
+}

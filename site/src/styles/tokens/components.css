@@ -82,6 +82,23 @@
     --auth-dialog-max-height: 90dvb;
     --profile-avatar-size: var(--size-7);
     --profile-max-width: var(--size-detail-summary-width);
+    /*
+     * Your library (docs/site/user-library.md#the-page): below 56rem, the ledger's filter is a select with counts beside
+     * the type select, a draft's autosave time wraps under its name, and every target is at least 44px; from 56rem up,
+     * the filter is a segmented control.
+     */
+    --user-library-warn: var(--color-accent);
+    --user-library-target: var(--size-target);
+    --user-library-filters-display: grid;
+    --user-library-filters-width: 100%;
+    --user-library-filter-wide-display: none;
+    --user-library-filter-narrow-display: block;
+    --user-library-draft-meta-flex: 1 1 100%;
+    --user-library-draft-meta-indent: calc(var(--size-swatch) + var(--space-xs));
+    --user-library-draft-meta-order: 3;
+    /* Submission panels under a ledger row (docs/site/user-library.md#submissions): set in from the row's name on a wide sheet. */
+    --submission-panel-indent: 0;
+    --submission-reply-height: 5rem;
 
     /* Gallery grid and cards. */
     --card-min-width: var(--size-card-min);
@@ -404,6 +421,33 @@
     --tabs-chip-count-size: var(--font-size-hb-tag);
     --tabs-dot-size: 0.3125rem;
     --tabs-dot-gap: 0.125rem;
+    /* Page tabs: a page's primary navigation, on a raised band the width of the sheet. */
+    --tabs-page-font: var(--font-heading);
+    --tabs-page-size: 1.125rem;
+    --tabs-page-block-size: 3.25rem;
+    --tabs-page-padding: var(--space-s) var(--space-m);
+    --tabs-page-band-bg: var(--color-sheet-raised);
+    --tabs-page-active-bg: var(--sheet-bg);
+    --tabs-page-active-bar: inset 0 var(--border-width-strong) 0 var(--accent);
+    /* A sticky tab bar's band, and a nested sticky bar's offset under its parent's (set by initTabs). */
+    --tabs-sticky-bg: var(--sheet-bg);
+    --tabs-sticky-offset: 0rem;
+    --tabs-sticky-z: 3;
+    /* Chapter marks: a campaign's chapters as small numbered cells, the given ones filled. */
+    --chapter-mark-size: 1.25rem;
+    --chapter-mark-gap: var(--space-3xs);
+    --chapter-mark-radius: var(--radius-control);
+    --chapter-mark-text-size: var(--label-size-sm);
+    --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+    --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
+    --chapter-mark-on-text: var(--accent);
+    /* The 3D6 Hex Crawl tool. */
+    --hex-crawl-field-min: 12rem;
+    --hex-crawl-die-size: 4.25rem;
+    --hex-crawl-face-size: 1.75rem;
+    --hex-crawl-cell-size: 0.75rem;
+    --hex-crawl-panel-bg: var(--color-sheet-raised);
+    --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
     /* Segmented control: mutually exclusive choices in one bordered group. */
     --segmented-border: var(--border-width) solid var(--color-rule-strong);
     --segmented-radius: var(--control-radius);
@@ -436,6 +480,10 @@
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
+    /* A ledger row's status and actions columns, and its swatch's corner. */
+    --entry-row-ledger-status: 10rem;
+    --entry-row-ledger-actions: 14rem;
+    --radius-swatch: var(--radius-1);
     --number-field-width: var(--size-number-field);
     --calculator-row-min-width: var(--size-calculator-row);
     --calculator-label-width: var(--size-calculator-label);
@@ -479,6 +527,7 @@
     --toast-size: var(--font-size-control);
     --toast-offset: var(--size-toast-offset);
     --toast-rise: var(--space-s);
+    --toast-action-size: var(--size-button-small);
     /* Above the drawer and its scrim, the highest of the frame's layers. */
     --toast-z: 10;
 
@@ -827,6 +876,11 @@
     --list-group-color: var(--accent);
     --callout-title-color: var(--accent);
     --tabs-active-border: var(--accent);
+    --tabs-page-active-bar: inset 0 var(--border-width-strong) 0 var(--accent);
+    --chapter-mark-on-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+    --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
+    --chapter-mark-on-text: var(--accent);
+    --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
     --slider-accent: var(--accent);
     --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --die-color: var(--accent);
@@ -972,6 +1026,15 @@
       --header-account-display: flex;
       --drawer-account-display: none;
       --contents-order: 0;
+      --user-library-target: auto;
+      --user-library-filters-display: flex;
+      --user-library-filters-width: auto;
+      --user-library-filter-wide-display: inline-flex;
+      --user-library-filter-narrow-display: none;
+      --user-library-draft-meta-flex: 0 1 auto;
+      --user-library-draft-meta-indent: 0;
+      --user-library-draft-meta-order: 0;
+      --submission-panel-indent: calc(var(--size-swatch) + var(--space-xs));
       --contents-position: sticky;
       --contents-block-size: 100dvb;
       --drawer-position: sticky;
@@ -1039,7 +1102,9 @@
 @layer tokens {
   :root {
     --create-rail-width: 10rem;
+    --create-page-margin-width: 18rem;
     --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
+    --create-page-columns: minmax(0, 1fr) var(--create-page-margin-width);
     --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
     --create-bar-display: none;
     --create-header-wrap: wrap;
@@ -1061,6 +1126,16 @@
     --create-bar-z: calc(var(--z-floating) - 1);
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
+    /* The page forms (docs/site/create.md#page-forms): the sheet's rule in the type's accent, a printed line's hover and open
+       states, an open card's ground, and a value typed into a table cell. */
+    --create-sheet-rule-width: var(--stroke-thick);
+    --create-line-radius: var(--radius-tag);
+    --create-line-pad: var(--space-3xs);
+    --create-line-open-tint: 7%;
+    --create-card-radius: var(--radius-popover);
+    --create-card-shadow: var(--shadow-float);
+    --create-cell-width: 6ch;
+    --create-cell-min: 2ch;
     --suggest-strip-height: 0.75rem;
     --suggest-dot-size: 0.25rem;
     --suggest-you-size: 0.5rem;
@@ -1070,6 +1145,7 @@
   @media (width <= 51.25rem) {
     :root {
       --create-columns: minmax(0, 1fr);
+      --create-page-columns: minmax(0, 1fr);
       --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
       --create-header-repeat-display: none;
       --create-name-basis: 6rem;

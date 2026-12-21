@@ -1,15 +1,24 @@
 ---
 // The toast (docs/site/components.md#component-reference "Toast"): the page's one polite status region, at the
 // bottom center above the safe area, which showToast in site/src/lib/shared/toast.ts fills. With `sample`,
-// a still copy showing that message in place, for the style guide; it's no live region.
+// a still copy showing that message in place, for the style guide; it's no live region. A sample with `action` shows the
+// action's button, as showToast's `action` option does.
 import { TOAST_ID } from '#site/lib/shared/toast.ts';
 import './shared.css';
 
 interface Props {
   /** A message to show as a still sample, in place. */
   sample?: string;
+  /** The label of the sample's action button, such as Undo. */
+  action?: string;
 }
 
-const { sample } = Astro.props;
+const { sample, action } = Astro.props;
 ---
-{sample === undefined ? <div id={TOAST_ID} class="toast" role="status" aria-live="polite" aria-atomic="true"></div> : <p class="toast toast--sample">{sample}</p>}
+{sample === undefined ? (
+  <div id={TOAST_ID} class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+) : action === undefined ? (
+  <p class="toast toast--sample">{sample}</p>
+) : (
+  <p class="toast toast--sample"><span class="toast__message">{sample}</span><button type="button" class="toast__action">{action}</button></p>
+)}

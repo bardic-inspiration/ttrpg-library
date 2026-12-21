@@ -833,7 +833,7 @@ export interface ModuleContent {
 
 /** A module's derived contents: what it contains, and its distinct encounters and maps, through its contained arrangements. */
 export interface DerivedModule {
-  campaigns?: { ref: string; act: number; previous?: string; next?: string; travel: boolean }[];
+  campaigns?: { ref: string; number: number; previous?: string; next?: string; travel: boolean }[];
   encounters: number;
   maps: number;
   contents: ModuleContent[];
@@ -871,18 +871,36 @@ interface CampaignNote {
   text: string;
 }
 
+export type CampaignLength = 'short' | 'medium' | 'long' | 'epic';
+export type CampaignComplexity = 'beginner' | 'intermediate' | 'advanced';
+export type CampaignRole = 'villain' | 'signature' | 'ally' | 'rival';
+/** A lore entry's kind: the setting's world and history, or advice for running it at the table. */
+export type CampaignLoreKind = 'world' | 'table';
+
+export interface CampaignChapter {
+  title: string;
+  objective: string;
+  modules: { ref: string }[];
+  threads: CampaignNote[];
+}
+
 export interface CampaignStats {
   setting: string;
   objectives: string[];
   worlds: { ref: string }[];
-  arcs: { title: string; objective: string; modules: { ref: string }[]; threads: CampaignNote[] }[];
-  cast?: { name: string; role: 'villain' | 'signature' | 'ally' | 'rival'; text: string }[];
-  lore: CampaignNote[];
-  hexCrawl?: { guide: string; risk: string[]; chaos: string[] };
+  chapters: CampaignChapter[];
+  players: { min: number; max: number };
+  length: CampaignLength;
+  complexity: CampaignComplexity;
+  /** `chapters` are 1-based chapter numbers the character appears in. */
+  cast?: { name: string; role: CampaignRole; text: string; chapters?: number[] }[];
+  lore: (CampaignNote & { kind: CampaignLoreKind })[];
+  hexCrawl?: { guide: string };
 }
 
 export interface DerivedCampaign {
   levels?: ModuleStats['levels'];
   modules: number;
-  maps: { ref: string; depth: number; hexTerrain?: string[] }[];
+  /** The campaign's maps in tree order: each map's depth, scale, parent, and the chapters that show it (`mapChapters`). */
+  maps: { ref: string; depth: number; scale: MapStats['scale']; parent?: string; chapters: number[]; hexTerrain?: string[] }[];
 }

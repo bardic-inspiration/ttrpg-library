@@ -130,7 +130,10 @@ Two flags change what a facet's values are:
    library's own folder for another library; [Library root](#library-root)),
    writes each entry's export bundle `<id>.export.json` beside it (`{ "entry": …, "derived": …, "names": … }`, as an exporter receives it,
    [export.md](export.md#exporter-interface); `names` holds the name of each
-   entry and rule the entry links to, by `<type>/<id>`). For each type whose
+   entry and rule the entry links to, by `<type>/<id>`), and writes
+   `<id>.components.json` beside every class, subclass, and species (the array of
+   component entries the parent lists, in order, read by `?from=` on the create
+   page). For each type whose
    ruleset module implements `calibrate`, it writes
    `data/<ruleset>/calibration/<type>.json`: `{ "rows": [...], "profiles": {...} }`,
    the per-entry numbers and group profiles the create forms read.
@@ -144,7 +147,10 @@ Two flags change what a facet's values are:
    category nouns of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
    a stat block rendered in the browser reads. Its endpoint `check.json.ts` writes
    `data/<ruleset>/check.json`, the schemas, blocklist, SRD names, and rules primitives and
-   groups the create page compiles into the validator's checks. Only the create pages fetch either.
+   groups the create page compiles into the validator's checks. Only the create pages fetch either. Its endpoint
+   `spell-rows.json.ts` writes `data/<ruleset>/spell-rows.json` for a ruleset with spells: one row per library spell, as a class's spell
+   list prints it (`spellRow` in `site/src/rulesets/dnd-5e-2024/lib/class.ts`, which the class page's spell list uses too), with its `id`,
+   `level`, the `classes` it names, and whether it is `official`. Only the class create page fetches it.
 
 Each `library.json` record holds the entry's `id`, `ruleset`, `source` (or
 `null`), `author`, `type`, `name`, `summary`, `url` (the detail page under the site base), `image` (the stored

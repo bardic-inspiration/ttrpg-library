@@ -1,14 +1,273 @@
 @layer components {
-  .hex-crawl__row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-xs);
+  /* The tool beside its reference column; one column on a narrow screen. */
+  .hex-crawl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l);
+
+    @container entry-sheet (width >= 42rem) {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
   }
 
-  .hex-crawl__mount {
-    display: inline-flex;
+  /* Setup: each label above its control, in cells that keep their place whatever a control reads. */
+  .hex-crawl__setup {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--hex-crawl-field-min)), 1fr));
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--hex-crawl-panel-bg);
+  }
+
+  /* The maps' names are long, so their control has a row to itself. */
+  .hex-crawl__field--map {
+    grid-column: 1 / -1;
+
+    /* Names that don't fit one line go onto more rows, ruled apart, rather than being cut off. */
+    & .segmented {
+      flex-wrap: wrap;
+      justify-self: start;
+    }
+
+    & .segmented__option {
+      flex: 1 1 auto;
+      margin-block-end: calc(-1 * var(--border-width));
+      border-block-end: var(--segmented-divider);
+    }
+  }
+
+  .hex-crawl__field {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .hex-crawl__pace {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: var(--space-xs);
+  }
+
+  /* Dice: three square buttons in a fixed grid, Enter hex and Roll stacked beside them, or on a row of their own where there is no room. */
+  .hex-crawl__roll {
+    container: hex-crawl-roll / inline-size;
+  }
+
+  .hex-crawl__dice {
+    display: grid;
+    grid-template-columns: repeat(3, var(--hex-crawl-die-size)) auto;
+    align-items: stretch;
+    gap: var(--space-xs);
+  }
+
+  .button.hex-crawl__die {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-3xs);
+    inline-size: var(--hex-crawl-die-size);
+    block-size: var(--hex-crawl-die-size);
+    padding: 0;
+    border: var(--border-width-strong) solid var(--color-rule-strong);
+    border-radius: var(--radius-card);
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--accent);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-width);
+    }
+  }
+
+  .hex-crawl__die-axis {
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .hex-crawl__die-face {
+    font-family: var(--font-heading);
+    font-size: var(--hex-crawl-face-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hex-crawl__actions {
+    display: grid;
+    align-content: center;
     gap: var(--space-2xs);
+  }
+
+  @container hex-crawl-roll (width < 21rem) {
+    .hex-crawl__dice {
+      grid-template-columns: repeat(3, var(--hex-crawl-die-size));
+    }
+
+    .hex-crawl__actions {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+
+  .hex-crawl__pace-line {
+    margin-block: var(--space-2xs) 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* The hex card. */
+  .hex-crawl__hex {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-inline-start: var(--border-width-strong) solid var(--accent);
+    border-radius: var(--radius-card);
+  }
+
+  .hex-crawl__hex-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    color: var(--color-text-secondary);
+
+    & strong {
+      color: var(--color-text);
+    }
+  }
+
+  .hex-crawl__reading {
+    display: grid;
+    gap: var(--space-3xs);
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .hex-crawl__meter,
+  .hex-crawl__bands {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .hex-crawl__meter {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .hex-crawl__bands {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hex-crawl__cell,
+  .hex-crawl__band {
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+  }
+
+  .hex-crawl__cell {
+    block-size: var(--hex-crawl-cell-size);
+
+    &[data-on] {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+  }
+
+  .hex-crawl__band {
+    padding: var(--space-3xs) var(--space-2xs);
+    text-align: center;
+    color: var(--color-text-muted);
+
+    &[data-on] {
+      border-color: var(--accent);
+      background: var(--hex-crawl-band-on-bg);
+      color: var(--color-text);
+      font-weight: var(--font-weight-strong);
+    }
+  }
+
+  .hex-crawl__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .hex-crawl__combination {
+    margin: 0;
+  }
+
+  .hex-crawl__combat {
+    color: var(--color-text-secondary);
+  }
+
+  /* The journey: one row per hex, a row reopening that hex. */
+  .hex-crawl__journey ol {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .button.hex-crawl__journey-row {
+    display: grid;
+    grid-template-columns: var(--space-l) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+    inline-size: 100%;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-pressed='true'] {
+      background: var(--list-selected-bg);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  .hex-crawl__journey-number,
+  .hex-crawl__journey-dice {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .hex-crawl__journey-actions {
+    display: flex;
+    gap: var(--space-s);
+  }
+
+  /* The reference column: the map, its Terrain table, the combinations, the travel notes. */
+  .hex-crawl__map {
+    display: grid;
+    gap: var(--space-3xs);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .hex-crawl__current {
+    background: var(--list-selected-bg);
+    box-shadow: var(--list-selected-bar);
   }
 }

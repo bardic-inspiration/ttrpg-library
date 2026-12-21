@@ -1,24 +1,40 @@
 ---
-import type { CampaignStats, DerivedCampaign, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
+// A campaign's page (registry template `campaign-page`, docs/site/templates.md#templates): its facts, then
+// tabs a DM finds their way around, each with a hash: Overview, Chapters (a second row of Chapter 1…N),
+// Characters, Lore, Maps, and Variants (one tab per variant rule the campaign requires and configures).
+// Print, capture and previews show every panel in order under its label, with no controls.
+import type { CampaignStats, DerivedCampaign, ModuleStats, VariantRuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
-import { campaignChapters } from '#rulesets/dnd-5e-2024/campaigns.ts';
+import type { TabItem } from '#site/lib/shared/tabs.ts';
+import { campaignModules } from '#rulesets/dnd-5e-2024/campaigns.ts';
 import { entryKey } from '#lib/refs.ts';
 import { url } from '#site/lib/url.ts';
-import { campaignLines } from '../lib/campaign.ts';
+import { rulesListConfig } from '#site/lib/rules/list.ts';
+import {
+  campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, castChapters, castGroups, chapterLine, loreGroups, mapThumbnail, moduleSections,
+} from '../lib/campaign.ts';
+import { campaignVariants } from '../lib/campaign-variants.ts';
 import { levelsText } from '../lib/module.ts';
 import { diagramSource } from '../lib/map.ts';
-import { thumbnail } from '../arrangement/thumbnail.ts';
-import Contents from '#site/components/shared/Contents.astro';
+import { combinationTiers } from '../lib/hex-crawl.ts';
+import { HEX_CRAWL_REF } from '#rulesets/dnd-5e-2024/hex-crawl.ts';
+import { renderMarkdown } from '#site/lib/entries/markdown.ts';
+import { name } from '../lib/wording.ts';
 import Facts from '#site/components/shared/Facts.tsx';
-import Callout from '#site/components/shared/Callout.tsx';
+import { LinkButton } from '#site/components/shared/Button.tsx';
+import LevelBadge from '#site/components/shared/LevelBadge.astro';
+import Tabs from '#site/components/shared/Tabs.astro';
+import RulesList from '#site/components/rules/RulesList.tsx';
 import Heading from '#site/components/templates/parts/Heading.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.tsx';
 import RulesText from '#site/components/templates/parts/RulesText.astro';
 import Timeline from '#site/components/templates/parts/Timeline.astro';
 import TimelineItem from '#site/components/templates/parts/TimelineItem.astro';
+import ChapterMarks from './parts/ChapterMarks.astro';
 import HexCrawl from './parts/HexCrawl.tsx';
-import DieTable from './parts/DieTable.tsx';
+import { CombinationTable, TerrainTable } from './parts/HexTables.tsx';
+import './parts/chapter-marks.css';
 
 type Props = TemplateProps;
 const { entry, derived, names, paths, shown = [], diagrams, mode = 'screen', level = 2, embedded, omitIntro } = Astro.props;
@@ -29,133 +45,321 @@ const byKey = new Map(shown.map((target) => [entryKey(target.entry), target]));
 const label = (key: string) => names.get(key) ?? key;
 const href = (key: string) => mode === 'screen' ? url(`${entry.ruleset}/${key}/`) : undefined;
 const full = mode === 'screen' && !embedded;
-const anchor = (id: string) => full ? id : undefined;
 const sub = level + 1;
-const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ name: label(ref), href: href(ref), terrain: hexTerrain }] : []);
-const chapters = campaignChapters(stats);
-const contents = [
-  { id: 'atlas', label: 'World maps' },
-  ...stats.arcs.map((arc, i) => ({ id: `arc-${i}`, label: arc.title })),
-  ...(stats.cast ? [{ id: 'cast', label: 'Key characters' }] : []),
+const count = stats.chapters.length;
+const modules = campaignModules(stats);
+const moduleStats = (ref: string) => byKey.get(ref)?.entry.stats as ModuleStats | undefined;
+const diagram = (ref: string) => diagrams?.get(ref) ?? diagramSource({ ruleset: entry.ruleset, type: 'map', id: ref.slice(ref.indexOf('/') + 1) });
+const [opening = '', ...rest] = stats.setting.split(/\n\s*\n/);
+const between = rest.join('\n\n');
+const variants = campaignVariants(entry, names);
+const hexCrawl = variants.find((v) => v.id === 'hex-crawl');
+const areas = maps.flatMap(({ ref, hexTerrain }) => hexTerrain ? [{ ref, name: label(ref), ...(href(ref) && { href: href(ref) }), scenery: hexTerrain }] : []);
+const tiers = combinationTiers(byKey.get(HEX_CRAWL_REF)?.entry.stats as VariantRuleStats | undefined);
+const chapters = stats.chapters.map((chapter, i) => {
+  const numbers = chapter.modules.map(({ ref }) => modules.indexOf(ref) + 1);
+  const ranges = chapter.modules.flatMap(({ ref }) => moduleStats(ref)?.levels ?? []);
+  const shows = new Set(maps.filter((map) => map.chapters.includes(i + 1)).map((map) => map.ref));
+  return {
+    ...chapter,
+    n: i + 1,
+    id: `chapter-${i + 1}`,
+    line: chapterLine(numbers, ranges),
+    cast: (stats.cast ?? []).filter((person) => castChapters(person, count).includes(i + 1)),
+    maps: maps.filter((map) => shows.has(map.ref) && map.depth > 0),
+    travel: areas.filter((area) => shows.has(area.ref)),
+  };
+});
+const characterRef = (text: string) => /^\{ref:(character\/[a-z0-9-]+)\}/.exec(text)?.[1];
+const tabs: TabItem[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'chapters', label: 'Chapters' },
+  ...(stats.cast ? [{ id: 'characters', label: 'Characters' }] : []),
   { id: 'lore', label: 'Lore' },
-  ...(stats.hexCrawl ? [{ id: 'travel', label: 'Overland travel' }] : []),
+  { id: 'maps', label: 'Maps' },
+  ...(variants.length > 0 ? [{ id: 'variants', label: 'Variants' }] : []),
 ];
+const chapterTabs: TabItem[] = [{ id: 'chapters', label: 'Chapters', hidden: true }, ...chapters.map((c) => ({ id: c.id, label: `Chapter ${c.n}` }))];
+const listProps = { base: url(), sourceLabel: '' };
+const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
 ---
 <StatBlock name={entry.name} type="campaign" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={entry.summary} level={level} />
   {!(mode === 'screen' && omitIntro) && <Facts lines={campaignLines(stats, derived)} />}
-  <RulesText text={stats.setting} refs={refs} />
-  {full && <Contents items={contents} />}
-  <Callout title="Campaign objectives">
-    <ul>{stats.objectives.map((goal) => <li><RulesText text={goal} refs={refs} /></li>)}</ul>
-  </Callout>
-  <section class="flow" id={anchor('atlas')}>
-    <Heading level={sub} class="statblock-heading">World maps</Heading>
-    {stats.worlds.map(({ ref }) => {
-      const world = byKey.get(ref);
-      const image = world && thumbnail(world, { diagram: (key) => diagrams?.get(key) ?? diagramSource(world.entry) });
-      const start = maps.findIndex((map) => map.ref === ref);
-      const end = maps.findIndex((map, i) => i > start && !map.depth);
-      return (
-        <div class="campaign-atlas">
-          <a href={href(ref)} class="campaign-world">
-            {image && 'diagram' in image && <div set:html={image.diagram} />}
-            <strong>{label(ref)}</strong>
-          </a>
-          <ul>
-            {maps.slice(start + 1, end < 0 ? undefined : end).map((map) => (
-              <li style={{ paddingInlineStart: `calc(${map.depth - 1} * var(--space-m))` }}>
-                <a class="ref-link" href={href(map.ref)}>{label(map.ref)}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      );
-    })}
-  </section>
-  {stats.arcs.map((arc, i) => (
-    <section class="flow" id={anchor(`arc-${i}`)}>
-      <Heading class="statblock-heading" level={sub}>{arc.title}</Heading>
-      <RulesText text={arc.objective} refs={refs} />
+  <Tabs id="campaign" label={entry.name} items={tabs} size="page" hash sticky aliases={{ travel: 'hex-crawl' }} stacked={!full}>
+    <div slot="panel-overview" class="flow campaign-panel">
+      <RulesText text={opening} refs={refs} />
+      <span class="label">Objectives</span>
       <Timeline compact>
-        {arc.modules.map(({ ref }) => {
-          const chapter = byKey.get(ref)?.entry;
-          const range = (chapter?.stats as ModuleStats | undefined)?.levels;
-          return (
-            <TimelineItem medal={{ top: 'Act', num: chapters.indexOf(ref) + 1 }}>
-              <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">
-                <a class="ref-link" href={href(ref)}>{label(ref)}</a>
-              </Heading>
-              {chapter && range && <>
-                <span class="label">{range.min === range.max ? 'Level' : 'Levels'} {levelsText(range)}</span>
-                <p>{chapter.summary}</p>
-              </>}
-            </TimelineItem>
-          );
-        })}
+        {stats.objectives.map((goal, i) => (
+          <TimelineItem as="div" bare medal={{ num: i + 1 }}><RulesText text={goal} refs={refs} /></TimelineItem>
+        ))}
       </Timeline>
-      <Callout title="Story threads">
-        {arc.threads.map((thread) => <RulesText text={thread.text} label={thread.title} refs={refs} />)}
-      </Callout>
-    </section>
-  ))}
-  {stats.cast && <section class="flow" id={anchor('cast')}>
-    <Heading class="statblock-heading" level={sub}>Key characters</Heading>
-    <div class="campaign-cast">
-      {stats.cast.map((person) => (
-        <div>
-          <span class="label">{person.role}</span>
-          <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">{person.name}</Heading>
-          <RulesText text={person.text} refs={refs} />
-        </div>
-      ))}
+      {stats.worlds.map(({ ref }) => {
+        const image = thumb(ref);
+        return (
+          <figure class="campaign-world">
+            {image && <a href={href(ref)} set:html={image} />}
+            <figcaption><a class="ref-link" href={href(ref)}>{label(ref)}</a></figcaption>
+          </figure>
+        );
+      })}
     </div>
-  </section>}
-  <section class="flow" id={anchor('lore')}>
-    <Heading class="statblock-heading" level={sub}>Lore</Heading>
-    {stats.lore.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}
-  </section>
-  {stats.hexCrawl && <section class="flow" id={anchor('travel')}>
-    <Heading class="statblock-heading" level={sub}>Overland travel</Heading>
-    <RulesText text={stats.hexCrawl.guide} refs={refs} />
-    {full && areas.length > 0
-      ? <HexCrawl client:visible areas={areas} risk={stats.hexCrawl.risk} chaos={stats.hexCrawl.chaos} />
-      : <>
-        {areas.map((area) => <DieTable label={area.name} prompts={area.terrain} />)}
-        <DieTable label="Risk" prompts={stats.hexCrawl.risk} />
-        <DieTable label="Chaos" prompts={stats.hexCrawl.chaos} />
-      </>}
-  </section>}
+
+    <div slot="panel-chapters" class="campaign-panel">
+      <Tabs id="campaign-chapters" label="Chapters" items={chapterTabs} hash sticky stacked={!full}>
+        <div slot="panel-chapters" class="flow">
+          <Timeline>
+            {chapters.map((chapter) => (
+              <TimelineItem medal={{ num: chapter.n, label: `Chapter ${chapter.n}` }}>
+                <Heading level={sub} class="statblock-heading statblock-heading--nested">
+                  {full ? <a class="ref-link" href={`#${chapter.id}`}>{chapter.title}</a> : chapter.title}
+                </Heading>
+                <span class="label">{chapter.line}</span>
+                <RulesText text={chapter.objective} refs={refs} />
+                <ul class="campaign-modules">
+                  {chapter.modules.map(({ ref }) => (
+                    <li><span class="campaign-modules__number">{modules.indexOf(ref) + 1}</span> <a class="ref-link" href={href(ref)}>{label(ref)}</a></li>
+                  ))}
+                </ul>
+              </TimelineItem>
+            ))}
+          </Timeline>
+        </div>
+        {chapters.map((chapter, i) => (
+          <div slot={`panel-${chapter.id}`} class="flow">
+            <header class="campaign-chapter-head">
+              <LevelBadge variant="medal" level={chapter.n} label={`Chapter ${chapter.n}`} />
+              <div>
+                <Heading level={sub} class="statblock-heading statblock-heading--nested">{chapter.title}</Heading>
+                <span class="label">{chapter.line}</span>
+              </div>
+            </header>
+            <RulesText text={chapter.objective} refs={refs} />
+            <Timeline compact>
+              {chapter.modules.map(({ ref }) => {
+                const module = byKey.get(ref)?.entry;
+                const s = moduleStats(ref);
+                return (
+                  <TimelineItem medal={{ num: modules.indexOf(ref) + 1, label: `Module ${modules.indexOf(ref) + 1}` }}>
+                    <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">
+                      <a class="ref-link" href={href(ref)}>{label(ref)}</a>
+                    </Heading>
+                    {module && s && <>
+                      <span class="label">{s.levels.min === s.levels.max ? 'Level' : 'Levels'} {levelsText(s.levels)} · {name('moduleLength', s.length)}</span>
+                      <p>{module.summary}</p>
+                      {full && <ul class="campaign-sections">
+                        {moduleSections(s, names).map((section) => <li><a class="ref-link" href={`${href(ref)}#${section.id}`}>{section.label}</a></li>)}
+                      </ul>}
+                    </>}
+                  </TimelineItem>
+                );
+              })}
+            </Timeline>
+            <section class="flow">
+              <span class="label">Threads</span>
+              {chapter.threads.map((thread) => <RulesText text={thread.text} label={thread.title} refs={refs} />)}
+            </section>
+            {chapter.cast.length > 0 && <section class="flow">
+              <span class="label">Characters in this chapter</span>
+              <ul class="campaign-cast">
+                {chapter.cast.map((person) => {
+                  const ref = characterRef(person.text);
+                  return <li>{ref && href(ref) ? <a class="ref-link" href={href(ref)}>{person.name}</a> : <strong>{person.name}</strong>} <span class="campaign-cast__role">{name('campaignRole', person.role)}</span></li>;
+                })}
+              </ul>
+            </section>}
+            {chapter.maps.length > 0 && <section class="flow">
+              <span class="label">Maps in this chapter</span>
+              <ul class="campaign-thumbs">
+                {chapter.maps.map((map) => {
+                  const image = thumb(map.ref);
+                  return (
+                    <li><a href={href(map.ref)}>
+                      {image && <span set:html={image} />}
+                      <span class="ref-link">{label(map.ref)}</span>
+                    </a></li>
+                  );
+                })}
+              </ul>
+            </section>}
+            {full && hexCrawl && chapter.travel.length > 0 && <div class="campaign-travel">
+              {chapter.travel.map((area) => (
+                <LinkButton href={`#${hexCrawl.id}`} data-campaign-travel={area.ref}>{hexCrawl.label} on {area.name}</LinkButton>
+              ))}
+            </div>}
+            {between && i < chapters.length - 1 && <section class="flow">
+              <span class="label">Between chapters</span>
+              <RulesText text={between} refs={refs} />
+            </section>}
+          </div>
+        ))}
+      </Tabs>
+    </div>
+
+    {stats.cast && <div slot="panel-characters" class="campaign-panel">
+      {full ? (
+        <>
+          <RulesList client:load items={campaignCharacterItems(stats, refs)} config={rulesListConfig('characters', false, undefined, 'character')} {...listProps} />
+          <noscript><div class="flow">{stats.cast.map((person) => <RulesText text={person.text} label={person.name} refs={refs} />)}</div></noscript>
+        </>
+      ) : (
+        <div class="flow">
+          {castGroups(stats).map(({ label: role, people }) => (
+            <section class="flow">
+              <span class="label">{role}</span>
+              {people.map((person) => (
+                <div>
+                  <ChapterMarks count={count} chapters={castChapters(person, count)} />
+                  <RulesText text={person.text} label={person.name} refs={refs} />
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+    </div>}
+
+    <div slot="panel-lore" class="campaign-panel">
+      {full ? (
+        <>
+          <RulesList client:load items={campaignLoreItems(stats, refs)} config={rulesListConfig('lore', false, undefined, 'entry')} {...listProps} />
+          <noscript><div class="flow">{stats.lore.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}</div></noscript>
+        </>
+      ) : (
+        <div class="flow">
+          {loreGroups(stats).map(({ label: kind, notes }) => (
+            <section class="flow">
+              <span class="label">{kind}</span>
+              {notes.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div slot="panel-maps" class="campaign-panel">
+      {full ? (
+        <>
+          <RulesList client:load items={campaignMapItems(maps, { count, names, href, diagram })} config={rulesListConfig('maps', false, undefined, 'map')} {...listProps} />
+          <noscript><ul class="campaign-atlas">{maps.map((map) => (
+            <li style={{ paddingInlineStart: `calc(${map.depth} * var(--space-m))` }}><a class="ref-link" href={href(map.ref)}>{label(map.ref)}</a></li>
+          ))}</ul></noscript>
+        </>
+      ) : (
+        <ul class="campaign-atlas">
+          {maps.map((map) => (
+            <li style={{ paddingInlineStart: `calc(${map.depth} * var(--space-m))` }}>
+              {label(map.ref)} <ChapterMarks count={count} chapters={map.chapters} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    {variants.length > 0 && <div slot="panel-variants" class="campaign-panel">
+      <Tabs id="campaign-variants" label="Variants" items={variants.map((v) => ({ id: v.id, label: v.label }))} hash sticky stacked={!full}>
+        {stats.hexCrawl && <div slot="panel-hex-crawl" class="flow">
+          {full && areas.length > 0 ? (
+            <HexCrawl client:load maps={areas.map((area) => ({ ...area, diagram: thumb(area.ref) }))} guide={renderMarkdown(stats.hexCrawl.guide, refs)} tiers={tiers} />
+          ) : (
+            <>
+              <RulesText text={stats.hexCrawl.guide} refs={refs} />
+              {areas.map((area) => <TerrainTable label={area.name} scenery={area.scenery} />)}
+              {tiers.length > 0 && <CombinationTable tiers={tiers} />}
+            </>
+          )}
+        </div>}
+      </Tabs>
+    </div>}
+  </Tabs>
 </StatBlock>
+
+<script>
+  // A chapter's travel button opens the hex crawl tab on that map; the tool listens for `campaign:travel`.
+  for (const link of document.querySelectorAll<HTMLElement>('[data-campaign-travel]')) {
+    link.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('campaign:travel', { detail: { map: link.dataset.campaignTravel } }));
+    });
+  }
+</script>
 
 <style>
   @layer components {
-    .campaign-atlas,
-    .campaign-cast {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
-      gap: var(--space-m);
-    }
-
-    .campaign-atlas {
-      align-items: center;
-    }
-
-    .campaign-atlas ul {
-      list-style: none;
-      padding: 0;
+    .campaign-panel {
+      padding-block-start: var(--space-s);
     }
 
     .campaign-world {
-      display: block;
+      margin: 0;
+      max-inline-size: var(--size-card-min);
       text-align: center;
-      color: var(--accent);
     }
 
-    .campaign-cast > div {
-      break-inside: avoid;
-      border-inline-start: var(--border-width-strong) solid var(--statblock-heading-rule);
-      padding-inline-start: var(--space-s);
+    .campaign-chapter-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+    }
+
+    .campaign-modules,
+    .campaign-sections,
+    .campaign-cast,
+    .campaign-thumbs,
+    .campaign-atlas {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .campaign-modules,
+    .campaign-sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-s);
+    }
+
+    .campaign-modules__number {
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-muted);
+    }
+
+    .campaign-cast {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-card-min)), 1fr));
+      gap: var(--space-3xs) var(--space-m);
+    }
+
+    .campaign-cast__role {
+      color: var(--color-text-muted);
+    }
+
+    .campaign-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-card-min)), 1fr));
+      gap: var(--space-s);
+      text-align: center;
+    }
+
+    .campaign-thumbs a {
+      display: grid;
+      gap: var(--space-3xs);
+      text-decoration: none;
+    }
+
+    .campaign-travel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* A long map name wraps within the page rather than widening it. */
+    .campaign-travel .button {
+      block-size: auto;
+      min-block-size: var(--button-height);
+      max-inline-size: 100%;
+      padding-block: var(--space-3xs);
+      white-space: normal;
     }
   }
 </style>

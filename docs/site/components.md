@@ -314,7 +314,24 @@ caller styles it.
   and `sublabel`, and an accent underline (`--tabs-*`). `variant="chips"` makes each tab a chip with a large bold label over a small count, and hides the `sublabel` from sight only; a tab's optional `dots` draw a row of dots under its count, with their `label` ("4 slots") for assistive technology. `Tabs.astro` renders
   its tablist hidden and every panel visible under `.tabs__fallback-label`
   without JavaScript and in print, revealing the tablist when `initTabs` runs.
-  Class and character spell lists (`SpellListTabs`) and detail margin `Referenced by` sections use it.
+  `size="page"` makes a page's primary tabs: larger tabs in the heading face on one line across a
+  raised band, the selected one joined to its panel with an accent bar, the bar scrolling sideways
+  with no scroll bar showing. `hash` writes the selected tab's id to the address's hash with
+  `replaceState`, and opens the tab a hash names on load and on `hashchange`, with the tabs it sits
+  in; a hash naming no tab but starting with a tab's id and a hyphen (an anchor inside its panel, as
+  a `RulesList` row's `#<type>-<id>`) opens that tab. `aliases` maps old hashes to tab ids. `sticky`
+  keeps the bar under the top bar while its panels scroll, and a nested sticky bar under its
+  parent's (`--tabs-sticky-offset`). A tab with `hidden` stays out of the bar and out of keyboard
+  focus: its panel shows until a tab in the bar is chosen, and choosing the parent tab whose id it
+  shares opens it again. `stacked` renders every panel in order under its label with no tablist, as
+  print and previews show a page.
+  Class and character spell lists (`SpellListTabs`), detail margin `Referenced by` sections, and the
+  campaign page use it.
+- **ChapterMarks** (`ChapterMarks.astro`, markup from `chapterMarks` in
+  `site/src/rulesets/dnd-5e-2024/lib/chapter-marks.ts`). A campaign's chapters as a row of small
+  numbered cells, the given ones filled in the accent (`--chapter-mark-*`), read aloud as
+  "Chapters 1, 3"; with none, nothing visible. A `RulesList` row takes the same markup as its
+  `markHtml`.
 - **Callout** (`Callout.tsx`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
   an optional uppercase title in `--accent` (`<p class="callout__title">`,
@@ -468,7 +485,14 @@ caller styles it.
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](../site/collection.md#the-collection)).
   With `rating`, a compact Rating opens the row's line, before its text.
-  `EntryRow.tsx` has two more `variant`s. `ref` is an object a part
+  `EntryRow.tsx` has three more `variant`s. `ledger` is a row of a list a
+  reader works through, as Your library's entries
+  ([User library](../site/user-library.md#the-page)): the type swatch and name
+  (a link, or a button when the caller passes `onOpen`) with a line under them, a status (usually a `Tag`), and actions at
+  the right in `--entry-row-ledger-status` and `--entry-row-ledger-actions`
+  columns, with any panel the caller passes under the row. Narrower than
+  `40rem`, the status goes under the line and the actions span the rows at the
+  right. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
   map part, and a spawn-table cell show them. `option` is a listbox row
@@ -542,7 +566,7 @@ caller styles it.
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it
   ([Landing page](../site/landing.md#landing-page), [Detail page](../site/detail.md#detail-page)).
-- **Toast** (`Toast.astro`, with `showToast(message)` in
+- **Toast** (`Toast.astro`, with `showToast(message, options)` in
   `site/src/lib/shared/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
   on every page ([The frame](../site/shell.md#the-frame)): `role="status"`, polite,
@@ -551,14 +575,30 @@ caller styles it.
   for 2.6 seconds (`TOAST_MS`), fading and rising in over `--duration-base`;
   a new message replaces the one showing and restarts its time. Hidden, the
   region fades and then leaves the accessibility tree. On a page without the
-  region it does nothing. With `sample`, `Toast.astro` renders a still copy in
-  place, no live region, for the style guide. `tests/site/toast.test.ts`
-  checks the timing and replacement.
+  region it does nothing. With `{ action: { label, run } }`, such as Undo, the
+  message shows its button and stays 5 seconds (`TOAST_ACTION_MS`); the button
+  runs the action once and hides the toast. With `sample`, `Toast.astro` renders a still copy in
+  place, no live region, for the style guide, with `action` its button too. `tests/site/toast.test.ts`
+  checks the timing, replacement, and actions.
 - **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
   `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
   secondary ink. A page renders no `<kbd>` of its own; the scan above fails
   one.
+- **Page forms** (`site/src/components/create/page/`). Inline-editing primitives
+  for `layout: 'page'` create forms ([Page forms](create.md#page-forms)):
+  `PageForm` (the sheet in a `Sheet` beside the `Margin`, a single open editor
+  card, focus back to the line a card closes from, problem-link focus),
+  `EditText` (plain line or `RulesField` prose), `Scrub` (sideways drag,
+  ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
+  `CycleChip`, `AbilityChips`, `ListPick`, `RefPick` (a library ref by name),
+  `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
+  `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
+  and the cards and track the component types share: `StartingEquipmentCard`,
+  `FeatureCard`, `OptionCard`, and `LevelTrack`. They take their colours,
+  spacing, and type from the `--create-*` tokens, with `--create-accent` from
+  the type's category colour. Shown together in `/styleguide/` via
+  `PageFormDemo.tsx`.
 
 ## Where the rules live
 

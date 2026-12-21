@@ -102,6 +102,7 @@ const subclassFeatures = isSubclass
   wideHero={wideHero}
   loreLink={hero.loreLink ?? false}
   reviewable={reviewable}
+  contents={template !== 'campaign-page'}
 >
   {Astro.slots.has('hero-top') ? (
     <slot name="hero-top" slot="hero-top" />

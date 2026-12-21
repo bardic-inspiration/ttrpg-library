@@ -1,6 +1,10 @@
-// The create page's problems (docs/site/create.md#problems): the validator's own checks on the draft's entry, and the
-// round-trip loss, which keeps the count from reading clean while the form drops data from an entry it opened.
+// The create page's problems (docs/site/create.md#problems): the validator's own checks on the draft's entry
+// (and its components, when the type owns any), the component listing rules, and the round-trip loss, which keeps
+// the count from reading clean while the form drops data from an entry it opened.
 import { checkEntry, type CheckContext, type Issue } from '#lib/check/index.ts';
+import { checkComponents, type ComponentListing } from '#lib/check/components.ts';
+import { objectRefs } from '#lib/refs.ts';
+import type { Issue as LinkIssue, LinkTarget } from '#rulesets/module.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { DraftMeta, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
@@ -22,18 +26,133 @@ export function lostPaths(original: unknown, rebuilt: unknown, path = ''): strin
   return Object.is(original, rebuilt) ? [] : [path || '(entry)'];
 }
 
-/** What `toEntry(toDraft(original))` drops from `original`, as problems. */
-export function roundTripLoss(original: Entry, form: Pick<FormModule, 'toDraft' | 'toEntry'>): Issue[] {
+const contentOf = (entry: Entry) => Object.fromEntries(Object.entries(entry).filter(([key]) => !IDENTITY.has(key)));
+
+/** What `toEntry(toDraft(original))` (and each component spec) drops from `original` and `originalComponents`, as problems. */
+export function roundTripLoss(
+  original: Entry,
+  form: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'>,
+  originalComponents: readonly Entry[] = [],
+): Issue[] {
   const meta: DraftMeta = { ruleset: original.ruleset, type: original.type, id: original.id, author: original.author, meta: original.meta };
   const rebuilt = form.toEntry(form.toDraft(original), meta);
-  const content = (entry: Entry) => Object.fromEntries(Object.entries(entry).filter(([key]) => !IDENTITY.has(key)));
-  return lostPaths(content(original), content(rebuilt)).map((path) => ({
+  const issues: Issue[] = lostPaths(contentOf(original), contentOf(rebuilt)).map((path) => ({
     level: 'error',
     message: `${path}: lost on save`,
   }));
+  if (form.components && originalComponents.length > 0) {
+    for (const spec of form.components) {
+      const origOfType = originalComponents.filter((c) => c.type === spec.type);
+      if (origOfType.length === 0) continue;
+      const rebuiltOfType = spec.toEntries(spec.toDraft(origOfType), meta);
+      for (let i = 0; i < origOfType.length; i++) {
+        const orig = origOfType[i]!;
+        const label = orig.name || orig.id;
+        const back = rebuiltOfType[i];
+        const paths = back ? lostPaths(contentOf(orig), contentOf(back)) : ['(entry)'];
+        for (const path of paths) issues.push({ level: 'error', message: `${label}: ${path}: lost on save` });
+      }
+    }
+  }
+  return issues;
 }
 
-/** The validator's issues for `entry`, then the round-trip loss of the entry the draft was opened from, if any. */
-export function draftProblems(entry: Entry, context: CheckContext, loss: Issue[] = []): Issue[] {
-  return [...checkEntry(entry, context), ...loss];
+/** The ruleset's link checks on one entry; none for stats the schema refuses that they can't read, whose problems it names. */
+function checkedLinks(entry: Entry, context: CheckContext, target: LinkTarget): LinkIssue[] {
+  try {
+    return context.module.checkLinks?.(entry.type, entry.stats, target, () => undefined, `${entry.type}/${entry.id}`) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** The refs outside its own set that `entry`'s and its `components`' link checks read, such as a subclass's class. */
+export function linkedKeys(entry: Entry, context: CheckContext, components: readonly Entry[] = []): string[] {
+  const own = new Map([entry, ...components].map((e) => [`${e.type}/${e.id}`, e]));
+  const partTypes = new Set((context.module.definition.components ?? []).map((c) => c.type));
+  const wanted = new Set<string>();
+  const target = (key: string) => {
+    const found = own.get(key);
+    // An empty ref, or one to a part this set lacks, is the schema's or the listing's problem.
+    if (!found && /^[a-z-]+\/[a-z0-9-]+$/.test(key) && !partTypes.has(key.split('/')[0]!)) wanted.add(key);
+    return found && { type: found.type, stats: found.stats };
+  };
+  for (const e of [entry, ...components]) checkedLinks(e, context, target);
+  return [...wanted];
+}
+
+/**
+ * The ruleset's checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), run on `entry` and its
+ * `components` against `linked` (the library entries the form reads, with their components) and the draft's own set.
+ */
+function linkProblems(entry: Entry, context: CheckContext, components: readonly Entry[], linked: readonly Entry[]): Issue[] {
+  const targets = new Map<string, Entry>();
+  for (const e of [...linked, ...components, entry]) targets.set(`${e.type}/${e.id}`, e);
+  const target = (key: string) => {
+    const found = targets.get(key);
+    return found && found.stats !== undefined ? { type: found.type, stats: found.stats } : undefined;
+  };
+  return [entry, ...components].flatMap((e) =>
+    checkedLinks(e, context, target).map((issue) => ({
+      level: issue.level,
+      message: e === entry ? `${issue.path}: ${issue.message}` : `${e.name || e.id}: ${issue.path}: ${issue.message}`,
+    })),
+  );
+}
+
+/**
+ * The validator's issues for `entry` and its `components` (if any), the link checks when the form reads `linked` entries,
+ * then the round-trip loss of the entry the draft was opened from.
+ */
+export function draftProblems(
+  entry: Entry,
+  context: CheckContext,
+  loss: Issue[] = [],
+  components: readonly Entry[] = [],
+  linked?: readonly Entry[],
+): Issue[] {
+  const issues: Issue[] = [...checkEntry(entry, context)];
+  if (linked !== undefined) issues.push(...linkProblems(entry, context, components, linked));
+  if (components.length > 0) {
+    const defs = context.module.definition.components ?? [];
+    const parentSource = typeof entry.source === 'string' ? entry.source : undefined;
+    const parentRef = {
+      file: `${entry.type}/${entry.id}`,
+      type: entry.type,
+      id: entry.id,
+      ...(parentSource !== undefined && { source: parentSource }),
+      author: entry.author,
+    };
+    const refCounts = new Map<string, number>();
+    for (const ref of objectRefs(entry.stats)) refCounts.set(ref.ref, (refCounts.get(ref.ref) ?? 0) + 1);
+    const listings: ComponentListing[] = [];
+    // A component takes its parent's author, so what's wrong with that is the parent's problem, counted there once.
+    const inherited = new Set(issues.map((issue) => issue.message).filter((message) => message.startsWith('author:')));
+
+    for (const c of components) {
+      const label = c.name || c.id;
+      for (const issue of checkEntry(c, context)) {
+        if (c.author === entry.author && inherited.has(issue.message)) continue;
+        issues.push({ ...issue, message: `${label}: ${issue.message}` });
+      }
+      const key = `${c.type}/${c.id}`;
+      const count = refCounts.get(key) ?? 0;
+      const cSource = typeof c.source === 'string' ? c.source : undefined;
+      listings.push({
+        file: label,
+        type: c.type,
+        id: c.id,
+        name: c.name,
+        parents: defs.find((d) => d.type === c.type)?.parents ?? [entry.type],
+        listedBy: Array.from({ length: count }, () => parentRef),
+        ...(cSource !== undefined && { source: cSource }),
+        author: c.author,
+      });
+    }
+    for (const issue of checkComponents(listings)) {
+      issues.push({ level: issue.level, message: `${issue.file}: ${issue.message}` });
+    }
+  }
+  issues.push(...loss);
+  return issues;
 }

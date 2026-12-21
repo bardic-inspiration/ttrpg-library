@@ -156,6 +156,9 @@ Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
   `replaceState`; arriving with or changing to it selects and scrolls to that
   row (clearing any non-matching search) and opens the preview. Rows support
   `↑`/`↓`/`Home`/`End`, `Enter`/`Space`, and `Escape`.
+- **Groups, marks and depth:** an item's optional `group` heads the first row of a run of rows
+  that share it, `markHtml` draws at the row's right (a campaign's chapter marks), and `depth`
+  indents the row, as in a tree of maps.
 - **Without JavaScript**, `RulesList` renders nothing until mounted and
   `<noscript>` renders the standard anchored reference sections; any Extensions
   section renders below on its own sheet.

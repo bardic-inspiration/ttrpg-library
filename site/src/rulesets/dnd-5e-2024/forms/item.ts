@@ -4,10 +4,9 @@
 import type { Entry } from '#site/lib/data/library.ts';
 import type { ItemModifier, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
-import ItemForm from './item-form.tsx';
+import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from './item-sheet.tsx';
 import { pickStatBlocks } from './stat-block.ts';
-import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, FormModule } from './types.ts';
+import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
 /** Every property of the item's stats, as `item.schema.json` lists them. */
 export const ITEM_FIELDS = ['category', 'baseItem', 'rarity', 'rarityVariants', 'attunement', 'charges', 'spells', 'cursed', 'effect', 'modifiers', 'statBlocks'] as const;
@@ -33,8 +32,30 @@ const each = (list: unknown, keys: readonly string[]) => (Array.isArray(list) ? 
 /** A new item's stats: the required properties, at a wondrous item with no attunement. */
 export const blankItem = (): ItemStats => ({ category: 'wondrous-item', rarity: 'uncommon', attunement: { required: false }, effect: '' });
 
+/** A modifier's value for each variant, in the variants' order: the draft's own form of `byVariant`, so two variants may read the same while one is typed. */
+export type VariantValue = [variant: string, value: number];
+/** An item modifier as the draft edits it: `byVariant` as rows. */
+export type ModifierDraft = Omit<ItemModifier, 'byVariant'> & { variantValues?: VariantValue[] };
+
 /** A modifier opened for editing, each property copied by name. */
-export const pickModifier = (modifier: unknown): ItemModifier => pick(modifier, MODIFIER_FIELDS) as unknown as ItemModifier;
+export function pickModifier(modifier: unknown): ModifierDraft {
+  const { byVariant, ...rest } = pick(modifier, MODIFIER_FIELDS) as unknown as ItemModifier;
+  return { ...rest, ...(byVariant && { variantValues: Object.entries(byVariant) }) };
+}
+
+const firstOfEach = (rows: readonly VariantValue[]): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const [variant, value] of rows) if (!Object.hasOwn(out, variant)) out[variant] = value;
+  return out;
+};
+
+/** A draft's modifier as written. Without variants to choose from (`single`), the first variant's value is its value. */
+function modifierEntry({ variantValues, ...rest }: ModifierDraft, single: boolean): ItemModifier {
+  if (!variantValues) return rest as ItemModifier;
+  if (single) return { ...rest, ...(variantValues[0] && { value: variantValues[0][1] }) } as ItemModifier;
+  // The first of two that read the same is written; the entry has a problem until they differ.
+  return { ...rest, byVariant: firstOfEach(variantValues) } as ItemModifier;
+}
 
 function pickStats(source: Record<string, unknown>): ItemStats {
   const out = pick(source, ITEM_FIELDS);
@@ -62,11 +83,23 @@ export function toDraft(entry: Entry): Draft {
   };
 }
 
-/** The stats as written: what the form left empty goes, and a `varies` rarity keeps its variants while any other rarity drops them. */
+/**
+ * The stats as written: what the form left empty goes, a `varies` rarity with one variant saves as
+ * that variant's rarity with no `rarityVariants` and single modifier values, and any other rarity
+ * drops `rarityVariants`.
+ */
 export function toStats(stats: ItemStats): Record<string, unknown> {
   const pruned = (prune(stats) ?? {}) as Record<string, unknown> & Partial<ItemStats>;
   if (stats.attunement) pruned.attunement = { required: stats.attunement.required, ...(stats.attunement.required && stats.attunement.requirement ? { requirement: stats.attunement.requirement } : {}) };
-  if (pruned.rarity !== 'varies') delete pruned.rarityVariants;
+  const variants = Array.isArray(pruned.rarityVariants) ? pruned.rarityVariants : [];
+  if (pruned.rarity === 'varies' && variants.length === 1) {
+    pruned.rarity = variants[0]!.rarity;
+    delete pruned.rarityVariants;
+  } else if (pruned.rarity !== 'varies') {
+    delete pruned.rarityVariants;
+  }
+  // Read off the draft, since pruning would drop a variant's empty name from its row.
+  if (Array.isArray(pruned.modifiers)) pruned.modifiers = (stats.modifiers as ModifierDraft[]).map((m) => prune(modifierEntry(m, pruned.rarity !== 'varies')) as ItemModifier);
   if (!stats.cursed) delete pruned.cursed;
   return pruned;
 }
@@ -86,23 +119,46 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: FormModule = {
-  sections: [
-    { id: 'basics', label: 'Basics' },
-    { id: 'rarity', label: 'Rarity and attunement' },
-    { id: 'charges', label: 'Charges' },
-    { id: 'spells', label: 'Spells' },
-    { id: 'effect', label: 'Effect' },
-    { id: 'modifiers', label: 'Modifiers' },
-    { id: 'statBlocks', label: 'Stat blocks' },
-    { id: 'description', label: 'Description' },
-  ],
+/** The control path an item problem's message concerns, for margin problem links. */
+export function controlOf(message: string): string | undefined {
+  const statBlock = /^stats\.statBlocks\[(\d+)\]/.exec(message);
+  if (statBlock) return `statBlocks.${statBlock[1]}`;
+  if (/^stats\.statBlocks\b/.test(message)) return 'statBlocks.0';
+
+  const modifier = /^stats\.modifiers\[(\d+)\]/.exec(message);
+  if (modifier) return `modifiers.${modifier[1]}`;
+  if (/^stats\.modifiers\b/.test(message)) return 'modifiers.0';
+
+  const spell = /^stats\.spells\[(\d+)\]/.exec(message);
+  if (spell) return `spells.${spell[1]}`;
+  if (/^stats\.spells\b/.test(message)) return 'spells';
+
+  if (/^stats\.rarityVariants\b/.test(message)) return 'rarityVariants';
+  if (/^stats\.baseItem\b/.test(message)) return 'baseItem';
+  if (/^stats\.attunement\.requirement\b/.test(message)) return 'attunement.requirement';
+  if (/^stats\.attunement\b/.test(message)) return 'attunement';
+  if (/^stats\.charges\b/.test(message)) return 'charges';
+
+  const statField = /^stats\.(category|rarity|cursed|effect)\b/.exec(message);
+  if (statField) return statField[1];
+
+  const own = /^(name|summary|description|author)\b/.exec(message);
+  if (own) return own[1];
+  return undefined;
+}
+
+const module: PageFormModule = {
+  layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankItem(), rest: {} }),
   toDraft,
   toEntry,
-  target: TARGETS.item!,
-  sectionOf: (message) => sectionOfMessage('item', message),
-  Form: ItemForm,
+  controlOf,
+  takesParts: true,
+  Sheet: ItemSheet,
+  marginPanels: [
+    { id: 'rules', title: 'Rules data', Panel: ItemModifiersMargin },
+    { id: 'stat-blocks', title: 'Stat blocks', Panel: ItemStatBlocksMargin },
+  ],
 };
 
 export default module;

@@ -1,0 +1,428 @@
+// @vitest-environment happy-dom
+// Page form primitives (docs/site/create.md#page-forms): scrub by keys and typed value, stepped
+// scrubbing, cycle and toggle chips, ability picks with max, one editor card open at a time,
+// Done and Escape returning focus, entry list add/move/remove, phone bottom dialog, and problem links.
+import { afterEach, describe, expect, it } from 'vitest';
+import { h, render, type ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import type { Issue } from '#lib/check/index.ts';
+import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
+import { AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { PageFormContext } from '#site/components/create/page/context.ts';
+import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditText from '#site/components/create/page/EditText.tsx';
+import EntryList from '#site/components/create/page/EntryList.tsx';
+import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
+import ListPick from '#site/components/create/page/ListPick.tsx';
+import PageForm from '#site/components/create/page/PageForm.tsx';
+import RulesDataEditor from '#site/components/create/page/RulesDataEditor.tsx';
+import Scrub from '#site/components/create/page/Scrub.tsx';
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+let root: HTMLDivElement | undefined;
+function mount(vnode: ComponentChildren) {
+  root = document.createElement('div');
+  document.body.appendChild(root);
+  render(vnode, root);
+  return root;
+}
+
+afterEach(() => {
+  if (root) {
+    render(null, root);
+    root.remove();
+    root = undefined;
+  }
+});
+
+describe('Scrub', () => {
+  it('steps with ArrowUp/ArrowDown, Shift for 10, clamps to min/max, and accepts typed values', async () => {
+    function Harness() {
+      const [val, setVal] = useState(10);
+      return h(Scrub<number>, { label: 'Speed', value: val, min: 0, max: 60, step: 5, onChange: setVal });
+    }
+    const el = mount(h(Harness, {}));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    expect(spin.getAttribute('aria-label')).toBe('Speed');
+    expect(spin.textContent).toBe('10');
+
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('15');
+
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', shiftKey: true, bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('60');
+
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('55');
+
+    // Enter switches to typed input, Enter commits.
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    expect(input).toBeTruthy();
+    input.value = '25';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    expect(el.querySelector('[role="spinbutton"]')!.textContent).toBe('25');
+  });
+
+  it('keeps every digit typed straight onto a focused number', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Range', value: 60, onChange: (next) => changes.push(next) }));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    spin.focus();
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    // The browser puts each next key in place of the selection.
+    for (const key of '20') input.setRangeText(key, input.selectionStart!, input.selectionEnd!, 'end');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    input.dispatchEvent(new Event('blur'));
+    await flush();
+    expect(changes).toEqual([120]);
+  });
+
+  it('gives the starting value back when a drag returns to where it began', async () => {
+    let latest = 10;
+    function Harness() {
+      const [val, setVal] = useState(10);
+      latest = val;
+      return h(Scrub<number>, { label: 'Speed', value: val, onChange: setVal });
+    }
+    const el = mount(h(Harness, {}));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    const at = async (type: string, clientX: number) => {
+      spin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX }));
+      await flush();
+    };
+    await at('pointerdown', 100);
+    await at('pointermove', 130);
+    expect(latest).toBe(13);
+    await at('pointermove', 101);
+    await at('pointerup', 101);
+    expect(latest).toBe(10);
+  });
+
+  it('scrubs through fixed steps by index', async () => {
+    const levels = [
+      { value: 0, label: 'Cantrip' },
+      { value: 1, label: '1st' },
+      { value: 2, label: '2nd' },
+    ] as const;
+    function Harness() {
+      const [val, setVal] = useState<number>(0);
+      return h(Scrub<number>, { label: 'Level', value: val, steps: levels, onChange: setVal });
+    }
+    const el = mount(h(Harness, {}));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    expect(spin.textContent).toBe('Cantrip');
+
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('1st');
+
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('2nd');
+
+    // Clamps at end of steps.
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(spin.textContent).toBe('2nd');
+  });
+});
+
+describe('Chips and ListPick', () => {
+  it('toggles ToggleChip with aria-pressed and cycles CycleChip with a live announcement', async () => {
+    function Harness() {
+      const [ritual, setRitual] = useState(false);
+      const [die, setDie] = useState('d6');
+      return h(
+        'div',
+        null,
+        h(ToggleChip, { label: 'Ritual', value: ritual, onChange: setRitual }),
+        h(CycleChip<string>, { label: 'Hit die', value: die, options: ['d6', 'd8', 'd10'], onChange: setDie }),
+      );
+    }
+    const el = mount(h(Harness, {}));
+    const [toggleBtn, cycleBtn] = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
+    expect(toggleBtn!.getAttribute('aria-pressed')).toBe('false');
+    toggleBtn!.click();
+    await flush();
+    expect(toggleBtn!.getAttribute('aria-pressed')).toBe('true');
+
+    expect(cycleBtn!.textContent).toContain('d6');
+    cycleBtn!.click();
+    await flush();
+    expect(cycleBtn!.textContent).toContain('d8');
+    const status = el.querySelector('[role="status"]')!;
+    expect(status.textContent).toBe('Hit die: d8');
+  });
+
+  it('enforces max picks on AbilityChips and prints join word', async () => {
+    function Harness() {
+      const [picks, setPicks] = useState<string[]>(['str']);
+      return h(AbilityChips, { label: 'Abilities', value: picks, max: 2, join: 'both', onChange: setPicks });
+    }
+    const el = mount(h(Harness, {}));
+    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
+    expect(buttons).toHaveLength(6);
+    expect(el.textContent).toContain('both');
+
+    // Pick DEX (2nd) -> succeeds.
+    buttons[1]!.click();
+    await flush();
+    expect(buttons[1]!.getAttribute('aria-pressed')).toBe('true');
+
+    // Pick CON (3rd) -> ignored because max is 2.
+    buttons[2]!.click();
+    await flush();
+    expect(buttons[2]!.getAttribute('aria-pressed')).toBe('false');
+
+    // Unpick STR -> succeeds.
+    buttons[0]!.click();
+    await flush();
+    expect(buttons[0]!.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('selects a vocabulary option in ListPick', async () => {
+    let picked = 'Evocation';
+    const el = mount(h(ListPick, { label: 'School', value: picked, options: ['Evocation', 'Illusion'], onChange: (v) => (picked = v) }));
+    const select = el.querySelector<HTMLSelectElement>('select')!;
+    expect(select.getAttribute('aria-label')).toBe('School');
+    select.value = 'Illusion';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(picked).toBe('Illusion');
+  });
+});
+
+describe('PageForm, EditableLine, EntryList, and problem links', () => {
+  interface TestStats {
+    note: string;
+    extra?: string;
+    items: string[];
+  }
+
+  function TestSheet({ draft, onChange }: PageProps) {
+    const stats = draft.stats as TestStats;
+    const setStats = (patch: Partial<TestStats>) => onChange({ ...draft, stats: { ...stats, ...patch } });
+    return h(
+      'div',
+      null,
+      h(EditText, { label: 'Name', path: 'name', value: draft.name, onChange: (name) => onChange({ ...draft, name: name ?? '' }) }),
+      h(
+        EditableLine,
+        {
+          path: 'first',
+          label: 'First line',
+          controls: ['first.note'],
+          editor: h(EditText, { label: 'First note', path: 'first.note', value: stats.note, onChange: (note) => setStats({ note: note ?? '' }) }),
+        },
+        `Note: ${stats.note}`,
+      ),
+      h(
+        EditableLine,
+        {
+          path: 'second',
+          label: 'Second line',
+          editor: h(EditText, { label: 'Extra', path: 'second.extra', value: stats.extra, onChange: (extra) => setStats({ extra: extra ?? '' }) }),
+        },
+        'Second',
+      ),
+      h(EntryList<string>, {
+        path: 'items',
+        label: 'Effects',
+        noun: 'effect',
+        items: stats.items,
+        onChange: (items) => setStats({ items }),
+        create: () => 'Added',
+        summary: (item) => item,
+        render: (item, i, update) => h(EditText, { label: `Effect ${i + 1}`, path: `items.${i}`, value: item, onChange: (v) => update(v ?? '') }),
+      }),
+      h(GhostAdd, { label: 'Optional', onAdd: () => setStats({ extra: 'hi' }), openPath: 'second' }),
+    );
+  }
+
+  const testModule: PageFormModule = {
+    layout: 'page',
+    Sheet: TestSheet,
+    margin: ({ draft, onChange }) =>
+      h(RulesDataEditor, {
+        kind: 'training',
+        value: (draft.rest.training as { armor?: ('light-armor')[] } | undefined) ?? undefined,
+        onChange: (training) => onChange({ ...draft, rest: { ...draft.rest, training } }),
+      }),
+    controlOf: (message) => {
+      if (message.includes('note')) return 'first.note';
+      if (message.includes('name')) return 'name';
+      return undefined;
+    },
+    toDraft: (e) => ({ name: e.name, summary: e.summary, stats: e.stats, rest: {} }),
+    toEntry: (d, m) => ({ ...m, name: d.name, summary: d.summary, stats: d.stats }),
+  };
+
+  function Harness({ phone = false, problems = [] as Issue[] }: { phone?: boolean; problems?: Issue[] }) {
+    const [author, setAuthor] = useState('Ada');
+    const [draft, setDraft] = useState<Draft>({
+      name: 'Test',
+      summary: 'Summary',
+      stats: { note: 'Alpha', items: ['One', 'Two'] } satisfies TestStats,
+      rest: {},
+    });
+    return h(PageForm, { form: testModule, type: 'spell', draft, onChange: setDraft, author, onAuthorChange: setAuthor, problems, phone });
+  }
+
+  it('keeps at most one editor card open at a time and returns focus on Done and Escape', async () => {
+    const el = mount(h(Harness, { phone: false }));
+    const firstTrigger = el.querySelector<HTMLButtonElement>('[data-control-path="first"]')!;
+    const secondTrigger = el.querySelector<HTMLButtonElement>('[data-control-path="second"]')!;
+
+    firstTrigger.click();
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(1);
+    expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
+
+    // Opening second closes first.
+    secondTrigger.click();
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(1);
+    expect(el.querySelector('[data-card-body="second"]')).toBeTruthy();
+
+    // Done closes and returns focus to secondTrigger.
+    const doneBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-editor-card button')).find((b) => b.textContent === 'Done')!;
+    doneBtn.click();
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
+    expect(document.activeElement).toBe(secondTrigger);
+
+    // Escape closes and returns focus to firstTrigger.
+    firstTrigger.click();
+    await flush();
+    const card = el.querySelector<HTMLElement>('.page-editor-card')!;
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
+    expect(document.activeElement).toBe(firstTrigger);
+  });
+
+  it('adds, moves, and removes items in EntryList', async () => {
+    const el = mount(h(Harness, { phone: false }));
+    const addBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Add effect'))!;
+    addBtn.click();
+    await flush();
+    expect(el.querySelectorAll('[data-card-path^="items."]')).toHaveLength(3);
+    // Newly added item's card is open.
+    expect(el.querySelector('[data-card-body="items.2"]')).toBeTruthy();
+
+    // Move item 3 earlier -> now at index 1.
+    const earlierBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Earlier: effect 3"]')!;
+    earlierBtn.click();
+    await flush();
+    const triggers = Array.from(el.querySelectorAll<HTMLElement>('[data-card-path^="items."] .page-line__content')).map((n) => n.textContent);
+    expect(triggers).toEqual(['One', 'Added', 'Two']);
+
+    // Remove item at index 1.
+    const removeBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-editor-card button')).find((b) => b.textContent === 'Remove')!;
+    removeBtn.click();
+    await flush();
+    const afterRemove = Array.from(el.querySelectorAll<HTMLElement>('[data-card-path^="items."] .page-line__content')).map((n) => n.textContent);
+    expect(afterRemove).toEqual(['One', 'Two']);
+  });
+
+  it('opens the card holding a problem control and focuses it, or focuses the sheet top when no control matches', async () => {
+    const problems: Issue[] = [
+      { level: 'error', message: 'Check the note field' },
+      { level: 'warning', message: 'General entry warning' },
+    ];
+    const el = mount(h(Harness, { problems }));
+    await flush();
+    const problemBtns = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-margin__problem'));
+    expect(problemBtns).toHaveLength(2);
+
+    // First problem routes to `first.note`, opening card `first` and focusing its input.
+    problemBtns[0]!.click();
+    await flush();
+    expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
+    const noteInput = el.querySelector<HTMLInputElement>('[data-control-path="first.note"]')!;
+    expect(document.activeElement).toBe(noteInput);
+
+    // Second problem has no controlOf match -> focuses the sheet's top.
+    problemBtns[1]!.click();
+    await flush();
+    expect(document.activeElement).toBe(el.querySelector('.page-form__sheet'));
+  });
+
+  it('renders EditorCard in a bottom Dialog on phone width', async () => {
+    const el = mount(h(Harness, { phone: true }));
+    const firstTrigger = el.querySelector<HTMLButtonElement>('[data-control-path="first"]')!;
+    firstTrigger.click();
+    await flush();
+    const dialog = el.querySelector<HTMLDialogElement>('dialog.dialog--bottom');
+    expect(dialog).toBeTruthy();
+    expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
+  });
+});
+
+describe('the style guide’s Page forms sample', () => {
+  it('shows the level track and opens FeatureCard, OptionCard, and StartingEquipmentCard in their cards', async () => {
+    const { default: PageFormDemo } = await import('#site/styleguide/PageFormDemo.tsx');
+    const el = mount(h(PageFormDemo, {}));
+    await flush();
+    expect(el.querySelector('.page-level-track')).toBeTruthy();
+    expect(el.querySelector('.page-level-track__cell--stray')).toBeTruthy();
+    expect(el.querySelector('select.page-list-pick[data-control-path="focus"]')).toBeTruthy();
+    const open = async (path: string, card: string) => {
+      el.querySelector<HTMLButtonElement>(`[data-card-path="${path}"] > .page-line__trigger`)!.click();
+      await flush();
+      expect(el.querySelector(`[data-card-body="${path}"] ${card}`), `${path} holds ${card}`).toBeTruthy();
+    };
+    await open('features.0', '.page-feature-card');
+    await open('options.0', '.page-option-card');
+    await open('equipment.0', '.page-starting-equipment');
+    // A track cell holding a feature opens that feature's card.
+    [...el.querySelectorAll<HTMLButtonElement>('.page-level-track__cell')].find((c) => c.textContent === '7')!.click();
+    await flush();
+    expect(el.querySelector('[data-card-body="features.1"] .page-feature-card')).toBeTruthy();
+  });
+});
+
+describe('Escape in a number field', () => {
+  it('leaves the value, though the input blurs as it unmounts', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Range', value: 60, onChange: (next) => changes.push(next) }));
+    el.querySelector<HTMLElement>('[role="spinbutton"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = '999';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    // A browser fires blur on the input as it is removed.
+    input.dispatchEvent(new Event('blur'));
+    await flush();
+    expect(changes).toEqual([]);
+  });
+});
+
+describe('a printed line’s button', () => {
+  it('closes its card with Escape while focus is still on the line', async () => {
+    const calls: (string | undefined)[] = [];
+    const context = { open: 'casting', setOpen: (path: string | undefined) => calls.push(path), focus: () => {}, phone: false, records: [], registerCard: () => () => {} };
+    const el = mount(h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Action')));
+    el.querySelector('.page-line__trigger')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(calls).toEqual([undefined]);
+  });
+
+  it('takes its accessible name from what it prints', async () => {
+    const el = mount(h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Casting Time: Action'));
+    const button = el.querySelector('button')!;
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.textContent).toBe('Casting Time: Action');
+  });
+});

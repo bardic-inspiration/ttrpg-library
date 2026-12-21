@@ -61,6 +61,7 @@ import { Checkbox, Chip, SegmentedControl, Toggle } from '../components/shared/C
 import Slider from '../components/shared/Slider.tsx';
 import RepeatListDemo from './RepeatListDemo.tsx';
 import RulesTextEditorDemo from './RulesTextEditorDemo.tsx';
+import PageFormDemo from './PageFormDemo.tsx';
 import TabsAstro from '../components/shared/Tabs.astro';
 import Callout from '../components/shared/Callout.tsx';
 import Card from '../components/shared/Card.tsx';
@@ -358,6 +359,11 @@ const modes = ['screen', 'capture'] as const;
         <RulesTextEditorDemo client:visible />
       </div>
 
+      <h3>Page forms</h3>
+      <div data-type="spell">
+        <PageFormDemo client:visible />
+      </div>
+
       <h3>Tabs</h3>
       <p class="measure">A horizontal tablist with optional counts and an accent underline; prints all panels under their labels.</p>
       <div data-type="spell">
@@ -502,9 +508,10 @@ const modes = ['screen', 'capture'] as const;
       </ul>
 
       <h3>Toast</h3>
-      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. The sample is a still copy; the button shows the real one.</p>
+      <p class="measure">The page's one polite status region, at the bottom center: it confirms what the reader did for 2.6 seconds, and a new message replaces the one showing. A message with an action, such as Undo, shows its button and stays 5 seconds. The samples are still copies; the button shows the real one.</p>
       <div class="cluster">
         <Toast sample="Added Aboleth to your collection" />
+        <Toast sample="Deleted Ashen Wight" action="Undo" />
         <Button data-sg-toast="Link to Grappled copied">Show a toast</Button>
       </div>
 

@@ -16,8 +16,9 @@ function damageRolls(text: string): string[] {
   return [...prose, ...tokens];
 }
 
-export function spellHints(stats: Pick<SpellStats, 'effect' | 'range'>): SpellHints {
-  const text = stats.effect;
+/** A draft's stats drop an empty field, so its `effect` may be missing. */
+export function spellHints(stats: Pick<SpellStats, 'range'> & Partial<Pick<SpellStats, 'effect'>>): SpellHints {
+  const text = stats.effect ?? '';
   const rolls = damageRolls(text);
   const distinct = [...new Set(rolls)];
   const area = stats.range?.area !== undefined || /each creature/i.test(text);
@@ -30,8 +31,9 @@ export function spellHints(stats: Pick<SpellStats, 'effect' | 'range'>): SpellHi
   return { ...(dice ? { dice } : {}), area, save, attack, rider, repeating };
 }
 
-export function itemHints(stats: Pick<ItemStats, 'effect'>): ItemHints {
-  const bonus = /\+(\d) bonus to (?:attack|AC|Armor Class|saving)/i.exec(stats.effect);
-  const extra = /extra (\d+d\d+)/i.exec(stats.effect) ?? /\{dmg:(\d+d\d+)(?:\+[a-z]+)?(?::[a-z]+)?\}/.exec(stats.effect);
+export function itemHints(stats: Partial<Pick<ItemStats, 'effect'>>): ItemHints {
+  const text = stats.effect ?? '';
+  const bonus = /\+(\d) bonus to (?:attack|AC|Armor Class|saving)/i.exec(text);
+  const extra = /extra (\d+d\d+)/i.exec(text) ?? /\{dmg:(\d+d\d+)(?:\+[a-z]+)?(?::[a-z]+)?\}/.exec(text);
   return { ...(bonus ? { flatBonus: Number(bonus[1]) } : {}), ...(extra ? { extraDamage: extra[1]! } : {}) };
 }

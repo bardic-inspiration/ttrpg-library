@@ -117,7 +117,8 @@ const equipment: StatBlockConfig = {
 
 const generic: StatBlockConfig = {
   block: ({ entry }) => ({ name: entry.name, type: entry.type }),
-  subtitle: ({ entry }) => entry.summary,
+  // A component has no summary of its own.
+  subtitle: ({ entry }) => entry.summary ?? '',
   parts: [
     { part: 'rules-text', when: ({ entry }) => present(entry.description), props: ({ entry, refs }) => ({ text: entry.description, refs, class: 'generic__description' }) },
     {

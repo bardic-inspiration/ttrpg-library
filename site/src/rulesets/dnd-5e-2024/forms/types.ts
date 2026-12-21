@@ -14,10 +14,19 @@ export interface Draft {
   rest: Record<string, unknown>;
   /** Fields and repeat items the tools leave alone (docs/site/create.md#locks): `ac`, `actions.1`. Kept with the draft on the page, never in the entry. */
   locks?: string[];
+  /** Component drafts keyed by component type, for parent types (class, subclass, species) that own components. */
+  components?: Record<string, unknown[]>;
 }
 
 /** The envelope fields a save writes (`lib/create/meta.ts`). */
 export type DraftMeta = Pick<Entry, 'ruleset' | 'type' | 'id' | 'author' | 'meta'>;
+
+/** One component type a parent form owns and edits alongside its own stats (docs/site/create.md#drafts). */
+export interface ComponentSpec<D = unknown> {
+  type: string;
+  toDraft(entries: Entry[]): D[];
+  toEntries(drafts: D[], meta: DraftMeta): Entry[];
+}
 
 export interface FormProps {
   draft: Draft;
@@ -28,20 +37,78 @@ export interface FormProps {
   onChange: (draft: Draft) => void;
 }
 
+export interface PageProps extends FormProps {
+  /** Opens the editor card holding `path` (if any) and focuses its control. */
+  focus(path: string): void;
+  /** The path of the currently open editor card, if any. */
+  open: string | undefined;
+  /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
+  linked?: ReadonlyMap<string, Entry>;
+  /** The build outputs the module's `data` names, by file name, once they load. */
+  data?: Readonly<Record<string, unknown>>;
+  /** The id a save writes the draft's entry under. */
+  id?: string;
+}
+
 export interface FormSection {
   id: string;
   label: string;
 }
 
-export interface FormModule {
-  sections: FormSection[];
+interface FormModuleBase {
   /** A new entry's draft, when the type's blank is more than empty stats. */
   blank?(): Draft;
   toDraft(entry: Entry): Draft;
   toEntry(draft: Draft, meta: DraftMeta): Entry;
+  /** Component types this parent owns and edits alongside its own stats. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  components?: ComponentSpec<any>[];
+  /** The component entry whose editor card is open, when Copy JSON should copy it instead of the parent; `entry` is the parent as saved. */
+  componentAt?(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined;
+}
+
+export interface ClassicFormModule extends FormModuleBase {
+  layout?: 'classic';
+  sections: FormSection[];
   /** The paths of the preview's parts and lines for `entry`, which a click on the preview follows to a control. */
   target?(entry: Entry): Omit<PreviewTarget, 'active'>;
   /** The section a problem's message belongs to, for the rail's counts. */
   sectionOf?(message: string): string | undefined;
   Form: ComponentType<FormProps>;
 }
+
+export interface MarginPanel {
+  id: string;
+  title: string;
+  Panel: ComponentType<PageProps>;
+}
+
+export interface PageFormModule extends FormModuleBase {
+  layout: 'page';
+  /** The entry's page, edited in place. */
+  Sheet: ComponentType<PageProps>;
+  /** Optional Rules data (or Stat blocks) panel rendered inside the margin. */
+  margin?: ComponentType<PageProps>;
+  /** Heading for the `margin` panel; defaults to "Rules data". */
+  marginTitle?: string;
+  /** Optional list of margin panels when a form has more than one (e.g. Rules data and Stat blocks). */
+  marginPanels?: MarginPanel[];
+  /** The path of the control a problem's message concerns, for problem links in the margin. */
+  controlOf?(message: string): string | undefined;
+  /** Whether this type takes parts from the Parts bin. */
+  takesParts?: boolean;
+  /**
+   * The library entries (`<type>/<id>`) the draft reads beyond its own components, such as a subclass's class. The page loads
+   * each with its components, hands them to the sheet as `linked`, and runs the ruleset's link checks against them.
+   */
+  links?(draft: Draft): string[];
+  /**
+   * Build outputs under `data/<ruleset>/` the page loads for this form alone, by file name, such as a class's
+   * `spell-rows.json`. The sheet gets them as `data`, and so does `copy`.
+   */
+  data?: string[];
+  /** The draft a copy (`?from=`) opens as, from the one `toDraft` and the components give, with the module's `data` loaded. */
+  copy?(draft: Draft, original: Entry, data: Readonly<Record<string, unknown>>): Draft;
+}
+
+export type FormModule = ClassicFormModule | PageFormModule;

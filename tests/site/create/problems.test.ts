@@ -5,7 +5,7 @@ import type { Registry } from '#lib/registry.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { loadCheckContext } from '../../../scripts/validate/context.ts';
 import { metaFor, idFor } from '#site/lib/create/meta.ts';
-import { draftProblems, lostPaths, roundTripLoss } from '#site/lib/create/problems.ts';
+import { draftProblems, linkedKeys, lostPaths, roundTripLoss } from '#site/lib/create/problems.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
@@ -43,6 +43,27 @@ describe('problems', () => {
     expect(draftProblems(grouped, context()).map((i) => i.message)).toEqual(['stats.baseItem.oneOf[0]: equipment/medium-armor is a group; name groups under "any"']);
   });
 
+  it('runs the link checks on every form’s blank draft without failing', () => {
+    const checks = context();
+    for (const [type, form] of Object.entries(forms)) {
+      const draft = form.blank?.();
+      if (!draft) continue;
+      const meta = { ruleset: RULESET, type, id: 'blank', author: 'x', meta: { createdAt: '2026-12-21', source: { kind: 'user' as const } } };
+      const entry = form.toEntry(draft, meta);
+      expect(linkedKeys(entry, checks), type).toEqual([]);
+      expect(draftProblems(entry, checks, [], [], []).length, type).toBeGreaterThan(0);
+    }
+  });
+
+  it('counts a background’s feat that isn’t an origin feat, read from the library', () => {
+    const acolyte = read('content', RULESET, 'background', 'acolyte.json') as Entry;
+    const grappler = read('content', RULESET, 'feat', 'grappler.json') as Entry;
+    const custom = { ...acolyte, stats: { ...(acolyte.stats as object), feat: { ref: 'feat/grappler' } } };
+    expect(linkedKeys(custom, context())).toEqual(['feat/grappler']);
+    expect(forms.background!.links!(forms.background!.toDraft(custom))).toEqual(['feat/grappler']);
+    expect(draftProblems(custom, context(), [], [], [grappler]).map((i) => i.message).join('\n')).toContain('origin feat');
+  });
+
   it('counts a field the form drops as a problem', () => {
     const dropping: Pick<FormModule, 'toDraft' | 'toEntry'> = {
       toDraft: (entry) => forms.creature!.toDraft(entry),
@@ -62,6 +83,55 @@ describe('problems', () => {
     expect(lostPaths({ a: [1, { b: 2 }], c: 3 }, { a: [1, { b: 9 }], c: 3 })).toEqual(['a[1].b']);
     expect(lostPaths({ a: 1 }, {})).toEqual(['a']);
     expect(lostPaths({ a: 1 }, { a: 1, extra: true })).toEqual([]);
+  });
+
+  it('checks components, listing rules, and component round-trip loss', () => {
+    const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
+    const traits = (['dwarf-darkvision', 'dwarf-dwarven-resilience', 'dwarf-dwarven-toughness', 'dwarf-stonecunning'] as const).map(
+      (id) => read('content', RULESET, 'species-trait', `${id}.json`) as Entry,
+    );
+    const { source: _source, ...withoutSource } = dwarf;
+    const customParent: Entry = {
+      ...withoutSource,
+      id: 'stonefolk',
+      name: 'Stonefolk',
+      author: 'Someone',
+      meta: { ...dwarf.meta, source: { kind: 'user' } },
+      stats: {
+        ...(dwarf.stats as object),
+        traits: traits.map((t) => ({ ref: `species-trait/${t.id.replace(/^dwarf-/, 'stonefolk-')}` })),
+      },
+    };
+    const customTraits: Entry[] = traits.map((t) => {
+      const { source: _s, ...rest } = t;
+      return {
+        ...rest,
+        id: t.id.replace(/^dwarf-/, 'stonefolk-'),
+        author: 'Someone',
+        meta: { ...t.meta, source: { kind: 'user' } },
+      } as Entry;
+    });
+    expect(draftProblems(customParent, context(), [], customTraits)).toEqual([]);
+
+    // Mismatched author and unlisted component both report with the component's name prefix.
+    const badAuthor = [{ ...customTraits[0]!, author: 'Other' }, ...customTraits.slice(1)];
+    const authorIssues = draftProblems(customParent, context(), [], badAuthor).map((i) => i.message);
+    expect(authorIssues.some((m) => m.startsWith('Darkvision: author:'))).toBe(true);
+
+    // Component round-trip loss opens with the component's name.
+    const droppingForm: Pick<FormModule, 'toDraft' | 'toEntry' | 'components'> = {
+      toDraft: (e) => ({ name: e.name, summary: e.summary, stats: e.stats, rest: {} }),
+      toEntry: (d, m) => ({ ...m, name: d.name, summary: d.summary, stats: d.stats }) as Entry,
+      components: [
+        {
+          type: 'species-trait',
+          toDraft: (entries) => entries,
+          toEntries: (entries) => entries.map((e, i) => (i === 0 ? { ...e, stats: {} } : e)),
+        },
+      ],
+    };
+    const compLoss = roundTripLoss(dwarf, droppingForm, traits);
+    expect(compLoss.some((i) => i.message.startsWith('Darkvision: stats.text:'))).toBe(true);
   });
 });
 

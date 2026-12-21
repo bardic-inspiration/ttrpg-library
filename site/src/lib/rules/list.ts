@@ -64,6 +64,12 @@ export interface RulesListItem {
   /** A cross-listed primitive: the row links to its own page, with no preview (`path`, relative to the site base). */
   href?: string;
   related?: RulesListRelated;
+  /** A heading over the first row of a run of rows that share it (a campaign's lore by kind, its characters by role). */
+  group?: string;
+  /** Markup drawn at the row's right, after its name (a campaign's chapter marks). */
+  markHtml?: string;
+  /** How far the row is indented, as in a tree of maps. */
+  depth?: number;
 }
 
 /** A list's settings: its type (items anchor at `<type>-<id>`), what it holds, and whether it has the A–Z rail. */

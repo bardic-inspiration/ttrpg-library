@@ -12,7 +12,7 @@
       "enum": ["room", "dungeon", "zone", "region", "world"]
     },
     "hexTerrain": {
-      "description": "One spatial prompt per face of the Terrain die for overland travel.",
+      "description": "This map's scenery for each Terrain relationship of the 3D6 Hex Crawl, by face.",
       "$ref": "common.schema.json#/$defs/D6Prompts"
     },
     "zones": {

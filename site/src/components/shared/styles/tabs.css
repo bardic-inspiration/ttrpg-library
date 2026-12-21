@@ -122,6 +122,58 @@
     }
   }
 
+  /* A tab kept out of the bar, such as the panel shown before a choice in the row is made. */
+  .tabs__tab[hidden] {
+    display: none;
+  }
+
+  /* Page: a page's primary tabs, larger, on one line across a raised band; the bar scrolls sideways with no scroll bar showing. */
+  .tabs--page > .tabs__list {
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--tabs-page-band-bg);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    & > .tabs__tab {
+      flex: none;
+      align-items: center;
+      min-block-size: var(--tabs-page-block-size);
+      padding: var(--tabs-page-padding);
+      border: var(--border-width) solid transparent;
+      border-block-end: 0;
+      font-family: var(--tabs-page-font);
+      font-size: var(--tabs-page-size);
+      white-space: nowrap;
+
+      &[aria-selected='true'] {
+        border-color: var(--color-rule);
+        background: var(--tabs-page-active-bg);
+        box-shadow: var(--tabs-page-active-bar);
+      }
+    }
+  }
+
+  /* Sticky: the bar stays under the top bar while its panels scroll; a nested sticky bar sits under its parent's. */
+  .tabs--sticky {
+    scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--tabs-sticky-offset));
+  }
+
+  .tabs--sticky > .tabs__list {
+    position: sticky;
+    inset-block-start: calc(var(--top-bar-block-size) + var(--tabs-sticky-offset));
+    z-index: var(--tabs-sticky-z);
+    background: var(--tabs-sticky-bg);
+  }
+
+  .tabs--page.tabs--sticky > .tabs__list {
+    background: var(--tabs-page-band-bg);
+  }
+
   .tabs__panel {
     padding-block-start: var(--space-xs);
 
