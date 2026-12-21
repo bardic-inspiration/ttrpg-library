@@ -6,6 +6,7 @@ import type { Issue } from '#lib/check/index.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { PageFormContext, type PageFormContextValue } from './context.ts';
+import SheetFrame from '#site/components/shared/Sheet.tsx';
 import Margin from './Margin.tsx';
 import './page.css';
 
@@ -177,9 +178,9 @@ export default function PageForm({
   return (
     <PageFormContext.Provider value={contextValue}>
       <div class="page-form" data-type={type} ref={rootRef}>
-        <div class="page-form__sheet" ref={sheetRef} tabIndex={-1}>
+        <SheetFrame as="div" class="page-form__sheet" ref={sheetRef} tabIndex={-1}>
           <Sheet {...pageProps} />
-        </div>
+        </SheetFrame>
         <Margin
           draft={draft}
           onChange={onChange}

@@ -102,6 +102,7 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
                 <span class="feat-prereq__part">
                   <EditableLine
                     path="requires"
+                    inline
                     label="Ability prerequisite"
                     controls={['requires.abilities', 'requires.min', 'requires.join']}
                     actions={

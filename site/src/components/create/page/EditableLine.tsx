@@ -82,10 +82,12 @@ export interface EditableLineProps {
   editor: ComponentChildren;
   /** Optional extra actions rendered in the card footer beside Done. */
   actions?: ComponentChildren;
+  /** A line inside running text, such as the type line: it reads inline, and its card opens on a line of its own under it. */
+  inline?: boolean;
   class?: string;
 }
 
-export default function EditableLine({ path, label, controls, children, editor, actions, class: extra }: EditableLineProps) {
+export default function EditableLine({ path, label, controls, children, editor, actions, inline, class: extra }: EditableLineProps) {
   const { open, setOpen, registerCard } = useContext(PageFormContext);
   const triggerRef = useRef<HTMLDivElement>(null);
   const isOpen = open === path;
@@ -100,7 +102,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
   };
 
   return (
-    <div class={['page-line', isOpen && 'page-line--open', extra].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
+    <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open', extra].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
       <Button
         variant="ghost"
         class="page-line__trigger"

@@ -394,6 +394,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               {' ('}
               <EditableLine
                 path="baseItem"
+                inline
                 label="Base item"
                 editor={<BaseItemEditor base={stats.baseItem} library={library} onChange={(baseItem) => update({ baseItem })} />}
                 actions={

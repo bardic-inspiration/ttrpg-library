@@ -329,3 +329,26 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
     expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
   });
 });
+
+describe('the style guide’s Page forms sample', () => {
+  it('shows the level track and opens FeatureCard, OptionCard, and StartingEquipmentCard in their cards', async () => {
+    const { default: PageFormDemo } = await import('#site/styleguide/PageFormDemo.tsx');
+    const el = mount(h(PageFormDemo, {}));
+    await flush();
+    expect(el.querySelector('.page-level-track')).toBeTruthy();
+    expect(el.querySelector('.page-level-track__cell--stray')).toBeTruthy();
+    expect(el.querySelector('select.page-list-pick[data-control-path="focus"]')).toBeTruthy();
+    const open = async (path: string, card: string) => {
+      el.querySelector<HTMLButtonElement>(`[data-card-path="${path}"] > .page-line__trigger`)!.click();
+      await flush();
+      expect(el.querySelector(`[data-card-body="${path}"] ${card}`), `${path} holds ${card}`).toBeTruthy();
+    };
+    await open('features.0', '.page-feature-card');
+    await open('options.0', '.page-option-card');
+    await open('equipment.0', '.page-starting-equipment');
+    // A track cell holding a feature opens that feature's card.
+    [...el.querySelectorAll<HTMLButtonElement>('.page-level-track__cell')].find((c) => c.textContent === '7')!.click();
+    await flush();
+    expect(el.querySelector('[data-card-body="features.1"] .page-feature-card')).toBeTruthy();
+  });
+});
