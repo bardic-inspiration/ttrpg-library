@@ -72,7 +72,8 @@
     }
   }
 
-  .user-library__filter-wide {
+  /* Both classes, to outrank the segmented control's own display. */
+  .segmented.user-library__filter-wide {
     display: var(--user-library-filter-wide-display);
   }
 

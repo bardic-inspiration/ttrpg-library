@@ -41,7 +41,7 @@ describe('fork', () => {
   it('copies a saved draft into a new draft that links to it, and the two edit independently', () => {
     resetPageDrafts();
     const store = memory();
-    const original = saveDraft({ ...troll, id: 'my-troll' }, new Date('2026-01-01'), store);
+    const original = saveDraft({ ...troll, id: 'my-troll', name: 'My Troll' }, new Date('2026-01-01'), store);
     const forked = forkDraft(original, new Date('2026-01-02'), store)!;
     expect(forked).not.toBe(original);
     expect(loadDraft(forked, store)!.forkOf).toBe(original);
@@ -59,7 +59,7 @@ describe('fork', () => {
   it('gives each fork its own id, and a fork of a fork stays one level of name', () => {
     resetPageDrafts();
     const store = memory();
-    const original = saveDraft({ ...troll, id: 'my-troll' }, new Date(), store);
+    const original = saveDraft({ ...troll, id: 'my-troll', name: 'My Troll' }, new Date(), store);
     const first = forkDraft(original, new Date(), store)!;
     const second = forkDraft(original, new Date(), store)!;
     const third = forkDraft(first, new Date(), store)!;
@@ -71,8 +71,8 @@ describe('fork', () => {
   it('groups forks under their original in the menu, and leaves a fork whose original is gone standing alone', () => {
     resetPageDrafts();
     const store = memory();
-    const a = saveDraft({ ...troll, id: 'aaa' }, new Date('2026-01-01'), store);
-    const b = saveDraft({ ...troll, id: 'bbb' }, new Date('2026-01-02'), store);
+    const a = saveDraft({ ...troll, id: 'aaa', name: 'Aaa' }, new Date('2026-01-01'), store);
+    const b = saveDraft({ ...troll, id: 'bbb', name: 'Bbb' }, new Date('2026-01-02'), store);
     const fork = forkDraft(a, new Date('2026-01-03'), store)!;
     const grouped = groupForks(listDrafts('dnd-5e-2024', 'creature', store));
     expect(grouped.map(({ draft, fork: isFork }) => [draft.key.split('/').pop(), isFork])).toEqual([['bbb', false], ['aaa', false], ['aaa-fork', true]]);

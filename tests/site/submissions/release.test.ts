@@ -11,7 +11,7 @@ import { entryJson } from '#site/lib/create/meta.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { createLocalSubmissionsProvider, SUBMISSIONS_STORAGE_KEY } from '#site/lib/submissions/local-provider.ts';
 import { resetSubmissionsProvider } from '#site/lib/submissions/provider.ts';
-import { releaseFiles, REMOVE_FILE } from '#site/lib/submissions/release-files.ts';
+import { latestRelease, releaseFiles, REMOVE_FILE } from '#site/lib/submissions/release-files.ts';
 import { releaseBlock } from '#site/lib/submissions/rules.ts';
 import { entryStatus } from '#site/lib/submissions/status.ts';
 import type { Release, Submission } from '#site/lib/submissions/types.ts';
@@ -48,7 +48,7 @@ async function world(submissions: Submission[], records: UserEntry[], who: UserP
   store.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify({ submissions, events: [] }));
   const libraries = new Map<string, UserLibraryProvider>([['demo-user', pipLibrary]]);
   const subs = createLocalSubmissionsProvider({ store, currentUser: () => who, userLibraryFor: (id) => libraries.get(id)!, userLibrary: () => pipLibrary });
-  return { subs, pipLibrary };
+  return { subs, pipLibrary, store };
 }
 
 describe('startRelease', () => {
@@ -118,6 +118,26 @@ describe('the release bar', () => {
     document.body.append(root);
   });
   afterEach(() => render(null, root));
+
+  it('keeps Download release across a remount and a reload, for admins only', async () => {
+    const { subs, store } = await world([sub(1), sub(2, { status: 'pending' })], [userEntry(1), userEntry(2)]);
+    await subs.startRelease();
+    const bar = (user: UserProfile) => act(async () => render(h(ReleaseBar, { user, submissions: subs.getSnapshot(), releases: subs.releases(), local: true }), root));
+    const buttons = () => [...root.querySelectorAll('button')].map((b) => b.textContent);
+    await bar(archivist);
+    expect(buttons()).toEqual(['Download release']);
+    render(null, root);
+    await bar(archivist);
+    expect(buttons()).toEqual(['Download release']);
+    render(null, root);
+    await bar(sable);
+    expect(buttons()).toEqual([]);
+    const reloaded = createLocalSubmissionsProvider({ store, currentUser: () => archivist });
+    const { release, batch } = latestRelease(reloaded.getSnapshot(), reloaded.releases())!;
+    expect(release.id).toBe('rel-1');
+    expect(releaseFiles(batch)).toEqual(releaseFiles(latestRelease(subs.getSnapshot(), subs.releases())!.batch));
+    expect(releaseFiles(batch).map((f) => f.name)).toEqual(['content/dnd-5e-2024/creature/e1.json']);
+  });
 
   it('offers Start release to an admin and says "Admins only" to a moderator', async () => {
     await act(async () => render(h(ReleaseBar, { user: archivist, submissions: [sub(1), sub(2)], releases: [], local: true }), root));

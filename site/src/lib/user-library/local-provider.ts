@@ -6,6 +6,7 @@ import { AUTH_SESSION_KEY } from '#site/lib/auth/local-provider.ts';
 import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
 import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
+import { idFor } from '#site/lib/create/meta.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { USER_LIBRARY_EVENT, USER_LIBRARY_RENAMED_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
@@ -101,6 +102,11 @@ function legacyRecords(raw: string, ownerId: string): UserEntry[] {
   return found;
 }
 
+/** An open create page keeps writing to its record's key; when the key changes, the page moves to the new one. */
+function announceRenames(renames: Record<string, string>): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(USER_LIBRARY_RENAMED_EVENT, { detail: renames }));
+}
+
 export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions = {}): UserLibraryProvider {
   const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
   const scope = options.scope ?? (() => currentScope());
@@ -180,6 +186,21 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
     return next;
   }
 
+  /**
+   * The record a save writes: a draft's first save fixes its id, moving it to the free id of the name it has by then. A
+   * record that already has a saved slot, a submission, or a published entry keeps its id, as a fork does, and so does a
+   * name too short for one.
+   */
+  function firstSaveId(found: UserEntry, records: Records): UserEntry {
+    const fixed = found.saved !== null || found.publishedKey !== undefined || found.forkOf !== undefined;
+    const taken = held(found.ownerId);
+    const wanted = idFor(found.working!.entry.name);
+    if (fixed || taken[found.id] || wanted === 'untitled') return found;
+    const { [found.id]: _self, ...others } = records;
+    const id = freeEntryId({ ...taken, ...others }, { ...found, id: wanted });
+    return id === found.entryId ? found : renamed(found, id);
+  }
+
   const active = (): { key: string; owner: string } => {
     const sc = scope();
     return { key: userLibraryStorageKey(sc), owner: ownerOf(sc) };
@@ -242,8 +263,16 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       const found = records[key];
       if (!found) return fail('not-found');
       if (!found.working) return fail('nothing-to-save');
-      const record: UserEntry = { ...found, saved: found.working, savedAt: now().toISOString(), working: null, workingAt: null };
-      write({ ...records, [key]: record });
+      const draft = firstSaveId(found, records);
+      const record: UserEntry = { ...draft, saved: draft.working, savedAt: now().toISOString(), working: null, workingAt: null };
+      if (record.id === key) {
+        write({ ...records, [key]: record });
+        return done(record);
+      }
+      const { [key]: _old, ...others } = records;
+      for (const [k, other] of Object.entries(others)) if (other.forkOf === key) others[k] = { ...other, forkOf: record.id };
+      write({ ...others, [record.id]: record });
+      announceRenames({ [key]: record.id });
       return done(record);
     },
     async discard(key) {
@@ -331,8 +360,7 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       }
       writeKey(guestKey, {}, false);
       write(records);
-      // An open create page keeps writing to its key; a renamed draft's page moves to the new one.
-      if (Object.keys(renames).length > 0 && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(USER_LIBRARY_RENAMED_EVENT, { detail: renames }));
+      if (Object.keys(renames).length > 0) announceRenames(renames);
       return moving.length;
     },
   };

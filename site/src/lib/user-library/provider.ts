@@ -6,7 +6,7 @@ import type { Slot, UserEntry } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the user library. */
 export const USER_LIBRARY_EVENT = 'ttrpg-library:user-library';
-/** Dispatched on `window` when moving a guest's records renamed some: `detail` maps each old key to its new one. */
+/** Dispatched on `window` when a guest move or a first save renamed records: `detail` maps each old key to its new one. */
 export const USER_LIBRARY_RENAMED_EVENT = 'ttrpg-library:user-library-renamed';
 
 /** Why a mutation was refused. */
@@ -21,7 +21,10 @@ export interface UserLibraryProvider {
   subscribe(listener: () => void): () => void;
   /** Writes the working copy under `key` (`<ruleset>/<type>/<id>`), creating a draft when the key is new. */
   autosave(key: string, slot: Slot): Promise<UserLibraryResult>;
-  /** Moves the working copy into the saved slot. With no working copy it changes nothing and returns `nothing-to-save`. */
+  /**
+   * Moves the working copy into the saved slot. A draft's first save fixes its id from its name, so the record it returns
+   * may have a new key. With no working copy it changes nothing and returns `nothing-to-save`.
+   */
   save(key: string): Promise<UserLibraryResult>;
   /** Drops the working copy of a saved entry; on a draft it removes the record. */
   discard(key: string): Promise<UserLibraryResult>;

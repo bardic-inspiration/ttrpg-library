@@ -285,6 +285,10 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       // A rejected update leaves the live entry in the Library: it unpublishes, never deletes.
       items = record.publishedKey !== undefined ? [unpublishItem] : [{ label: 'Delete', onSelect: () => removeWithUndo(record, `Deleted ${name}`) }];
     }
+    // A moderator's note leaves the status as it was, so any row with one opens the thread.
+    if (comments > 0 && status !== 'changes_requested' && status !== 'rejected') {
+      line.push(<span key="comments">{panelToggle(`${comments} ${comments === 1 ? 'comment' : 'comments'}`)}</span>);
+    }
     // Unsaved changes is a flag on any saved entry, not a state: every status shows it, with Discard changes.
     if (unsaved && status !== 'saved') {
       line.push(<span key="warn" class="user-library__warn">Unsaved changes</span>);

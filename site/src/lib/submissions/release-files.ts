@@ -4,13 +4,21 @@
 import { entryJson } from '#site/lib/create/meta.ts';
 import type { ZipFile } from '#site/exporters/zip.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import type { Submission } from './types.ts';
+import type { Release, Submission } from './types.ts';
 
 /** Where an entry's file lives in the repository. */
 export const contentPath = (entry: Pick<Entry, 'ruleset' | 'type' | 'id'>): string => `content/${entry.ruleset}/${entry.type}/${entry.id}.json`;
 
 /** The name of the list of files to remove. */
 export const REMOVE_FILE = 'REMOVE.txt';
+
+/** The newest published release and the submissions it took, or undefined before any. */
+export function latestRelease(submissions: readonly Submission[], releases: readonly Release[]): { release: Release; batch: Submission[] } | undefined {
+  const release = releases.filter((r) => r.status === 'published').at(-1);
+  if (!release) return undefined;
+  const ids = new Set(release.submissionIds);
+  return { release, batch: submissions.filter((s) => ids.has(s.id)) };
+}
 
 /** The release's files: each published snapshot's entry and components, and REMOVE.txt when anything was unpublished. */
 export function releaseFiles(batch: readonly Submission[]): ZipFile[] {

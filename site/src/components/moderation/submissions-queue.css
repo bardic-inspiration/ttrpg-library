@@ -19,13 +19,25 @@
     }
   }
 
-  .submissions-queue__filter-wide {
+  /* Both classes, to outrank the segmented control's own display. */
+  .segmented.submissions-queue__filter-wide {
     display: var(--user-library-filter-wide-display);
   }
 
   .submissions-queue__filter-narrow {
     display: var(--user-library-filter-narrow-display);
     grid-column: 1 / -1;
+  }
+
+  .submissions-queue__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The author's name is a button, taller than the text beside it, so the line centres its parts. */
+  .submissions-queue__list .entry-row__line {
+    align-items: center;
   }
 
   .submissions-queue__list .entry-row__actions .button {
@@ -54,6 +66,7 @@
 
       & .button {
         flex: 1;
+        justify-content: center;
       }
     }
   }

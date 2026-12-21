@@ -34,6 +34,10 @@
     &[aria-pressed='true']:hover {
       background: var(--segmented-active-bg);
       color: var(--segmented-active-color);
+
+      & .count--plain {
+        color: inherit;
+      }
     }
 
     &:focus-visible {

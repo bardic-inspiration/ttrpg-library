@@ -34,6 +34,7 @@ import { LockContext, type LockEnv } from './lock-env.ts';
 import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { USER_LIBRARY_RENAMED_EVENT } from '#site/lib/user-library/provider.ts';
+import { watchDraftOwner, type DraftOwner } from '#site/lib/create/draft-owner.ts';
 import AuthorField, { authorFor } from './AuthorField.tsx';
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
@@ -350,24 +351,47 @@ export default function CreatePage(props: CreatePageProps) {
   latest.current = { open, entry };
   /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The profile the draft was opened under; nothing is written into another's library. */
+  const owner = useRef<DraftOwner | undefined>(undefined);
+  useEffect(() => {
+    owner.current = watchDraftOwner();
+    return () => owner.current?.stop();
+  }, []);
+  const autosave = () => {
+    pending.current = undefined;
+    const { open: now, entry: current } = latest.current;
+    if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED) || owner.current?.active() === false) return;
+    const kept = now.key ? current : { ...current, id: freeId(current) };
+    const key = autosaveDraft(kept, new Date(), undefined, [], now.key ?? draftKey(kept));
+    if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.id, createdAt: kept.meta.createdAt } });
+    setAutosavedAt(Date.now());
+  };
   useEffect(() => {
     if (edits === 0) return;
-    const timer = setTimeout(() => {
-      pending.current = undefined;
-      const { open: now, entry: current } = latest.current;
-      if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED)) return;
-      const kept = now.key ? current : { ...current, id: freeId(current) };
-      const key = autosaveDraft(kept, new Date(), undefined, [], now.key ?? draftKey(kept));
-      if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.id, createdAt: kept.meta.createdAt } });
-      setAutosavedAt(Date.now());
-    }, AUTOSAVE_MS);
+    const timer = setTimeout(autosave, AUTOSAVE_MS);
     pending.current = timer;
     return () => clearTimeout(timer);
   }, [edits]);
-  // Signing in can move this guest draft into the account under a new key; the page follows it there.
+  // Leaving the page writes an edit still waiting for its autosave.
+  useEffect(() => {
+    const flush = () => {
+      if (pending.current === undefined) return;
+      clearTimeout(pending.current);
+      autosave();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+  // A first save, or signing in with a guest draft, can move it to a new key; the page and its address follow.
   useEffect(() => {
     const follow = (event: Event) => {
       const renames = (event as CustomEvent<Record<string, string>>).detail ?? {};
+      const url = new URL(window.location.href);
+      const moved = renames[url.searchParams.get('draft') ?? ''];
+      if (moved) {
+        url.searchParams.set('draft', moved);
+        window.history.replaceState(window.history.state, '', url);
+      }
       setOpen((o) => {
         const to = o?.key ? renames[o.key] : undefined;
         return o && to ? { ...o, key: to, saved: { id: to.split('/').pop()!, createdAt: o.saved?.createdAt ?? today() } } : o;
@@ -458,15 +482,22 @@ export default function CreatePage(props: CreatePageProps) {
   );
 
   // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
-  const store = (): string => {
+  const store = (): string | undefined => {
+    if (owner.current?.active() === false) {
+      showToast('This draft belongs to another profile. Switch back to save it.');
+      return undefined;
+    }
     clearTimeout(pending.current);
     pending.current = undefined;
     const stored = open.key ? entry : { ...entry, id: freeId(entry) };
-    const key = saveDraft(stored);
-    setOpen({ ...open, key, saved: { id: stored.id, createdAt: stored.meta.createdAt } });
+    const key = saveDraft(stored, new Date(), undefined, [], open.key ?? draftKey(stored));
+    setOpen({ ...open, key, saved: { id: key.split('/').pop()!, createdAt: stored.meta.createdAt } });
     return key;
   };
-  const save = () => showToast(`Saved ${store().split('/').pop()}`);
+  const save = () => {
+    const key = store();
+    if (key) showToast(`Saved ${key.split('/').pop()}`);
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(entryJson(entry));
@@ -486,7 +517,8 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const drafts = groupForks(listDrafts(ruleset, type));
   const fork = () => {
-    const forked = forkDraft(store());
+    const key = store();
+    const forked = key && forkDraft(key);
     if (forked) window.location.assign(`?draft=${encodeURIComponent(forked)}`);
   };
   const compareOptions: CompareOption[] = [

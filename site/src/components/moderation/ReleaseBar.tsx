@@ -1,13 +1,13 @@
 // The release bar (docs/site/user-library.md#releases), under the Submissions queue's Approved filter: how many approved
 // entries wait, and Start release for an admin. In the local scaffold a release publishes the batch at once and offers
 // it as a download laid out as `content/`.
-import { useState } from 'preact/hooks';
 import { downloadFile } from '#site/exporters/io.ts';
 import { zip } from '#site/exporters/zip.ts';
+import { can } from '#site/lib/auth/permissions.ts';
 import type { UserProfile } from '#site/lib/auth/types.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
-import { releaseFiles } from '#site/lib/submissions/release-files.ts';
+import { latestRelease, releaseFiles } from '#site/lib/submissions/release-files.ts';
 import { releaseBlock, type ReleaseBlock } from '#site/lib/submissions/rules.ts';
 import type { Release, Submission } from '#site/lib/submissions/types.ts';
 import Button from '../shared/Button.tsx';
@@ -28,7 +28,8 @@ export interface ReleaseBarProps {
 }
 
 export default function ReleaseBar({ user, submissions, releases, local }: ReleaseBarProps) {
-  const [last, setLast] = useState<{ release: Release; batch: Submission[] }>();
+  // Read off the stores, so the download outlasts the bar and the page.
+  const last = can(user, 'admin') ? latestRelease(submissions, releases) : undefined;
   const waiting = submissions.filter((s) => s.status === 'approved').length;
   const blocked = releaseBlock(user, submissions, releases);
   const start = () =>
@@ -36,7 +37,6 @@ export default function ReleaseBar({ user, submissions, releases, local }: Relea
       .startRelease()
       .then((res) => {
         if (!res.ok) return showToast('That could not be done.');
-        setLast({ release: res.release, batch: res.submissions });
         showToast(`Released ${res.submissions.length} ${res.submissions.length === 1 ? 'entry' : 'entries'}`);
       });
   const download = () => {

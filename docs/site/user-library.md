@@ -20,7 +20,8 @@ for a signed-out reader), the ruleset, type, entry id, and the name of its newes
 A slot is `{ entry, components }`: the entry and the component entries it owns, in order (empty for a type without components).
 A record also holds `forkOf` (the key it was forked from), `license` (`SITE_CONTENT_LICENSE`, `CC-BY-4.0`, the license
 [`LICENSE-CONTENT`](../../LICENSE-CONTENT) grants, unless the author picks another), and `publishedKey` once it is published. An
-entry's id is fixed when its record is created.
+entry's id is fixed at its first save: a record with no saved slot, submission, or `publishedKey`, and no `forkOf`, moves to the
+free id of its name then, and the records forked from it follow.
 
 ### Status
 
@@ -55,6 +56,8 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
 - `autosave(key, slot)` writes the working copy, creating a draft when the key is new. A key that isn't `<ruleset>/<type>/<id>`, or
   whose ruleset or type disagrees with the slot's entry, is refused (`bad-key`).
 - `save(key)` moves the working copy into the saved slot and clears it; with no working copy it changes nothing (`nothing-to-save`).
+  A first save that changes the id ([The record](#the-record)) writes the record under its new key, returns it, and dispatches
+  `USER_LIBRARY_RENAMED_EVENT`.
 - `discard(key)` drops a saved entry's working copy; on a draft it removes the record.
 - `fork(key)` copies the current slot (working, else saved) to a new draft `<id>-fork`, then `-fork-2`, and so on, with `forkOf`.
   A key that one of the owner's submissions still names, after its entry was deleted, counts as taken, here and in
@@ -110,6 +113,8 @@ toast says "Moved <n> drafts into your library" when any moved.
   | Unpublishing | Leaves the Library in the next release, and stays here as Saved | | |
   | Rejected | Reason ▾ (opens the thread) | **Submit again** | Delete (Undo), or Unpublish for a rejected update |
 
+  Any other row whose thread holds a moderator's comment shows "<n> comments ▾" too, which opens the thread.
+
   "published <time>" is when the release that published the entry was merged. Any row with Unsaved changes shows the flag
   in its line and adds Discard changes to its menu.
 
@@ -150,7 +155,8 @@ taken), its `status` (`pending`, `changes_requested`, `approved`, `published`, `
 - `resubmit(id, { problems })` on the latest submission, while `pending`, `changes_requested`, or `rejected`, sends the working
   slot, else the saved one, as the next version and logs `resubmitted`. A pending or changes-requested version it replaces
   becomes `withdrawn` and keeps its snapshot; a rejected one keeps its decision. A rejected new entry no longer holds its id, so
-  sending it back checks the id again against `libraryIds`, as `submit` does.
+  sending it back checks the id again against `libraryIds`, as `submit` does. A working copy that was sent is then saved, so the saved
+  slot holds what the moderators have; a refused resubmit changes neither slot.
 - `withdraw(id)` takes a `pending` submission back (`withdrawn`); the entry reads Saved again.
 - `unpublish(key)` creates an `unpublish` submission already `approved`, with no moderator, and logs `unpublish`.
 - `reply(id, body)` adds the owner's `reply`.
@@ -239,11 +245,12 @@ and later its pull request and merge time. `releaseBlock` allows only an `admin`
 another release is unfinished (`guest`, `forbidden`, `empty`, `running`).
 
 Under the queue's Approved filter, the **release bar** (`ReleaseBar`) says how many approved entries wait, with **Start release**
-for an admin (disabled with its reason) and "Admins only" for a moderator; with none, "Nothing waiting for a release."
+for an admin (disabled with its reason) and "Admins only" for a moderator; with none, "Nothing waiting for a release." An admin
+also gets **Download release** for the latest published release, read from the stored releases and submissions.
 
 In the local scaffold `startRelease` publishes the batch at once: each new entry or update becomes `published` and each unpublish
 `unpublished`, each logged by the Library; each owner's user entry takes its `publishedKey` (`<ruleset>/<type>/<entryId>`), or
-loses it on an unpublish (`markPublished`); and the release is marked `published`. The bar then offers **Download release**,
+loses it on an unpublish (`markPublished`); and the release is marked `published`. **Download release** gives
 `release-<id>.zip` (`release-files.ts`, with the store-only `zip` exporter): `content/<ruleset>/<type>/<id>.json` for each published
 entry and component, written as the create page's Download writes them, and `REMOVE.txt` listing the files of unpublished
 entries, from which an admin can open a `manual/` pull request until the release job exists.

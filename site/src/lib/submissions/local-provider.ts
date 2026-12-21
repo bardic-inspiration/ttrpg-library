@@ -176,6 +176,8 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
     const replaced: Submission[] = all.submissions.map((s) => (s.id === previous.id && previous.status !== 'rejected' ? { ...s, status: 'withdrawn' as const } : s));
     const after = { submissions: [...replaced, next], events: all.events };
     write({ ...after, events: [...all.events, event(after, next, 'resubmitted', owner, note)] });
+    // The working copy that was sent is checkpointed, so a later send of the saved copy sends the same content.
+    if (record.working) await library().save(record.id);
     return { ok: true, submission: next };
   }
 

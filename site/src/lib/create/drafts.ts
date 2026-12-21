@@ -91,11 +91,16 @@ export function autosaveDraft(entry: Entry, now: Date = new Date(), store?: Draf
   return key;
 }
 
-/** Saves `entry` (and its `components`) under its own key: writes it as the working copy, then checkpoints it. Returns the key. */
-export function saveDraft(entry: Entry, now: Date = new Date(), store?: DraftStore, components: Entry[] = []): string {
-  const key = autosaveDraft(entry, now, store, components);
-  void provider(store, now).save(key);
-  return key;
+/**
+ * Saves `entry` (and its `components`): writes it as the working copy under `key`, then checkpoints it. Returns the key,
+ * which a draft's first save moves to the id of its name.
+ */
+export function saveDraft(entry: Entry, now: Date = new Date(), store?: DraftStore, components: Entry[] = [], key: string = draftKey(entry)): string {
+  autosaveDraft(entry, now, store, components, key);
+  const p = provider(store, now);
+  const before = new Set(p.getSnapshot().map((r) => r.id));
+  void p.save(key);
+  return p.getSnapshot().find((r) => !before.has(r.id))?.id ?? key;
 }
 
 /**

@@ -188,3 +188,19 @@ describe('each status', () => {
     }
   });
 });
+
+describe('a moderator’s note', () => {
+  const note = ev({ actorId: 'demo-moderator', actorName: 'sable', kind: 'comment', body: 'Nice work.' });
+
+  it.each([
+    ['Pending review', 'pending', {}],
+    ['Approved', 'approved', {}],
+    ['Published', 'published', { publishedKey: KEY }],
+  ] as const)('opens from a %s row', async (_label, status, patch) => {
+    await seed(record(patch), [submission({ status })], [note]);
+    await mount();
+    await click(button('1 comment'));
+    expect(row().querySelector('.submission-thread')!.textContent).toContain('Nice work.');
+    expect(row().querySelector('.submission-panel__reply')).toBeNull();
+  });
+});

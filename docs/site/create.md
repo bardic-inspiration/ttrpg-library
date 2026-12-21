@@ -27,7 +27,7 @@ At 820px and below, the Form | Preview bar follows the header and shows one at a
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
 (rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).
 
-`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
+`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix (until its first Save, [Saving](#saving)), the name is
 unchanged, and `meta.source` becomes `{ "kind": "user" }`. The copy keeps the original's `source` (an SRD entry's "SRD 5.2")
 until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
@@ -211,8 +211,11 @@ id is taken, it gets `-2`, then `-3`, and so on.
 
 Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
 **Save** autosaves and then moves the working copy into the saved slot; reopening `?draft=<key>` shows the working copy, else the saved
-one. The envelope comes from `lib/create/meta.ts`: the `id` is the slug of the name at the first autosave and fixed after (a draft whose
-name is still too short for an id waits to autosave), `author` is the Author field, `createdAt` is the date of the first write, and
+one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
+name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it (a draft whose name is
+still too short for an id waits to autosave). A page writes only into the profile it was opened under (a guest who signs in is
+followed), and an edit still waiting when the page is left is written then.
+`author` is the Author field, `createdAt` is the date of the first write, and
 `meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`) is the account's username, read-only, with "Your username";
 a guest types one, remembered in local storage. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
 

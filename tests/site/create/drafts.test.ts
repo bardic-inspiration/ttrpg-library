@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The create page's draft store (docs/site/create.md#drafts).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DRAFTS_STORAGE_KEY, deleteDraft, draftKey, freeId, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
+import { autosaveDraft, DRAFTS_STORAGE_KEY, deleteDraft, draftKey, freeId, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { userLibraryStorageKey } from '#site/lib/user-library/local-provider.ts';
 import { fixtures } from './helpers.ts';
@@ -44,6 +44,14 @@ describe('drafts', () => {
     saveDraft({ ...troll, id: 'troll-2' }, new Date(), store);
     expect(freeId(troll, store)).toBe('troll-3');
     expect(freeId({ ...troll, type: 'spell' }, store)).toBe('troll');
+  });
+
+  it('returns the key a first save fixed', () => {
+    const store = memory();
+    autosaveDraft({ ...troll, id: 'zug', name: 'Zug' }, new Date(), store);
+    const key = saveDraft({ ...troll, id: 'zug', name: 'Zugrat Raider' }, new Date(), store);
+    expect(key).toBe(draftKey({ ...troll, id: 'zugrat-raider' }));
+    expect(loadDraft(key, store)?.entry.id).toBe('zugrat-raider');
   });
 
   it('keeps a draft across a page load', () => {

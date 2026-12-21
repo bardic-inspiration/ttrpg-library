@@ -103,6 +103,39 @@ describe('submissions provider contract (local adapter)', () => {
     expect(await w.subs.resubmit(second.ok ? second.submission.id : '', { problems: 1 })).toEqual({ ok: false, code: 'problems' });
   });
 
+  it.each(['pending', 'changes_requested', 'rejected'] as const)('resubmit (%s) checkpoints the copy it sent, so later sends use it', async (status) => {
+    const w = world();
+    await savedEntry(w, 'Version one');
+    const first = await w.subs.submit(KEY.replace('troll', 'version-one'), OK);
+    const id = first.ok ? first.submission.id : '';
+    const key = first.ok ? first.submission.userEntryId : '';
+    w.as(sable);
+    if (status === 'changes_requested') await w.subs.comment(id, 'Change it.', true);
+    if (status === 'rejected') await w.subs.reject(id, 'No.');
+    w.as(pip);
+    await w.lib.autosave(key, slot('Version two', 'version-one'));
+    // A rejected entry whose id the library has taken since is renamed on the way.
+    const second = await w.subs.resubmit(id, { problems: 0, libraryIds: status === 'rejected' ? ['version-one'] : [] });
+    const sent = second.ok ? second.submission : (undefined as never);
+    expect(sent.userEntryId).toBe(status === 'rejected' ? `${key}-2` : key);
+    const kept = record(w, sent.userEntryId);
+    expect(kept.saved!.entry.name).toBe('Version two');
+    expect(kept.working).toBeNull();
+    await w.subs.withdraw(sent.id);
+    const again = await w.subs.submit(sent.userEntryId, OK);
+    expect(again.ok && again.submission.entry).toEqual(sent.entry);
+  });
+
+  it('a refused resubmit leaves both copies alone', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    await w.lib.autosave(KEY, slot('Working copy'));
+    const before = record(w);
+    await w.subs.resubmit(first.ok ? first.submission.id : '', { problems: 1 });
+    expect(record(w)).toEqual(before);
+  });
+
   it('submit again after a rejection starts the next version and keeps the rejected one', async () => {
     const w = world();
     await savedEntry(w);
@@ -221,13 +254,13 @@ describe('submissions provider contract (local adapter)', () => {
     expect(await w.subs.reject(id, 'x')).toEqual({ ok: false, code: 'guest' });
     // Sable's own submission.
     w.as(sable);
-    await savedEntry(w, 'Sable Troll');
+    await savedEntry(w);
     const own = await w.subs.submit(KEY, OK);
     const ownId = own.ok ? own.submission.id : '';
     expect(await w.subs.approve(ownId)).toEqual({ ok: false, code: 'own-submission' });
     expect(await w.subs.comment(ownId, 'Me', false)).toEqual({ ok: false, code: 'own-submission' });
     w.as(archivist);
-    await savedEntry(w, 'Archivist Troll');
+    await savedEntry(w);
     const mine = await w.subs.submit(KEY, OK);
     expect((await w.subs.approve(mine.ok ? mine.submission.id : '')).ok).toBe(true);
     expect(w.subs.getSnapshot().find((s) => s.id === ownId)!.status).toBe('pending');

@@ -16,7 +16,8 @@ import { fixtures } from '../create/helpers.ts';
 
 const troll = fixtures.find((f) => f.id === 'troll')!.entry;
 const slot = (entry: Entry, name = entry.name): Slot => ({ entry: { ...entry, name }, components: [] });
-const KEY = 'dnd-5e-2024/creature/troll';
+const BASE = 'dnd-5e-2024/creature/';
+const KEY = `${BASE}troll`;
 
 function memory(): StorageBackend & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -62,6 +63,45 @@ function contract(make: () => UserLibraryProvider) {
     expect(record.name).toBe('Troll King');
     expect(record.saved!.entry.name).toBe(troll.name);
     expect(entryStatus(record)).toEqual({ status: 'saved', unsaved: true });
+  });
+
+  it('the first save fixes the id from the name the draft has by then', async () => {
+    const p = make();
+    await p.autosave(`${BASE}zug`, slot({ ...troll, id: 'zug' }, 'Zug'));
+    await p.autosave(`${BASE}zug`, slot({ ...troll, id: 'zug' }, 'Zugrat Raider'));
+    const saved = await p.save(`${BASE}zug`);
+    expect(saved.ok && saved.entry).toMatchObject({ id: `${BASE}zugrat-raider`, entryId: 'zugrat-raider', working: null });
+    expect(p.getSnapshot().map((r) => r.id)).toEqual([`${BASE}zugrat-raider`]);
+    expect(p.getSnapshot()[0]!.saved!.entry.id).toBe('zugrat-raider');
+    // A later rename and save keeps the id, and writes the same record.
+    await p.autosave(`${BASE}zugrat-raider`, slot({ ...troll, id: 'zugrat-raider' }, 'Zugrat Chief'));
+    await p.save(`${BASE}zugrat-raider`);
+    expect(p.getSnapshot().map((r) => [r.id, r.name])).toEqual([[`${BASE}zugrat-raider`, 'Zugrat Chief']]);
+  });
+
+  it('a first save whose name’s id is taken gets -2, and forks of the draft follow it', async () => {
+    const p = make();
+    await p.autosave(`${BASE}zugrat`, slot({ ...troll, id: 'zugrat' }, 'Zugrat'));
+    await p.autosave(`${BASE}zug`, slot({ ...troll, id: 'zug' }, 'Zugrat'));
+    await p.fork(`${BASE}zug`);
+    await p.save(`${BASE}zug`);
+    const records = new Map(p.getSnapshot().map((r) => [r.id, r]));
+    expect([...records.keys()].sort()).toEqual([`${BASE}zug-fork`, `${BASE}zugrat`, `${BASE}zugrat-2`]);
+    expect(records.get(`${BASE}zug-fork`)!.forkOf).toBe(`${BASE}zugrat-2`);
+  });
+
+  it('a first save keeps the id of a fork, a published record, and a name too short for one', async () => {
+    const p = make();
+    await p.autosave(KEY, slot(troll));
+    await p.fork(KEY);
+    await p.autosave(`${KEY}-fork`, slot({ ...troll, id: 'troll-fork' }, 'Another name'));
+    await p.save(`${KEY}-fork`);
+    await p.autosave(`${BASE}live`, slot({ ...troll, id: 'live' }, 'Another name'));
+    await p.markPublished(`${BASE}live`, `${BASE}live`);
+    await p.save(`${BASE}live`);
+    await p.autosave(`${BASE}short`, slot({ ...troll, id: 'short' }, 'Zz'));
+    await p.save(`${BASE}short`);
+    expect(p.getSnapshot().map((r) => r.id).sort()).toEqual([`${BASE}live`, `${BASE}short`, KEY, `${KEY}-fork`]);
   });
 
   it('save with nothing to save changes nothing', async () => {
