@@ -41,7 +41,7 @@ export default function ReleaseBar({ user, submissions, releases, local }: Relea
       });
   const download = () => {
     if (!last) return;
-    const data = zip(releaseFiles(last.batch));
+    const data = zip(releaseFiles(last.batch, submissions));
     downloadFile({ name: `release-${last.release.id}.zip`, type: 'application/zip', data: new Blob([data], { type: 'application/zip' }) });
   };
   return (

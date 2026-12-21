@@ -4,6 +4,7 @@
 import { entryJson } from '#site/lib/create/meta.ts';
 import type { ZipFile } from '#site/exporters/zip.ts';
 import type { Entry } from '#site/lib/data/library.ts';
+import { isOf, refOf } from './status.ts';
 import type { Release, Submission } from './types.ts';
 
 /** Where an entry's file lives in the repository. */
@@ -20,17 +21,29 @@ export function latestRelease(submissions: readonly Submission[], releases: read
   return { release, batch: submissions.filter((s) => ids.has(s.id)) };
 }
 
-/** The release's files: each published snapshot's entry and components, and REMOVE.txt when anything was unpublished. */
-export function releaseFiles(batch: readonly Submission[]): ZipFile[] {
+/** The components of the version of `s`'s entry that the Library has until this release: its newest published one before `s`. */
+function publishedBefore(s: Submission, history: readonly Submission[]): Entry[] | undefined {
+  let found: Submission | undefined;
+  for (const o of history) if (o.status === 'published' && o.version < s.version && isOf(o, refOf(s)) && (!found || o.version > found.version)) found = o;
+  return found?.entry.components;
+}
+
+/**
+ * The release's files: each published snapshot's entry and components, and REMOVE.txt when a release leaves files behind:
+ * everything an unpublished entry had, and each component an update dropped or renamed. `history` is every submission.
+ */
+export function releaseFiles(batch: readonly Submission[], history: readonly Submission[] = batch): ZipFile[] {
   const encode = (text: string) => new TextEncoder().encode(text);
   const files: ZipFile[] = [];
   const removed: string[] = [];
   for (const s of batch) {
     if (s.status === 'unpublished') {
-      removed.push(contentPath({ ruleset: s.ruleset, type: s.type, id: s.entryId }), ...s.entry.components.map(contentPath));
+      removed.push(contentPath({ ruleset: s.ruleset, type: s.type, id: s.entryId }), ...(publishedBefore(s, history) ?? s.entry.components).map(contentPath));
       continue;
     }
     if (s.status !== 'published') continue;
+    const kept = new Set(s.entry.components.map(contentPath));
+    removed.push(...(publishedBefore(s, history) ?? []).map(contentPath).filter((path) => !kept.has(path)));
     for (const entry of [s.entry.entry, ...s.entry.components]) files.push({ name: contentPath(entry), data: encode(entryJson(entry)) });
   }
   if (removed.length > 0) files.push({ name: REMOVE_FILE, data: encode(`${removed.join('\n')}\n`) });

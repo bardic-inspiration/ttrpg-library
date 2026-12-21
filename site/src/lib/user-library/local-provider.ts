@@ -6,8 +6,8 @@ import { AUTH_SESSION_KEY } from '#site/lib/auth/local-provider.ts';
 import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
 import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
+import { assignIds } from '#site/lib/create/components.ts';
 import { idFor } from '#site/lib/create/meta.ts';
-import type { Entry } from '#site/lib/data/library.ts';
 import { USER_LIBRARY_EVENT, USER_LIBRARY_RENAMED_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
@@ -51,9 +51,12 @@ export function freeEntryId(records: Readonly<Records>, at: { ruleset: string; t
   return id;
 }
 
-/** A record under a new id: its key, `entryId`, and the entry in each slot follow it. */
+/** A slot's copy under a new id: its components' ids and the entry's refs to them follow (docs/site/create.md#saving). */
+const withId = (slot: Slot, id: string): Slot => assignIds({ ...slot.entry, id }, slot.components);
+
+/** A record under a new id: its key, `entryId`, and the entry and components in each slot follow it. */
 export function renamed(record: UserEntry, id: string): UserEntry {
-  const slot = (s: Slot | null): Slot | null => (s ? { ...s, entry: { ...s.entry, id } } : null);
+  const slot = (s: Slot | null): Slot | null => (s ? withId(s, id) : null);
   return { ...record, id: userEntryKey({ ...record, id }), entryId: id, working: slot(record.working), saved: slot(record.saved) };
 }
 
@@ -297,7 +300,7 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       let id = base;
       const taken = { ...held(found.ownerId), ...records };
       for (let n = 2; taken[userEntryKey({ ...found, id })]; n++) id = `${base}-${n}`;
-      const slot: Slot = structuredClone({ entry: { ...source.entry, id } as Entry, components: source.components });
+      const slot: Slot = structuredClone(withId(source, id));
       const record: UserEntry = {
         id: userEntryKey({ ...found, id }),
         ownerId: found.ownerId,

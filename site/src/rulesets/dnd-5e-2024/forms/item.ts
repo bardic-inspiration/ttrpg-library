@@ -4,10 +4,9 @@
 import type { Entry } from '#site/lib/data/library.ts';
 import type { ItemModifier, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
-import ItemForm from './item-form.tsx';
+import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from './item-sheet.tsx';
 import { pickStatBlocks } from './stat-block.ts';
-import { TARGETS, sectionOfMessage } from './targets.ts';
-import type { Draft, DraftMeta, FormModule } from './types.ts';
+import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
 /** Every property of the item's stats, as `item.schema.json` lists them. */
 export const ITEM_FIELDS = ['category', 'baseItem', 'rarity', 'rarityVariants', 'attunement', 'charges', 'spells', 'cursed', 'effect', 'modifiers', 'statBlocks'] as const;
@@ -62,11 +61,32 @@ export function toDraft(entry: Entry): Draft {
   };
 }
 
-/** The stats as written: what the form left empty goes, and a `varies` rarity keeps its variants while any other rarity drops them. */
+/**
+ * The stats as written: what the form left empty goes, a `varies` rarity with one variant saves as
+ * that variant's rarity with no `rarityVariants` and single modifier values, and any other rarity
+ * drops `rarityVariants`.
+ */
 export function toStats(stats: ItemStats): Record<string, unknown> {
   const pruned = (prune(stats) ?? {}) as Record<string, unknown> & Partial<ItemStats>;
   if (stats.attunement) pruned.attunement = { required: stats.attunement.required, ...(stats.attunement.required && stats.attunement.requirement ? { requirement: stats.attunement.requirement } : {}) };
-  if (pruned.rarity !== 'varies') delete pruned.rarityVariants;
+  const variants = Array.isArray(pruned.rarityVariants) ? pruned.rarityVariants : [];
+  if (pruned.rarity === 'varies' && variants.length === 1) {
+    pruned.rarity = variants[0]!.rarity;
+    delete pruned.rarityVariants;
+    if (Array.isArray(pruned.modifiers)) {
+      pruned.modifiers = pruned.modifiers.map((m) => {
+        const mod = m as unknown as Record<string, unknown>;
+        if (mod.byVariant && typeof mod.byVariant === 'object') {
+          const firstVal = Object.values(mod.byVariant as Record<string, number>)[0];
+          const { byVariant: _, ...rest } = mod;
+          return { ...rest, ...(firstVal !== undefined ? { value: firstVal } : {}) } as unknown as ItemModifier;
+        }
+        return m;
+      });
+    }
+  } else if (pruned.rarity !== 'varies') {
+    delete pruned.rarityVariants;
+  }
   if (!stats.cursed) delete pruned.cursed;
   return pruned;
 }
@@ -86,23 +106,46 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
-const module: FormModule = {
-  sections: [
-    { id: 'basics', label: 'Basics' },
-    { id: 'rarity', label: 'Rarity and attunement' },
-    { id: 'charges', label: 'Charges' },
-    { id: 'spells', label: 'Spells' },
-    { id: 'effect', label: 'Effect' },
-    { id: 'modifiers', label: 'Modifiers' },
-    { id: 'statBlocks', label: 'Stat blocks' },
-    { id: 'description', label: 'Description' },
-  ],
+/** The control path an item problem's message concerns, for margin problem links. */
+export function controlOf(message: string): string | undefined {
+  const statBlock = /^stats\.statBlocks\[(\d+)\]/.exec(message);
+  if (statBlock) return `statBlocks.${statBlock[1]}`;
+  if (/^stats\.statBlocks\b/.test(message)) return 'statBlocks.0';
+
+  const modifier = /^stats\.modifiers\[(\d+)\]/.exec(message);
+  if (modifier) return `modifiers.${modifier[1]}`;
+  if (/^stats\.modifiers\b/.test(message)) return 'modifiers.0';
+
+  const spell = /^stats\.spells\[(\d+)\]/.exec(message);
+  if (spell) return `spells.${spell[1]}`;
+  if (/^stats\.spells\b/.test(message)) return 'spells';
+
+  if (/^stats\.rarityVariants\b/.test(message)) return 'rarityVariants';
+  if (/^stats\.baseItem\b/.test(message)) return 'baseItem';
+  if (/^stats\.attunement\.requirement\b/.test(message)) return 'attunement.requirement';
+  if (/^stats\.attunement\b/.test(message)) return 'attunement';
+  if (/^stats\.charges\b/.test(message)) return 'charges';
+
+  const statField = /^stats\.(category|rarity|cursed|effect)\b/.exec(message);
+  if (statField) return statField[1];
+
+  const own = /^(name|summary|description|author)\b/.exec(message);
+  if (own) return own[1];
+  return undefined;
+}
+
+const module: PageFormModule = {
+  layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankItem(), rest: {} }),
   toDraft,
   toEntry,
-  target: TARGETS.item!,
-  sectionOf: (message) => sectionOfMessage('item', message),
-  Form: ItemForm,
+  controlOf,
+  takesParts: true,
+  Sheet: ItemSheet,
+  marginPanels: [
+    { id: 'rules', title: 'Rules data', Panel: ItemModifiersMargin },
+    { id: 'stat-blocks', title: 'Stat blocks', Panel: ItemStatBlocksMargin },
+  ],
 };
 
 export default module;

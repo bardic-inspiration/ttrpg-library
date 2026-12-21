@@ -29,6 +29,7 @@ import Callout from '#site/components/shared/Callout.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
 import RepeatList, { move } from '#site/components/shared/RepeatList.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
+import PageFormDemo from '#site/styleguide/PageFormDemo.tsx';
 
 const SRC = new URL('../../site/src/', import.meta.url).pathname;
 const SHARED = 'components/shared/';
@@ -448,5 +449,17 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(own('x.tsx', '<Button label={`Move action ${i} up`} />')).toEqual(['x.tsx builds a reorderable list']);
     const files = [...sources(join(SRC, 'components/create')), ...sources(join(SRC, 'rulesets/dnd-5e-2024/forms'))];
     expect(files.flatMap((file) => own(relative(SRC, file), readFileSync(file, 'utf8')))).toEqual([]);
+  });
+
+  it('renders the Page forms style guide sample with its sheet, margin, and primitives', () => {
+    const html = renderToString(h(PageFormDemo, {}));
+    expect(html).toContain('class="page-form"');
+    expect(html).toContain('class="sheet page-form__sheet"');
+    expect(html).toContain('class="page-margin"');
+    expect(html).toContain('role="spinbutton"');
+    expect(html).toContain('class="page-list-pick"');
+    expect(html).toContain('class="page-ability-chips"');
+    expect(html).toContain('class="page-entry-list"');
+    expect(html).toContain('class="page-rules-data"');
   });
 });

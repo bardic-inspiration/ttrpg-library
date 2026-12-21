@@ -585,6 +585,20 @@ caller styles it.
   `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the
   secondary ink. A page renders no `<kbd>` of its own; the scan above fails
   one.
+- **Page forms** (`site/src/components/create/page/`). Inline-editing primitives
+  for `layout: 'page'` create forms ([Page forms](create.md#page-forms)):
+  `PageForm` (the sheet in a `Sheet` beside the `Margin`, a single open editor
+  card, focus back to the line a card closes from, problem-link focus),
+  `EditText` (plain line or `RulesField` prose), `Scrub` (sideways drag,
+  ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
+  `CycleChip`, `AbilityChips`, `ListPick`, `RefPick` (a library ref by name),
+  `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
+  `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
+  and the cards and track the component types share: `StartingEquipmentCard`,
+  `FeatureCard`, `OptionCard`, and `LevelTrack`. They take their colours,
+  spacing, and type from the `--create-*` tokens, with `--create-accent` from
+  the type's category colour. Shown together in `/styleguide/` via
+  `PageFormDemo.tsx`.
 
 ## Where the rules live
 

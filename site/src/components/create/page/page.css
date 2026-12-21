@@ -1,0 +1,573 @@
+/* Page form layout and primitives (docs/site/create.md#page-forms), in the components layer. */
+@layer components {
+  .create-page--page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'page';
+    gap: var(--create-gap);
+  }
+
+  .page-form {
+    --create-accent: var(--accent);
+
+    grid-area: page;
+    display: grid;
+    grid-template-columns: var(--create-page-columns);
+    gap: var(--create-gap);
+    align-items: start;
+  }
+
+  /* The sheet is the shared Sheet, as on the detail page, with its rule in the type's accent. */
+  .page-form > .page-form__sheet {
+    border-block-start: var(--create-sheet-rule-width) solid var(--create-accent);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-form__sheet:focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Inline editable text and vocabulary pickers: printed value with a dotted underline. */
+  .page-edit-text {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-radius: 0;
+    padding: 0 var(--space-3xs);
+    min-inline-size: var(--space-l);
+    max-inline-size: 100%;
+    field-sizing: content;
+  }
+
+  .page-edit-text:hover,
+  .page-list-pick:hover {
+    background: color-mix(in srgb, var(--color-focus) var(--create-line-open-tint), transparent);
+  }
+
+  .page-edit-text::placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  /* A printed value not written yet: a line's or a part's placeholder. */
+  .page-placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .page-edit-text:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  .page-edit-text--prose {
+    border-bottom: none;
+    padding: 0;
+  }
+
+  .page-list-pick {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    padding: 0 var(--space-3xs);
+    cursor: pointer;
+  }
+
+  .page-list-pick:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  /* Scrubbable number / stepped value. */
+  .page-scrub {
+    display: inline-block;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    border-bottom: var(--border-width) dotted var(--color-control-border);
+    padding: 0 var(--space-3xs);
+    cursor: ew-resize;
+    user-select: none;
+  }
+
+  .page-scrub:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-bottom-color: var(--create-accent);
+  }
+
+  .page-scrub--editing {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--create-accent);
+    border-radius: var(--radius-control);
+    cursor: text;
+    user-select: text;
+    inline-size: var(--create-label-width);
+  }
+
+  /* Chips. */
+  .page-cycle-chip {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .page-ability-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-ability-chips__join {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  /* Editable line and editor card. */
+  .page-line {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /*
+   * The line's button reads as the sheet's own text: it wraps, keeps the text's font, and shows a quiet outline on hover
+   * and the accent while its card is open. The child selector outweighs the shared button's fixed height and nowrap.
+   */
+  .page-line > .page-line__trigger {
+    justify-content: flex-start;
+    text-align: start;
+    inline-size: calc(100% + 2 * var(--create-line-pad));
+    block-size: auto;
+    min-block-size: 0;
+    margin-inline: calc(-1 * var(--create-line-pad));
+    padding: var(--create-line-pad);
+    border-radius: var(--create-line-radius);
+    font: inherit;
+    color: inherit;
+    white-space: normal;
+  }
+
+  /* In running text the line has no box of its own: its button sits in the text, and its open card takes a line under it. */
+  .page-line--inline {
+    display: contents;
+  }
+
+  .page-line--inline > .page-line__trigger {
+    display: inline;
+    inline-size: auto;
+    margin-inline: 0;
+  }
+
+  .page-line > .page-line__trigger:hover:not(:disabled) {
+    background: transparent;
+    outline: var(--border-width) solid var(--color-rule-strong);
+  }
+
+  .page-line--open > .page-line__trigger,
+  .page-line--open > .page-line__trigger:hover:not(:disabled) {
+    outline: var(--border-width) solid var(--create-accent);
+    background: color-mix(in srgb, var(--create-accent) var(--create-line-open-tint), transparent);
+  }
+
+  .page-line > .page-line__trigger:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .page-line__content {
+    flex: 1 1 auto;
+    /* A table in the line scrolls within it rather than widening the page. */
+    min-inline-size: 0;
+  }
+
+  .page-editor-card {
+    background: var(--color-sheet);
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-radius: var(--create-card-radius);
+    box-shadow: var(--create-card-shadow);
+    padding: var(--space-s);
+    font-family: var(--font-body);
+    font-style: normal;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-editor-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-editor-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
+
+  .page-editor-card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-inline-end: auto;
+  }
+
+  /* Fields inside a card, and the rows and notes the sheets set inline. */
+  .page-card-fields {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .page-inline-row,
+  .page-inline-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .page-card-label {
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  .page-inline-note {
+    font-size: var(--text-small);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  /* A value typed into a cell of the sheet's tables: narrow, centred, and as wide as its text where the browser can size it. */
+  .page-form__sheet .data-table .page-edit-text {
+    inline-size: var(--create-cell-width);
+    min-inline-size: var(--create-cell-min);
+    text-align: center;
+  }
+
+  @supports (field-sizing: content) {
+    .page-form__sheet .data-table .page-edit-text {
+      inline-size: auto;
+    }
+  }
+
+  /* A wide table scrolls in its own box; its first column stays in view so each row keeps its level or name. */
+  .page-form__sheet .data-table :is(tbody th, tbody td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--sheet-bg);
+  }
+
+  .page-form__sheet .data-table thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+
+  /* A starting-equipment option's card: a row per item, its adds, and the gold. */
+  .page-starting-equipment__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .page-starting-equipment__row,
+  .page-starting-equipment__adds,
+  .page-starting-equipment__gp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .page-starting-equipment__count .page-edit-text,
+  .page-starting-equipment__gp .page-edit-text {
+    inline-size: var(--create-cell-width);
+  }
+
+  /* Repeating entry list and ghost add. */
+  .page-entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-ghost-add {
+    align-self: flex-start;
+    color: var(--color-text-muted);
+  }
+
+  /* Rules data editor. */
+  .page-rules-data {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-rules-data__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .page-rules-data__label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-secondary);
+  }
+
+  .page-rules-data__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .page-rules-data__field,
+  .page-rules-data__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .page-rules-data__list,
+  .page-rules-data__option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .page-rules-data__option {
+    border-inline-start: var(--border-width) solid var(--color-control-border);
+    padding-inline-start: var(--space-xs);
+  }
+
+  /* The class sheet's glance tiles wrap as flex items, so the last one spans the rest of its row and no empty cell shows. */
+  .facts.class-sheet__traits[data-layout='tiles'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    & > .facts__cell {
+      flex: 1 1 var(--glance-min-width);
+    }
+  }
+
+  /* Margin panels. */
+  .page-margin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .page-margin__panel {
+    background: var(--color-sheet);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    padding: var(--space-s);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .page-margin__heading {
+    margin: 0;
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-margin__empty {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .page-margin__problems {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  /* A problem's link wraps in the narrow margin: the list outweighs the shared button's fixed height and nowrap. */
+  .page-margin__problems .page-margin__problem {
+    text-align: start;
+    justify-content: flex-start;
+    block-size: auto;
+    min-block-size: 0;
+    padding-block: var(--space-3xs);
+    font-size: var(--text-small);
+    white-space: normal;
+  }
+
+  /* The margin's one-line fields take the panel's width. */
+  .page-margin__field .page-edit-text {
+    inline-size: 100%;
+    field-sizing: fixed;
+  }
+
+  .page-margin__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .page-margin__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .page-margin__label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-secondary);
+  }
+
+  /* A class's level track on a page form, quieter than the subclass page's hero track. */
+  .page-level-track {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .page-level-track__title {
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  .page-level-track__scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .page-level-track__cells,
+  .page-level-track__labels {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(var(--subclass-track-cell-min), 1fr));
+    gap: var(--space-3xs);
+  }
+
+  .page-level-track .page-level-track__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: var(--subclass-track-cell-height);
+    padding: 0;
+    border: none;
+    border-radius: var(--subclass-track-cell-radius);
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-cell-size);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    background: var(--subclass-track-neutral-bg);
+    color: var(--subclass-track-neutral-text);
+  }
+
+  .page-level-track .page-level-track__cell--subclass {
+    background: var(--subclass-track-subclass-bg);
+    color: var(--subclass-track-subclass-text);
+  }
+
+  .page-level-track .page-level-track__cell--class {
+    background: var(--subclass-track-class-bg);
+    color: var(--subclass-track-class-text);
+  }
+
+  .page-level-track .page-level-track__cell--stray {
+    outline: var(--border-width) dashed var(--create-accent);
+    outline-offset: calc(-1 * var(--border-width));
+  }
+
+  /* A level that holds a class feature, on the class form's subclass track. */
+  .page-level-track .page-level-track__cell--marked {
+    position: relative;
+  }
+
+  .page-level-track .page-level-track__cell--marked::after {
+    content: '';
+    position: absolute;
+    inset-block-end: var(--space-3xs);
+    inset-inline-start: 50%;
+    inline-size: var(--space-3xs);
+    block-size: var(--space-3xs);
+    border-radius: 50%;
+    background: currentcolor;
+    transform: translateX(-50%);
+  }
+
+  .page-level-track .page-level-track__cell:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .page-level-track__label {
+    min-inline-size: 0;
+    font-family: var(--font-ui);
+    font-size: var(--subclass-track-label-size);
+    color: var(--create-accent);
+    line-height: var(--leading-snug);
+    overflow-wrap: break-word;
+  }
+
+  .page-level-track__label--end {
+    text-align: end;
+  }
+
+  /* A class feature's card: its levels on one wrapping line. */
+  .page-feature-card__levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .page-feature-card__level {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+  }
+
+  .page-feature-card__level-word,
+  .page-feature__heading {
+    font-weight: var(--font-weight-strong);
+  }
+}

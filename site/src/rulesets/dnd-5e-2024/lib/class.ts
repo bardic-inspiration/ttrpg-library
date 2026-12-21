@@ -5,9 +5,10 @@
 // spell a `{ref:…}` token, so they render with the site's table style.
 
 import { anchorId } from '#lib/rules.ts';
-import { levelFeatures, levelOf } from '#rulesets/dnd-5e-2024/classes.ts';
+import { classSpell, levelFeatures, levelOf } from '#rulesets/dnd-5e-2024/classes.ts';
+import { isOfficial } from '#rulesets/module.ts';
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
-import type { ClassFeatureStats, ClassOptionStats, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
+import type { ClassFeatureStats, ClassOptionStats, ClassSpell, ClassStats, DerivedClass, LinkedClass, LinkedSubclassParent, SpellStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TocItem } from '#site/lib/entries/accordion.ts';
 import { present } from '#site/lib/entries/display.ts';
 import { renderInlineMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
@@ -429,6 +430,56 @@ export interface SpellListTab {
   spells: SpellListRow[];
 }
 
+/** One spell as a spell list's table prints it: its name and page, school, casting time, range, and tags (C, R, M). */
+export function spellRow(spell: ClassSpell, refs: TextRefs): SpellListRow {
+  return {
+    name: refs.names.get(spell.ref) ?? spell.ref,
+    href: hrefFor(refs, `${refs.ruleset}/${spell.ref}/`),
+    schoolKey: spell.school,
+    school: name('school', spell.school),
+    castingTime: spell.castingTime
+      ? present(spell.castingTime.note)
+        ? `${castingTimeBase(spell.castingTime)} ${spell.castingTime.note}`
+        : castingTimeBase(spell.castingTime)
+      : dash(),
+    range: spell.range ? formatRange(spell.range) : dash(),
+    tags: [
+      ...(spell.concentration ? [{ letter: 'C', label: sayText('class.spellTagConcentration') }] : []),
+      ...(spell.ritual ? [{ letter: 'R', label: sayText('class.spellTagRitual') }] : []),
+      ...(spell.material ? [{ letter: 'M', label: sayText('class.spellTagMaterial') }] : []),
+    ],
+  };
+}
+
+/**
+ * One library spell's row for a class create page's spell list (`data/<ruleset>/spell-rows.json`, docs/site.md#index-build):
+ * its printed row, plus what the list picks it by: its id, level, the classes it names, and whether it is official.
+ */
+export interface SpellRowRecord extends SpellListRow {
+  id: string;
+  level: number;
+  classes: string[];
+  official: boolean;
+}
+
+/** Each spell among `entries` as its spell-rows record, sorted by name: the class create page's whole library of spells. */
+export function spellRowRecords(entries: readonly { type: string; id: string; name: string; author?: unknown; stats: unknown }[], ruleset: string): SpellRowRecord[] {
+  const spells = entries.filter((e) => e.type === 'spell');
+  const refs: TextRefs = { names: new Map(spells.map((e) => [`spell/${e.id}`, e.name])), ruleset };
+  return spells
+    .map((e) => {
+      const stats = e.stats as SpellStats;
+      return {
+        id: e.id,
+        level: stats.level,
+        classes: stats.classes.map((c) => c.ref),
+        official: isOfficial(e),
+        ...spellRow(classSpell(`spell/${e.id}`, stats), refs),
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
 /** Per-level spell tabs and rows for the progressive-enhanced screen spell list. */
 export function spellListTabsData(derived: LinkedClass, refs: TextRefs): SpellListTab[] {
   return derived.spellList.map(({ level, spells }) => ({
@@ -437,23 +488,7 @@ export function spellListTabsData(derived: LinkedClass, refs: TextRefs): SpellLi
     sublabel: level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('class.spellTabLevelSublabel'),
     count: spells.length,
     tableLabel: level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }),
-    spells: spells.map((spell) => ({
-      name: refs.names.get(spell.ref) ?? spell.ref,
-      href: hrefFor(refs, `${refs.ruleset}/${spell.ref}/`),
-      schoolKey: spell.school,
-      school: name('school', spell.school),
-      castingTime: spell.castingTime
-        ? present(spell.castingTime.note)
-          ? `${castingTimeBase(spell.castingTime)} ${spell.castingTime.note}`
-          : castingTimeBase(spell.castingTime)
-        : dash(),
-      range: spell.range ? formatRange(spell.range) : dash(),
-      tags: [
-        ...(spell.concentration ? [{ letter: 'C', label: sayText('class.spellTagConcentration') }] : []),
-        ...(spell.ritual ? [{ letter: 'R', label: sayText('class.spellTagRitual') }] : []),
-        ...(spell.material ? [{ letter: 'M', label: sayText('class.spellTagMaterial') }] : []),
-      ],
-    })),
+    spells: spells.map((spell) => spellRow(spell, refs)),
   }));
 }
 

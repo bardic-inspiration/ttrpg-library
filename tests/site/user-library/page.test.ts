@@ -99,7 +99,7 @@ describe('what the page shows', () => {
   });
 
   it('offers a New link for every type with a create form', () => {
-    expect(creatableTypes(registry).map((t) => t.type)).toEqual(['creature', 'item', 'spell']);
+    expect(creatableTypes(registry).map((t) => t.type)).toEqual(['background', 'class', 'condition', 'creature', 'equipment', 'feat', 'item', 'species', 'spell', 'subclass']);
   });
 });
 

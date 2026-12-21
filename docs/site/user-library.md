@@ -18,6 +18,8 @@ for a signed-out reader), the ruleset, type, entry id, and the name of its newes
 - `saved`, the copy the author last saved, with `savedAt`.
 
 A slot is `{ entry, components }`: the entry and the component entries it owns, in order (empty for a type without components).
+Every change of a record's id (a first save, `fork`, a guest's move, a submission claiming a free id) moves the components' ids
+and the entry's refs to them ([create.md](create.md#saving)).
 A record also holds `forkOf` (the key it was forked from), `license` (`SITE_CONTENT_LICENSE`, `CC-BY-4.0`, the license
 [`LICENSE-CONTENT`](../../LICENSE-CONTENT) grants, unless the author picks another), and `publishedKey` once it is published. An
 entry's id is fixed at its first save: a record with no saved slot, submission, or `publishedKey`, and no `forkOf`, moves to the
@@ -120,7 +122,8 @@ toast says "Moved <n> drafts into your library" when any moved.
 
   Submit is disabled while the validator finds problems in the saved slot, and the line links "<n> problems" to the form;
   Resubmit and Submit again are disabled likewise for the slot they would send. The counts are the create page's checks
-  ([create.md](create.md#problems)), run on the page with the same `check.json` bundle (`use-problems.ts`).
+  ([create.md](create.md#problems)) on the entry and its components, with the errors found between the two (not those against
+  other entries, such as a subclass's class), run on the page with the same `check.json` bundle (`use-problems.ts`).
 - **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
   each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
   with these filters."
@@ -198,14 +201,16 @@ sends nothing.
 ### Reading a submission
 
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
-renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values and the form's
-preview paths, read-only. Authors open it from **View submitted version**; moderators from a queue row's name.
+renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values and, for a
+classic form, its preview paths, read-only. A type with a page template of its own (class, subclass, species) shows as the
+generic block, and each component follows as a generic block of its own. Authors open it from **View submitted version**; moderators from a queue row's name.
 
 - **Changes since**, a toggle for version 2 and later and for an update, compares the snapshot with the previous version's
   (`previousVersion`, whatever became of it) or, for an update, with the live entry from `data/<ruleset>/<type>/<id>.json`.
   The other side renders hidden, `linesOf`, `differingPaths`, and `markDiffering` mark the lines that differ, as the create
   page's compare does ([create.md](create.md#fork-and-compare)), and a line names their form sections: "Changes since v1:
-  Defense, Actions". A live entry that can't load says "The live entry couldn't be loaded" and leaves the toggle off.
+  Defense, Actions". A page form has no preview paths, so its changes are named by field, and a component that was added,
+  removed, or changed is named after them: "Changes since v1: Hit die, Rage". A live entry that can't load says "The live entry couldn't be loaded" and leaves the toggle off.
 - **An unpublish** shows the live entry with "Leaves the Library in the next release".
 - **The foot**, for a moderator whom `decideBlock` allows, holds Approve, Comment, and Reject; each closes the drawer and
   opens the same box on the queue row, with focus in it.
@@ -253,7 +258,7 @@ In the local scaffold `startRelease` publishes the batch at once: each new entry
 loses it on an unpublish (`markPublished`); and the release is marked `published`. **Download release** gives
 `release-<id>.zip` (`release-files.ts`, with the store-only `zip` exporter): `content/<ruleset>/<type>/<id>.json` for each published
 entry and component, written as the create page's Download writes them, and `REMOVE.txt` listing the files of unpublished
-entries, from which an admin can open a `manual/` pull request until the release job exists.
+entries and of components an update dropped or renamed, from which an admin can open a `manual/` pull request until the release job exists.
 
 In Your library a published entry's **View** opens `/<ruleset>/<type>/<entryId>/` when `library.json` has it, and otherwise reads
 "Not in this build yet"; the count line counts it, and the header's link to the published entries appears.

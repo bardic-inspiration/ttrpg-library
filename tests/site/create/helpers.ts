@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CheckBundle } from '#lib/check/bundle.ts';
+import { objectRefs } from '#lib/refs.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 
 const ROOT = process.cwd();
@@ -14,6 +15,18 @@ export const set1 = read('tests/fixtures/create/set-1.json') as { ruleset: strin
 export const fixtures = Object.entries(set1.ids).flatMap(([type, ids]) =>
   ids.map((id) => ({ type, id, entry: read('content', RULESET, type, `${id}.json`) as Entry })),
 );
+
+const COMPONENT_TYPES = new Set(['class-feature', 'class-option', 'species-trait']);
+
+/** Loads a parent entry's listed component files in the order its stats list them. */
+export function loadComponentsFor(parent: Entry): Entry[] {
+  return objectRefs(parent.stats)
+    .filter((ref) => COMPONENT_TYPES.has(ref.ref.split('/')[0]!))
+    .map((ref) => {
+      const [type, id] = ref.ref.split('/') as [string, string];
+      return read('content', RULESET, type, `${id}.json`) as Entry;
+    });
+}
 
 /** The check bundle `data/<ruleset>/check.json` serves, built from the same files. */
 export function checkBundle(): CheckBundle {

@@ -65,7 +65,12 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
         const names = new Set(library.filter((r) => r.ruleset === slot.entry.ruleset && r.type === slot.entry.type && r.id !== slot.entry.id).map((r) => r.name));
         let n: number;
         try {
-          n = draftProblems(slot.entry, { ...context, names }).length;
+          const found = draftProblems(slot.entry, { ...context, names }, [], slot.components);
+          // What the validator finds between a parent and its own parts fails the release too, so those errors count.
+          // Refs to other entries (a subclass's class) aren't loaded here.
+          const errors = (issues: typeof found) => issues.filter((issue) => issue.level === 'error').length;
+          const linked = slot.components.length > 0 ? errors(draftProblems(slot.entry, { ...context, names }, [], slot.components, [])) - errors(found) : 0;
+          n = found.length + linked;
         } catch {
           n = 1;
         }

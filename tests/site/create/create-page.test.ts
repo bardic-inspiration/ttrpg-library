@@ -1,0 +1,164 @@
+// @vitest-environment happy-dom
+// The create page on a blank draft (docs/site/create.md#the-create-page): suggestions read a draft whose empty fields
+// were pruned, and a suggestion that fails can't stop the form.
+import { h, render } from 'preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import type { Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import CreatePage from '#site/components/create/CreatePage.tsx';
+import { objectRefs } from '#lib/refs.ts';
+import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { getUserLibraryProvider, resetUserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import * as suggestions from '#site/lib/create/suggestions.ts';
+import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
+import type { DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
+import { checkBundle, loadComponentsFor, read, RULESET } from './helpers.ts';
+
+const tables = read('rulesets', RULESET, 'tables.json') as Tables;
+
+const meta = (type: string): DraftMeta => ({ ruleset: RULESET, type, id: 'blank', author: 'tester', meta: { createdAt: '2026-12-21', source: { kind: 'user' } } });
+
+describe('every form’s blank draft', () => {
+  it.each(Object.keys(forms))('%s: suggests without throwing', (type) => {
+    const form = forms[type]!;
+    const draft = form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} };
+    const entry = form.toEntry(draft, meta(type));
+    expect(() =>
+      suggestions.suggestionsFor(type, entry.stats, { balance: balance as Balance, tables, rows: {}, exclude: [] }),
+    ).not.toThrow();
+  });
+});
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 300));
+let root: HTMLDivElement | undefined;
+
+afterEach(() => {
+  if (root) {
+    render(null, root);
+    root.remove();
+    root = undefined;
+  }
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+async function openBlankSpell(): Promise<HTMLDivElement> {
+  const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [] };
+  vi.stubGlobal('fetch', async (url: string) => {
+    const file = files[url.split('/').pop()!] ?? { rows: [] };
+    return new Response(JSON.stringify(file), { status: 200 });
+  });
+  root = document.createElement('div');
+  document.body.appendChild(root);
+  render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'spell', form: 'spell', template: 'spell-card', label: 'Spell' }), root);
+  for (let i = 0; i < 20 && !root.querySelector('.create-header'); i++) await flush();
+  await flush();
+  return root;
+}
+
+async function typeName(el: HTMLElement, name: string) {
+  const input = el.querySelector<HTMLInputElement>('[data-control-path="name"]')!;
+  input.value = name;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+}
+
+const count = (el: HTMLElement) => Number(el.querySelector('.create-header__problems')!.textContent!.replace(/\D+/g, ''));
+
+describe('a blank spell on the create page', () => {
+  it('takes a name, and its title and problems follow', async () => {
+    const el = await openBlankSpell();
+    const before = count(el);
+    await typeName(el, 'Mossfire');
+    expect(el.querySelector('.create-header__name')!.textContent).toBe('Mossfire');
+    expect(count(el)).toBeLessThan(before);
+  });
+
+  it('keeps working when a suggestion fails', async () => {
+    vi.spyOn(suggestions, 'suggestionsFor').mockImplementation(() => {
+      throw new Error('no suggestion');
+    });
+    const el = await openBlankSpell();
+    await typeName(el, 'Mossfire');
+    expect(el.querySelector('.create-header__name')!.textContent).toBe('Mossfire');
+  });
+});
+
+describe('a copy whose parts can’t load', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('says so instead of opening without them', async () => {
+    window.history.replaceState(null, '', '/?from=warlock');
+    const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [], 'warlock.json': read('content', RULESET, 'class', 'warlock.json') };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const name = url.split('/').pop()!;
+      if (name === 'warlock.components.json') return new Response('', { status: 500 });
+      return new Response(JSON.stringify(files[name] ?? { rows: [] }), { status: 200 });
+    });
+    root = document.createElement('div');
+    document.body.appendChild(root);
+    render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'class', form: 'class', template: 'generic', label: 'Class' }), root);
+    for (let i = 0; i < 20 && !root.querySelector('.create-header, [role="alert"]'); i++) await flush();
+    expect(root.querySelector('.create-header')).toBeNull();
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('parts couldn’t load');
+  });
+});
+
+describe('a class copy’s autosave', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+    window.localStorage.clear();
+    resetUserLibraryProvider();
+    resetAuthProvider();
+  });
+
+  const original = read('content', RULESET, 'class', 'warlock.json') as Entry;
+  async function openCopy() {
+    window.history.replaceState(null, '', '/?from=warlock');
+    const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [], 'spell-rows.json': [], 'warlock.json': original, 'warlock.components.json': loadComponentsFor(original) };
+    vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(files[url.split('/').pop()!] ?? { rows: [] })));
+    root = document.createElement('div');
+    document.body.appendChild(root);
+    render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'class', form: 'class', template: 'generic', label: 'Class' }), root);
+    for (let i = 0; i < 40 && !root.querySelector('.page-form'); i++) await flush();
+    return root;
+  }
+  const stored = () => getUserLibraryProvider().getSnapshot()[0]?.working;
+  const ids = () => {
+    const slot = stored()!;
+    return { id: slot.entry.id, parts: slot.components.map((c) => c.id), refs: objectRefs(slot.entry.stats).map((r) => r.ref).filter((r) => r.startsWith('class-')) };
+  };
+  const follows = (id: string) => {
+    const got = ids();
+    expect(got.id).toBe(id);
+    expect(got.parts).toHaveLength(loadComponentsFor(original).length);
+    expect(got.parts.every((part) => part.startsWith(`${id}-`))).toBe(true);
+    expect(got.refs.map((r) => r.split('/')[1]!).sort()).toEqual([...got.parts].sort());
+  };
+
+  it('keeps the class’s features', async () => {
+    const el = await openCopy();
+    await typeName(el, 'Sparker');
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+    follows('warlock-copy');
+  }, 15000);
+
+  it('keeps them when the page is left before the autosave', async () => {
+    const el = await openCopy();
+    await typeName(el, 'Sparker');
+    window.dispatchEvent(new Event('pagehide'));
+    follows('warlock-copy');
+  }, 15000);
+
+  it('writes the signed-in username as the author, in a locked field', async () => {
+    await getAuthProvider().signIn({ username: 'pip', password: 'demo' });
+    const el = await openCopy();
+    const author = el.querySelector<HTMLInputElement>('.page-margin [data-control-path="author"]')!;
+    expect(author.value).toBe('pip');
+    expect(author.readOnly).toBe(true);
+    await typeName(el, 'Sparker');
+    window.dispatchEvent(new Event('pagehide'));
+    expect([stored()!.entry, ...stored()!.components].map((e) => e.author)).toEqual(Array(stored()!.components.length + 1).fill('pip'));
+  }, 15000);
+});

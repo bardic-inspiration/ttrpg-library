@@ -10,6 +10,7 @@ import { LITERALS, literalMessage } from '#rulesets/dnd-5e-2024/checks.ts';
 import { attackBonus, deriveDamage, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
 import { findTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { Ability, DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import type { TextRefs } from '#site/lib/entries/markdown.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 import { matchRank } from '#site/lib/search/search.ts';
 import type { RefHit, TokenItem } from '#site/components/shared/RulesTextEditor.tsx';
@@ -39,16 +40,27 @@ export function refChoices(query: string, records: LibraryName[], rules: LookupE
 
 /** Whether `@` can insert the ref `body` (`ref:<type>/<id>`, without a zone). */
 export function refInsertable(body: string, records: LibraryName[], rules: LookupEntry[]): boolean {
-  const key = body.replace(/^ref:/, '').replace(/#.*$/, '');
+  const key = body.replace(/^ref:/, '').replace(/\s+.*$/, '').replace(/#.*$/, '');
   return records.some((r) => `${r.type}/${r.id}` === key) || rules.some((r) => r.key === key);
+}
+
+/** Every ref target's name by `<type>/<id>`: the rules primitives and the library's entries. */
+function namesByKey(records: LibraryName[], rules: LookupEntry[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const r of rules) names.set(r.key, r.name);
+  for (const r of records) names.set(`${r.type}/${r.id}`, r.name);
+  return names;
 }
 
 /** The name a ref chip shows: the entry's or rule's own name. */
 export function refNames(records: LibraryName[], rules: LookupEntry[]): (body: string) => string | undefined {
-  const names = new Map<string, string>();
-  for (const r of rules) names.set(r.key, r.name);
-  for (const r of records) names.set(`${r.type}/${r.id}`, r.name);
+  const names = namesByKey(records, rules);
   return (body) => names.get(body.replace(/^ref:/, '').replace(/#.*$/, ''));
+}
+
+/** The refs a page form's printed lines read: each as its target's name, with no link, since a line is its card's button. */
+export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: string): TextRefs {
+  return { names: namesByKey(records, rules), ruleset, plain: true };
 }
 
 // --- Tokens ------------------------------------------------------------------------------------------------------------------

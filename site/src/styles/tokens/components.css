@@ -1102,7 +1102,9 @@
 @layer tokens {
   :root {
     --create-rail-width: 10rem;
+    --create-page-margin-width: 18rem;
     --create-columns: var(--create-rail-width) minmax(0, 1fr) minmax(0, 1fr);
+    --create-page-columns: minmax(0, 1fr) var(--create-page-margin-width);
     --create-areas: 'head head head' 'neighbours neighbours neighbours' 'rail form preview';
     --create-bar-display: none;
     --create-header-wrap: wrap;
@@ -1124,6 +1126,16 @@
     --create-bar-z: calc(var(--z-floating) - 1);
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
+    /* The page forms (docs/site/create.md#page-forms): the sheet's rule in the type's accent, a printed line's hover and open
+       states, an open card's ground, and a value typed into a table cell. */
+    --create-sheet-rule-width: var(--stroke-thick);
+    --create-line-radius: var(--radius-tag);
+    --create-line-pad: var(--space-3xs);
+    --create-line-open-tint: 7%;
+    --create-card-radius: var(--radius-popover);
+    --create-card-shadow: var(--shadow-float);
+    --create-cell-width: 6ch;
+    --create-cell-min: 2ch;
     --suggest-strip-height: 0.75rem;
     --suggest-dot-size: 0.25rem;
     --suggest-you-size: 0.5rem;
@@ -1133,6 +1145,7 @@
   @media (width <= 51.25rem) {
     :root {
       --create-columns: minmax(0, 1fr);
+      --create-page-columns: minmax(0, 1fr);
       --create-areas: 'head' 'bar' 'preview' 'form' 'rail' 'neighbours';
       --create-header-repeat-display: none;
       --create-name-basis: 6rem;

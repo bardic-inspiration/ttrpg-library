@@ -7,19 +7,21 @@ export interface AuthorFieldProps {
   /** What a guest typed. */
   guestAuthor: string;
   onInput: (value: string) => void;
+  /** Control path for a page form's problem link. */
+  path?: string;
 }
 
 /** The author an entry is written with: the username when signed in, else what the guest typed. */
 export const authorFor = (user: Pick<UserProfile, 'username'> | null, guestAuthor: string): string => (user ? user.username : guestAuthor);
 
-export default function AuthorField({ user, guestAuthor, onInput }: AuthorFieldProps) {
+export default function AuthorField({ user, guestAuthor, onInput, path }: AuthorFieldProps) {
   return (
     <label class="create-field">
       <span class="create-field__label">Author</span>
       {user ? (
-        <input type="text" value={user.username} readOnly aria-describedby="create-author-note" />
+        <input type="text" value={user.username} readOnly aria-describedby="create-author-note" data-control-path={path} />
       ) : (
-        <input type="text" value={guestAuthor} onInput={(event) => onInput(event.currentTarget.value)} />
+        <input type="text" value={guestAuthor} data-control-path={path} onInput={(event) => onInput(event.currentTarget.value)} />
       )}
       {user && (
         <span id="create-author-note" class="create-field__note">

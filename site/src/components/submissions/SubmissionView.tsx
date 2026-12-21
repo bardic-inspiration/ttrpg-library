@@ -5,6 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
+import { objectRefs } from '#lib/refs.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
 import { differingPaths, linesOf, markDiffering } from '#site/lib/create/compare.ts';
 import { loadLookups } from '#site/lib/create/lookups.ts';
@@ -15,9 +16,9 @@ import { templateFor } from '#site/lib/entries/template.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import type { Lookups } from '#site/lib/rules/lookups.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
-import { previousVersion } from '#site/lib/submissions/view.ts';
+import { changedFields, changedParts, previousVersion } from '#site/lib/submissions/view.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
+import { STAT_BLOCK_CONFIGS, type StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import StatBlockView from '../templates/StatBlockView.tsx';
 import Button from '../shared/Button.tsx';
 import { Toggle } from '../shared/Controls.tsx';
@@ -25,7 +26,8 @@ import Dialog from '../shared/Dialog.tsx';
 import './submissions.css';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule }>('@library/rulesets/*/index.ts');
-const formModules = import.meta.glob<{ forms: Record<string, FormModule> }>('../../rulesets/*/forms/index.ts');
+// Each form module is its own file, `forms/<form key>.ts`, as the create page loads them.
+const formModules = import.meta.glob<{ default: FormModule }>('../../rulesets/*/forms/*.ts');
 const find = <T,>(globbed: Record<string, T>, ruleset: string, tail: string): T | undefined => Object.entries(globbed).find(([path]) => path.includes(`/${ruleset}/${tail}`))?.[1];
 
 /** The frame's breakpoint: below it the view rises from the bottom. */
@@ -57,14 +59,30 @@ export interface SubmissionViewProps {
 export const viewTitle = (s: Pick<Submission, 'version' | 'ownerUsername'>): string => `Review mode · v${s.version} by @${s.ownerUsername}`;
 
 interface Loaded {
-  ruleset: string;
+  /** The ruleset and form key these were loaded for. */
+  key: string;
   module: RulesetModule;
   lookups: Lookups;
-  forms: Record<string, FormModule>;
+  form: FormModule | undefined;
 }
 
 /** What Changes since compares with: the previous version's snapshot, or the live entry. */
-type Other = { state: 'none' } | { state: 'loading' } | { state: 'failed' } | { state: 'ready'; entry: Entry; label: string };
+type Other = { state: 'none' } | { state: 'loading' } | { state: 'failed' } | { state: 'ready'; entry: Entry; components: Entry[]; label: string };
+
+/** A live entry and, when it lists any, its components, from the build's data files. */
+async function loadLive(base: string, s: Submission): Promise<{ entry: Entry; components: Entry[] }> {
+  const at = `${base}data/${s.ruleset}/${s.type}/${s.entryId}`;
+  const get = async <T,>(url: string): Promise<T> => {
+    const res = await fetchFresh(url);
+    if (!res.ok) throw new Error('no live entry');
+    return (await res.json()) as T;
+  };
+  const entry = await get<Entry>(`${at}.json`);
+  const file = await find(rulesetModules, s.ruleset, 'index.ts')?.();
+  const types: string[] = (file?.ruleset.definition.components ?? []).map((c) => c.type);
+  const listed = objectRefs(entry.stats).some(({ ref }) => types.includes(ref.split('/')[0]!));
+  return { entry, components: listed ? await get<Entry[]>(`${at}.components.json`) : [] };
+}
 
 /** A differing line's name: its form section's label, each once, in order. */
 export const changedNames = (paths: Iterable<string>, sections: readonly { id: string; label: string }[]): string[] => {
@@ -82,31 +100,34 @@ export default function SubmissionView({ base, submission, submissions = [], onC
   const otherRef = useRef<HTMLDivElement>(null);
   const ruleset = submission?.ruleset;
   const config = submission ? registry[submission.ruleset]?.types[submission.type] : undefined;
-  const form = loaded && typeof config?.form === 'string' ? loaded.forms[config.form] : undefined;
+  const formKey = typeof config?.form === 'string' ? config.form : undefined;
+  const key = `${ruleset}/${formKey}`;
+  const form = loaded?.key === key ? loaded.form : undefined;
+  // Only a classic form has preview lines to mark; a page form's changes are named by field.
+  const classic = form && form.layout !== 'page' ? form : undefined;
   const previous = submission ? previousVersion(submission, submissions) : undefined;
   const live = submission?.kind === 'update' || submission?.kind === 'unpublish';
   const comparable = submission !== undefined && submission.kind !== 'unpublish' && (submission.kind === 'update' || previous !== undefined);
 
   useEffect(() => {
-    if (!ruleset || loaded?.ruleset === ruleset) return;
+    if (!ruleset || loaded?.key === key) return;
     const loadModule = find(rulesetModules, ruleset, 'index.ts');
     if (!loadModule) return setFailed(true);
-    const loadForms = find(formModules, ruleset, 'forms/index.ts');
-    Promise.all([loadModule(), loadLookups(base, ruleset), loadForms ? loadForms().then((f) => f.forms) : Promise.resolve({})])
-      .then(([file, lookups, forms]) => setLoaded({ ruleset, module: file.ruleset, lookups, forms }))
+    const loadForm = formKey ? find(formModules, ruleset, `forms/${formKey}.ts`) : undefined;
+    Promise.all([loadModule(), loadLookups(base, ruleset), loadForm?.()])
+      .then(([file, lookups, formFile]) => setLoaded({ key, module: file.ruleset, lookups, form: formFile?.default }))
       .catch(() => setFailed(true));
-  }, [ruleset, base]);
+  }, [key, base]);
 
   // A new submission starts with Changes since off; the live entry loads for an update or an unpublish.
   useEffect(() => {
     setComparing(false);
     setChanged(undefined);
     if (!submission) return setOther({ state: 'none' });
-    if (!live) return setOther(previous ? { state: 'ready', entry: previous.entry.entry, label: `v${previous.version}` } : { state: 'none' });
+    if (!live) return setOther(previous ? { state: 'ready', ...previous.entry, label: `v${previous.version}` } : { state: 'none' });
     setOther({ state: 'loading' });
-    fetchFresh(`${base}data/${submission.ruleset}/${submission.type}/${submission.entryId}.json`)
-      .then((res) => (res.ok ? (res.json() as Promise<Entry>) : Promise.reject(new Error('no live entry'))))
-      .then((entry) => setOther({ state: 'ready', entry, label: 'the live entry' }))
+    loadLive(base, submission)
+      .then((found) => setOther({ state: 'ready', ...found, label: 'the live entry' }))
       .catch(() => setOther({ state: 'failed' }));
   }, [submission?.id]);
 
@@ -121,11 +142,14 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     }
     const paths = differingPaths(linesOf(shown), linesOf(against));
     markDiffering(shown, paths);
-    setChanged(changedNames(paths, form?.sections ?? []));
+    const own = classic ? changedNames(paths, classic.sections) : changedFields(other.entry, submission!.entry.entry);
+    setChanged([...own, ...changedParts(other.components, submission!.entry.components)]);
   }, [comparing, other, loaded, submission?.id]);
 
-  const template = config ? (templateFor(config.template) as StatBlockName) : undefined;
-  const render = (entry: Entry) => {
+  // A type with a page template of its own, such as a class, shows as the generic block: that page is built, not drawn here.
+  const named = config ? templateFor(config.template) : undefined;
+  const template = named && (Object.hasOwn(STAT_BLOCK_CONFIGS, named) ? (named as StatBlockName) : 'generic');
+  const render = (entry: Entry, parts: readonly Entry[] = []) => {
     if (!loaded || !template) return null;
     let derived: Record<string, unknown> = {};
     try {
@@ -135,16 +159,24 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     }
     let target: Omit<PreviewTarget, 'active'> | undefined;
     try {
-      target = form?.target?.(entry);
+      target = classic?.target?.(entry);
     } catch {
       target = undefined;
     }
-    return <StatBlockView template={template} entry={entry} derived={derived} refs={{ names: new Map(), ruleset: entry.ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target: target as PreviewTarget })} />;
+    const refs = { names: new Map(parts.map((p) => [`${p.type}/${p.id}`, p.name])), ruleset: entry.ruleset, plain: true };
+    return (
+      <>
+        <StatBlockView template={template} entry={entry} derived={derived} refs={refs} lookups={loaded.lookups} module={loaded.module} {...(target && { target: target as PreviewTarget })} />
+        {parts.map((part) => (
+          <StatBlockView key={`${part.type}/${part.id}`} template="generic" entry={part} derived={{}} refs={refs} lookups={loaded.lookups} module={loaded.module} level={3} />
+        ))}
+      </>
+    );
   };
 
   const titleId = 'submission-view-title';
   const unpublish = submission?.kind === 'unpublish';
-  const shownEntry = unpublish && other.state === 'ready' ? other.entry : submission?.entry.entry;
+  const shown = unpublish && other.state === 'ready' ? other : submission?.entry;
   return (
     <Dialog
       id="submission-view"
@@ -187,11 +219,11 @@ export default function SubmissionView({ base, submission, submissions = [], onC
           ) : (
             <>
               <div ref={shownRef} class="submission-view__entry">
-                {shownEntry && render(shownEntry)}
+                {shown && render(shown.entry, shown.components)}
               </div>
               {comparing && other.state === 'ready' && (
                 <div ref={otherRef} hidden>
-                  {render(other.entry)}
+                  {render(other.entry, other.components)}
                 </div>
               )}
             </>

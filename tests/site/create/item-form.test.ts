@@ -1,8 +1,8 @@
 // The item form (docs/site/create.md#the-item-form): every schema property has a control, a blank item is valid once
-// written, and an edit reaches the preview's printed line.
+// written, one-variant rarity collapses on save, and spell links in Stat blocks open the Spells card.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import registryJson from '@library/config/types.json' with { type: 'json' };
@@ -11,18 +11,21 @@ import { checkEntry } from '#lib/check/index.ts';
 import { contextFromBundle } from '#lib/check/bundle.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
+import PageForm from '#site/components/create/page/PageForm.tsx';
+import { PageFormContext } from '#site/components/create/page/context.ts';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import { entryNames, loadEntries, refPaths, rulesetModule } from '#site/lib/data/library.ts';
 import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
-import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
+import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS, controlOf } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
-import ItemForm from '#site/rulesets/dnd-5e-2024/forms/item-form.tsx';
+import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import type { PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle } from './helpers.ts';
 
-const form = forms.item!;
+const form = forms.item! as PageFormModule;
 const read = (path: string) => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
 const schema = read('rulesets/dnd-5e-2024/schemas/item.schema.json') as { properties: Record<string, any> };
 const entryOf = (id: string) => read(`content/dnd-5e-2024/item/${id}.json`);
@@ -39,6 +42,21 @@ const preview = (stats: ItemStats) => {
   const derived = ruleset.derive('item', entry.stats as never) as never;
   return renderToString(h(StatBlockView, { template, entry, derived, refs: { names, ruleset: 'dnd-5e-2024', paths: refPaths(rules, all) }, lookups, module: rulesetModule('dnd-5e-2024') }));
 };
+
+const renderPage = (draft: ReturnType<typeof form.toDraft>) =>
+  renderToString(
+    h(PageForm, {
+      form,
+      type: 'item',
+      draft,
+      onChange: () => {},
+      author: 'test',
+      onAuthorChange: () => {},
+      problems: [],
+      phone: false,
+      library: [],
+    }),
+  );
 
 describe('the item form model', () => {
   it('lists every property of the schema and of its parts', () => {
@@ -58,36 +76,76 @@ describe('the item form model', () => {
     expect(checkEntry(form.toEntry(draft, { ...meta, id: 'test-charm' }), context).filter((issue) => issue.level === 'error')).toEqual([]);
   });
 
-  it('renders every section on an opened item', () => {
+  it('renders the sheet and both margin panels on opened items', () => {
     for (const id of ['weapon-1-2-or-3', 'figurine-of-wondrous-power']) {
-      const html = renderToString(h(ItemForm, { draft: form.toDraft(entryOf(id)), onChange: () => {}, library: [] }));
-      for (const section of form.sections) expect(html, `${id} ${section.id}`).toContain(`id="create-${section.id}"`);
+      const html = renderPage(form.toDraft(entryOf(id)));
+      expect(html, id).toContain('class="page-form"');
+      expect(html, id).toContain('Rules data');
+      expect(html, id).toContain('Stat blocks');
     }
   });
-});
 
-describe('on/off choices', () => {
-  const html = (d: unknown) => renderToString(h(ItemForm, { draft: d as never, onChange: () => {}, library: [] }));
-  const state = (out: string, label: string) => new RegExp(`role="switch"[^>]*aria-checked="(true|false)"[^>]*>(?:(?!</button>).)*${label}`, 's').exec(out)?.[1];
-
-  it('shows the optional groups as switches that follow the draft', () => {
-    const draft = form.toDraft(weapon);
-    const plain = { ...draft, stats: { ...(draft.stats as ItemStats), charges: undefined, baseItem: undefined } };
-    const charged = { ...draft, stats: { ...(draft.stats as ItemStats), charges: { max: 3 } } };
-    expect(state(html(plain), 'Has charges')).toBe('false');
-    expect(state(html(charged), 'Has charges')).toBe('true');
-    expect(state(html(plain), 'Built on equipment')).toBe('false');
-    expect(html(plain)).not.toContain('create-charges-on');
+  it('maps item problem messages to control paths', () => {
+    expect(controlOf('stats.statBlocks[0].name: required')).toBe('statBlocks.0');
+    expect(controlOf('stats.modifiers[1].value: must be number')).toBe('modifiers.1');
+    expect(controlOf('stats.spells[0].spell: required')).toBe('spells.0');
+    expect(controlOf('stats.rarityVariants: must have 2')).toBe('rarityVariants');
+    expect(controlOf('stats.charges.max: required')).toBe('charges');
+    expect(controlOf('stats.effect: required')).toBe('effect');
+    expect(controlOf('name: required')).toBe('name');
   });
 });
 
-describe('editing through the form', () => {
-  it('shows the variants only for a varies rarity, and drops them for another', () => {
+describe('one-variant rarity', () => {
+  it('saves a varies draft with one Uncommon variant as uncommon with no rarityVariants and single modifier values', () => {
     const draft = form.toDraft(weapon);
-    const html = (d: typeof draft) => renderToString(h(ItemForm, { draft: d, onChange: () => {}, library: [] }));
-    expect(html(draft)).toContain('aria-label="Rarity variants"');
-    const fixed = { ...draft, stats: { ...(draft.stats as ItemStats), rarity: 'rare' } };
-    expect(html(fixed)).not.toContain('aria-label="Rarity variants"');
+    const stats = draft.stats as ItemStats;
+    const single = {
+      ...draft,
+      stats: {
+        ...stats,
+        rarity: 'varies' as const,
+        rarityVariants: [{ rarity: 'uncommon', variant: '+1' }],
+        modifiers: [{ kind: 'attack-bonus' as const, byVariant: { '+1': 1, '+2': 2 } }],
+      },
+    };
+    const saved = form.toEntry(single, meta).stats as Record<string, unknown>;
+    expect(saved.rarity).toBe('uncommon');
+    expect(saved).not.toHaveProperty('rarityVariants');
+    expect(saved.modifiers).toEqual([{ kind: 'attack-bonus', value: 1 }]);
+
+    const html = renderPage(single);
+    expect(html).toContain('Uncommon when saved');
+    expect(html).toContain('one variant: saved as Uncommon');
+  });
+
+  it('saves a varies draft with two variants as varies with both rarityVariants and byVariant values', () => {
+    const draft = form.toDraft(weapon);
+    const stats = draft.stats as ItemStats;
+    const two = {
+      ...draft,
+      stats: {
+        ...stats,
+        rarity: 'varies' as const,
+        rarityVariants: [
+          { rarity: 'uncommon', variant: '+1' },
+          { rarity: 'rare', variant: '+2' },
+        ],
+        modifiers: [{ kind: 'attack-bonus' as const, byVariant: { '+1': 1, '+2': 2 } }],
+      },
+    };
+    const saved = form.toEntry(two, meta).stats as Record<string, unknown>;
+    expect(saved.rarity).toBe('varies');
+    expect(saved.rarityVariants).toEqual([
+      { rarity: 'uncommon', variant: '+1' },
+      { rarity: 'rare', variant: '+2' },
+    ]);
+    expect(saved.modifiers).toEqual([{ kind: 'attack-bonus', byVariant: { '+1': 1, '+2': 2 } }]);
+  });
+
+  it('drops rarityVariants when rarity is not varies', () => {
+    const draft = form.toDraft(weapon);
+    const fixed = { ...draft, stats: { ...(draft.stats as ItemStats), rarity: 'rare' as const } };
     expect(form.toEntry(fixed, meta).stats).not.toHaveProperty('rarityVariants');
   });
 
@@ -98,5 +156,64 @@ describe('editing through the form', () => {
     const html = preview(edited);
     expect(html).toContain('(+9)');
     expect(html).not.toContain('(+1)');
+  });
+});
+
+describe('spell links in the Stat blocks panel', () => {
+  it('renders each item spell as a link that opens the Spells card on that spell', () => {
+    const draft = {
+      ...form.blank!(),
+      name: 'Wand of Testing',
+      summary: 'A wand.',
+      stats: {
+        ...(form.blank!().stats as ItemStats),
+        spells: [
+          { spell: { ref: 'spell/fireball' }, chargeCost: 3 },
+          { spell: 'Light', chargeCost: 1 },
+        ],
+      },
+    };
+    const focus = vi.fn();
+    const vnode = ItemStatBlocksMargin({
+      draft,
+      onChange: () => {},
+      library: [{ type: 'spell', id: 'fireball', name: 'Fireball' }],
+      focus,
+      open: undefined,
+    });
+    const html = renderToString(vnode);
+    expect(html).toContain('Fireball, 3 charges');
+    expect(html).toContain('Light, 1 charge');
+
+    // Find the rendered spell link buttons and invoke their onClick handlers.
+    const findButtons = (node: any): any[] => {
+      if (!node || typeof node !== 'object') return [];
+      if (Array.isArray(node)) return node.flatMap(findButtons);
+      const out = node.props?.variant === 'link' ? [node] : [];
+      return [...out, ...findButtons(node.props?.children)];
+    };
+    const links = findButtons(vnode);
+    expect(links).toHaveLength(2);
+    links[0].props.onClick();
+    links[1].props.onClick();
+    expect(focus).toHaveBeenNthCalledWith(1, 'spells.0');
+    expect(focus).toHaveBeenNthCalledWith(2, 'spells.1');
+
+    // Verify ItemSheet renders spells.0 and spells.1 inside the open Spells card.
+    const sheetHtml = renderToString(
+      h(
+        PageFormContext.Provider,
+        { value: { open: 'spells', setOpen: () => {}, focus, phone: false, registerCard: () => () => {}, records: [] } },
+        h(ItemSheet, { draft, onChange: () => {}, library: [{ type: 'spell', id: 'fireball', name: 'Fireball' }], focus, open: 'spells' }),
+      ),
+    );
+    expect(sheetHtml).toContain('data-control-path="spells.0"');
+    expect(sheetHtml).toContain('data-control-path="spells.1"');
+  });
+
+  it('renders modifiers in the Rules data margin', () => {
+    const draft = form.toDraft(weapon);
+    const html = renderToString(h(ItemModifiersMargin, { draft, onChange: () => {}, library: [], focus: () => {}, open: undefined }));
+    expect(html).toContain('Attack roll bonus');
   });
 });

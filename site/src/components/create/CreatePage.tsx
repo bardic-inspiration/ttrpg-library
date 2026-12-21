@@ -8,13 +8,14 @@ import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import registryJson from '@library/config/types.json';
+import { objectRefs } from '#lib/refs.ts';
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { downloadFile } from '#site/exporters/io.ts';
 import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
 import { termMatcher } from '#lib/text.ts';
 import { srdNamesOf } from '#lib/check/names.ts';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
@@ -40,6 +41,8 @@ import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, typ
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
+import { assignIds, draftZip } from '#site/lib/create/components.ts';
+import { loadLinked } from '#site/lib/create/linked.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -58,11 +61,13 @@ import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
 import { pathOf, previewLines, reveal } from '#site/lib/create/preview-nav.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
+import PageForm from './page/PageForm.tsx';
 import './create.css';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
 const skeletonFiles = import.meta.glob<{ default: Skeleton[] }>('@library/rulesets/*/skeletons.json');
-const formModules = import.meta.glob<{ forms: Record<string, FormModule> }>('../../rulesets/*/forms/index.ts');
+// Each form module is its own file, `forms/<form key>.ts`, so a create page loads only its own type's form (P11).
+const formModules = import.meta.glob<{ default: FormModule }>('../../rulesets/*/forms/*.ts');
 const find = <T,>(globbed: Record<string, T>, ruleset: string, tail: string): T | undefined => Object.entries(globbed).find(([path]) => path.includes(`/${ruleset}/${tail}`))?.[1];
 
 export interface CreatePageProps {
@@ -89,6 +94,8 @@ interface Loaded {
   profiles: Record<string, Profile>;
   bundle: CheckBundle;
   records: { ruleset: string; type: string; id: string; name: string }[];
+  /** The build outputs a page module's `data` names, by file name (docs/site/create.md#form-modules). */
+  data: Record<string, unknown>;
 }
 
 interface Open {
@@ -99,6 +106,34 @@ interface Open {
   key?: string;
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
+  /** The library entry's components, when opened with `?from=` for a parent type. */
+  originalComponents?: Entry[];
+  /** The draft the library entry opened as, before any edit: a copy keeps the original's `source` while it is unchanged. */
+  opened?: Draft;
+}
+
+function attachComponentDrafts(form: FormModule, draft: Draft, entries: readonly Entry[]): Draft {
+  if (!form.components || form.components.length === 0) return draft;
+  const components = Object.fromEntries(
+    form.components.map((spec) => [spec.type, spec.toDraft(entries.filter((e) => e.type === spec.type))]),
+  );
+  return { ...draft, components };
+}
+
+/** The build outputs under `data/<ruleset>/` that `form` names, by file name; one that fails to load is left out. */
+async function loadData(base: string, ruleset: string, form: FormModule): Promise<Record<string, unknown>> {
+  const names = form.layout === 'page' ? (form.data ?? []) : [];
+  const files = await Promise.all(
+    names.map(async (name): Promise<[string, unknown][]> => {
+      try {
+        const response = await fetchFresh(`${base}data/${ruleset}/${name}`);
+        return response.ok ? [[name, await response.json()]] : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return Object.fromEntries(files.flat());
 }
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
@@ -157,19 +192,45 @@ class PreviewBoundary extends Component<{ children: ComponentChildren }, { faile
   }
 }
 
+/** A copy's components didn't load: opening it without them would save an incomplete copy. */
+class PartsError extends Error {}
+
 async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | undefined> {
   const params = new URLSearchParams(window.location.search);
   const draftKey = params.get('draft');
   if (draftKey) {
     const saved = loadDraft(draftKey);
-    if (saved) return { draft: loaded.form.toDraft(saved.entry), saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt }, key: draftKey };
+    if (saved) {
+      return {
+        draft: attachComponentDrafts(loaded.form, loaded.form.toDraft(saved.entry), saved.components),
+        saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt },
+        key: draftKey,
+      };
+    }
   }
   const from = params.get('from');
   if (from) {
     const response = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.json`);
     if (response.ok) {
       const original = (await response.json()) as Entry;
-      return { draft: loaded.form.toDraft(original), saved: { id: `${original.id}-copy`, createdAt: today() }, original };
+      let originalComponents: Entry[] | undefined;
+      // The build writes the file for a parent that lists parts, so only such a copy needs it.
+      const types = loaded.form.components?.map((spec) => spec.type) ?? [];
+      if (objectRefs(original.stats).some(({ ref }) => types.includes(ref.split('/')[0]!))) {
+        const url = `${props.base}data/${props.ruleset}/${props.type}/${from}.components.json`;
+        const compResponse = await fetchFresh(url).catch(() => undefined);
+        if (!compResponse?.ok) throw new PartsError();
+        originalComponents = (await compResponse.json()) as Entry[];
+      }
+      const attached = attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []);
+      const draft = loaded.form.layout === 'page' && loaded.form.copy ? loaded.form.copy(attached, original, loaded.data) : attached;
+      return {
+        draft,
+        opened: draft,
+        saved: { id: `${original.id}-copy`, createdAt: today() },
+        original,
+        ...(originalComponents && { originalComponents }),
+      };
     }
   }
   return undefined;
@@ -178,7 +239,7 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
 export default function CreatePage(props: CreatePageProps) {
   const { base, ruleset, type, template, label } = props;
   const [loaded, setLoaded] = useState<Loaded>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const [open, setOpen] = useState<Open>();
   const [guestAuthor, setAuthor] = useState(readAuthor);
   const { user } = useAuth();
@@ -206,12 +267,13 @@ export default function CreatePage(props: CreatePageProps) {
   const [comparing, setComparing] = useState(false);
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  const [openCard, setOpenCard] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     (async () => {
       const [moduleFile, formFile, rules, bundleResponse, records, skeletons, calibration] = await Promise.all([
         find(rulesetModules, ruleset, 'index.ts')!(),
-        find(formModules, ruleset, 'forms/index.ts')!(),
+        Object.entries(formModules).find(([path]) => path.endsWith(`/${ruleset}/forms/${props.form}.ts`))![1](),
         loadLookupEntries(base, ruleset),
         fetchFresh(`${base}data/${ruleset}/check.json`),
         loadLibrary(base),
@@ -219,9 +281,10 @@ export default function CreatePage(props: CreatePageProps) {
         loadCalibration(base, ruleset, type),
       ]);
       if (!bundleResponse.ok) throw new Error('check bundle unavailable');
+      const form = formFile.default;
       const next: Loaded = {
         module: moduleFile.ruleset,
-        form: formFile.forms[props.form]!,
+        form,
         lookups: lookupsFrom(rules),
         rules,
         tables: moduleFile.tables,
@@ -230,10 +293,13 @@ export default function CreatePage(props: CreatePageProps) {
         profiles: calibration.profiles,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
+        data: await loadData(base, ruleset, form),
       };
       setLoaded(next);
       setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
-    })().catch(() => setFailed(true));
+    })().catch((error: unknown) =>
+      setFailed(error instanceof PartsError ? 'This entry’s parts couldn’t load, so the copy wasn’t opened. Reload to try again.' : 'The create page couldn’t load. Reload to try again.'),
+    );
   }, [base, ruleset, type]);
 
   useEffect(() => {
@@ -244,11 +310,42 @@ export default function CreatePage(props: CreatePageProps) {
     return () => query.removeEventListener('change', update);
   }, []);
 
-  const entry = useMemo(
-    () => (loaded && open ? loaded.form.toEntry(open.original ? copyDraft(open.draft, loaded.form.toDraft(open.original)) : open.draft, metaFor({ ruleset, type, name: open.draft.name, author, ...(open.saved && { saved: open.saved }) })) : undefined),
-    [loaded, open, author],
+  const built = useMemo(() => {
+    if (!loaded || !open) return undefined;
+    const opened = open.opened ?? (open.original ? attachComponentDrafts(loaded.form, loaded.form.toDraft(open.original), open.originalComponents ?? []) : undefined);
+    const effective = opened ? copyDraft(open.draft, opened) : open.draft;
+    const meta = metaFor({ ruleset, type, name: effective.name, author, ...(open.saved && { saved: open.saved }) });
+    const rawParent = loaded.form.toEntry(effective, meta);
+    const rawComponents = (loaded.form.components ?? []).flatMap((spec) =>
+      spec.toEntries(effective.components?.[spec.type] ?? [], meta),
+    );
+    return assignIds(rawParent, rawComponents);
+  }, [loaded, open, author]);
+  const entry = built?.entry;
+  const components = built?.components ?? [];
+  // The library entries the page form reads (its module's `links`), each loaded once with its components.
+  const pageForm = loaded?.form.layout === 'page' ? loaded.form : undefined;
+  const linkKeys = pageForm?.links && open ? pageForm.links(open.draft) : undefined;
+  const [linkedCache, setLinkedCache] = useState<ReadonlyMap<string, Entry[]>>(new Map());
+  useEffect(() => {
+    if (!loaded || !linkKeys) return;
+    const parents = new Set((loaded.module.definition.components ?? []).flatMap((c) => c.parents));
+    for (const key of linkKeys.filter((k) => !linkedCache.has(k))) {
+      loadLinked(base, ruleset, key, parents).then((entries) => setLinkedCache((cache) => new Map(cache).set(key, entries)));
+    }
+  }, [loaded, linkKeys?.join(' ')]);
+  const linkedEntries = useMemo(
+    () => (linkKeys ? linkKeys.flatMap((key) => linkedCache.get(key) ?? []) : undefined),
+    [linkKeys?.join(' '), linkedCache],
   );
-  const loss = useMemo(() => (loaded && open?.original ? roundTripLoss(open.original, loaded.form) : []), [loaded, open?.original]);
+  const linked = useMemo(
+    () => (linkedEntries ? new Map(linkedEntries.map((e) => [`${e.type}/${e.id}`, e])) : undefined),
+    [linkedEntries],
+  );
+  const loss = useMemo(
+    () => (loaded && open?.original ? roundTripLoss(open.original, loaded.form, open.originalComponents) : []),
+    [loaded, open?.original, open?.originalComponents],
+  );
   // The bundle's schemas compile once per page, not on every edit.
   const checkContext = useMemo(() => (loaded ? contextFromBundle(loaded.bundle, loaded.module, registryJson as unknown as Registry, new Set()) : undefined), [loaded]);
   const otherNames = useMemo(
@@ -257,8 +354,8 @@ export default function CreatePage(props: CreatePageProps) {
   );
   const problems: Issue[] = useMemo(() => {
     if (!checkContext || !entry) return [];
-    return draftProblems(entry, { ...checkContext, names: otherNames }, loss);
-  }, [checkContext, otherNames, entry, loss]);
+    return draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries);
+  }, [checkContext, otherNames, entry, loss, components, linkedEntries]);
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -290,6 +387,7 @@ export default function CreatePage(props: CreatePageProps) {
       tokens: tables ? CREATURE_TOKENS : [],
       refs: (query) => refChoices(query, records, rules),
       refLabel: refNames(records, rules),
+      textRefs: textRefs(records, rules, ruleset),
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
@@ -300,7 +398,12 @@ export default function CreatePage(props: CreatePageProps) {
   // Suggestions follow the settled draft, so a long edit works them out once.
   const suggestions = useMemo(() => {
     if (!loaded || !settled) return undefined;
-    return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+    try {
+      return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+    } catch {
+      // A suggestion never stops the form.
+      return undefined;
+    }
   }, [loaded, settled, open?.original, type]);
   const suggestEnv = useMemo<SuggestEnv>(() => ({
     field: (name) => {
@@ -347,8 +450,8 @@ export default function CreatePage(props: CreatePageProps) {
 
   // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first autosave takes
   // a free id and fixes it, as a first save does; a draft whose name doesn't give an id yet waits for one.
-  const latest = useRef<{ open?: Open; entry?: Entry }>({});
-  latest.current = { open, entry };
+  const latest = useRef<{ open?: Open; entry?: Entry; components: Entry[] }>({ components: [] });
+  latest.current = { open, entry, components };
   /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** The profile the draft was opened under; nothing is written into another's library. */
@@ -359,11 +462,11 @@ export default function CreatePage(props: CreatePageProps) {
   }, []);
   const autosave = () => {
     pending.current = undefined;
-    const { open: now, entry: current } = latest.current;
+    const { open: now, entry: current, components: parts } = latest.current;
     if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED) || owner.current?.active() === false) return;
-    const kept = now.key ? current : { ...current, id: freeId(current) };
-    const key = autosaveDraft(kept, new Date(), undefined, [], now.key ?? draftKey(kept));
-    if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.id, createdAt: kept.meta.createdAt } });
+    const kept = now.key ? { entry: current, components: parts } : assignIds({ ...current, id: freeId(current) }, parts);
+    const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, now.key ?? draftKey(kept.entry));
+    if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
     setAutosavedAt(Date.now());
   };
   useEffect(() => {
@@ -406,7 +509,7 @@ export default function CreatePage(props: CreatePageProps) {
     return () => clearTimeout(timer);
   }, [autosavedAt]);
 
-  if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
+  if (failed) return <p class="create-page__status" role="alert">{failed}</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
   const { form } = loaded;
@@ -452,8 +555,10 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const names = new Map(loaded.records.map((r) => [`${r.type}/${r.id}`, r.name]));
 
+  const isPage = form.layout === 'page';
+
   // The paths of the preview's lines, which a tap follows to the control that edits them.
-  const target: PreviewTarget | undefined = form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
+  const target: PreviewTarget | undefined = !isPage && form.target ? { ...form.target(entry), ...(active && { active }) } : undefined;
   const select = (line: HTMLElement) => {
     const path = line.dataset.field;
     if (!path) return;
@@ -467,21 +572,24 @@ export default function CreatePage(props: CreatePageProps) {
   };
   // Problems by section, for the rail.
   const perSection = new Map<string, number>();
-  for (const issue of problems) {
-    const section = form.sectionOf?.(issue.message);
-    if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+  if (!isPage) {
+    for (const issue of problems) {
+      const section = form.sectionOf?.(issue.message);
+      if (section) perSection.set(section, (perSection.get(section) ?? 0) + 1);
+    }
   }
-  const formElement = (
+  const rulesetRecords = loaded.records.filter((r) => r.ruleset === ruleset);
+  const formElement = !isPage ? (
     <LockContext.Provider value={lockEnv}>
       <SuggestContext.Provider value={suggestEnv}>
         <EditorEnvContext.Provider value={env}>
-          <form.Form draft={open.draft} onChange={change} derived={derived} library={loaded.records.filter((r) => r.ruleset === ruleset)} />
+          <form.Form draft={open.draft} onChange={change} derived={derived} library={rulesetRecords} />
         </EditorEnvContext.Provider>
       </SuggestContext.Provider>
     </LockContext.Provider>
-  );
+  ) : null;
 
-  // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
+  // Writes the draft (and its components, if any) to the store and returns its key. A first save takes a free id, so it never replaces another draft.
   const store = (): string | undefined => {
     if (owner.current?.active() === false) {
       showToast('This draft belongs to another profile. Switch back to save it.');
@@ -489,21 +597,37 @@ export default function CreatePage(props: CreatePageProps) {
     }
     clearTimeout(pending.current);
     pending.current = undefined;
-    const stored = open.key ? entry : { ...entry, id: freeId(entry) };
-    const key = saveDraft(stored, new Date(), undefined, [], open.key ?? draftKey(stored));
-    setOpen({ ...open, key, saved: { id: key.split('/').pop()!, createdAt: stored.meta.createdAt } });
+    const stored = open.key ? { entry, components } : assignIds({ ...entry, id: freeId(entry) }, components);
+    const key = saveDraft(stored.entry, new Date(), undefined, stored.components, open.key ?? draftKey(stored.entry));
+    setOpen({ ...open, key, saved: { id: key.split('/').pop()!, createdAt: stored.entry.meta.createdAt } });
     return key;
   };
   const save = () => {
     const key = store();
     if (key) showToast(`Saved ${key.split('/').pop()}`);
   };
+  const openComponent = (() => {
+    if (!openCard || components.length === 0) return undefined;
+    if (form.componentAt) return form.componentAt(openCard, components, entry);
+    const byRef = components.find((c) => `${c.type}/${c.id}` === openCard);
+    if (byRef) return byRef;
+    const match = /^([a-z-]+)\.(\d+)$/.exec(openCard);
+    if (match) return components.filter((c) => c.type === match[1])[Number(match[2])];
+    return undefined;
+  })();
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(entryJson(entry));
+      await navigator.clipboard.writeText(entryJson(openComponent ?? entry));
       showToast('JSON copied');
     } catch {
       showToast("Copying isn't allowed here");
+    }
+  };
+  const download = () => {
+    if (components.length > 0) {
+      downloadFile({ name: `${entry.id}.zip`, type: 'application/zip', data: new Blob([draftZip(entry, components)], { type: 'application/zip' }) });
+    } else {
+      downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) });
     }
   };
   const setAuthorText = (value: string) => {
@@ -533,7 +657,7 @@ export default function CreatePage(props: CreatePageProps) {
     return response.ok ? ((await response.json()) as Entry) : undefined;
   };
   const renderSide = (other: Entry) => {
-    const sideTarget = form.target?.(other);
+    const sideTarget = !isPage ? form.target?.(other) : undefined;
     return (
       <PreviewBoundary>
         <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
@@ -556,10 +680,11 @@ export default function CreatePage(props: CreatePageProps) {
     changeByTool({ ...open.draft, stats });
   };
 
+  const showParts = !isPage || Boolean(form.takesParts);
   const moreItems: MenuItem[] = [
-    { label: 'Download', onSelect: () => downloadFile({ name: `${entry.id}.json`, type: 'application/json', data: entryJson(entry) }) },
+    { label: 'Download', onSelect: download },
     { label: 'Copy JSON', onSelect: () => void copy() },
-    { label: 'Parts', onSelect: () => setBin(true) },
+    ...(showParts ? [{ label: 'Parts', onSelect: () => setBin(true) }] : []),
     { label: 'Fork', onSelect: fork },
     { label: 'Compare', onSelect: () => setComparing(true) },
     ...(canStart ? [{ label: 'Start from', onSelect: () => setStarting(true) }] : []),
@@ -567,8 +692,30 @@ export default function CreatePage(props: CreatePageProps) {
     { label: 'Drafts', onSelect: () => setMenu(true) },
   ];
 
+  const neighboursNode =
+    suggestions && suggestions.neighbours.length > 0 ? (
+      <Neighbours
+        neighbours={suggestions.neighbours}
+        load={async (id) => {
+          const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
+          return response.ok ? ((await response.json()) as Entry) : undefined;
+        }}
+        render={(other) => (
+          <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
+        )}
+        draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
+        borrowable={(other: Entry): BorrowOption[] =>
+          partsOf(other)
+            .filter((part) => takes(type, part))
+            .map((part) => {
+              const reason = whyNot(open.draft, type, part);
+              return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
+            })}
+      />
+    ) : undefined;
+
   return (
-    <div class="create-page" data-type={type} data-pane={pane}>
+    <div class={isPage ? 'create-page create-page--page' : 'create-page'} data-type={type} {...(!isPage && { 'data-pane': pane })}>
       <header class="create-header">
         <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
         <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
@@ -582,82 +729,92 @@ export default function CreatePage(props: CreatePageProps) {
           <Menu id="create-more" label="More" items={moreItems} />
         </div>
       </header>
-      {suggestions && suggestions.neighbours.length > 0 && (
-        <Neighbours
-          neighbours={suggestions.neighbours}
-          load={async (id) => {
-            const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
-            return response.ok ? ((await response.json()) as Entry) : undefined;
-          }}
-          render={(other) => (
-            <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
-          )}
-          draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
-          borrowable={(other: Entry): BorrowOption[] =>
-            partsOf(other)
-              .filter((part) => takes(type, part))
-              .map((part) => {
-                const reason = whyNot(open.draft, type, part);
-                return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
-              })}
-        />
+      {isPage ? (
+        <LockContext.Provider value={lockEnv}>
+          <SuggestContext.Provider value={suggestEnv}>
+            <EditorEnvContext.Provider value={env}>
+              <PageForm
+                form={form}
+                type={type}
+                draft={open.draft}
+                onChange={change}
+                derived={derived}
+                library={rulesetRecords}
+                {...(linked && { linked })}
+                data={loaded.data}
+                {...(entry && { id: entry.id })}
+                author={author}
+                user={user}
+                onAuthorChange={setAuthorText}
+                problems={problems}
+                phone={phone}
+                onOpenChange={setOpenCard}
+                {...(neighboursNode && { neighbours: neighboursNode })}
+              />
+            </EditorEnvContext.Provider>
+          </SuggestContext.Provider>
+        </LockContext.Provider>
+      ) : (
+        <>
+          {neighboursNode}
+          <div class="create-bar">
+            <Segmented
+              label="Show"
+              value={pane}
+              onChange={setPane}
+              options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
+            />
+            <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
+            <Button variant="primary" onClick={save}>Save</Button>
+          </div>
+          <nav class="create-rail" aria-label="Sections">
+            {form.sections.map((section) => (
+              <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
+                {section.label}
+              </Chip>
+            ))}
+          </nav>
+          <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+            <AuthorField user={user} guestAuthor={guestAuthor} onInput={setAuthorText} />
+            {sheet === undefined && formElement}
+          </div>
+          <div
+            class="create-preview"
+            ref={previewRef}
+            onClick={(event) => {
+              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+              if (!line) return;
+              // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
+              if ((event.target as Element).closest('a')) event.preventDefault();
+              select(line);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              const line = (event.target as Element).closest<HTMLElement>('[data-field]');
+              if (!line || line !== event.target) return;
+              event.preventDefault();
+              select(line);
+            }}
+          >
+            <PreviewBoundary key={JSON.stringify(entry)}>
+              <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
+            </PreviewBoundary>
+          </div>
+          <Dialog
+            id="create-sheet"
+            placement="bottom"
+            label="Edit this part"
+            open={sheet !== undefined}
+            onClose={() => setSheet(undefined)}
+            returnFocus={() => opener.current}
+            head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
+          >
+            <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
+              {sheet !== undefined && formElement}
+            </div>
+          </Dialog>
+        </>
       )}
-      <div class="create-bar">
-        <Segmented
-          label="Show"
-          value={pane}
-          onChange={setPane}
-          options={[{ value: 'form', children: 'Form' }, { value: 'preview', children: 'Preview' }]}
-        />
-        <Button variant="link" onClick={() => setDialog(true)} count={problems.length}>Problems</Button>
-        <Button variant="primary" onClick={save}>Save</Button>
-      </div>
-      <nav class="create-rail" aria-label="Sections">
-        {form.sections.map((section) => (
-          <Chip key={section.id} as="link" href={`#create-${section.id}`} {...(perSection.get(section.id) && { count: perSection.get(section.id)! })}>
-            {section.label}
-          </Chip>
-        ))}
-      </nav>
-      <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-        <AuthorField user={user} guestAuthor={guestAuthor} onInput={setAuthorText} />
-        {sheet === undefined && formElement}
-      </div>
-      <div
-        class="create-preview"
-        ref={previewRef}
-        onClick={(event) => {
-          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-          if (!line) return;
-          // A ref link inside a line selects the line; the entry's own page is one tap away from its detail page.
-          if ((event.target as Element).closest('a')) event.preventDefault();
-          select(line);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          const line = (event.target as Element).closest<HTMLElement>('[data-field]');
-          if (!line || line !== event.target) return;
-          event.preventDefault();
-          select(line);
-        }}
-      >
-        <PreviewBoundary key={JSON.stringify(entry)}>
-          <StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(target && { target })} />
-        </PreviewBoundary>
-      </div>
-      <Dialog
-        id="create-sheet"
-        placement="bottom"
-        label="Edit this part"
-        open={sheet !== undefined}
-        onClose={() => setSheet(undefined)}
-        returnFocus={() => opener.current}
-        head={<Button onClick={() => setSheet(undefined)}>Done</Button>}
-      >
-        <div class="create-sheet" ref={sheetRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-          {sheet !== undefined && formElement}
-        </div>
-      </Dialog>
       <PartsBin
         open={bin}
         onClose={() => setBin(false)}

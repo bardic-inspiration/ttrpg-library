@@ -117,6 +117,48 @@ describe('Changes since', () => {
   });
 });
 
+describe('Changes since on a page form’s type', () => {
+  const spell = fixtures.find((f) => f.id === 'fire-bolt')!.entry as Entry;
+  const spellSub = (patch: Partial<Submission>) => sub({ type: 'spell', entryId: 'fire-bolt', userEntryId: 'dnd-5e-2024/spell/fire-bolt', name: spell.name, entry: { entry: spell, components: [] }, ...patch });
+  const summary = () => root.querySelector('.submission-view__compare')!.textContent!;
+  const compare = async (submission: Submission, submissions: Submission[]) => {
+    await view(submission, submissions);
+    await until(() => toggle()?.disabled === false);
+    await act(async () => toggle()!.click());
+    await flush();
+  };
+
+  it('names the fields that changed, though the sheet has no preview lines', async () => {
+    const edited = structuredClone(spell);
+    (edited.stats as { effect: string }).effect = 'Something else.';
+    (edited.stats as { castingTime: { amount: number; unit: string } }).castingTime = { unit: 'bonus-action', amount: 1 };
+    const first = spellSub({});
+    const second = spellSub({ id: 'sub-2', version: 2, status: 'pending', entry: { entry: edited, components: [] } });
+    await compare(second, [first, second]);
+    expect(summary()).toContain('Changes since v1: Casting time, Effect');
+  });
+
+  it('names a class’s features that changed, against the live class and its parts', async () => {
+    // A component has no summary of its own.
+    const { summary: _summary, ...base } = spell;
+    const part = (name: string, text: string) => ({ ...base, type: 'class-feature', id: `sparker-${name.toLowerCase()}`, name, stats: { levels: [1], text } }) as Entry;
+    const parent = { ...spell, type: 'class', id: 'sparker', name: 'Sparker', stats: { features: [{ ref: 'class-feature/sparker-spark' }, { ref: 'class-feature/sparker-flare' }] } } as Entry;
+    const parts = [part('Spark', 'x'), part('Flare', 'y')];
+    vi.stubGlobal('fetch', async (url: string) =>
+      new Response(String(url).endsWith('lookups.json') ? lookupsJson : JSON.stringify(String(url).endsWith('.components.json') ? parts : parent)),
+    );
+    await compare(
+      sub({ type: 'class', kind: 'update', status: 'pending', entryId: 'sparker', name: 'Sparker', entry: { entry: parent, components: [parts[0]!, part('Flare', 'brighter')] } }),
+      [],
+    );
+    expect(summary()).toContain('Changes since the live entry: Flare');
+    // A moderator reads the class's features too, under its block.
+    const shown = root.querySelector('.submission-view__entry')!.textContent!;
+    expect(shown).toContain('Spark');
+    expect(shown).toContain('brighter');
+  });
+});
+
 describe('from the queue', () => {
   async function queue(username: string, submissions: Submission[]) {
     window.localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify({ submissions, events: [] }));
