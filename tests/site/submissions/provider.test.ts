@@ -108,7 +108,7 @@ describe('submissions provider contract (local adapter)', () => {
     await savedEntry(w);
     const first = await w.subs.submit(KEY, OK);
     const id = first.ok ? first.submission.id : '';
-    // A rejection as the moderator's side writes it (#881).
+    // A rejection as the moderator's side writes it.
     const raw = w.subs.getSnapshot().map((s): Submission => (s.id === id ? { ...s, status: 'rejected', decidedBy: 'sable' } : s));
     const again = await rejectThen(w, raw, id);
     expect(again.ok && again.submission.version).toBe(2);
@@ -239,6 +239,74 @@ describe('submissions provider contract (local adapter)', () => {
     await w.subs.submit(KEY, OK);
     expect(await w.lib.remove(KEY)).toEqual({ ok: false, code: 'submitted' });
     expect(w.lib.getSnapshot()).toHaveLength(1);
+  });
+});
+
+describe('submissions over a published entry, a deleted entry, and a taken id', () => {
+  const published = async (w: World) => {
+    await savedEntry(w);
+    await w.lib.markPublished(KEY, KEY);
+  };
+  const reject = async (w: World, id: string) => {
+    w.as(sable);
+    await w.subs.reject(id, 'Copies SRD or published text.');
+    w.as(pip);
+  };
+
+  it('keeps a published entry whose update was rejected undeletable, and lets its owner unpublish it', async () => {
+    const w = world();
+    await published(w);
+    const update = await w.subs.submit(KEY, OK);
+    expect(await w.subs.unpublish(KEY)).toEqual({ ok: false, code: 'in-review' });
+    await reject(w, update.ok ? update.submission.id : '');
+    expect(statusOf(w)).toBe('rejected');
+    expect(await w.lib.remove(KEY)).toEqual({ ok: false, code: 'published' });
+    const res = await w.subs.unpublish(KEY);
+    expect(res.ok && res.submission.kind).toBe('unpublish');
+  });
+
+  it('stamps the owner’s username and a user source on every entry it snapshots', async () => {
+    const w = world();
+    await savedEntry(w);
+    const res = await w.subs.submit(KEY, OK);
+    expect(res.ok && res.submission.entry.entry).toMatchObject({ author: 'pip', meta: { source: { kind: 'user' } } });
+    expect(record(w).saved!.entry.author).not.toBe('pip');
+  });
+
+  it('never gives a new record the key of a deleted entry whose submissions remain', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    await w.subs.withdraw(first.ok ? first.submission.id : '');
+    expect((await w.lib.remove(KEY)).ok).toBe(true);
+    // A guest draft under the same key moves in under the next free one.
+    w.as(null);
+    await w.lib.autosave(KEY, slot());
+    w.as(pip);
+    expect(await w.lib.moveGuestEntries()).toBe(1);
+    expect(w.lib.getSnapshot().map((r) => r.id)).toEqual([`${KEY}-2`]);
+  });
+
+  it('moves an entry’s earlier submissions with it when its id is taken', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    await w.subs.withdraw(first.ok ? first.submission.id : '');
+    const again = await w.subs.submit(KEY, { ...OK, libraryIds: ['troll'] });
+    expect(again.ok && again.submission).toMatchObject({ entryId: 'troll-2', version: 2 });
+    expect(w.subs.getSnapshot().map((s) => s.userEntryId)).toEqual([`${KEY}-2`, `${KEY}-2`]);
+    expect(w.lib.getSnapshot().map((r) => r.id)).toEqual([`${KEY}-2`]);
+  });
+
+  it('checks the id again when a rejected new entry is sent back', async () => {
+    const w = world();
+    await savedEntry(w);
+    const first = await w.subs.submit(KEY, OK);
+    await reject(w, first.ok ? first.submission.id : '');
+    const back = await w.subs.resubmit(first.ok ? first.submission.id : '', { problems: 0, libraryIds: ['troll'] });
+    expect(back.ok && back.submission).toMatchObject({ entryId: 'troll-2', userEntryId: `${KEY}-2`, version: 2 });
+    expect(w.subs.getSnapshot().find((s) => s.version === 1)).toMatchObject({ status: 'rejected', userEntryId: `${KEY}-2` });
+    expect(w.subs.getEvents().at(-1)).toMatchObject({ kind: 'resubmitted', body: 'id: troll → troll-2' });
   });
 });
 

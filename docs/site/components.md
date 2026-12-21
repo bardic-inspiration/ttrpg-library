@@ -471,7 +471,7 @@ caller styles it.
   `EntryRow.tsx` has three more `variant`s. `ledger` is a row of a list a
   reader works through, as Your library's entries
   ([User library](../site/user-library.md#the-page)): the type swatch and name
-  (a link) with a line under them, a status (usually a `Tag`), and actions at
+  (a link, or a button when the caller passes `onOpen`) with a line under them, a status (usually a `Tag`), and actions at
   the right in `--entry-row-ledger-status` and `--entry-row-ledger-actions`
   columns, with any panel the caller passes under the row. Narrower than
   `40rem`, the status goes under the line and the actions span the rows at the

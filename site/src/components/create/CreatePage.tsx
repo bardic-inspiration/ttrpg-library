@@ -33,6 +33,7 @@ import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
 import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
+import { USER_LIBRARY_RENAMED_EVENT } from '#site/lib/user-library/provider.ts';
 import AuthorField, { authorFor } from './AuthorField.tsx';
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
@@ -347,9 +348,12 @@ export default function CreatePage(props: CreatePageProps) {
   // a free id and fixes it, as a first save does; a draft whose name doesn't give an id yet waits for one.
   const latest = useRef<{ open?: Open; entry?: Entry }>({});
   latest.current = { open, entry };
+  /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     if (edits === 0) return;
     const timer = setTimeout(() => {
+      pending.current = undefined;
       const { open: now, entry: current } = latest.current;
       if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED)) return;
       const kept = now.key ? current : { ...current, id: freeId(current) };
@@ -357,8 +361,21 @@ export default function CreatePage(props: CreatePageProps) {
       if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.id, createdAt: kept.meta.createdAt } });
       setAutosavedAt(Date.now());
     }, AUTOSAVE_MS);
+    pending.current = timer;
     return () => clearTimeout(timer);
   }, [edits]);
+  // Signing in can move this guest draft into the account under a new key; the page follows it there.
+  useEffect(() => {
+    const follow = (event: Event) => {
+      const renames = (event as CustomEvent<Record<string, string>>).detail ?? {};
+      setOpen((o) => {
+        const to = o?.key ? renames[o.key] : undefined;
+        return o && to ? { ...o, key: to, saved: { id: to.split('/').pop()!, createdAt: o.saved?.createdAt ?? today() } } : o;
+      });
+    };
+    window.addEventListener(USER_LIBRARY_RENAMED_EVENT, follow);
+    return () => window.removeEventListener(USER_LIBRARY_RENAMED_EVENT, follow);
+  }, []);
   useEffect(() => {
     if (autosavedAt === 0) return;
     const timer = setTimeout(() => setAutosavedAt(0), AUTOSAVED_SHOWN_MS);
@@ -442,6 +459,8 @@ export default function CreatePage(props: CreatePageProps) {
 
   // Writes the draft to the store and returns its key. A first save takes a free id, so it never replaces another draft.
   const store = (): string => {
+    clearTimeout(pending.current);
+    pending.current = undefined;
     const stored = open.key ? entry : { ...entry, id: freeId(entry) };
     const key = saveDraft(stored);
     setOpen({ ...open, key, saved: { id: stored.id, createdAt: stored.meta.createdAt } });

@@ -6,6 +6,8 @@ import type { Slot, UserEntry } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the user library. */
 export const USER_LIBRARY_EVENT = 'ttrpg-library:user-library';
+/** Dispatched on `window` when moving a guest's records renamed some: `detail` maps each old key to its new one. */
+export const USER_LIBRARY_RENAMED_EVENT = 'ttrpg-library:user-library-renamed';
 
 /** Why a mutation was refused. */
 export type UserLibraryErrorCode = 'not-found' | 'nothing-to-save' | 'bad-key' | 'taken' | DeleteBlock;

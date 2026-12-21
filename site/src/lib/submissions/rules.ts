@@ -9,7 +9,7 @@ import { MAX_TEXT, MIN_TEXT, type Release, type Submission } from './types.ts';
 /** Why an entry can't be submitted. */
 export type SubmitBlock = 'guest' | 'not-owner' | 'no-saved' | 'problems' | 'already-pending' | 'policy';
 /** Why an entry can't be unpublished. */
-export type UnpublishBlock = 'guest' | 'not-owner' | 'not-published';
+export type UnpublishBlock = 'guest' | 'not-owner' | 'not-published' | 'in-review';
 /** Why a comment, reply, or reason can't be sent. */
 export type TextProblem = 'too-short' | 'too-long';
 
@@ -31,11 +31,16 @@ export function submitBlock(
   return null;
 }
 
-/** The first reason `user` can't unpublish `record`, or null when they can: only its owner, only while it is published. */
+/**
+ * The first reason `user` can't unpublish `record`, or null when they can: only its owner, only while it is in the Library
+ * (a rejected update leaves it there), and not while a submission of it is in review.
+ */
 export function unpublishBlock(user: Pick<UserProfile, 'id'> | null, record: UserEntry | undefined, submissions: readonly Submission[]): UnpublishBlock | null {
   if (!user) return 'guest';
   if (!record || record.ownerId !== user.id) return 'not-owner';
-  return entryStatus(record, latestSubmission(submissions, record)).status === 'published' ? null : 'not-published';
+  if (record.publishedKey === undefined) return 'not-published';
+  const { status } = entryStatus(record, latestSubmission(submissions, record));
+  return status === 'pending' || status === 'changes_requested' || status === 'approved' || status === 'unpublishing' ? 'in-review' : null;
 }
 
 /** What is wrong with a comment, reply, or reason, or null when its trimmed length is within bounds. */

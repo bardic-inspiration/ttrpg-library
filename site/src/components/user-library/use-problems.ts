@@ -58,7 +58,8 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
     return {
       count(slot) {
         const context = contexts[slot.entry.ruleset];
-        if (!context) return undefined;
+        // The name check and a new entry's id both need the library, so nothing counts until it has loaded.
+        if (!context || !libraryReady) return undefined;
         const found = cache.get(slot);
         if (found !== undefined) return found;
         const names = new Set(library.filter((r) => r.ruleset === slot.entry.ruleset && r.type === slot.entry.type && r.id !== slot.entry.id).map((r) => r.name));

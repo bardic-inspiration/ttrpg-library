@@ -7,7 +7,7 @@ import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
 import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import { USER_LIBRARY_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
+import { USER_LIBRARY_EVENT, USER_LIBRARY_RENAMED_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
 import { deleteBlock } from './rules.ts';
@@ -106,6 +106,15 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
   const scope = options.scope ?? (() => currentScope());
   const now = options.now ?? (() => new Date());
   const submissions = options.submissions ?? (() => getSubmissionsProvider().getSnapshot());
+  /**
+   * Keys `owner`'s submissions still name. A deleted entry's submissions stay in the store, so a new record never takes
+   * one of these keys, or it would read as that entry's history.
+   */
+  const held = (owner: string): Records => {
+    const found: Records = {};
+    for (const s of submissions()) if (s.ownerId === owner) found[s.userEntryId] = true as unknown as UserEntry;
+    return found;
+  };
   // Per-partition copies, which hold the records while storage is blocked.
   const pages = new Map<string, Records>();
   const listeners = new Set<() => void>();
@@ -257,7 +266,8 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       if (!found || !source) return fail('not-found');
       const base = `${found.entryId.replace(/-fork(-\d+)?$/, '')}-fork`;
       let id = base;
-      for (let n = 2; records[userEntryKey({ ...found, id })]; n++) id = `${base}-${n}`;
+      const taken = { ...held(found.ownerId), ...records };
+      for (let n = 2; taken[userEntryKey({ ...found, id })]; n++) id = `${base}-${n}`;
       const slot: Slot = structuredClone({ entry: { ...source.entry, id } as Entry, components: source.components });
       const record: UserEntry = {
         id: userEntryKey({ ...found, id }),
@@ -312,13 +322,17 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       const moving = Object.values(guest);
       if (moving.length === 0) return 0;
       const records = read();
+      const renames: Record<string, string> = {};
       for (const record of moving) {
-        const id = freeEntryId(records, { ...record, id: record.entryId });
+        const id = freeEntryId({ ...held(sc.userId), ...records }, { ...record, id: record.entryId });
         const moved = { ...(id === record.entryId ? record : renamed(record, id)), ownerId: sc.userId };
+        if (moved.id !== record.id) renames[record.id] = moved.id;
         records[moved.id] = moved;
       }
       writeKey(guestKey, {}, false);
       write(records);
+      // An open create page keeps writing to its key; a renamed draft's page moves to the new one.
+      if (Object.keys(renames).length > 0 && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(USER_LIBRARY_RENAMED_EVENT, { detail: renames }));
       return moving.length;
     },
   };

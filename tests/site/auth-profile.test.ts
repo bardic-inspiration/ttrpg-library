@@ -7,6 +7,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import ProfilePage from '#site/components/auth/ProfilePage.tsx';
 import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { readCollection, resetPageCollection, setCollected } from '#site/lib/collection/store.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { getUserLibraryProvider, resetUserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import { fixtures } from './create/helpers.ts';
+
+const troll = fixtures.find((f) => f.id === 'troll')!.entry as Entry;
 
 const BASE = '/ttrpg-library/';
 let root: HTMLDivElement | null = null;
@@ -54,6 +59,20 @@ describe('ProfilePage', () => {
 
     expect(container.querySelector('h1')?.textContent).toBe('Pip Goodbarrel');
     expect(container.querySelector('.count')?.textContent).toBe('0');
+  });
+
+  it('links to Your library with the signed-in profile’s draft and entry counts', async () => {
+    await getAuthProvider().switchProfile!('demo-user');
+    resetUserLibraryProvider();
+    await getUserLibraryProvider().autosave('dnd-5e-2024/creature/troll', { entry: { ...troll, id: 'troll' }, components: [] });
+    const container = mount();
+    await act(async () => {
+      render(h(ProfilePage, { base: BASE }), container);
+    });
+
+    const row = [...container.querySelectorAll('.profile-summary-item')].find((li) => li.querySelector('.profile-summary-item__title')?.textContent === 'Your library')!;
+    expect(row.querySelector('.meta')?.textContent).toBe('1 draft · 0 entries');
+    expect(row.querySelector('a')?.getAttribute('href')).toBe(`${BASE}your-library/`);
   });
 
   it('edits display name, bio, and profile tier and updates capabilities live', async () => {

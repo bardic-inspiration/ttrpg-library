@@ -40,7 +40,10 @@ highest version for the record):
 | Rejected | The latest is `rejected` |
 
 A saved entry whose working copy is newer than its saved one also reads `unsaved: true` (**Unsaved changes**), a flag on the row
-rather than a state.
+in any status rather than a state.
+
+A record with a `publishedKey` has a live entry in the Library whatever its latest submission says: a rejected or withdrawn
+update leaves that entry as it was.
 
 ### The provider
 
@@ -54,11 +57,14 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
 - `save(key)` moves the working copy into the saved slot and clears it; with no working copy it changes nothing (`nothing-to-save`).
 - `discard(key)` drops a saved entry's working copy; on a draft it removes the record.
 - `fork(key)` copies the current slot (working, else saved) to a new draft `<id>-fork`, then `-fork-2`, and so on, with `forkOf`.
+  A key that one of the owner's submissions still names, after its entry was deleted, counts as taken, here and in
+  `moveGuestEntries`, so a new record never inherits another entry's history.
 - `remove(key)` deletes the record.
 - `restore(entry)` puts a record back exactly as it was, for Undo; a key already in use is refused (`taken`).
 - `markPublished(key, publishedKey)` sets or clears a record's `publishedKey`, for a release.
 - `moveGuestEntries()` moves every record of the Guest partition into the signed-in one, giving a clashing id the next free one
-  (`-2`, `-3`), and returns how many moved.
+  (`-2`, `-3`), and returns how many moved. When an id changes it dispatches `USER_LIBRARY_RENAMED_EVENT` with each old key and
+  its new one, so an open create page keeps writing to the moved draft.
 
 `useUserLibrary()` (`use-user-library.ts`) is the snapshot as Preact state, kept in step with every change, in this page or another
 tab, and with the signed-in profile.
@@ -102,7 +108,10 @@ toast says "Moved <n> drafts into your library" when any moved.
   | Approved | In the next release; it appears in the Library once that release is merged | | View submitted version |
   | Published | published <time> | **View** (the live page) | Edit, Submit an update, Unpublish |
   | Unpublishing | Leaves the Library in the next release, and stays here as Saved | | |
-  | Rejected | Reason ▾ (opens the thread) | **Submit again** | Delete (Undo) |
+  | Rejected | Reason ▾ (opens the thread) | **Submit again** | Delete (Undo), or Unpublish for a rejected update |
+
+  "published <time>" is when the release that published the entry was merged. Any row with Unsaved changes shows the flag
+  in its line and adds Discard changes to its menu.
 
   Submit is disabled while the validator finds problems in the saved slot, and the line links "<n> problems" to the form;
   Resubmit and Submit again are disabled likewise for the slot they would send. The counts are the create page's checks
@@ -135,10 +144,13 @@ taken), its `status` (`pending`, `changes_requested`, `approved`, `published`, `
 
 - `submit(key, { problems, policyChecked, libraryIds })` snapshots the saved slot as `pending`, version 1 or the previous + 1,
   kind `new` or, for a published entry, `update`, and logs `submitted`. A new entry whose id the library or another submission
-  in review holds takes the next free id (`-2`, `-3`) in the snapshot and the user entry alike, and the event's body says so.
+  in review holds takes the next free id (`-2`, `-3`) in the snapshot and the user entry alike, and the event's body says so;
+  the entry's earlier submissions move to its new key with it. If the user library refuses the move, nothing is submitted
+  (`rename-failed`). Every snapshot carries the owner's username as each entry's and component's `author`, with source `user`.
 - `resubmit(id, { problems })` on the latest submission, while `pending`, `changes_requested`, or `rejected`, sends the working
   slot, else the saved one, as the next version and logs `resubmitted`. A pending or changes-requested version it replaces
-  becomes `withdrawn` and keeps its snapshot; a rejected one keeps its decision.
+  becomes `withdrawn` and keeps its snapshot; a rejected one keeps its decision. A rejected new entry no longer holds its id, so
+  sending it back checks the id again against `libraryIds`, as `submit` does.
 - `withdraw(id)` takes a `pending` submission back (`withdrawn`); the entry reads Saved again.
 - `unpublish(key)` creates an `unpublish` submission already `approved`, with no moderator, and logs `unpublish`.
 - `reply(id, body)` adds the owner's `reply`.
@@ -154,7 +166,8 @@ reach `useSubmissions()`.
 
 - `submitBlock`: `guest`, `not-owner`, `no-saved`, `problems` (the slot isn't clean), `already-pending` (a submission is in
   review), `policy` (the checkbox isn't ticked).
-- `unpublishBlock`: only the owner, only while the entry is published.
+- `unpublishBlock`: `guest`, `not-owner`, `not-published` (no `publishedKey`), and `in-review` while a submission of it is in
+  review.
 - `textProblem`: a reply, comment, or reason is 1 to 2000 characters after trimming.
 - `decideBlock(user, submission, decision)`: `guest`; `forbidden` without `moderate`; `own-submission` when the owner is the
   moderator and they lack `admin` (an admin may decide on their own); `wrong-status` unless pending or changes requested;
@@ -163,8 +176,8 @@ reach `useSubmissions()`.
 User-entry keys are per profile, so a submission names its entry by key and owner together (`isOf`, `refOf`).
 
 `site/src/lib/user-library/rules.ts` holds `deleteBlock`, which the user library's `remove` enforces: a submitted entry
-(pending, changes requested, approved, unpublishing) withdraws first (`submitted`); a published one is unpublished, never
-deleted (`published`).
+(pending, changes requested, approved, unpublishing) withdraws first (`submitted`); a record with a `publishedKey` is
+unpublished, never deleted (`published`).
 
 ### The Submit step and the thread
 
@@ -190,7 +203,7 @@ preview paths, read-only. Authors open it from **View submitted version**; moder
 - **An unpublish** shows the live entry with "Leaves the Library in the next release".
 - **The foot**, for a moderator whom `decideBlock` allows, holds Approve, Comment, and Reject; each closes the drawer and
   opens the same box on the queue row, with focus in it.
-- **A collision** the queue found is named above the snapshot and in Approve's confirmation: the library entry, linked, or
+- **A collision** the queue found, for a new entry still in review, is named above the snapshot and in Approve's confirmation: the library entry, linked, or
   the other submission and its author (`collision` in `site/src/lib/submissions/view.ts`).
 
 ### Moderation
