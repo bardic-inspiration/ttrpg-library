@@ -139,7 +139,9 @@ describe('Changes since on a page form’s type', () => {
   });
 
   it('names a class’s features that changed, against the live class and its parts', async () => {
-    const part = (name: string, text: string) => ({ ...spell, type: 'class-feature', id: `sparker-${name.toLowerCase()}`, name, stats: { levels: [1], text } }) as Entry;
+    // A component has no summary of its own.
+    const { summary: _summary, ...base } = spell;
+    const part = (name: string, text: string) => ({ ...base, type: 'class-feature', id: `sparker-${name.toLowerCase()}`, name, stats: { levels: [1], text } }) as Entry;
     const parent = { ...spell, type: 'class', id: 'sparker', name: 'Sparker', stats: { features: [{ ref: 'class-feature/sparker-spark' }, { ref: 'class-feature/sparker-flare' }] } } as Entry;
     const parts = [part('Spark', 'x'), part('Flare', 'y')];
     vi.stubGlobal('fetch', async (url: string) =>
