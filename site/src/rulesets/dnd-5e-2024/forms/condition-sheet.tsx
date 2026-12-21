@@ -3,7 +3,7 @@
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { conditionIntro } from '#site/rulesets/dnd-5e-2024/lib/condition.ts';
@@ -40,7 +40,7 @@ export default function ConditionSheet({ draft, onChange }: PageProps) {
           controls={(i) => [`effects.${i}.name`, `effects.${i}.text`]}
           summary={(item) =>
             item.name || item.text ? (
-              <RulesTextBody {...(item.name && { label: item.name })} text={item.text} />
+              <PrintedText {...(item.name && { label: item.name })} text={item.text} />
             ) : (
               <span class="page-placeholder">Empty effect</span>
             )

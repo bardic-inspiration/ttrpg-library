@@ -12,7 +12,7 @@ import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import { TextField } from '#site/components/create/fields.tsx';
 import { nextSlot } from '#site/components/shared/RulesTextEditor.tsx';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { docFrom } from '#site/lib/create/rules-text-schema.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
@@ -32,6 +32,7 @@ const env: EditorEnv = {
   tokens: CREATURE_TOKENS,
   refs: (q) => refChoices(q, [], rules),
   refLabel: refNames([], rules),
+  textRefs: textRefs([], rules, 'dnd-5e-2024'),
   mentions: mentionFinder(mentionTerms(rules)),
   snippets: [],
   blocklist: termMatcher(['Waterdeep']),

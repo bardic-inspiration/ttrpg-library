@@ -14,7 +14,7 @@ import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
 import { termMatcher } from '#lib/text.ts';
 import { srdNamesOf } from '#lib/check/names.ts';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
@@ -361,6 +361,7 @@ export default function CreatePage(props: CreatePageProps) {
       tokens: tables ? CREATURE_TOKENS : [],
       refs: (query) => refChoices(query, records, rules),
       refLabel: refNames(records, rules),
+      textRefs: textRefs(records, rules, ruleset),
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),

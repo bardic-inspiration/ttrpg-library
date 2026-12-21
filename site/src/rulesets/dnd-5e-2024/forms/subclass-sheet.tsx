@@ -9,7 +9,7 @@ import EntryList from '#site/components/create/page/EntryList.tsx';
 import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick, { type ListPickOption } from '#site/components/create/page/ListPick.tsx';
-import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -134,7 +134,7 @@ export default function SubclassSheet({ draft, onChange, library = [], linked, f
                   {level === undefined ? name : sayText('classFeature.heading', { level: String(level), name })}
                 </strong>
               </p>
-              {feature.stats.text ? <RulesTextBody text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
+              {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
             </div>
           );
         }}

@@ -8,7 +8,7 @@ import EntryList from '#site/components/create/page/EntryList.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RulesDataEditor, { type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { componentId } from '#site/lib/create/components.ts';
@@ -215,7 +215,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
           summary={(trait, index) => (
             <div class="species-trait">
               {trait.stats.text ? (
-                <RulesTextBody label={trait.name || `Trait ${index + 1}`} text={trait.stats.text} />
+                <PrintedText label={trait.name || `Trait ${index + 1}`} text={trait.stats.text} />
               ) : (
                 <p>
                   <strong>

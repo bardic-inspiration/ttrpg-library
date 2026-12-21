@@ -10,7 +10,7 @@ import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RulesDataEditor, { type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/feat.ts';
@@ -238,7 +238,7 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
               controls={(i) => [`benefits.${i}.name`, `benefits.${i}.text`]}
               summary={(item) =>
                 item.name || item.text ? (
-                  <RulesTextBody {...(item.name && { label: item.name })} text={item.text} />
+                  <PrintedText {...(item.name && { label: item.name })} text={item.text} />
                 ) : (
                   <span class="page-placeholder">Empty benefit</span>
                 )

@@ -27,7 +27,7 @@ import OptionCard, { optionControls } from '#site/components/create/page/OptionC
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
-import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
+import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
@@ -196,10 +196,10 @@ function OptionSummary({ option, index }: { option: ClassOptionDraft; index: num
         <strong class="page-feature__heading">{option.name || `Option ${index + 1}`}</strong>
       </p>
       {optionLines(option.stats).map((line, i) => (
-        <RulesTextBody key={i} text={line} />
+        <PrintedText key={i} text={line} />
       ))}
-      {option.stats.text ? <RulesTextBody text={option.stats.text} /> : <p class="page-placeholder">Describe this option…</p>}
-      {option.stats.repeatable !== undefined && <RulesTextBody label={OPTION_REPEATABLE} text={option.stats.repeatable} />}
+      {option.stats.text ? <PrintedText text={option.stats.text} /> : <p class="page-placeholder">Describe this option…</p>}
+      {option.stats.repeatable !== undefined && <PrintedText label={OPTION_REPEATABLE} text={option.stats.repeatable} />}
     </div>
   );
 }
@@ -520,7 +520,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
                     {level === undefined ? featureName : sayText('classFeature.heading', { level: String(level), name: featureName })}
                   </strong>
                 </p>
-                {feature.stats.text ? <RulesTextBody text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
+                {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
               </div>
             );
           }}
