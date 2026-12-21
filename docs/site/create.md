@@ -27,7 +27,7 @@ At 820px and below, the Form | Preview bar follows the header and shows one at a
 The page loads its own data, so no other page pays for it: the form module, the ruleset module, `data/<ruleset>/lookups.json`
 (rules names the stat block reads), `data/<ruleset>/check.json`, and `library.json` (for names).
 
-`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
+`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix (until its first Save, [Saving](#saving)), the name is
 unchanged, and `meta.source` becomes `{ "kind": "user" }`. The copy keeps the original's `source` (an SRD entry's "SRD 5.2")
 until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. `?draft=<key>` opens a saved draft. With neither, the page is blank.
 
@@ -187,7 +187,8 @@ two edit independently, and the Drafts dialog lists each draft with its forks un
 
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
 library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
-matches the preview's lines by their `data-field` path).
+matches the preview's lines by their `data-field` path). The submission view's Changes since uses the same helpers
+([user-library.md](user-library.md#reading-a-submission)).
 
 ## Archetype starts
 
@@ -200,16 +201,23 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 ## Drafts
 
-`lib/create/drafts.ts` keeps `{ [key]: { entry, updatedAt } }` under the local storage key `ttrpg-library:drafts`, keyed
-`<ruleset>/<type>/<id>`, as the [Collection's store](collection.md#the-collection) does: every read and write is wrapped, storage
-that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. A draft's first save never replaces another
-saved draft: when its id is taken, it gets `-2`, then `-3`, and so on.
+A draft is a record in the active profile's [user library](user-library.md), keyed `<ruleset>/<type>/<id>`. `lib/create/drafts.ts`
+keeps the create page's names for it (`listDrafts`, `loadDraft`, `autosaveDraft`, `saveDraft`, `forkDraft`, `freeId`, `groupForks`,
+`deleteDraft`) over the user-library provider; each reads a record's working copy, else its saved one. **More › Drafts** lists the
+profile's records of the type, so two profiles never see each other's. A draft's first write never replaces another record: when its
+id is taken, it gets `-2`, then `-3`, and so on.
 
 ## Saving
 
-Save writes the entry to the draft store. The envelope comes from `lib/create/meta.ts`: the `id` is the slug of the name at the first
-save and fixed after, `author` is the Author field (remembered in local storage), `createdAt` is the date of the first save, and
-`meta.source.kind` is `user`. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
+Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
+**Save** autosaves and then moves the working copy into the saved slot; reopening `?draft=<key>` shows the working copy, else the saved
+one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
+name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it (a draft whose name is
+still too short for an id waits to autosave). A page writes only into the profile it was opened under (a guest who signs in is
+followed), and an edit still waiting when the page is left is written then.
+`author` is the Author field, `createdAt` is the date of the first write, and
+`meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`) is the account's username, read-only, with "Your username";
+a guest types one, remembered in local storage. Download writes `<id>.json` and Copy JSON copies the same text: two-space JSON with a final newline.
 
 ## Problems
 

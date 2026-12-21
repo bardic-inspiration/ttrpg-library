@@ -1,0 +1,129 @@
+/* Submissions (docs/site/user-library.md#submissions): the thread, the panels under a row, and the submission view. */
+@layer components {
+  .submission-panel {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-s) var(--submission-panel-indent);
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-sheet-raised);
+    font-family: var(--font-ui);
+
+    & p {
+      margin: 0;
+    }
+
+    & textarea {
+      inline-size: 100%;
+      min-block-size: var(--submission-reply-height);
+      font-family: var(--font-body);
+    }
+  }
+
+  .submission-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+
+    & .button {
+      min-block-size: var(--user-library-target);
+    }
+  }
+
+  .submission-panel__check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-inline-end: auto;
+  }
+
+  .submission-thread {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .submission-thread__event {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-xs);
+  }
+
+  .submission-thread__mark {
+    inline-size: var(--size-swatch);
+    block-size: var(--size-swatch);
+    margin-block-start: var(--space-2xs);
+    border-radius: 50%;
+    background: var(--color-control-border);
+  }
+
+  .submission-thread__event[data-moderator] .submission-thread__mark {
+    background: var(--color-accent);
+  }
+
+  .submission-thread__line {
+    margin: 0;
+  }
+
+  .submission-thread__body {
+    grid-column: 2;
+    margin: var(--space-3xs) 0 0;
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+    background: var(--color-sheet);
+    font-family: var(--font-body);
+    white-space: pre-wrap;
+  }
+
+  .submission-view__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--font-size-section);
+    }
+  }
+}
+
+@layer components {
+  .submission-view__body {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .submission-view__compare {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-ui);
+  }
+
+  .submission-view__note {
+    margin: 0;
+    color: var(--color-homebrew);
+    font-family: var(--font-ui);
+  }
+
+  /* A line that differs from the other side, marked as the create page's compare marks it. */
+  .submission-view__entry [data-differs='true'] {
+    outline: var(--border-width) solid var(--accent);
+    outline-offset: var(--space-3xs);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .submission-view__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
+}

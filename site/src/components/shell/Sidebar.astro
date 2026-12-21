@@ -1,6 +1,6 @@
 ---
 // The contents sidebar (docs/site/shell.md#contents-sidebar): the logo, Library
-// home, the ruleset's chapters by its registry `chapters` groups, its rules pages, its sources (each
+// home, Your library, the ruleset's chapters by its registry `chapters` groups, its rules pages, its sources (each
 // linking to its page), and
 // the Attribution and GitHub links at its foot. Static: the frame (layouts/Base.astro) places it as
 // a column from the breakpoint, and the drawer script opens it over the page below it. The link to
@@ -13,6 +13,7 @@ import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
 import DrawerAccount from '../auth/DrawerAccount.tsx';
 import Count from '../shared/Count.tsx';
+import LibraryCount from '../user-library/LibraryCount.tsx';
 
 interface Props {
   registry: Registry;
@@ -37,6 +38,12 @@ const here = (link: string) => (link === current ? 'page' : undefined);
   </div>
   <ul class="contents__list">
     <li><a class="contents__link" href={url(landing)} aria-current={here(landing)}>Library home</a></li>
+    <li>
+      <a class="contents__link" href={url('your-library/')} aria-current={path === 'your-library/' ? 'page' : undefined}>
+        <span class="contents__label">Your library</span>
+        <LibraryCount client:idle />
+      </a>
+    </li>
   </ul>
   {groups.map((group) => (
     <section class="contents__group" aria-label={group.label}>

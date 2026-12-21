@@ -19,6 +19,10 @@
     flex: 1 1 var(--create-name-basis);
     font-size: var(--create-name-size);
   }
+  .create-header__autosaved {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
   .create-header__actions {
     display: flex;
     flex-wrap: var(--create-header-wrap);
@@ -88,6 +92,10 @@
   }
   .create-field__label {
     font-weight: var(--font-weight-strong);
+  }
+  .create-field__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
   }
   /* A prose field: the label beside the editor while the editor keeps its minimum width, above it when the column is narrower. */
   .create-field--prose {
