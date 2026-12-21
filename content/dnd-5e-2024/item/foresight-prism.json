@@ -1,0 +1,29 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "item",
+  "id": "foresight-prism",
+  "name": "Foresight Prism",
+  "summary": "A silver-ringed prism that serves as a spellcasting focus and offers a momentary glimpse of what might happen next.",
+  "description": "Three silver rings turn around a polished prism. In its smallest reflection, your fingers occasionally close a moment before you move them. The Academy used the prisms to teach students how lightly to hold a prediction.",
+  "stats": {
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "attunement": {
+      "required": true,
+      "requirement": "by a spellcaster"
+    },
+    "charges": {
+      "max": 3,
+      "recharge": "1d2 expended charges daily at dawn"
+    },
+    "effect": "While holding the prism, you can use it as a {ref:glossary/spellcasting-focus} for your spells wherever you could use an {ref:equipment/arcane-focus}.\n\n***Foreseen Moment.*** When you finish a {ref:glossary/short-rest} or {ref:glossary/long-rest} while holding the prism, you can expend 1 charge and roll 1d4. Store the result until you use it or finish another Short or Long Rest, whichever comes first. While holding the prism, you can add the stored number to one ability check or saving throw you make, after rolling the d20 but before the outcome is determined. The prism stores only one result at a time, and the result is lost if your attunement ends."
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

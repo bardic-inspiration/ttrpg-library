@@ -1,0 +1,72 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "shard-valley-echo",
+  "name": "Shard Valley Echo",
+  "summary": "A living fragment of an unrealized choice that copies a face and lashes out in close quarters.",
+  "description": "A figure steps out of a reflection a beat before the reflection moves. Its voice repeats the same sentence until it comes to the part where it died.",
+  "stats": {
+    "size": [
+      "medium"
+    ],
+    "creatureType": "aberration",
+    "alignment": "unaligned",
+    "ac": {
+      "value": 13
+    },
+    "hitDice": 10,
+    "speed": {
+      "walk": 30
+    },
+    "abilities": {
+      "str": 10,
+      "dex": 16,
+      "con": 12,
+      "int": 6,
+      "wis": 10,
+      "cha": 8
+    },
+    "languages": {
+      "spoken": [
+        "Common"
+      ]
+    },
+    "cr": 2,
+    "traits": [
+      {
+        "name": "Borrowed Face",
+        "kind": "other",
+        "text": "When the echo appears, it has the voice and appearance of a person sampled by its source. Frost on its skin parts to reveal a brief glimpse through its body. The echo can speak a sentence or two from the event that produced it. It gains none of the original person’s abilities or equipment."
+      },
+      {
+        "name": "Momentary Body",
+        "kind": "other",
+        "text": "The echo leaves a dusting of grit when it drops to 0 {ref:glossary/hit-points} or when the device sustaining it is suppressed. It can’t take Reactions."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Splinter Touch",
+        "kind": "melee-attack",
+        "ability": "dex",
+        "reach": 5,
+        "damage": [
+          {
+            "dice": "3d8",
+            "ability": "dex",
+            "type": "psychic"
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    },
+    "updatedAt": "2026-12-19"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "creature",
+  "id": "pell-tallow",
+  "name": "Pell Tallow",
+  "summary": "A kobold guard fires crystal bolts and intercepts blows aimed at a nearby ally.",
+  "description": "Pell keeps broken lens caps in a lined pocket. He says they sound like sleigh bells if he runs downhill fast enough.",
+  "stats": {
+    "size": [
+      "small"
+    ],
+    "creatureType": "dragon",
+    "alignment": "neutral",
+    "ac": {
+      "value": 15
+    },
+    "hitDice": 20,
+    "speed": {
+      "walk": 30,
+      "climb": 20
+    },
+    "abilities": {
+      "str": 13,
+      "dex": 18,
+      "con": 14,
+      "int": 12,
+      "wis": 13,
+      "cha": 10
+    },
+    "skills": {
+      "stealth": "proficient",
+      "survival": "proficient"
+    },
+    "senses": {
+      "darkvision": 60
+    },
+    "languages": {
+      "spoken": [
+        "Common",
+        "Draconic"
+      ]
+    },
+    "cr": 5,
+    "actions": [
+      {
+        "name": "Multiattack",
+        "kind": "other",
+        "text": "Pell makes two Crystal Bolt attacks."
+      },
+      {
+        "name": "Crystal Bolt",
+        "kind": "melee-or-ranged-attack",
+        "ability": "dex",
+        "reach": 5,
+        "range": {
+          "normal": 60,
+          "long": 120
+        },
+        "damage": [
+          {
+            "dice": "2d8",
+            "ability": "dex",
+            "type": "piercing"
+          },
+          {
+            "dice": "1d6",
+            "type": "cold"
+          }
+        ]
+      }
+    ],
+    "bonusActions": [
+      {
+        "name": "Scramble",
+        "kind": "other",
+        "text": "Immediately after Pell hits with Crystal Bolt, he moves up to 10 feet without provoking {ref:glossary/opportunity-attacks}."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Tin Shield",
+        "kind": "other",
+        "text": "**Trigger:** An ally Pell can see within 10 feet takes damage from an attack. **Response:** Pell reduces the damage to the ally by {dmg:1d8+dex}."
+      }
+    ]
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    }
+  }
+}

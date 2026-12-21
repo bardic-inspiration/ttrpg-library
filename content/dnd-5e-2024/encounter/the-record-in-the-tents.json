@@ -1,0 +1,42 @@
+{
+  "ruleset": "dnd-5e-2024",
+  "source": "Bardic's Playtesting Experiments",
+  "author": "bardic-inspiration",
+  "type": "encounter",
+  "id": "the-record-in-the-tents",
+  "name": "The Record in the Tents",
+  "summary": "The expedition’s notebooks and remains offer different kinds of evidence about its last morning.",
+  "stats": {
+    "parts": [
+      {
+        "part": "description",
+        "text": "A kettle has frozen upright on its side. A chalk roster lists four names inside the door. On the largest desk, someone has drawn a line through the word “certain” so hard the pen went through the paper."
+      },
+      {
+        "part": "dm-guide",
+        "text": "**Ground.** Two tents stand on either side of the cook lane. The larger one holds records and four bunks. The smaller one is a sheltered infirmary. From the record desk the gear path runs 30 feet east to the laboratory’s west entrance. The party can follow the exposed silver conduit to the calibration bench by returning along the perimeter trail.\n\n**What searching finds.** Give out all three excerpts when the players look through the papers. They also find a sign-out slate with four names, blood on both sides of an overturned table, and several weapons drawn from the expedition’s own kit. The dead carry their own field badges. Put the three actual dead here, or all four if Peter’s double is the apparent survivor. One body is wrapped in a blanket in the infirmary. The slate was marked before the violence and records a planned watch rota, not who lived. A DC 13 Intelligence (Investigation) or Wisdom (Medicine) check establishes that the blood and wounds belong to several separate struggles. On a miss the divided blood trails still show there was a fight, with the order of events unclear.\n\n**Interviewing a witness.** Use the rolled survivor’s account. They will talk across the cook lane if the party sets weapons down or treats their injuries. A DC 13 Wisdom (Insight) check detects the hesitation in their account, and comparing their words with an excerpt lets the party raise the discrepancy directly. Promising an honest record gets an admission even after a failed check. The prints beyond the infirmary lead either to the survivor’s hook location or their shelter near the cairn.\n\n**Other questions.** *{ref:spell/speak-with-dead}* can establish what a victim actually saw. Martin saw Nora work the return feed, Nora saw Martin reach for the ledger, Cara saw the same figure in two places, and Peter saw a fight split across the tents. Each dead researcher can recall only their own experience. Any one can point the party toward Peter’s duplicate readings at the calibration bench."
+      },
+      {
+        "part": "prose",
+        "title": "Journal slips",
+        "text": "**{ref:creature/martin-bell}, private diary.** “Someone at the Academy asked after Nora’s method and called my name an afterthought. I wanted to tear her page out. I put the book down and made tea.”\n\n**{ref:creature/nora-flint}, margin of a tracing.** “I saw him put his hand on my throat. I bent a silver return key and fed the image back into the seam. Next time I’ll be able to change what happens.”\n\n**{ref:creature/peter-alder}, observations ledger.** “Same setting, same hour. Bell at the desk in black ink. Bell on the west trail in red. I asked which was recorded first. The carriage scratched both at once.”\n\nThe three papers establish envy, a modification, and incompatible readings. Nora’s vision records a feared possibility. The scene’s wounds and testimony establish violence that did occur, with no reliable account of who struck first."
+      },
+      {
+        "part": "prose",
+        "title": "Researcher’s effects",
+        "text": "A cork-lined drawer under the record desk holds small things the crew set aside before leaving for the slab. A search of the desk turns them up without a check. Roll 1d4 once or choose one result.\n\n| d4 | Find |\n|---|---|\n| 1 | **Thumb lens.** Oiled shutters on a pocket lens let a character examining the scratched plates read both sets of marks against the snow. Using it grants {ref:glossary/advantage} on the check to interpret the readings at the bench. A glassworker pays 10 GP for it. |\n| 2 | **Dent-proof field tin.** A dented case contains a sealed bandage roll and dried pine salve. It functions as a {ref:equipment/healers-kit} with two uses remaining. Four initials have been scratched on the underside. |\n| 3 | **Silver note tabs.** Four tarnished bookmarks bear a different researcher’s private shorthand. Put all four on the folio to tell at a glance who wrote each margin annotation. Together they are worth 12 GP. |\n| 4 | **Storm match.** This last length of pitch-dipped cord burns steadily in sleet. Spend an action to light it from a spark and use it once to start a fire with damp fuel. |"
+      }
+    ],
+    "setIn": {
+      "ref": "map/shard-valley-expedition-camp",
+      "zone": "researchers-quarters"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-19",
+    "source": {
+      "kind": "routine"
+    },
+    "updatedAt": "2026-12-19"
+  }
+}
