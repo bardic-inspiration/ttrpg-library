@@ -2,26 +2,16 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { objectRefs } from '#lib/refs.ts';
 import { assignIds } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { roundTripLoss } from '#site/lib/create/problems.ts';
-import { fixtures, set1 } from './helpers.ts';
+import { fixtures, loadComponentsFor, set1 } from './helpers.ts';
 
 const CONTENT = join(process.cwd(), 'content', 'dnd-5e-2024');
-const COMPONENT_TYPES = new Set(['class-feature', 'class-option', 'species-trait']);
 
-/** Loads a parent entry's listed component files in the order its stats list them. */
-export function loadComponentsFor(parent: Entry): Entry[] {
-  return objectRefs(parent.stats)
-    .filter((ref) => COMPONENT_TYPES.has(ref.ref.split('/')[0]!))
-    .map((ref) => {
-      const [type, id] = ref.ref.split('/') as [string, string];
-      return JSON.parse(readFileSync(join(CONTENT, type, `${id}.json`), 'utf8')) as Entry;
-    });
-}
+export { loadComponentsFor };
 
 /** Opens `parent` and its listed components through `form`, writes them back, and returns any diffs or losses. */
 export function roundTripWithComponents(

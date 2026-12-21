@@ -31,9 +31,12 @@ export interface PageFormProps {
   onOpenChange?: (path: string | undefined) => void;
 }
 
+/** A path as a CSS attribute value. */
+const escapePath = (path: string) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(path) : path.replace(/"/g, '\\"'));
+
 function focusControl(root: HTMLElement | null, path: string): boolean {
   if (!root || !path) return false;
-  const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(path) : path.replace(/"/g, '\\"');
+  const escaped = escapePath(path);
   const el = root.querySelector<HTMLElement>(`[data-control-path="${escaped}"]`);
   if (!el) return false;
   if (el.matches('input, select, textarea, button, [tabindex], [contenteditable="true"]')) {
@@ -47,6 +50,11 @@ function focusControl(root: HTMLElement | null, path: string): boolean {
   }
   el.focus();
   return true;
+}
+
+/** The printed line's button that opens the card at `path`. */
+function lineTrigger(root: HTMLElement | null, path: string): HTMLElement | null {
+  return root?.querySelector<HTMLElement>(`[data-card-path="${escapePath(path)}"] > .page-line__trigger`) ?? null;
 }
 
 export default function PageForm({
@@ -67,6 +75,8 @@ export default function PageForm({
   onOpenChange,
 }: PageFormProps) {
   const [open, setOpenState] = useState<string | undefined>(undefined);
+  const openRef = useRef<string | undefined>(undefined);
+  openRef.current = open;
   const rootRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -84,22 +94,23 @@ export default function PageForm({
     };
   }, []);
 
-  const setOpen = useCallback(
-    (next: string | undefined, opener?: HTMLElement | null) => {
-      if (next !== undefined) {
-        if (opener) openerRef.current = opener;
-        setOpenState(next);
-      } else {
-        setOpenState(undefined);
-        const target = openerRef.current;
-        openerRef.current = null;
-        if (!phone && target) {
-          queueMicrotask(() => target.focus());
-        }
-      }
-    },
-    [phone],
-  );
+  const setOpen = useCallback((next: string | undefined, opener?: HTMLElement | null) => {
+    if (next !== undefined) {
+      if (opener) openerRef.current = opener;
+      setOpenState(next);
+      return;
+    }
+    // Focus goes back to the line of the card that closes: a card opened by a ghost add, a move, or a problem link has no
+    // opener of its own. On a phone too, since the card's bottom Dialog unmounts as it closes and can't give focus back itself.
+    const closing = openRef.current;
+    setOpenState(undefined);
+    const remembered = openerRef.current;
+    openerRef.current = null;
+    queueMicrotask(() => {
+      const line = closing ? lineTrigger(rootRef.current, closing) : null;
+      (line ?? (remembered?.isConnected ? remembered : null))?.focus();
+    });
+  }, []);
 
   const findOwningCard = useCallback((path: string): string | undefined => {
     for (const [cardPath, controls] of cardsRef.current.entries()) {
