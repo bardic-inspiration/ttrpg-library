@@ -17,12 +17,9 @@
     align-items: start;
   }
 
-  .page-form__sheet {
-    background: var(--color-sheet);
-    border: var(--border-width) solid var(--color-rule);
-    border-top: var(--border-width-accent) solid var(--create-accent);
-    border-radius: var(--radius-card);
-    padding: var(--space-m);
+  /* The sheet is the shared Sheet, as on the detail page, with its rule in the type's accent. */
+  .page-form > .page-form__sheet {
+    border-block-start: var(--create-sheet-rule-width) solid var(--create-accent);
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -40,8 +37,27 @@
     background: transparent;
     border: none;
     border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-radius: 0;
     padding: 0 var(--space-3xs);
     min-inline-size: var(--space-l);
+    max-inline-size: 100%;
+    field-sizing: content;
+  }
+
+  .page-edit-text:hover,
+  .page-list-pick:hover {
+    background: color-mix(in srgb, var(--color-focus) var(--create-line-open-tint), transparent);
+  }
+
+  .page-edit-text::placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  /* A printed value not written yet: a line's or a part's placeholder. */
+  .page-placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
   }
 
   .page-edit-text:focus-visible {
@@ -92,7 +108,7 @@
   .page-scrub--editing {
     background: var(--color-surface);
     border: var(--border-width) solid var(--create-accent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     cursor: text;
     user-select: text;
     inline-size: var(--create-label-width);
@@ -111,6 +127,13 @@
     gap: var(--space-2xs);
   }
 
+  .page-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
   .page-ability-chips__join {
     color: var(--color-text-muted);
     font-size: var(--text-small);
@@ -123,12 +146,49 @@
     gap: var(--space-xs);
   }
 
-  .page-line__trigger {
+  /*
+   * The line's button reads as the sheet's own text: it wraps, keeps the text's font, and shows a quiet outline on hover
+   * and the accent while its card is open. The child selector outweighs the shared button's fixed height and nowrap.
+   */
+  .page-line > .page-line__trigger {
     justify-content: flex-start;
     text-align: start;
-    inline-size: 100%;
+    inline-size: calc(100% + 2 * var(--create-line-pad));
+    block-size: auto;
+    min-block-size: 0;
+    margin-inline: calc(-1 * var(--create-line-pad));
+    padding: var(--create-line-pad);
+    border-radius: var(--create-line-radius);
     font: inherit;
     color: inherit;
+    white-space: normal;
+  }
+
+  /* In running text the line has no box of its own: its button sits in the text, and its open card takes a line under it. */
+  .page-line--inline {
+    display: contents;
+  }
+
+  .page-line--inline > .page-line__trigger {
+    display: inline;
+    inline-size: auto;
+    margin-inline: 0;
+  }
+
+  .page-line > .page-line__trigger:hover:not(:disabled) {
+    background: transparent;
+    outline: var(--border-width) solid var(--color-rule-strong);
+  }
+
+  .page-line--open > .page-line__trigger,
+  .page-line--open > .page-line__trigger:hover:not(:disabled) {
+    outline: var(--border-width) solid var(--create-accent);
+    background: color-mix(in srgb, var(--create-accent) var(--create-line-open-tint), transparent);
+  }
+
+  .page-line > .page-line__trigger:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .page-line__content {
@@ -136,11 +196,13 @@
   }
 
   .page-editor-card {
-    background: var(--color-sheet-raised);
+    background: var(--color-sheet);
     border: var(--border-width) solid var(--color-rule-strong);
-    border-inline-start: var(--border-width-accent) solid var(--create-accent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--create-card-radius);
+    box-shadow: var(--create-card-shadow);
     padding: var(--space-s);
+    font-family: var(--font-body);
+    font-style: normal;
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -164,6 +226,84 @@
     align-items: center;
     gap: var(--space-2xs);
     margin-inline-end: auto;
+  }
+
+  /* Fields inside a card, and the rows and notes the sheets set inline. */
+  .page-card-fields {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .page-inline-row,
+  .page-inline-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .page-card-label {
+    font-family: var(--font-ui);
+    font-size: var(--label-size-sm);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  .page-inline-note {
+    font-size: var(--text-small);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  /* A value typed into a cell of the sheet's tables: narrow, centred, and as wide as its text where the browser can size it. */
+  .page-form__sheet .data-table .page-edit-text {
+    inline-size: var(--create-cell-width);
+    min-inline-size: var(--create-cell-min);
+    text-align: center;
+  }
+
+  @supports (field-sizing: content) {
+    .page-form__sheet .data-table .page-edit-text {
+      inline-size: auto;
+    }
+  }
+
+  /* A wide table scrolls in its own box; its first column stays in view so each row keeps its level or name. */
+  .page-form__sheet .data-table :is(tbody th, tbody td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--sheet-bg);
+  }
+
+  .page-form__sheet .data-table thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+
+  /* A starting-equipment option's card: a row per item, its adds, and the gold. */
+  .page-starting-equipment__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .page-starting-equipment__row,
+  .page-starting-equipment__adds,
+  .page-starting-equipment__gp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .page-starting-equipment__count .page-edit-text,
+  .page-starting-equipment__gp .page-edit-text {
+    inline-size: var(--create-cell-width);
   }
 
   /* Repeating entry list and ghost add. */
@@ -248,10 +388,21 @@
     gap: var(--space-2xs);
   }
 
-  .page-margin__problem {
+  /* A problem's link wraps in the narrow margin: the list outweighs the shared button's fixed height and nowrap. */
+  .page-margin__problems .page-margin__problem {
     text-align: start;
     justify-content: flex-start;
+    block-size: auto;
+    min-block-size: 0;
+    padding-block: var(--space-3xs);
     font-size: var(--text-small);
+    white-space: normal;
+  }
+
+  /* The margin's one-line fields take the panel's width. */
+  .page-margin__field .page-edit-text {
+    inline-size: 100%;
+    field-sizing: fixed;
   }
 
   .page-margin__fields {

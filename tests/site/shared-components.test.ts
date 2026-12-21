@@ -451,7 +451,7 @@ describe('the shared components (docs/site/components.md#component-reference)', 
   it('renders the Page forms style guide sample with its sheet, margin, and primitives', () => {
     const html = renderToString(h(PageFormDemo, {}));
     expect(html).toContain('class="page-form"');
-    expect(html).toContain('class="page-form__sheet"');
+    expect(html).toContain('class="sheet page-form__sheet"');
     expect(html).toContain('class="page-margin"');
     expect(html).toContain('role="spinbutton"');
     expect(html).toContain('class="page-list-pick"');

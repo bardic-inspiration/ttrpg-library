@@ -190,6 +190,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
           {' ('}
           <EditableLine
             path="classes"
+            inline
             label="Classes"
             editor={
               <div class="page-chip-group" role="group" aria-label="Classes">

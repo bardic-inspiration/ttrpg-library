@@ -1,5 +1,6 @@
-// The create forms' field controls (docs/site/create.md#form-modules): labeled text, number, choice, list, and ref
-// fields in the design system's controls, shared by every form so each pattern has one look.
+// The classic create form's field controls (docs/site/create.md#the-creature-form): labeled text, number, choice, list, and ref
+// fields in the design system's controls, shared by the creature form, its tools, and the stat block editor. Page forms use the
+// page primitives instead (components/create/page/).
 import { useContext, useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import { Chip, Toggle } from '#site/components/shared/Controls.tsx';
