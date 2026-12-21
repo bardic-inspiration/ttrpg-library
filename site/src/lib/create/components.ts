@@ -18,24 +18,26 @@ export function componentId(parentId: string, name: string, level?: number): str
 function firstLevel(stats: unknown): number | undefined {
   if (typeof stats !== 'object' || stats === null) return undefined;
   const record = stats as Record<string, unknown>;
-  if (Array.isArray(record.levels) && typeof record.levels[0] === 'number') return record.levels[0];
+  const first: unknown = Array.isArray(record.levels) ? record.levels[0] : undefined;
+  if (typeof first === 'number') return first;
+  // A level with a note: `{ level, note }`.
+  if (typeof first === 'object' && first !== null && typeof (first as { level?: unknown }).level === 'number') return (first as { level: number }).level;
   if (typeof record.level === 'number') return record.level;
   return undefined;
 }
 
-/** Recursively rewrites `{ ref }` objects whose key is in `refMap`. */
-function rewriteRefs<T>(value: T, refMap: ReadonlyMap<string, string>): T {
-  if (refMap.size === 0) return value;
-  if (Array.isArray(value)) return value.map((item) => rewriteRefs(item, refMap)) as unknown as T;
+/**
+ * Recursively rewrites `{ ref }` objects whose key is in `queues`, in document order: each occurrence of a key takes the
+ * next new ref queued for it, so two components that still carry the same old id each keep their own ref.
+ */
+function rewriteRefs<T>(value: T, queues: ReadonlyMap<string, string[]>): T {
+  if (Array.isArray(value)) return value.map((item) => rewriteRefs(item, queues)) as unknown as T;
   if (typeof value === 'object' && value !== null) {
     const obj = value as Record<string, unknown>;
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(obj)) {
-      if (key === 'ref' && typeof val === 'string' && refMap.has(val)) {
-        out[key] = refMap.get(val)!;
-      } else {
-        out[key] = rewriteRefs(val, refMap);
-      }
+      const queue = key === 'ref' && typeof val === 'string' ? queues.get(val) : undefined;
+      out[key] = queue && queue.length > 0 ? queue.shift()! : rewriteRefs(val, queues);
     }
     return out as T;
   }
@@ -49,7 +51,9 @@ function rewriteRefs<T>(value: T, refMap: ReadonlyMap<string, string>): T {
 export function assignIds(parent: Entry, components: readonly Entry[]): { entry: Entry; components: Entry[] } {
   if (components.length === 0) return { entry: parent, components: [] };
   const seen = new Set<string>();
-  const refMap = new Map<string, string>();
+  // Each old ref's new refs, in component order; the parent lists its components in the same order.
+  const queues = new Map<string, string[]>();
+  let changed = false;
   const parentSource = typeof parent.source === 'string' ? parent.source : undefined;
 
   const updatedComponents = components.map((component) => {
@@ -60,7 +64,8 @@ export function assignIds(parent: Entry, components: readonly Entry[]): { entry:
     const nextId = componentId(parent.id, component.name, level);
     const oldRef = `${component.type}/${component.id}`;
     const nextRef = `${component.type}/${nextId}`;
-    if (oldRef !== nextRef) refMap.set(oldRef, nextRef);
+    queues.set(oldRef, [...(queues.get(oldRef) ?? []), nextRef]);
+    if (oldRef !== nextRef) changed = true;
 
     const { source: _oldSource, ...rest } = component;
     return {
@@ -71,9 +76,7 @@ export function assignIds(parent: Entry, components: readonly Entry[]): { entry:
     } as Entry;
   });
 
-  const updatedParent: Entry = refMap.size > 0
-    ? { ...parent, stats: rewriteRefs(parent.stats, refMap) }
-    : parent;
+  const updatedParent: Entry = changed ? { ...parent, stats: rewriteRefs(parent.stats, queues) } : parent;
 
   return { entry: updatedParent, components: updatedComponents };
 }

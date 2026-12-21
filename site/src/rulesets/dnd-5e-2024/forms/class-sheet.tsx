@@ -447,9 +447,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             editor={
               <div class="page-ability-chips" role="group" aria-label="Skills to choose from">
                 {SKILLS.map((skill) => (
-                  <Chip key={skill} as="toggle" tone="type" pressed={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)}>
-                    {vocabularyName('skill', skill)}
-                  </Chip>
+                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
                 ))}
               </div>
             }

@@ -61,7 +61,8 @@ import './create.css';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
 const skeletonFiles = import.meta.glob<{ default: Skeleton[] }>('@library/rulesets/*/skeletons.json');
-const formModules = import.meta.glob<{ forms: Record<string, FormModule> }>('../../rulesets/*/forms/index.ts');
+// Each form module is its own file, `forms/<form key>.ts`, so a create page loads only its own type's form (P11).
+const formModules = import.meta.glob<{ default: FormModule }>('../../rulesets/*/forms/*.ts');
 const find = <T,>(globbed: Record<string, T>, ruleset: string, tail: string): T | undefined => Object.entries(globbed).find(([path]) => path.includes(`/${ruleset}/${tail}`))?.[1];
 
 export interface CreatePageProps {
@@ -248,7 +249,7 @@ export default function CreatePage(props: CreatePageProps) {
     (async () => {
       const [moduleFile, formFile, rules, bundleResponse, records, skeletons, calibration] = await Promise.all([
         find(rulesetModules, ruleset, 'index.ts')!(),
-        find(formModules, ruleset, 'forms/index.ts')!(),
+        Object.entries(formModules).find(([path]) => path.endsWith(`/${ruleset}/forms/${props.form}.ts`))![1](),
         loadLookupEntries(base, ruleset),
         fetchFresh(`${base}data/${ruleset}/check.json`),
         loadLibrary(base),
@@ -256,7 +257,7 @@ export default function CreatePage(props: CreatePageProps) {
         loadCalibration(base, ruleset, type),
       ]);
       if (!bundleResponse.ok) throw new Error('check bundle unavailable');
-      const form = formFile.forms[props.form]!;
+      const form = formFile.default;
       const next: Loaded = {
         module: moduleFile.ruleset,
         form,

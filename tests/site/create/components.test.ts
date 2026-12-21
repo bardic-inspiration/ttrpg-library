@@ -78,6 +78,30 @@ describe('componentId and assignIds', () => {
     ]);
   });
 
+  it('gives each ref its own component when two components carry the same old id', () => {
+    // A trait renamed from Darkvision, then a new trait named Darkvision: both still carry the id `dwarf-darkvision`.
+    const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
+    const darkvision = read('content', RULESET, 'species-trait', 'dwarf-darkvision.json') as Entry;
+    const renamed: Entry = { ...darkvision, name: 'Night Sight' };
+    const added: Entry = { ...darkvision, name: 'Darkvision', stats: { text: 'New.' } };
+    const parent: Entry = { ...dwarf, stats: { ...(dwarf.stats as object), traits: [{ ref: 'species-trait/dwarf-darkvision' }, { ref: 'species-trait/dwarf-darkvision' }] } };
+
+    const result = assignIds(parent, [renamed, added]);
+    expect(result.components.map((c) => c.id)).toEqual(['dwarf-night-sight', 'dwarf-darkvision']);
+    expect((result.entry.stats as { traits: { ref: string }[] }).traits.map((t) => t.ref)).toEqual([
+      'species-trait/dwarf-night-sight',
+      'species-trait/dwarf-darkvision',
+    ]);
+  });
+
+  it('adds the level of a noted first level to a repeated name', () => {
+    const warlock = read('content', RULESET, 'class', 'warlock.json') as Entry;
+    const feature = (name: string, levels: unknown[]): Entry =>
+      ({ ruleset: RULESET, type: 'class-feature', id: 'x', name, author: warlock.author, meta: warlock.meta, stats: { levels, text: '' } }) as unknown as Entry;
+    const result = assignIds(warlock, [feature('Arcanum', [11]), feature('Arcanum', [{ level: 13, note: 'level 7 spell' }])]);
+    expect(result.components.map((c) => c.id)).toEqual(['warlock-arcanum', 'warlock-arcanum-13']);
+  });
+
   it('lays out draftFiles and draftZip under content/<ruleset>/<type>/<id>.json', () => {
     const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
     const darkvision = read('content', RULESET, 'species-trait', 'dwarf-darkvision.json') as Entry;
