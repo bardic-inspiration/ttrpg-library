@@ -104,10 +104,13 @@ export function draftProblems(
     const refCounts = new Map<string, number>();
     for (const ref of objectRefs(entry.stats)) refCounts.set(ref.ref, (refCounts.get(ref.ref) ?? 0) + 1);
     const listings: ComponentListing[] = [];
+    // A component takes its parent's author, so what's wrong with that is the parent's problem, counted there once.
+    const inherited = new Set(issues.map((issue) => issue.message).filter((message) => message.startsWith('author:')));
 
     for (const c of components) {
       const label = c.name || c.id;
       for (const issue of checkEntry(c, context)) {
+        if (c.author === entry.author && inherited.has(issue.message)) continue;
         issues.push({ ...issue, message: `${label}: ${issue.message}` });
       }
       const key = `${c.type}/${c.id}`;
