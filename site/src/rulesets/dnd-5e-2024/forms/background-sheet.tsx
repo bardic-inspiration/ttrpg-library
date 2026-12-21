@@ -1,6 +1,6 @@
 // The background create form's sheet (docs/site/create.md#the-background-form).
+import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability, BackgroundStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { Chip } from '#site/components/shared/Controls.tsx';
 import { AbilityChips, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
@@ -9,30 +9,11 @@ import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
+import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { PageProps } from './types.ts';
 
-const SKILLS: readonly { id: string; label: string }[] = [
-  { id: 'acrobatics', label: 'Acrobatics' },
-  { id: 'animal-handling', label: 'Animal Handling' },
-  { id: 'arcana', label: 'Arcana' },
-  { id: 'athletics', label: 'Athletics' },
-  { id: 'deception', label: 'Deception' },
-  { id: 'history', label: 'History' },
-  { id: 'insight', label: 'Insight' },
-  { id: 'intimidation', label: 'Intimidation' },
-  { id: 'investigation', label: 'Investigation' },
-  { id: 'medicine', label: 'Medicine' },
-  { id: 'nature', label: 'Nature' },
-  { id: 'perception', label: 'Perception' },
-  { id: 'performance', label: 'Performance' },
-  { id: 'persuasion', label: 'Persuasion' },
-  { id: 'religion', label: 'Religion' },
-  { id: 'sleight-of-hand', label: 'Sleight of Hand' },
-  { id: 'stealth', label: 'Stealth' },
-  { id: 'survival', label: 'Survival' },
-];
-
-const SKILL_LABEL = new Map(SKILLS.map((s) => [s.id, s.label]));
+/** The skills a background picks from, in the phrase book's order and wording. */
+const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
 
 type LibraryRecord = { type: string; id: string; name: string; facets?: Record<string, unknown> };
 
@@ -67,7 +48,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
   const skills = stats.skills ?? [];
   const skillsSummary =
     skills.length > 0
-      ? skills.map((id) => SKILL_LABEL.get(id) ?? id).join(' and ')
+      ? skills.map((id) => vocabularyName('skill', id)).join(' and ')
       : undefined;
 
   const tool = stats.tool ?? { ref: '' };
@@ -173,15 +154,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             editor={
               <div class="page-ability-chips" role="group" aria-label="Skill Proficiencies">
                 {SKILLS.map((skill) => (
-                  <Chip
-                    key={skill.id}
-                    as="toggle"
-                    tone="type"
-                    pressed={skills.includes(skill.id)}
-                    onChange={(pressed) => toggleSkill(skill.id, pressed)}
-                  >
-                    {skill.label}
-                  </Chip>
+                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skills.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
                 ))}
               </div>
             }
