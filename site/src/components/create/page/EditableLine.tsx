@@ -72,7 +72,7 @@ export function EditorCard({ path, label, open, onClose, returnFocus, actions, c
 export interface EditableLineProps {
   /** Unique path for this line's editor card (e.g. `casting`, `effects.0`). */
   path: string;
-  /** Accessible name for the line and its editor card. */
+  /** Accessible name for the line's editor card; the line's own name is what it prints. */
   label: string;
   /** Control paths inside this card, so problem links can open it. */
   controls?: readonly string[];
@@ -106,7 +106,6 @@ export default function EditableLine({ path, label, controls, children, editor, 
       <Button
         variant="ghost"
         class="page-line__trigger"
-        aria-label={label}
         data-control-path={path}
         onClick={toggle}
       >

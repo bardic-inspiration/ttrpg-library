@@ -370,3 +370,12 @@ describe('Escape in a number field', () => {
     expect(changes).toEqual([]);
   });
 });
+
+describe('a printed line’s button', () => {
+  it('takes its accessible name from what it prints', async () => {
+    const el = mount(h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Casting Time: Action'));
+    const button = el.querySelector('button')!;
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.textContent).toBe('Casting Time: Action');
+  });
+});
