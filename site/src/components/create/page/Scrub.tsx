@@ -53,6 +53,8 @@ export default function Scrub<T extends string | number = number>({
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const spanRef = useRef<HTMLSpanElement>(null);
+  /** Set by Escape, so the blur the unmounting input fires doesn't commit what was typed. */
+  const cancelled = useRef(false);
   const dragRef = useRef<{ startX: number; startIndex: number; moved: boolean } | null>(null);
 
   const normalized = steps ? normalizeSteps(steps) : undefined;
@@ -84,6 +86,7 @@ export default function Scrub<T extends string | number = number>({
   };
 
   const startEdit = (initial?: string) => {
+    cancelled.current = false;
     setText(initial ?? display);
     setEditing(true);
   };
@@ -106,6 +109,7 @@ export default function Scrub<T extends string | number = number>({
   };
 
   const cancel = () => {
+    cancelled.current = true;
     setEditing(false);
     queueMicrotask(() => spanRef.current?.focus());
   };
@@ -121,7 +125,9 @@ export default function Scrub<T extends string | number = number>({
         data-control-path={path}
         value={text}
         onInput={(event) => setText(event.currentTarget.value)}
-        onBlur={(event) => commit(event.currentTarget.value)}
+        onBlur={(event) => {
+          if (!cancelled.current) commit(event.currentTarget.value);
+        }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             event.preventDefault();

@@ -352,3 +352,21 @@ describe('the style guide’s Page forms sample', () => {
     expect(el.querySelector('[data-card-body="features.1"] .page-feature-card')).toBeTruthy();
   });
 });
+
+describe('Escape in a number field', () => {
+  it('leaves the value, though the input blurs as it unmounts', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Range', value: 60, onChange: (next) => changes.push(next) }));
+    el.querySelector<HTMLElement>('[role="spinbutton"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = '999';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    // A browser fires blur on the input as it is removed.
+    input.dispatchEvent(new Event('blur'));
+    await flush();
+    expect(changes).toEqual([]);
+  });
+});
