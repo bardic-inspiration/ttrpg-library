@@ -5,6 +5,7 @@ import { AbilityChips, ToggleChip } from '#site/components/create/page/Chips.tsx
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
+import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
@@ -52,8 +53,6 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
 
   const records = library as LibraryRecord[];
   const feats = records.filter((r) => r.type === 'feat');
-  const originFeats = feats.filter(isOriginFeat).sort((a, b) => a.name.localeCompare(b.name));
-  const otherFeats = feats.filter((r) => !isOriginFeat(r)).sort((a, b) => a.name.localeCompare(b.name));
   const featNames = new Map(feats.map((r) => [`feat/${r.id}`, r.name]));
 
   const equipment = records.filter((r) => r.type === 'equipment').sort((a, b) => a.name.localeCompare(b.name));
@@ -64,7 +63,6 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
   const featSummary = featName
     ? `${featName}${feat.note ? ` (${feat.note})` : ''} (see “Feats”)`
     : undefined;
-  const featInLibrary = feats.some((r) => `feat/${r.id}` === feat.ref);
 
   const skills = stats.skills ?? [];
   const skillsSummary =
@@ -80,7 +78,6 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
       ? `Choose one kind of ${toolWithNote}`
       : toolWithNote
     : undefined;
-  const toolInLibrary = equipment.some((r) => `equipment/${r.id}` === tool.ref);
 
   const options = stats.equipment ?? [];
 
@@ -137,37 +134,18 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             controls={['feat.ref', 'feat.note']}
             editor={
               <div class="flow">
-                <select
-                  class="page-list-pick"
-                  aria-label="Feat"
-                  data-control-path="feat.ref"
+                <RefPick
+                  label="Feat"
+                  path="feat.ref"
                   value={feat.ref}
-                  onChange={(event) => {
-                    const ref = (event.currentTarget as HTMLSelectElement).value;
-                    patch({ feat: { ...feat, ref } });
-                  }}
-                >
-                  <option value="">Choose a feat…</option>
-                  {feat.ref && !featInLibrary && <option value={feat.ref}>{feat.ref}</option>}
-                  {originFeats.length > 0 && (
-                    <optgroup label="Origin Feats">
-                      {originFeats.map((r) => (
-                        <option key={r.id} value={`feat/${r.id}`}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  {otherFeats.length > 0 && (
-                    <optgroup label="Other Feats">
-                      {otherFeats.map((r) => (
-                        <option key={r.id} value={`feat/${r.id}`}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
+                  records={feats}
+                  placeholder="Choose a feat…"
+                  groups={[
+                    { label: 'Origin Feats', has: isOriginFeat },
+                    { label: 'Other Feats', has: (r) => !isOriginFeat(r) },
+                  ]}
+                  onChange={(ref) => patch({ feat: { ...feat, ref } })}
+                />
                 <EditText
                   label="Feat note"
                   path="feat.note"
@@ -220,24 +198,14 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             controls={['tool.ref', 'tool.note', 'tool.choose']}
             editor={
               <div class="flow">
-                <select
-                  class="page-list-pick"
-                  aria-label="Tool"
-                  data-control-path="tool.ref"
+                <RefPick
+                  label="Tool"
+                  path="tool.ref"
                   value={tool.ref}
-                  onChange={(event) => {
-                    const ref = (event.currentTarget as HTMLSelectElement).value;
-                    patch({ tool: { ...tool, ref } });
-                  }}
-                >
-                  <option value="">Choose a tool…</option>
-                  {tool.ref && !toolInLibrary && <option value={tool.ref}>{tool.ref}</option>}
-                  {equipment.map((r) => (
-                    <option key={r.id} value={`equipment/${r.id}`}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
+                  records={equipment}
+                  placeholder="Choose a tool…"
+                  onChange={(ref) => patch({ tool: { ...tool, ref } })}
+                />
                 <EditText
                   label="Tool note"
                   path="tool.note"

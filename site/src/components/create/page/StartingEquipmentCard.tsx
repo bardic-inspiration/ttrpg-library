@@ -6,6 +6,7 @@ import Button from '#site/components/shared/Button.tsx';
 import EditText from './EditText.tsx';
 import EditableLine from './EditableLine.tsx';
 import GhostAdd from './GhostAdd.tsx';
+import RefPick from './RefPick.tsx';
 
 export interface StartingEquipmentCardProps {
   /** Zero-based option index (0 → A, 1 → B, …). */
@@ -148,27 +149,16 @@ export default function StartingEquipmentCard({
                   </div>
                 );
               }
-              const refInLibrary = equipment.some((r) => `equipment/${r.id}` === item.ref);
               return (
                 <div class="page-starting-equipment__row" key={j}>
-                  <select
-                    class="page-list-pick"
-                    aria-label={`Option ${letter} item ${j + 1}`}
-                    data-control-path={`${itemPath}.ref`}
+                  <RefPick
+                    label={`Option ${letter} item ${j + 1}`}
+                    path={`${itemPath}.ref`}
                     value={item.ref}
-                    onChange={(event) => {
-                      const ref = (event.currentTarget as HTMLSelectElement).value;
-                      updateItem(j, { ...item, ref });
-                    }}
-                  >
-                    <option value="">Choose equipment…</option>
-                    {item.ref && !refInLibrary && <option value={item.ref}>{item.ref}</option>}
-                    {equipment.map((r) => (
-                      <option key={r.id} value={`equipment/${r.id}`}>
-                        {r.name}
-                      </option>
-                    ))}
-                  </select>
+                    records={equipment}
+                    placeholder="Choose equipment…"
+                    onChange={(ref) => updateItem(j, { ...item, ref })}
+                  />
                   <label class="page-starting-equipment__count">
                     <span class="visually-hidden">{`Option ${letter} item ${j + 1} count`}</span>
                     <input
