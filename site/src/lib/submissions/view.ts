@@ -62,7 +62,8 @@ export function userOptions(submissions: readonly Submission[]): { id: string; l
 /** Pending submissions: the moderators' share of the Moderation count. */
 export const pendingCount = (submissions: readonly Submission[]): number => submissions.filter((s) => s.status === 'pending').length;
 
-const IN_REVIEW: readonly SubmissionStatus[] = ['pending', 'approved'];
+/** Statuses that hold a new entry's id, as at submit: a collision with one of these is still to be settled. */
+const IN_REVIEW: readonly SubmissionStatus[] = ['pending', 'changes_requested', 'approved'];
 
 type LibraryRow = { ruleset: string; type: string; id: string; name: string };
 
@@ -74,7 +75,8 @@ export type Collision = { kind: 'library'; record: LibraryRow } | { kind: 'submi
  * update or unpublish is its own library entry, so it doesn't collide with it.
  */
 export function collision(s: Submission, submissions: readonly Submission[], library: readonly LibraryRow[]): Collision | undefined {
-  if (s.kind !== 'new') return undefined;
+  // Only a new entry still in review can collide; once published, the library entry it matches is its own.
+  if (s.kind !== 'new' || !IN_REVIEW.includes(s.status)) return undefined;
   const name = s.name.toLowerCase();
   const same = (o: LibraryRow) => o.ruleset === s.ruleset && o.type === s.type && (o.id === s.entryId || o.name.toLowerCase() === name);
   const record = library.find(same);

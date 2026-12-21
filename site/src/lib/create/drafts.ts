@@ -3,7 +3,8 @@
 // and its Drafts dialog; each reads a record's working copy, else its saved one.
 import type { Entry } from '#site/lib/data/library.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
-import type { PartitionScope } from '#site/lib/auth/scoped-storage.ts';
+import { currentScope, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
+import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
 import { createLocalUserLibraryProvider, freeEntryId, LEGACY_DRAFTS_KEY } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { changedAt, currentSlot, userEntryKey, type UserEntry } from '#site/lib/user-library/types.ts';
@@ -77,7 +78,11 @@ export function isSavedDraft(key: string, store?: DraftStore): boolean {
  */
 export function freeId(entry: { ruleset: string; type: string; id: string }, store?: DraftStore, except?: string): string {
   const { [except ?? '']: _self, ...others } = records(store);
-  return freeEntryId(others, entry);
+  // A deleted entry's submissions still name its key, so a new draft doesn't take it.
+  const scope = store ? undefined : currentScope();
+  const owner = scope?.kind === 'user' ? scope.userId : undefined;
+  const held = owner ? Object.fromEntries(getSubmissionsProvider().getSnapshot().filter((s) => s.ownerId === owner).map((s) => [s.userEntryId, true])) : {};
+  return freeEntryId({ ...held, ...others } as Record<string, UserEntry>, entry);
 }
 
 /** Writes `entry` (and its `components`) as the working copy under its own key, without saving it. Returns the key. */

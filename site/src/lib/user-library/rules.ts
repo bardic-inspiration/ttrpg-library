@@ -9,6 +9,7 @@ export type DeleteBlock = 'submitted' | 'published';
 export function deleteBlock(record: UserEntry, submissions: readonly Submission[]): DeleteBlock | null {
   const { status } = entryStatus(record, latestSubmission(submissions, record));
   if (status === 'pending' || status === 'changes_requested' || status === 'approved' || status === 'unpublishing') return 'submitted';
-  if (status === 'published') return 'published';
+  // A rejected or withdrawn update leaves the live entry in the Library: it is still published.
+  if (status === 'published' || record.publishedKey !== undefined) return 'published';
   return null;
 }

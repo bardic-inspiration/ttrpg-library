@@ -8,7 +8,7 @@ import type { Release, Submission, SubmissionEvent } from './types.ts';
 export const SUBMISSIONS_EVENT = 'ttrpg-library:submissions';
 
 /** Why a mutation was refused. */
-export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | DecideBlock | ReleaseBlock | TextProblem | 'not-found' | 'not-author';
+export type SubmissionErrorCode = SubmitBlock | UnpublishBlock | DecideBlock | ReleaseBlock | TextProblem | 'not-found' | 'not-author' | 'rename-failed';
 
 export type ReleaseResult = { ok: true; release: Release; submissions: Submission[] } | { ok: false; code: SubmissionErrorCode };
 
@@ -33,7 +33,10 @@ export interface SubmissionsProvider {
   subscribe(listener: () => void): () => void;
   /** Snapshots the user entry's saved slot as a pending submission: a new entry, or an update to a published one. */
   submit(userEntryKey: string, input: SubmitInput): Promise<SubmissionResult>;
-  /** Sends the working slot, else the saved one, as the next version: over a pending or changes-requested one, or after a rejection. */
+  /**
+   * Sends the working slot, else the saved one, as the next version: over a pending or changes-requested one, or after a
+   * rejection, when a new entry's id is checked again as at submit.
+   */
   resubmit(id: string, input: SubmitInput): Promise<SubmissionResult>;
   /** Takes a pending submission back; the entry reads Saved again. */
   withdraw(id: string): Promise<SubmissionResult>;

@@ -11,7 +11,7 @@ import { createPath, typePath } from '#site/lib/gallery/library-url.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import { getSubmissionsProvider, type SubmissionResult } from '#site/lib/submissions/provider.ts';
 import { textProblem } from '#site/lib/submissions/rules.ts';
-import { latestSubmission, type EntryStatus } from '#site/lib/submissions/status.ts';
+import { latestSubmission, submissionsOf, type EntryStatus } from '#site/lib/submissions/status.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
 import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
 import { getUserLibraryProvider } from '#site/lib/user-library/provider.ts';
@@ -82,7 +82,7 @@ type Open = { key: string; panel: 'submit' | 'thread' };
 export default function UserLibraryPage({ base, registry = registryJson as unknown as Registry, now, problems: given }: UserLibraryPageProps) {
   const { user, ready } = useAuth();
   const records = useUserLibrary();
-  const { submissions, events } = useSubmissions();
+  const { submissions, events, releases } = useSubmissions();
   const loadedProblems = useProblems(base, records, given === undefined);
   const problems = given ?? loadedProblems;
   const [filter, setFilter] = useState<LedgerFilter>('all');
@@ -156,6 +156,11 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
   }
 
   const entries = ledgerRows(records, submissions, events);
+  /** When the release that last published a record was merged, or when that version was approved before releases kept it. */
+  const publishedAt = (record: UserEntry): string | undefined => {
+    const version = submissionsOf(submissions, record).filter((s) => s.status === 'published').at(-1);
+    return (version && releases.find((r) => r.id === version.releaseId)?.mergedAt) ?? version?.decidedAt;
+  };
   const types = [...new Map(entries.map((r) => [`${r.ruleset}/${r.type}`, r])).values()];
   const counts = filterCounts(entries, submissions, type);
   const shown = entries.filter((r) => (type === '' || r.type === type) && inFilter(statusIn(r, submissions).status, filter));
@@ -180,7 +185,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
     const libraryIds = problems.libraryIds(record.ruleset, record.type);
     const resubmit = () => {
       if (!latest) return;
-      after(subs.resubmit(latest.id, { problems: resendCount ?? 1 }), () => `Sent ${displayName({ ...record, saved: resendSlot, working: null })} back for review`);
+      after(subs.resubmit(latest.id, { problems: resendCount ?? 1, libraryIds }), () => `Sent ${displayName({ ...record, saved: resendSlot, working: null })} back for review`);
       setOpen(undefined);
     };
     const openSubmit = () => setOpen({ key: record.id, panel: 'submit' });
@@ -206,23 +211,25 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
         </Button>
       );
 
+    const discard: MenuItem = {
+      label: 'Discard changes',
+      onSelect: () =>
+        void provider.discard(record.id).then((res) => {
+          if (!res.ok) return failed();
+          showToast(`Discarded changes to ${name}`, { action: { label: 'Undo', run: () => void provider.autosave(record.id, record.working!) } });
+        }),
+    };
+    const unpublishItem: MenuItem = {
+      label: 'Unpublish',
+      onSelect: () => after(subs.unpublish(record.id), () => `Unpublished ${name}. It leaves the Library in the next release.`),
+    };
     const line: ComponentChildren[] = [<span key="type">{label(record)}</span>];
     let primary: ComponentChildren = null;
     let items: MenuItem[] = [];
     if (status === 'saved' && unsaved) {
       line.push(<span key="warn" class="user-library__warn">Unsaved changes</span>);
       primary = <LinkButton href={formHref(record)}>Edit</LinkButton>;
-      items = [
-        {
-          label: 'Discard changes',
-          onSelect: () =>
-            void provider.discard(record.id).then((res) => {
-              if (!res.ok) return failed();
-              showToast(`Discarded changes to ${name}`, { action: { label: 'Undo', run: () => void provider.autosave(record.id, record.working!) } });
-            }),
-        },
-        ...(savedCount === 0 ? [{ label: 'Submit last saved', onSelect: openSubmit }] : []),
-      ];
+      items = [discard, ...(savedCount === 0 ? [{ label: 'Submit last saved', onSelect: openSubmit }] : [])];
     } else if (status === 'saved') {
       line.push(<span key="when">saved {at(record.savedAt ?? '')}</span>);
       primary = submitButton(openSubmit);
@@ -253,7 +260,8 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       line.push(<span key="note">In the next release; it appears in the Library once that release is merged</span>);
       items = view ? [view] : [];
     } else if (status === 'published') {
-      if (latest?.decidedAt) line.push(<span key="when">published {at(latest.decidedAt)}</span>);
+      const releasedAt = publishedAt(record);
+      if (releasedAt) line.push(<span key="when">published {at(releasedAt)}</span>);
       primary =
         problems.libraryReady && !libraryIds.includes(record.entryId) ? (
           <span class="meta">Not in this build yet</span>
@@ -263,10 +271,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       items = [
         edit,
         ...(savedCount === 0 ? [{ label: 'Submit an update', onSelect: openSubmit }] : []),
-        {
-          label: 'Unpublish',
-          onSelect: () => after(subs.unpublish(record.id), () => `Unpublished ${name}. It leaves the Library in the next release.`),
-        },
+        unpublishItem,
       ];
     } else if (status === 'unpublishing') {
       line.push(<span key="note">Leaves the Library in the next release, and stays here as Saved</span>);
@@ -277,7 +282,13 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
           Submit again
         </Button>
       );
-      items = [{ label: 'Delete', onSelect: () => removeWithUndo(record, `Deleted ${name}`) }];
+      // A rejected update leaves the live entry in the Library: it unpublishes, never deletes.
+      items = record.publishedKey !== undefined ? [unpublishItem] : [{ label: 'Delete', onSelect: () => removeWithUndo(record, `Deleted ${name}`) }];
+    }
+    // Unsaved changes is a flag on any saved entry, not a state: every status shows it, with Discard changes.
+    if (unsaved && status !== 'saved') {
+      line.push(<span key="warn" class="user-library__warn">Unsaved changes</span>);
+      items = [...items, discard];
     }
     if (savedCount !== undefined && savedCount > 0 && (status === 'saved' || status === 'published')) {
       line.push(

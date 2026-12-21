@@ -6,6 +6,7 @@ import { browserStorage } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
 import { createLocalUserLibraryProvider, freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
+import type { Entry } from '#site/lib/data/library.ts';
 import { userEntryKey, type Slot, type UserEntry } from '#site/lib/user-library/types.ts';
 import { SUBMISSIONS_EVENT, type ReleaseResult, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
 import { decideBlock, releaseBlock, submitBlock, textProblem, unpublishBlock, type Decision } from './rules.ts';
@@ -136,30 +137,45 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
 
   /**
    * A new entry whose id the library or another submission in review already holds takes the next free id, in the
-   * snapshot and the user entry alike. Returns the record under its id, and the note the thread logs, if it moved.
+   * snapshot and the user entry alike, and the entry's earlier submissions follow it. Returns the record under its id, the
+   * submissions relinked, and the note the thread logs if it moved; or `rename-failed` when the user library refused.
    */
-  async function claimId(record: UserEntry, all: Stored, libraryIds: readonly string[]): Promise<{ record: UserEntry; note?: string }> {
+  async function claimId(record: UserEntry, all: Stored, libraryIds: readonly string[]): Promise<{ record: UserEntry; submissions: Submission[]; note?: string } | 'rename-failed'> {
     const held = new Set(libraryIds);
     for (const s of all.submissions) {
       if (!isOf(s, record) && s.ruleset === record.ruleset && s.type === record.type && HOLDS_ID.includes(s.status)) held.add(s.entryId);
     }
-    if (!held.has(record.entryId)) return { record };
+    if (!held.has(record.entryId)) return { record, submissions: all.submissions };
     const mine = Object.fromEntries(library().getSnapshot().map((r) => [r.id, r]));
+    const named = Object.fromEntries(all.submissions.filter((s) => s.ownerId === record.ownerId).map((s) => [s.userEntryId, true]));
     const taken: Record<string, true> = Object.fromEntries([...held].map((id) => [userEntryKey({ ...record, id }), true]));
-    const id = freeEntryId({ ...mine, ...taken } as Record<string, UserEntry>, { ...record, id: record.entryId });
+    const id = freeEntryId({ ...mine, ...named, ...taken } as Record<string, UserEntry>, { ...record, id: record.entryId });
     const moved = renamed(record, id);
-    await library().remove(record.id);
-    await library().restore(moved);
+    const removed = await library().remove(record.id);
+    if (!removed.ok) return 'rename-failed';
+    const restored = await library().restore(moved);
+    if (!restored.ok) {
+      await library().restore(record);
+      return 'rename-failed';
+    }
+    // The entry's earlier versions keep their snapshots and follow it to its new key, so its history stays whole.
+    const submissions = all.submissions.map((s) => (isOf(s, record) ? { ...s, userEntryId: moved.id } : s));
     // The thread shows the move as "id: <old> → <new>".
-    return { record: moved, note: `id: ${record.entryId} → ${id}` };
+    return { record: moved, submissions, note: `id: ${record.entryId} → ${id}` };
   }
 
-  async function sendVersion(previous: Submission, record: UserEntry, owner: UserProfile, slot: Slot, all: Stored): Promise<SubmissionResult> {
-    const next = newSubmission(all, record, owner, { kind: previous.kind, entry: structuredClone(slot), status: 'pending', version: previous.version + 1 });
+  /** The snapshot a submission takes: the slot with every entry's `author` the owner's username and its source `user`. */
+  const snapshot = (slot: Slot, owner: UserProfile): Slot => {
+    const stamp = (e: Entry): Entry => ({ ...structuredClone(e), author: owner.username, meta: { ...e.meta, source: { kind: 'user' } } });
+    return { entry: stamp(slot.entry), components: slot.components.map(stamp) };
+  };
+
+  async function sendVersion(previous: Submission, record: UserEntry, owner: UserProfile, slot: Slot, all: Stored, note?: string): Promise<SubmissionResult> {
+    const next = newSubmission(all, record, owner, { kind: previous.kind, entry: snapshot(slot, owner), status: 'pending', version: previous.version + 1 });
     // A pending or changes-requested version is replaced; a rejected one keeps its decision.
     const replaced: Submission[] = all.submissions.map((s) => (s.id === previous.id && previous.status !== 'rejected' ? { ...s, status: 'withdrawn' as const } : s));
     const after = { submissions: [...replaced, next], events: all.events };
-    write({ ...after, events: [...all.events, event(after, next, 'resubmitted', owner)] });
+    write({ ...after, events: [...all.events, event(after, next, 'resubmitted', owner, note)] });
     return { ok: true, submission: next };
   }
 
@@ -212,9 +228,11 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       if (blocked) return fail(blocked);
       const previous = latestSubmission(all.submissions, found!);
       const kind = found!.publishedKey !== undefined ? 'update' : 'new';
-      const { record, note } = kind === 'new' ? await claimId(found!, all, input.libraryIds ?? []) : { record: found! };
-      const submission = newSubmission(all, record, u!, { kind, entry: structuredClone(record.saved!), status: 'pending', version: (previous?.version ?? 0) + 1 });
-      const after = { submissions: [...all.submissions, submission], events: all.events };
+      const claimed = kind === 'new' ? await claimId(found!, all, input.libraryIds ?? []) : { record: found!, submissions: all.submissions };
+      if (claimed === 'rename-failed') return fail(claimed);
+      const { record, note } = claimed;
+      const submission = newSubmission(all, record, u!, { kind, entry: snapshot(record.saved!, u!), status: 'pending', version: (previous?.version ?? 0) + 1 });
+      const after = { submissions: [...claimed.submissions, submission], events: all.events };
       write({ ...after, events: [...all.events, event(after, submission, 'submitted', u!, note)] });
       return { ok: true, submission };
     },
@@ -226,11 +244,18 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       if (!u) return fail('guest');
       if (found.ownerId !== u.id) return fail('not-author');
       if (latestSubmission(all.submissions, refOf(found))?.id !== id || !['pending', 'changes_requested', 'rejected'].includes(found.status)) return fail('wrong-status');
-      const record = recordOf(found.userEntryId);
-      const slot = record?.working ?? record?.saved;
-      if (!record || !slot) return fail('no-saved');
+      const current = recordOf(found.userEntryId);
+      if (!current || !(current.working ?? current.saved)) return fail('no-saved');
       if (input.problems > 0) return fail('problems');
-      return sendVersion(found, record, u, slot, all);
+      // A rejected new entry no longer holds its id, so another submission may have taken it since.
+      if (found.status === 'rejected' && found.kind === 'new') {
+        const claimed = await claimId(current, all, input.libraryIds ?? []);
+        if (claimed === 'rename-failed') return fail(claimed);
+        const moved = claimed.record;
+        const previous = claimed.submissions.find((s) => s.id === found.id)!;
+        return sendVersion(previous, moved, u, (moved.working ?? moved.saved)!, { ...all, submissions: claimed.submissions }, claimed.note);
+      }
+      return sendVersion(found, current, u, (current.working ?? current.saved)!, all);
     },
     async withdraw(id) {
       const all = read();
@@ -252,7 +277,7 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
       if (blocked) return fail(blocked);
       const previous = latestSubmission(all.submissions, record!);
       const slot = record!.saved!;
-      const submission = newSubmission(all, record!, u!, { kind: 'unpublish', entry: structuredClone(slot), status: 'approved', version: (previous?.version ?? 0) + 1 });
+      const submission = newSubmission(all, record!, u!, { kind: 'unpublish', entry: snapshot(slot, u!), status: 'approved', version: (previous?.version ?? 0) + 1 });
       const after = { submissions: [...all.submissions, submission], events: all.events };
       write({ ...after, events: [...all.events, event(after, submission, 'unpublish', u!)] });
       return { ok: true, submission };
