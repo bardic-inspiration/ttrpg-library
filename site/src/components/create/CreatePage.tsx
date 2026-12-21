@@ -8,6 +8,7 @@ import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
+import { objectRefs } from '#lib/refs.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { downloadFile } from '#site/exporters/io.ts';
 import { loadLookupEntries } from '#site/lib/create/lookups.ts';
@@ -181,6 +182,9 @@ class PreviewBoundary extends Component<{ children: ComponentChildren }, { faile
   }
 }
 
+/** A copy's components didn't load: opening it without them would save an incomplete copy. */
+class PartsError extends Error {}
+
 async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | undefined> {
   const params = new URLSearchParams(window.location.search);
   const draftKey = params.get('draft');
@@ -200,9 +204,13 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
     if (response.ok) {
       const original = (await response.json()) as Entry;
       let originalComponents: Entry[] | undefined;
-      if (loaded.form.components && loaded.form.components.length > 0) {
-        const compResponse = await fetchFresh(`${props.base}data/${props.ruleset}/${props.type}/${from}.components.json`);
-        if (compResponse.ok) originalComponents = (await compResponse.json()) as Entry[];
+      // The build writes the file for a parent that lists parts, so only such a copy needs it.
+      const types = loaded.form.components?.map((spec) => spec.type) ?? [];
+      if (objectRefs(original.stats).some(({ ref }) => types.includes(ref.split('/')[0]!))) {
+        const url = `${props.base}data/${props.ruleset}/${props.type}/${from}.components.json`;
+        const compResponse = await fetchFresh(url).catch(() => undefined);
+        if (!compResponse?.ok) throw new PartsError();
+        originalComponents = (await compResponse.json()) as Entry[];
       }
       const attached = attachComponentDrafts(loaded.form, loaded.form.toDraft(original), originalComponents ?? []);
       const draft = loaded.form.layout === 'page' && loaded.form.copy ? loaded.form.copy(attached, original, loaded.data) : attached;
@@ -221,7 +229,7 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
 export default function CreatePage(props: CreatePageProps) {
   const { base, ruleset, type, template, label } = props;
   const [loaded, setLoaded] = useState<Loaded>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const [open, setOpen] = useState<Open>();
   const [author, setAuthor] = useState(readAuthor);
   const [pane, setPane] = useState<'form' | 'preview'>(() => (isPhone() ? 'preview' : 'form'));
@@ -273,7 +281,9 @@ export default function CreatePage(props: CreatePageProps) {
       };
       setLoaded(next);
       setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
-    })().catch(() => setFailed(true));
+    })().catch((error: unknown) =>
+      setFailed(error instanceof PartsError ? 'This entry’s parts couldn’t load, so the copy wasn’t opened. Reload to try again.' : 'The create page couldn’t load. Reload to try again.'),
+    );
   }, [base, ruleset, type]);
 
   useEffect(() => {
@@ -422,7 +432,7 @@ export default function CreatePage(props: CreatePageProps) {
     reveal(body, sheet);
   }, [sheet]);
 
-  if (failed) return <p class="create-page__status">The create page couldn't load. Reload to try again.</p>;
+  if (failed) return <p class="create-page__status" role="alert">{failed}</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
   const { form } = loaded;

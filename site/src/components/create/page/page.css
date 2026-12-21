@@ -367,6 +367,16 @@
     padding-inline-start: var(--space-xs);
   }
 
+  /* The class sheet's glance tiles wrap as flex items, so the last one spans the rest of its row and no empty cell shows. */
+  .facts.class-sheet__traits[data-layout='tiles'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    & > .facts__cell {
+      flex: 1 1 var(--glance-min-width);
+    }
+  }
+
   /* Margin panels. */
   .page-margin {
     display: flex;

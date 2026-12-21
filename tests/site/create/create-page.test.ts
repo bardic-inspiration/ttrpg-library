@@ -80,3 +80,23 @@ describe('a blank spell on the create page', () => {
     expect(el.querySelector('.create-header__name')!.textContent).toBe('Mossfire');
   });
 });
+
+describe('a copy whose parts can’t load', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('says so instead of opening without them', async () => {
+    window.history.replaceState(null, '', '/?from=warlock');
+    const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [], 'warlock.json': read('content', RULESET, 'class', 'warlock.json') };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const name = url.split('/').pop()!;
+      if (name === 'warlock.components.json') return new Response('', { status: 500 });
+      return new Response(JSON.stringify(files[name] ?? { rows: [] }), { status: 200 });
+    });
+    root = document.createElement('div');
+    document.body.appendChild(root);
+    render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'class', form: 'class', template: 'generic', label: 'Class' }), root);
+    for (let i = 0; i < 20 && !root.querySelector('.create-header, [role="alert"]'); i++) await flush();
+    expect(root.querySelector('.create-header')).toBeNull();
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('parts couldn’t load');
+  });
+});
