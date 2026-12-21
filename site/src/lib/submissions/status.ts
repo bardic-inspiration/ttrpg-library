@@ -34,6 +34,15 @@ export function latestSubmission(submissions: readonly Submission[], entry: Entr
 export const submissionsOf = (submissions: readonly Submission[], entry: EntryRef): Submission[] =>
   submissions.filter((s) => isOf(s, entry)).sort((a, b) => a.version - b.version);
 
+/**
+ * Whether `s` holds its entry's id against new entries: while it is in review, and once published, until a later version
+ * of the entry is unpublished.
+ */
+export function holdsId(s: Submission, submissions: readonly Submission[]): boolean {
+  if (s.status === 'pending' || s.status === 'changes_requested' || s.status === 'approved') return true;
+  return s.status === 'published' && !submissions.some((o) => o.status === 'unpublished' && o.version > s.version && isOf(o, refOf(s)));
+}
+
 export function entryStatus(record: UserEntry, latest?: Submission): StatusOf {
   const unsaved = record.saved !== null && record.working !== null && (record.workingAt ?? '') > (record.savedAt ?? '');
   if (!record.saved) return { status: 'draft', unsaved: false };

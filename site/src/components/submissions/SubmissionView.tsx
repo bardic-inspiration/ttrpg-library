@@ -7,19 +7,21 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { objectRefs } from '#lib/refs.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
+import { changedParts, changesBetween } from '#site/lib/create/changes.ts';
 import { differingPaths, linesOf, markDiffering } from '#site/lib/create/compare.ts';
-import { loadLookups } from '#site/lib/create/lookups.ts';
+import { refTargetNames } from '#site/lib/create/editor-support.ts';
+import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
-import type { Lookups } from '#site/lib/rules/lookups.ts';
+import { loadLibrary } from '#site/lib/data/library-view.ts';
+import { lookupsFrom, type Lookups } from '#site/lib/rules/lookups.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
-import { changedFields, changedParts, previousVersion } from '#site/lib/submissions/view.ts';
+import { previousVersion } from '#site/lib/submissions/view.ts';
 import type { FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { STAT_BLOCK_CONFIGS, type StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
-import StatBlockView from '../templates/StatBlockView.tsx';
+import EntryWithParts from '../templates/EntryWithParts.tsx';
 import Button from '../shared/Button.tsx';
 import { Toggle } from '../shared/Controls.tsx';
 import Dialog from '../shared/Dialog.tsx';
@@ -48,6 +50,8 @@ export interface SubmissionViewProps {
   /** Every submission, for the previous version Changes since compares with. */
   submissions?: readonly Submission[];
   onClose: () => void;
+  /** What takes focus once it closes, when not the control that opened it. */
+  returnFocus?: () => HTMLElement | null | undefined;
   registry?: Registry;
   /** The fixed foot, such as the moderators' Approve, Comment, and Reject. */
   foot?: ComponentChildren;
@@ -63,6 +67,8 @@ interface Loaded {
   key: string;
   module: RulesetModule;
   lookups: Lookups;
+  /** Every ref target's name, which the snapshot's refs print as. */
+  names: Map<string, string>;
   form: FormModule | undefined;
 }
 
@@ -90,7 +96,7 @@ export const changedNames = (paths: Iterable<string>, sections: readonly { id: s
   return [...new Set([...paths].map((path) => labels.get(path.split('.')[0]!) ?? path.split('.')[0]!))];
 };
 
-export default function SubmissionView({ base, submission, submissions = [], onClose, registry = registryJson as unknown as Registry, foot, notice }: SubmissionViewProps) {
+export default function SubmissionView({ base, submission, submissions = [], onClose, returnFocus, registry = registryJson as unknown as Registry, foot, notice }: SubmissionViewProps) {
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
   const [comparing, setComparing] = useState(false);
@@ -114,8 +120,9 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     const loadModule = find(rulesetModules, ruleset, 'index.ts');
     if (!loadModule) return setFailed(true);
     const loadForm = formKey ? find(formModules, ruleset, `forms/${formKey}.ts`) : undefined;
-    Promise.all([loadModule(), loadLookups(base, ruleset), loadForm?.()])
-      .then(([file, lookups, formFile]) => setLoaded({ key, module: file.ruleset, lookups, form: formFile?.default }))
+    // A library that can't load leaves its refs printed by id, so the snapshot still shows.
+    Promise.all([loadModule(), loadLookupEntries(base, ruleset), loadForm?.(), loadLibrary(base).catch(() => [])])
+      .then(([file, rules, formFile, library]) => setLoaded({ key, module: file.ruleset, lookups: lookupsFrom(rules), names: refTargetNames(library.filter((r) => r.ruleset === ruleset), rules), form: formFile?.default }))
       .catch(() => setFailed(true));
   }, [key, base]);
 
@@ -142,13 +149,10 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     }
     const paths = differingPaths(linesOf(shown), linesOf(against));
     markDiffering(shown, paths);
-    const own = classic ? changedNames(paths, classic.sections) : changedFields(other.entry, submission!.entry.entry);
-    setChanged([...own, ...changedParts(other.components, submission!.entry.components)]);
+    setChanged(classic ? [...changedNames(paths, classic.sections), ...changedParts(other, submission!.entry)] : changesBetween(other, submission!.entry));
   }, [comparing, other, loaded, submission?.id]);
 
-  // A type with a page template of its own, such as a class, shows as the generic block: that page is built, not drawn here.
-  const named = config ? templateFor(config.template) : undefined;
-  const template = named && (Object.hasOwn(STAT_BLOCK_CONFIGS, named) ? (named as StatBlockName) : 'generic');
+  const template = config ? templateFor(config.template) : undefined;
   const render = (entry: Entry, parts: readonly Entry[] = []) => {
     if (!loaded || !template) return null;
     let derived: Record<string, unknown> = {};
@@ -163,15 +167,8 @@ export default function SubmissionView({ base, submission, submissions = [], onC
     } catch {
       target = undefined;
     }
-    const refs = { names: new Map(parts.map((p) => [`${p.type}/${p.id}`, p.name])), ruleset: entry.ruleset, plain: true };
-    return (
-      <>
-        <StatBlockView template={template} entry={entry} derived={derived} refs={refs} lookups={loaded.lookups} module={loaded.module} {...(target && { target: target as PreviewTarget })} />
-        {parts.map((part) => (
-          <StatBlockView key={`${part.type}/${part.id}`} template="generic" entry={part} derived={{}} refs={refs} lookups={loaded.lookups} module={loaded.module} level={3} />
-        ))}
-      </>
-    );
+    const refs = { names: loaded.names, ruleset: entry.ruleset, plain: true };
+    return <EntryWithParts template={template} entry={entry} components={parts} derived={derived} refs={refs} lookups={loaded.lookups} module={loaded.module} {...(target && { target: target as PreviewTarget })} />;
   };
 
   const titleId = 'submission-view-title';
@@ -185,6 +182,7 @@ export default function SubmissionView({ base, submission, submissions = [], onC
       labelledBy={titleId}
       open={submission !== undefined}
       onClose={onClose}
+      {...(returnFocus && { returnFocus })}
       head={
         <div class="submission-view__head">
           <h2 id={titleId}>{submission ? viewTitle(submission) : ''}</h2>

@@ -6,7 +6,7 @@ import type { Slot, UserEntry } from './types.ts';
 
 /** Dispatched on `window` whenever this page changes the user library. */
 export const USER_LIBRARY_EVENT = 'ttrpg-library:user-library';
-/** Dispatched on `window` when a guest move or a first save renamed records: `detail` maps each old key to its new one. */
+/** Dispatched on `window` when a guest move, a first save, or a submission renamed records: `detail` maps each old key to its new one. */
 export const USER_LIBRARY_RENAMED_EVENT = 'ttrpg-library:user-library-renamed';
 
 /** Why a mutation was refused. */
@@ -34,6 +34,11 @@ export interface UserLibraryProvider {
   remove(key: string): Promise<UserLibraryResult>;
   /** Puts back a record exactly as it was, for Undo; refused (`taken`) when its key is in use. */
   restore(entry: UserEntry): Promise<UserLibraryResult>;
+  /**
+   * Moves a record to `id`: its key, the entry and components in each slot, and the records forked from it follow, in one
+   * write. Refused (`taken`) when another record has that key.
+   */
+  rename(key: string, id: string): Promise<UserLibraryResult>;
   /** Sets or clears a record's `publishedKey`, for a release; a record whose key is gone is `not-found`. */
   markPublished(key: string, publishedKey: string | undefined): Promise<UserLibraryResult>;
   /** Moves every record of the signed-out guest partition into the signed-in one, renaming clashing ids. Returns how many moved. */

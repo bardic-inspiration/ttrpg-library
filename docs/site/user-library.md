@@ -66,9 +66,11 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
   `moveGuestEntries`, so a new record never inherits another entry's history.
 - `remove(key)` deletes the record.
 - `restore(entry)` puts a record back exactly as it was, for Undo; a key already in use is refused (`taken`).
+- `rename(key, id)` moves a record to another id in one write, with its components and the records forked from it, and dispatches
+  `USER_LIBRARY_RENAMED_EVENT`; an id in use is refused (`taken`). A submission claiming a free id uses it.
 - `markPublished(key, publishedKey)` sets or clears a record's `publishedKey`, for a release.
 - `moveGuestEntries()` moves every record of the Guest partition into the signed-in one, giving a clashing id the next free one
-  (`-2`, `-3`), and returns how many moved. When an id changes it dispatches `USER_LIBRARY_RENAMED_EVENT` with each old key and
+  (`-2`, `-3`), its forks following, and returns how many moved. When an id changes it dispatches `USER_LIBRARY_RENAMED_EVENT` with each old key and
   its new one, so an open create page keeps writing to the moved draft.
 
 `useUserLibrary()` (`use-user-library.ts`) is the snapshot as Preact state, kept in step with every change, in this page or another
@@ -122,8 +124,8 @@ toast says "Moved <n> drafts into your library" when any moved.
 
   Submit is disabled while the validator finds problems in the saved slot, and the line links "<n> problems" to the form;
   Resubmit and Submit again are disabled likewise for the slot they would send. The counts are the create page's checks
-  ([create.md](create.md#problems)) on the entry and its components, with the errors found between the two (not those against
-  other entries, such as a subclass's class), run on the page with the same `check.json` bundle (`use-problems.ts`).
+  ([create.md](create.md#problems)) on the entry and its components, with the errors found between the two and against the
+  library entries their link checks read (a subclass's class, a background's feat; one that can't load counts as a problem), run on the page with the same `check.json` bundle (`use-problems.ts`).
 - **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
   each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
   with these filters."
@@ -151,8 +153,8 @@ taken), its `status` (`pending`, `changes_requested`, `approved`, `published`, `
 `subscribe`, and async mutations returning `{ ok: true, submission }` or `{ ok: false, code }`. The author's mutations:
 
 - `submit(key, { problems, policyChecked, libraryIds })` snapshots the saved slot as `pending`, version 1 or the previous + 1,
-  kind `new` or, for a published entry, `update`, and logs `submitted`. A new entry whose id the library or another submission
-  in review holds takes the next free id (`-2`, `-3`) in the snapshot and the user entry alike, and the event's body says so;
+  kind `new` or, for a published entry, `update`, and logs `submitted`. A new entry whose id the library or another entry's
+  submission holds (`holdsId`: in review, or published and not unpublished since) takes the next free id (`-2`, `-3`) in the snapshot and the user entry alike, and the event's body says so;
   the entry's earlier submissions move to its new key with it. If the user library refuses the move, nothing is submitted
   (`rename-failed`). Every snapshot carries the owner's username as each entry's and component's `author`, with source `user`.
 - `resubmit(id, { problems })` on the latest submission, while `pending`, `changes_requested`, or `rejected`, sends the working
@@ -201,7 +203,7 @@ sends nothing.
 ### Reading a submission
 
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
-renders the snapshot's entry through the type's own `StatBlockView`, with the ruleset module's derived values and, for a
+renders the snapshot's entry through the type's own `StatBlockView`, its refs printed as the names the library and the rules data have, with the ruleset module's derived values and, for a
 classic form, its preview paths, read-only. A type with a page template of its own (class, subclass, species) shows as the
 generic block, and each component follows as a generic block of its own. Authors open it from **View submitted version**; moderators from a queue row's name.
 
@@ -228,8 +230,8 @@ the URL as `?queue=submissions` ([reviews.md](reviews.md#moderation)). `Submissi
   submitted first, every other filter newest activity first. Empty Pending reads "Queue is clear."
 - **Row**: the swatch and name, which opens the submission view, a status `Tag`, and a line: type · @author (sets the User
   filter) · "v<n>" with ", resubmitted" from v2 · "Update to a published entry" or "Unpublish, no review needed" · submitted
-  when · "✓ No problems" or "Name collision" (a new entry's id or name matches a library entry of the type or another pending
-  or approved submission; `collides` in `site/src/lib/submissions/view.ts`) · "History · <n> comments", which opens the thread.
+  when · "✓ No problems" or "Name collision" (a new entry's id or name matches a library entry of the type or another
+  submission that holds its id; `collides` in `site/src/lib/submissions/view.ts`) · "History · <n> comments", which opens the thread.
 - **Actions** on Pending and Changes requested rows: **Approve** (shown as a disabled "Waiting on the author" while changes are
   requested), **Comment**, **Reject**; on a moderator's own submission, "Your own: only an admin can approve it".
 - **Approve** confirms in place, naming any collision, and the toast says it joins the next release. **Comment** opens the

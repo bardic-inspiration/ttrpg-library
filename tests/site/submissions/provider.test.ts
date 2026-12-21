@@ -6,7 +6,8 @@ import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { createLocalSubmissionsProvider } from '#site/lib/submissions/local-provider.ts';
 import type { SubmissionsProvider } from '#site/lib/submissions/provider.ts';
-import { entryStatus } from '#site/lib/submissions/status.ts';
+import { collision } from '#site/lib/submissions/view.ts';
+import { entryStatus, holdsId } from '#site/lib/submissions/status.ts';
 import type { Submission } from '#site/lib/submissions/types.ts';
 import { createLocalUserLibraryProvider } from '#site/lib/user-library/local-provider.ts';
 import type { UserLibraryProvider } from '#site/lib/user-library/provider.ts';
@@ -329,6 +330,36 @@ describe('submissions over a published entry, a deleted entry, and a taken id', 
     expect(again.ok && again.submission).toMatchObject({ entryId: 'troll-2', version: 2 });
     expect(w.subs.getSnapshot().map((s) => s.userEntryId)).toEqual([`${KEY}-2`, `${KEY}-2`]);
     expect(w.lib.getSnapshot().map((r) => r.id)).toEqual([`${KEY}-2`]);
+  });
+
+  it('gives a new entry the next free id when another author’s published entry has it, until that is unpublished', async () => {
+    const w = world();
+    await savedEntry(w);
+    const mine = await w.subs.submit(KEY, OK);
+    const archivist: UserProfile = { ...sable, id: 'demo-admin', username: 'archivist', role: 'admin' };
+    const release = async () => {
+      w.as(archivist);
+      expect((await w.subs.startRelease()).ok).toBe(true);
+    };
+    w.as(archivist);
+    await w.subs.approve(mine.ok ? mine.submission.id : '');
+    await release();
+    w.as(sable);
+    await savedEntry(w);
+    const second = await w.subs.submit(KEY, OK);
+    expect(second.ok && second.submission.entryId).toBe('troll-2');
+    expect(holdsId(w.subs.getSnapshot()[0]!, w.subs.getSnapshot())).toBe(true);
+    const gone = { ...w.subs.getSnapshot()[0]!, id: 'sub-9', version: 2, kind: 'unpublish', status: 'unpublished' } as Submission;
+    expect(holdsId(w.subs.getSnapshot()[0]!, [...w.subs.getSnapshot(), gone])).toBe(false);
+    expect(collision({ ...(second.ok ? second.submission : (undefined as never)), entryId: 'troll' }, w.subs.getSnapshot(), [])?.kind).toBe('submission');
+  });
+
+  it('carries the forks of an entry whose id is taken to its new key', async () => {
+    const w = world();
+    await savedEntry(w);
+    const fork = await w.lib.fork(KEY);
+    await w.subs.submit(KEY, { ...OK, libraryIds: ['troll'] });
+    expect(record(w, fork.ok ? fork.entry.id : '').forkOf).toBe(`${KEY}-2`);
   });
 
   it('checks the id again when a rejected new entry is sent back', async () => {

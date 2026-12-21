@@ -4,13 +4,13 @@
 import { AUTH_EVENT, getAuthProvider } from '#site/lib/auth/provider.ts';
 import { browserStorage } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend, UserProfile } from '#site/lib/auth/types.ts';
-import { createLocalUserLibraryProvider, freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
+import { createLocalUserLibraryProvider, freeEntryId } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { userEntryKey, type Slot, type UserEntry } from '#site/lib/user-library/types.ts';
 import { SUBMISSIONS_EVENT, type ReleaseResult, type SubmissionErrorCode, type SubmissionResult, type SubmissionsProvider, type SubmitInput } from './provider.ts';
 import { decideBlock, releaseBlock, submitBlock, textProblem, unpublishBlock, type Decision } from './rules.ts';
-import { isOf, latestSubmission, refOf } from './status.ts';
+import { holdsId, isOf, latestSubmission, refOf } from './status.ts';
 import {
   LIBRARY_ACTOR,
   parseEvent,
@@ -20,7 +20,6 @@ import {
   type Submission,
   type SubmissionEvent,
   type SubmissionEventKind,
-  type SubmissionStatus,
 } from './types.ts';
 
 /** The local storage key the shared submissions are kept under. */
@@ -62,9 +61,6 @@ function parseStored(raw: string | null): Stored {
 
 const nextNumber = (ids: readonly string[], prefix: string): number =>
   ids.reduce((max, id) => Math.max(max, Number(new RegExp(`^${prefix}-(\\d+)$`).exec(id)?.[1] ?? 0)), 0) + 1;
-
-/** Statuses a submission is in review with: a new entry's id can't be taken while another submission holds it in one. */
-const HOLDS_ID: readonly SubmissionStatus[] = ['pending', 'changes_requested', 'approved'];
 
 export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions = {}): SubmissionsProvider {
   const store = (): StorageBackend | null => (options.store !== undefined ? options.store : browserStorage());
@@ -136,28 +132,23 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
   const recordOf = (key: string): UserEntry | undefined => library().getSnapshot().find((r) => r.id === key);
 
   /**
-   * A new entry whose id the library or another submission in review already holds takes the next free id, in the
+   * A new entry whose id the library or another author's submission already holds (`holdsId`) takes the next free id, in the
    * snapshot and the user entry alike, and the entry's earlier submissions follow it. Returns the record under its id, the
    * submissions relinked, and the note the thread logs if it moved; or `rename-failed` when the user library refused.
    */
   async function claimId(record: UserEntry, all: Stored, libraryIds: readonly string[]): Promise<{ record: UserEntry; submissions: Submission[]; note?: string } | 'rename-failed'> {
     const held = new Set(libraryIds);
     for (const s of all.submissions) {
-      if (!isOf(s, record) && s.ruleset === record.ruleset && s.type === record.type && HOLDS_ID.includes(s.status)) held.add(s.entryId);
+      if (!isOf(s, record) && s.ruleset === record.ruleset && s.type === record.type && holdsId(s, all.submissions)) held.add(s.entryId);
     }
     if (!held.has(record.entryId)) return { record, submissions: all.submissions };
     const mine = Object.fromEntries(library().getSnapshot().map((r) => [r.id, r]));
     const named = Object.fromEntries(all.submissions.filter((s) => s.ownerId === record.ownerId).map((s) => [s.userEntryId, true]));
     const taken: Record<string, true> = Object.fromEntries([...held].map((id) => [userEntryKey({ ...record, id }), true]));
     const id = freeEntryId({ ...mine, ...named, ...taken } as Record<string, UserEntry>, { ...record, id: record.entryId });
-    const moved = renamed(record, id);
-    const removed = await library().remove(record.id);
-    if (!removed.ok) return 'rename-failed';
-    const restored = await library().restore(moved);
-    if (!restored.ok) {
-      await library().restore(record);
-      return 'rename-failed';
-    }
+    const res = await library().rename(record.id, id);
+    if (!res.ok) return 'rename-failed';
+    const moved = res.entry;
     // The entry's earlier versions keep their snapshots and follow it to its new key, so its history stays whole.
     const submissions = all.submissions.map((s) => (isOf(s, record) ? { ...s, userEntryId: moved.id } : s));
     // The thread shows the move as "id: <old> → <new>".

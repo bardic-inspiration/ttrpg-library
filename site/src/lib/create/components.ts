@@ -44,9 +44,19 @@ function rewriteRefs<T>(value: T, queues: ReadonlyMap<string, string[]>): T {
   return value;
 }
 
+/** `value` with every `{ref:<type>/<id>…}` token in its text that names a key of `renames` naming the new ref instead. */
+export function rewriteTokens<T>(value: T, renames: ReadonlyMap<string, string>): T {
+  if (renames.size === 0) return value;
+  if (typeof value === 'string') return value.replace(/\{ref:([a-z-]+\/[a-z0-9-]+)/g, (token, ref: string) => (renames.has(ref) ? `{ref:${renames.get(ref)!}` : token)) as T;
+  if (Array.isArray(value)) return value.map((item) => rewriteTokens(item, renames)) as unknown as T;
+  if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rewriteTokens(item, renames)])) as T;
+  return value;
+}
+
 /**
  * Recomputes every component's id from `parent.id`, aligns each component's `author` and `source`
- * with the parent, and rewrites the parent's `{ ref }` objects in the same pass.
+ * with the parent, and rewrites the parent's `{ ref }` objects, and the refs to its components in its own and their text,
+ * in the same pass.
  */
 export function assignIds(parent: Entry, components: readonly Entry[]): { entry: Entry; components: Entry[] } {
   if (components.length === 0) return { entry: parent, components: [] };
@@ -76,9 +86,10 @@ export function assignIds(parent: Entry, components: readonly Entry[]): { entry:
     } as Entry;
   });
 
-  const updatedParent: Entry = changed ? { ...parent, stats: rewriteRefs(parent.stats, queues) } : parent;
-
-  return { entry: updatedParent, components: updatedComponents };
+  if (!changed) return { entry: parent, components: updatedComponents };
+  const renames = new Map([...queues].flatMap(([from, [to]]): [string, string][] => (to !== undefined && to !== from ? [[from, to]] : [])));
+  const updatedParent: Entry = rewriteTokens({ ...parent, stats: rewriteRefs(parent.stats, queues) }, renames);
+  return { entry: updatedParent, components: updatedComponents.map((c) => rewriteTokens(c, renames)) };
 }
 
 /** The files a parent-and-components draft downloads as: `content/<ruleset>/<type>/<id>.json` for each entry. */

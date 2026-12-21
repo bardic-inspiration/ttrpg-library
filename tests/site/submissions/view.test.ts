@@ -13,6 +13,7 @@ import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { differingPaths, linesOf } from '#site/lib/create/compare.ts';
 import type { Entry } from '#site/lib/data/library.ts';
+import { resetLibraryLoader } from '#site/lib/data/library-view.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import { resetReviewsProvider } from '#site/lib/reviews/provider.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
@@ -51,6 +52,7 @@ function expectedPaths(a: Entry, b: Entry): Set<string> {
 
 let root: HTMLDivElement;
 let live: Response | undefined;
+let library: { ruleset: string; type: string; id: string; name: string }[] = [];
 const flush = () => act(async () => {});
 const until = async (ok: () => boolean) => {
   for (let i = 0; i < 100 && !ok(); i++) await act(async () => new Promise((r) => setTimeout(r, 50)));
@@ -63,7 +65,9 @@ beforeEach(() => {
   resetReviewsProvider();
   resetSubmissionsProvider();
   live = undefined;
-  vi.stubGlobal('fetch', async (url: string) => (String(url).endsWith('lookups.json') ? new Response(lookupsJson) : (live ?? new Response('', { status: 404 }))));
+  library = [];
+  resetLibraryLoader();
+  vi.stubGlobal('fetch', async (url: string) => (String(url).endsWith('lookups.json') ? new Response(lookupsJson) : String(url).endsWith('library.json') ? new Response(JSON.stringify(library)) : (live ?? new Response('', { status: 404 }))));
   root = document.createElement('div');
   document.body.append(root);
 });
@@ -77,6 +81,17 @@ async function view(submission: Submission, submissions: Submission[]) {
   await act(async () => render(h(SubmissionView, { base: '/', submission, submissions, onClose: () => {} }), root));
   await until(() => root.querySelector('.submission-view__entry') !== null && toggle() !== null);
 }
+
+describe('a snapshot’s refs', () => {
+  it('print as the names the library has for them', async () => {
+    library = [{ ruleset: 'dnd-5e-2024', type: 'spell', id: 'misty-step', name: 'Misty Step' }];
+    const item = fixtures.find((f) => f.type === 'item')!.entry as Entry;
+    const entry = { ...item, stats: { ...(item.stats as object), effect: 'You can cast {ref:spell/misty-step}.' } } as Entry;
+    await act(async () => render(h(SubmissionView, { base: '/', submission: sub({ type: 'item', status: 'pending', entry: { entry, components: [] } }), submissions: [], onClose: () => {} }), root));
+    await until(() => root.querySelector('.submission-view__entry') !== null);
+    expect(root.querySelector('.submission-view__entry')!.textContent).toContain('You can cast Misty Step.');
+  });
+});
 
 describe('Changes since', () => {
   it('marks exactly the lines that differ from the previous version, and names them', async () => {
@@ -145,7 +160,7 @@ describe('Changes since on a page form’s type', () => {
     const parent = { ...spell, type: 'class', id: 'sparker', name: 'Sparker', stats: { features: [{ ref: 'class-feature/sparker-spark' }, { ref: 'class-feature/sparker-flare' }] } } as Entry;
     const parts = [part('Spark', 'x'), part('Flare', 'y')];
     vi.stubGlobal('fetch', async (url: string) =>
-      new Response(String(url).endsWith('lookups.json') ? lookupsJson : JSON.stringify(String(url).endsWith('.components.json') ? parts : parent)),
+      new Response(String(url).endsWith('lookups.json') ? lookupsJson : String(url).endsWith('library.json') ? '[]' : JSON.stringify(String(url).endsWith('.components.json') ? parts : parent)),
     );
     await compare(
       sub({ type: 'class', kind: 'update', status: 'pending', entryId: 'sparker', name: 'Sparker', entry: { entry: parent, components: [parts[0]!, part('Flare', 'brighter')] } }),

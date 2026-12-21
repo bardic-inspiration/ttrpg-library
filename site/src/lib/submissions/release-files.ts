@@ -21,11 +21,11 @@ export function latestRelease(submissions: readonly Submission[], releases: read
   return { release, batch: submissions.filter((s) => ids.has(s.id)) };
 }
 
-/** The components of the version of `s`'s entry that the Library has until this release: its newest published one before `s`. */
+/** The components of `s`'s entry that the Library has until this release: those of its newest release before `s`, or none once that unpublished it. */
 function publishedBefore(s: Submission, history: readonly Submission[]): Entry[] | undefined {
   let found: Submission | undefined;
-  for (const o of history) if (o.status === 'published' && o.version < s.version && isOf(o, refOf(s)) && (!found || o.version > found.version)) found = o;
-  return found?.entry.components;
+  for (const o of history) if ((o.status === 'published' || o.status === 'unpublished') && o.version < s.version && isOf(o, refOf(s)) && (!found || o.version > found.version)) found = o;
+  return found?.status === 'published' ? found.entry.components : undefined;
 }
 
 /**

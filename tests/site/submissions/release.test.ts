@@ -109,6 +109,20 @@ describe('the download', () => {
   });
 });
 
+describe('a release after an unpublish', () => {
+  it('doesn’t list files the unpublish already removed', () => {
+    const part = (id: string) => ({ ...entry(id), type: 'trait' }) as Entry;
+    const version = (n: number, patch: Partial<Submission>) => sub(n, { userEntryId: 'dnd-5e-2024/creature/e1', entryId: 'e1', version: n, ...patch });
+    const history = [
+      version(1, { status: 'published', entry: { entry: entry('e1'), components: [part('claw')] } }),
+      version(2, { status: 'unpublished', kind: 'unpublish' }),
+      version(3, { status: 'published', entry: { entry: entry('e1'), components: [part('tail')] } }),
+    ];
+    expect(releaseFiles([history[2]!], history).map((f) => f.name)).toEqual(['content/dnd-5e-2024/creature/e1.json', 'content/dnd-5e-2024/trait/tail.json']);
+    expect(new TextDecoder().decode(releaseFiles([history[1]!], history)[0]!.data)).toContain('trait/claw.json');
+  });
+});
+
 describe('the release bar', () => {
   let root: HTMLDivElement;
   beforeEach(() => {
@@ -141,7 +155,7 @@ describe('the release bar', () => {
 
   it('offers Start release to an admin and says "Admins only" to a moderator', async () => {
     await act(async () => render(h(ReleaseBar, { user: archivist, submissions: [sub(1), sub(2)], releases: [], local: true }), root));
-    expect(root.textContent).toContain('2 approved entries wait for the next release. In this preview, starting one marks them published and downloads them.');
+    expect(root.textContent).toContain('2 approved entries wait for the next release. In this preview, starting one marks them published and offers their files to download.');
     expect([...root.querySelectorAll('button')].map((b) => [b.textContent, b.disabled])).toEqual([['Start release', false]]);
     await act(async () => render(h(ReleaseBar, { user: sable, submissions: [sub(1)], releases: [], local: false }), root));
     expect(root.textContent).toContain('1 approved entry waits for the next release. Starting one runs the validator');

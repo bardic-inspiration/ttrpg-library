@@ -52,7 +52,7 @@ export default function ReleaseBar({ user, submissions, releases, local }: Relea
         <p>
           {waiting} approved {waiting === 1 ? 'entry waits' : 'entries wait'} for the next release.{' '}
           {local
-            ? 'In this preview, starting one marks them published and downloads them.'
+            ? 'In this preview, starting one marks them published and offers their files to download.'
             : 'Starting one runs the validator and the check for copied text over all of them, then opens a single pull request.'}
         </p>
       )}

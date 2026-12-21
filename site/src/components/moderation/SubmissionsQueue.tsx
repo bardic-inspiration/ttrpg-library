@@ -2,7 +2,7 @@
 // and Reject, the history thread, and filters by status, user, and type. A row's name opens the submission view. The
 // provider enforces every gate; the queue only decides what to show.
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { can } from '#site/lib/auth/permissions.ts';
 import type { UserProfile } from '#site/lib/auth/types.ts';
@@ -60,6 +60,7 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
   const [type, setType] = useState('');
   const [box, setBox] = useState<Box>();
   const [viewing, setViewing] = useState<Submission>();
+  const boxFor = useRef<string | undefined>(undefined);
   const provider = getSubmissionsProvider();
   const label = (s: { ruleset: string; type: string }) => registry[s.ruleset]?.types[s.type]?.label ?? s.type;
   const counts = queueCounts(submissions, { user: owner, type });
@@ -73,10 +74,13 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
   const fromDrawer = (s: Submission, kind: 'approve' | 'comment' | 'reject') => {
     setViewing(undefined);
     setBox({ id: s.id, kind });
-    setTimeout(() => {
-      const panel = document.getElementById(`queue-panel-${s.id}`);
-      panel?.querySelector<HTMLElement>('textarea, .button--primary')?.focus();
-    }, 0);
+    boxFor.current = s.id;
+  };
+  /** The box a decision opened, as the drawer closes: the browser gives focus back to the row's name, so this follows it. */
+  const boxFocus = () => {
+    const panel = boxFor.current ? document.getElementById(`queue-panel-${boxFor.current}`) : null;
+    boxFor.current = undefined;
+    return panel?.querySelector<HTMLElement>('textarea, .button--primary');
   };
   const decided = (run: Promise<SubmissionResult>, message: string) =>
     void run.then((res) => {
@@ -236,6 +240,7 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
         submission={viewing}
         submissions={submissions}
         onClose={() => setViewing(undefined)}
+        returnFocus={boxFocus}
         registry={registry}
         notice={viewingCollision && (
           <p class="submissions-queue__warn" role="status">

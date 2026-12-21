@@ -60,6 +60,10 @@ export function renamed(record: UserEntry, id: string): UserEntry {
   return { ...record, id: userEntryKey({ ...record, id }), entryId: id, working: slot(record.working), saved: slot(record.saved) };
 }
 
+/** `records` with each `forkOf` that names a renamed record's old key following it to its new one. */
+const followForks = (records: Readonly<Records>, renames: Readonly<Record<string, string>>): Records =>
+  Object.fromEntries(Object.entries(records).map(([key, r]) => [key, r.forkOf !== undefined && renames[r.forkOf] ? { ...r, forkOf: renames[r.forkOf]! } : r]));
+
 function parseRecords(raw: string | null): Records {
   if (raw === null) return {};
   const value: unknown = JSON.parse(raw);
@@ -165,6 +169,25 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
     return { ...(pages.get(storageKey) ?? {}) };
   }
 
+  /** `moving` under keys free in `taken`, each fork following its original, and the old key of each that changed. */
+  function movedInto(taken: Readonly<Records>, moving: readonly UserEntry[]): { moved: Records; renames: Record<string, string> } {
+    const moved: Records = {};
+    const renames: Record<string, string> = {};
+    for (const record of moving) {
+      const id = freeEntryId({ ...taken, ...moved }, { ...record, id: record.entryId });
+      const next = id === record.entryId ? record : renamed(record, id);
+      if (next.id !== record.id) renames[record.id] = next.id;
+      moved[next.id] = next;
+    }
+    return { moved: followForks(moved, renames), renames };
+  }
+
+  /** `record` in place of the one under `key`, its forks following; the caller writes the result and announces the rename. */
+  const replaced = (records: Readonly<Records>, key: string, record: UserEntry): Records => {
+    const { [key]: _old, ...others } = records;
+    return { ...followForks(others, { [key]: record.id }), [record.id]: record };
+  };
+
   /** Moves the old drafts key into this partition as saved records, once, and removes it. */
   function migrate(s: StorageBackend, storageKey: string, records: Records, owner: string): Records {
     let raw: string | null;
@@ -174,12 +197,7 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       return records;
     }
     if (raw === null) return records;
-    const next = { ...records };
-    for (const record of legacyRecords(raw, owner)) {
-      const id = freeEntryId(next, { ...record, id: record.entryId });
-      const moved = id === record.entryId ? record : renamed(record, id);
-      next[moved.id] = moved;
-    }
+    const next = { ...records, ...movedInto(records, legacyRecords(raw, owner)).moved };
     writeKey(storageKey, next, false);
     try {
       s.removeItem(LEGACY_DRAFTS_KEY);
@@ -268,14 +286,8 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       if (!found.working) return fail('nothing-to-save');
       const draft = firstSaveId(found, records);
       const record: UserEntry = { ...draft, saved: draft.working, savedAt: now().toISOString(), working: null, workingAt: null };
-      if (record.id === key) {
-        write({ ...records, [key]: record });
-        return done(record);
-      }
-      const { [key]: _old, ...others } = records;
-      for (const [k, other] of Object.entries(others)) if (other.forkOf === key) others[k] = { ...other, forkOf: record.id };
-      write({ ...others, [record.id]: record });
-      announceRenames({ [key]: record.id });
+      write(replaced(records, key, record));
+      if (record.id !== key) announceRenames({ [key]: record.id });
       return done(record);
     },
     async discard(key) {
@@ -337,6 +349,17 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       write({ ...records, [owned.id]: owned });
       return done(owned);
     },
+    async rename(key, id) {
+      const records = read();
+      const found = records[key];
+      if (!found) return fail('not-found');
+      const record = renamed(found, id);
+      if (record.id === key) return done(found);
+      if (records[record.id]) return fail('taken');
+      write(replaced(records, key, record));
+      announceRenames({ [key]: record.id });
+      return done(record);
+    },
     async markPublished(key, publishedKey) {
       const records = read();
       const found = records[key];
@@ -354,15 +377,9 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       const moving = Object.values(guest);
       if (moving.length === 0) return 0;
       const records = read();
-      const renames: Record<string, string> = {};
-      for (const record of moving) {
-        const id = freeEntryId({ ...held(sc.userId), ...records }, { ...record, id: record.entryId });
-        const moved = { ...(id === record.entryId ? record : renamed(record, id)), ownerId: sc.userId };
-        if (moved.id !== record.id) renames[record.id] = moved.id;
-        records[moved.id] = moved;
-      }
+      const { moved, renames } = movedInto({ ...held(sc.userId), ...records }, moving.map((record) => ({ ...record, ownerId: sc.userId })));
       writeKey(guestKey, {}, false);
-      write(records);
+      write({ ...records, ...moved });
       if (Object.keys(renames).length > 0) announceRenames(renames);
       return moving.length;
     },

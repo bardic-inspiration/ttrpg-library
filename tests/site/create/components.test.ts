@@ -52,6 +52,17 @@ describe('componentId and assignIds', () => {
     expect(total).toBeGreaterThan(300);
   });
 
+  it('moves the refs in its parts’ text to its own parts when the parent id changes, and leaves other refs', () => {
+    const warlock = read('content', RULESET, 'class', 'warlock.json') as Entry;
+    const parts = objectRefs(warlock.stats).map((ref) => loadAllComponents().get(ref.ref)).filter((c): c is Entry => c !== undefined);
+    const { components } = assignIds({ ...warlock, id: 'hexer' }, parts);
+    const text = JSON.stringify(components);
+    expect(text).toContain('{ref:class-option/hexer-pact-of-the-blade}');
+    expect(text).not.toContain('{ref:class-option/warlock-');
+    const others = (all: string) => (all.match(/\{ref:(spell|condition)\/[a-z0-9-]+/g) ?? []).sort();
+    expect(others(text)).toEqual(others(JSON.stringify(parts)));
+  });
+
   it('renames every component and every parent ref in one save when the parent id changes', () => {
     const dwarf = read('content', RULESET, 'species', 'dwarf.json') as Entry;
     const traits = (['dwarf-darkvision', 'dwarf-dwarven-resilience', 'dwarf-dwarven-toughness', 'dwarf-stonecunning'] as const).map(

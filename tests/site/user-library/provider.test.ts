@@ -278,6 +278,19 @@ describe('local adapter', () => {
   });
 });
 
+describe('forks of moved guest records', () => {
+  it('follow their original to its new key', async () => {
+    let who: PartitionScope = { kind: 'guest' };
+    const p = createLocalUserLibraryProvider({ store: memory(), scope: () => who, submissions: () => [] });
+    await p.autosave(KEY, slot(troll));
+    await p.fork(KEY);
+    who = { kind: 'user', userId: 'demo-user' };
+    await p.autosave(KEY, slot(troll, 'Mine'));
+    await p.moveGuestEntries();
+    expect(p.getSnapshot().find((r) => r.id === `${KEY}-fork`)!.forkOf).toBe(`${KEY}-2`);
+  });
+});
+
 describe('moving guest drafts on sign-in', () => {
   let stop = () => {};
   beforeEach(() => {
