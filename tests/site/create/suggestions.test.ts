@@ -86,7 +86,7 @@ describe('the nearest cards', () => {
   it('print vocabulary words, not ids', () => {
     const rows = { item: [{ id: 'x', name: 'X', category: 'wondrous-item', rarity: 'very-rare' }], spell: [{ id: 'y', name: 'Y', level: 1, school: 'evocation' }] };
     const facts = (type: string, stats: object) =>
-      suggestionsFor(type, stats, { balance: balance as Balance, rows, exclude: [] }).neighbours[0]!.facts.map((f) => f.value);
+      suggestionsFor(type, stats, { balance: balance as Balance, rows: rows as unknown as Record<string, Row[]>, exclude: [] }).neighbours[0]!.facts.map((f) => f.value);
     expect(facts('item', { category: 'wondrous-item', rarity: 'very-rare' })).toEqual(['Very Rare', 'Wondrous Item']);
     expect(facts('spell', { level: 1, school: 'evocation', range: { kind: 'self' } })).toEqual(['1', 'Evocation']);
   });
