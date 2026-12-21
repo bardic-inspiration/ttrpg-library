@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { createPath } from '#site/lib/gallery/library-url.ts';
 import { cardOf, caseName, caseUrl, createCases, formTypes, lineReach, spread } from '#scripts/evaluate-create/cases.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
@@ -31,6 +32,7 @@ describe('the evaluate cases', () => {
   it('builds the create page URL and the capture name', () => {
     expect(caseUrl('http://127.0.0.1:4321/next/', { type: 'class' })).toBe('http://127.0.0.1:4321/next/dnd-5e-2024/create/class/');
     expect(caseUrl('http://h/', { type: 'class', id: 'wizard' })).toBe('http://h/dnd-5e-2024/create/class/?from=wizard');
+    for (const c of [{ type: 'item' }, { type: 'spell', id: 'fire-bolt' }]) expect(caseUrl('/', c)).toBe(`/${createPath('dnd-5e-2024', c.type, c.id)}`);
     expect(caseName({ type: 'spell' })).toBe('spell-blank');
     expect(caseName({ type: 'spell', id: 'fire-bolt' })).toBe('spell-fire-bolt');
   });

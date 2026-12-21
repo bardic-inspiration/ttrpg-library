@@ -1,8 +1,6 @@
 // The cases and page selectors the create forms' /evaluate scripts share (capture.ts, measure-items.ts), kept apart from the
 // browser so they can be tested: every type whose registry entry has a `form`, blank and opened from one set-1 entry, and the
 // lines a page form's sheet prints, which the line-to-control measure reads.
-import { createPath } from '#site/lib/gallery/library-url.ts';
-
 export const RULESET = 'dnd-5e-2024';
 
 /** A printed line of a page form's sheet: the button that opens its editor card. */
@@ -48,8 +46,12 @@ export function createCases(types: readonly string[], set: CaseSet, extra: reado
   return cases;
 }
 
-/** A case's create page, under the served site's root URL. */
-export const caseUrl = (root: string, c: CreateCase, ruleset = RULESET): string => `${root}${createPath(ruleset, c.type, c.id)}`;
+/**
+ * A case's create page, under the served site's root URL: the path the site's `createPath` builds, written here because
+ * scripts don't import the site (a test holds the two equal).
+ */
+export const caseUrl = (root: string, c: CreateCase, ruleset = RULESET): string =>
+  `${root}${ruleset}/create/${c.type}/${c.id === undefined ? '' : `?from=${encodeURIComponent(c.id)}`}`;
 
 /** A case's name in a capture's file name: `spell-blank`, `class-wizard`. */
 export const caseName = (c: CreateCase): string => `${c.type}-${c.id ?? 'blank'}`;
