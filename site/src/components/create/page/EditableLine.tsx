@@ -108,6 +108,13 @@ export default function EditableLine({ path, label, controls, children, editor, 
         class="page-line__trigger"
         data-control-path={path}
         onClick={toggle}
+        onKeyDown={(event) => {
+          // Focus stays on the line as its card opens under it, so Escape closes the card from here too.
+          if (event.key !== 'Escape' || !isOpen) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(undefined);
+        }}
       >
         <span class="page-line__content">{children}</span>
       </Button>

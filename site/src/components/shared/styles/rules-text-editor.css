@@ -3,6 +3,8 @@
   .rte {
     position: relative;
     display: grid;
+    /* A wide table scrolls within the editor instead of widening it. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
   }
   .rte__label {

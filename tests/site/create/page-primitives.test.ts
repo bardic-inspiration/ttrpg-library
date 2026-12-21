@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { PageFormContext } from '#site/components/create/page/context.ts';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
@@ -68,6 +69,44 @@ describe('Scrub', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await flush();
     expect(el.querySelector('[role="spinbutton"]')!.textContent).toBe('25');
+  });
+
+  it('keeps every digit typed straight onto a focused number', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Range', value: 60, onChange: (next) => changes.push(next) }));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    spin.focus();
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    // The browser puts each next key in place of the selection.
+    for (const key of '20') input.setRangeText(key, input.selectionStart!, input.selectionEnd!, 'end');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    input.dispatchEvent(new Event('blur'));
+    await flush();
+    expect(changes).toEqual([120]);
+  });
+
+  it('gives the starting value back when a drag returns to where it began', async () => {
+    let latest = 10;
+    function Harness() {
+      const [val, setVal] = useState(10);
+      latest = val;
+      return h(Scrub<number>, { label: 'Speed', value: val, onChange: setVal });
+    }
+    const el = mount(h(Harness, {}));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    const at = async (type: string, clientX: number) => {
+      spin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX }));
+      await flush();
+    };
+    await at('pointerdown', 100);
+    await at('pointermove', 130);
+    expect(latest).toBe(13);
+    await at('pointermove', 101);
+    await at('pointerup', 101);
+    expect(latest).toBe(10);
   });
 
   it('scrubs through fixed steps by index', async () => {
@@ -372,6 +411,14 @@ describe('Escape in a number field', () => {
 });
 
 describe('a printed line’s button', () => {
+  it('closes its card with Escape while focus is still on the line', async () => {
+    const calls: (string | undefined)[] = [];
+    const context = { open: 'casting', setOpen: (path: string | undefined) => calls.push(path), focus: () => {}, phone: false, records: [], registerCard: () => () => {} };
+    const el = mount(h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Action')));
+    el.querySelector('.page-line__trigger')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(calls).toEqual([undefined]);
+  });
+
   it('takes its accessible name from what it prints', async () => {
     const el = mount(h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Casting Time: Action'));
     const button = el.querySelector('button')!;

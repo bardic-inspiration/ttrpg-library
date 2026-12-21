@@ -1,6 +1,6 @@
 // Scrubbable number or stepped value for page forms (docs/site/create.md#page-forms): drag sideways,
 // step with ArrowUp/ArrowDown (Shift for 10), or click/type a value directly.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 export interface ScrubStep<T = string | number> {
   value: T;
@@ -53,8 +53,10 @@ export default function Scrub<T extends string | number = number>({
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const spanRef = useRef<HTMLSpanElement>(null);
-  /** Set by Escape, so the blur the unmounting input fires doesn't commit what was typed. */
-  const cancelled = useRef(false);
+  /** Set by Escape and Enter, so the blur the unmounting input fires doesn't commit, or commit again. */
+  const closed = useRef(false);
+  /** Whether a key typed on the number opened it: what is typed next follows that key instead of replacing it. */
+  const typed = useRef(false);
   const dragRef = useRef<{ startX: number; startIndex: number; moved: boolean } | null>(null);
 
   const normalized = steps ? normalizeSteps(steps) : undefined;
@@ -65,11 +67,13 @@ export default function Scrub<T extends string | number = number>({
       ? format(value)
       : String(value);
 
-  useEffect(() => {
-    if (editing) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
+  // Before the next key, which would otherwise land on the number and start over.
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!editing || !input) return;
+    input.focus();
+    if (typed.current) input.setSelectionRange(input.value.length, input.value.length);
+    else input.select();
   }, [editing]);
 
   const stepBy = (delta: number) => {
@@ -86,13 +90,15 @@ export default function Scrub<T extends string | number = number>({
   };
 
   const startEdit = (initial?: string) => {
-    cancelled.current = false;
+    closed.current = false;
+    typed.current = initial !== undefined;
     setText(initial ?? display);
     setEditing(true);
   };
 
   const commit = (raw: string) => {
     const trimmed = raw.trim();
+    closed.current = true;
     setEditing(false);
     if (trimmed === '') return;
     if (normalized) {
@@ -109,7 +115,7 @@ export default function Scrub<T extends string | number = number>({
   };
 
   const cancel = () => {
-    cancelled.current = true;
+    closed.current = true;
     setEditing(false);
     queueMicrotask(() => spanRef.current?.focus());
   };
@@ -126,7 +132,7 @@ export default function Scrub<T extends string | number = number>({
         value={text}
         onInput={(event) => setText(event.currentTarget.value)}
         onBlur={(event) => {
-          if (!cancelled.current) commit(event.currentTarget.value);
+          if (!closed.current) commit(event.currentTarget.value);
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
@@ -182,7 +188,8 @@ export default function Scrub<T extends string | number = number>({
         if (!drag) return;
         const dx = event.clientX - drag.startX;
         const deltaSteps = Math.trunc(dx / DRAG_PIXELS_PER_STEP);
-        if (deltaSteps === 0) return;
+        // Back at the start, a drag that moved gives the starting value back.
+        if (deltaSteps === 0 && !drag.moved) return;
         drag.moved = true;
         if (normalized) {
           const nextIdx = clamp(drag.startIndex + deltaSteps, 0, normalized.length - 1);
