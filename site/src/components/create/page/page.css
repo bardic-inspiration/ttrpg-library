@@ -344,6 +344,29 @@
     gap: var(--space-2xs);
   }
 
+  .page-rules-data__field,
+  .page-rules-data__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .page-rules-data__list,
+  .page-rules-data__option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .page-rules-data__option {
+    border-inline-start: var(--border-width) solid var(--color-control-border);
+    padding-inline-start: var(--space-xs);
+  }
+
   /* Margin panels. */
   .page-margin {
     display: flex;

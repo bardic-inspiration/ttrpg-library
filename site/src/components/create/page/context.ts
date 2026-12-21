@@ -11,6 +11,8 @@ export interface PageFormContextValue {
   focus: (path: string) => void;
   /** Whether the viewport is at phone width (<= 820px), where editor cards open as a bottom Dialog. */
   phone: boolean;
+  /** The library's entries, for a field that picks one. */
+  records: readonly { type: string; id: string; name: string }[];
   /** Registers a card path and the control paths it holds, so `focus(controlPath)` can open it. */
   registerCard: (cardPath: string, controls?: readonly string[]) => () => void;
 }
@@ -20,5 +22,6 @@ export const PageFormContext = createContext<PageFormContextValue>({
   setOpen: () => {},
   focus: () => {},
   phone: false,
+  records: [],
   registerCard: () => () => {},
 });

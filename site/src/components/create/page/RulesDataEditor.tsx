@@ -1,17 +1,41 @@
 // Structured editor for Modifiers, Grants, and Training values of common.schema.json
 // (docs/site/create.md#page-forms), used in the margin's Rules data panel or inside an editor card.
+// What each modifier and grant kind holds is `rules-fields.ts`.
+import type { ComponentChildren } from 'preact';
+import { useContext } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
-import { ToggleChip } from './Chips.tsx';
+import { name as vocabularyName, phrases } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { EditorEnvContext } from '../editor-env.ts';
+import { AbilityChips, ToggleChip } from './Chips.tsx';
+import { PageFormContext } from './context.ts';
 import EditText from './EditText.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import ListPick from './ListPick.tsx';
+import RefPick from './RefPick.tsx';
+import {
+  ARMOR_GROUPS,
+  blankRow,
+  changeKind,
+  GRANT_TABLE,
+  MODIFIER_TABLE,
+  PER_WORDS,
+  sideOf,
+  SPEED_MODES,
+  switchSide,
+  WEAPON_GROUPS,
+  WEAPON_WORDS,
+  WHILE_WORDS,
+  type RuleField,
+  type RuleKind,
+  type RuleRow,
+} from './rules-fields.ts';
 import Scrub from './Scrub.tsx';
 
-export type ModifierRow = Record<string, unknown> & { kind: string };
-export type GrantRow = Record<string, unknown> & { kind: string };
+export type ModifierRow = RuleRow;
+export type GrantRow = RuleRow;
 
 export interface TrainingData {
-  weapons?: { group: 'simple-weapons' | 'martial-weapons'; properties?: string[] }[];
+  weapons?: { group: 'simple-weapons' | 'martial-weapons'; properties?: { ref: string; note?: string }[] }[];
   armor?: ('light-armor' | 'medium-armor' | 'heavy-armor' | 'shields')[];
 }
 
@@ -38,41 +62,407 @@ export type RulesDataEditorProps =
       onChange: (next: TrainingData | undefined) => void;
     };
 
-const MODIFIER_KINDS = [
-  'ac-bonus',
-  'ac-formula',
-  'ability-bonus',
-  'save-proficiency',
-  'save-bonus',
-  'skill-proficiency',
-  'tool-proficiency',
-  'language',
-  'skill-floor',
-  'initiative-bonus',
-  'speed-bonus',
-  'speed-mode',
-  'hp-per-level',
-  'attack-ability',
-  'attack-bonus',
-  'damage-bonus',
-  'damage-die',
-] as const;
+const vocabulary = phrases.vocabulary as Record<string, Record<string, string>>;
+const SKILLS = Object.keys(vocabulary.skill ?? {});
+const CATEGORIES = Object.keys(vocabulary.featCategory ?? {});
+const ABILITY_IDS = Object.keys(vocabulary.ability ?? {});
 
-const GRANT_KINDS = ['feat', 'skills', 'expertise', 'tools', 'languages', 'options', 'spells', 'choice', 'spell-lists'] as const;
+const MAX_LEVEL = 20;
+const MAX_SPELL_LEVEL = 9;
 
-const ARMOR_GROUPS = [
-  { id: 'light-armor', label: 'Light armor' },
-  { id: 'medium-armor', label: 'Medium armor' },
-  { id: 'heavy-armor', label: 'Heavy armor' },
-  { id: 'shields', label: 'Shields' },
-] as const;
+type RefValue = { ref: string; note?: string };
+type OptionValue = { name?: string; grants?: GrantRow[]; modifiers?: ModifierRow[] };
 
-const WEAPON_GROUPS = [
-  { value: 'simple-weapons', label: 'Simple weapons' },
-  { value: 'martial-weapons', label: 'Martial weapons' },
-] as const;
+/** The names of the rules primitives and groups whose key starts with `prefix`, for a ref the library holds no entry of. */
+function useRuleNames(prefix: string): { id: string; name: string; type: string }[] {
+  const names = useContext(EditorEnvContext)?.textRefs.names;
+  const type = prefix.slice(0, -1);
+  return [...(names ?? [])].filter(([key]) => key.startsWith(prefix)).map(([key, name]) => ({ type, id: key.slice(prefix.length), name }));
+}
 
-export default function RulesDataEditor(props: RulesDataEditorProps) {
+/** `value` with `id` turned on or off. A new pick sorts the list into the order of `all`. */
+const toggled = (list: readonly string[], id: string, on: boolean, all: readonly string[]): string[] => {
+  if (!on) return list.filter((item) => item !== id);
+  return [...list, id].sort((a, b) => all.indexOf(a) - all.indexOf(b));
+};
+
+function ChipSet({ label, ids, words, value, onChange }: { label: string; ids: readonly string[]; words: (id: string) => string; value: readonly string[]; onChange: (next: string[]) => void }) {
+  return (
+    <div class="page-rules-data__chips" role="group" aria-label={label}>
+      {ids.map((id) => (
+        <ToggleChip key={id} label={words(id)} value={value.includes(id)} onChange={(on) => onChange(toggled(value, id, on, ids))} />
+      ))}
+    </div>
+  );
+}
+
+/** Chips hand back picks in click order; a new pick sorts them into the order of `all`. */
+const inOrder = (next: string[], all: readonly string[]): string[] => [...next].sort((a, b) => all.indexOf(a) - all.indexOf(b));
+
+/** A list of refs, each a picker with an optional note, and a picker that adds one. */
+function RefList({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
+  const { records } = useContext(PageFormContext);
+  const rules = useRuleNames(`${type}/`);
+  const own = records.filter((r) => r.type === type);
+  const choices = [...own, ...rules.filter((rule) => !own.some((r) => r.id === rule.id))];
+  const update = (index: number, next: RefValue) => onChange(value.map((item, i) => (i === index ? next : item)));
+  return (
+    <div class="page-rules-data__list" role="group" aria-label={label}>
+      {value.map((item, index) => (
+        <span class="page-rules-data__item" key={index}>
+          <RefPick label={`${label} ${index + 1}`} value={item.ref} records={choices} onChange={(ref) => ref && update(index, { ...item, ref })} />
+          {noted && (
+            <EditText
+              label={`${label} ${index + 1} note`}
+              value={item.note}
+              placeholder="note"
+              onChange={(note) => {
+                const { note: _note, ...rest } = item;
+                update(index, note ? { ...rest, note } : rest);
+              }}
+            />
+          )}
+          <Button variant="ghost" label={`Remove ${label} ${index + 1}`} onClick={() => onChange(value.filter((_, i) => i !== index))}>
+            ×
+          </Button>
+        </span>
+      ))}
+      <RefPick label={`Add to ${label}`} value="" records={choices} placeholder="Add…" onChange={(ref) => ref && onChange([...value, { ref }])} />
+    </div>
+  );
+}
+
+/** A map from a level to a value, one row per key, the keys kept apart and in order. */
+function LevelRows<V>({
+  label,
+  keyWord,
+  value,
+  max,
+  blank,
+  onChange,
+  render,
+}: {
+  label: string;
+  keyWord: string;
+  value: Record<string, V>;
+  max: number;
+  blank: (last: V | undefined) => V;
+  onChange: (next: Record<string, V>) => void;
+  render: (item: V, update: (next: V) => void, label: string, remove: () => void) => ComponentChildren;
+}) {
+  const keys = Object.keys(value).map(Number).sort((a, b) => a - b);
+  const last = keys[keys.length - 1] ?? 0;
+  const without = (level: number) => Object.fromEntries(Object.entries(value).filter(([key]) => Number(key) !== level));
+  return (
+    <div class="page-rules-data__list" role="group" aria-label={label}>
+      {keys.map((level, index) => {
+        const rowLabel = `${label} row ${index + 1}`;
+        return (
+          <span class="page-rules-data__item" key={index}>
+            <span class="page-rules-data__label">{keyWord}</span>
+            <Scrub
+              label={`${rowLabel} ${keyWord.toLowerCase()}`}
+              value={level}
+              min={(keys[index - 1] ?? 0) + 1}
+              max={(keys[index + 1] ?? max + 1) - 1}
+              onChange={(next) => onChange({ ...without(level), [next]: value[level]! })}
+            />
+            {render(value[level]!, (next) => onChange({ ...value, [level]: next }), rowLabel, () => onChange(without(level)))}
+            <Button variant="ghost" label={`Remove ${rowLabel}`} onClick={() => onChange(without(level))}>
+              ×
+            </Button>
+          </span>
+        );
+      })}
+      {last < max && <GhostAdd label={keyWord} onAdd={() => onChange({ ...value, [last + 1]: blank(value[last]) })} />}
+    </div>
+  );
+}
+
+/** A modifier's value: a number, the proficiency bonus, or an ability's modifier. */
+function ModifierValue({ label, value, onChange }: { label: string; value: unknown; onChange: (next: unknown) => void }) {
+  const source = typeof value === 'number' || value === undefined ? 'number' : String(value);
+  return (
+    <span class="page-rules-data__item">
+      <ListPick
+        label={`${label} from`}
+        value={source}
+        options={[
+          { value: 'number', label: 'A number' },
+          { value: 'proficiency', label: 'Proficiency bonus' },
+          ...ABILITY_IDS.map((id) => ({ value: id, label: `${vocabularyName('ability', id)} modifier` })),
+        ]}
+        onChange={(next) => onChange(next === 'number' ? 1 : next)}
+      />
+      {typeof value === 'number' && <Scrub label={label} value={value} onChange={onChange} />}
+    </span>
+  );
+}
+
+/** One option of a choice: its name, and the grants and modifiers it gives. */
+function OptionEditor({ label, value, onChange }: { label: string; value: OptionValue; onChange: (next: OptionValue) => void }) {
+  const set = (key: 'grants' | 'modifiers', rows: RuleRow[] | undefined) => {
+    const next = { ...value };
+    if (rows) next[key] = rows;
+    else delete next[key];
+    onChange(next);
+  };
+  return (
+    <div class="page-rules-data__option" role="group" aria-label={label}>
+      <EditText label={`${label} name`} value={value.name} placeholder="Option name" onChange={(name) => onChange({ ...value, name: name ?? '' })} />
+      <RulesDataEditor kind="grants" label={`${label} grants`} prefix={`${label} `} value={value.grants} onChange={(rows) => set('grants', rows)} />
+      <RulesDataEditor kind="modifiers" label={`${label} modifiers`} prefix={`${label} `} value={value.modifiers} onChange={(rows) => set('modifiers', rows)} />
+    </div>
+  );
+}
+
+/** What an optional field starts with when its "+ Part" adds it. */
+const START: Partial<Record<RuleField['control'], unknown>> = {
+  integer: 1,
+  count: 1,
+  per: 'class',
+  option: { name: 'Option', modifiers: [{ kind: 'ac-bonus', value: 1 }] },
+  levels: { '1': 1 },
+  'pick-by-level': { '11': 6 },
+};
+
+/** The controls that show while their field is empty, since adding to them sets it. */
+const ALWAYS: readonly RuleField['control'][] = ['abilities', 'skills', 'while', 'equipment-refs', 'class-refs', 'expertise', 'with-tools'];
+
+function FieldControl({ label, field, value, onChange }: { label: string; field: RuleField; value: unknown; onChange: (next: unknown) => void }) {
+  const list = (Array.isArray(value) ? value : []) as string[];
+  // An emptied list leaves an optional field out; a required one stays, so the problems name it.
+  const emitList = (next: unknown[]) => onChange(next.length === 0 && field.optional ? undefined : next);
+  switch (field.control) {
+    case 'integer':
+    case 'count':
+      return (
+        <Scrub
+          label={label}
+          value={Number(value)}
+          {...(field.control === 'count' ? { min: 1 } : field.min !== undefined && { min: field.min })}
+          {...(field.max !== undefined && { max: field.max })}
+          onChange={onChange}
+        />
+      );
+    case 'modifier-value':
+      return <ModifierValue label={label} value={value} onChange={onChange} />;
+    case 'by-level':
+      return (
+        <LevelRows<number>
+          label={label}
+          keyWord="Level"
+          value={(value ?? {}) as Record<string, number>}
+          max={MAX_LEVEL}
+          blank={(last) => last ?? 1}
+          onChange={onChange}
+          render={(item, update, rowLabel) => <Scrub label={`${rowLabel} value`} value={item} onChange={update} />}
+        />
+      );
+    case 'die':
+      return <EditText label={label} value={value as string | undefined} placeholder="1d6" onChange={(next) => onChange(next ?? '')} />;
+    case 'dice-by-level':
+      return (
+        <LevelRows<string>
+          label={label}
+          keyWord="Level"
+          value={(value ?? {}) as Record<string, string>}
+          max={MAX_LEVEL}
+          blank={(last) => last ?? '1d6'}
+          onChange={onChange}
+          render={(item, update, rowLabel) => <EditText label={`${rowLabel} die`} value={item} placeholder="1d6" onChange={(next) => update(next ?? '')} />}
+        />
+      );
+    case 'abilities':
+      return <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />;
+    case 'abilities-or-all':
+      return (
+        <span class="page-rules-data__item">
+          <ToggleChip label="All" value={value === 'all'} onChange={(on) => onChange(on ? 'all' : [ABILITY_IDS[0]])} />
+          {value !== 'all' && <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />}
+        </span>
+      );
+    case 'skills':
+      return <ChipSet label={label} ids={SKILLS} words={(id) => vocabularyName('skill', id)} value={list} onChange={emitList} />;
+    case 'categories':
+      return <ChipSet label={label} ids={CATEGORIES} words={(id) => vocabularyName('featCategory', id)} value={list} onChange={emitList} />;
+    case 'modes':
+      return <ChipSet label={label} ids={SPEED_MODES} words={(id) => vocabularyName('speedMode', id)} value={list} onChange={emitList} />;
+    case 'while':
+      return <ChipSet label={label} ids={Object.keys(WHILE_WORDS)} words={(id) => WHILE_WORDS[id]!} value={list} onChange={emitList} />;
+    case 'expertise':
+      return <ToggleChip label="Expertise" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
+    case 'with-tools':
+      return <ToggleChip label="Tool picks count too" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
+    case 'proficiency':
+      return <span>Half the proficiency bonus</span>;
+    case 'weapon':
+    case 'per': {
+      const words = field.control === 'weapon' ? WEAPON_WORDS : PER_WORDS;
+      return <ListPick label={label} value={String(value)} options={Object.entries(words).map(([id, word]) => ({ value: id, label: word }))} onChange={onChange} />;
+    }
+    case 'languages':
+      return (
+        <div class="page-rules-data__list" role="group" aria-label={label}>
+          {list.map((language, index) => (
+            <span class="page-rules-data__item" key={index}>
+              <EditText label={`${label} ${index + 1}`} value={language} placeholder="Language" onChange={(next) => onChange(list.map((l, i) => (i === index ? (next ?? '') : l)))} />
+              <Button variant="ghost" label={`Remove ${label} ${index + 1}`} onClick={() => onChange(list.filter((_, i) => i !== index))}>
+                ×
+              </Button>
+            </span>
+          ))}
+          <GhostAdd label="Language" onAdd={() => onChange([...list, ''])} />
+        </div>
+      );
+    case 'equipment-refs':
+    case 'class-refs': {
+      const refs = (Array.isArray(value) ? value : []) as RefValue[];
+      const equipment = field.control === 'equipment-refs';
+      return <RefList label={label} value={refs} type={equipment ? 'equipment' : 'class'} noted={equipment} onChange={emitList} />;
+    }
+    case 'spells-by-level':
+      return (
+        <LevelRows<RefValue[]>
+          label={label}
+          keyWord="Level"
+          value={(value ?? {}) as Record<string, RefValue[]>}
+          max={MAX_LEVEL}
+          blank={() => []}
+          onChange={onChange}
+          render={(item, update, rowLabel, remove) => <RefList label={`${rowLabel} spells`} value={item} type="spell" onChange={(next) => (next.length > 0 ? update(next) : remove())} />}
+        />
+      );
+    case 'levels':
+      return (
+        <LevelRows<number>
+          label={label}
+          keyWord="Spell level"
+          value={(value ?? {}) as Record<string, number>}
+          max={MAX_SPELL_LEVEL}
+          blank={() => 1}
+          onChange={(next) => onChange(Object.keys(next).length > 0 ? next : undefined)}
+          render={(item, update, rowLabel) => <Scrub label={`${rowLabel} picks`} value={item} min={1} onChange={update} />}
+        />
+      );
+    case 'pick-by-level':
+      return (
+        <LevelRows<number>
+          label={label}
+          keyWord="Level"
+          value={(value ?? {}) as Record<string, number>}
+          max={MAX_LEVEL}
+          blank={(last) => last ?? 1}
+          onChange={(next) => onChange(Object.keys(next).length > 0 ? next : undefined)}
+          render={(item, update, rowLabel) => <Scrub label={`${rowLabel} spell level`} value={item} min={1} max={MAX_SPELL_LEVEL} onChange={update} />}
+        />
+      );
+    case 'line':
+      return <EditText label={label} value={value as string | undefined} placeholder={field.label} onChange={(next) => onChange(next ?? '')} />;
+    case 'option':
+      return <OptionEditor label={label} value={(value ?? {}) as OptionValue} onChange={onChange} />;
+    case 'options': {
+      const options = (Array.isArray(value) ? value : []) as OptionValue[];
+      return (
+        <div class="page-rules-data__list" role="group" aria-label={label}>
+          {options.map((option, index) => (
+            <div class="page-rules-data__item" key={index}>
+              <OptionEditor label={`${label} ${index + 1}`} value={option} onChange={(next) => onChange(options.map((o, i) => (i === index ? next : o)))} />
+              {options.length > 2 && (
+                <Button variant="ghost" label={`Remove ${label} ${index + 1}`} onClick={() => onChange(options.filter((_, i) => i !== index))}>
+                  ×
+                </Button>
+              )}
+            </div>
+          ))}
+          <GhostAdd label="Option" onAdd={() => onChange([...options, { ...(START.option as OptionValue), name: `Option ${options.length + 1}` }])} />
+        </div>
+      );
+    }
+  }
+}
+
+/** One modifier's or grant's fields, as its kind's table lists them. */
+function RowFields({ spec, row, label, onChange }: { spec: RuleKind; row: RuleRow; label: string; onChange: (next: RuleRow) => void }) {
+  const side = sideOf(spec, row);
+  const set = (name: string, value: unknown) => {
+    const next = { ...row };
+    if (value === undefined) delete next[name];
+    else next[name] = value;
+    onChange(next);
+  };
+  const hidden = new Set(spec.sides?.flatMap((s) => (s === side ? [] : s.fields.filter((name) => !side?.fields.includes(name)))) ?? []);
+  return (
+    <>
+      {spec.sides && side && (
+        <ListPick
+          label={`${label} form`}
+          value={side.label}
+          options={spec.sides.map((s) => s.label)}
+          onChange={(next) => onChange(switchSide(spec, row, spec.sides!.find((s) => s.label === next)!))}
+        />
+      )}
+      {spec.fields
+        .filter((field) => !hidden.has(field.name))
+        .map((field) => {
+          const value = row[field.name];
+          const fieldLabel = `${label} ${field.label.toLowerCase()}`;
+          if (value === undefined && field.optional && !ALWAYS.includes(field.control)) {
+            return <GhostAdd key={field.name} label={field.label} onAdd={() => set(field.name, structuredClone(START[field.control] ?? ''))} />;
+          }
+          return (
+            <div class="page-rules-data__field" key={field.name}>
+              <span class="page-rules-data__label">{field.label}</span>
+              <FieldControl label={fieldLabel} field={field} value={value} onChange={(next) => set(field.name, next)} />
+              {field.optional && value !== undefined && !ALWAYS.includes(field.control) && (
+                <Button variant="ghost" label={`Remove ${fieldLabel}`} onClick={() => set(field.name, undefined)}>
+                  ×
+                </Button>
+              )}
+            </div>
+          );
+        })}
+    </>
+  );
+}
+
+/** Modifier or grant rows: each its kind, then that kind's fields. */
+function Rows({ table, noun, prefix, label, path, value, onChange, start }: {
+  table: readonly RuleKind[];
+  noun: 'Modifier' | 'Grant';
+  prefix: string;
+  label: string;
+  path: string | undefined;
+  value: readonly RuleRow[] | undefined;
+  onChange: (next: RuleRow[] | undefined) => void;
+  start: string;
+}) {
+  const rows = value ?? [];
+  const emit = (next: RuleRow[]) => onChange(next.length > 0 ? next : undefined);
+  const kinds = table.map((spec) => ({ value: spec.kind, label: spec.label }));
+  return (
+    <div class="page-rules-data" role="group" aria-label={label} data-control-path={path}>
+      {rows.map((row, index) => {
+        const rowLabel = `${prefix}${noun} ${index + 1}`;
+        const spec = table.find((s) => s.kind === row.kind);
+        const update = (next: RuleRow) => emit(rows.map((r, i) => (i === index ? next : r)));
+        return (
+          <div class="page-rules-data__row" role="group" aria-label={rowLabel} key={index}>
+            <ListPick label={`${rowLabel} kind`} value={row.kind} options={kinds} onChange={(kind) => update(changeKind(table, row, kind))} />
+            {spec && <RowFields spec={spec} row={row} label={rowLabel} onChange={update} />}
+            <Button variant="ghost" label={`Remove ${rowLabel.toLowerCase()}`} onClick={() => emit(rows.filter((_, i) => i !== index))}>
+              ×
+            </Button>
+          </div>
+        );
+      })}
+      <GhostAdd label={noun} onAdd={() => emit([...rows, blankRow(table, start)])} />
+    </div>
+  );
+}
+
+export default function RulesDataEditor(props: RulesDataEditorProps & { prefix?: string }) {
+  const properties = useRuleNames('weapon-property/');
   if (props.kind === 'training') {
     const training = props.value ?? {};
     const armor = training.armor ?? [];
@@ -103,104 +493,58 @@ export default function RulesDataEditor(props: RulesDataEditorProps) {
             ))}
           </div>
         </div>
-        {weapons.map((weapon, index) => (
-          <div class="page-rules-data__row" key={index}>
-            <ListPick
-              label={`Weapon group ${index + 1}`}
-              value={weapon.group}
-              options={WEAPON_GROUPS}
-              onChange={(group) => {
-                const next = weapons.map((w, i) => (i === index ? { ...w, group: group as 'simple-weapons' | 'martial-weapons' } : w));
-                emit(armor, next);
-              }}
-            />
-            <Button
-              variant="ghost"
-              label={`Remove weapon group ${index + 1}`}
-              onClick={() => emit(armor, weapons.filter((_, i) => i !== index))}
-            >
-              ×
-            </Button>
-          </div>
-        ))}
+        {weapons.map((weapon, index) => {
+          const chosen = weapon.properties ?? [];
+          const ids = properties.map((p) => `weapon-property/${p.id}`);
+          const update = (next: typeof weapon) => emit(armor, weapons.map((w, i) => (i === index ? next : w)));
+          return (
+            <div class="page-rules-data__row" key={index}>
+              <ListPick
+                label={`Weapon group ${index + 1}`}
+                value={weapon.group}
+                options={WEAPON_GROUPS}
+                onChange={(group) => update({ ...weapon, group: group as 'simple-weapons' | 'martial-weapons' })}
+              />
+              <div class="page-rules-data__chips" role="group" aria-label={`Weapon group ${index + 1} properties`}>
+                {[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => (
+                  <ToggleChip
+                    key={ref}
+                    label={properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? ref.replace('weapon-property/', '')}
+                    value={chosen.some((p) => p.ref === ref)}
+                    onChange={(on) => {
+                      const next = on ? [...chosen, { ref }] : chosen.filter((p) => p.ref !== ref);
+                      const { properties: _properties, ...rest } = weapon;
+                      update(next.length > 0 ? { ...rest, properties: next } : rest);
+                    }}
+                  />
+                ))}
+              </div>
+              <Button
+                variant="ghost"
+                label={`Remove weapon group ${index + 1}`}
+                onClick={() => emit(armor, weapons.filter((_, i) => i !== index))}
+              >
+                ×
+              </Button>
+            </div>
+          );
+        })}
         <GhostAdd label="Weapon group" onAdd={() => emit(armor, [...weapons, { group: 'simple-weapons' }])} />
       </div>
     );
   }
 
-  if (props.kind === 'modifiers') {
-    const rows = props.value ?? [];
-    const emit = (next: ModifierRow[]) => props.onChange(next.length > 0 ? next : undefined);
-
-    return (
-      <div class="page-rules-data" role="group" aria-label={props.label ?? 'Modifiers'} data-control-path={props.path}>
-        {rows.map((row, index) => (
-          <div class="page-rules-data__row" key={index}>
-            <ListPick
-              label={`Modifier ${index + 1} kind`}
-              value={row.kind}
-              options={MODIFIER_KINDS}
-              onChange={(kind) => emit(rows.map((r, i) => (i === index ? { ...r, kind } : r)))}
-            />
-            {typeof row.value === 'number' && (
-              <Scrub
-                label={`Modifier ${index + 1} value`}
-                value={row.value}
-                onChange={(value) => emit(rows.map((r, i) => (i === index ? { ...r, value } : r)))}
-              />
-            )}
-            <Button
-              variant="ghost"
-              label={`Remove modifier ${index + 1}`}
-              onClick={() => emit(rows.filter((_, i) => i !== index))}
-            >
-              ×
-            </Button>
-          </div>
-        ))}
-        <GhostAdd label="Modifier" onAdd={() => emit([...rows, { kind: 'ac-bonus', value: 1 }])} />
-      </div>
-    );
-  }
-
-  const rows = props.value ?? [];
-  const emit = (next: GrantRow[]) => props.onChange(next.length > 0 ? next : undefined);
-
+  const modifiers = props.kind === 'modifiers';
   return (
-    <div class="page-rules-data" role="group" aria-label={props.label ?? 'Grants'} data-control-path={props.path}>
-      {rows.map((row, index) => (
-        <div class="page-rules-data__row" key={index}>
-          <ListPick
-            label={`Grant ${index + 1} kind`}
-            value={row.kind}
-            options={GRANT_KINDS}
-            onChange={(kind) => emit(rows.map((r, i) => (i === index ? { ...r, kind } : r)))}
-          />
-          {typeof row.count === 'number' && (
-            <Scrub
-              label={`Grant ${index + 1} count`}
-              value={row.count}
-              min={1}
-              onChange={(count) => emit(rows.map((r, i) => (i === index ? { ...r, count } : r)))}
-            />
-          )}
-          {typeof row.list === 'string' && (
-            <EditText
-              label={`Grant ${index + 1} list`}
-              value={row.list}
-              onChange={(list) => emit(rows.map((r, i) => (i === index ? { ...r, list: list ?? '' } : r)))}
-            />
-          )}
-          <Button
-            variant="ghost"
-            label={`Remove grant ${index + 1}`}
-            onClick={() => emit(rows.filter((_, i) => i !== index))}
-          >
-            ×
-          </Button>
-        </div>
-      ))}
-      <GhostAdd label="Grant" onAdd={() => emit([...rows, { kind: 'skills', count: 1 }])} />
-    </div>
+    <Rows
+      table={modifiers ? MODIFIER_TABLE : GRANT_TABLE}
+      noun={modifiers ? 'Modifier' : 'Grant'}
+      prefix={props.prefix ?? ''}
+      label={props.label ?? (modifiers ? 'Modifiers' : 'Grants')}
+      path={props.path}
+      value={props.value}
+      onChange={props.onChange}
+      start={modifiers ? 'ac-bonus' : 'skills'}
+    />
   );
 }

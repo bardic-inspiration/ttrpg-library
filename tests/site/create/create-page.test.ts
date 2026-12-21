@@ -4,13 +4,14 @@
 import { h, render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
-import tables from '#rulesets/dnd-5e-2024/tables.json';
 import type { Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import CreatePage from '#site/components/create/CreatePage.tsx';
 import * as suggestions from '#site/lib/create/suggestions.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { checkBundle, RULESET } from './helpers.ts';
+import { checkBundle, read, RULESET } from './helpers.ts';
+
+const tables = read('rulesets', RULESET, 'tables.json') as Tables;
 
 const meta = (type: string): DraftMeta => ({ ruleset: RULESET, type, id: 'blank', author: 'tester', meta: { createdAt: '2026-12-21', source: { kind: 'user' } } });
 
@@ -20,7 +21,7 @@ describe('every form’s blank draft', () => {
     const draft = form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} };
     const entry = form.toEntry(draft, meta(type));
     expect(() =>
-      suggestions.suggestionsFor(type, entry.stats, { balance: balance as Balance, tables: tables as unknown as Tables, rows: {}, exclude: [] }),
+      suggestions.suggestionsFor(type, entry.stats, { balance: balance as Balance, tables, rows: {}, exclude: [] }),
     ).not.toThrow();
   });
 });
@@ -46,7 +47,7 @@ async function openBlankSpell(): Promise<HTMLDivElement> {
   });
   root = document.createElement('div');
   document.body.appendChild(root);
-  render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'spell', form: 'spell', template: 'spell', label: 'Spell' }), root);
+  render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'spell', form: 'spell', template: 'spell-card', label: 'Spell' }), root);
   for (let i = 0; i < 20 && !root.querySelector('.create-header'); i++) await flush();
   await flush();
   return root;

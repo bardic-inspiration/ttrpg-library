@@ -203,7 +203,7 @@ describe('spell links in the Stat blocks panel', () => {
     const sheetHtml = renderToString(
       h(
         PageFormContext.Provider,
-        { value: { open: 'spells', setOpen: () => {}, focus, phone: false, registerCard: () => () => {} } },
+        { value: { open: 'spells', setOpen: () => {}, focus, phone: false, registerCard: () => () => {}, records: [] } },
         h(ItemSheet, { draft, onChange: () => {}, library: [{ type: 'spell', id: 'fireball', name: 'Fireball' }], focus, open: 'spells' }),
       ),
     );

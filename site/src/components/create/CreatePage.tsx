@@ -8,7 +8,7 @@ import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
-import registryJson from '@library/config/types.json';
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { downloadFile } from '#site/exporters/io.ts';
 import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';

@@ -151,8 +151,8 @@ export default function PageForm({
   }, [open]);
 
   const contextValue = useMemo<PageFormContextValue>(
-    () => ({ open, setOpen, focus, phone, registerCard }),
-    [open, setOpen, focus, phone, registerCard],
+    () => ({ open, setOpen, focus, phone, registerCard, records: library ?? [] }),
+    [open, setOpen, focus, phone, registerCard, library],
   );
 
   const pageProps: PageProps = {
