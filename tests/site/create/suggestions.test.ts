@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import { calibrate } from '#rulesets/dnd-5e-2024/calibrate.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { LinkedEntry } from '#rulesets/module.ts';
@@ -79,5 +79,15 @@ describe('suggestions', () => {
 
   it('suggests nothing for a type it does not know', () => {
     expect(suggestionsFor('feat', {}, ctx())).toEqual({ fields: {}, neighbours: [] });
+  });
+});
+
+describe('the nearest cards', () => {
+  it('print vocabulary words, not ids', () => {
+    const rows = { item: [{ id: 'x', name: 'X', category: 'wondrous-item', rarity: 'very-rare' }], spell: [{ id: 'y', name: 'Y', level: 1, school: 'evocation' }] };
+    const facts = (type: string, stats: object) =>
+      suggestionsFor(type, stats, { balance: balance as Balance, rows, exclude: [] }).neighbours[0]!.facts.map((f) => f.value);
+    expect(facts('item', { category: 'wondrous-item', rarity: 'very-rare' })).toEqual(['Very Rare', 'Wondrous Item']);
+    expect(facts('spell', { level: 1, school: 'evocation', range: { kind: 'self' } })).toEqual(['1', 'Evocation']);
   });
 });
