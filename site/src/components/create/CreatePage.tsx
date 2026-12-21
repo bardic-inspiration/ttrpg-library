@@ -32,7 +32,11 @@ import PartsBin from './PartsBin.tsx';
 import { whyNotText } from './part-reasons.ts';
 import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
-import { deleteDraft, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { useAuth } from '#site/lib/auth/use-auth.ts';
+import { USER_LIBRARY_RENAMED_EVENT } from '#site/lib/user-library/provider.ts';
+import { watchDraftOwner, type DraftOwner } from '#site/lib/create/draft-owner.ts';
+import AuthorField, { authorFor } from './AuthorField.tsx';
 import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, type Role } from '#site/lib/create/archetype.ts';
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
@@ -98,7 +102,7 @@ interface Open {
   draft: Draft;
   /** The id and creation date a draft keeps once opened from a copy or a save. */
   saved?: { id: string; createdAt: string };
-  /** The draft store key the draft is saved under, once it is; until then a save takes a free id. */
+  /** The user-library key the draft is kept under once it autosaves or saves; until then a save takes a free id. */
   key?: string;
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
@@ -163,6 +167,12 @@ const CR_FRACTIONS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '
 const crText = (cr: number): string => CR_FRACTIONS[cr] ?? String(cr);
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** How long after the last edit the draft autosaves, in milliseconds. */
+export const AUTOSAVE_MS = 2000;
+/** How long the header says "Autosaved", in milliseconds. */
+const AUTOSAVED_SHOWN_MS = 2000;
+/** The id `idFor` gives a name too short for one. */
+const UNTITLED = 'untitled';
 const readAuthor = (): string => {
   try {
     return window.localStorage.getItem(AUTHOR_STORAGE_KEY) ?? '';
@@ -231,7 +241,13 @@ export default function CreatePage(props: CreatePageProps) {
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState<string>();
   const [open, setOpen] = useState<Open>();
-  const [author, setAuthor] = useState(readAuthor);
+  const [guestAuthor, setAuthor] = useState(readAuthor);
+  const { user } = useAuth();
+  const author = authorFor(user, guestAuthor);
+  /** Counts edits since the page opened; each one restarts the autosave's wait. */
+  const [edits, setEdits] = useState(0);
+  /** When the last autosave wrote, which the header shows for a moment; 0 before any. */
+  const [autosavedAt, setAutosavedAt] = useState(0);
   const [pane, setPane] = useState<'form' | 'preview'>(() => (isPhone() ? 'preview' : 'form'));
   const [phone, setPhone] = useState(isPhone);
   const [history, setHistory] = useState<History<Draft>>(emptyHistory);
@@ -432,6 +448,67 @@ export default function CreatePage(props: CreatePageProps) {
     reveal(body, sheet);
   }, [sheet]);
 
+  // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first autosave takes
+  // a free id and fixes it, as a first save does; a draft whose name doesn't give an id yet waits for one.
+  const latest = useRef<{ open?: Open; entry?: Entry; components: Entry[] }>({ components: [] });
+  latest.current = { open, entry, components };
+  /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The profile the draft was opened under; nothing is written into another's library. */
+  const owner = useRef<DraftOwner | undefined>(undefined);
+  useEffect(() => {
+    owner.current = watchDraftOwner();
+    return () => owner.current?.stop();
+  }, []);
+  const autosave = () => {
+    pending.current = undefined;
+    const { open: now, entry: current, components: parts } = latest.current;
+    if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED) || owner.current?.active() === false) return;
+    const kept = now.key ? { entry: current, components: parts } : assignIds({ ...current, id: freeId(current) }, parts);
+    const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, now.key ?? draftKey(kept.entry));
+    if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
+    setAutosavedAt(Date.now());
+  };
+  useEffect(() => {
+    if (edits === 0) return;
+    const timer = setTimeout(autosave, AUTOSAVE_MS);
+    pending.current = timer;
+    return () => clearTimeout(timer);
+  }, [edits]);
+  // Leaving the page writes an edit still waiting for its autosave.
+  useEffect(() => {
+    const flush = () => {
+      if (pending.current === undefined) return;
+      clearTimeout(pending.current);
+      autosave();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+  // A first save, or signing in with a guest draft, can move it to a new key; the page and its address follow.
+  useEffect(() => {
+    const follow = (event: Event) => {
+      const renames = (event as CustomEvent<Record<string, string>>).detail ?? {};
+      const url = new URL(window.location.href);
+      const moved = renames[url.searchParams.get('draft') ?? ''];
+      if (moved) {
+        url.searchParams.set('draft', moved);
+        window.history.replaceState(window.history.state, '', url);
+      }
+      setOpen((o) => {
+        const to = o?.key ? renames[o.key] : undefined;
+        return o && to ? { ...o, key: to, saved: { id: to.split('/').pop()!, createdAt: o.saved?.createdAt ?? today() } } : o;
+      });
+    };
+    window.addEventListener(USER_LIBRARY_RENAMED_EVENT, follow);
+    return () => window.removeEventListener(USER_LIBRARY_RENAMED_EVENT, follow);
+  }, []);
+  useEffect(() => {
+    if (autosavedAt === 0) return;
+    const timer = setTimeout(() => setAutosavedAt(0), AUTOSAVED_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [autosavedAt]);
+
   if (failed) return <p class="create-page__status" role="alert">{failed}</p>;
   if (!loaded || !open || !entry) return <p class="create-page__status">Loading the {label.toLowerCase()} form…</p>;
 
@@ -439,6 +516,7 @@ export default function CreatePage(props: CreatePageProps) {
   const commit = (draft: Draft) => {
     setHistory((now) => record(now, open.draft, Date.now()));
     setOpen({ ...open, draft });
+    setEdits((n) => n + 1);
   };
   // An edit can move or remove a locked item, which the lock follows.
   const change = (draft: Draft) => commit(remapLocks(open.draft, draft));
@@ -450,12 +528,14 @@ export default function CreatePage(props: CreatePageProps) {
     if (!step) return;
     setHistory(step.history);
     setOpen({ ...open, draft: step.value });
+    setEdits((n) => n + 1);
   };
   const stepForward = () => {
     const step = redoStep(history, open.draft);
     if (!step) return;
     setHistory(step.history);
     setOpen({ ...open, draft: step.value });
+    setEdits((n) => n + 1);
   };
   steps.current = { back: stepBack, forward: stepForward };
 
@@ -510,13 +590,22 @@ export default function CreatePage(props: CreatePageProps) {
   ) : null;
 
   // Writes the draft (and its components, if any) to the store and returns its key. A first save takes a free id, so it never replaces another draft.
-  const store = (): string => {
+  const store = (): string | undefined => {
+    if (owner.current?.active() === false) {
+      showToast('This draft belongs to another profile. Switch back to save it.');
+      return undefined;
+    }
+    clearTimeout(pending.current);
+    pending.current = undefined;
     const stored = open.key ? { entry, components } : assignIds({ ...entry, id: freeId(entry) }, components);
-    const key = saveDraft(stored.entry, new Date(), undefined, undefined, stored.components);
-    setOpen({ ...open, key, saved: { id: stored.entry.id, createdAt: stored.entry.meta.createdAt } });
+    const key = saveDraft(stored.entry, new Date(), undefined, stored.components, open.key ?? draftKey(stored.entry));
+    setOpen({ ...open, key, saved: { id: key.split('/').pop()!, createdAt: stored.entry.meta.createdAt } });
     return key;
   };
-  const save = () => showToast(`Saved ${store().split('/').pop()}`);
+  const save = () => {
+    const key = store();
+    if (key) showToast(`Saved ${key.split('/').pop()}`);
+  };
   const openComponent = (() => {
     if (!openCard || components.length === 0) return undefined;
     if (form.componentAt) return form.componentAt(openCard, components, entry);
@@ -543,6 +632,7 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const setAuthorText = (value: string) => {
     setAuthor(value);
+    setEdits((n) => n + 1);
     try {
       window.localStorage.setItem(AUTHOR_STORAGE_KEY, value);
     } catch {
@@ -551,7 +641,8 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const drafts = groupForks(listDrafts(ruleset, type));
   const fork = () => {
-    const forked = forkDraft(store());
+    const key = store();
+    const forked = key && forkDraft(key);
     if (forked) window.location.assign(`?draft=${encodeURIComponent(forked)}`);
   };
   const compareOptions: CompareOption[] = [
@@ -627,6 +718,7 @@ export default function CreatePage(props: CreatePageProps) {
     <div class={isPage ? 'create-page create-page--page' : 'create-page'} data-type={type} {...(!isPage && { 'data-pane': pane })}>
       <header class="create-header">
         <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
+        <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
         <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
           {problems.length === 0 ? 'No problems' : 'Problems'}
         </Button>
@@ -652,6 +744,7 @@ export default function CreatePage(props: CreatePageProps) {
                 data={loaded.data}
                 {...(entry && { id: entry.id })}
                 author={author}
+                user={user}
                 onAuthorChange={setAuthorText}
                 problems={problems}
                 phone={phone}
@@ -682,10 +775,7 @@ export default function CreatePage(props: CreatePageProps) {
             ))}
           </nav>
           <div class="create-form" ref={formRef} onFocusIn={(event) => setActive(pathOf(event.target as Element))}>
-            <label class="create-field">
-              <span class="create-field__label">Author</span>
-              <input type="text" value={author} onInput={(event) => setAuthorText(event.currentTarget.value)} />
-            </label>
+            <AuthorField user={user} guestAuthor={guestAuthor} onInput={setAuthorText} />
             {sheet === undefined && formElement}
           </div>
           <div

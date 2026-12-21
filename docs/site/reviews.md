@@ -41,7 +41,7 @@ What the form area shows follows `reviewBlock`: a guest gets a sign-in button, a
 
 ### Moderation
 
-`/moderation/` (`ModerationPage`, on a `Sheet`) is for readers with `moderate`; anyone else sees "Moderators only." and no review text, and a guest a **Sign in** button. A **Reported** tab lists live reviews with reports, the oldest report first, each with its entry, its report count, and **Keep** (clears the reports) and **Remove** (takes it down). A **Removed** tab lists removed reviews with their text, who removed them and when, and **Restore** for an `admin`. The account menu and the mobile drawer link to it, with the count of reported reviews, for a moderator or admin.
+`/moderation/` (`ModerationPage`, on a `Sheet`) is for readers with `moderate`; anyone else sees "Moderators only." and no review or submission, and a guest a **Sign in** button. A top **Reviews | Submissions** switch, held in the URL as `?queue=submissions`, picks the queue; Submissions is the queue of entries authors sent ([user-library.md](user-library.md#moderation)). Under Reviews, a **Reported** tab lists live reviews with reports, the oldest report first, each with its entry, its report count, and **Keep** (clears the reports) and **Remove** (takes it down). A **Removed** tab lists removed reviews with their text, who removed them and when, and **Restore** for an `admin`. The account menu and the mobile drawer link to it, with the count of reported reviews and pending submissions, for a moderator or admin.
 
 `/review-guidelines/` is the draft pre-release policy and the only place its text lives. The review form and the moderation page link to it.
 

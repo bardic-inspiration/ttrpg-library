@@ -5,12 +5,15 @@ import type { Issue } from '#lib/check/index.ts';
 import type { Draft } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Count from '#site/components/shared/Count.tsx';
+import AuthorField, { type AuthorFieldProps } from '../AuthorField.tsx';
 import EditText from './EditText.tsx';
 
 export interface MarginProps {
   draft: Draft;
   onChange: (draft: Draft) => void;
   author: string;
+  /** The signed-in profile, whose username is the author, read-only. */
+  user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
   onProblemClick: (issue: Issue) => void;
@@ -24,7 +27,7 @@ export interface MarginProps {
   neighbours?: ComponentChildren;
 }
 
-export default function Margin({ draft, onChange, author, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, neighbours }: MarginProps) {
+export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, neighbours }: MarginProps) {
   return (
     <aside class="page-margin" aria-label="Entry margin">
       <section class="page-margin__panel" aria-labelledby="page-margin-problems">
@@ -59,16 +62,7 @@ export default function Margin({ draft, onChange, author, onAuthorChange, proble
               onChange={(summary) => onChange({ ...draft, summary: summary ?? '' })}
             />
           </div>
-          <div class="page-margin__field">
-            <span class="page-margin__label">Author</span>
-            <EditText
-              label="Author"
-              path="author"
-              value={author}
-              placeholder="Your name"
-              onChange={(next) => onAuthorChange(next ?? '')}
-            />
-          </div>
+          <AuthorField user={user ?? null} guestAuthor={author} onInput={onAuthorChange} path="author" />
           <div class="page-margin__field">
             <EditText
               label="Description"

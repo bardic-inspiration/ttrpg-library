@@ -7,6 +7,7 @@ import type { Entry } from '#site/lib/data/library.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import SheetFrame from '#site/components/shared/Sheet.tsx';
+import type { AuthorFieldProps } from '../AuthorField.tsx';
 import Margin from './Margin.tsx';
 import './page.css';
 
@@ -24,6 +25,8 @@ export interface PageFormProps {
   /** The id a save writes the draft's entry under. */
   id?: string;
   author: string;
+  /** The signed-in profile, whose username is the author. */
+  user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
   phone: boolean;
@@ -69,6 +72,7 @@ export default function PageForm({
   data,
   id,
   author,
+  user,
   onAuthorChange,
   problems,
   phone,
@@ -185,6 +189,7 @@ export default function PageForm({
           draft={draft}
           onChange={onChange}
           author={author}
+          {...(user && { user })}
           onAuthorChange={onAuthorChange}
           problems={problems}
           onProblemClick={handleProblemClick}

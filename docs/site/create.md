@@ -25,7 +25,7 @@ The page loads its own data, so no other page pays for it: the form module, the 
 (rules names the stat block reads), `data/<ruleset>/check.json`, `library.json` (for names), and the build outputs a page module's
 `data` names, such as the class form's `data/<ruleset>/spell-rows.json`.
 
-`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix, the name is
+`?from=<id>` fetches `data/<ruleset>/<type>/<id>.json` and opens it as a new draft: the id gets a `-copy` suffix (until its first Save, [Saving](#saving)), the name is
 unchanged, and `meta.source` becomes `{ "kind": "user" }`. The copy keeps the original's `source` (an SRD entry's "SRD 5.2")
 until its draft differs from the one the original opens as; then the `source` is dropped, as on a blank draft. A page module's
 `copy` can change the draft a copy opens as (a class copy's spells, [The class form](#the-class-form)); that draft is the one the
@@ -336,7 +336,8 @@ two edit independently, and the Drafts dialog lists each draft with its forks un
 
 **Compare** opens two stat blocks side by side, stacked with a Left | Right toggle on a phone. Each side is this draft, a saved draft, or a
 library entry of the type. The lines that read differently on the two sides, or that one side lacks, are marked (`lib/create/compare.ts`
-matches the preview's lines by their `data-field` path).
+matches the preview's lines by their `data-field` path). The submission view's Changes since uses the same helpers
+([user-library.md](user-library.md#reading-a-submission)).
 
 ## Archetype starts
 
@@ -349,24 +350,32 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 ## Drafts
 
-`lib/create/drafts.ts` keeps `{ [key]: { entry, components, updatedAt, forkOf? } }` under the local storage key `ttrpg-library:drafts`, keyed
-`<ruleset>/<type>/<id>`, as the [Collection's store](collection.md#the-collection) does: every read and write is wrapped, storage
-that is blocked leaves drafts for the page only, and a store that can't be read is reset to none. For a class, subclass, or species,
-`components` holds the component entries the parent lists, in order; for any other type (and older stored drafts without the field), it reads as
-`[]`. A draft's first save never replaces another saved draft: when its id is taken, it gets `-2`, then `-3`, and so on. Forking copies the
-components too and re-ids them from the fork's id.
+A draft is a record in the active profile's [user library](user-library.md), keyed `<ruleset>/<type>/<id>`. `lib/create/drafts.ts`
+keeps the create page's names for it (`listDrafts`, `loadDraft`, `autosaveDraft`, `saveDraft`, `forkDraft`, `freeId`, `groupForks`,
+`deleteDraft`) over the user-library provider; each reads a record's working copy, else its saved one. **More › Drafts** lists the
+profile's records of the type, so two profiles never see each other's. A draft's first write never replaces another record: when its
+id is taken, it gets `-2`, then `-3`, and so on. For a class, subclass, or species, the record's copy also holds `components`, the
+component entries the parent lists, in order; whenever the draft's id changes (a first save, a fork, a move), their ids and the
+parent's refs follow it.
 
 ## Saving
 
-Save writes the entry (and its components, when the type owns any) to the draft store. The envelope comes from `lib/create/meta.ts`: the `id` is
-the slug of the name at the first save and fixed after, `author` is the Author field (remembered in local storage), `createdAt` is the date of
-the first save, and `meta.source.kind` is `user`. For a parent with components, `assignIds` (`lib/create/components.ts`) recomputes every
-component's id from the parent's id (`<parentId>-<slug>`, adding `-<level>` when a name repeats at a later level), aligns each component's
-`author` and `source` with the parent, and rewrites the parent's `{ ref }` objects in the same pass.
+Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
+**Save** autosaves and then moves the working copy into the saved slot; reopening `?draft=<key>` shows the working copy, else the saved
+one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
+name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it (a draft whose name is
+still too short for an id waits to autosave). A page writes only into the profile it was opened under (a guest who signs in is
+followed), and an edit still waiting when the page is left is written then.
+`author` is the Author field, `createdAt` is the date of the first write, and
+`meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`, in a page form's margin too) is the account's username,
+read-only, with "Your username"; a guest types one, remembered in local storage. For a parent with components, autosave and Save
+write them with the entry: `assignIds` (`lib/create/components.ts`) recomputes every component's id from the parent's id
+(`<parentId>-<slug>`, adding `-<level>` when a name repeats at a later level), aligns each component's `author` and `source` with
+the parent, and rewrites the parent's `{ ref }` objects in the same pass.
 
 Download writes `<id>.json` when there are no components, or a store-only zip (`exporters/zip.ts`) named `<id>.zip` laid out as
-`content/<ruleset>/<type>/<id>.json` for the parent and each component. Copy JSON copies the parent's two-space JSON with a final newline, or
-the component's when its editor card is open.
+`content/<ruleset>/<type>/<id>.json` for the parent and each component. Copy JSON copies the parent's two-space JSON with a final
+newline, or the component's when its editor card is open.
 
 ## Problems
 

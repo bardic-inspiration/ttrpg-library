@@ -468,7 +468,14 @@ caller styles it.
   end (`entry-row--action`), as the Collection's Remove
   ([The Collection](../site/collection.md#the-collection)).
   With `rating`, a compact Rating opens the row's line, before its text.
-  `EntryRow.tsx` has two more `variant`s. `ref` is an object a part
+  `EntryRow.tsx` has three more `variant`s. `ledger` is a row of a list a
+  reader works through, as Your library's entries
+  ([User library](../site/user-library.md#the-page)): the type swatch and name
+  (a link, or a button when the caller passes `onOpen`) with a line under them, a status (usually a `Tag`), and actions at
+  the right in `--entry-row-ledger-status` and `--entry-row-ledger-actions`
+  columns, with any panel the caller passes under the row. Narrower than
+  `40rem`, the status goes under the line and the actions span the rows at the
+  right. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
   map part, and a spawn-table cell show them. `option` is a listbox row
@@ -542,7 +549,7 @@ caller styles it.
   rules list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it
   ([Landing page](../site/landing.md#landing-page), [Detail page](../site/detail.md#detail-page)).
-- **Toast** (`Toast.astro`, with `showToast(message)` in
+- **Toast** (`Toast.astro`, with `showToast(message, options)` in
   `site/src/lib/shared/toast.ts`). It confirms what a reader did, such as collecting,
   copying a link, or resetting filters. The page layout renders the one region
   on every page ([The frame](../site/shell.md#the-frame)): `role="status"`, polite,
@@ -551,9 +558,11 @@ caller styles it.
   for 2.6 seconds (`TOAST_MS`), fading and rising in over `--duration-base`;
   a new message replaces the one showing and restarts its time. Hidden, the
   region fades and then leaves the accessibility tree. On a page without the
-  region it does nothing. With `sample`, `Toast.astro` renders a still copy in
-  place, no live region, for the style guide. `tests/site/toast.test.ts`
-  checks the timing and replacement.
+  region it does nothing. With `{ action: { label, run } }`, such as Undo, the
+  message shows its button and stays 5 seconds (`TOAST_ACTION_MS`); the button
+  runs the action once and hides the toast. With `sample`, `Toast.astro` renders a still copy in
+  place, no live region, for the style guide, with `action` its button too. `tests/site/toast.test.ts`
+  checks the timing, replacement, and actions.
 - **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at
   `--kbd-size` (`0.78em`, so it follows its text), a strong-rule border with a
   `2px` bottom border, and `--kbd-radius` (`4px`), on the sheet in the

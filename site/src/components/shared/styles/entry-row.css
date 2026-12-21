@@ -136,6 +136,97 @@
     }
   }
 
+  /*
+   * A ledger row: the swatch and name with the line under them, the status, and the actions at the right. Narrower than
+   * --entry-row-ledger-stack, the status goes under the line and the actions span both rows at the right.
+   */
+  .entry-row--ledger {
+    container-type: inline-size;
+  }
+
+  .entry-row--ledger > .entry-row__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--entry-row-ledger-status) var(--entry-row-ledger-actions);
+    align-items: center;
+    gap: var(--space-3xs) var(--space-s);
+    padding-block: var(--space-xs);
+  }
+
+  .entry-row__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+    grid-column: 1;
+  }
+
+  .entry-row__swatch {
+    flex: none;
+    inline-size: var(--size-swatch);
+    block-size: var(--size-swatch);
+    border-radius: var(--radius-swatch);
+    background: var(--accent);
+  }
+
+  .entry-row--ledger .entry-row__name {
+    font-family: var(--font-body);
+  }
+
+  /* A ledger name that opens something in place reads as the link it stands for. */
+  .entry-row__open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: var(--space-3xs);
+    cursor: pointer;
+  }
+
+  .entry-row--ledger .entry-row__line {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+    padding-inline-start: calc(var(--size-swatch) + var(--space-xs));
+  }
+
+  .entry-row__status {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .entry-row__actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  @container (inline-size < 40rem) {
+    .entry-row--ledger > .entry-row__main {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .entry-row__status {
+      grid-column: 1;
+      grid-row: 3;
+      padding-inline-start: calc(var(--size-swatch) + var(--space-xs));
+    }
+
+    .entry-row__actions {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+  }
+
   .entry-row__match {
     background: transparent;
     color: inherit;
