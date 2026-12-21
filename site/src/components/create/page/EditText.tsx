@@ -1,5 +1,6 @@
 // Inline editable text for page forms (docs/site/create.md#page-forms): a printed value with a dotted
 // underline for plain lines, or the shared rules-text editor for prose fields.
+import { useState } from 'preact/hooks';
 import RulesField from '../RulesField.tsx';
 
 export interface EditTextProps {
@@ -37,6 +38,33 @@ export default function EditText({ label, value, onChange, path, placeholder, pr
       onInput={(event) => {
         const next = event.currentTarget.value;
         onChange(next === '' ? undefined : next);
+      }}
+    />
+  );
+}
+
+const parts = (text: string): string[] => text.split(',').map((part) => part.trim()).filter(Boolean);
+
+export interface EditListProps {
+  label: string;
+  value: readonly string[] | undefined;
+  onChange: (value: string[]) => void;
+  path?: string;
+  placeholder?: string;
+  class?: string;
+}
+
+/** A printed list typed as one comma-separated line. The text stays as typed until the value changes from elsewhere. */
+export function EditList({ value = [], onChange, ...rest }: EditListProps) {
+  const [typed, setTyped] = useState<string | undefined>(undefined);
+  const current = typed !== undefined && parts(typed).join('\n') === value.join('\n') ? typed : value.join(', ');
+  return (
+    <EditText
+      {...rest}
+      value={current}
+      onChange={(next) => {
+        setTyped(next ?? '');
+        onChange(parts(next ?? ''));
       }}
     />
   );

@@ -13,6 +13,3 @@ export default function LockToggle({ path, label }: { path: string; label: strin
     </Button>
   );
 }
-
-/** A RepeatList's `lock`: one toggle per item, at `<field>.<index>`. */
-export const lockItem = (field: string, noun: string) => (_item: unknown, index: number) => <LockToggle path={`${field}.${index}`} label={`${noun} ${index + 1}`} />;

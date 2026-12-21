@@ -22,7 +22,7 @@ interface Props {
   /** The entry type the tiles take their accent from. */
   type?: string;
   class?: string;
-  /** The create page's path for each line, by its label, and the target that marks the active one. */
+  /** Compare's path for each line, by its label. */
   fieldOf?: (label: string) => string | undefined;
   target?: PreviewTarget;
   children?: ComponentChildren;
@@ -51,7 +51,7 @@ export default function Facts({ lines = [], refs, dice = false, layout = 'lines'
         const attrs = fieldAttrs(target, fieldOf?.(line.label));
         return (
           <>
-            <dt {...attrs} {...('data-field' in attrs && { tabIndex: -1 })}>{line.label}</dt>
+            <dt {...attrs}>{line.label}</dt>
             {line.markdown || dice ? <dd {...attrs} dangerouslySetInnerHTML={{ __html: html(line) }} /> : <dd {...attrs}>{line.value}</dd>}
           </>
         );

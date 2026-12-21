@@ -198,6 +198,8 @@ export default function PageForm({
           {...(form.marginPanels && {
             panels: form.marginPanels.map((p) => ({ id: p.id, title: p.title, content: <p.Panel {...pageProps} /> })),
           })}
+          {...(form.entryFields && { entryFields: <form.entryFields {...pageProps} /> })}
+          {...(form.descriptionOnSheet && { descriptionOnSheet: true })}
           {...(neighbours && { neighbours })}
         />
       </div>

@@ -9,13 +9,13 @@ import item from './item.ts';
 import species from './species.ts';
 import spell from './spell.ts';
 import subclass from './subclass.ts';
-import type { ClassicFormModule, FormModule, PageFormModule } from './types.ts';
+import type { FormModule, PageFormModule } from './types.ts';
 
 export const forms: Record<string, FormModule> & {
   background: PageFormModule;
   class: PageFormModule;
   condition: PageFormModule;
-  creature: ClassicFormModule;
+  creature: PageFormModule;
   equipment: PageFormModule;
   feat: PageFormModule;
   item: PageFormModule;

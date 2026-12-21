@@ -19,7 +19,7 @@ interface Props {
   nested?: boolean;
   /** Text before the blocks, such as the legendary-action intro. */
   intro?: string;
-  /** The create page's path for each item, by its index, and the target that marks the active one. */
+  /** Compare's path for each item, by its index. */
   fieldOf?: (index: number) => string | undefined;
   target?: PreviewTarget;
   children?: ComponentChildren;

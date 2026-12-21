@@ -135,3 +135,54 @@ export function AbilityChips({ label, value, onChange, max, join, path, class: e
     </div>
   );
 }
+
+export interface ChipSetProps {
+  /** Accessible group name. */
+  label: string;
+  options: readonly { value: string; label: string }[];
+  value: readonly string[] | undefined;
+  onChange: (next: string[]) => void;
+  /** Accessible name of a box for a value the options don't list, such as a qualified damage type. */
+  other?: string;
+  path?: string;
+}
+
+/** A toggle per option, each value outside them as its own pressed chip, and a box to add one. */
+export function ChipSet({ label, options, value = [], onChange, other, path }: ChipSetProps) {
+  const [text, setText] = useState('');
+  const known = new Set(options.map((option) => option.value));
+  const all = [...options, ...value.filter((item) => !known.has(item)).map((item) => ({ value: item, label: item }))];
+  const add = () => {
+    const next = text.trim();
+    if (next && !value.includes(next)) onChange([...value, next]);
+    setText('');
+  };
+  return (
+    <div class="page-chip-group" role="group" aria-label={label} data-control-path={path}>
+      {all.map((option) => (
+        <ToggleChip
+          key={option.value}
+          label={option.label}
+          value={value.includes(option.value)}
+          onChange={(on) => onChange(on ? [...value, option.value] : value.filter((item) => item !== option.value))}
+        />
+      ))}
+      {other && (
+        <input
+          type="text"
+          class="page-edit-text"
+          aria-label={other}
+          placeholder="Other…"
+          value={text}
+          onInput={(event) => setText(event.currentTarget.value)}
+          onBlur={add}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            add();
+          }}
+        />
+      )}
+    </div>
+  );
+}

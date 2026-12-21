@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The keyboard and phone flows of the nine page forms (docs/site/create.md#page-forms), on each type's blank sheet and on its
+// The keyboard and phone flows of the ten page forms (docs/site/create.md#page-forms), on each type's blank sheet and on its
 // first set-1 entry: every line of the sheet opens its editor card and Done closes it and gives focus back to the line, and on a
 // phone the card is a bottom dialog; a problem's link in the margin puts focus on the control it concerns.
 import { readFileSync } from 'node:fs';
@@ -22,9 +22,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const CONTENT = join(process.cwd(), 'content', RULESET);
 const load = (type: string, id: string) => JSON.parse(readFileSync(join(CONTENT, type, `${id}.json`), 'utf8')) as Entry;
 
-const PAGE_TYPES = Object.entries(forms)
-  .filter(([, form]) => form.layout === 'page')
-  .map(([type]) => type);
+const PAGE_TYPES = Object.keys(forms);
 
 let root: HTMLDivElement | undefined;
 function mount(vnode: ComponentChildren) {
@@ -65,8 +63,8 @@ const doneOf = (el: ParentNode) => [...el.querySelectorAll<HTMLButtonElement>('b
 const cases = PAGE_TYPES.flatMap((type) => [[type, 'blank'], ...(set1.ids[type] ?? []).slice(0, 2).map((id) => [type, id])] as [string, string][]);
 
 describe('the page forms by keyboard', () => {
-  it('covers the nine page types', () => {
-    expect(PAGE_TYPES.sort()).toEqual(['background', 'class', 'condition', 'equipment', 'feat', 'item', 'species', 'spell', 'subclass']);
+  it('covers the ten types', () => {
+    expect(PAGE_TYPES.sort()).toEqual(['background', 'class', 'condition', 'creature', 'equipment', 'feat', 'item', 'species', 'spell', 'subclass']);
   });
 
   it.each(cases)('%s %s: each line opens its card under it, and Done gives focus back to the line', async (type, id) => {

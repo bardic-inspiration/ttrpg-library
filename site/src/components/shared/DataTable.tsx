@@ -449,9 +449,12 @@ function StaticTable({ columns, rows, rowHeader = false, density = 'regular', ze
 /** One ability's score, modifier, and save, each formatted. */
 export interface AbilityRow {
   ability: string;
-  score: number;
+  /** The score, or a create form's control for it. */
+  score: ComponentChildren;
   mod: string;
   save: string;
+  /** A create form's control printed in the save's place on screen. */
+  saveControl?: ComponentChildren;
   /** Whether the save is proficient; falls back to save differing from modifier. */
   proficient?: boolean;
   /** The skills that use the ability, each formatted, for the `skills` strip. */
@@ -516,7 +519,7 @@ function AbilityStrip({ rows, mode = 'screen', skills = false }: AbilityStripPro
               {row.mod}
             </span>
             <span class={`ability-strip__save${prof ? ' ability-strip__save--proficient' : ''}`} role="cell" data-proficient={prof ? '' : undefined}>
-              Save {row.save}
+              {row.saveControl ?? <>Save {row.save}</>}
             </span>
             {skills && (
               <div class="ability-strip__skills-cell" role="cell">

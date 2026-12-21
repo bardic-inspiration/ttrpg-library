@@ -1,12 +1,10 @@
 // The page forms build from the page primitives (docs/site/create.md#page-forms): no form module under
-// site/src/rulesets/*/forms/ imports the classic form's field controls (`fields.tsx`) or `RepeatList`, apart from the
-// creature form, which keeps the classic layout.
+// site/src/rulesets/*/forms/ imports the stat block editor's field controls (`fields.tsx`) or `RepeatList`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const RULESETS = join(process.cwd(), 'site/src/rulesets');
-const CLASSIC = new Set(['creature-form.tsx', 'creature.ts']);
 const IMPORT = /^\s*import\b[^;]*?from\s+['"]([^'"]+)['"]/gm;
 
 const formFiles = readdirSync(RULESETS, { withFileTypes: true })
@@ -27,8 +25,8 @@ const classic = (from: string) => /(?:^|\/)fields(?:\.tsx)?$/.test(from) || /(?:
 
 describe('page form imports', () => {
   it('finds the form modules', () => {
-    expect(formFiles.some((f) => f.name === 'creature-form.tsx')).toBe(true);
-    expect(formFiles.filter((f) => f.name.endsWith('-sheet.tsx')).length).toBeGreaterThanOrEqual(9);
+    expect(formFiles.some((f) => f.name === 'creature-sheet.tsx')).toBe(true);
+    expect(formFiles.filter((f) => f.name.endsWith('-sheet.tsx')).length).toBeGreaterThanOrEqual(10);
   });
 
   it('reads an import that spans lines', () => {
@@ -37,7 +35,7 @@ describe('page form imports', () => {
     expect(imports("import ListPick from './ListPick.tsx';").filter(classic)).toHaveLength(0);
   });
 
-  it.each(formFiles.filter((f) => !CLASSIC.has(f.name)).map((f) => [`${f.ruleset}/${f.name}`, f.path] as const))(
+  it.each(formFiles.map((f) => [`${f.ruleset}/${f.name}`, f.path] as const))(
     '%s imports neither fields.tsx nor RepeatList',
     (_name, path) => {
       expect(imports(readFileSync(path, 'utf8')).filter(classic)).toEqual([]);
