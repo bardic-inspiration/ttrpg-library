@@ -1,4 +1,5 @@
 import { Lexer, type Tokens } from 'marked';
+import { splitDirectives } from '#lib/directives/parse.ts';
 import { TERRAIN } from '#rulesets/dnd-5e-2024/hex-crawl.ts';
 
 export const axes = ['Terrain', 'Risk', 'Chaos'] as const;
@@ -65,7 +66,9 @@ export interface CombinationTier {
 /** The variant's Combinations table (its `combinations` section's `:::rules-list` table), row by row; none when it has no such table. */
 export function combinationTiers(rule: { sections: { id: string; text: string }[] } | undefined): CombinationTier[] {
   const text = rule?.sections.find((section) => section.id === 'combinations')?.text ?? '';
-  const table = new Lexer().lex(text).find((token): token is Tokens.Table => token.type === 'table');
+  // The directive's fence lines would lex as rows of its table, so only the segments' own text is read.
+  const markdown = splitDirectives(text).segments.map((s) => (s.kind === 'directive' ? s.body : s.text)).join('\n\n');
+  const table = new Lexer().lex(markdown).find((token): token is Tokens.Table => token.type === 'table');
   return (table?.rows ?? []).map(([tier, odds, encounter, combat]) => ({
     tier: tier?.text ?? '', odds: odds?.text ?? '', encounter: encounter?.text ?? '', combat: combat?.text ?? '',
   }));

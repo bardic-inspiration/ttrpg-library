@@ -50,10 +50,20 @@ const depth = (el: Element): number => {
  * Returns whether a tab opened.
  */
 export function openTabFromHash(hash: string, doc: ParentNode = document): boolean {
+  return openTab(hash, doc) !== undefined;
+}
+
+/** Opens a hash's tab; returns it, and whether the hash is the tab's own id rather than an anchor inside its panel. */
+function openTab(hash: string, doc: ParentNode): { tab: HTMLButtonElement; exact: boolean } | undefined {
   const containers = hashContainers(doc);
-  if (containers.length === 0) return false;
-  let id = decodeURIComponent(hash.replace(/^#/, ''));
-  if (!id) return false;
+  if (containers.length === 0) return undefined;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.replace(/^#/, ''));
+  } catch {
+    return undefined;
+  }
+  if (!id) return undefined;
   for (const container of containers) {
     const aliases = JSON.parse(container.dataset.tabsAliases ?? '{}') as Record<string, string>;
     id = aliases[id] ?? id;
@@ -66,7 +76,7 @@ export function openTabFromHash(hash: string, doc: ParentNode = document): boole
     matches = prefixed.filter((tab) => tab.dataset.tabId!.length === longest);
   }
   const target = matches.sort((a, b) => depth(b) - depth(a))[0];
-  if (!target) return false;
+  if (!target) return undefined;
   const chain: HTMLButtonElement[] = [target];
   for (let panel = target.closest('[data-tabs]')?.parentElement?.closest<HTMLElement>('[role="tabpanel"]'); panel; panel = panel.parentElement?.closest<HTMLElement>('[role="tabpanel"]')) {
     const owner = panel.closest<HTMLElement>('[data-tabs]');
@@ -78,7 +88,26 @@ export function openTabFromHash(hash: string, doc: ParentNode = document): boole
     const controller = controllers.get(owner);
     controller?.activate(controller.tabs.indexOf(tab));
   }
-  return true;
+  return { tab: target, exact: target.dataset.tabId === id };
+}
+
+/** Scrolls a bar that runs sideways, never the page, until the tab is within it. */
+function showInBar(list: HTMLElement, tab: HTMLElement): void {
+  const bar = list.getBoundingClientRect();
+  const { left, right } = tab.getBoundingClientRect();
+  if (left < bar.left) list.scrollLeft -= bar.left - left;
+  else if (right > bar.right) list.scrollLeft += right - bar.right;
+}
+
+/**
+ * Scrolls the page to a tab's bar when it is off-screen or scrolled past. The container's scroll margin
+ * (tabs.css) keeps the bar clear of the top bar and the sticky bars above it.
+ */
+function revealBar(container: HTMLElement): void {
+  const clear = Number.parseFloat(getComputedStyle(container).scrollMarginTop) || 0;
+  const { top } = container.getBoundingClientRect();
+  const height = container.querySelector<HTMLElement>(':scope > [role="tablist"]')?.offsetHeight ?? 0;
+  if (top < clear - 1 || top + height > window.innerHeight) container.scrollIntoView({ block: 'start' });
 }
 
 /** Sets a nested sticky bar's offset to the height of the sticky bars above it, and keeps it as they resize. */
@@ -101,7 +130,8 @@ function stickUnder(container: HTMLElement): void {
  * Progressively enhances static `[data-tabs]` containers rendered by `Tabs.astro`:
  * reveals the tablist, hides fallback print/no-JS labels and inactive panels, and wires
  * click and keyboard (`ArrowLeft`/`ArrowRight`/`Home`/`End`) switching. A hash-enabled container
- * writes the selected tab's id to the hash and opens the tab the hash names, on load and on `hashchange`.
+ * writes the selected tab's id to the hash and opens the tab the hash names, on load and on `hashchange`;
+ * a `hashchange` also brings the opened tab's bar into view.
  */
 export function initTabs(root: ParentNode = document): void {
   const containers: HTMLElement[] = [];
@@ -143,6 +173,7 @@ export function initTabs(root: ParentNode = document): void {
         panel.hidden = panel.id !== activeControls;
       }
       if (focus) tabs[index]!.focus();
+      if (!tabs[index]!.hidden) showInBar(tablist, tabs[index]!);
     };
     controllers.set(container, { tabs, activate });
 
@@ -173,12 +204,21 @@ export function initTabs(root: ParentNode = document): void {
     });
 
     if (container.classList.contains('tabs--sticky')) stickUnder(container);
+    // The tabs widen when their web font arrives, which can push the selected one back out of the bar.
+    void document.fonts?.ready.then(() => {
+      const selected = shown.find((tab) => tab.getAttribute('aria-selected') === 'true');
+      if (selected) showInBar(tablist, selected);
+    });
   }
 
   if (!hashed) return;
   if (location.hash) openTabFromHash(location.hash);
   if (!listening) {
     listening = true;
-    window.addEventListener('hashchange', () => openTabFromHash(location.hash));
+    window.addEventListener('hashchange', () => {
+      const opened = openTab(location.hash, document);
+      const container = opened?.exact && opened.tab.closest<HTMLElement>('[data-tabs]');
+      if (container) revealBar(container);
+    });
   }
 }

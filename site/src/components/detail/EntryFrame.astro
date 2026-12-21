@@ -33,9 +33,11 @@ interface Props {
   loreLink?: boolean;
   /** Adds the Reviews section, its margin entry, and its `reviews` slot. */
   reviewable?: boolean;
+  /** The margin's "On this page" list; a page with navigation of its own leaves it out. */
+  contents?: boolean;
 }
 
-const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false, reviewable = false } = Astro.props;
+const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false, reviewable = false, contents = true } = Astro.props;
 const { entry } = loaded;
 const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
 const extraBody = await Astro.slots.render('default');
@@ -46,7 +48,7 @@ const heroIntroHtml = Astro.slots.has('hero-intro') ? (await Astro.slots.render(
 const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
 const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.render('hero-footer')).trim() : '';
 const summaryLink = loreLink && present(entry.description) ? { href: `#${LORE_ID}`, label: 'Lore' } : undefined;
-const marginHeadings = reviewable ? [...headings, { id: 'reviews', label: 'Reviews' }] : headings;
+const marginHeadings = !contents ? [] : reviewable ? [...headings, { id: 'reviews', label: 'Reviews' }] : headings;
 const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
 ---
 <div class="entry-detail" data-type={entry.type}>

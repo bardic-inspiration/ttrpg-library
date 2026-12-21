@@ -40,13 +40,24 @@ const LEAD = /^\{ref:[^}]+\}\s*[—–-]\s*/;
 export const castChapters = (person: NonNullable<CampaignStats['cast']>[number], count: number): number[] =>
   person.chapters ?? Array.from({ length: count }, (_, i) => i + 1);
 
-/** The campaign's lore as list items, grouped by kind (the world first), each kind in authored order. */
+/** The campaign's lore by kind (the world first), each kind under its heading in authored order. */
+export const loreGroups = (stats: CampaignStats) => LORE_KINDS
+  .map((kind) => ({ label: name('campaignLoreKind', kind), notes: stats.lore.filter((note) => note.kind === kind) }))
+  .filter((group) => group.notes.length > 0);
+
+/** The campaign's characters by role (the villain first), each role under its heading in authored order. */
+export const castGroups = (stats: CampaignStats) => ROLES
+  .map((role) => ({ role, people: (stats.cast ?? []).filter((person) => person.role === role) }))
+  .filter((group) => group.people.length > 0)
+  .map(({ role, people }) => ({ label: nounFor(people.length, name('campaignRole', role)), people }));
+
+/** The campaign's lore as list items, grouped as `loreGroups` has it. */
 export function campaignLoreItems(stats: CampaignStats, refs: TextRefs): RulesListItem[] {
   const id = ids();
-  return LORE_KINDS.flatMap((kind) => stats.lore.filter((note) => note.kind === kind).map((note) => ({
+  return loreGroups(stats).flatMap(({ label, notes }) => notes.map((note) => ({
     id: id(note.title),
     name: note.title,
-    group: name('campaignLoreKind', kind),
+    group: label,
     summary: firstSentence(note.text, refs),
     includes: [],
     bodyHtml: [renderMarkdown(note.text, refs)],
@@ -57,19 +68,15 @@ export function campaignLoreItems(stats: CampaignStats, refs: TextRefs): RulesLi
 export function campaignCharacterItems(stats: CampaignStats, refs: TextRefs): RulesListItem[] {
   const id = ids();
   const count = stats.chapters.length;
-  return ROLES.flatMap((role) => {
-    const people = (stats.cast ?? []).filter((person) => person.role === role);
-    const group = nounFor(people.length, name('campaignRole', role));
-    return people.map((person) => ({
+  return castGroups(stats).flatMap(({ label, people }) => people.map((person) => ({
     id: id(person.name),
     name: person.name,
-    group,
+    group: label,
     summary: firstSentence(person.text.replace(LEAD, ''), refs),
     markHtml: chapterMarks(count, castChapters(person, count)),
     includes: [],
     bodyHtml: [renderMarkdown(person.text, refs)],
-    }));
-  });
+  })));
 }
 
 /** A map's diagram as a thumbnail, its zones read from the ids the diagram marks them with (`id="zone-<id>"`). */

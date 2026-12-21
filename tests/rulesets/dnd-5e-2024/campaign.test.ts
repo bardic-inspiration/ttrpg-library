@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import { checkCampaignLinks, mapChapters } from '#rulesets/dnd-5e-2024/campaigns.ts';
 import { linkedLibrary } from '#rulesets/module.ts';
 import type { CampaignStats, DerivedCampaign } from '#rulesets/dnd-5e-2024/types.ts';
-import { entryNames, loadLibrary, type Entry } from '#site/lib/data/library.ts';
+import { entryNames, loadLibrary, refTargets, type Entry } from '#site/lib/data/library.ts';
+import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { chaosBand, movement, resolveHex, riskLevel, TERRAIN } from '#site/rulesets/dnd-5e-2024/lib/hex-crawl.ts';
-import { loadRuleset } from '#scripts/validate/schema.ts';
+import { validateLibrary } from '#scripts/validate/index.ts';
+import { loadRuleset, PROJECT_ROOT } from '#scripts/validate/schema.ts';
 import { campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, chapterLine } from '#site/rulesets/dnd-5e-2024/lib/campaign.ts';
 import { campaignVariants } from '#site/rulesets/dnd-5e-2024/lib/campaign-variants.ts';
 import { chapterMarks } from '#site/rulesets/dnd-5e-2024/lib/chapter-marks.ts';
@@ -133,7 +135,23 @@ describe('campaigns', () => {
     expect(paper).toContain('Severed');
     expect(paper).toContain('<em>chasm</em>');
     expect(paper).toContain('Hard CR');
+    // Characters keep their role groups and chapter marks, and lore its headings, with no list controls.
+    expect(paper).toMatch(/<span class="label"[^>]*>Ally<\/span>/);
+    expect(paper).toContain('aria-label="Chapter 2"');
+    expect(paper).toMatch(/<span class="label"[^>]*>World and history<\/span>/);
   });
+
+  it('has no "On this page" list, not even for Reviews, while other types keep theirs', async () => {
+    const container = await createContainer();
+    const library = await validateLibrary(join(PROJECT_ROOT, 'content'));
+    const entries = [...library.entries, ...library.components].map(({ entry: e }) => e as unknown as Entry);
+    const real = loadLibrary(entries, library.rules);
+    const page = (key: string) => container.renderToString(EntryDetail, {
+      props: { loaded: real.find((l) => `${l.entry.type}/${l.entry.id}` === key)!, names: entryNames(real, library.rules), targets: refTargets(real, library.rules), reviewable: true },
+    });
+    expect(await page('campaign/chains-of-kharaxis')).not.toContain('On this page');
+    expect(await page('creature/adult-black-dragon')).toContain('On this page');
+  }, 30_000);
 });
 
 describe('campaign page parts', () => {

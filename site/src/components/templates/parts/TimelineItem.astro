@@ -128,6 +128,12 @@ const card = ['feature-timeline__card', bare && 'feature-timeline__card--bare'];
       background: var(--feature-card-bg);
     }
 
+    /* Compact, a one-line card is shorter than its medal: it keeps the next medal a gap clear. */
+    :global(.feature-timeline--compact) .feature-timeline__item:not(.feature-timeline__item--small) > .feature-timeline__card {
+      align-content: start;
+      min-block-size: calc(var(--feature-medal-size) + var(--feature-marker-gap));
+    }
+
     .feature-timeline__card--bare {
       padding: 0;
       border: 0;

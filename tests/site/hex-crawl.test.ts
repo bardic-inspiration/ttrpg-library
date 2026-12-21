@@ -41,6 +41,12 @@ describe('the 3D6 Hex Crawl tool', () => {
     ]);
   });
 
+  it('reads the five tiers from a table inside its `:::rules-list` directive, without the closing fence', () => {
+    const rows = ['Normal', 'Uncommon', 'Rare', 'Very Rare', 'Legendary'].map((tier) => `| ${tier} | — | Found. | Easy |`);
+    const text = [':::rules-list noun="combination"', '| Tier | Odds | Encounter & Rewards | Combat CR |', '|---|---|---|---|', ...rows, ':::'].join('\n');
+    expect(combinationTiers({ sections: [{ id: 'combinations', text }] }).map((t) => t.tier)).toEqual(['Normal', 'Uncommon', 'Rare', 'Very Rare', 'Legendary']);
+  });
+
   it('enters a hex into the journey with its relationship and scenery, and steps a die both ways', () => {
     setDie('Terrain', 3);
     act(() => { die('Terrain').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });

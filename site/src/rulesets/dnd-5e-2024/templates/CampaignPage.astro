@@ -11,7 +11,7 @@ import { entryKey } from '#lib/refs.ts';
 import { url } from '#site/lib/url.ts';
 import { rulesListConfig } from '#site/lib/rules/list.ts';
 import {
-  campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, castChapters, chapterLine, mapThumbnail, moduleSections,
+  campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, castChapters, castGroups, chapterLine, loreGroups, mapThumbnail, moduleSections,
 } from '../lib/campaign.ts';
 import { campaignVariants } from '../lib/campaign-variants.ts';
 import { levelsText } from '../lib/module.ts';
@@ -205,7 +205,17 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
         </>
       ) : (
         <div class="flow">
-          {stats.cast.map((person) => <RulesText text={person.text} label={person.name} refs={refs} />)}
+          {castGroups(stats).map(({ label: role, people }) => (
+            <section class="flow">
+              <span class="label">{role}</span>
+              {people.map((person) => (
+                <div>
+                  <ChapterMarks count={count} chapters={castChapters(person, count)} />
+                  <RulesText text={person.text} label={person.name} refs={refs} />
+                </div>
+              ))}
+            </section>
+          ))}
         </div>
       )}
     </div>}
@@ -218,7 +228,12 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
         </>
       ) : (
         <div class="flow">
-          {stats.lore.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}
+          {loreGroups(stats).map(({ label: kind, notes }) => (
+            <section class="flow">
+              <span class="label">{kind}</span>
+              {notes.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}
+            </section>
+          ))}
         </div>
       )}
     </div>
@@ -246,7 +261,7 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
       <Tabs id="campaign-variants" label="Variants" items={variants.map((v) => ({ id: v.id, label: v.label }))} hash sticky stacked={!full}>
         {stats.hexCrawl && <div slot="panel-hex-crawl" class="flow">
           {full && areas.length > 0 ? (
-            <HexCrawl client:visible maps={areas.map((area) => ({ ...area, diagram: thumb(area.ref) }))} guide={renderMarkdown(stats.hexCrawl.guide, refs)} tiers={tiers} />
+            <HexCrawl client:load maps={areas.map((area) => ({ ...area, diagram: thumb(area.ref) }))} guide={renderMarkdown(stats.hexCrawl.guide, refs)} tiers={tiers} />
           ) : (
             <>
               <RulesText text={stats.hexCrawl.guide} refs={refs} />
@@ -336,6 +351,15 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-xs);
+    }
+
+    /* A long map name wraps within the page rather than widening it. */
+    .campaign-travel .button {
+      block-size: auto;
+      min-block-size: var(--button-height);
+      max-inline-size: 100%;
+      padding-block: var(--space-3xs);
+      white-space: normal;
     }
   }
 </style>

@@ -138,6 +138,8 @@
   /* The name, and any marks at the row's right. */
   .rules-list__top {
     display: flex;
+    /* A row too narrow for both puts its marks under its name. */
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-xs);

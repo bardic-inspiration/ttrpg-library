@@ -83,7 +83,7 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
     <div class="hex-crawl">
       <div class="hex-crawl__main flow">
         <div class="hex-crawl__setup">
-          <div class="hex-crawl__field">
+          <div class="hex-crawl__field hex-crawl__field--map">
             <span class="label">Map</span>
             <Segmented label="Map" options={maps.map((m, i) => ({ value: String(i), children: m.name }))} value={String(index)} onChange={(v) => setIndex(Number(v))} />
           </div>

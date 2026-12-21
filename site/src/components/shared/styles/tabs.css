@@ -159,6 +159,10 @@
   }
 
   /* Sticky: the bar stays under the top bar while its panels scroll; a nested sticky bar sits under its parent's. */
+  .tabs--sticky {
+    scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--tabs-sticky-offset));
+  }
+
   .tabs--sticky > .tabs__list {
     position: sticky;
     inset-block-start: calc(var(--top-bar-block-size) + var(--tabs-sticky-offset));

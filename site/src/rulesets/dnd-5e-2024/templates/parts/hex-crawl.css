@@ -5,7 +5,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-l);
 
-    @container entry-sheet (width >= 52rem) {
+    @container entry-sheet (width >= 42rem) {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
   }
@@ -19,6 +19,23 @@
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-card);
     background: var(--hex-crawl-panel-bg);
+  }
+
+  /* The maps' names are long, so their control has a row to itself. */
+  .hex-crawl__field--map {
+    grid-column: 1 / -1;
+
+    /* Names that don't fit one line go onto more rows, ruled apart, rather than being cut off. */
+    & .segmented {
+      flex-wrap: wrap;
+      justify-self: start;
+    }
+
+    & .segmented__option {
+      flex: 1 1 auto;
+      margin-block-end: calc(-1 * var(--border-width));
+      border-block-end: var(--segmented-divider);
+    }
   }
 
   .hex-crawl__field {
@@ -35,7 +52,11 @@
     gap: var(--space-xs);
   }
 
-  /* Dice: three square buttons in a fixed grid, Enter hex and Roll stacked beside them. */
+  /* Dice: three square buttons in a fixed grid, Enter hex and Roll stacked beside them, or on a row of their own where there is no room. */
+  .hex-crawl__roll {
+    container: hex-crawl-roll / inline-size;
+  }
+
   .hex-crawl__dice {
     display: grid;
     grid-template-columns: repeat(3, var(--hex-crawl-die-size)) auto;
@@ -86,6 +107,18 @@
     display: grid;
     align-content: center;
     gap: var(--space-2xs);
+  }
+
+  @container hex-crawl-roll (width < 21rem) {
+    .hex-crawl__dice {
+      grid-template-columns: repeat(3, var(--hex-crawl-die-size));
+    }
+
+    .hex-crawl__actions {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
 
   .hex-crawl__pace-line {

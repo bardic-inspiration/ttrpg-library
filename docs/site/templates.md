@@ -35,7 +35,7 @@ The templates that render every entry, their parts, and the difficulty calculato
   `lib/campaign-variants.ts`). `#travel` opens the 3D6 Hex Crawl tab. A map with `hexTerrain` shows
   its D6 table on its own page. The 3D6 Hex Crawl tab (`HexCrawl.tsx`) has a setup panel (map, pace
   and mounted, exhaustion, each label above its control), three dice to step or roll beside
-  **Enter hex** and **Roll**, the pace's effect, and a hex card: Terrain as the variant's spatial
+  **Enter hex** and **Roll** (under them where there is no room), the pace's effect, and a hex card: Terrain as the variant's spatial
   relationship with the map's scenery, Risk on a meter from Safe to Dangerous, Chaos in its luck
   band, and a line for each die on a streak with the variant's tier, encounter and combat. The
   journey lists each hex, and a row reopens it. A reference column holds the selected map's diagram

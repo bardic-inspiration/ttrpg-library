@@ -218,4 +218,43 @@ describe('Tabs with hash links', () => {
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
     expect(root.querySelector('#campaign-chapters-tab-chapter-2')!.getAttribute('aria-selected')).toBe('true');
   });
+
+  const rect = (top: number, left = 0, width = 100) => ({ top, bottom: top + 40, left, right: left + width, width, height: 40, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+  const arrive = (hash: string) => {
+    history.replaceState(null, '', hash);
+    window.dispatchEvent(new Event('hashchange'));
+  };
+
+  it('scrolls to the opened tab’s bar on a hash change when it is off-screen, and never on a tab click', () => {
+    initTabs(root);
+    const variants = root.querySelector<HTMLElement>('#campaign-variants')!;
+    const top = vi.spyOn(variants, 'getBoundingClientRect').mockReturnValue(rect(-500));
+    const scroll = vi.fn();
+    variants.scrollIntoView = scroll;
+    root.querySelector<HTMLButtonElement>('#campaign-tab-variants')!.click();
+    root.querySelector<HTMLButtonElement>('#campaign-variants-tab-hex-crawl')!.click();
+    expect(scroll).not.toHaveBeenCalled();
+    arrive('#hex-crawl');
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    scroll.mockClear();
+    top.mockReturnValue(rect(200));
+    arrive('#hex-crawl');
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('treats a malformed hash as naming no tab', () => {
+    history.replaceState(null, '', '#%');
+    expect(() => initTabs(root)).not.toThrow();
+    expect(openTabFromHash('#%')).toBe(false);
+  });
+
+  it('scrolls the bar sideways, not the page, to the selected tab', () => {
+    const list = root.querySelector<HTMLElement>('#campaign > [role="tablist"]')!;
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 200));
+    vi.spyOn(root.querySelector<HTMLElement>('#campaign-tab-variants')!, 'getBoundingClientRect').mockReturnValue(rect(0, 300));
+    history.replaceState(null, '', '#variants');
+    initTabs(root);
+    expect(list.scrollLeft).toBe(200);
+  });
+
 });
