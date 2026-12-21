@@ -34,5 +34,9 @@ describe('a class’s problem count', () => {
     await act(async () => render(h(Probe, {}), root!));
     for (let i = 0; i < 100 && problems.count(whole) === undefined; i++) await act(async () => new Promise((r) => setTimeout(r, 50)));
     expect(problems.count(broken)).toBeGreaterThan(problems.count(whole)!);
+    // What the validator finds between a class and its own features: here, no feature at the first subclass level.
+    const levels = { ...(whole.entry.stats as { subclassLevels: number[] }), subclassLevels: [2] };
+    const unmet = { ...whole, entry: { ...whole.entry, stats: levels } };
+    expect(problems.count(unmet)).toBeGreaterThan(problems.count(whole)!);
   });
 });

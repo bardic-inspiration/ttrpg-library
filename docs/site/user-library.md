@@ -122,8 +122,8 @@ toast says "Moved <n> drafts into your library" when any moved.
 
   Submit is disabled while the validator finds problems in the saved slot, and the line links "<n> problems" to the form;
   Resubmit and Submit again are disabled likewise for the slot they would send. The counts are the create page's checks
-  ([create.md](create.md#problems)) on the entry and its components, run on the page with the same `check.json` bundle
-  (`use-problems.ts`).
+  ([create.md](create.md#problems)) on the entry and its components, with the errors found between the two (not those against
+  other entries, such as a subclass's class), run on the page with the same `check.json` bundle (`use-problems.ts`).
 - **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
   each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
   with these filters."
