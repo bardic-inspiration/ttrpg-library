@@ -154,6 +154,7 @@
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
     --font-size-title-page: clamp(2rem, 3.6vw, 2.75rem);
+    --font-size-title-display: clamp(2.7rem, 6.4vw, 5rem);
     --font-size-title-detail: clamp(2.2rem, 4.6vw, 3.25rem);
 
     /* Line heights. */
@@ -183,7 +184,6 @@
     --size-swatch: 0.55rem;
     --size-top-bar: 3.75rem;
     --size-row-column: 19rem;
-    --size-type-bar: 30rem;
     /* The landing page: its search's height and widest, and its grids' least column widths. */
     --size-hero-search: 3.1rem;
     --size-hero-search-width: 34rem;

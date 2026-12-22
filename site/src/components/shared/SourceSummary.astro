@@ -1,12 +1,10 @@
 ---
 // A source's summary (docs/site/landing.md#landing-page, docs/site/landing.md#source-pages): its status Tag, its name,
-// who it's by and its count of entries, its type bar, and the types it holds. It's the body of a
-// Sources card on the landing page, where the name links to the page through the card link, and the
-// title block of the source's own page, where the name is the page's `h1`.
+// who it's by and its count of entries, and the types it holds. It's the body of a Sources card on
+// the landing page, where the name links to the source's page through the card link.
 import type { SourcePart } from '#site/lib/landing/landing.ts';
 import CardLink from './CardLink.tsx';
 import Tag from './Tag.tsx';
-import TypeBar from './TypeBar.astro';
 
 interface Props {
   official: boolean;
@@ -18,18 +16,15 @@ interface Props {
   level: number;
   /** Where the name links, in a card. */
   href?: string;
-  /** Whether it draws the type bar; the landing page's cards leave it out. */
-  bar?: boolean;
 }
 
-const { official, name, line, parts, level, href, bar = true } = Astro.props;
+const { official, name, line, parts, level, href } = Astro.props;
 const Name = `h${level}` as 'h1';
 ---
 <div class="source-summary">
   <Tag official={official} />
   <Name class="source-summary__name">{href ? <CardLink href={href}>{name}</CardLink> : name}</Name>
   <p class="source-summary__line">{line}</p>
-  {bar && <div class="source-summary__bar"><TypeBar parts={parts} /></div>}
   <p class="source-summary__types">{parts.map((part) => part.words).join(' · ')}</p>
 </div>
 
@@ -56,11 +51,6 @@ const Name = `h${level}` as 'h1';
 
     .source-summary__types {
       font-size: var(--source-card-detail-size);
-    }
-
-    .source-summary__bar {
-      inline-size: 100%;
-      max-inline-size: var(--source-type-bar-width);
     }
   }
 </style>

@@ -40,6 +40,15 @@ describe('the carousel', () => {
     expect(buttons).toEqual(['Previous', 'Next']);
     await act(() => root.querySelectorAll('button')[0]!.click());
     expect(scrollTo).toHaveBeenCalledWith({ left: 600 });
+    // A row padded at its start still steps to the second item, not to the first one's own offset.
+    const offsets = [8, 208, 408];
+    root.querySelectorAll('li').forEach((li, i) => Object.defineProperty(li, 'offsetLeft', { configurable: true, value: offsets[i] }));
+    await act(() => root.querySelectorAll('button')[1]!.click());
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 200 });
+    // With a heading, they end its line instead of sitting under the row.
+    await act(() => render(h(Carousel, { label: 'Characters', head: h('h2', {}, 'Cast'), children: items() }), root));
+    expect(root.querySelectorAll('button')).toHaveLength(2);
+    expect(root.querySelectorAll('.carousel__head button')).toHaveLength(2);
     delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth;
     delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
     render(null, root);

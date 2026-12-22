@@ -73,7 +73,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
 | Card | `Card.tsx` | `library`, `compact`, `rule`, `source` | Library cards, subclass cards, source cards, rules-page cards, hover previews |
-| CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's gallery |
+| CardGallery | `CardGallery.tsx` | `grid`, `carousel`; `cycle` | Library grid, module and encounter card rows, rules-page grids, a source page's rows |
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
 | Facts | `Facts.tsx`, `FactsCell.tsx` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
@@ -96,7 +96,7 @@ serve. Details of each are in [Component reference](#component-reference).
 The set also holds the interaction primitives the patterns above build on:
 Disclosure, Button, Controls (Checkbox, Toggle, PressButton, Segmented,
 SortButton, Radio), Slider, Tabs, Carousel, CardLink, PreviewShell and
-PreviewBody, SourceBand, Toast, Bookmark, TypeBar, and Kbd.
+PreviewBody, SourceBand, Toast, Bookmark, and Kbd.
 
 ### Intentionally separate
 
@@ -186,8 +186,7 @@ caller styles it.
   tagline, with room for rows under it; subclass cards use it. `rule` is a rule a rules page defines (a weapon, an armor) in the
   library card's arrangement: key line, name, subtitle, a summary that may draw
   dice, figures, and source; an equipment hover preview uses it. `source` is a spine label beside a `SourceSummary` (Tag, name,
-  by-line, TypeBar unless `bar={false}`, and the counts in words), which the
-  source page's title block also uses. A
+  by-line, and the counts in words). A
   footer formatter for a type's `card.footer` path is an entry in
   `FOOTER_FORMATTERS`. Astro renders a card statically, passing its Tag and
   Count as the `tag` and `count` slots.
@@ -239,7 +238,8 @@ caller styles it.
   touch, at `--carousel-item-width` per item and `--carousel-gap` apart. It's
   a region named by its `label`, described as a carousel. While the row
   overflows, Previous and Next icon buttons under it step it one item and
-  wrap around at either end; without script, or while everything fits, it's
+  wrap around at either end; with a `head`, the row's section heading, they end
+  the heading's line instead, and a narrow screen leaves them out; without script, or while everything fits, it's
   the row alone. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
   ([Parts](../site/templates.md#parts)).
@@ -348,7 +348,8 @@ caller styles it.
   the accent bar under them (`--page-hero-accent` over `--accent`). An optional
   `summaryLink` ends the summary with a link (a character's "Lore ↓"). Its slots
   are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
-  art. A detail page's hero is `wide` for classes, subclasses, modules, and characters, and
+  art. `display` sets a larger title and summary on a sheet of its own, with an
+  optional `byline` under the name; a source page's hero is one. A detail page's hero is `wide` for classes, subclasses, modules, and characters, and
   `site/src/lib/detail/hero-slots.ts` says, by template name, which hero part
   fills each slot. A rules page and the Extensions page use it for their
   title block.
@@ -458,7 +459,8 @@ caller styles it.
   with a hidden context naming its section, or a CopyLinkButton in the
   `action` slot), and a strong rule under them all; on a narrow screen the
   action wraps under the title. With `accent`, the title takes the nearest
-  `data-type`'s accent. `margin`: a Label over a strong rule, for the detail
+  `data-type`'s accent; with `ribbon`, a bookmark ribbon in that accent hangs from
+  a rule over them, in place of the rule under. `margin`: a Label over a strong rule, for the detail
   margin's sections and the "other subclasses" list. Landing and source pages,
   rules pages, the lore and Difficulty sections use it
   ([Source pages](../site/landing.md#source-pages)).

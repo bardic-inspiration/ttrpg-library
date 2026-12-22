@@ -5,12 +5,9 @@ import { h, render } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import registryJson from '#config/types.json' with { type: 'json' };
 import CardGallery from '#site/components/shared/CardGallery.tsx';
 import { CYCLE_POOL, createDeck, pickSlot, samplePool, shuffle, visibleCount } from '#site/lib/shared/card-cycle.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
-import type { Registry } from '#site/lib/gallery/config.ts';
-import { loadSourcePages } from '#site/lib/landing/load.ts';
 
 /** A random source that walks a fixed sequence, repeating it. */
 const sequence = (...values: number[]) => {
@@ -169,18 +166,5 @@ describe('the cycling gallery', () => {
       expect(row.querySelectorAll('[data-phase]')).toHaveLength(0);
       expect(names(row)).toEqual(['Card 0', 'Card 1', 'Card 2']);
     });
-  });
-});
-
-describe('a source page’s pool', () => {
-  const registry = registryJson as unknown as Registry;
-  const pages = loadSourcePages(registry, 'dnd-5e-2024');
-
-  it('holds cards of the source’s own entries, up to the pool size and without repeats', () => {
-    for (const page of pages) {
-      expect(page.pool.length, page.source.name).toBe(Math.min(page.source.count, CYCLE_POOL));
-      expect(new Set(page.pool.map((c) => c.record.url)).size, page.source.name).toBe(page.pool.length);
-      for (const c of page.pool) expect(c.source, page.source.name).toBe(page.source.name);
-    }
   });
 });

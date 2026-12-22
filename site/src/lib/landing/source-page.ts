@@ -1,24 +1,26 @@
-// A source's page (docs/site/landing.md#source-pages): its line, a section per type with entries in it,
-// each naming its first entries, and the link that opens the type's page on this source alone.
+// A source's page (docs/site/landing.md#source-pages): a section per type with entries in it,
+// each with what its entries are as a set, and the link that opens the type's page on this source alone.
 // Pure functions over the sidebar's data and the landing page's records, so the page and its tests
 // read the same rules.
 
 import type { Link } from '#lib/refs.ts';
 import { collectionKey } from '../collection/store.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
-import type { Registry } from '../gallery/config.ts';
+import type { DigestConfig } from '#lib/registry.ts';
+import { list } from '#lib/wording/grammar.ts';
+import { toPlain } from '#lib/wording/phrase.ts';
+import type { FilterDef, Registry } from '../gallery/config.ts';
+import { displayValue } from '../gallery/values.ts';
 import { typePath } from '../gallery/library-url.ts';
 import type { LandingRecord } from './landing.ts';
 
-/** How many entries a type's section names. */
+/** How many cards a type's section holds at most. */
 export const SECTION_ENTRIES = 12;
 
 export interface SourceSection {
   type: string;
   plural: string;
   count: number;
-  /** Its first entries by name, each with its page under the site base, and its key line. */
-  entries: { name: string; path: string; keyLine: string }[];
   /** Every entry of this type in this source, by name, as `<ruleset>/<type>/<id>` keys, for the detail page's set. */
   keys: string[];
   /** The type's page with Sources set to this source, under the site base. */
@@ -64,16 +66,51 @@ export function browseQuery(source: SourceItem): string {
   return `f.author=${encodeURIComponent(source.author)}`;
 }
 
-/** "by Wizards of the Coast · 965 entries in 8 chapters". */
-export function sourceLine(source: SourceItem): string {
-  const chapters = Object.keys(source.types).length;
-  const n = (count: number, one: string, many: string) => `${count.toLocaleString('en')} ${count === 1 ? one : many}`;
-  return `by ${source.author} · ${n(source.count, 'entry', 'entries')} in ${n(chapters, 'chapter', 'chapters')}`;
+/** The share of a section's entries its two most common values must cover for its digest to name them. */
+const MOSTLY = 0.6;
+
+/**
+ * What a section's entries are as a set, from its type's registry `digest`: the least and greatest
+ * value of its `range` facet, the facet's label before a number ("CR 1/8 to 17", "Cantrip to Level
+ * 6", "Uncommon to Legendary"), then its `common` facet's values: both when there are one or two,
+ * "mostly" the top two when they cover most entries, else none. Undefined for a single entry, or
+ * when the range holds fewer than two values.
+ */
+export function sectionDigest(digest: DigestConfig | undefined, fields: FilterDef[], entries: Record<string, unknown>[]): string | undefined {
+  if (!digest || entries.length < 2) return undefined;
+  const field = (path: string): FilterDef => {
+    const def = fields.find((d) => d.path === path);
+    if (!def) throw new Error(`config/types.json: digest path "${path}" is not one of its type's facets`);
+    return def;
+  };
+  const range = field(digest.range);
+  const rank = (value: unknown): number => (typeof value === 'number' ? value : (range.order ?? []).indexOf(String(value)));
+  const values = [...new Set(entries.map((e) => e[range.path]).filter((v) => v !== undefined && v !== null))].sort((a, b) => rank(a) - rank(b));
+  if (values.length < 2) return undefined;
+  const ends = [values[0], values.at(-1)].map((value) => displayValue(range, value));
+  const numeric = ends.map((end) => /^\d/.test(end));
+  const low = numeric[0] ? `${range.label} ${ends[0]}` : ends[0]!;
+  const high = numeric[1] && !numeric[0] ? `${range.label} ${ends[1]}` : ends[1]!;
+  const span = `${low} to ${high}`;
+  if (digest.common === undefined) return span;
+
+  const common = field(digest.common);
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    const value = entry[common.path];
+    if (value === undefined || value === null) continue;
+    const name = displayValue(common, value);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const top = [...counts].sort(([a, m], [b, n]) => n - m || a.localeCompare(b, 'en')).slice(0, 2);
+  if (top.length === 0 || top.reduce((n, [, count]) => n + count, 0) < entries.length * MOSTLY) return span;
+  const names = toPlain(list(top.map(([name]) => name), 'and'));
+  return `${span}, ${counts.size > 2 ? 'mostly ' : ''}${names}`;
 }
 
 /**
- * A source's sections: one per type it has entries of, in the chapters' order, each naming its
- * first twelve entries by name, and carrying every key for the detail set.
+ * A source's sections: one per type it has entries of, in the chapters' order, each carrying every
+ * key for the detail set.
  */
 export function sourceSections(registry: Registry, ruleset: string, groups: ChapterGroup[], source: SourceItem, records: LandingRecord[]): SourceSection[] {
   const types = registry[ruleset]?.types ?? {};
@@ -84,12 +121,11 @@ export function sourceSections(registry: Registry, ruleset: string, groups: Chap
     .flatMap((type) => {
       const count = source.types[type];
       if (!count) return [];
-      const sorted = own
+      const keys = own
         .filter((r) => r.type === type)
-        .sort(byName);
-      const entries = sorted.slice(0, SECTION_ENTRIES).map(({ name, path, keyLine }) => ({ name, path, keyLine }));
-      const keys = sorted.map(collectionKey);
-      return [{ type, plural: types[type]!.plural, count, entries, keys, browse: `${typePath(ruleset, type)}?${query}` }];
+        .sort(byName)
+        .map(collectionKey);
+      return [{ type, plural: types[type]!.plural, count, keys, browse: `${typePath(ruleset, type)}?${query}` }];
     });
 }
 

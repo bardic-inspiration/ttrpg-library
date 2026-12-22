@@ -69,7 +69,6 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString('en'
                 line={`by ${source.author} · ${count(source.count, 'entry', 'entries')}`}
                 parts={source.parts}
                 level={3}
-                bar={false}
                 href={url(sourcePath(ruleset, source.slug))}
               />
             </Card>

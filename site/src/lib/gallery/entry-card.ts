@@ -54,7 +54,10 @@ export interface EntryCardData {
   record: LibraryRecord;
   keyLine: string;
   subtitle?: string;
-  source: string;
+  /** Its source's name; none on that source's own page. */
+  source?: string;
+  /** A line in the card's foot, such as how many entries use a rule. */
+  note?: string;
   imageSrc?: string;
   card?: CardConfig;
 }

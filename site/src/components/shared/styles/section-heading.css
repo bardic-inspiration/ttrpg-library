@@ -32,6 +32,33 @@
     color: var(--accent);
   }
 
+  /* A bookmark ribbon in the accent, hung from the rule over the heading, its tail notched as the landing page's bookmarks are. */
+  .section-heading--ribbon {
+    position: relative;
+    align-items: center;
+    min-block-size: calc(var(--button-height) + 2 * var(--space-2xs));
+    padding-block: var(--space-2xs);
+    padding-inline-start: calc(var(--bookmark-ribbon-width) + var(--space-xs));
+    border-block: var(--section-heading-rule);
+    border-block-end: 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto auto 0;
+      inline-size: var(--bookmark-ribbon-width);
+      block-size: var(--bookmark-ribbon-height);
+      background: var(--accent);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    }
+  }
+
+  /* On a phone, a ribboned heading's description takes the line under its title and action. */
+  .section-heading--ribbon .section-heading__description {
+    order: var(--section-heading-ribbon-description-order);
+    flex-basis: var(--section-heading-ribbon-description-basis);
+  }
+
   .section-heading__description {
     font-family: var(--font-ui);
     font-size: var(--text-small);
