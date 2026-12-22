@@ -73,11 +73,21 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   // The preview being loaded: a newer request, or the pointer leaving a hovered link, makes it stale.
   const pending = useRef<{ anchor: HTMLAnchorElement; mode: 'hover' | 'dialog' } | null>(null);
 
-  const clearTimers = () => {
+  /** Drops a hover preview that is waiting to open or still loading. */
+  const cancelOpen = () => {
     if (openTimer.current !== undefined) window.clearTimeout(openTimer.current);
-    if (closeTimer.current !== undefined) window.clearTimeout(closeTimer.current);
     openTimer.current = undefined;
+    if (pending.current?.mode === 'hover') pending.current = null;
+  };
+
+  const cancelClose = () => {
+    if (closeTimer.current !== undefined) window.clearTimeout(closeTimer.current);
     closeTimer.current = undefined;
+  };
+
+  const clearTimers = () => {
+    cancelOpen();
+    cancelClose();
   };
 
   const closePreview = (refocus = false) => {
@@ -156,19 +166,15 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     const onPointerOver = (event: PointerEvent) => {
       if (!isFinePointer()) return;
       const el = event.target instanceof Element ? event.target : null;
+      // The pointer is back on the open preview, so it stays, and a link passed over on the way doesn't replace it.
       if (el && panelRef.current?.contains(el)) {
-        if (closeTimer.current !== undefined) {
-          window.clearTimeout(closeTimer.current);
-          closeTimer.current = undefined;
-        }
+        clearTimers();
         return;
       }
       const target = previewTargetFor(event.target, base);
       if (!target) return;
       // Don't replace a pinned click dialog on hover.
       if (openRef.current?.mode === 'dialog') return;
-      // Ignore hovering links inside the preview itself.
-      if (panelRef.current?.contains(target.anchor)) return;
       clearTimers();
       if (openRef.current?.anchor === target.anchor) return;
       const delay = target.kind === 'rule' ? RULE_HOVER_MS : ENTRY_HOVER_MS;
@@ -183,13 +189,11 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       const current = openRef.current;
       const loading = pending.current;
       if (related && (panelRef.current?.contains(related) || current?.anchor.contains(related) || loading?.anchor.contains(related))) return;
-      if (openTimer.current !== undefined) {
-        window.clearTimeout(openTimer.current);
-        openTimer.current = undefined;
-      }
-      if (loading?.mode === 'hover') pending.current = null;
-      if (!current) return;
+      cancelOpen();
+      // One countdown from when the pointer left: a second would outlive the next link's cancel and close its preview.
+      if (!current || closeTimer.current !== undefined) return;
       closeTimer.current = window.setTimeout(() => {
+        closeTimer.current = undefined;
         setOpen((prev) => (prev?.mode === 'hover' ? null : prev));
       }, LEAVE_CLOSE_MS);
     };
