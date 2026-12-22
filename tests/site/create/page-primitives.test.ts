@@ -15,6 +15,7 @@ import EntryList from '#site/components/create/page/EntryList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PageForm from '#site/components/create/page/PageForm.tsx';
+import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 
@@ -88,25 +89,45 @@ describe('Scrub', () => {
     expect(changes).toEqual([120]);
   });
 
-  it('gives the starting value back when a drag returns to where it began', async () => {
-    let latest = 10;
+  /** A mouse pressed on the number and moved through `points`, as [x, y]. */
+  async function dragging(points: [number, number][]) {
+    const seen: number[] = [];
     function Harness() {
       const [val, setVal] = useState(10);
-      latest = val;
-      return h(Scrub<number>, { label: 'Speed', value: val, onChange: setVal });
+      return h(Scrub<number>, { label: 'Speed', value: val, onChange: (next) => (seen.push(next), setVal(next)) });
     }
     const el = mount(h(Harness, {}));
     const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
-    const at = async (type: string, clientX: number) => {
-      spin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX }));
+    const at = async (type: string, [clientX, clientY]: [number, number]) => {
+      spin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX, clientY }));
       await flush();
     };
-    await at('pointerdown', 100);
-    await at('pointermove', 130);
-    expect(latest).toBe(13);
-    await at('pointermove', 101);
-    await at('pointerup', 101);
-    expect(latest).toBe(10);
+    await at('pointerdown', points[0]!);
+    for (const point of points.slice(1)) await at('pointermove', point);
+    await at('pointerup', points.at(-1)!);
+    return { el, seen };
+  }
+
+  it('rises as it is dragged up and gives the starting value back when the drag returns to where it began', async () => {
+    const { seen } = await dragging([[50, 100], [50, 97], [50, 67], [50, 97]]);
+    expect(Math.max(...seen)).toBeGreaterThan(10);
+    expect(seen.at(-1)).toBe(10);
+  });
+
+  it('falls as it is dragged down', async () => {
+    const { seen } = await dragging([[50, 100], [50, 103], [50, 133]]);
+    expect(seen.at(-1)).toBeLessThan(10);
+  });
+
+  it('ignores a sideways drag, which neither scrubs nor opens the box', async () => {
+    const { el, seen } = await dragging([[50, 100], [90, 100], [130, 100]]);
+    expect(seen).toEqual([]);
+    expect(el.querySelector('input')).toBeNull();
+  });
+
+  it('opens its box to type in on a press that doesn’t move', async () => {
+    const { el } = await dragging([[50, 100]]);
+    expect(el.querySelector('input')).toBeTruthy();
   });
 
   it('scrubs through fixed steps by index', async () => {
@@ -423,6 +444,61 @@ describe('a printed line’s button', () => {
     const el = mount(h(EditableLine, { path: 'casting', label: 'Casting time', editor: null }, 'Casting Time: Action'));
     const button = el.querySelector('button')!;
     expect(button.hasAttribute('aria-label')).toBe(false);
-    expect(button.textContent).toBe('Casting Time: Action');
+    expect(el.querySelector(`#${CSS.escape(button.getAttribute('aria-labelledby')!)}`)!.textContent).toBe('Casting Time: Action');
+  });
+
+  it('opens its card when its text is pressed, but not when a link in it is', async () => {
+    const opened: (string | undefined)[] = [];
+    const context = { open: undefined, setOpen: (path: string | undefined) => opened.push(path), focus: () => {}, phone: false, records: [], registerCard: () => () => {} };
+    const el = mount(h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'gear', label: 'Gear', editor: null }, h('a', { href: '#longsword' }, 'Longsword'), h('em', null, ' and rope'))));
+    const link = el.querySelector('a')!;
+    link.click();
+    expect(opened).toEqual([]);
+    expect(link.target).toBe('_blank');
+    el.querySelector('em')!.click();
+    expect(opened).toEqual(['gear']);
+  });
+});
+
+describe('a press outside an open card', () => {
+  it('closes the card and leaves focus where the reader pressed', async () => {
+    const calls: [string | undefined, unknown][] = [];
+    const context = { open: 'casting', setOpen: (path: string | undefined, opener?: HTMLElement | null) => calls.push([path, opener]), focus: () => {}, phone: false, records: [], registerCard: () => () => {} };
+    const el = mount(h('div', null, h('p', null, 'Elsewhere'), h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'casting', label: 'Casting time', editor: h('input', {}) }, 'Action'))));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    el.querySelector('.page-editor-card input')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(calls).toEqual([]);
+    el.querySelector('p')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(calls).toEqual([[undefined, null]]);
+  });
+});
+
+describe('RefSearch', () => {
+  const RECORDS = [{ type: 'equipment', id: 'longsword', name: 'Longsword' }, { type: 'item', id: 'flame-tongue', name: 'Flame Tongue' }];
+  const search = async (query: string, text = true) => {
+    const added: string[] = [];
+    const el = mount(h(RefSearch, { label: 'Add gear', records: RECORDS, onRef: (ref: string) => added.push(ref), ...(text && { onText: (typed: string) => added.push(`text:${typed}`) }) }));
+    const input = el.querySelector('input')!;
+    input.value = query;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    const options = [...el.querySelectorAll('[role="option"] .entry-row__name')].map((o) => o.textContent);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await flush();
+    return { added, options, input };
+  };
+
+  it('finds a library entry by part of its name, with or without a leading @, and adds its ref', async () => {
+    for (const query of ['longsw', '@Longsword']) expect((await search(query)).added).toEqual(['equipment/longsword']);
+  });
+
+  it('clears for the next one once an entry is added', async () => {
+    expect((await search('flame')).input.value).toBe('');
+  });
+
+  it('offers what was typed as text only where the list takes it and the library has nothing by that name', async () => {
+    expect((await search('Bone lantern')).added).toEqual(['text:Bone lantern']);
+    expect((await search('Bone lantern', false)).added).toEqual([]);
+    expect((await search('longsword')).options).toEqual(['Longsword']);
   });
 });

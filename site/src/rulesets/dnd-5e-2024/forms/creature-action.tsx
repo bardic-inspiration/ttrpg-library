@@ -1,24 +1,33 @@
 // The fields of one trait, action, bonus action, reaction, or legendary action, as its editor card holds them
-// (docs/site/create.md#the-creature-form). They follow the action's kind.
-import type { Ability, Action } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
+// (docs/site/create.md#the-creature-form). They follow the action's kind, and the parts few actions have wait behind a ghost add.
+import { useState } from 'preact/hooks';
+import type { Ability, Action, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import { attackBonus, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
 import EditText from '#site/components/create/page/EditText.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import type { ComponentChildren } from 'preact';
-import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { ABILITY_OPTIONS, DAMAGE_OPTIONS, signedText } from './creature-options.ts';
+import { Adjusted, DamageRow, Field, Optional, RechargeField, UsesField } from './creature-fields.tsx';
+import { ABILITY_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 
-const KINDS = [
-  { value: 'melee-attack', label: 'Melee attack' },
-  { value: 'ranged-attack', label: 'Ranged attack' },
-  { value: 'melee-or-ranged-attack', label: 'Melee or ranged attack' },
-  { value: 'save', label: 'Saving throw' },
-  { value: 'other', label: 'Other' },
-] as const;
-const RECHARGES = ['4-6', '5-6', '6', 'short-or-long-rest', 'long-rest'] as const;
+const KIND_LABELS: Record<Action['kind'], string> = {
+  other: 'Description',
+  'melee-attack': 'Melee attack',
+  'ranged-attack': 'Ranged attack',
+  'melee-or-ranged-attack': 'Melee or ranged attack',
+  save: 'Saving throw',
+};
+
+/** What each list's entries can be. A trait describes something always true of the creature, or a save it forces; it is never an attack. */
+export const LIST_KINDS: Record<string, readonly Action['kind'][]> = {
+  traits: ['other', 'save'],
+  actions: ['melee-attack', 'ranged-attack', 'melee-or-ranged-attack', 'save', 'other'],
+};
+const OTHER_KINDS: readonly Action['kind'][] = ['other', 'save', 'melee-attack', 'ranged-attack', 'melee-or-ranged-attack'];
+
+/** The kinds list `list` offers, the first being what a new entry starts as. */
+export const kindsFor = (list: string): readonly Action['kind'][] => LIST_KINDS[list] ?? OTHER_KINDS;
 
 /** The action fields each kind uses; the schema forbids the rest. */
 export const KIND_FIELDS: Record<Action['kind'], readonly string[]> = {
@@ -29,114 +38,137 @@ export const KIND_FIELDS: Record<Action['kind'], readonly string[]> = {
   other: ['text'],
 };
 
-/** An action with its kind changed: the fields the new kind forbids go, the ones it requires start at a default. */
+/** An action with its kind changed: what the author wrote stays where the new kind has a place for it, and the rest starts at the new kind's defaults. */
 export function withKind(action: Action, kind: Action['kind']): Action {
-  const base = blankAction(kind) as unknown as Record<string, unknown>;
-  const kept = Object.fromEntries(Object.entries(action).filter(([key]) => ['name', 'recharge', 'uses'].includes(key) || KIND_FIELDS[kind].includes(key)));
-  return { ...base, ...kept, kind } as unknown as Action;
-}
-
-type Damage = NonNullable<Action['damage']>[number];
-
-/** A labeled row of a card. */
-export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
-  <div class="page-card-row">
-    <span class="page-card-label">{label}</span>
-    <span class="page-inline-row">{children}</span>
-  </div>
-);
-
-function DamageRows({ path, damage, onChange }: { path: string; damage: Damage[]; onChange: (damage: Damage[] | undefined) => void }) {
-  const set = (i: number, patch: Partial<Damage>) => onChange(damage.map((d, at) => (at === i ? { ...d, ...patch } : d)));
-  return (
-    <div class="page-ref-rows" role="group" aria-label="Damage" data-control-path={path}>
-      <span class="page-card-label">Damage</span>
-      {damage.map((d, i) => {
-        const name = `Damage ${i + 1}`;
-        return (
-          <div key={i} class="page-ref-rows__row">
-            {i > 0 && <span>plus</span>}
-            <EditText label={`${name} dice`} value={d.dice} placeholder="2d6" onChange={(dice) => set(i, { dice })} />
-            <span class="page-inline-group">
-              + <ListPick label={`${name} ability modifier`} value={d.ability ?? ''} placeholder="no modifier" options={ABILITY_OPTIONS} onChange={(a) => set(i, { ability: (a || undefined) as Ability | undefined })} />
-            </span>
-            <span class="page-inline-group">
-              bonus <Scrub label={`${name} bonus`} value={d.bonus ?? 0} min={-20} max={20} format={signedText} onChange={(bonus) => set(i, { bonus: bonus || undefined })} />
-            </span>
-            <span class="page-inline-group">
-              flat <Scrub label={`${name} flat amount`} value={d.amount ?? 0} min={0} max={999} format={(n) => (n ? String(n) : '—')} onChange={(amount) => set(i, { amount: amount || undefined })} />
-            </span>
-            <ListPick label={`${name} type`} value={d.type ?? ''} placeholder="no type" options={DAMAGE_OPTIONS} onChange={(type) => set(i, { type: (type || undefined) as Damage['type'] })} />
-            <EditText label={`${name} type note`} value={d.note} placeholder="Type note" onChange={(note) => set(i, { note })} />
-            {i > 0 && <EditText label={`${name} condition`} value={d.condition} placeholder="When it applies" onChange={(condition) => set(i, { condition })} />}
-            <Button variant="ghost" label={`Remove ${name}`} onClick={() => onChange(damage.length > 1 ? damage.filter((_, at) => at !== i) : undefined)}>
-              ×
-            </Button>
-          </div>
-        );
-      })}
-      <GhostAdd label={damage.length ? 'Damage rider' : 'Damage'} onAdd={() => onChange([...damage, { dice: '1d6', type: 'slashing' } as Damage])} />
-    </div>
+  const untouched = blankAction(action.kind) as unknown as Record<string, unknown>;
+  const kept = Object.entries(action).filter(
+    ([key, value]) => ['name', 'recharge', 'uses'].includes(key) || (KIND_FIELDS[kind].includes(key) && JSON.stringify(value) !== JSON.stringify(untouched[key])),
   );
+  return { ...blankAction(kind), ...Object.fromEntries(kept), kind } as Action;
 }
 
-export default function ActionFields({ path, action, onChange }: { path: string; action: Action; onChange: (action: Action) => void }) {
+/** An attack made with another ability: damage that added the old one adds the new one. */
+export const withAbility = (action: Action, ability: Ability): Action => ({
+  ...action,
+  ability,
+  ...(action.kind !== 'save' && action.damage && { damage: action.damage.map((d) => (d.ability !== undefined && d.ability === action.ability ? { ...d, ability } : d)) }),
+});
+
+type Prose = 'attackNote' | 'onHit' | 'onFailure' | 'onSuccess' | 'onFailureOrSuccess';
+const PROSE_LABELS: Record<Prose, string> = { attackNote: 'Attack note', onHit: 'On a hit', onFailure: 'On a failure', onSuccess: 'On a success', onFailureOrSuccess: 'Failure or success' };
+
+export interface ActionFieldsProps {
+  path: string;
+  /** The list it's in, which decides the kinds it can be. */
+  list: string;
+  action: Action;
+  derived: DerivedCreature | undefined;
+  onChange: (action: Action) => void;
+}
+
+export default function ActionFields({ path, list, action, derived, onChange }: ActionFieldsProps) {
+  /** Optional prose the author has asked for but not written yet. */
+  const [asked, setAsked] = useState<ReadonlySet<Prose>>(new Set());
   const set = (patch: Partial<Action>) => onChange({ ...action, ...patch });
   const uses = (field: string) => KIND_FIELDS[action.kind].includes(field);
-  const prose = (field: 'onHit' | 'onFailure' | 'onSuccess' | 'onFailureOrSuccess', label: string) =>
-    uses(field) && <EditText label={label} path={`${path}.${field}`} prose value={action[field]} onChange={(value) => set({ [field]: value })} />;
+  const kinds = kindsFor(list);
+  const mod = (action.ability && derived?.abilityMods[action.ability]) || 0;
+  const pb = derived?.pb ?? 0;
+  const damage = action.damage ?? [];
+  const setDamage = (next: typeof damage) => set({ damage: next.length ? next : undefined });
+
+  const waiting = (Object.keys(PROSE_LABELS) as Prose[]).filter((field) => uses(field) && action[field] === undefined && !asked.has(field));
+  const prose = (field: Exclude<Prose, 'attackNote'>) =>
+    uses(field) && !waiting.includes(field) && <EditText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose value={action[field]} onChange={(value) => set({ [field]: value })} />;
+
+  const abilityPick = (label: string) => (
+    <>
+      from <ListPick label={label} path={`${path}.ability`} value={action.ability ?? ''} options={ABILITY_OPTIONS} onChange={(ability) => onChange(withAbility(action, ability as Ability))} />
+    </>
+  );
   return (
     <div class="page-card-fields page-card-fields--stretch">
       <Field label="Name">
         <EditText label="Name" path={`${path}.name`} value={action.name} placeholder="Name" onChange={(name) => set({ name: name ?? '' })} />
+        <ListPick
+          label="Kind"
+          path={`${path}.kind`}
+          value={action.kind}
+          options={(kinds.includes(action.kind) ? kinds : [action.kind, ...kinds]).map((value) => ({ value, label: KIND_LABELS[value] }))}
+          onChange={(kind) => onChange(withKind(action, kind as Action['kind']))}
+        />
       </Field>
-      <Field label="Kind">
-        <ListPick label="Kind" path={`${path}.kind`} value={action.kind} options={KINDS} onChange={(kind) => onChange(withKind(action, kind as Action['kind']))} />
-      </Field>
-      <Field label="Recharge">
-        <ListPick label="Recharge" path={`${path}.recharge`} value={action.recharge ?? ''} placeholder="none" options={RECHARGES.map((r) => ({ value: r, label: word('recharge', r) }))} onChange={(recharge) => set({ recharge: (recharge || undefined) as Action['recharge'] })} />
-      </Field>
-      <Field label="Uses">
-        <EditText label="Uses" path={`${path}.uses`} value={action.uses} placeholder="such as 3/day" onChange={(value) => set({ uses: value })} />
-      </Field>
-      {uses('ability') && (
-        <Field label={action.kind === 'save' ? 'DC ability' : 'Attack ability'}>
-          <ListPick label={action.kind === 'save' ? 'DC ability' : 'Attack ability'} path={`${path}.ability`} value={action.ability ?? ''} placeholder="Choose…" options={ABILITY_OPTIONS} onChange={(ability) => set({ ability: (ability || undefined) as Ability | undefined })} />
-          adjust <Scrub label="Adjust" path={`${path}.adjust`} value={action.adjust ?? 0} min={-20} max={20} format={signedText} onChange={(adjust) => set({ adjust: adjust || undefined })} />
+      {uses('reach') || uses('range') ? (
+        <Field label="Attack">
+          <span class="page-inline-group">
+            <Adjusted label="Attack bonus" path={`${path}.adjust`} derived={attackBonus(pb, mod)} adjust={action.adjust} onChange={(adjust) => set({ adjust })} />
+            {abilityPick('Attack ability')}
+          </span>
+          {uses('reach') && (
+            <span>
+              reach <Scrub label="Reach (ft)" path={`${path}.reach`} value={action.reach ?? 5} min={5} max={300} step={5} onChange={(reach) => set({ reach })} /> ft.
+            </span>
+          )}
+          {uses('range') && (
+            <span>
+              range <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} />/
+              <Optional label="Long range (ft)" value={action.range?.long} max={4000} step={5} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long } })} /> ft.
+            </span>
+          )}
         </Field>
-      )}
-      {uses('reach') && (
-        <Field label="Reach">
-          <Scrub label="Reach (ft)" path={`${path}.reach`} value={action.reach ?? 5} min={5} max={300} step={5} onChange={(reach) => set({ reach })} /> ft.
-        </Field>
-      )}
-      {uses('range') && (
-        <Field label="Range">
-          <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} /> ft., long{' '}
-          <Scrub label="Long range (ft)" value={action.range?.long ?? 0} min={0} max={4000} step={5} format={(n) => (n ? String(n) : '—')} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long: long || undefined } })} /> ft.
-        </Field>
-      )}
-      {uses('attackNote') && (
-        <Field label="Attack note">
-          <EditText label="Attack note" path={`${path}.attackNote`} value={action.attackNote} placeholder="none" onChange={(attackNote) => set({ attackNote })} />
-        </Field>
-      )}
+      ) : null}
       {uses('save') && (
         <>
           <Field label="Save">
             <ListPick label="Save" path={`${path}.save.ability`} value={action.save?.ability ?? 'dex'} options={ABILITY_OPTIONS} onChange={(ability) => set({ save: { targets: '', ...action.save, ability: ability as Ability } })} />
+            <span class="page-inline-group">
+              <Adjusted label="Save DC" path={`${path}.adjust`} derived={saveDc(pb, mod)} adjust={action.adjust} format={(n) => `DC ${n}`} onChange={(adjust) => set({ adjust })} />
+              {abilityPick('DC ability')}
+            </span>
           </Field>
           <Field label="Targets">
             <EditText label="Targets" path={`${path}.save.targets`} value={action.save?.targets} placeholder="such as each creature in a 15-foot Cone" onChange={(targets) => set({ save: { ability: action.save?.ability ?? 'dex', targets: targets ?? '' } })} />
           </Field>
         </>
       )}
-      {uses('damage') && <DamageRows path={`${path}.damage`} damage={action.damage ?? []} onChange={(damage) => set({ damage })} />}
-      {prose('onHit', 'On a hit')}
-      {prose('onFailure', 'On a failure')}
-      {prose('onSuccess', 'On a success')}
-      {prose('onFailureOrSuccess', 'Failure or success')}
+      {uses('damage') && damage.length > 0 && (
+        <Field label="Damage">
+          <div class="page-ref-rows" data-control-path={`${path}.damage`}>
+            {damage.map((d, i) => (
+              <DamageRow
+                key={i}
+                name={`Damage ${i + 1}`}
+                damage={d}
+                rider={i > 0}
+                mods={derived?.abilityMods}
+                onChange={(next) => setDamage(damage.map((it, at) => (at === i ? next : it)))}
+                // The first roll takes no condition, so the rider that becomes it drops its own.
+                onRemove={() => setDamage(damage.filter((_, at) => at !== i).map((it, at) => (at === 0 ? { ...it, condition: undefined } : it)))}
+              />
+            ))}
+          </div>
+        </Field>
+      )}
+      <UsesField path={`${path}.uses`} value={action.uses} onChange={(next) => set({ uses: next })} />
+      <RechargeField path={`${path}.recharge`} value={action.recharge} onChange={(recharge) => set({ recharge: recharge as Action['recharge'] })} />
+      {uses('attackNote') && !waiting.includes('attackNote') && (
+        <Field label={PROSE_LABELS.attackNote}>
+          <EditText label={PROSE_LABELS.attackNote} path={`${path}.attackNote`} value={action.attackNote} placeholder="such as with Advantage if…" onChange={(attackNote) => set({ attackNote })} />
+        </Field>
+      )}
+      {prose('onHit')}
+      {prose('onFailure')}
+      {prose('onSuccess')}
+      {prose('onFailureOrSuccess')}
       {uses('text') && <EditText label="Text" path={`${path}.text`} prose value={action.text} onChange={(text) => set({ text: text ?? '' })} />}
+      {(uses('damage') || waiting.length > 0) && (
+        <div class="page-chip-group">
+          {uses('damage') && <GhostAdd label={damage.length ? 'More damage' : 'Damage'} onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}
+          {waiting.map((field) => (
+            <GhostAdd key={field} label={PROSE_LABELS[field]} onAdd={() => setAsked(new Set([...asked, field]))} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

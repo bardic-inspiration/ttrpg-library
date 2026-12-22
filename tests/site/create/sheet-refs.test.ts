@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 // The read-mode prose on a page form's sheet (docs/site/create.md#page-forms) prints each `{ref:…}` as its target's name,
-// as plain text: the lines sit inside their cards' trigger buttons.
+// linked to its page: a line's text sits over its card's trigger button, never inside it.
 import { h, render } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { termMatcher } from '#lib/text.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { mentionFinder, textRefs } from '#site/lib/create/editor-support.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import { blankFeature } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import { blankOption } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
@@ -21,7 +22,7 @@ const env: EditorEnv = {
   tokens: [],
   refs: () => [],
   refLabel: () => undefined,
-  textRefs: textRefs([{ type: 'spell', id: 'detect-magic', name: 'Detect Magic' }], [{ key: 'glossary/long-rest', name: 'Long Rest' } as never], RULESET),
+  textRefs: textRefs([{ type: 'spell', id: 'detect-magic', name: 'Detect Magic' }], [{ key: 'glossary/long-rest', name: 'Long Rest', group: false, path: `${RULESET}/rules/glossary/#glossary-long-rest` }], RULESET),
   mentions: mentionFinder([]),
   snippets: [],
   blocklist: termMatcher([]),
@@ -58,7 +59,7 @@ afterEach(() => {
 });
 
 describe('refs on a sheet’s read-mode lines', () => {
-  it.each(Object.entries(DRAFTS))('%s: prints names, with no link inside a button', async (type, [draft, lines]) => {
+  it.each(Object.entries(DRAFTS))('%s: prints names as links, none of them inside a button', async (type, [draft, lines]) => {
     root = document.createElement('div');
     document.body.appendChild(root);
     const form = forms[type] as PageFormModule;
@@ -70,8 +71,15 @@ describe('refs on a sheet’s read-mode lines', () => {
     const text = root.querySelector('.page-form__sheet')!.textContent!;
     expect(text.split('Detect Magic').length - 1).toBe(lines);
     expect(text.split('Long Rest').length - 1).toBe(lines);
+    expect(root.querySelectorAll('.page-form__sheet a[href$="/spell/detect-magic/"]')).toHaveLength(lines);
+    expect(root.querySelectorAll('.page-form__sheet a[href$="/rules/glossary/#glossary-long-rest"]')).toHaveLength(lines);
     expect(text).not.toContain('detect-magic');
     expect(text).not.toContain('long-rest');
     expect(root.querySelectorAll('button a')).toHaveLength(0);
+  });
+
+  it('names a target with no page yet, such as the draft’s own part, without a link', () => {
+    const refs = textRefs([], [{ key: 'glossary/long-rest', name: 'Long Rest', group: false }], RULESET, [{ type: 'class-option', id: 'x-sight', name: 'Sight' }]);
+    expect(renderInlineMarkdown('{ref:class-option/x-sight} and {ref:glossary/long-rest}', refs)).toBe('Sight and Long Rest');
   });
 });

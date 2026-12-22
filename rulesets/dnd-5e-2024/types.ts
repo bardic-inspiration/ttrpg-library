@@ -92,7 +92,8 @@ export interface CreatureStats {
     adjust?: number;
     includeAttack?: true;
     atWill?: RefOrText[];
-    perDay?: Partial<Record<'1' | '2' | '3', RefOrText[]>>;
+    /** Spells by how many times a day each is cast: "1", "2", and so on. */
+    perDay?: Record<string, RefOrText[] | undefined>;
     note?: string;
   };
 }

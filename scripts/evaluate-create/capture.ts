@@ -32,7 +32,7 @@ for (const width of process.env.REACH_ONLY || process.env.EDITOR_ONLY ? [] : wid
     await page.goto(caseUrl(server.url, c), { waitUntil: 'networkidle' });
     await page.waitForSelector('.create-header', { timeout: 15000 });
     await shot(page, `${caseName(c)}-${width}`, true);
-    // The form with its first line's card open: inline on a desktop, a bottom dialog on a phone.
+    // The form with its first line's card open: a popover on a desktop, a bottom dialog on a phone.
     if (c.id && (await page.locator(SHEET_LINE).count()) > 0) {
       const line = page.locator(SHEET_LINE).first();
       await line.scrollIntoViewIfNeeded().catch(() => {});
@@ -50,7 +50,7 @@ for (const width of process.env.REACH_ONLY || process.env.EDITOR_ONLY ? [] : wid
 }
 
 // Interactions from a line to its control: one click on a line of the sheet should open its card, and one Tab from the line
-// reach the card's first control (inline on a desktop, in the bottom dialog on a phone).
+// reach the card's first control (in the popover on a desktop, in the bottom dialog on a phone).
 const sheetLines: Record<string, ReturnType<typeof lineReach>> = {};
 for (const width of process.env.EDITOR_ONLY ? [] : [390, 1440]) {
   const pageVisits: { case: CreateCase; visits: LineVisit[] }[] = [];

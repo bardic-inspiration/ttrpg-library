@@ -363,12 +363,13 @@ export default function CreatePage(props: CreatePageProps) {
   const env = useMemo<EditorEnv | null>(() => {
     if (!loaded) return null;
     // A draft's own parts are named by the ids they opened with, which its text's refs use until it saves.
-    const records = [...loaded.records.filter((r) => r.ruleset === ruleset), ...ownParts];
+    const held = loaded.records.filter((r) => r.ruleset === ruleset);
+    const records = [...held, ...ownParts];
     const { tables, rules, bundle } = loaded;
     let derived: DerivedCreature | undefined;
     if (type === 'creature' && settled) {
       try {
-        derived = loaded.module.derive(type, settled.stats) as unknown as DerivedCreature;
+        derived = loaded.module.derive(type, loaded.form.derivable?.(settled.stats) ?? settled.stats) as unknown as DerivedCreature;
       } catch {
         derived = undefined;
       }
@@ -385,7 +386,7 @@ export default function CreatePage(props: CreatePageProps) {
       tokens: tables ? CREATURE_TOKENS : [],
       refs: (query) => refChoices(query, records, rules),
       refLabel: refNames(records, rules),
-      textRefs: textRefs(records, rules, ruleset),
+      textRefs: textRefs(held, rules, ruleset, ownParts),
       baseItem: loaded.lookups.base,
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
@@ -398,7 +399,7 @@ export default function CreatePage(props: CreatePageProps) {
   const suggestions = useMemo(() => {
     if (!loaded || !settled) return undefined;
     try {
-      return suggestionsFor(type, settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+      return suggestionsFor(type, loaded.form.derivable?.(settled.stats) ?? settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
     } catch {
       // A suggestion never stops the form.
       return undefined;
@@ -520,7 +521,7 @@ export default function CreatePage(props: CreatePageProps) {
 
   const derived = (() => {
     try {
-      return loaded.module.derive(type, entry.stats) as Record<string, unknown>;
+      return loaded.module.derive(type, form.derivable?.(entry.stats) ?? entry.stats) as Record<string, unknown>;
     } catch {
       return {};
     }

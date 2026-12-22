@@ -435,31 +435,17 @@
           }
         },
         "perDay": {
-          "description": "Spells by uses per day.",
+          "description": "Spells by uses per day: the key is how many times a day each spell under it is cast.",
           "type": "object",
-          "additionalProperties": false,
           "minProperties": 1,
-          "properties": {
-            "1": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "common.schema.json#/$defs/RefOrText"
-              }
-            },
-            "2": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "common.schema.json#/$defs/RefOrText"
-              }
-            },
-            "3": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "common.schema.json#/$defs/RefOrText"
-              }
+          "propertyNames": {
+            "pattern": "^[1-9]\\d*$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/RefOrText"
             }
           }
         },
@@ -564,7 +550,7 @@
         },
         "recharge": {
           "description": "Printed in the name's parentheses as SRD 5.2 prints it, such as \"Recharge 5–6\" or \"Recharge after a Long Rest\".",
-          "enum": ["4-6", "5-6", "6", "short-or-long-rest", "long-rest"]
+          "enum": ["2-6", "3-6", "4-6", "5-6", "6", "short-or-long-rest", "long-rest"]
         },
         "uses": {
           "description": "Limited uses, such as \"3/day\", printed title-cased: \"(3/Day)\".",

@@ -70,6 +70,9 @@
     border: none;
     border-bottom: var(--border-width) dotted var(--color-control-border);
     padding: 0 var(--space-3xs);
+    max-inline-size: 100%;
+    /* As wide as the choice in force, not the longest one. */
+    field-sizing: content;
     cursor: pointer;
   }
 
@@ -86,11 +89,18 @@
     font-variant-numeric: tabular-nums;
     color: inherit;
     border-bottom: var(--border-width) dotted var(--color-control-border);
-    padding: 0 var(--space-3xs);
-    cursor: ew-resize;
+    cursor: ns-resize;
     user-select: none;
-    /* A sideways touch drags the number; an up or down one still scrolls the page. */
-    touch-action: pan-y;
+  }
+
+  .page-scrub[data-scrubbing] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* A derived number the author has moved off what the ruleset gives. */
+  .page-scrub--adjusted {
+    border-bottom: var(--stroke-thick) solid var(--create-accent);
   }
 
   .page-scrub:focus-visible {
@@ -105,8 +115,9 @@
     border-radius: var(--radius-control);
     cursor: text;
     user-select: text;
-    touch-action: auto;
-    inline-size: var(--create-label-width);
+    inline-size: var(--create-cell-width);
+    /* On touch the page scrolls past a number until it's tapped open; the open box scrubs. */
+    touch-action: none;
   }
 
   /* Chips. */
@@ -134,40 +145,48 @@
     font-size: var(--text-small);
   }
 
-  /* Editable line and editor card. */
-  .page-line {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
   /*
-   * The line's button reads as the sheet's own text: it wraps, keeps the text's font, and shows a quiet outline on hover
-   * and the accent while its card is open. The child selector outweighs the shared button's fixed height and nowrap.
+   * Editable line and editor card. The line's button lies under its text, filling the line's box, so the text wraps as the sheet's does
+   * and a link in it stays a link. It shows a quiet outline on hover and the accent while its card is open. The child selectors outweigh
+   * the shared button's fixed height and padding.
    */
-  .page-line > .page-line__trigger {
-    justify-content: flex-start;
-    text-align: start;
-    inline-size: calc(100% + 2 * var(--create-line-pad));
-    block-size: auto;
-    min-block-size: 0;
-    margin-inline: calc(-1 * var(--create-line-pad));
-    padding: var(--create-line-pad);
-    border-radius: var(--create-line-radius);
-    font: inherit;
-    color: inherit;
-    white-space: normal;
+  .page-line {
+    position: relative;
   }
 
-  /* In running text the line has no box of its own: its button sits in the text, and its open card takes a line under it. */
+  .page-line > .page-line__trigger {
+    position: absolute;
+    inset: calc(-1 * var(--create-line-pad));
+    block-size: auto;
+    padding: 0;
+    border-radius: var(--create-line-radius);
+    /* Clear of the sticky top bar when the page scrolls to it. */
+    scroll-margin-block: calc(var(--top-bar-block-size) + var(--space-m));
+  }
+
+  .page-line:not(.page-line--inline) > .page-line__content {
+    position: relative;
+    pointer-events: none;
+
+    & :is(a, [tabindex]) {
+      pointer-events: auto;
+    }
+  }
+
+  /* In running text the line has no box of its own: its button sits in the text. */
   .page-line--inline {
     display: contents;
   }
 
   .page-line--inline > .page-line__trigger {
+    position: static;
     display: inline;
     inline-size: auto;
-    margin-inline: 0;
+    padding: var(--create-line-pad);
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    white-space: normal;
   }
 
   .page-line > .page-line__trigger:hover:not(:disabled) {
@@ -192,17 +211,20 @@
     min-inline-size: 0;
   }
 
-  .page-editor-card {
-    background: var(--color-sheet);
-    border: var(--border-width) solid var(--color-rule-strong);
-    border-radius: var(--create-card-radius);
-    box-shadow: var(--create-card-shadow);
-    padding: var(--space-s);
+  /* The card is a Floating panel beside its line, wider than a menu's and scrolling as one, with its foot always in view. */
+  .floating.page-editor-card {
+    inline-size: min(var(--create-card-width), calc(100vw - var(--space-l)));
+    max-inline-size: none;
+    padding: 0;
+    gap: 0;
     font-family: var(--font-body);
     font-style: normal;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
+    font-size: var(--text-body);
+    text-align: start;
+  }
+
+  .page-editor-card > .page-editor-card__body {
+    padding: var(--space-s);
   }
 
   .page-editor-card__body {
@@ -216,6 +238,12 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-xs);
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    padding: var(--space-2xs) var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    background: var(--sheet-bg);
   }
 
   .page-editor-card__actions {
@@ -223,6 +251,18 @@
     align-items: center;
     gap: var(--space-2xs);
     margin-inline-end: auto;
+  }
+
+  /* In a card a prose field's label sits over its editor, which takes the card's width. */
+  .page-editor-card__body .create-field--prose {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3xs);
+
+    & > .create-field__label,
+    & > .create-field__body {
+      flex: none;
+    }
   }
 
   /* Fields inside a card, and the rows and notes the sheets set inline. */
@@ -248,6 +288,19 @@
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--label-color);
+  }
+
+  /* A card's labeled rows line up their controls in one column. */
+  .page-card-row {
+    display: grid;
+    grid-template-columns: var(--create-card-label-width) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-xs);
+  }
+
+  .page-card-row > .page-inline-row {
+    display: flex;
+    min-inline-size: 0;
   }
 
   .page-inline-note {
@@ -310,9 +363,16 @@
     gap: var(--space-xs);
   }
 
-  .page-ghost-add {
+  .button.page-ghost-add {
     align-self: flex-start;
+    block-size: auto;
+    padding: var(--space-3xs) var(--space-2xs);
+    margin-inline-start: calc(-1 * var(--space-2xs));
     color: var(--color-text-muted);
+  }
+
+  .button.page-ghost-add:hover:not(:disabled) {
+    color: var(--create-accent);
   }
 
   /* Rules data editor. */
@@ -380,25 +440,140 @@
     align-items: stretch;
   }
 
-  .page-card-row,
-  .page-ref-rows__row,
-  .creature-sheet__skill {
+  .page-ref-rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .page-ref-rows__row {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-2xs) var(--space-xs);
+    gap: var(--space-3xs) var(--space-xs);
   }
 
-  .creature-sheet__skill > span:first-child {
-    flex: 0 0 var(--create-label-width);
+  /* Items line up in columns: the name, its count or budget, its note, and Remove. */
+  .page-ref-rows--items {
+    display: grid;
+    grid-template-columns: fit-content(60%) auto minmax(0, 1fr) auto;
+    column-gap: var(--space-xs);
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > .page-ref-rows__row {
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+
+    & .page-ref-rows__extra {
+      grid-column: 2;
+      white-space: nowrap;
+    }
+
+    & .page-ref-rows__note {
+      grid-column: 3;
+      justify-self: start;
+    }
+
+    & .page-row-remove {
+      grid-column: 4;
+    }
   }
 
-  .page-ref-rows {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2xs);
+  /* A damage roll wraps beside its Remove. */
+  .page-damage-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+
+    & > .page-inline-row {
+      min-inline-size: 0;
+    }
+  }
+
+  .page-ref-rows__note {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .page-row-remove.button {
+    align-self: center;
+    margin-inline-start: auto;
+    block-size: var(--space-m);
+    inline-size: var(--space-m);
+    padding: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* The library search and its matches. */
+  .ref-search {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .ref-search__none {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  /* The damage die: its drawing as the button, and the dice as a grid to choose from. */
+  .page-die-pick {
+    display: inline-flex;
+    align-self: center;
+    --die-size: var(--create-die-size);
+  }
+
+  .page-die-pick__trigger {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .page-die-pick__panel {
     min-inline-size: 0;
+    font-size: var(--text-small);
+
+    & .menu__list {
+      grid-template-columns: repeat(4, auto);
+    }
+
+    & .menu__item {
+      padding: var(--space-2xs);
+      text-align: center;
+    }
+
+    & .menu__item[aria-current] {
+      background: color-mix(in srgb, var(--create-accent) var(--create-line-open-tint), transparent);
+      outline: var(--border-width) solid var(--create-accent);
+    }
+  }
+
+  .creature-sheet__skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--create-skill-width), 1fr));
+    gap: var(--space-3xs) var(--space-m);
+  }
+
+  /* The skills: a compact row each, the ones the creature has in strong text. */
+  .creature-sheet__skill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--space-2xs);
+  }
+
+  .creature-sheet__skill[data-on] > span:first-child {
+    font-weight: var(--font-weight-strong);
   }
 
   /* A creature's sheet: its lines beside its sections from the sheet width at which the detail page takes two columns. Grid
@@ -430,6 +605,28 @@
     }
   }
 
+  /* A section's heading carries its add at the end, over one rule. */
+  .creature-sheet__heading {
+    display: flex;
+    align-items: baseline;
+    border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+  }
+
+  .creature-sheet .creature-sheet__heading > .statblock-heading {
+    flex: 1;
+    border-block-end: 0;
+  }
+
+  .creature-sheet__abilities {
+    position: relative;
+  }
+
+  .creature-sheet__abilities > .create-lock {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 100%;
+  }
+
   .creature-sheet .ability-strip .page-scrub {
     min-inline-size: var(--create-cell-min);
   }
@@ -439,7 +636,6 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .creature-sheet .page-editor-card,
   .creature-sheet .page-ref-rows__row > * {
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -526,6 +722,21 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3xs);
+  }
+
+  /* The author's box, under its label as the panel's other fields are. */
+  .page-margin .create-field {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3xs);
+
+    & > * {
+      grid-column: 1;
+    }
+
+    & > .create-field__label {
+      font-size: var(--text-small);
+      color: var(--color-text-secondary);
+    }
   }
 
   .page-margin__label {

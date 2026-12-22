@@ -3,7 +3,7 @@
 // model doesn't list is lost, and the round-trip test over every library creature says so.
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import CreatureSheet, { CreatureEntryFields } from './creature-sheet.tsx';
+import CreatureSheet, { CreatureBalance, CreatureEntryFields } from './creature-sheet.tsx';
 import { creatureTarget } from './targets.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
@@ -103,6 +103,20 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   };
 }
 
+const DICE = /^[1-9]\d*d(4|6|8|10|12|20|100)$/;
+
+/** The stats with each damage roll the ruleset can't read as a fixed 0, so one bad roll (from a draft saved half-typed) doesn't stop the rest from printing. */
+export function derivable(stats: unknown): unknown {
+  const fix = (actions: Action[] | undefined) =>
+    actions?.map((action) => (action.damage?.some((d) => d.dice !== undefined && !DICE.test(d.dice)) ? { ...action, damage: action.damage.map((d) => (d.dice === undefined || DICE.test(d.dice) ? d : { ...d, dice: undefined, amount: 0 })) } : action));
+  const s = stats as CreatureStats;
+  return {
+    ...s,
+    ...Object.fromEntries(ACTION_LISTS.flatMap((list) => (s[list] ? [[list, fix(s[list])]] : []))),
+    ...(s.legendaryActions && { legendaryActions: { ...s.legendaryActions, items: fix(s.legendaryActions.items) } }),
+  };
+}
+
 /** The control path a creature problem's message concerns, for margin problem links. */
 export function controlOf(message: string): string | undefined {
   const own = /^(name|summary|description|author)\b/.exec(message);
@@ -132,6 +146,8 @@ const module: PageFormModule = {
   target: creatureTarget,
   Sheet: CreatureSheet,
   entryFields: CreatureEntryFields,
+  marginPanels: [{ id: 'balance', title: 'Balance', Panel: CreatureBalance }],
+  derivable,
   descriptionOnSheet: true,
 };
 

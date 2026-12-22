@@ -1,11 +1,14 @@
 // Printed line and editor card for page forms (docs/site/create.md#page-forms): clicking or pressing
-// Enter on a line opens its EditorCard under itself (or in a bottom Dialog on a phone). Only one card
-// is open at a time; Done or Escape closes it and returns focus to the line.
-import type { ComponentChildren } from 'preact';
-import { useContext, useEffect, useRef } from 'preact/hooks';
+// Enter on a line opens its EditorCard as a popover beside it, so the sheet never moves (or in a bottom Dialog
+// on a phone). Only one card is open at a time; Done or Escape closes it and returns focus to the line, and a press
+// outside it closes it where the reader pressed. Every edit is already in the draft, so closing loses nothing.
+import type { ComponentChildren, RefObject } from 'preact';
+import { useContext, useId, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
+import Floating, { type FloatingClose } from '#site/components/shared/Floating.tsx';
 import { PageFormContext } from './context.ts';
+import { openBeside } from './link.ts';
 
 export interface EditorCardProps {
   /** Card path, matching its EditableLine. */
@@ -14,8 +17,10 @@ export interface EditorCardProps {
   label: string;
   /** Whether the card is currently open. */
   open: boolean;
-  /** Called on Done or Escape. */
-  onClose: () => void;
+  /** Called on Done, Escape, or a press outside the card. */
+  onClose: (reason: 'done' | FloatingClose) => void;
+  /** The printed line the card opens beside. */
+  anchor: RefObject<HTMLElement | null>;
   /** Element to return focus to on close (used by the phone bottom Dialog). */
   returnFocus?: () => HTMLElement | null | undefined;
   /** Optional extra actions rendered beside Done in the card footer. */
@@ -23,8 +28,16 @@ export interface EditorCardProps {
   children: ComponentChildren;
 }
 
-export function EditorCard({ path, label, open, onClose, returnFocus, actions, children }: EditorCardProps) {
+export function EditorCard({ path, label, open, onClose, anchor, returnFocus, actions, children }: EditorCardProps) {
   const { phone } = useContext(PageFormContext);
+
+  // A problem link or a level cell can open the card of a line that is off the screen: the page goes to the line, and the card with it.
+  useLayoutEffect(() => {
+    const line = open && !phone ? anchor.current : null;
+    if (!line) return;
+    const { top, bottom } = line.getBoundingClientRect();
+    if (bottom < 0 || top > window.innerHeight) line.scrollIntoView?.({ block: 'nearest' });
+  }, [open, phone]);
 
   if (!open) return null;
 
@@ -35,9 +48,9 @@ export function EditorCard({ path, label, open, onClose, returnFocus, actions, c
         placement="bottom"
         label={label}
         open={open}
-        onClose={onClose}
+        onClose={() => onClose('escape')}
         {...(returnFocus && { returnFocus })}
-        head={<Button onClick={onClose}>Done</Button>}
+        head={<Button onClick={() => onClose('done')}>Done</Button>}
         {...(actions && { foot: <div class="page-editor-card__actions">{actions}</div> })}
       >
         <div class="page-editor-card__body" data-card-body={path}>
@@ -48,24 +61,13 @@ export function EditorCard({ path, label, open, onClose, returnFocus, actions, c
   }
 
   return (
-    <div
-      class="page-editor-card"
-      role="region"
-      aria-label={label}
-      data-card-body={path}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }}
-    >
+    <Floating anchor={anchor} open trigger="click" placement="cover" topLayer label={label} class="page-editor-card" attrs={{ 'data-card-body': path }} onClose={onClose}>
       <div class="page-editor-card__body">{children}</div>
       <div class="page-editor-card__foot">
         {actions && <div class="page-editor-card__actions">{actions}</div>}
-        <Button onClick={onClose}>Done</Button>
+        <Button onClick={() => onClose('done')}>Done</Button>
       </div>
-    </div>
+    </Floating>
   );
 }
 
@@ -82,47 +84,64 @@ export interface EditableLineProps {
   editor: ComponentChildren;
   /** Optional extra actions rendered in the card footer beside Done. */
   actions?: ComponentChildren;
-  /** A line inside running text, such as the type line: it reads inline, and its card opens on a line of its own under it. */
+  /** A line inside running text, such as the type line: it reads inline, as its own button, so it prints no links. */
   inline?: boolean;
   class?: string;
 }
 
 export default function EditableLine({ path, label, controls, children, editor, actions, inline, class: extra }: EditableLineProps) {
   const { open, setOpen, registerCard } = useContext(PageFormContext);
+  const contentId = useId();
   const triggerRef = useRef<HTMLDivElement>(null);
   const isOpen = open === path;
 
-  useEffect(() => registerCard(path, controls), [path, registerCard, controls?.join(',')]);
+  // As the line is drawn, so a problem link always finds its card.
+  useLayoutEffect(() => registerCard(path, controls), [path, registerCard, controls?.join(',')]);
 
-  const getTriggerButton = () => triggerRef.current?.querySelector<HTMLElement>('button') ?? triggerRef.current;
+  const getTriggerButton = () => triggerRef.current?.querySelector<HTMLElement>(':scope > .page-line__trigger') ?? triggerRef.current;
+  const anchor = useMemo<RefObject<HTMLElement | null>>(() => ({ get current() { return getTriggerButton(); } }), []);
 
   const toggle = () => {
     if (isOpen) setOpen(undefined);
     else setOpen(path, getTriggerButton());
   };
+  const trigger = {
+    variant: 'ghost',
+    class: 'page-line__trigger',
+    'data-control-path': path,
+    onClick: toggle,
+    onKeyDown: (event: KeyboardEvent) => {
+      // A problem link or a second press can leave focus on the line while its card is open, so Escape closes it from here too.
+      if (event.key !== 'Escape' || !isOpen) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(undefined);
+    },
+  } as const;
 
   return (
     <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open', extra].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
-      <Button
-        variant="ghost"
-        class="page-line__trigger"
-        data-control-path={path}
-        onClick={toggle}
-        onKeyDown={(event) => {
-          // Focus stays on the line as its card opens under it, so Escape closes the card from here too.
-          if (event.key !== 'Escape' || !isOpen) return;
-          event.preventDefault();
-          event.stopPropagation();
-          setOpen(undefined);
-        }}
-      >
-        <span class="page-line__content">{children}</span>
-      </Button>
+      {inline ? (
+        <Button {...trigger}>
+          <span class="page-line__content">{children}</span>
+        </Button>
+      ) : (
+        <>
+          {/* The button lies under the text rather than around it, so the line's links are links and not a button's content. */}
+          <Button {...trigger} aria-labelledby={contentId}>
+            {null}
+          </Button>
+          <div class="page-line__content" id={contentId} onClick={(event) => !openBeside(event) && toggle()}>
+            {children}
+          </div>
+        </>
+      )}
       <EditorCard
         path={path}
         label={label}
         open={isOpen}
-        onClose={() => setOpen(undefined)}
+        anchor={anchor}
+        onClose={(reason) => setOpen(undefined, reason === 'outside' ? null : undefined)}
         returnFocus={getTriggerButton}
         {...(actions && { actions })}
       >

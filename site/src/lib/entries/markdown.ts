@@ -29,6 +29,8 @@ export interface TextRefs {
   paths?: Map<string, string>;
   /** Render refs as their names rather than links (print and PNG capture, where links aren't interactive). */
   plain?: boolean;
+  /** Targets with a name but no page of their own yet, such as an unsaved draft's parts: each reads as its name. */
+  unlinked?: ReadonlySet<string>;
   /** Override the site base URL (used by Node build scripts outside Astro). */
   base?: string;
 }
@@ -72,7 +74,7 @@ const refExtension: TokenizerAndRendererExtension = {
   renderer(token) {
     const ref = token as unknown as RefToken;
     const name = escapeHtml(refName(ref));
-    if (!current?.names.has(ref.key) || current.plain) return name;
+    if (!current?.names.has(ref.key) || current.plain || current.unlinked?.has(ref.key)) return name;
     const { key, zone } = splitZone(ref.key);
     const path = current.paths?.get(ref.key) ?? `${current.ruleset}/${key}/${zone === undefined ? '' : `#zone-${zone}`}`;
     const clean = path.startsWith('/') ? path.slice(1) : path;

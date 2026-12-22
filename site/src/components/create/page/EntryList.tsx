@@ -17,8 +17,8 @@ export interface EntryListProps<T> {
   noun: string;
   items: readonly T[];
   onChange: (next: T[]) => void;
-  /** Creates a new blank item when "+ Add <noun>" is pressed. */
-  create: () => T;
+  /** Creates a new blank item when "+ Add <noun>" is pressed. Without it the list has no add of its own, for a sheet that puts one elsewhere. */
+  create?: () => T;
   /** Printed summary of one item on the sheet. */
   summary: (item: T, index: number) => ComponentChildren;
   /** Editor fields for one item inside its EditorCard. */
@@ -65,6 +65,7 @@ export default function EntryList<T>({
 
   const add = () => {
     const nextIndex = items.length;
+    if (!create) return;
     onChange([...items, create()]);
     setOpen(`${path}.${nextIndex}`);
   };
@@ -110,7 +111,7 @@ export default function EntryList<T>({
         );
       })}
       {after}
-      <GhostAdd label={`Add ${noun}`} onAdd={add} />
+      {create && <GhostAdd label={`Add ${noun}`} onAdd={add} />}
     </div>
   );
 }

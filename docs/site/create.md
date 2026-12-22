@@ -50,13 +50,14 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 
 - **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it.
 - **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text; with `prose`, mounts `RulesField` (the shared rules-text editor). `EditList` is a printed list typed as one comma-separated line.
-- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
+- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), and takes a typed value once pressed.
 - **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
-- **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
+- **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, optionally under headings; a value the list doesn't hold stays a choice under its own text.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
-- **`RefRows`** (`RefRows.tsx`): a list of refs or plain names, a row each with its note and count, such as a creature's gear and spells.
-- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card under it (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline, and its card opens on a line of its own under the text.
-- **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button.
+- **`RefSearch`** (`RefSearch.tsx`): the **From Library** search that adds an entry to a list by name (a leading `@` is ignored). Where the list takes plain text, what was typed can be added as text when the library has nothing by that name.
+- **`RefRows`** (`RefRows.tsx`): a list of refs or plain names, a row each with its note and count, over a `RefSearch`, such as a creature's gear. A ref's name links to its entry.
+- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card beside it, as a [Floating](components.md#component-reference) popover that never moves the sheet (or in a bottom `Dialog` on a phone); only one card is open at a time. Done or Escape closes it, and so does a press outside it, which leaves focus where the reader pressed. A line off the screen is scrolled to as its card opens. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. Its button lies under its text, so the refs it prints are links, each opening in a new tab. With `inline`, a line inside running text (a type line) reads inline, as its own button, and prints no links.
+- **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button when it's given `create`.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share.
@@ -120,20 +121,34 @@ empty list or object), which the schema rejects; `languages.spoken` may stay emp
 
 The sheet is the creature stat block, its wording from `lib/creature.ts`, in two columns where the detail page takes two:
 
-- the name, and the type line: size and type as `ListPick`, descriptors and alignment as text, with a card for a second size and a
+- the name, and the type line: size, type, and alignment as `ListPick`, descriptors as text, with a card for a second size and a
   swarm;
-- AC and its note, the initiative proficiency and adjust, hit dice, and Speed (walk in place, the other speeds in a card);
+- AC with its armor (a list of the equipment rules' armor, a Shield chip, and a box for anything else, stored as the one `note`),
+  initiative and its proficiency, hit dice, and Speed (walk in place, the other speeds in a card);
 - the ability strip (`DataTable`), each score a `Scrub` and each save a chip that turns its proficiency on;
 - Skills, Vulnerabilities, Resistances, Immunities, Gear, Senses, and Languages, each a line that opens its card; an empty line but
   Senses and Languages is a ghost add;
 - CR as a `Scrub` with its XP and PB derived, and the Lair chip;
 - Traits, Actions, Bonus Actions, Reactions, and Legendary Actions, each an `EntryList` whose card holds the fields of the action's
-  kind (`creature-action.tsx`): changing the kind drops the fields the new kind forbids and starts the ones it requires.
-  Spellcasting is a card under Actions, and the legendary uses and intro are a card under their heading;
+  kind (`creature-action.tsx`): changing the kind drops the fields the new kind forbids and starts the ones it requires, and a trait
+  is only a description or a saving throw. A section's heading carries its add, and the sections a creature lacks are ghost adds under
+  the ones it has. Spellcasting is a card under Actions, and the legendary uses and intro are a card under their heading;
 - the description, at the foot.
 
-The margin's Entry panel adds the short name prose uses. Lock toggles sit beside AC, hit dice, the ability scores, and CR, and in
-each action's and Spellcasting's card; a locked line says so. Suggestions show under AC, HP, and CR. `controlOf` routes each
+The controls in the cards (`creature-fields.tsx`) hold one stored value each:
+
+- a derived number (initiative, a skill, an attack bonus, a save DC, a damage modifier) prints as it reads, and typing or dragging it
+  to another stores the difference as its `adjust` or `bonus`, which underlines it in the accent;
+- damage is a count, a die chosen from the site's [dice](../styling.md#styling-system), the modifier and its ability, and a type. **Fixed** in place of
+  a die is an amount with no roll (`amount`, as in "1 Piercing damage");
+- a recharge is a d6 range set by its lowest roll, or a rest; uses are a number per day, with another in a lair;
+- the spells are one list, each at will or with its own number of casts per day, stored as `atWill` and `perDay`.
+
+Every entry prints in full from the moment it's added. A value token still being typed reads as its text, and dice the ruleset can't
+read (in a draft saved half-typed) print as 0 (`derivable`), so one unfinished value never blanks the rest of the sheet.
+
+The margin's Entry panel adds the short name prose uses, and its Balance panel holds the [suggestions](#suggestions). Lock toggles sit beside AC, hit dice, the ability scores, and CR, and in
+each action's and Spellcasting's card; a locked line says so. `controlOf` routes each
 problem to its control or card.
 
 ## The spell form
@@ -280,11 +295,11 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spells', for their levels) and the ruleset's
 `balance.json`, and `lib/create/suggestions.ts` turns them into three things. None changes a value; each can be ignored.
 
-- **Chips**, beside the field they concern, in the `suggestion` [Chip](components.md#component-reference) tone. A creature's chip
+- **Chips**, beside the field they concern (a creature's in the margin's **Balance** panel), in the `suggestion` [Chip](components.md#component-reference) tone. A creature's chip
   shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC). A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
   chosen one. Clicking a chip shows the target range and why; Dismiss hides it until the page is reloaded.
-- **Percentiles**, a dot strip under the number (or under the effect on a spell): among the library's entries at the same CR (creature),
+- **Percentiles**, a dot strip under the number (under the effect on a spell, and in the Balance panel on a creature): among the library's entries at the same CR (creature),
   level (spell, by average damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows
   none. The entry the draft was opened from, and the draft itself, aren't counted.
 - **Neighbours**, the margin's **Nearest** panel: the 3 nearest rows by CR
