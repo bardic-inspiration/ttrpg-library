@@ -52,8 +52,10 @@ export interface LibraryCardProps {
   keyLine: string;
   /** Its subtitle, when it says more than the type's label and its summary. */
   subtitle?: string;
-  /** Its source's name, as the table's Source column reads it. */
-  source: string;
+  /** Its source's name, as the table's Source column reads it; without it, as on that source's own page, the foot names no source. */
+  source?: string;
+  /** A line in its foot, such as how many entries use a rule. */
+  note?: string;
   /** The art's URL under the site base, when the entry has art. */
   imageSrc?: string;
   /** Whether the entry is in the Collection. */
@@ -72,7 +74,7 @@ export interface LibraryCardProps {
   level?: number;
 }
 
-function LibraryCard({ record, keyLine, subtitle, source, imageSrc, collected, onCollect, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
+function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collected, onCollect, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
   const Name = `h${level}` as 'h2';
   const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
@@ -136,11 +138,14 @@ function LibraryCard({ record, keyLine, subtitle, source, imageSrc, collected, o
           ))}
         </p>
       )}
-      <p class="card__foot">
-        {homebrew && <Tag official={false} class="card__tag" />}
-        <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>
-        {rating && <Rating mean={rating.mean} count={rating.count} />}
-      </p>
+      {(source !== undefined || note !== undefined || rating) && (
+        <p class="card__foot">
+          {source !== undefined && homebrew && <Tag official={false} class="card__tag" />}
+          {source !== undefined && <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>}
+          {note !== undefined && <span class="card__note">{note}</span>}
+          {rating && <Rating mean={rating.mean} count={rating.count} />}
+        </p>
+      )}
     </article>
   );
 }

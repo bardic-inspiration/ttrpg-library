@@ -34,6 +34,14 @@ export interface CardConfig {
   footer?: string[];
 }
 
+/** What a source page's section says of its entries as a set (docs/site.md#type-registry). */
+export interface DigestConfig {
+  /** The facet whose least and greatest values it names: "CR 1/8 to 17". */
+  range: string;
+  /** The enum facet whose most common values it names: "mostly Fey and Undead". */
+  common?: string;
+}
+
 /** A type's book on its landing page's shelf (docs/site.md#type-registry). */
 export interface SpineConfig {
   /** The spine's width: `xs`, `s`, `m`, `l`, or `xl`. */
@@ -53,6 +61,7 @@ export interface TypeConfig {
   similar?: SimilarConfig;
   card?: CardConfig;
   spine?: SpineConfig;
+  digest?: DigestConfig;
   [key: string]: unknown;
 }
 
@@ -76,6 +85,8 @@ export type Registry = Record<
     defaultType?: string;
     chapters?: ChapterGroupConfig[];
     quickReference?: QuickReferenceGroup[];
+    /** What each source's page says of it, by the source's name in the sidebar. */
+    sources?: Record<string, { description: string }>;
     types: Record<string, TypeConfig>;
   }
 >;

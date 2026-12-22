@@ -30,4 +30,17 @@
     justify-content: flex-end;
     gap: var(--space-xs);
   }
+
+  /* A row with a heading: Previous and Next end the heading's line, under the same rule. A narrow row is swiped, so it leaves them out. */
+  .carousel__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > .carousel__controls {
+      display: var(--carousel-head-controls-display);
+      align-items: center;
+      padding-inline-start: var(--space-xs);
+      border-block-start: var(--section-heading-rule);
+    }
+  }
 }

@@ -38,8 +38,7 @@ bottom:
    `SourceSummary`, which holds its status tag
    ([Components](components.md#component-reference) "Tag"), its name in the
    display face, "by <author> · <n> entries" in the muted ink, and its counts
-   by type in words, "329 creatures · 339 spells", in chapter order; it leaves
-   out the type bar here (`bar={false}`). A card links to the source's page ([Source pages](#source-pages)); hovered,
+   by type in words, "329 creatures · 339 spells", in chapter order. A card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
 6. **Recently added**: the eight entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
@@ -148,46 +147,36 @@ hyphen: `srd-5-2`); the Uncollected group's is `uncollected-<author>`. A slug a
 source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
-1. **The status tag**, "Official" in green or "Homebrew" in brown
-   ([Components](components.md#component-reference) "Tag").
-2. **The source's name** as the `h1`, in the display face at the page title
-   size.
-3. **"by <author> · <n> entries in <k> chapters"** in the muted ink, a chapter
-   being a type it has entries of.
-4. **The type bar**, up to `--source-type-bar-width` wide
-   (`components/shared/TypeBar.astro`), and its counts in words. Items 1 to 4
-   are the shared `SourceSummary`, the body of the landing page's source card,
-   which leaves the bar out.
-   **The gallery** closes the hero: a cycling `CardGallery`
-   ([Components](components.md#component-reference) "CardGallery") of
-   Library cards drawn from a pool of up to 24 of the source's entries, chosen
-   at random each build (`sourcePool` in `lib/landing/load.ts`).
-5. **A section per type** the source has entries of, in chapter order, on the
-   desk rather than a sheet. A section head
-   ([Components](components.md#component-reference) "SectionHeading") holds
-   its `plural` in the type's accent, its count as the description, and
-   **Browse in the Library →**, which opens the type's page with Sources set
-   to this source: an official source is the Official box
-   (`f.author=publisher`), a homebrew source its Source value
-   (`f.source=<name>`), and the Uncollected group its author's Author value
-   (`f.author=<author>`). The Library has no filter for entries with no
-   `source`, so the Uncollected group's link also shows that author's
-   collected entries ([Gallery](gallery.md#gallery) "Filters"). Under it, its first
-   twelve entries by name, as entry rows with their key
-   lines ([Key lines](gallery.md#key-lines)) and no second line, each linking to its
-   page. Opening an entry from a source page hands all of that
+1. **The hero**, a `display` PageHero
+   ([Components](components.md#component-reference) "PageHero"): "Official
+   source" or "Homebrew source" as its eyebrow, in that status's color, which
+   also tints its ground; the source's name as the `h1`; "by <author>"; and
+   its description, from the registry's `sources`
+   ([Type registry](../site.md#type-registry)). A source with none there shows
+   no description.
+2. **A section per type** the source has entries of, in chapter order, each a
+   full-width row on the desk. Its section head
+   ([Components](components.md#component-reference) "SectionHeading",
+   `ribbon`) holds its `plural` in the type's accent; its **digest**, what its
+   entries are as a set, from the type's registry `digest` ("CR 1/8 to 17,
+   mostly Fey and Undead"; `sectionDigest`); and, for more than one entry,
+   **All <n> →**, which opens the type's page with Sources set to this source:
+   an official source is the Official box (`f.author=publisher`), a homebrew
+   source its Source value (`f.source=<name>`), and the Uncollected group its
+   author's Author value (`f.author=<author>`). The Library has no filter for
+   entries with no `source`, so the Uncollected group's link also shows that
+   author's collected entries ([Gallery](gallery.md#gallery) "Filters").
+   Under it is a carousel of up to twelve of its entries' Library cards, drawn
+   at random each build (`sectionCards` in `lib/landing/load.ts`), four to a
+   row where they fit, each edged in the type's accent. The cards leave out
+   their source; a variant rule that other entries require says how many
+   ("Used by 7 entries"). Opening an entry from a source page hands all of that
    source's entries of the type, by name, to the detail page as its set
-   ([Detail page](detail.md#detail-page)). A type with more than twelve ends with **See all <n>**, a
-   link to the same place as Browse.
-6. **Variant-rule dependency sections** (`sourceDependencies` in
-   `site/src/lib/landing/source-page.ts`, omitted when empty): derived at build
-   time from entry-level `requires` links:
-   - **Variant Rules in this Source**: variant rules belonging to the source,
-     sorted by name, each showing its total library dependent count.
-   - **External Variant Rule Dependencies**: variant rules outside the source
-     required by entries in this source, each with its source tag and the
-     entries in this source that require it.
-
+   ([Detail page](detail.md#detail-page)).
+3. **Rules from other sources**, omitted when empty: the variant rules outside
+   the source that its entries require, derived at build time from entry-level
+   `requires` links (`sourceDependencies`), each with its source tag and the
+   entries in this source that use it.
 
 ## Where the rules live
 

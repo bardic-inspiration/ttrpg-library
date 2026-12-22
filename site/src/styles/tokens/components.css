@@ -106,6 +106,7 @@
     --grid-gap: var(--space-m);
     --carousel-item-width: var(--size-card-min);
     --carousel-gap: var(--space-m);
+    --carousel-head-controls-display: none;
     /* A cycling card gallery's card width (docs/site/components.md#component-reference "CardGallery"). */
     --card-cycle-width: 15rem;
     --card-cycle-single-width: 20rem;
@@ -477,6 +478,8 @@
 
     /* Section heads, entry rows, and status tags (docs/site/components.md#component-reference). */
     --section-heading-rule: var(--border-width) solid var(--color-rule-strong);
+    --section-heading-ribbon-description-order: 1;
+    --section-heading-ribbon-description-basis: 100%;
     --entry-row-rule: var(--border-width) solid var(--color-rule);
     --entry-row-key-size: var(--text-key-line);
     --entry-rows-min-width: var(--size-row-column);
@@ -513,8 +516,13 @@
     --review-summary-width: 24rem;
     --detail-rating-basis: 100%;
 
-    /* The type bar's widest on a source page. */
-    --source-type-bar-width: var(--size-type-bar);
+    /* A display hero (docs/site/components.md#component-reference "PageHero"), and a source page's cards, four to a row where they fit. */
+    --display-hero-padding: clamp(1.75rem, 4.4vw, 3.5rem) var(--detail-sheet-padding-inline);
+    --display-hero-leading: 1;
+    --display-hero-summary-size: clamp(1.2rem, 1.75vw, 1.4rem);
+    --display-hero-summary-width: 42rem;
+    --source-page-card-min: 14rem;
+    --source-page-card-edge: var(--stroke-thick);
 
     /* Source bands (docs/site/components.md#component-reference "Source band"). */
     --source-band-radius: var(--radius-control);
@@ -1076,13 +1084,16 @@
 }
 
 /*
- * Detail hero aside breakpoint: from 48rem up, the sibling column sits beside the hero intro, and a
- * character's glance strip puts its six cells in one row.
+ * Detail hero aside breakpoint: from 48rem up, the sibling column sits beside the hero intro, a
+ * character's glance strip puts its six cells in one row, and a headed row shows its Previous and Next.
  */
 @layer tokens {
   @media (width >= 48rem) {
     :root {
       --detail-hero-aside-columns: minmax(0, 1fr) var(--detail-hero-aside-width);
+      --carousel-head-controls-display: flex;
+      --section-heading-ribbon-description-order: 0;
+      --section-heading-ribbon-description-basis: auto;
       --character-glance-columns: 6;
       --character-glance-cell-padding: var(--glance-cell-padding);
     }

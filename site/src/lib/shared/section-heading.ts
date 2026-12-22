@@ -4,10 +4,10 @@
 export type SectionHeadingVariant = 'page' | 'margin';
 
 /** The classes of a heading's wrapper and of its title element. A margin heading is its own title. */
-export function sectionHeadingClasses(variant: SectionHeadingVariant = 'page', accent = false): { wrapper: string; title: string } {
+export function sectionHeadingClasses(variant: SectionHeadingVariant = 'page', accent = false, ribbon = false): { wrapper: string; title: string } {
   return variant === 'margin'
     ? { wrapper: '', title: 'section-heading section-heading--margin label label--sm' }
-    : { wrapper: `section-heading section-heading--page${accent ? ' section-heading--accent' : ''}`, title: 'section-heading__title' };
+    : { wrapper: `section-heading section-heading--page${accent ? ' section-heading--accent' : ''}${ribbon ? ' section-heading--ribbon' : ''}`, title: 'section-heading__title' };
 }
 
 /** A page-variant heading as HTML, for a section assembled as a string: `title` must already be safe. */

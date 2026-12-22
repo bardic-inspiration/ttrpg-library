@@ -27,6 +27,32 @@
         ]
       }
     ],
+    "sources": {
+      "SRD 5.2": {
+        "description": "The core fifth edition rules that Wizards of the Coast released for anyone to use. Everything else in the library builds on these creatures, spells, and character options."
+      },
+      "Bardic's Compendium of Test Fixtures": {
+        "description": "Entries that exercise every part of the library, from cantrips to connected modules."
+      },
+      "Bardic's Volume of Vampires": {
+        "description": "Vampires to run as villains, the thralls and beasts that serve them, and the blood magic and relics on both sides of the hunt."
+      },
+      "Uncollected homebrew": {
+        "description": "Homebrew that belongs to no source yet."
+      },
+      "Chains of Kharaxis": {
+        "description": "A trade in stolen souls leads from Khalur’s Haven to a drowned empire and a betrayal inside the Order of Reclaimers. The full campaign, with its maps, encounters, and cast."
+      },
+      "Of Faeries and Shadows": {
+        "description": "Two neighboring realms: the courts of the fey, where a prank can kill and a promise always binds, and the lightless places where living things fade to nothing."
+      },
+      "Bardic's Playtesting Experiments": {
+        "description": "Creatures and encounters still being tried at the table. Expect them to change."
+      },
+      "Bardic's 5e Variants": {
+        "description": "Optional rules you can add to a fifth edition game one at a time."
+      }
+    },
     "types": {
       "background": {
         "label": "Background",
@@ -155,6 +181,7 @@
         "form": "creature",
         "plural": "Creatures",
         "spine": { "width": "xl" },
+        "digest": { "range": "stats.cr", "common": "stats.creatureType" },
         "template": "creature-stat-block",
         "guideline": "rulesets/dnd-5e-2024/guidelines/creature.md",
         "facets": [
@@ -290,6 +317,7 @@
         "formerly": ["magic-item"],
         "plural": "Magic Items",
         "spine": { "width": "m" },
+        "digest": { "range": "stats.rarity" },
         "template": "item-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/item.md",
         "facets": [
@@ -393,6 +421,7 @@
         "form": "spell",
         "plural": "Spells",
         "spine": { "width": "l" },
+        "digest": { "range": "stats.level", "common": "stats.school" },
         "template": "spell-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/spell.md",
         "facets": [

@@ -13,21 +13,25 @@ interface Props {
   eyebrow: string;
   /** Subtitle HTML. */
   subtitle?: string;
-  summary?: string;
+  /** A plain-text line under the name, in place of a subtitle: who a source is by. */
+  byline?: string;
+  summary?: string | undefined;
   /** A link that ends the summary, such as a character's "Lore ↓" down to its Lore section. */
   summaryLink?: { href: string; label: string } | undefined;
   /** The art's source URL. */
   image?: string;
   wide?: boolean;
+  /** A larger title and summary, on a sheet of its own: a source page's hero. */
+  display?: boolean;
 }
 
-const { name, eyebrow, subtitle, summary, summaryLink, image, wide = false } = Astro.props;
+const { name, eyebrow, subtitle, byline, summary, summaryLink, image, wide = false, display = false } = Astro.props;
 // A slash isn't a break point, so "Antipathy/Sympathy" could set a phone page's width.
 const nameParts = name.split('/');
 const asideHtml = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
 const hasAside = asideHtml !== '';
 ---
-<header class:list={['page-hero', wide && 'page-hero--wide', hasAside && 'page-hero--with-aside']}>
+<header class:list={['page-hero', wide && 'page-hero--wide', display && 'page-hero--display', hasAside && 'page-hero--with-aside']}>
   <slot name="top" />
   <div class="page-hero__main">
     {image && (
@@ -39,6 +43,7 @@ const hasAside = asideHtml !== '';
       <p class="label page-hero__eyebrow">{eyebrow}</p>
       <h1 class="page-hero__name">{nameParts.map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</h1>
       {subtitle && <p class="page-hero__subtitle" set:html={subtitle} />}
+      {byline && <p class="page-hero__subtitle">{byline}</p>}
       {present(summary) && (
         <p class="page-hero__summary">
           {summary}{summaryLink && <>{' '}<a class="page-hero__summary-link" href={summaryLink.href}>{summaryLink.label}<span aria-hidden="true">{' '}↓</span></a></>}
@@ -83,6 +88,37 @@ const hasAside = asideHtml !== '';
       & > .page-hero__main {
         padding: var(--detail-wide-hero-padding);
         background: var(--detail-wide-hero-bg);
+      }
+    }
+
+    .page-hero--display {
+      padding: var(--display-hero-padding);
+      margin-block-end: 0;
+      background: linear-gradient(120deg, color-mix(in srgb, var(--page-hero-accent, var(--accent)) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
+      border: var(--sheet-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--sheet-shadow);
+
+      &::after {
+        display: none;
+      }
+
+      & .page-hero__intro {
+        gap: var(--space-xs);
+      }
+
+      & .page-hero__name {
+        font-size: var(--title-display);
+        line-height: var(--display-hero-leading);
+        text-wrap: balance;
+      }
+
+      & .page-hero__summary {
+        margin-block-start: var(--space-xs);
+        max-inline-size: var(--display-hero-summary-width);
+        font-size: var(--display-hero-summary-size);
+        color: var(--color-text);
+        text-wrap: pretty;
       }
     }
 

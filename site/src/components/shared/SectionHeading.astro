@@ -3,6 +3,7 @@
 //   page    a small-caps title at the section-title size, a muted description beside it, an action
 //           at the far end (a link, or a CopyLinkButton in the `action` slot), and a strong rule
 //           under them. `accent` sets the title in the accent of the nearest data-type.
+//           `ribbon` hangs a bookmark ribbon from a rule over them instead.
 //   margin  a Label over a strong rule, as the detail margin's sections have; the default slot
 //           follows the title inside the heading (a count).
 // `level` is the heading's level, so a section nests under the page's own headings.
@@ -19,11 +20,13 @@ interface Props {
   action?: { href: string; label: string; context?: string };
   variant?: SectionHeadingVariant;
   accent?: boolean;
+  /** Hangs a bookmark ribbon in the accent from a rule over the heading, in place of the rule under it. */
+  ribbon?: boolean;
 }
 
-const { level = 2, id, title, description, action, variant = 'page', accent = false } = Astro.props;
+const { level = 2, id, title, description, action, variant = 'page', accent = false, ribbon = false } = Astro.props;
 const Tag = `h${Math.min(Math.max(level, 1), 6)}` as 'h2';
-const classes = sectionHeadingClasses(variant, accent);
+const classes = sectionHeadingClasses(variant, accent, ribbon);
 ---
 {variant === 'margin' ? (
   <Tag class={classes.title} id={id}>{title}<slot /></Tag>
