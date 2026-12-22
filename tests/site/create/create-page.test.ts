@@ -67,11 +67,11 @@ async function typeName(el: HTMLElement, name: string) {
 const count = (el: HTMLElement) => Number(el.querySelector('.create-header__problems')!.textContent!.replace(/\D+/g, ''));
 
 describe('a blank spell on the create page', () => {
-  it('takes a name, and its title and problems follow', async () => {
+  it('takes a name: its problems follow, and the heading still names the type', async () => {
     const el = await openBlankSpell();
     const before = count(el);
     await typeName(el, 'Mossfire');
-    expect(el.querySelector('.create-header__name')!.textContent).toBe('Mossfire');
+    expect(el.querySelector('.create-header__name')!.textContent).toBe('New Spell');
     expect(count(el)).toBeLessThan(before);
   });
 
@@ -80,8 +80,9 @@ describe('a blank spell on the create page', () => {
       throw new Error('no suggestion');
     });
     const el = await openBlankSpell();
+    const before = count(el);
     await typeName(el, 'Mossfire');
-    expect(el.querySelector('.create-header__name')!.textContent).toBe('Mossfire');
+    expect(count(el)).toBeLessThan(before);
   });
 });
 

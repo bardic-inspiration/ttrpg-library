@@ -666,7 +666,7 @@ export default function CreatePage(props: CreatePageProps) {
   return (
     <div class="create-page" data-type={type}>
       <header class="create-header">
-        <h1 class="create-header__name">{open.draft.name || `New ${label.toLowerCase()}`}</h1>
+        <h1 class="create-header__name">New {label}</h1>
         <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
         <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
           {problems.length === 0 ? 'No problems' : 'Problems'}
