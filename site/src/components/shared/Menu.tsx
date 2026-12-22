@@ -8,6 +8,10 @@ import Popover from './Popover.tsx';
 export interface MenuItem {
   label: string;
   onSelect: () => void;
+  /** Shown in place of the label, which stays the accessible name, such as a die's drawing. */
+  content?: ComponentChildren;
+  /** Marks the choice in force, in a menu that sets one value. */
+  current?: boolean;
 }
 
 export interface MenuProps {
@@ -17,10 +21,14 @@ export interface MenuProps {
   class?: string;
   /** The trigger button's content; defaults to the label. */
   trigger?: ComponentChildren;
+  /** The trigger button's class, for a menu printed in text rather than set as a button. */
+  buttonClass?: string;
+  /** A class for the panel, such as a named layout. */
+  panelClass?: string;
   items: MenuItem[];
 }
 
-export default function Menu({ id, label, class: wrapper = 'menu', trigger, items }: MenuProps) {
+export default function Menu({ id, label, class: wrapper = 'menu', trigger, buttonClass = 'button button--secondary', panelClass, items }: MenuProps) {
   const list = useRef<HTMLUListElement>(null);
   const move = (event: KeyboardEvent) => {
     const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
@@ -32,7 +40,7 @@ export default function Menu({ id, label, class: wrapper = 'menu', trigger, item
     buttons[(to + buttons.length) % buttons.length]!.focus();
   };
   return (
-    <Popover id={id} label={label} class={wrapper} buttonClass="button button--secondary" panelClass="floating--menu" trigger={trigger ?? label}>
+    <Popover id={id} label={label} class={wrapper} buttonClass={buttonClass} panelClass={['floating--menu', panelClass].filter(Boolean).join(' ')} trigger={trigger ?? label}>
       {(close) => (
         <ul class="menu__list" ref={list} onKeyDown={move}>
           {items.map((item) => (
@@ -40,12 +48,14 @@ export default function Menu({ id, label, class: wrapper = 'menu', trigger, item
               <button
                 type="button"
                 class="menu__item"
+                aria-label={item.content !== undefined ? item.label : undefined}
+                aria-current={item.current || undefined}
                 onClick={() => {
                   close();
                   item.onSelect();
                 }}
               >
-                {item.label}
+                {item.content ?? item.label}
               </button>
             </li>
           ))}

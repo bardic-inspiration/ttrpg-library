@@ -143,8 +143,8 @@ Two flags change what a facet's values are:
    primitive, group, and titled top-level prose section on a rules page, its
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
    markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`). Its
-   endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers, and
-   category nouns of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
+   endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers,
+   category nouns, and page anchors of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
    a stat block rendered in the browser reads. Its endpoint `check.json.ts` writes
    `data/<ruleset>/check.json`, the schemas, blocklist, SRD names, and rules primitives and
    groups the create page compiles into the validator's checks. Only the create pages fetch either. Its endpoint

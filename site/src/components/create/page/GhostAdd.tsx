@@ -8,17 +8,20 @@ export interface GhostAddProps {
   /** Label shown after "+ " (e.g. "Add effect", "Prerequisite"). */
   label: string;
   onAdd: () => void;
+  /** Its accessible name, where the label alone doesn't say what it adds, such as a section heading's "Add". */
+  name?: string;
   /** Optional editor card path to open after adding. */
   openPath?: string;
   class?: string;
 }
 
-export default function GhostAdd({ label, onAdd, openPath, class: extra }: GhostAddProps) {
+export default function GhostAdd({ label, name, onAdd, openPath, class: extra }: GhostAddProps) {
   const { setOpen } = useContext(PageFormContext);
   return (
     <Button
       variant="ghost"
       class={['page-ghost-add', extra].filter(Boolean).join(' ')}
+      aria-label={name}
       onClick={() => {
         onAdd();
         if (openPath) setOpen(openPath);

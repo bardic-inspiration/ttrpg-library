@@ -1,6 +1,7 @@
-// Scrubbable number or stepped value for page forms (docs/site/create.md#page-forms): drag sideways,
-// step with ArrowUp/ArrowDown (Shift for 10), or click/type a value directly.
+// Scrubbable number or stepped value printed in a page form's text (docs/site/create.md#page-forms): drag up or down, as the site's
+// number field does (shared/use-scrub.ts), step with ArrowUp/ArrowDown (Shift for 10), or click/type a value directly.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useScrub } from '#site/components/shared/use-scrub.ts';
 
 export interface ScrubStep<T = string | number> {
   value: T;
@@ -23,8 +24,6 @@ export interface ScrubProps<T extends string | number = number> {
   format?: (value: T) => string;
   class?: string;
 }
-
-const DRAG_PIXELS_PER_STEP = 8;
 
 function normalizeSteps<T extends string | number>(steps: readonly (T | ScrubStep<T>)[]): ScrubStep<T>[] {
   return steps.map((item) => (typeof item === 'object' && item !== null && 'value' in item ? item : { value: item, label: String(item) }));
@@ -57,7 +56,6 @@ export default function Scrub<T extends string | number = number>({
   const closed = useRef(false);
   /** Whether a key typed on the number opened it: what is typed next follows that key instead of replacing it. */
   const typed = useRef(false);
-  const dragRef = useRef<{ startX: number; startIndex: number; moved: boolean } | null>(null);
 
   const normalized = steps ? normalizeSteps(steps) : undefined;
   const currentIndex = normalized ? Math.max(0, normalized.findIndex((s) => s.value === value)) : 0;
@@ -120,6 +118,23 @@ export default function Scrub<T extends string | number = number>({
     queueMicrotask(() => spanRef.current?.focus());
   };
 
+  // A drag moves by whole steps: an index into `steps`, or multiples of `step`.
+  const print = (next: T) => (normalized ? (normalized.find((s) => s.value === next)?.label ?? String(next)) : String(next));
+  const { scrubbing, handlers } = useScrub({
+    value: normalized ? currentIndex : Math.round((typeof value === 'number' ? value : 0) / step),
+    min: normalized ? 0 : Math.ceil((min ?? -Infinity) / step),
+    max: normalized ? normalized.length - 1 : Math.floor((max ?? Infinity) / step),
+    grab: true,
+    onChange: (units) => {
+      const next = normalized ? normalized[units]!.value : (clamp(units * step, min, max) as T);
+      if (editing) setText(print(next));
+      if (next !== value) onChange(next);
+    },
+    onPress: () => {
+      if (!editing) startEdit();
+    },
+  });
+
   if (editing) {
     return (
       <input
@@ -129,6 +144,12 @@ export default function Scrub<T extends string | number = number>({
         class={['page-scrub', 'page-scrub--editing', extra].filter(Boolean).join(' ')}
         aria-label={label}
         data-control-path={path}
+        data-scrubbing={scrubbing ? '' : undefined}
+        {...handlers}
+        // A mouse in the open box selects its text; a finger scrubs it.
+        onPointerDown={(event) => {
+          if (event.pointerType === 'touch') handlers.onPointerDown(event);
+        }}
         value={text}
         onInput={(event) => setText(event.currentTarget.value)}
         onBlur={(event) => {
@@ -177,38 +198,8 @@ export default function Scrub<T extends string | number = number>({
           startEdit(event.key);
         }
       }}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        const startIndex = normalized ? currentIndex : typeof value === 'number' ? value : 0;
-        dragRef.current = { startX: event.clientX, startIndex, moved: false };
-        event.currentTarget.setPointerCapture?.(event.pointerId);
-      }}
-      onPointerMove={(event) => {
-        const drag = dragRef.current;
-        if (!drag) return;
-        const dx = event.clientX - drag.startX;
-        const deltaSteps = Math.trunc(dx / DRAG_PIXELS_PER_STEP);
-        // Back at the start, a drag that moved gives the starting value back.
-        if (deltaSteps === 0 && !drag.moved) return;
-        drag.moved = true;
-        if (normalized) {
-          const nextIdx = clamp(drag.startIndex + deltaSteps, 0, normalized.length - 1);
-          const next = normalized[nextIdx];
-          if (next && next.value !== value) onChange(next.value);
-        } else {
-          const next = clamp(drag.startIndex + deltaSteps * step, min, max);
-          if (next !== value) onChange(next as T);
-        }
-      }}
-      onPointerUp={(event) => {
-        const drag = dragRef.current;
-        dragRef.current = null;
-        event.currentTarget.releasePointerCapture?.(event.pointerId);
-        if (drag && !drag.moved) startEdit();
-      }}
-      onPointerCancel={() => {
-        dragRef.current = null;
-      }}
+      data-scrubbing={scrubbing ? '' : undefined}
+      {...handlers}
     >
       {display}
     </span>

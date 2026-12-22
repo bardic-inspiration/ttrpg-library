@@ -77,6 +77,10 @@
   .create-field--prose > .create-field__label {
     flex: 0 0 var(--create-label-width);
   }
+  /* The field prints its label, so the editor doesn't print it again. */
+  .create-field--prose .rte__label {
+    display: none;
+  }
   .create-field__body {
     flex: 1 1 var(--create-prose-min);
     min-width: 0;
@@ -199,10 +203,6 @@
     block-size: var(--suggest-you-size);
     background: var(--accent);
   }
-  .neighbours__title {
-    margin: 0;
-    font-size: var(--text-small);
-  }
   .neighbours__list {
     display: grid;
     grid-template-columns: var(--create-neighbours-columns);
@@ -221,6 +221,11 @@
   }
   .neighbours__name {
     font-weight: var(--font-weight-strong);
+  }
+  .neighbours__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
   }
   .neighbours__facts {
     display: flex;
@@ -260,7 +265,16 @@
   .create-compare [data-field] {
     border-radius: var(--radius-1);
   }
-  .create-lock[aria-pressed='true'] {
+  /* Quiet until it's on: a small padlock in the line it keeps. */
+  .button.create-lock {
+    block-size: var(--space-m);
+    inline-size: var(--space-m);
+    padding: 0;
+    vertical-align: middle;
+    color: var(--color-text-muted);
+    --icon-size: var(--create-lock-size);
+  }
+  .button.create-lock[aria-pressed='true'] {
     color: var(--accent);
   }
   .parts-bin,

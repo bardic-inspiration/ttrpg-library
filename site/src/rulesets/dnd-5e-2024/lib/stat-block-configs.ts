@@ -238,7 +238,7 @@ const creatureSections = (ctx: PartContext): { title: string; items: ActionBlock
   const d = ctx.derived as unknown as DerivedCreature;
   const blocks = (list: 'traits' | 'actions' | 'bonusActions' | 'reactions'): ActionBlock[] | undefined =>
     whenPresent(s[list], (actions) => actions.map((action, i) => actionBlock(action, d[list][i], d)));
-  const spellcasting = spellcastingBlock(s, d, ctx.names, ctx.entry.name);
+  const spellcasting = spellcastingBlock(s, d, ctx.names, ctx.entry.name, true);
   // Actions gathers two optional sources, so an empty result means no section.
   const whenNonEmpty = (items: ActionBlock[]): ActionBlock[] | undefined => (items.length > 0 ? items : undefined);
   return [

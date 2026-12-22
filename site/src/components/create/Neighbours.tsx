@@ -38,7 +38,6 @@ export default function Neighbours({ neighbours, load, render, draft, borrowable
   const options = open?.mode === 'borrow' && borrowable ? borrowable(open.entry) : [];
   return (
     <section class="neighbours" aria-label="Nearest library entries">
-      <h2 class="neighbours__title">Nearest in the library</h2>
       <ul class="neighbours__list">
         {neighbours.map(({ row, facts }) => (
           <li key={row.id} class="neighbours__item">

@@ -5,7 +5,7 @@ import { createContext } from 'preact';
 export interface PageFormContextValue {
   /** Path of the currently open editor card, if any. */
   open: string | undefined;
-  /** Opens a card (or closes when `undefined`) and remembers the element to return focus to. */
+  /** Opens a card (or closes when `undefined`) and remembers the element to return focus to. Closing with a `null` opener leaves focus where it is. */
   setOpen: (path: string | undefined, opener?: HTMLElement | null) => void;
   /** Opens the card holding `path` (if any) and focuses its control; empty path focuses the sheet's top. */
   focus: (path: string) => void;

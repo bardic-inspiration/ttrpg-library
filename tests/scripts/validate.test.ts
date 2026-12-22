@@ -95,6 +95,17 @@ describe('validateLibrary', () => {
     expect(result.files).toEqual(['dnd-5e-2024/creature/cinder-hound.json']);
   });
 
+  it('takes spells at any daily count, and rejects a count that isn’t a positive whole number', async () => {
+    const errorsFor = async (count: string) => {
+      const hound = await cinderHound();
+      hound.stats.spellcasting = { ability: 'cha', perDay: { [count]: ['Light'] } };
+      const { content } = await temp([hound]);
+      return (await validateLibrary(content)).errors;
+    };
+    expect(await errorsFor('5')).toEqual([]);
+    for (const count of ['0', '1.5', 'x']) expect(await errorsFor(count), count).not.toEqual([]);
+  });
+
   it('rejects a creature spell written as text when the library has that spell, but not one it lacks', async () => {
     const hound = await cinderHound();
     hound.stats.spellcasting = { ability: 'cha', atWill: ['Frost Lance', 'Light'], perDay: { '1': ['Frost Lance'] } };
