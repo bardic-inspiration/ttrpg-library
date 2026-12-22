@@ -1,9 +1,11 @@
 // The rules-text editor (docs/site/components.md#component-reference "Rules-text editor"): one editor for every prose field of
 // the create forms. It reads and writes the markdown subset, so an author never types Markdown or token syntax. Text reads as the detail
-// page renders it: tables as grids, lists as lists, tokens and refs as chips showing their values.
+// page renders it: tables as grids, lists as lists, tokens and refs as chips showing their values, and a slot (docs/site/create.md#slots)
+// as a chip that asks for one.
 // Formatting appears where it is needed, never as a toolbar: on a selection, at `/` (blocks and
 // tokens), at `@` (library refs), in a table, and as a faint hint on an empty line.
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { baseKeymap, chainCommands, toggleMark } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { InputRule, inputRules, undoInputRule, wrappingInputRule } from 'prosemirror-inputrules';
@@ -11,14 +13,16 @@ import { keymap } from 'prosemirror-keymap';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Fragment, Slice } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
-import { EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
+import { EditorState, NodeSelection, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import {
   addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, deleteColumn, deleteRow, deleteTable, goToNextCell, tableEditing,
 } from 'prosemirror-tables';
 import { dieNode } from '#site/icons/die.ts';
 import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view';
-import { blankTable, docFrom, DICE, isCaption, menuTrigger, schema, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
+import { parseSlot, slotLabel, type Slot } from '#lib/slots.ts';
+import { blankTable, docFrom, DICE, inlineFrom, isCaption, menuTrigger, nextSlot, schema, slotsIn, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import Button from './Button.tsx';
+import { OptionList, PickList } from './Combobox.tsx';
 import Floating from './Floating.tsx';
 import './shared.css';
 
@@ -39,23 +43,22 @@ export interface TokenItem {
   body: string;
 }
 
-/** A phrase the `/` menu inserts as text. Each `‹slot›` in it is a field to fill: the first is selected on insert and Tab moves to the next. */
+/** Text the `/` menu inserts. Each slot in it is a chip to fill: the first opens on insert, and filling one opens the next. */
 export interface SnippetItem {
   id: string;
   label: string;
   hint?: string;
-  /** The markdown-subset text, with `‹slot›` placeholders. */
+  /** The markdown-subset text, with `{slot:<kind>:<label>}`s. */
   text: string;
 }
-
-/** The mark of a slot to fill in a snippet's text. */
-export const SLOT = /‹[^›\n]+›/;
 
 /** Finds the rules names in one block of text (`lib/create/editor-support.ts`'s `mentionFinder`). */
 export type MentionFinder = (text: string, seen: Set<string>) => { from: number; to: number; term: { name: string; body: string } }[];
 
 export interface RulesTextEditorProps {
   label: string;
+  /** The label is only the editor's accessible name: what's around it names the field on the page. */
+  hideLabel?: boolean;
   /** The stored markdown-subset text. */
   value: string;
   onChange: (value: string) => void;
@@ -67,8 +70,10 @@ export interface RulesTextEditorProps {
   refLabel?: (body: string) => string | undefined;
   /** The tokens `/` offers. */
   tokens?: TokenItem[];
-  /** Phrases `/` offers. */
+  /** Phrases and slots `/` offers. */
   snippets?: SnippetItem[];
+  /** What a slot's chip opens; `fill` puts stored text in its place. Nothing for a slot that is typed over in place. */
+  slotEditor?: (slot: Slot, fill: (text: string) => void) => ComponentChildren;
   /** Underlines the rules names a click links. */
   mentions?: MentionFinder;
   class?: string;
@@ -85,50 +90,53 @@ interface MenuItem {
 
 const HINT = 'Type / for blocks and values, @ to link';
 
+/** The inline nodes that show as chips. */
+const ATOMS = new Set(['token', 'ref', 'slot']);
+
 const titleCase = (text: string) => text.replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
-/** The chip inside a token or ref atom. */
-function chipView(node: PMNode, props: () => Pick<RulesTextEditorProps, 'tokenText' | 'refLabel'>, open: (dom: HTMLElement) => void): NodeView {
-  const dom = document.createElement('span');
-  const body = String(node.attrs.body);
-  dom.contentEditable = 'false';
-  dom.tabIndex = 0;
-  dom.setAttribute('role', 'button');
-  dom.title = `{${body}}`;
-  if (node.type.name === 'ref') {
-    dom.className = 'rte-chip chip chip--rule';
-    dom.textContent = props().refLabel?.(body) ?? titleCase(body.split('/').pop() ?? body);
-  } else {
-    const text = props().tokenText?.(body);
-    dom.className = `rte-chip chip chip--type${text === undefined && props().tokenText ? ' rte-chip--invalid' : ''}`;
-    dom.textContent = text ?? `{${body}}`;
-  }
-  dom.addEventListener('click', () => open(dom));
-  dom.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      open(dom);
-    }
-  });
-  return { dom, ignoreMutation: () => true, stopEvent: (event) => event.type === 'keydown' || event.type === 'click' };
+interface ChipActions {
+  props: () => Pick<RulesTextEditorProps, 'tokenText' | 'refLabel'>;
+  open: () => void;
+  remove: () => void;
 }
 
-/** The next `‹slot›` at or after `from`, as a range of the document. */
-export function nextSlot(doc: PMNode, from: number): { from: number; to: number } | null {
-  let found: { from: number; to: number } | null = null;
-  doc.descendants((node, pos) => {
-    if (found || !node.isText) return !found;
-    const re = new RegExp(SLOT.source, 'g');
-    for (const m of (node.text ?? '').matchAll(re)) {
-      const start = pos + m.index;
-      if (start >= from) {
-        found = { from: start, to: start + m[0].length };
-        break;
-      }
-    }
-    return !found;
-  });
-  return found;
+/** A chip: a token's value, a ref's name, or what a slot asks for, with an × that takes it out. */
+function chipView(node: PMNode, { props, open, remove }: ChipActions): NodeView {
+  const dom = document.createElement('span');
+  const body = String(node.attrs.body);
+  const kind = node.type.name;
+  dom.contentEditable = 'false';
+  dom.dataset.kind = kind;
+  let text: string;
+  if (kind === 'slot') {
+    text = slotLabel(body);
+    dom.className = 'rte-chip rte-chip--slot chip chip--type';
+  } else if (kind === 'ref') {
+    text = props().refLabel?.(body) ?? titleCase(body.split('/').pop() ?? body);
+    dom.className = 'rte-chip chip chip--rule';
+  } else {
+    const value = props().tokenText?.(body);
+    text = value ?? `{${body}}`;
+    dom.className = `rte-chip chip chip--type${value === undefined && props().tokenText ? ' rte-chip--invalid' : ''}`;
+  }
+  const words = document.createElement('span');
+  words.className = 'rte-chip__words';
+  words.textContent = text;
+  words.tabIndex = -1;
+  words.setAttribute('role', 'button');
+  words.title = kind === 'slot' ? `Fill in: ${text}` : kind === 'ref' ? 'Change this link' : `{${body}}`;
+  words.addEventListener('click', open);
+  // Its × is drawn by the stylesheet, so the chip's text is its words alone.
+  const cross = document.createElement('button');
+  cross.type = 'button';
+  cross.className = 'rte-chip__remove';
+  cross.tabIndex = -1;
+  cross.setAttribute('aria-label', `Remove ${text}`);
+  cross.addEventListener('mousedown', (event) => event.preventDefault());
+  cross.addEventListener('click', remove);
+  dom.append(words, cross);
+  return { dom, ignoreMutation: () => true, stopEvent: (event) => event.type === 'click' || (event.target as HTMLElement | null) === cross };
 }
 
 function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
@@ -137,23 +145,65 @@ function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
   return empty ? false : state.doc.rangeHasMark(from, to, type);
 }
 
-export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], mentions, class: extra, viewRef }: RulesTextEditorProps) {
+export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], slotEditor, mentions, hideLabel, class: extra, viewRef }: RulesTextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
+  const id = useId();
   const view = useRef<EditorView | null>(null);
   // The texts the editor has sent and the parent has not yet handed back, oldest first: a value that comes back is an echo of one of them, however late.
   const pending = useRef<string[]>([]);
-  const latest = useRef({ onChange, tokenText, refLabel, mentions });
-  latest.current = { onChange, tokenText, refLabel, mentions };
+  const latest = useRef({ onChange, tokenText, refLabel, mentions, slotEditor });
+  latest.current = { onChange, tokenText, refLabel, mentions, slotEditor };
   const [snap, setSnap] = useState<EditorState | null>(null);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
   const [linking, setLinking] = useState<{ from: number; to: number; query: string } | null>(null);
-  const [chip, setChip] = useState<{ pos: number; dom: HTMLElement } | null>(null);
+  /** The position of the chip whose popover is open. */
+  const [chip, setChip] = useState<number | null>(null);
   const [index, setIndex] = useState(0);
   const active = useRef<{ key: string; items: MenuItem[]; index: number } | null>(null);
+
+  const removeAt = (pos: number) => {
+    const editor = view.current;
+    if (!editor?.state.doc.nodeAt(pos)) return;
+    editor.dispatch(editor.state.tr.delete(pos, pos + 1));
+    setChip(null);
+    editor.focus();
+  };
+  /** Selects the chip at `pos` and opens it. A slot with no editor of its own is typed over, so the text keeps focus. */
+  const openAt = (pos: number) => {
+    const editor = view.current;
+    const node = editor?.state.doc.nodeAt(pos);
+    if (!editor || !node) return;
+    editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)).scrollIntoView());
+    const slot = node.type.name === 'slot' ? parseSlot(String(node.attrs.body)) : undefined;
+    const typedOver = node.type.name === 'slot' && !(slot && latest.current.slotEditor?.(slot, () => undefined));
+    setChip(typedOver ? null : pos);
+    if (typedOver) editor.focus();
+  };
+  const openSlot = useRef(openAt);
+  openSlot.current = openAt;
+  const chipViews = () => {
+    const make = (node: PMNode, _view: EditorView, getPos: () => number | undefined) =>
+      chipView(node, { props: () => latest.current, open: () => openSlot.current(getPos() ?? 0), remove: () => removeAt(getPos() ?? -1) });
+    return { token: make, ref: make, slot: make };
+  };
+  /** Puts stored text where the atom at `pos` was, in its marks. A filled slot leads to the next one. */
+  const replaceAt = (pos: number, text: string) => {
+    const editor = view.current;
+    const node = editor?.state.doc.nodeAt(pos);
+    if (!editor || !node) return;
+    const content = inlineFrom(text, node.marks);
+    const tr = editor.state.tr.replaceWith(pos, pos + 1, content);
+    const end = pos + content.size;
+    const next = node.type.name === 'slot' ? nextSlot(tr.doc, end) : undefined;
+    editor.dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+    if (next !== undefined) return openAt(next);
+    setChip(null);
+    editor.focus();
+  };
 
   // The editor is made once; later prop changes reach it through refs and `setProps`.
   useEffect(() => {
@@ -162,7 +212,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     const q = (name: string) => schema.nodes[name]!;
     const dcRule = new InputRule(/(^|\s)DC (\d{1,2}) $/, (state, match, start, end) => {
       const body = `dc=${match[2]}`;
-      if (latest.current.tokenText && latest.current.tokenText(body) === undefined) return null;
+      // Only prose that reads tokens takes one; elsewhere "DC 15" stays as typed.
+      if (latest.current.tokenText?.(body) === undefined) return null;
       return state.tr.replaceWith(start + (match[1] ?? '').length, end, [q('token').create({ body }), schema.text(' ')]);
     });
     const plugins: Plugin[] = [
@@ -175,12 +226,17 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       }),
       keymap({
         Backspace: undoInputRule,
-        Enter: splitListItem(q('list_item')),
+        Enter: chainCommands((state, dispatch) => {
+          // Enter on a chip the arrow keys reached opens it.
+          if (!(state.selection instanceof NodeSelection) || !ATOMS.has(state.selection.node.type.name)) return false;
+          if (dispatch) openSlot.current(state.selection.from);
+          return true;
+        }, splitListItem(q('list_item'))),
         Tab: chainCommands(
           (state, dispatch) => {
             const next = nextSlot(state.doc, state.selection.to);
-            if (!next) return false;
-            dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, next.from, next.to)).scrollIntoView());
+            if (next === undefined) return false;
+            if (dispatch) openSlot.current(next);
             return true;
           },
           goToNextCell(1),
@@ -235,14 +291,10 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         },
       }),
     ];
-    const nodeViews = {
-      token: (node: PMNode, _v: EditorView, getPos: () => number | undefined) => chipView(node, () => latest.current, (dom) => setChip({ pos: getPos() ?? 0, dom })),
-      ref: (node: PMNode, _v: EditorView, getPos: () => number | undefined) => chipView(node, () => latest.current, (dom) => setChip({ pos: getPos() ?? 0, dom })),
-    };
     const state = EditorState.create({ doc: docFrom(value), plugins });
     const editor = new EditorView(el, {
       state,
-      nodeViews,
+      nodeViews: chipViews(),
       attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, class: 'rte__content rules-text' },
       handleKeyDown: (_v, event) => {
         const menu = active.current;
@@ -257,6 +309,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           return true;
         }
         if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
           setDismissed(menuTrigger(editor.state)?.from ?? -1);
           setLinking(null);
           return true;
@@ -319,10 +373,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
 
   // Chips redraw when the values they show change.
   useEffect(() => {
-    const editor = view.current;
-    if (!editor) return;
-    const open = (node: PMNode, getPos: () => number | undefined) => chipView(node, () => latest.current, (dom) => setChip({ pos: getPos() ?? 0, dom }));
-    editor.setProps({ nodeViews: { token: (node, _v, getPos) => open(node, getPos), ref: (node, _v, getPos) => open(node, getPos) } });
+    view.current?.setProps({ nodeViews: chipViews() });
   }, [tokenText, refLabel]);
 
   useEffect(() => view.current?.dom.setAttribute('aria-label', label), [label]);
@@ -340,8 +391,14 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const state = snap;
 
   // What is open, and where. One surface at a time: a trigger menu, the chip editor, the table tools, or the selection menu.
-  const trigger = state && focused ? menuTrigger(state) : null;
+  const typedTrigger = state ? menuTrigger(state) : null;
+  const trigger = focused ? typedTrigger : null;
   const triggerOpen = trigger && dismissed !== trigger.from ? trigger : null;
+  // A menu that was closed stays closed only while its trigger is there: the next one, even at the same place, opens.
+  const untriggered = typedTrigger === null;
+  useEffect(() => {
+    if (untriggered) setDismissed(null);
+  }, [untriggered]);
   const link = state && linking && state.selection.from === linking.from && state.selection.to === linking.to ? linking : null;
   const table = state && editor ? tableAt(state) : null;
   const selecting = state && focused && !dragging && !state.selection.empty && state.selection instanceof TextSelection;
@@ -406,16 +463,19 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       ...snippets.map((snippet) => ({
         id: `snippet-${snippet.id}`,
         label: snippet.label,
-        hint: snippet.hint ?? 'Skeleton',
+        ...(snippet.hint && { hint: snippet.hint }),
         run: () => {
           const content = docFrom(snippet.text).content;
           // A single paragraph goes in as its inline content, so the phrase lands where the caret is.
           const inline = content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content;
-          const tr = clear().replace(from, from, new Slice(Fragment.from(inline), 0, 0));
-          const slot = nextSlot(tr.doc, from);
-          if (slot) tr.setSelection(TextSelection.create(tr.doc, slot.from, slot.to));
-          editor.dispatch(tr.scrollIntoView());
+          const tr = clear();
+          const size = tr.doc.content.size;
+          tr.replace(from, from, new Slice(Fragment.from(inline), 0, 0));
+          const end = from + tr.doc.content.size - size;
+          const slot = slotsIn(tr.doc).find((pos) => pos >= from && pos < end);
+          editor.dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(end), -1)).scrollIntoView());
           editor.focus();
+          if (slot !== undefined) openSlot.current(slot);
         },
       })),
       ...tokens.map((token) => ({
@@ -431,12 +491,21 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     return items.filter((item) => `${item.label} ${item.hint ?? ''}`.toLowerCase().includes(needle));
   };
 
-  let menu: { key: string; title: string; items: MenuItem[] } | null = null;
+  let menu: { key: string; title: string; items: MenuItem[]; empty: string } | null = null;
   if (editor && state) {
-    if (triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to) };
-    else if (triggerOpen?.kind === 'ref') menu = { key: `ref-${triggerOpen.from}`, title: 'Link to the library', items: refItems(triggerOpen.query, triggerOpen.from, triggerOpen.to) };
-    else if (link) menu = { key: `link-${link.from}`, title: 'Link to the library', items: refItems(link.query, link.from, link.to) };
+    const target = triggerOpen?.kind === 'ref' ? triggerOpen : link;
+    if (triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to), empty: 'Nothing matches.' };
+    else if (target) {
+      menu = {
+        key: `link-${target.from}`,
+        title: 'Link to the library',
+        items: refItems(target.query, target.from, target.to),
+        empty: !refs ? 'Search is not available here.' : target.query.trim() ? 'No library entry matches.' : 'Type a name to search the library',
+      };
+    }
   }
+  // Words typed past the last match are text, not a search.
+  if (menu && triggerOpen?.query.includes(' ') && menu.items.length === 0) menu = null;
   const menuKey = menu?.key ?? null;
   useEffect(() => setIndex(0), [menuKey, menu?.items.length]);
   active.current = menu ? { key: menu.key, items: menu.items, index: Math.min(index, Math.max(0, menu.items.length - 1)) } : null;
@@ -447,7 +516,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   if (box && editor && state) {
     const rel = (r: { top: number; left: number; width: number; height: number }) => ({ top: r.top - box.top, left: r.left - box.left, width: r.width, height: r.height });
     try {
-      if (chip) place = rel(chip.dom.getBoundingClientRect());
+      const chipDom = chip === null ? null : editor.nodeDOM(chip);
+      if (chipDom instanceof HTMLElement) place = rel(chipDom.getBoundingClientRect());
       else if (menu && (triggerOpen || link)) {
         const c = editor.coordsAtPos((triggerOpen ?? link)!.from);
         place = rel({ top: c.top, left: c.left, width: 1, height: c.bottom - c.top });
@@ -504,19 +574,29 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   };
 
   const closeChip = () => setChip(null);
-  const chipNode = chip && state ? state.doc.nodeAt(chip.pos) : null;
+  const found = chip !== null && state && chip < state.doc.content.size ? state.doc.nodeAt(chip) : null;
+  const chipNode = found && ATOMS.has(found.type.name) ? found : null;
+  const chipSlot = chipNode?.type.name === 'slot' ? parseSlot(String(chipNode.attrs.body)) : undefined;
+  const slotsLeft = state ? slotsIn(state.doc).length : 0;
   const [draft, setDraft] = useState('');
   useEffect(() => {
     if (chipNode) setDraft(String(chipNode.attrs.body));
-  }, [chip?.pos, chipNode?.attrs.body]);
+  }, [chip, chipNode?.attrs.body]);
   const draftText = useMemo(() => tokenText?.(draft), [draft, tokenText]);
 
   const caret = place;
   return (
     <div class={['rte', extra].filter(Boolean).join(' ')} ref={wrap}>
-      <span class="rte__label" aria-hidden="true">
-        {label}
-      </span>
+      {!hideLabel && (
+        <span class="rte__label" aria-hidden="true">
+          {label}
+        </span>
+      )}
+      {slotsLeft > 0 && (
+        <Button variant="ghost" class="rte__slots" onMouseDown={keep} onClick={() => state && openAt(nextSlot(state.doc, chip === null ? state.selection.to : chip + 1)!)}>
+          {slotsLeft} to fill
+        </Button>
+      )}
       <div class="rte__box" ref={host} data-empty={state?.doc.textContent === '' && state.doc.childCount === 1 ? 'true' : undefined} />
       <span
         ref={anchor}
@@ -524,26 +604,20 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         aria-hidden="true"
         style={caret ? { top: `${caret.top}px`, left: `${caret.left}px`, width: `${Math.max(1, caret.width)}px`, height: `${caret.height}px` } : { display: 'none' }}
       />
-      {caret && menu && !chip && (
+      {caret && menu && chip === null && (
         <Floating key={menu.key} anchor={anchor} open label={menu.title} trigger="click" placement="auto" focus={false} class="rte-menu" onClose={() => (setDismissed(triggerOpen?.from ?? -1), setLinking(null))}>
           <p class="rte-menu__title">{menu.title}</p>
-          {menu.items.length === 0 ? (
-            <p class="rte-menu__empty">{menu.key.startsWith('slash') ? 'Nothing matches.' : refs ? 'No library entry matches.' : 'Search is not available here.'}</p>
-          ) : (
-            <ul class="rte-menu__list" role="listbox" aria-label={menu.title}>
-              {menu.items.map((item, i) => (
-                <li key={item.id} role="option" aria-selected={i === active.current?.index}>
-                  <button type="button" class="rte-menu__item" data-active={i === active.current?.index ? 'true' : undefined} onMouseDown={keep} onClick={item.run}>
-                    <span>{item.label}</span>
-                    {item.hint && <span class="rte-menu__hint">{item.hint}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <OptionList
+            id={`${id}-menu`}
+            label={menu.title}
+            options={menu.items.map((item) => ({ value: item.id, label: item.label, ...(item.hint && { hint: item.hint }) }))}
+            active={active.current?.index ?? 0}
+            onPick={(_, i) => menu.items[i]?.run()}
+            empty={menu.empty}
+          />
         </Floating>
       )}
-      {caret && !menu && !chip && selecting && (
+      {caret && !menu && chip === null && selecting && (
         <Floating key={`sel-${state!.selection.from}`} anchor={anchor} open label="Format" trigger="click" placement="auto" focus={false} class="rte-menu rte-menu--bar" onClose={() => undefined}>
           <div class="rte-bar" role="toolbar" aria-label="Format">
             <Button variant="ghost" aria-pressed={marksOn(state!, 'strong')} onMouseDown={keep} onClick={() => run(toggleMark(schema.marks.strong!))}>
@@ -563,7 +637,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           </div>
         </Floating>
       )}
-      {table && focused && !menu && !chip && (
+      {table && focused && !menu && chip === null && (
         <div class="rte-tools" role="toolbar" aria-label="Table">
           <span class="rte-tools__group" role="group" aria-label="Rows">
             <Button variant="ghost" onMouseDown={keep} onClick={() => run(addRowBefore)}>Row above</Button>
@@ -588,19 +662,36 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           </span>
         </div>
       )}
-      {caret && chip && chipNode && (
-        <Floating key={`chip-${chip.pos}`} anchor={anchor} open label={chipNode.type.name === 'ref' ? 'Link' : 'Value'} trigger="click" class="rte-menu rte-menu--chip" onClose={closeChip}>
-          {chipNode.type.name === 'token' ? (
+      {caret && chip !== null && chipNode && (
+        <Floating
+          key={`chip-${chip}-${String(chipNode.attrs.body)}`}
+          anchor={anchor}
+          open
+          label={chipSlot?.label ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}
+          trigger="click"
+          placement="auto"
+          class="rte-menu rte-menu--chip"
+          // A list or a form puts focus in its own first box.
+          focus={chipNode.type.name === 'token'}
+          onClose={(reason) => {
+            closeChip();
+            if (reason === 'escape') editor?.focus();
+          }}
+        >
+          <p class="rte-menu__title">{chipSlot?.label ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}</p>
+          {chipSlot ? (
+            slotEditor?.(chipSlot, (text) => replaceAt(chip, text))
+          ) : chipNode.type.name === 'token' ? (
             <label class="rte-chip-edit">
-              <span class="rte-menu__title">Value</span>
               <input
                 type="text"
+                aria-label="Value"
                 value={draft}
                 aria-invalid={tokenText && draftText === undefined ? 'true' : undefined}
                 onInput={(event) => setDraft(event.currentTarget.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && editor && (!tokenText || draftText !== undefined)) {
-                    editor.dispatch(editor.state.tr.setNodeMarkup(chip.pos, undefined, { body: draft }));
+                    editor.dispatch(editor.state.tr.setNodeMarkup(chip, undefined, { body: draft }));
                     closeChip();
                     editor.focus();
                   }
@@ -609,19 +700,14 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
               <span class="rte-menu__hint">{tokenText ? (draftText ?? 'Not a value the ruleset reads.') : `{${draft}}`}</span>
             </label>
           ) : (
-            <p class="rte-menu__hint">{`{${String(chipNode.attrs.body)}}`}</p>
+            <PickList
+              label="Link to"
+              placeholder="Link to…"
+              find={(query) => (refs?.(query) ?? []).map((hit) => ({ value: `{${hit.body}}`, label: hit.label, ...(hit.kind && { hint: hit.kind }) }))}
+              empty="Type a name to search the library"
+              onPick={(option) => replaceAt(chip, option.value)}
+            />
           )}
-          <Button
-            variant="secondary"
-            onClick={() => {
-              if (!editor) return;
-              editor.dispatch(editor.state.tr.delete(chip.pos, chip.pos + 1));
-              closeChip();
-              editor.focus();
-            }}
-          >
-            Remove
-          </Button>
         </Floating>
       )}
     </div>

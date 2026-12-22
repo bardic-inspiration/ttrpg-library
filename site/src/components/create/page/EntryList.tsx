@@ -2,6 +2,7 @@
 // that opens an EditorCard with move and remove actions, followed by a GhostAdd button.
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
+import { capitalize } from '#lib/wording/grammar.ts';
 import Button from '#site/components/shared/Button.tsx';
 import { move } from '#site/components/shared/RepeatList.tsx';
 import { PageFormContext } from './context.ts';
@@ -110,7 +111,7 @@ export default function EntryList<T>({
         );
       })}
       {after}
-      <GhostAdd label={`Add ${noun}`} onAdd={add} />
+      <GhostAdd label={capitalize(noun)} onAdd={add} />
     </div>
   );
 }

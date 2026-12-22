@@ -1,19 +1,20 @@
 // The feat create form's sheet and margin Rules data panel (docs/site/create.md#the-feat-form).
-import { useState } from 'preact/hooks';
 import type { Ability, FeatCategory, FeatStats, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
+import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RulesDataEditor, { type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import PrintedText from '#site/components/create/page/PrintedText.tsx';
+import PrintedText, { PrintedInline } from '#site/components/create/page/PrintedText.tsx';
+import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/feat.ts';
+import { list, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { PageProps } from './types.ts';
 
 const CATEGORIES: { value: FeatCategory; label: string }[] = [
@@ -23,23 +24,23 @@ const CATEGORIES: { value: FeatCategory; label: string }[] = [
   { value: 'epic-boon', label: 'Epic Boon Feat' },
 ];
 
+const JOINS = [
+  { value: 'or' as const, label: 'any one' },
+  { value: 'and' as const, label: 'all' },
+];
+
 const ABILITY_NAME = new Map<string, string>(ABILITIES.map((ab) => [ab.id, ab.name]));
 
-function formatRequires(req: NonNullable<FeatStats['requires']>): string {
-  const names = req.abilities.map((id) => ABILITY_NAME.get(id) ?? id.toUpperCase());
-  const join = req.join ?? 'or';
-  const list =
-    names.length === 0
-      ? 'Ability'
-      : names.length === 1
-        ? names[0]!
-        : `${names.slice(0, -1).join(', ')} ${join} ${names[names.length - 1]}`;
-  return `${list} ${req.min}+`;
-}
+type Requires = NonNullable<FeatStats['requires']>;
 
-export default function FeatSheet({ draft, onChange, focus }: PageProps) {
+/** An ability prerequisite as the SRD prints it: "Strength or Dexterity 13+". */
+const requiresText = (req: Requires): string => `${toPlain(list(req.abilities.map((id) => ABILITY_NAME.get(id) ?? id.toUpperCase()), req.join ?? 'or'))} ${req.min}+`;
+
+/** The prerequisites the SRD's feats print that no field holds. */
+const PREREQUISITES = ['Fighting Style Feature', 'Spellcasting Feature'];
+
+export default function FeatSheet({ draft, onChange }: PageProps) {
   const stats = (draft.stats ?? { category: 'general' }) as FeatStats;
-  const [addingPrereq, setAddingPrereq] = useState(false);
 
   const patch = (next: Partial<FeatStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
   const omit = <K extends keyof FeatStats>(key: K) => {
@@ -48,11 +49,14 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
     onChange({ ...draft, stats: next });
   };
 
-  const hasLevel = stats.level !== undefined;
-  const hasRequires = stats.requires !== undefined;
-  const hasPrereqText = stats.prerequisite !== undefined;
-  const hasAnyPrereq = hasLevel || hasRequires || hasPrereqText;
-  const canAddPrereq = !hasLevel || !hasRequires || !hasPrereqText;
+  const { level, requires, prerequisite } = stats;
+  /** The abilities as data and as printed: the words follow them until the author writes their own. */
+  const setRequires = (next: Requires | undefined) => {
+    const { requires: _requires, prerequisite: words, ...rest } = stats;
+    const own = words !== undefined && words !== '' && !(requires && words === requiresText(requires));
+    const printed = own ? words : next && requiresText(next);
+    onChange({ ...draft, stats: { ...rest, ...(next && { requires: next }), ...(printed !== undefined && { prerequisite: printed }) } });
+  };
 
   const benefits = stats.benefits ?? [];
   const hasBenefits = benefits.length > 0;
@@ -78,139 +82,75 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
             options={CATEGORIES}
             onChange={(category) => patch({ category: category as FeatCategory })}
           />
-          {hasAnyPrereq && (
-            <span class="feat-prereq" role="group" aria-label="Prerequisites">
-              {' ('}Prerequisite:{' '}
-              {hasLevel && (
-                <span class="feat-prereq__part">
-                  <Scrub
-                    label="Minimum level"
-                    path="level"
-                    value={stats.level!}
-                    min={2}
-                    max={20}
-                    format={(n) => `Level ${n}+`}
-                    onChange={(level) => patch({ level })}
-                  />
-                  <Button variant="ghost" label="Remove level prerequisite" onClick={() => omit('level')}>
-                    ×
-                  </Button>
-                </span>
-              )}
-              {hasLevel && (hasRequires || hasPrereqText) && ', '}
-              {hasRequires && (
-                <span class="feat-prereq__part">
-                  <EditableLine
-                    path="requires"
-                    inline
-                    label="Ability prerequisite"
-                    controls={['requires.abilities', 'requires.min', 'requires.join']}
-                    actions={
-                      <Button variant="ghost" onClick={() => omit('requires')}>
-                        Remove
-                      </Button>
-                    }
-                    editor={
+          {' '}
+          <EditableLine
+            path="prerequisites"
+            inline
+            label="Prerequisites"
+            controls={['level', 'requires', 'requires.abilities', 'requires.min', 'requires.join', 'prerequisite']}
+            editor={
+              <Fields>
+                <Field label="Level">
+                  <Optional label="Level" present={level !== undefined} onAdd={() => patch({ level: stats.category === 'epic-boon' ? 19 : 4 })} onRemove={() => omit('level')}>
+                    <Scrub label="Minimum level" path="level" value={level ?? 4} min={2} max={20} format={(n) => `${n}+`} onChange={(next) => patch({ level: next })} />
+                  </Optional>
+                </Field>
+                <Field label="Ability score" path="requires">
+                  <Optional label="Ability score" present={requires !== undefined} onAdd={() => setRequires({ abilities: ['str'], min: 13 })} onRemove={() => setRequires(undefined)}>
+                    {requires && (
                       <>
                         <AbilityChips
                           label="Required abilities"
                           path="requires.abilities"
-                          value={stats.requires!.abilities}
+                          value={requires.abilities}
                           onChange={(abilities) => {
-                            const next: NonNullable<FeatStats['requires']> = {
-                              ...stats.requires!,
-                              abilities: abilities as Ability[],
-                            };
-                            if (abilities.length < 2) delete next.join;
-                            patch({ requires: next });
+                            const { join, ...rest } = requires;
+                            setRequires({ ...rest, abilities: abilities as Ability[], ...(abilities.length > 1 && join && { join }) });
                           }}
                         />
-                        <Scrub
-                          label="Minimum ability score"
-                          path="requires.min"
-                          value={stats.requires!.min}
-                          min={1}
-                          max={30}
-                          format={(n) => `${n}+`}
-                          onChange={(min) => patch({ requires: { ...stats.requires!, min } })}
-                        />
-                        {stats.requires!.abilities.length >= 2 && (
+                        {requires.abilities.length > 1 && (
                           <CycleChip
-                            label="Ability join"
+                            label="Which of them"
                             path="requires.join"
-                            value={stats.requires!.join ?? 'or'}
-                            options={['or', 'and']}
-                            onChange={(join) => patch({ requires: { ...stats.requires!, join: join as 'and' | 'or' } })}
+                            value={requires.join ?? 'or'}
+                            options={JOINS}
+                            onChange={(join) => setRequires({ ...requires, join })}
                           />
                         )}
                       </>
-                    }
-                  >
-                    {formatRequires(stats.requires!)}
-                  </EditableLine>
-                </span>
-              )}
-              {hasRequires && hasPrereqText && ', '}
-              {hasPrereqText && (
-                <span class="feat-prereq__part">
-                  <EditText
+                    )}
+                  </Optional>
+                </Field>
+                {requires && (
+                  <Field label="At least">
+                    <Scrub label="Minimum ability score" path="requires.min" value={requires.min} min={1} max={30} onChange={(min) => setRequires({ ...requires, min })} />
+                  </Field>
+                )}
+                <Field label="Printed as">
+                  <SuggestText
                     label="Prerequisite text"
                     path="prerequisite"
-                    value={stats.prerequisite ?? ''}
-                    placeholder="Prerequisite"
-                    onChange={(val) => {
-                      if (val === undefined) omit('prerequisite');
-                      else patch({ prerequisite: val });
-                    }}
+                    value={prerequisite}
+                    options={[...(requires ? [requiresText(requires)] : []), ...PREREQUISITES]}
+                    placeholder="none"
+                    onChange={(next) => (next === undefined ? omit('prerequisite') : patch({ prerequisite: next }))}
                   />
-                  <Button variant="ghost" label="Remove prerequisite text" onClick={() => omit('prerequisite')}>
-                    ×
-                  </Button>
-                </span>
-              )}
-              {')'}
-            </span>
-          )}
-          {canAddPrereq && !addingPrereq && (
-            <GhostAdd label="Prerequisite" onAdd={() => setAddingPrereq(true)} />
-          )}
-          {canAddPrereq && addingPrereq && (
-            <span class="feat-prereq-picker" role="group" aria-label="Add prerequisite">
-              {!hasLevel && (
-                <GhostAdd
-                  label="Level"
-                  onAdd={() => {
-                    patch({ level: 4 });
-                    setAddingPrereq(false);
-                    queueMicrotask(() => focus('level'));
-                  }}
-                />
-              )}
-              {!hasRequires && (
-                <GhostAdd
-                  label="Ability"
-                  openPath="requires"
-                  onAdd={() => {
-                    patch({ requires: { abilities: ['str'], min: 13 } });
-                    setAddingPrereq(false);
-                  }}
-                />
-              )}
-              {!hasPrereqText && (
-                <GhostAdd
-                  label="Text"
-                  onAdd={() => {
-                    patch({ prerequisite: '' });
-                    setAddingPrereq(false);
-                    queueMicrotask(() => focus('prerequisite'));
-                  }}
-                />
-              )}
-              <Button variant="ghost" label="Cancel adding prerequisite" onClick={() => setAddingPrereq(false)}>
-                ×
-              </Button>
-            </span>
-          )}
+                </Field>
+              </Fields>
+            }
+          >
+            (
+            {level === undefined && !prerequisite ? (
+              <span class="page-placeholder">prerequisite</span>
+            ) : (
+              <>
+                Prerequisite: {level !== undefined && `Level ${level}+`}
+                {level !== undefined && prerequisite && ', '}
+                {prerequisite && <PrintedInline text={prerequisite} />}
+              </>
+            )}
+            )
+          </EditableLine>
         </div>
       </header>
 
@@ -244,29 +184,31 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
                 )
               }
               render={(item, i, update) => (
-                <>
+                <Fields>
+                  <Field label="Name">
+                    <EditText
+                      label={`Benefit ${i + 1} name`}
+                      path={`benefits.${i}.name`}
+                      value={item.name}
+                      placeholder="Benefit name"
+                      onChange={(name) => update({ ...item, name: name ?? '' })}
+                    />
+                  </Field>
                   <EditText
-                    label={`Benefit ${i + 1} name`}
-                    path={`benefits.${i}.name`}
-                    value={item.name}
-                    placeholder="Benefit name"
-                    onChange={(name) => update({ ...item, name: name ?? '' })}
-                  />
-                  <EditText
-                    label={`Benefit ${i + 1} text`}
+                    label="Text"
                     path={`benefits.${i}.text`}
                     prose
                     value={item.text}
                     onChange={(text) => update({ ...item, text: text ?? '' })}
                   />
-                </>
+                </Fields>
               )}
             />
           </>
         ) : (
           <>
             <EditText
-              label="Benefit text"
+              label="Benefit"
               path="text"
               prose
               value={stats.text ?? ''}
@@ -274,10 +216,11 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
               onChange={(text) => patch({ text: text ?? '' })}
             />
             <GhostAdd
-              label="Benefit"
+              label="Named benefits"
               openPath="benefits.0"
               onAdd={() => {
-                const rest = { ...stats, benefits: [{ name: '', text: '' }] };
+                // What's written becomes the first benefit's text.
+                const rest = { ...stats, benefits: [{ name: '', text: stats.text ?? '' }] };
                 delete rest.text;
                 onChange({ ...draft, stats: rest });
               }}
@@ -285,7 +228,7 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
           </>
         )}
 
-        <div class="feat-repeatable">
+        <div class="flow">
           <ToggleChip
             label={FEAT_REPEATABLE}
             path="repeatable-toggle"
@@ -296,17 +239,14 @@ export default function FeatSheet({ draft, onChange, focus }: PageProps) {
             }}
           />
           {isRepeatable && (
-            <div class="feat-repeatable__body">
-              <strong>{FEAT_REPEATABLE}.</strong>{' '}
-              <EditText
-                label="Repeatable text"
-                path="repeatable"
-                prose
-                value={stats.repeatable ?? ''}
-                placeholder="You can take this feat more than once."
-                onChange={(repeatable) => patch({ repeatable: repeatable ?? '' })}
-              />
-            </div>
+            <EditText
+              label={FEAT_REPEATABLE}
+              hideLabel
+              path="repeatable"
+              prose
+              value={stats.repeatable ?? ''}
+              onChange={(repeatable) => patch({ repeatable: repeatable ?? '' })}
+            />
           )}
         </div>
       </div>
@@ -334,6 +274,7 @@ export function FeatMargin({ draft, onChange }: PageProps) {
   return (
     <div class="flow">
       <RulesDataEditor
+        lines
         kind="modifiers"
         label="Modifiers"
         path="modifiers"
@@ -341,6 +282,7 @@ export function FeatMargin({ draft, onChange }: PageProps) {
         onChange={setModifiers}
       />
       <RulesDataEditor
+        lines
         kind="grants"
         label="Grants"
         path="grants"

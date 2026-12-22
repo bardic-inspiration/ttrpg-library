@@ -5,12 +5,17 @@ import { createContext } from 'preact';
 export interface PageFormContextValue {
   /** Path of the currently open editor card, if any. */
   open: string | undefined;
-  /** Opens a card (or closes when `undefined`) and remembers the element to return focus to. */
-  setOpen: (path: string | undefined, opener?: HTMLElement | null) => void;
+  /**
+   * Opens a card (or closes when `undefined`) and remembers the element to return focus to. A card closed by a press
+   * `outside` it returns none: the press has already put focus where it goes.
+   */
+  setOpen: (path: string | undefined, opener?: HTMLElement | null, reason?: 'outside') => void;
   /** Opens the card holding `path` (if any) and focuses its control; empty path focuses the sheet's top. */
   focus: (path: string) => void;
   /** Whether the viewport is at phone width (<= 820px), where editor cards open as a bottom Dialog. */
   phone: boolean;
+  /** Names the draft gives its own parts, by the rules-data field that takes one: a class's option lists (`list`) and table columns (`column`). */
+  own?: Readonly<Record<string, readonly string[]>>;
   /** The library's entries, for a field that picks one. */
   records: readonly { type: string; id: string; name: string }[];
   /** Registers a card path and the control paths it holds, so `focus(controlPath)` can open it. */

@@ -35,7 +35,7 @@ copy's `source` is compared with. `?draft=<key>` opens a saved draft. With neith
 
 ## Form modules
 
-A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions, `toDraft(entry)` and `toEntry(draft, meta)`, and the page form: `layout: 'page'`; `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`); optional `margin` (rendered in the margin's Rules data panel, under `marginTitle` when given) or `marginPanels` (several titled panels, such as an item's Rules data and Stat blocks); optional `entryFields` (the module's own fields in the Entry panel) and `descriptionOnSheet` (the sheet edits the description, so the margin doesn't); optional `controlOf(message)` (returning the control path a problem's message concerns); optional `target(entry)` (the paths of the stat block's lines, which [Compare](#fork-and-compare) marks); optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`); optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name); optional `copy(draft, original, data)` (the draft a copy opens as); and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
+A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions, `toDraft(entry)` and `toEntry(draft, meta)`, and the page form: `layout: 'page'`; `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`); optional `margin` (rendered in the margin's Rules data panel, under `marginTitle` when given) or `marginPanels` (several titled panels, such as an item's Rules data and Stat blocks); optional `entryFields` (the module's own fields in the Entry panel) and `descriptionOnSheet` (the sheet edits the description, so the margin doesn't); optional `controlOf(message)` (returning the control path a problem's message concerns); optional `target(entry)` (the paths of the stat block's lines, which [Compare](#fork-and-compare) marks); optional `own(draft)` (the names the draft gives its own parts, which a rules-data field offers: a class's option lists and columns); optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`); optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name); optional `copy(draft, original, data)` (the draft a copy opens as); and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
 
 A module may give `blank()`, a new entry's draft when it is more than empty stats, and a parent type gives `components`, one spec
 per component type it owns (`toDraft` and `toEntries` for that type's drafts in `draft.components`).
@@ -48,18 +48,27 @@ Page-layout primitives live in `site/src/components/create/page/` and are demons
 their colours, spacing, and type from tokens (`--create-*` in `tokens/components.css`); `--create-accent` is the type's category colour,
 read from the page form's `data-type`, and marks the sheet's rule, the chips, an open line, and a focused value's underline.
 
-- **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it.
-- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text; with `prose`, mounts `RulesField` (the shared rules-text editor). `EditList` is a printed list typed as one comma-separated line.
-- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry.
-- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`; `ToggleChip` uses `aria-pressed`, `CycleChip` announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
-- **`ListPick`** (`ListPick.tsx`): printed vocabulary selector.
-- **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by name from the records given, optionally under headings (a background's origin feats first); a ref the library doesn't hold stays a choice under its own text. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
+**Where a value is edited.** A value that takes one or two controls is edited where it prints: a material, an area, a weapon's
+damage. A list, or a part with several fields, prints as a line that opens a card, and the card is a popover, so opening one
+never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there.
+
+- **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it; a card closed by a press outside it leaves focus where the press put it.
+- **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out.
+- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text (`wrap` lets a long line wrap, still as one line of text); with `prose`, mounts `RulesField` (the shared rules-text editor) under its label, or with `hideLabel` where a heading already names it. `EditList` is a printed list typed as one comma-separated line.
+- **`SuggestText`** (`SuggestText.tsx`): printed text with its usual wordings to pick from, such as who may attune, a weapon's ammunition, or a language; anything else can be typed.
+- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) supporting sideways pointer drag, ArrowUp/ArrowDown (Shift for 10), and direct typed entry in the same place on the line.
+- **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die, and (with `bonus`) what's added; a whole roll can be typed into its first box. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
+- **`RangeField`** (`RangeField.tsx`): a least and a most as one control, "1 to 3". The most is stored only when it's above the least.
+- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on; `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
+- **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, as wide as the choice in force.
+- **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by typing its name in a [Combobox](components.md#component-reference), optionally under headings (a background's origin feats first, a tool pick's tools); a ref the library doesn't hold stays the choice under its own text, and `onText` takes a name the library doesn't hold where an entry may give one. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`RefRows`** (`RefRows.tsx`): a list of refs or plain names, a row each with its note and count, such as a creature's gear and spells.
-- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card under it (or in a bottom `Dialog` on a phone); only one card is open at a time, and Done or Escape closes it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline, and its card opens on a line of its own under the text.
+- **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card, a [Floating](components.md#component-reference) popover beside it (a bottom `Dialog` on a phone); only one card is open at a time, and Done, Escape, or a press outside closes it. A card too tall for the room above or below its line slides over it. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. With `inline`, a line inside running text (a type line) reads inline.
 - **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
-- **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share.
+- **`StatBlocksPanel`** (`StatBlocksPanel.tsx`): the margin's Stat blocks panel of the spell and item forms: each embedded stat block a line that opens [its editor](#the-stat-block-editor).
+- **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
 - **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (an equipment ref with count and note, or a text item) and its gold; the background and class forms share it.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost`, `text`, and `repeatable`, which a `ToggleChip` turns on and off.
@@ -83,9 +92,10 @@ panel, and `controlOf` routes each schema problem to its control.
 `forms/feat.ts` holds the model and `forms/feat-sheet.tsx` the sheet and margin panel, in the page layout (`layout: 'page'`). The draft's `stats`
 copy each property of `feat.schema.json` by name (`FEAT_FIELDS`, `FEAT_BENEFIT_FIELDS`, `FEAT_REQUIRES_FIELDS`), so a property the model doesn't
 list is lost and the round-trip test over every library feat says so. A blank draft starts as a general feat with empty body text. The sheet edits
-`category` as a `ListPick` on the type line, builds the prerequisite line from removable `level` (`Scrub` 2–20), `requires` (`AbilityChips`, score
-`Scrub`, and `or`/`and` `CycleChip` in an editor card), and `prerequisite` (`EditText`) with a `+ Prerequisite` `GhostAdd` for missing parts, edits
-body `text` or titled `benefits` (`EntryList` after "You gain the following benefits."), and toggles `repeatable` with a `ToggleChip` (dropping the
+`category` as a `ListPick` on the type line beside the prerequisite, which prints as the page prints it (`level`, then the `prerequisite` text) and
+opens one card: `level`, the ability scores (`requires`: chips, "any one" or "all", and the score), and the printed text. The text follows
+`requires` until the author writes their own. The body is `text`, or titled `benefits` (`EntryList` after "You gain the following benefits."); "+ Named
+benefits" moves the text into the first. `repeatable` is a `ToggleChip` (dropping the
 key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
 `RulesDataEditor`, and `controlOf` routes each schema problem to its control.
 
@@ -96,7 +106,7 @@ copy each property of `background.schema.json` by name (`BACKGROUND_FIELDS`, `BA
 `STARTING_OPTION_FIELDS`, `STARTING_ITEM_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
 background says so. A blank draft starts with empty picks and two starting-equipment options. The sheet edits `abilities` with `AbilityChips`
 (at most three), `feat` in an editor card (origin feats first, with optional note), `skills` in an editor card (at most two), `tool` in an
-editor card (equipment ref, optional note, and a "Choose one kind" `ToggleChip`), `equipment` as lettered options via the reusable
+editor card (equipment ref with the tools first, optional note, and a "Choose one kind" `ToggleChip`), `equipment` as lettered options via the reusable
 `StartingEquipmentCard` (`components/create/page/StartingEquipmentCard.tsx`), and `description` as body text on the sheet. `controlOf` routes
 each schema problem to its control.
 
@@ -107,7 +117,7 @@ copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and th
 `tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
 so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of
 `rules/equipment-groups.json`; changing the group calls `blockForGroup` from `rulesets/dnd-5e-2024/equipment.ts` to drop any category block
-the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). `GhostAdd` "+ Variants" starts a
+the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variants" starts a
 two-row variants table and clears top-level cost and weight. `controlOf` routes each schema problem to its control.
 
 ## The creature form
@@ -141,9 +151,9 @@ problem to its control or card.
 `forms/spell.ts` holds the model and `forms/spell-sheet.tsx` the sheet and margin panel, using the [page form](#page-forms) layout.
 The draft's `stats` copy each property of `spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost
 and the round-trip test over every library spell says so. The sheet edits the name, the type line (level scrub from Cantrip to Level 9,
-school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note in a card,
-and the `or Ritual` chip), Range (distance and unit list, plus an Area chip that opens shape and size), Components (V, S, and M chips, with
-the material's text, GP cost, and consumed toggle in a card), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
+school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note,
+and the `or Ritual` chip), Range (distance and unit list, plus an Area chip that adds its size and shape beside it), Components (V, S, and M chips; M adds
+the material's text, its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
 rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
 opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
@@ -156,23 +166,22 @@ the rest), so a property the model doesn't list is lost and the round-trip test 
 the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle and
 requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Charges** (with percentiles below), **Spells**, and **Effect**.
 The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefPick`
-with its note. The charges card holds the count as a `Scrub`, or as rolled dice text with the Rolled chip, the recharge, and the text for the
-last charge spent. The spells card holds each spell as a library `RefPick` with its note, or a spell named in text, and its charges per casting
-(and most charges, for a variable cost), save DC, and attack bonus, each added by a ghost add and removed by its ×.
+with its note. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as dice (or all of them) and a time of day, or in
+the author's own words, and the text for the last charge spent. The spells card holds each spell as a library `RefPick` with its note, or a name the
+library doesn't hold, and its charges per casting as a `RangeField`, save DC, and attack bonus, each added by a ghost add and removed by its ×.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
 writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, which the draft holds as rows (`variantValues`): a renamed
 variant keeps its value, a removed one's goes, a new one starts at the last value, and going from two to one keeps the remaining variant's.
 Two variants with one name are a problem. The margin's **Rules data** panel edits `modifiers`, and its **Stat blocks** panel lists embedded creature stat
-blocks in `StatBlockEditor` cards alongside links to each of the item's `spells` that open the Spells card on that spell; More › Parts still
-takes stat blocks and spells.
+blocks in `StatBlockEditor` cards; More › Parts still takes stat blocks and spells.
 
 ## The species form
 
 `forms/species.ts` holds the model and `forms/species-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property
 of `species.schema.json` by name (`SPECIES_FIELDS`, `SPECIES_SIZE_FIELDS`, `SPECIES_TRAIT_REF_FIELDS`), and its `components['species-trait']`
 holds each trait component's draft (`SPECIES_TRAIT_FIELDS`). The sheet is the species page: the name, **Creature Type** (`ListPick`),
-**Size** (one size `ListPick` with its height, with "or …" adding a second up to two), **Speed** (`Scrub` in 5-foot steps), the optional
+**Size** (one size `ListPick` with its height, "about 4 to 7 feet tall" as a `RangeField` or in the author's own words; "+ Second size" adds one, up to two), **Speed** (`Scrub` in 5-foot steps), the optional
 `intro` line under the facts, and **Special traits** as an `EntryList` where each trait is a `species-trait` component entry. Each trait's
 card edits its name, `text`, `modifiers`, and `grants` with `RulesDataEditor`; component ids follow the parent's id, so a trait card has no
 id field. Adding, renaming, moving, or removing a trait keeps the parent's `traits` refs and the component list in step, `controlOf` routes
@@ -200,14 +209,14 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 `options`. The sheet is the class page:
 
 - the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, a `CycleChip` reads the
-  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`CycleChip`), the training cell (`armor`,
-  `weapons`, `tools` as `EditText`), and the skills ("Choose N" as a `Scrub`; the list opens a card of skill chips, and no list reads "any");
-- spellcasting above the table: a "Spellcasting" line whose card turns the Cantrips column on or off and removes it, the ability `ListPick`,
-  and the progression `CycleChip` (full, half, pact), or "+ Spellcasting" without it;
+  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`ListPick`), the training cell (`armor`,
+  `weapons`, `tools` as `SuggestText`), and the skills ("Choose N" as a `Scrub`; the list opens a card of skill chips, and no list reads "any");
+- spellcasting above the table: the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
+  or off, and an × that removes it, or "+ Spellcasting" without it;
 - the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
   Features column (each feature opens its card; later subclass levels read "Subclass feature"), the class's columns (each heading opens a card
   that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
-  per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved;
+  per-level `Scrub` cells, where a value set at a level holds for the levels after it that had the same (`setRun`), and the slots the ruleset derives from the progression, read-only and never saved;
 - the features as an `EntryList` of `class-feature` component entries, each headed "Level N: Name" and edited in a `FeatureCard`;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
@@ -215,7 +224,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 - the spell list, with spellcasting or `spells`: level tabs (chips with each level's count) over a table with Spell, School, Casting time,
   Range, and Tags, as `SpellListTabs` prints it, from the rows of `data/<ruleset>/spell-rows.json` (the module's `data`). Spells whose
   `classes` name the class's id show by themselves; spells in `spells` show marked Added, each with a button that removes it. A tab's
-  "Add a spell" `ListPick` offers the library's spells of that level not already listed. The tabs run from C (with a Cantrips column or a
+  add is a `RefPick` that offers the library's spells of that level not already listed. The tabs run from C (with a Cantrips column or a
   listed cantrip) through level 9 for a full caster and 5 for a half caster or Pact Magic, or further where a listed spell is higher;
 - the multiclassing text;
 - each option list as a section: the heading and the intro edit in place, and its options are an `EntryList` of `class-option` components,
@@ -248,13 +257,30 @@ in the library, a test). There is no toolbar:
 
 - **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
   selection for a library ref.
-- **At `/` at a line start or after a space:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
-  with its current value. **At `@`:** a search over the library, inserting a `{ref:…}`.
-- **Chips:** a token shows its value through `renderToken`, a ref its name. Clicking one edits a token's value, checked as the ruleset
-  reads it, or removes either. Typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
+- **At `/` at a line start, after a space, or after a chip:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
+  with its current value, and the slots and phrases below. **At `@`:** a search over the library, inserting a `{ref:…}`.
+- **Chips:** a token shows its value through `renderToken`, a ref its name (or its own display text), and a [slot](#slots) what it asks for. Each has an × that
+  takes it out. Clicking a chip's words, or Enter once the arrow keys reach it, edits a token's value, checked as the ruleset
+  reads it, points a link somewhere else, or fills a slot. In creature prose, typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
 - **An empty line** shows a faint hint of `/` and `@`.
 - **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
 - **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
+
+### Slots
+
+A slot, `{slot:<kind>:<label>}`, stands for a value a phrase still needs. It is a chip with a dashed edge, and the editor counts the ones left at its
+corner ("2 to fill"). Clicking one, or Tab, opens the control its kind takes; Enter puts the value in and opens the next. An unfilled slot is an error in the text rules
+([Text fields](../content-model.md#text-fields)), so an entry can't be submitted with one.
+
+`SLOT_KINDS` in `lib/slots.ts` lists the kinds, and `slotSpecs` in `lib/create/slots.ts` gives each its control for a type's prose:
+
+| Control | Kinds |
+|---|---|
+| A list to pick from by typing, or words of the author's own | `ability`, `condition` (a link), `damage-type`, `duration`, `creature-size`, `attack`, `time-of-day`, a creature's `attack-bonus` |
+| A few fields, and the words they make | `damage` (dice and type), `area` (size and shape, "a 20-foot-radius Sphere"), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level` |
+| Typed over in place | `text` |
+
+What a slot writes follows the prose it is in: a creature's `damage`, `dice`, and `attack-bonus` are tokens its sheet derives, and any other type's are plain text.
 
 ## The editor in the forms
 
@@ -264,7 +290,7 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 
 - **`@`** searches the library's entries and the ruleset's rules by name (`refChoices` in `lib/create/editor-support.ts`) and inserts a
   `{ref:<type>/<id>}`. Text that names SRD content missing from the library stays plain.
-- **`/`** offers, in creature prose only, the tokens `{atk:}`, `{dc:}`, `{dc=}`, `{dmg:}`, `{mod:}`, and `{pb}`; every type's prose also gets the
+- **`/`** offers the values that go in as a [slot](#slots) (damage, dice, an area, an ability, a condition, a duration) and, in creature prose only, the tokens `{atk:}`, `{dc:}`, `{dc=}`, `{dmg:}`, `{mod:}`, and `{pb}`; every type's prose also gets the
   ruleset's skeletons. A chip's value edits the token. The chips follow the draft a beat behind the typing, from `derive`.
 - **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
@@ -272,8 +298,8 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 - **Literal numbers:** in creature prose, text the ruleset's `LITERALS` check rejects ("DC 15") shows the validator's message under the field, with
   **Convert to token** when a token reads the same.
 - **Originality:** the blocklist's message shows under any field that matches, and the SRD-name rule's under the name.
-- **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases whose `{slot:<label>}` holes become
-  `‹label›` text; `/` inserts one with the first hole selected, Tab moves to the next, and a hole left in the text is flagged.
+- **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases with `{slot:<kind>:<label>}`s; `/` inserts
+  one and opens its first [slot](#slots).
 
 ## Suggestions
 
@@ -283,7 +309,7 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
 - **Chips**, beside the field they concern, in the `suggestion` [Chip](components.md#component-reference) tone. A creature's chip
   shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC). A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
-  chosen one. Clicking a chip shows the target range and why; Dismiss hides it until the page is reloaded.
+  chosen one. Clicking a chip shows the target range and why in a popover; Dismiss hides it until the page is reloaded.
 - **Percentiles**, a dot strip under the number (or under the effect on a spell): among the library's entries at the same CR (creature),
   level (spell, by average damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows
   none. The entry the draft was opened from, and the draft itself, aren't counted.
@@ -377,6 +403,9 @@ Download writes `<id>.json` when there are no components, or a store-only zip (`
 newline, or the component's when its editor card is open.
 
 ## Problems
+
+The page words a schema problem by its field and what it still wants ("Summary: needs at least 10 characters", `components/create/problem-text.ts`); a problem's link is found by
+the validator's own message.
 
 The count in the header is the validator's `checkEntry` ([content-model.md](../content-model.md#validation)) run on the draft's entry
 (and on each component, prefixed with the component's name) with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`):

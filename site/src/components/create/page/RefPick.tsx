@@ -1,5 +1,8 @@
 // Library ref picker for page forms (docs/site/create.md#page-forms): a printed value chosen from the library's entries of a type
-// by name, as a `<type>/<id>` ref. A ref the library doesn't hold stays a choice under its own text, so opening a draft never drops it.
+// by typing its name, as a `<type>/<id>` ref. A ref the library doesn't hold stays the choice under its own text, so opening a draft
+// never drops it.
+import Combobox, { type ComboOption } from '#site/components/shared/Combobox.tsx';
+
 export interface RefRecord {
   type: string;
   id: string;
@@ -15,45 +18,32 @@ export interface RefPickProps<R extends RefRecord = RefRecord> {
   records: readonly R[];
   onChange: (ref: string) => void;
   path?: string;
-  /** The empty choice's text, such as "Choose equipment…". */
+  /** What an empty box says, such as "Choose equipment…". */
   placeholder?: string;
   /** Splits the choices under headings, in the order given; a record no group takes is left out. */
   groups?: readonly { label: string; has: (record: R) => boolean }[];
-  class?: string;
+  /** Takes a name the library doesn't hold, where an entry may give one in place of a ref. */
+  onText?: (text: string) => void;
+  /** The name in force, when it isn't a ref. */
+  text?: string;
 }
 
 const byName = (a: RefRecord, b: RefRecord) => a.name.localeCompare(b.name);
-const refOf = (record: RefRecord) => `${record.type}/${record.id}`;
+const optionOf = (record: RefRecord, group?: string): ComboOption => ({ value: `${record.type}/${record.id}`, label: record.name, ...(group && { group }) });
 
-export default function RefPick<R extends RefRecord>({ label, value, records, onChange, path, placeholder, groups, class: extra }: RefPickProps<R>) {
+export default function RefPick<R extends RefRecord>({ label, value, records, onChange, path, placeholder, groups, onText, text }: RefPickProps<R>) {
   const sorted = [...records].sort(byName);
-  const known = sorted.some((record) => refOf(record) === value);
-  const options = (list: readonly R[]) =>
-    list.map((record) => (
-      <option key={refOf(record)} value={refOf(record)}>
-        {record.name}
-      </option>
-    ));
+  const options = groups ? groups.flatMap((group) => sorted.filter(group.has).map((record) => optionOf(record, group.label))) : sorted.map((record) => optionOf(record));
   return (
-    <select
-      class={['page-list-pick', extra].filter(Boolean).join(' ')}
-      aria-label={label}
-      data-control-path={path}
+    <Combobox
+      label={label}
       value={value}
-      onChange={(event) => onChange(event.currentTarget.value)}
-    >
-      <option value="">{placeholder ?? 'Choose…'}</option>
-      {value && !known && <option value={value}>{value}</option>}
-      {groups
-        ? groups.map((group) => {
-            const list = sorted.filter(group.has);
-            return list.length ? (
-              <optgroup key={group.label} label={group.label}>
-                {options(list)}
-              </optgroup>
-            ) : null;
-          })
-        : options(sorted)}
-    </select>
+      options={options}
+      onPick={onChange}
+      placeholder={placeholder ?? 'Choose…'}
+      {...(onText && { onText, keep: (typed: string) => `“${typed}”, not in the library` })}
+      {...(text !== undefined && !value && { text })}
+      {...(path && { attrs: { 'data-control-path': path } })}
+    />
   );
 }

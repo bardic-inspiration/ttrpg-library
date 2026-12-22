@@ -50,10 +50,10 @@ export const counted = (n: number, noun: string, irregular: Plurals = {}): strin
 /** Words whose article isn't their first letter's: lowercase word → "a" or "an" (a phrase book's `articles`). */
 export type Articles = Record<string, 'a' | 'an'>;
 
-/** "a" or "an" for a word: by its first letter, unless `exceptions` names it ("an hour", "a unicorn"). */
+/** "a" or "an" for a word: by its first letter, or a number as it's said ("an 80-foot Cone"), unless `exceptions` names it ("an hour", "a unicorn"). */
 export function article(word: string, exceptions: Articles = {}): 'a' | 'an' {
   const first = word.split(/\s+/)[0]?.toLowerCase() ?? '';
-  return exceptions[first] ?? (/^[aeiou]/.test(first) ? 'an' : 'a');
+  return exceptions[first] ?? (/^(?:[aeiou]|(?:8\d*|11|18)(?!\d))/.test(first) ? 'an' : 'a');
 }
 
 /** The word with its article: "a Dragonborn", "an Elf". */

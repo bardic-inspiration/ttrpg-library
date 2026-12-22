@@ -103,22 +103,31 @@ export interface VisibleRect {
   height: number;
 }
 
+/** Where a click panel opens: always `below`; `auto`, above when there is more room there; `cover`, over its anchor when it fits on neither side. */
+export type PanelPlacement = 'below' | 'auto' | 'cover';
+
 /**
  * Places a click panel against `rect`: below it, or above it when `auto` and the panel does not fit
- * below and there is more room above. `maxHeight` is the room the panel may scroll within, and the
- * result stays inside `view`, `margin` from its edges.
+ * below and there is more room above. A `cover` panel keeps its height instead of shrinking to a side's
+ * room: one too tall for either side slides over its anchor. `maxHeight` is the room the panel may scroll
+ * within, and the result stays inside `view`, `margin` from its edges.
  */
 export function placeClickPanel(
   rect: { top: number; bottom: number; left: number },
   box: { width: number; height: number },
   view: VisibleRect,
   { margin, gap }: Spacing,
-  placement: 'below' | 'auto',
+  placement: PanelPlacement,
 ): { top: number; left: number; maxHeight: number } {
   const minLeft = view.left + margin;
   const left = Math.min(Math.max(minLeft, rect.left), Math.max(minLeft, view.left + view.width - box.width - margin));
   const below = Math.max(0, view.top + view.height - rect.bottom - gap - margin);
   const above = Math.max(0, rect.top - view.top - gap - margin);
+  if (placement === 'cover' && box.height > below) {
+    if (box.height <= above) return { top: rect.top - gap - box.height, left, maxHeight: above };
+    const tallest = Math.max(0, view.height - 2 * margin);
+    return { top: view.top + view.height - margin - Math.min(box.height, tallest), left, maxHeight: tallest };
+  }
   if (placement === 'auto' && box.height > below && above > below) {
     return { top: rect.top - gap - Math.min(box.height, above), left, maxHeight: above };
   }

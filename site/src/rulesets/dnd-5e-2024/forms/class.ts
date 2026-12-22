@@ -62,6 +62,16 @@ export const LEVELS = 20;
 /** A new table column: its name and a dash at every level. */
 export const blankColumn = (name = ''): NonNullable<ClassStats['columns']>[number] => ({ name, values: Array.from({ length: LEVELS }, () => '—') });
 
+/** The last level of the run a value starts: the levels after `at` that hold the same. */
+export function runEnd(values: readonly unknown[], at: number): number {
+  let end = at;
+  while (end + 1 < values.length && values[end + 1] === values[at]) end++;
+  return end;
+}
+
+/** `values` with `value` from `at` through `end`: what a level gains, it keeps until the next change. */
+export const setRun = <T>(values: readonly T[], at: number, end: number, value: T): T[] => values.map((now, i) => (i >= at && i <= end ? value : now));
+
 /** A new class's stats: the required properties, empty, at a d8 hit die and a level 3 subclass. */
 export const blankClass = (): ClassStats => ({
   primaryAbility: { abilities: [] },
@@ -320,6 +330,10 @@ const module: PageFormModule = {
   componentAt,
   controlOf,
   links,
+  own: (draft) => {
+    const { optionLists = [], columns = [] } = (draft.stats ?? {}) as Partial<ClassStats>;
+    return { list: optionLists.map((list) => list.name).filter(Boolean), column: columns.map((column) => column.name).filter(Boolean) };
+  },
   Sheet: ClassSheet,
   margin: ClassMargin,
 };

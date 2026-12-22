@@ -6,9 +6,9 @@ import { termMatcher } from '#lib/text.ts';
 import { checkEntry } from '#lib/check/index.ts';
 import { ruleset as rulesetModule, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
-import { blocklistMessages, convertLiteral, literalsIn, mentionFinder, mentionTerms, refChoices, srdNameMessages } from '#site/lib/create/editor-support.ts';
-import { filled, snippetsFor, type Skeleton, withSlots } from '#site/lib/create/skeletons.ts';
-import { markdownViolations } from '#lib/check/text.ts';
+import { blocklistMessages, convertLiteral, literalsIn, mentionFinder, mentionTerms, refChoices, refNames, srdNameMessages } from '#site/lib/create/editor-support.ts';
+import { filled, snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { checkMarkdown, markdownViolations } from '#lib/check/text.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
 import { skeletonProblems } from '../../../scripts/validate/balance.ts';
@@ -73,6 +73,16 @@ describe('the @ search', () => {
   });
 });
 
+describe('a link’s chip', () => {
+  it('shows the link’s own words, else its target’s name', () => {
+    const label = refNames([{ type: 'map', id: 'press', name: 'The Press' }], lookups);
+    expect(label('ref:condition/poisoned')).toBe('Poisoned');
+    expect(label("ref:equipment/clothes-travelers Traveler's Clothes")).toBe("Traveler's Clothes");
+    expect(label('ref:map/press#hall')).toBe('The Press');
+    expect(label('ref:spell/unknown')).toBeUndefined();
+  });
+});
+
 describe('skeletons', () => {
   const skeletons = JSON.parse(readFileSync('rulesets/dnd-5e-2024/skeletons.json', 'utf8')) as Skeleton[];
   it('validates against its schema', async () => {
@@ -80,9 +90,13 @@ describe('skeletons', () => {
   });
   it('passes the text rules once its slots are filled', () => {
     for (const skeleton of skeletons) {
-      expect(markdownViolations(filled(skeleton.text, 'sample'))).toEqual([]);
-      expect(withSlots(skeleton.text)).not.toContain('{slot:');
+      expect(checkMarkdown('text', filled(skeleton.text, 'sample'))).toEqual([]);
+      expect(checkMarkdown('text', skeleton.text), skeleton.id).not.toEqual([]);
     }
+  });
+  it('rejects a slot of a kind the editor has no control for', async () => {
+    const [first] = skeletons;
+    expect(await skeletonProblems([{ ...first, text: 'Make a {slot:abilty:Ability} save.' }])).toEqual([expect.stringContaining('{slot:abilty:Ability}')]);
   });
   it('is offered to the types it names', () => {
     expect(snippetsFor(skeletons, 'item').map((s) => s.id)).toContain('charges-and-recharge');

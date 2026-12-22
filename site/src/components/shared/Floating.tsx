@@ -9,7 +9,7 @@
 // caller owns the trigger, whether it's open, and the panel's parts.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { computePreviewPosition, placeClickPanel, PREVIEW_GAP, PREVIEW_MARGIN, type Spacing } from '#site/lib/shell/hover-preview.ts';
+import { computePreviewPosition, placeClickPanel, PREVIEW_GAP, PREVIEW_MARGIN, type PanelPlacement, type Spacing } from '#site/lib/shell/hover-preview.ts';
 import './shared.css';
 
 /** Why a floating surface asked to close. */
@@ -19,8 +19,8 @@ export interface FloatingProps {
   id?: string;
   /** What the panel is placed against. */
   anchor?: RefObject<HTMLElement | null>;
-  /** `below` always opens under the anchor; `auto` opens above it when there is more room there and the panel does not fit below. */
-  placement?: 'below' | 'auto';
+  /** `below` always opens under the anchor; `auto` opens above it when there is more room there and the panel does not fit below; `cover` slides over the anchor when the panel fits on neither side, for a panel that edits what it covers. */
+  placement?: PanelPlacement;
   open: boolean;
   /** A sample for the style guide: set in the flow, placing and closing nothing. */
   sample?: boolean;
@@ -37,6 +37,8 @@ export interface FloatingProps {
   focus?: boolean;
   /** The panel itself, for a caller that tracks the pointer over it. */
   panelRef?: RefObject<HTMLDivElement | null>;
+  /** Other attributes for the panel, such as a data marker. */
+  attrs?: Record<string, string>;
   children: ComponentChildren;
 }
 
@@ -49,7 +51,7 @@ function spacing(): Spacing {
   return { margin: read('--floating-viewport-margin', PREVIEW_MARGIN), gap: read('--floating-gap', PREVIEW_GAP) };
 }
 
-export default function Floating({ id, anchor: given, placement = 'below', open, sample = false, onClose, trigger, label, class: extra, type, layout = 'panel', focus = true, panelRef, children }: FloatingProps) {
+export default function Floating({ id, anchor: given, placement = 'below', open, sample = false, onClose, trigger, label, class: extra, type, layout = 'panel', focus = true, panelRef, attrs, children }: FloatingProps) {
   const own = useRef<HTMLDivElement>(null);
   const none = useRef<HTMLElement>(null);
   const anchor = given ?? none;
@@ -85,7 +87,9 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
       }
       // The visual viewport, so a phone's on-screen keyboard is never under the panel.
       const vv = window.visualViewport;
-      const visible = { top: vv?.offsetTop ?? 0, left: vv?.offsetLeft ?? 0, width: vv?.width ?? view.width, height: vv?.height ?? view.height };
+      // The page's own right edge, since the viewport's width counts the gutter kept for a scrollbar.
+      const width = Math.min(vv?.width ?? view.width, document.body.getBoundingClientRect().right || view.width);
+      const visible = { top: vv?.offsetTop ?? 0, left: vv?.offsetLeft ?? 0, width, height: vv?.height ?? view.height };
       el.style.maxBlockSize = 'none';
       const at = placeClickPanel(rect, { width: el.offsetWidth, height: el.scrollHeight }, visible, room, placement);
       el.style.left = `${at.left}px`;
@@ -136,8 +140,10 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
       tabIndex={-1}
       data-type={type}
       popover={trigger === 'hover' && !sample ? 'manual' : undefined}
+      {...attrs}
       onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
+        // An Escape a control inside has used, such as a menu's, isn't for the panel.
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
         event.preventDefault();
         event.stopPropagation();
         close.current('escape');

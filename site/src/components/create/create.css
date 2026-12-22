@@ -63,23 +63,29 @@
   .create-field__label {
     font-weight: var(--font-weight-strong);
   }
+  .create-field--prose > .create-field__label,
+  .page-field__label,
+  .page-margin__label,
+  .page-card-label {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-style: normal;
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-secondary);
+  }
   .create-field__note {
     color: var(--color-text-muted);
     font-size: var(--text-small);
   }
-  /* A prose field: the label beside the editor while the editor keeps its minimum width, above it when the column is narrower. */
+  /* A prose field: its label over the editor, which takes the full width. */
   .create-field--prose {
     display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-s);
-    align-items: flex-start;
-  }
-  .create-field--prose > .create-field__label {
-    flex: 0 0 var(--create-label-width);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3xs);
   }
   .create-field__body {
-    flex: 1 1 var(--create-prose-min);
-    min-width: 0;
+    min-inline-size: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
@@ -154,6 +160,44 @@
   }
 }
 
+/* What a slot's chip opens (docs/site/create.md#slots): its fields in a row, over the words they make. */
+@layer components {
+  .slot-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .slot-editor__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+  }
+  .slot-editor__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+  .slot-editor__number {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    & > input {
+      inline-size: var(--slot-number-width);
+    }
+  }
+  .slot-editor__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .slot-editor__words {
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+}
+
 /* Suggestions (docs/site/create.md#suggestions): chips, the percentile strip, and the margin's nearest cards. */
 @layer components {
   .suggest {
@@ -161,11 +205,11 @@
     flex-direction: column;
     gap: var(--space-2xs);
   }
-  .suggest__item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2xs);
+  /* Chips alone sit in the line they're about. */
+  .suggest[data-only='chips'] {
+    display: inline-flex;
+    flex-direction: row;
+    margin-inline: var(--space-2xs);
   }
   .suggest__detail {
     margin: 0;
@@ -198,10 +242,6 @@
     inline-size: var(--suggest-you-size);
     block-size: var(--suggest-you-size);
     background: var(--accent);
-  }
-  .neighbours__title {
-    margin: 0;
-    font-size: var(--text-small);
   }
   .neighbours__list {
     display: grid;
@@ -242,6 +282,10 @@
   .neighbours__facts [data-differs='true'] dd {
     color: var(--accent);
     font-weight: var(--font-weight-strong);
+  }
+  .neighbours__actions {
+    display: flex;
+    gap: var(--space-xs);
   }
   .neighbours__compare {
     display: grid;

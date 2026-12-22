@@ -1,0 +1,84 @@
+// The parts every editor card and margin panel is laid out with (docs/site/create.md#page-forms): `Fields` lines up labels beside
+// their controls, `Field` is one of them, `Row` is one item of a list with its × at the end, `RemoveButton` is that ×, and `Optional`
+// is a value an entry may leave out.
+import type { ComponentChildren } from 'preact';
+import Button from '#site/components/shared/Button.tsx';
+import CloseIcon from '#site/icons/Close.tsx';
+import GhostAdd from './GhostAdd.tsx';
+
+export interface FieldProps {
+  /** The printed label. The control inside carries its own accessible name. */
+  label: string;
+  /** The label sits over the control, which takes the full width: prose, and a list of rows. */
+  stacked?: boolean;
+  path?: string;
+  children: ComponentChildren;
+}
+
+/** A label and its control. */
+export function Field({ label, stacked, path, children }: FieldProps) {
+  return (
+    <div class="page-field" data-stacked={stacked ? 'true' : undefined} data-control-path={path}>
+      <span class="page-field__label" aria-hidden="true">
+        {label}
+      </span>
+      <div class="page-field__control">{children}</div>
+    </div>
+  );
+}
+
+/** A card's fields, their labels in one column. */
+export function Fields({ class: extra, children }: { class?: string; children: ComponentChildren }) {
+  return <div class={extra ? `page-fields ${extra}` : 'page-fields'}>{children}</div>;
+}
+
+/** The × that takes out a row, a part, or a value; `label` says which. */
+export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button variant="ghost" class="page-remove" label={label} onClick={onClick}>
+      <CloseIcon />
+    </Button>
+  );
+}
+
+export interface RowProps {
+  children: ComponentChildren;
+  /** What the row's × removes; a row that stays has none. */
+  remove?: string;
+  onRemove?: () => void;
+  path?: string;
+  /** The row's accessible name, when it holds more than one control. */
+  label?: string;
+}
+
+/** One item of a list: its controls on a line, then its ×. */
+export function Row({ children, remove, onRemove, path, label }: RowProps) {
+  return (
+    <div class="page-row" data-control-path={path} {...(label && { role: 'group', 'aria-label': label })}>
+      <div class="page-row__controls">{children}</div>
+      {remove && onRemove && <RemoveButton label={remove} onClick={onRemove} />}
+    </div>
+  );
+}
+
+export interface OptionalProps {
+  /** What the value is, as its add names it: "Weight". */
+  label: string;
+  /** Whether the entry holds it. */
+  present: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+  /** The value's controls. */
+  children: ComponentChildren;
+}
+
+/** A value an entry may leave out: a faint add while it does, then its controls and an ×. */
+export function Optional({ label, present, onAdd, onRemove, children }: OptionalProps) {
+  if (!present) return <GhostAdd label={label} onAdd={onAdd} />;
+  return (
+    <span class="page-inline-group">
+      {children}
+      <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={onRemove} />
+    </span>
+  );
+}

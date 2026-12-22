@@ -36,6 +36,12 @@
     "item.charges": "{max}; regains {recharge}",
     "item.saveDc": "save DC {dc}",
     "item.toHit": "{bonus} to hit",
+    "slot.areaSphere": "{size}-foot-radius {shape}",
+    "slot.areaCylinder": "{size}-foot-radius, {height}-foot-high {shape}",
+    "slot.areaLine": "{size}-foot-long, {width}-foot-wide {shape}",
+    "slot.area": "{size}-foot {shape}",
+    "slot.cantripScaling": "{one} when you reach levels 5 ({two}), 11 ({three}), and 17 ({four})",
+    "slot.damage": "{dice} {type} damage",
     "spell.cantrip": "{school} Cantrip",
     "spell.leveled": "Level {level} {school}",
     "spell.trigger": "{time}, which you take {trigger}",
@@ -419,6 +425,26 @@
       "until-dispelled": "Until dispelled",
       "until-dispelled-or-triggered": "Until dispelled or triggered",
       "special": "Special"
+    },
+    "slotAttack": {
+      "ranged-spell": "ranged spell attack",
+      "melee-spell": "melee spell attack",
+      "ranged": "ranged attack",
+      "melee": "melee attack"
+    },
+    "slotDuration": {
+      "target-turn-end": "until the end of its next turn",
+      "your-turn-start": "until the start of your next turn",
+      "your-turn-end": "until the end of your next turn",
+      "minute": "for 1 minute",
+      "hour": "for 1 hour",
+      "spell": "until the spell ends"
+    },
+    "timeOfDay": {
+      "dawn": "dawn",
+      "dusk": "dusk",
+      "noon": "noon",
+      "midnight": "midnight"
     },
     "speedMode": {
       "burrow": "Burrow",

@@ -69,6 +69,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Chip | `Chip` in `Controls.tsx` | `as` `toggle`, `link`, `removable`, `static`; `tone` `rule`, `type`, `neutral`, `suggestion`; `layout` `pill`, `tag` | Filter chips, rule chips, Includes and Contents chips, active filters |
 | Dialog | `Dialog.tsx` | `center`, `right`, `bottom` | Recent Searches, the Collection, the phone preview sheet |
 | Floating | `Floating.tsx`, `Popover.tsx` | `click` (popover), `hover` | Filter, Sort, and Type popovers; hover preview; search dropdown; the calculator's Characters library |
+| Combobox | `Combobox.tsx` (`Combobox`, `PickList`, `OptionList`) | strict, `onText`, `suggest` | Every pick of a library entry and every text with usual wordings on the create forms; the rules-text editor's menus |
 | NumberField | `NumberField.tsx` | one | The calculator's party size and levels |
 | PanelHead | `PanelHead.tsx` | eyebrow, title, subtitle, actions, close | Heads of every preview and panel |
 | Card | `Card.tsx` | `library`, `compact`, `rule`, `source` | Library cards, subclass cards, source cards, rules-page cards, hover previews |
@@ -304,7 +305,7 @@ caller styles it.
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
-  `refLabel`, and `tokens` (what `/` offers). Its document is `lib/create/rules-text-schema.ts`, read and written
+  `refLabel`, `tokens` and `snippets` (what `/` offers), and `slotEditor` (what a [slot](create.md#slots)'s chip opens). Its document is `lib/create/rules-text-schema.ts`, read and written
   by `lib/create/markdown-subset.ts`. Menus are `Floating` panels that leave focus in the text. It loads only on
   the style guide and the create pages ([the editor's interaction](create.md#the-rules-text-editor)).
 - **Tabs** (`Tabs.astro`, with progressive
@@ -371,7 +372,7 @@ caller styles it.
   the anchor, on `--z-floating`, and follows the anchor as the page scrolls
   or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
   `click` (a popover) keeps to the room below its anchor (`placement="auto"` opens above it when there is more
-  room there), scrolling on its own up
+  room there, and `placement="cover"` keeps its height and slides over the anchor when it fits on neither side), scrolling on its own up
   to `--popover-width` wide and `--popover-height` high, and takes focus
   itself (`focus={false}` leaves it where it is, for a menu over a text editor), never a field in it, so a phone's keyboard stays down until the
   reader touches one. `hover` (a preview in place) flips above the anchor when
@@ -381,6 +382,12 @@ caller styles it.
   entry's preview is. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
   and the header search's dropdown.
+- **Combobox** (`Combobox.tsx`). A box that shows the choice in force and, while it's used, its options in a
+  `Floating` list under it, narrowed as the reader types (`rankOptions` in `lib/search/search.ts`); arrow keys move, Enter
+  or Tab takes the active one, and Escape closes the list alone. Words that match nothing go back to the choice in force, unless `onText`
+  takes them. With `suggest`, the options are only suggestions: every keystroke is the value, as in a text box.
+  `PickList` is the same box and list for a popover that holds one choice, and `OptionList` the list alone, which the
+  rules-text editor's menus draw.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.

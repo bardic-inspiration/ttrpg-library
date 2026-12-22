@@ -99,7 +99,7 @@ export default function PageForm({
     };
   }, []);
 
-  const setOpen = useCallback((next: string | undefined, opener?: HTMLElement | null) => {
+  const setOpen = useCallback((next: string | undefined, opener?: HTMLElement | null, reason?: 'outside') => {
     if (next !== undefined) {
       if (opener) openerRef.current = opener;
       setOpenState(next);
@@ -111,6 +111,7 @@ export default function PageForm({
     setOpenState(undefined);
     const remembered = openerRef.current;
     openerRef.current = null;
+    if (reason === 'outside') return;
     queueMicrotask(() => {
       const line = closing ? lineTrigger(rootRef.current, closing) : null;
       (line ?? (remembered?.isConnected ? remembered : null))?.focus();
@@ -154,9 +155,10 @@ export default function PageForm({
     }
   }, [open]);
 
+  const own = form.own?.(draft);
   const contextValue = useMemo<PageFormContextValue>(
-    () => ({ open, setOpen, focus, phone, registerCard, records: library ?? [] }),
-    [open, setOpen, focus, phone, registerCard, library],
+    () => ({ open, setOpen, focus, phone, registerCard, records: library ?? [], ...(own && { own }) }),
+    [open, setOpen, focus, phone, registerCard, library, JSON.stringify(own)],
   );
 
   const pageProps: PageProps = {

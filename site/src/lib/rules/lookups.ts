@@ -11,6 +11,8 @@ export interface LookupEntry {
   name: string;
   qualifier?: string;
   noun?: string;
+  /** The top group it sits in, for an equipment primitive or group: `tools`. */
+  root?: string;
   group: boolean;
 }
 
@@ -24,15 +26,23 @@ export interface Lookups {
   equipmentGroup: (id: string) => { name: string } | undefined;
 }
 
-/** The lookup entries of rules data: every primitive, then every group with its root's noun. */
+/** The lookup entries of rules data: every primitive, then every group with its root's noun, each with the root it sits in. */
 export function lookupEntries(rules: RulesData[]): LookupEntry[] {
   const out = new Map<string, LookupEntry>();
   for (const data of rules) {
-    for (const p of data.primitives) out.set(`${p.type}/${p.id}`, { key: `${p.type}/${p.id}`, name: p.name, group: false });
+    const rootOf = (type: string, id: string) => {
+      const tree = data.groups.get(type);
+      let root = tree?.byId.get(id);
+      while (root?.parent !== undefined && tree!.byId.has(root.parent)) root = tree!.byId.get(root.parent);
+      return root;
+    };
+    for (const p of data.primitives) {
+      const root = typeof p.stats.group === 'string' ? rootOf(p.type, p.stats.group) : undefined;
+      out.set(`${p.type}/${p.id}`, { key: `${p.type}/${p.id}`, name: p.name, group: false, ...(root && { root: root.id }) });
+    }
     for (const tree of data.groups.values()) {
       for (const g of tree.groups) {
-        let root = g;
-        while (root.parent !== undefined) root = tree.byId.get(root.parent) ?? root;
+        const root = rootOf(tree.type, g.id) ?? g;
         const key = `${tree.type}/${g.id}`;
         out.set(key, {
           key,
@@ -40,6 +50,7 @@ export function lookupEntries(rules: RulesData[]): LookupEntry[] {
           group: true,
           ...(g.qualifier ? { qualifier: g.qualifier } : {}),
           ...(root.noun ? { noun: root.noun } : {}),
+          root: root.id,
         });
       }
     }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://library5e.com/schemas/skeletons.schema.json",
   "title": "A ruleset's phrase skeletons (docs/rulesets.md#the-ruleset-module)",
-  "description": "rulesets/<ruleset>/skeletons.json: SRD-phrased patterns the create forms' rules-text editor inserts at /. Each text is the markdown subset with {slot:<label>} placeholders the editor turns into fields to fill.",
+  "description": "rulesets/<ruleset>/skeletons.json: SRD-phrased patterns the create forms' rules-text editor inserts at /. Each text is the markdown subset with {slot:<kind>:<label>} placeholders the editor turns into chips to fill (docs/site/create.md#slots).",
   "type": "array",
   "minItems": 1,
   "items": {
@@ -13,7 +13,7 @@
       "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
       "label": { "type": "string", "minLength": 1, "maxLength": 60 },
       "types": { "description": "The entry types whose prose offers it.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
-      "text": { "type": "string", "minLength": 1, "pattern": "\\{slot:[^{}:]+\\}" }
+      "text": { "type": "string", "minLength": 1, "pattern": "\\{slot:[a-z-]+:[^{}:]+\\}" }
     }
   },
   "uniqueItems": true

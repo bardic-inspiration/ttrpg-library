@@ -779,6 +779,16 @@
     --floating-viewport-margin: 12px;
     --floating-gap: 6px;
     --popover-width: var(--size-popover-width);
+    --combobox-mark-room: 1.25em;
+    --combobox-hover-tint: 7%;
+    --combobox-list-height: 16rem;
+    /* The mark on a control that opens a list, drawn from two gradients so it takes the text's colour. */
+    --select-mark: linear-gradient(45deg, transparent 50%, currentcolor 50%), linear-gradient(135deg, currentcolor 50%, transparent 50%);
+    --select-mark-position: right 0.56em top 55%, right 0.24em top 55%;
+    --select-mark-size: 0.34em 0.34em;
+    /* The rules-text editor's chips: the size of their words in a line, and of the × that takes one out. */
+    --rte-chip-size: 0.9em;
+    --rte-chip-remove: 1.35em;
     --popover-height: var(--size-popover-height);
     --popover-radius: var(--radius-filter-popover);
     --popover-border: var(--border-width) solid var(--color-rule-strong);
@@ -1109,7 +1119,7 @@
     --create-neighbours-flow: row;
     --create-label-width: 7rem;
     --create-label-align: start;
-    --create-prose-min: 20rem;
+    --slot-number-width: 5rem;
     --create-name-basis: 20rem;
     --create-name-size: var(--title-page);
     --create-gap: var(--space-m);
@@ -1121,8 +1131,19 @@
     --create-line-radius: var(--radius-tag);
     --create-line-pad: var(--space-3xs);
     --create-line-open-tint: 7%;
-    --create-card-radius: var(--radius-popover);
-    --create-card-shadow: var(--shadow-float);
+    --create-card-width: 38rem;
+    --create-card-min: 16rem;
+    --create-card-sheet-max: 90dvb;
+    --create-chip-pad: 0.1rem;
+    --create-chip-size: 0.95em;
+    --create-remove-size: 0.8rem;
+    /* The most controls a list's row lines up, its × included. */
+    --create-row-columns: 5;
+    /* A card's labels sit beside their controls and its rows line up; on a phone, labels go over them and rows wrap. */
+    --create-field-columns: max-content minmax(0, 1fr);
+    --create-field-display: contents;
+    --create-row-display: grid;
+    --create-row-controls: contents;
     --create-cell-width: 6ch;
     --create-cell-min: 2ch;
     --suggest-strip-height: 0.75rem;
@@ -1134,6 +1155,10 @@
   @media (width <= 51.25rem) {
     :root {
       --create-page-columns: minmax(0, 1fr);
+      --create-field-columns: minmax(0, 1fr);
+      --create-field-display: flex;
+      --create-row-display: flex;
+      --create-row-controls: flex;
       --create-name-basis: 6rem;
       --create-name-size: var(--font-size-2);
       --create-gap: var(--space-xs);

@@ -9,6 +9,33 @@ export const read = (...path: string[]): unknown => JSON.parse(readFileSync(join
 
 export const RULESET = 'dnd-5e-2024';
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+/** Picks an option of a combobox as its user does: types its name and presses Enter. */
+export async function pickOption(box: HTMLInputElement, name: string): Promise<void> {
+  box.focus();
+  box.value = name;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  await settle();
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  await settle();
+}
+
+/** The options a combobox offers, by name, with nothing typed. */
+export async function offeredBy(box: HTMLInputElement): Promise<{ options: string[]; groups: string[] }> {
+  box.focus();
+  box.click();
+  await settle();
+  const list = document.getElementById(box.getAttribute('aria-controls')!);
+  const found = {
+    options: [...(list?.querySelectorAll('[role="option"]') ?? [])].map((o) => o.textContent ?? ''),
+    groups: [...(list?.querySelectorAll('.option-list__group') ?? [])].map((g) => g.textContent ?? ''),
+  };
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  await settle();
+  return found;
+}
+
 export const set1 = read('tests/fixtures/create/set-1.json') as { ruleset: string; ids: Record<string, string[]> };
 
 /** The set-1 fixtures, as the library's files have them. */

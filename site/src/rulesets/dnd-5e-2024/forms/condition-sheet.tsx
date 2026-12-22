@@ -3,6 +3,7 @@
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
+import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
@@ -46,22 +47,24 @@ export default function ConditionSheet({ draft, onChange }: PageProps) {
             )
           }
           render={(item, i, update) => (
-            <>
+            <Fields>
+              <Field label="Name">
+                <EditText
+                  label={`Effect ${i + 1} name`}
+                  path={`effects.${i}.name`}
+                  value={item.name}
+                  placeholder="with no final period"
+                  onChange={(name) => update({ ...item, name: name ?? '' })}
+                />
+              </Field>
               <EditText
-                label={`Effect ${i + 1} name`}
-                path={`effects.${i}.name`}
-                value={item.name}
-                placeholder="Effect name (no final period)"
-                onChange={(name) => update({ ...item, name: name ?? '' })}
-              />
-              <EditText
-                label={`Effect ${i + 1} text`}
+                label="Text"
                 path={`effects.${i}.text`}
                 prose
                 value={item.text}
                 onChange={(text) => update({ ...item, text: text ?? '' })}
               />
-            </>
+            </Fields>
           )}
         />
       </div>

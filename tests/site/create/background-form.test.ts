@@ -16,7 +16,7 @@ import { draftProblems } from '#site/lib/create/problems.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import backgroundForm, { controlOf } from '#site/rulesets/dnd-5e-2024/forms/background.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { checkBundle, read, RULESET } from './helpers.ts';
+import { checkBundle, read, RULESET, offeredBy, pickOption } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -45,9 +45,9 @@ const META: DraftMeta = {
 };
 
 const LIBRARY = [
-  { type: 'feat', id: 'alert', name: 'Alert', facets: { category: 'origin' } },
-  { type: 'feat', id: 'grappler', name: 'Grappler', facets: { category: 'general' } },
-  { type: 'feat', id: 'magic-initiate', name: 'Magic Initiate', facets: { category: 'origin' } },
+  { type: 'feat', id: 'alert', name: 'Alert', facets: { 'stats.category': 'origin' } },
+  { type: 'feat', id: 'grappler', name: 'Grappler', facets: { 'stats.category': 'general' } },
+  { type: 'feat', id: 'magic-initiate', name: 'Magic Initiate', facets: { 'stats.category': 'origin' } },
   { type: 'equipment', id: 'calligraphers-supplies', name: "Calligrapher's Supplies" },
   { type: 'equipment', id: 'gaming-set', name: 'Gaming Set' },
   { type: 'equipment', id: 'book', name: 'Book' },
@@ -104,12 +104,9 @@ describe('background page form', () => {
     // Open Feat card: origin feats appear before other feats.
     el.querySelector<HTMLButtonElement>('[data-control-path="feat"]')!.click();
     await flush();
-    const featSelect = el.querySelector<HTMLSelectElement>('[data-control-path="feat.ref"]')!;
-    const groups = Array.from(featSelect.querySelectorAll('optgroup')).map((g) => g.label);
-    expect(groups).toEqual(['Origin Feats', 'Other Feats']);
-    featSelect.value = 'feat/alert';
-    featSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
+    const featBox = el.querySelector<HTMLInputElement>('[data-control-path="feat.ref"]')!;
+    expect(await offeredBy(featBox)).toEqual({ options: ['Alert', 'Magic Initiate', 'Grappler'], groups: ['Origin Feats', 'Other Feats'] });
+    await pickOption(featBox, 'Alert');
     expect((latest.stats as BackgroundStats).feat).toEqual({ ref: 'feat/alert' });
 
     // Open Skills card and click 3 skills: only 2 stick.
@@ -126,10 +123,7 @@ describe('background page form', () => {
     // Open Tool card, pick a tool, and toggle "Choose one kind" on then off.
     el.querySelector<HTMLButtonElement>('[data-control-path="tool"]')!.click();
     await flush();
-    const toolSelect = el.querySelector<HTMLSelectElement>('[data-control-path="tool.ref"]')!;
-    toolSelect.value = 'equipment/gaming-set';
-    toolSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
+    await pickOption(el.querySelector<HTMLInputElement>('[data-control-path="tool.ref"]')!, 'Gaming Set');
     const chooseBtn = el.querySelector<HTMLButtonElement>('[data-control-path="tool.choose"]')!;
     chooseBtn.click();
     await flush();

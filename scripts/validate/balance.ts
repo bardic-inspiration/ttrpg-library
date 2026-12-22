@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PROJECT_ROOT, readJson } from './schema.ts';
 import { formatErrors, newAjv } from '#lib/check/schema.ts';
+import { parseSlot, SLOT_KINDS, SLOT_TOKEN } from '#lib/slots.ts';
 import type { FileIssue } from './library.ts';
 
 let validator: ReturnType<ReturnType<typeof newAjv>['compile']> | undefined;
@@ -58,9 +59,12 @@ export async function skeletonProblems(data: unknown): Promise<string[]> {
   if (!skeletonValidator(data)) return formatErrors(skeletonValidator.errors);
   const ids = new Set<string>();
   const problems: string[] = [];
-  (data as { id: string }[]).forEach((row, i) => {
+  (data as { id: string; text: string }[]).forEach((row, i) => {
     if (ids.has(row.id)) problems.push(`[${i}].id: "${row.id}" is used twice`);
     ids.add(row.id);
+    for (const [raw, body] of row.text.matchAll(SLOT_TOKEN)) {
+      if (!parseSlot(body!)) problems.push(`[${i}].text: ${raw} isn't {slot:<kind>:<label>} with one of the kinds ${SLOT_KINDS.join(', ')}`);
+    }
   });
   return problems;
 }

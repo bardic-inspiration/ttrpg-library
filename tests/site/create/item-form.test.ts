@@ -160,8 +160,8 @@ describe('one-variant rarity', () => {
   });
 });
 
-describe('spell links in the Stat blocks panel', () => {
-  it('renders each item spell as a link that opens the Spells card on that spell', () => {
+describe('the item’s spells and margin', () => {
+  it('opens the Spells card on the spell a problem names', () => {
     const draft = {
       ...form.blank!(),
       name: 'Wand of Testing',
@@ -174,40 +174,16 @@ describe('spell links in the Stat blocks panel', () => {
         ],
       },
     };
-    const focus = vi.fn();
-    const vnode = ItemStatBlocksMargin({
-      draft,
-      onChange: () => {},
-      library: [{ type: 'spell', id: 'fireball', name: 'Fireball' }],
-      focus,
-      open: undefined,
-    });
-    const html = renderToString(vnode);
-    expect(html).toContain('Fireball, 3 charges');
-    expect(html).toContain('Light, 1 charge');
-
-    // Find the rendered spell link buttons and invoke their onClick handlers.
-    const findButtons = (node: any): any[] => {
-      if (!node || typeof node !== 'object') return [];
-      if (Array.isArray(node)) return node.flatMap(findButtons);
-      const out = node.props?.variant === 'link' ? [node] : [];
-      return [...out, ...findButtons(node.props?.children)];
-    };
-    const links = findButtons(vnode);
-    expect(links).toHaveLength(2);
-    links[0].props.onClick();
-    links[1].props.onClick();
-    expect(focus).toHaveBeenNthCalledWith(1, 'spells.0');
-    expect(focus).toHaveBeenNthCalledWith(2, 'spells.1');
-
-    // Verify ItemSheet renders spells.0 and spells.1 inside the open Spells card.
+    const library = [{ type: 'spell', id: 'fireball', name: 'Fireball' }];
+    expect(controlOf('stats.spells[1].spell: required')).toBe('spells.1');
     const sheetHtml = renderToString(
       h(
         PageFormContext.Provider,
-        { value: { open: 'spells', setOpen: () => {}, focus, phone: false, registerCard: () => () => {}, records: [] } },
-        h(ItemSheet, { draft, onChange: () => {}, library: [{ type: 'spell', id: 'fireball', name: 'Fireball' }], focus, open: 'spells' }),
+        { value: { open: 'spells', setOpen: () => {}, focus: () => {}, phone: false, registerCard: () => () => {}, records: [] } },
+        h(ItemSheet, { draft, onChange: () => {}, library, focus: () => {}, open: 'spells' }),
       ),
     );
+    expect(sheetHtml).toContain('Fireball, 3 charges; Light, 1 charge');
     expect(sheetHtml).toContain('data-control-path="spells.0"');
     expect(sheetHtml).toContain('data-control-path="spells.1"');
   });
@@ -215,7 +191,7 @@ describe('spell links in the Stat blocks panel', () => {
   it('renders modifiers in the Rules data margin', () => {
     const draft = form.toDraft(weapon);
     const html = renderToString(h(ItemModifiersMargin, { draft, onChange: () => {}, library: [], focus: () => {}, open: undefined }));
-    expect(html).toContain('Attack roll bonus');
+    expect(html).toContain('Attack roll bonus, +1 to +3 by variant');
   });
 });
 

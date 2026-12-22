@@ -15,6 +15,7 @@ export interface ComboboxInputProps {
   /** Whether the listbox shows; a dialog's always does. */
   expanded?: boolean;
   onFocus?: () => void;
+  onClick?: () => void;
   onBlur?: (event: FocusEvent) => void;
   /** Other attributes for the input, such as a data marker. */
   attrs?: Record<string, string>;
@@ -33,6 +34,7 @@ export function ComboboxInput({
   onKeyDown,
   expanded = true,
   onFocus,
+  onClick,
   onBlur,
   attrs,
 }: ComboboxInputProps) {
@@ -53,6 +55,7 @@ export function ComboboxInput({
       onInput={(e) => onInput((e.currentTarget as HTMLInputElement).value)}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
+      onClick={onClick}
       onBlur={onBlur}
       {...attrs}
     />

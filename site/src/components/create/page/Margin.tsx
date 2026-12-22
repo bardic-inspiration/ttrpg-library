@@ -5,6 +5,7 @@ import type { Issue } from '#lib/check/index.ts';
 import type { Draft } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Count from '#site/components/shared/Count.tsx';
+import { problemText } from '#site/components/create/problem-text.ts';
 import AuthorField, { type AuthorFieldProps } from '../AuthorField.tsx';
 import EditText from './EditText.tsx';
 
@@ -45,7 +46,7 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
             {problems.map((issue, index) => (
               <li key={index} data-level={issue.level}>
                 <Button variant="link" class="page-margin__problem" onClick={() => onProblemClick(issue)}>
-                  {issue.message}
+                  {problemText(issue.message)}
                 </Button>
               </li>
             ))}
@@ -57,9 +58,10 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
         <h2 class="page-margin__heading" id="page-margin-entry">Entry</h2>
         <div class="page-margin__fields">
           <div class="page-margin__field">
-            <span class="page-margin__label">Summary</span>
+            <span class="page-field__label" aria-hidden="true">Summary</span>
             <EditText
               label="Summary"
+              wrap
               path="summary"
               value={draft.summary}
               placeholder="One-line summary"

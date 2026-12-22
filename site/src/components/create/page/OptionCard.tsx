@@ -4,6 +4,8 @@ import type { ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-op
 import { OPTION_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { ToggleChip } from './Chips.tsx';
 import EditText from './EditText.tsx';
+import { Field, Fields } from './Field.tsx';
+import SuggestText from './SuggestText.tsx';
 
 export interface OptionCardProps {
   /** The option's card path, such as `optionLists.0.options.2`; its controls are `<path>.name`, `<path>.text`, and so on. */
@@ -11,6 +13,9 @@ export interface OptionCardProps {
   option: ClassOptionDraft;
   onChange: (next: ClassOptionDraft) => void;
 }
+
+/** The costs the SRD's options print. */
+const COSTS = ['1 Sorcery Point', '2 Sorcery Points', '3 Sorcery Points'];
 
 const OPTION_PARTS = ['name', 'prerequisite', 'cost', 'text', 'repeatable'] as const;
 
@@ -45,29 +50,38 @@ export default function OptionCard({ path, option, onChange }: OptionCardProps) 
   const repeatable = option.stats.repeatable !== undefined;
 
   return (
-    <div class="page-option-card flow">
-      <EditText label="Option name" path={`${path}.name`} value={option.name} placeholder="Option name" onChange={(name) => onChange({ ...option, name: name ?? '' })} />
+    <Fields class="page-option-card">
+      <Field label="Name">
+        <EditText label="Option name" path={`${path}.name`} value={option.name} placeholder="Option name" onChange={(name) => onChange({ ...option, name: name ?? '' })} />
+      </Field>
+      <Field label="Cost">
+        <SuggestText label="Cost" path={`${path}.cost`} value={option.stats.cost} options={COSTS} placeholder="none" onChange={(value) => setPart('cost', value)} />
+      </Field>
       <EditText label="Prerequisite" path={`${path}.prerequisite`} value={option.stats.prerequisite} prose onChange={(value) => setPart('prerequisite', value)} />
-      <EditText label="Cost" path={`${path}.cost`} value={option.stats.cost} placeholder="Cost" onChange={(value) => setPart('cost', value)} />
-      <EditText label="Option text" path={`${path}.text`} value={option.stats.text} prose onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />
-      <ToggleChip
-        label={OPTION_REPEATABLE}
-        path={`${path}.repeatable-toggle`}
-        value={repeatable}
-        onChange={(on) => {
-          const { repeatable: _repeatable, ...rest } = option.stats;
-          onChange({ ...option, stats: on ? { ...rest, repeatable: '' } : rest });
-        }}
-      />
-      {repeatable && (
-        <EditText
-          label="Repeatable text"
-          path={`${path}.repeatable`}
-          value={option.stats.repeatable}
-          prose
-          onChange={(value) => onChange({ ...option, stats: { ...option.stats, repeatable: value ?? '' } })}
-        />
-      )}
-    </div>
+      <EditText label="Text" path={`${path}.text`} value={option.stats.text} prose onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />
+      <Field label="More" stacked>
+        <span>
+          <ToggleChip
+            label={OPTION_REPEATABLE}
+            path={`${path}.repeatable-toggle`}
+            value={repeatable}
+            onChange={(on) => {
+              const { repeatable: _repeatable, ...rest } = option.stats;
+              onChange({ ...option, stats: on ? { ...rest, repeatable: '' } : rest });
+            }}
+          />
+        </span>
+        {repeatable && (
+          <EditText
+            label={OPTION_REPEATABLE}
+            hideLabel
+            path={`${path}.repeatable`}
+            value={option.stats.repeatable}
+            prose
+            onChange={(value) => onChange({ ...option, stats: { ...option.stats, repeatable: value ?? '' } })}
+          />
+        )}
+      </Field>
+    </Fields>
   );
 }

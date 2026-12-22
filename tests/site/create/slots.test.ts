@@ -1,0 +1,144 @@
+// @vitest-environment happy-dom
+// Slots (docs/site/create.md#slots): each kind writes text its entry type can hold, a filled slot leads to the next, and the validator
+// refuses one left open.
+import { afterEach, describe, expect, it } from 'vitest';
+import { h, render } from 'preact';
+import { useState } from 'preact/hooks';
+import { contextFromBundle } from '#lib/check/bundle.ts';
+import { checkEntry } from '#lib/check/index.ts';
+import type { Registry } from '#lib/registry.ts';
+import { openSlots, parseSlot, SLOT_KINDS } from '#lib/slots.ts';
+import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { findTokens } from '#rulesets/dnd-5e-2024/tokens.ts';
+import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
+import RulesField from '#site/components/create/RulesField.tsx';
+import { mentionFinder, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
+import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { areaText, slotSpecs, type SlotSpec } from '#site/lib/create/slots.ts';
+import type { Entry } from '#site/lib/data/library.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
+import { loadRules } from '#site/lib/rules/data.ts';
+import { lookupEntries } from '#site/lib/rules/lookups.ts';
+import { checkBundle, read, RULESET } from './helpers.ts';
+
+const rules = lookupEntries(loadRules().filter((r) => r.ruleset === RULESET));
+const skeletons = read('rulesets', RULESET, 'skeletons.json') as Skeleton[];
+const context = contextFromBundle(checkBundle(), ruleset, read('config/types.json') as Registry, new Set());
+const keys = new Set(rules.map((rule) => rule.key));
+
+/** Every text a slot of this spec writes from its list, or from its fields as they start. */
+const written = (spec: SlotSpec): string[] => (spec.control === 'pick' ? spec.options.map((o) => o.text) : spec.control === 'form' ? [spec.text(spec.start)] : []);
+
+describe('what each kind of slot writes', () => {
+  it.each(['spell', 'item', 'creature', 'feat'])('is text a %s’s prose can hold', (type) => {
+    const specs = slotSpecs({ type, rules });
+    expect(Object.keys(specs).sort()).toEqual([...SLOT_KINDS].sort());
+    for (const kind of SLOT_KINDS) {
+      for (const text of written(specs[kind])) {
+        const tokens = findTokens(text, tables);
+        // Only a creature's prose reads the ruleset's tokens.
+        if (type === 'creature') expect(tokens.filter((t) => t.error), `${kind}: ${text}`).toEqual([]);
+        else expect(tokens, `${kind}: ${text}`).toEqual([]);
+        for (const [, key] of text.matchAll(/\{ref:([^{}]+)\}/g)) expect(keys.has(key!), `${kind}: ${key}`).toBe(true);
+      }
+    }
+  });
+
+  it('gives a creature’s damage as a token its sheet derives, and a spell’s as words', () => {
+    const damage = (type: string) => slotSpecs({ type, rules }).damage as Extract<SlotSpec, { control: 'form' }>;
+    expect(damage('creature').text({ dice: '2d6', ability: 'str', type: 'slashing' })).toBe('{dmg:2d6+str:slashing}');
+    expect(damage('spell').text({ dice: '8d6', type: 'fire' })).toBe('8d6 Fire damage');
+  });
+
+  it('words an area by its shape', () => {
+    expect(areaText('sphere', 20, 0, 'Sphere')).toBe('a 20-foot-radius Sphere');
+    expect(areaText('cone', 80, 0, 'Cone')).toBe('an 80-foot Cone');
+    expect(areaText('line', 100, 5, 'Line')).toBe('a 100-foot-long, 5-foot-wide Line');
+    expect(areaText('cylinder', 10, 40, 'Cylinder')).toBe('a 10-foot-radius, 40-foot-high Cylinder');
+  });
+});
+
+describe('a slot left open', () => {
+  const spell = read('content', RULESET, 'spell', 'silverflare.json') as Entry;
+  it('is a problem in any entry', () => {
+    const open = { ...spell, stats: { ...(spell.stats as object), effect: 'Make a {slot:ability:Ability} save.' } };
+    expect(checkEntry(spell, context).filter((i) => i.level === 'error')).toEqual([]);
+    expect(checkEntry(open, context).map((i) => i.message)).toEqual(['stats.effect: the "Ability" slot is still to fill']);
+  });
+
+  it('is named by its label, whatever its kind', () => {
+    expect(openSlots('A {slot:area:Area} and {slot:nonsense:Thing}, not {ref:condition/prone}.')).toEqual(['Area', 'Thing']);
+    expect(parseSlot('slot:nonsense:Thing')).toBeUndefined();
+  });
+
+  it('prints as its label on a line of the sheet', () => {
+    expect(renderInlineMarkdown('Make a {slot:ability:Ability} save.')).toBe('Make a <span class="text-slot">‹Ability›</span> save.');
+  });
+});
+
+describe('filling slots', () => {
+  let root: HTMLDivElement | undefined;
+  afterEach(() => {
+    if (root) render(null, root);
+    root?.remove();
+    root = undefined;
+  });
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it('opens the first slot’s own control, and each filled slot opens the next', async () => {
+    const env: EditorEnv = {
+      type: 'spell',
+      tokens: [],
+      refs: (q) => refChoices(q, [], rules),
+      refLabel: refNames([], rules),
+      textRefs: textRefs([], rules, RULESET),
+      mentions: mentionFinder([]),
+      snippets: snippetsFor(skeletons, 'spell'),
+      slots: slotSpecs({ type: 'spell', rules }),
+    };
+    let latest = 'A target must make {slot:ability:Ability} save or have the {slot:condition:Condition} condition, taking {slot:damage:Damage}.';
+    function Harness() {
+      const [value, setValue] = useState(latest);
+      latest = value;
+      return h(EditorEnvContext.Provider, { value: env }, h(RulesField, { label: 'Effect', value, onChange: (next) => setValue(next ?? '') }));
+    }
+    root = document.createElement('div');
+    document.body.append(root);
+    render(h(Harness, {}), root);
+    await flush();
+    const el = root;
+    expect(el.querySelector('.rte__slots')?.textContent).toBe('3 to fill');
+    el.querySelector<HTMLElement>('.rte-chip--slot .rte-chip__words')!.click();
+    await flush();
+
+    const box = () => el.querySelector<HTMLInputElement>('.rte-menu--chip input')!;
+    const type = async (text: string) => {
+      box().value = text;
+      box().dispatchEvent(new Event('input', { bubbles: true }));
+      await flush();
+    };
+    const enter = async () => {
+      box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      await flush();
+    };
+    expect(box().getAttribute('aria-label')).toBe('Ability');
+    expect(document.activeElement).toBe(box());
+    await type('dex');
+    await enter();
+    expect(latest).toContain('make Dexterity save');
+
+    expect(box().getAttribute('aria-label')).toBe('Condition');
+    await type('poi');
+    await enter();
+    expect(latest).toContain('the {ref:condition/poisoned} condition');
+
+    // A whole roll typed into the first box sets the die too.
+    expect(box().getAttribute('aria-label')).toBe('Dice: number of dice');
+    await type('10d10');
+    el.querySelector<HTMLFormElement>('.slot-editor')!.requestSubmit();
+    await flush();
+    expect(latest).toBe('A target must make Dexterity save or have the {ref:condition/poisoned} condition, taking 10d10 Fire damage.');
+    expect(el.querySelector('.rte-menu--chip')).toBeNull();
+    expect(el.querySelector('.rte__slots')).toBeNull();
+  });
+});

@@ -1,10 +1,11 @@
 // Text-field checks for every type (docs/content-model.md#text-fields, docs/licensing.md, docs/content-model.md#validation "All types"):
-// the markdown subset, its pipe tables, and the blocklist.
+// the markdown subset, its pipe tables, its slots, and the blocklist.
 
 import { Lexer, type Token, type Tokens } from 'marked';
 import { tableTitleAt } from '#lib/table-title.ts';
 import { splitDirectives } from '#lib/directives/parse.ts';
 import { directive } from '#lib/directives/registry.ts';
+import { openSlots } from '#lib/slots.ts';
 import type { TermMatcher } from '#lib/text.ts';
 
 /**
@@ -113,6 +114,8 @@ function checkMarkdownPart(path: string, text: string): string[] {
         `${path}: ${name} is not allowed; text fields use only paragraphs, **bold**, *italic*, lists, line breaks, and pipe tables`,
     ),
     ...tableViolations(text).map((problem) => `${path}: ${problem}`),
+    // A phrase's slot (docs/site/create.md#slots) is a value the author still owes.
+    ...openSlots(text).map((label) => `${path}: the "${label}" slot is still to fill`),
   ];
 }
 

@@ -199,17 +199,29 @@ describe('species sheet UI', () => {
     const el = mount(h(Harness, null));
 
     // Add second size
-    const addSizeBtn = el.querySelector<HTMLButtonElement>('button[aria-label="Add a second size option"]');
+    const secondSize = () => [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === '+ Second size');
+    const addSizeBtn = secondSize();
     expect(addSizeBtn).toBeTruthy();
     addSizeBtn!.click();
     await flush();
     expect((latest.stats as SpeciesStats).sizes).toHaveLength(2);
-    // Two at most: "Add a second size option" is gone
-    expect(el.querySelector('button[aria-label="Add a second size option"]')).toBeNull();
+    // Two at most: "+ Second size" is gone
+    expect(secondSize()).toBeUndefined();
+
+    // A height is a range, written as the SRD words it.
+    const step = async (part: string, key: string) => {
+      el.querySelector<HTMLElement>(`[aria-label="Height 1: ${part}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await flush();
+    };
+    await step('most', 'ArrowUp');
+    expect((latest.stats as SpeciesStats).sizes[0]!.height).toBe('about 5–7 feet tall');
+    await step('most', 'ArrowDown');
+    await step('most', 'ArrowDown');
+    expect((latest.stats as SpeciesStats).sizes[0]!.height).toBe('about 5 feet tall');
 
     // Clicking the trait problem opens its editor card (with no id field)
     const problemBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-      b.textContent?.includes('Barkskin: stats.text'),
+      b.textContent?.includes('Barkskin, text'),
     );
     expect(problemBtn).toBeTruthy();
     problemBtn!.click();

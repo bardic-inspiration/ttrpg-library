@@ -137,6 +137,17 @@ export function matchRank(name: string, foldedQuery: string): number {
   return -1;
 }
 
+/** The options whose label `query` finds, best match first and then as given; every option for a blank query. */
+export function rankOptions<T extends { label: string }>(options: readonly T[], query: string): T[] {
+  const q = fold(query.trim());
+  if (!q) return [...options];
+  return options
+    .map((option, at) => ({ option, at, rank: matchRank(option.label, q) }))
+    .filter((found) => found.rank !== -1)
+    .sort((a, b) => a.rank - b.rank || a.at - b.at)
+    .map((found) => found.option);
+}
+
 /**
  * Finds the slice of `name` to underline for `query` (accent- and case-insensitive).
  * Prefers a direct substring match, falling back to the first matching query word.

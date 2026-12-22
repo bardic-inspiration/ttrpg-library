@@ -2,6 +2,8 @@
 @layer components {
   .page-form {
     --create-accent: var(--accent);
+    /* A chip that's on, and a label, take the type's colour, as the rest of its sheet does. */
+    --chip-pressed-bg: var(--create-accent);
 
     display: grid;
     grid-template-columns: var(--create-page-columns);
@@ -36,9 +38,19 @@
     field-sizing: content;
   }
 
-  .page-edit-text:hover,
+  .page-edit-text:not(.page-edit-text--prose):hover,
   .page-list-pick:hover {
-    background: color-mix(in srgb, var(--color-focus) var(--create-line-open-tint), transparent);
+    background-color: color-mix(in srgb, var(--color-focus) var(--create-line-open-tint), transparent);
+  }
+
+  /* A long line wraps: a text area as tall as its words. */
+  .page-edit-text--wrap {
+    display: inline-block;
+    vertical-align: bottom;
+    min-block-size: 0;
+    line-height: inherit;
+    resize: none;
+    overflow: hidden;
   }
 
   .page-edit-text::placeholder {
@@ -65,12 +77,28 @@
 
   .page-list-pick {
     font: inherit;
+    line-height: inherit;
     color: inherit;
-    background: transparent;
+    background-color: transparent;
     border: none;
     border-bottom: var(--border-width) dotted var(--color-control-border);
-    padding: 0 var(--space-3xs);
+    border-radius: 0;
+    padding: 0 var(--combobox-mark-room) 0 var(--space-3xs);
+    max-inline-size: 100%;
+    /* As wide as the choice in force, not the longest one. */
+    field-sizing: content;
+    appearance: none;
+    background-image: var(--select-mark);
+    background-position: var(--select-mark-position);
+    background-size: var(--select-mark-size);
+    background-repeat: no-repeat;
     cursor: pointer;
+  }
+
+  .page-list-pick > * {
+    background: var(--color-sheet);
+    color: var(--color-text);
+    font-style: normal;
   }
 
   .page-list-pick:focus-visible {
@@ -99,20 +127,49 @@
     border-bottom-color: var(--create-accent);
   }
 
+  /* Typing in a number keeps its place on the line: the same box, as wide as what's typed. */
   .page-scrub--editing {
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--create-accent);
-    border-radius: var(--radius-control);
+    background: transparent;
+    border: none;
+    border-bottom: var(--border-width) dotted var(--create-accent);
+    border-radius: 0;
     cursor: text;
     user-select: text;
     touch-action: auto;
-    inline-size: var(--create-label-width);
+    field-sizing: content;
+    min-inline-size: var(--create-cell-min);
+  }
+
+  @supports not (field-sizing: content) {
+    .page-scrub--editing {
+      inline-size: var(--create-cell-width);
+    }
+  }
+
+  /* Dice: how many, which die, and what's added. */
+  .page-dice {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-edit-text.page-dice__box {
+    min-inline-size: var(--create-cell-min);
+    text-align: center;
   }
 
   /* Chips. */
   .page-cycle-chip {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
+  }
+
+  /* A chip on the sheet is little taller than the text beside it, and upright in the italic type line. */
+  .page-form .chip:not(.rte-chip) {
+    padding-block: var(--create-chip-pad);
+    font-style: normal;
+    font-size: var(--create-chip-size);
   }
 
   .page-ability-chips {
@@ -156,10 +213,12 @@
     border-radius: var(--create-line-radius);
     font: inherit;
     color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
     white-space: normal;
   }
 
-  /* In running text the line has no box of its own: its button sits in the text, and its open card takes a line under it. */
+  /* In running text the line has no box of its own: its button sits in the text. */
   .page-line--inline {
     display: contents;
   }
@@ -167,7 +226,9 @@
   .page-line--inline > .page-line__trigger {
     display: inline;
     inline-size: auto;
-    margin-inline: 0;
+    margin-inline: calc(-1 * var(--create-line-pad));
+    text-decoration: underline dotted var(--color-control-border);
+    text-underline-offset: var(--space-3xs);
   }
 
   .page-line > .page-line__trigger:hover:not(:disabled) {
@@ -192,17 +253,41 @@
     min-inline-size: 0;
   }
 
-  .page-editor-card {
+  /* The card is a Floating popover over the page, as wide as its fields need; one that holds an editor is as wide as prose. */
+  .floating--popover.page-editor-card {
     background: var(--color-sheet);
-    border: var(--border-width) solid var(--color-rule-strong);
-    border-radius: var(--create-card-radius);
-    box-shadow: var(--create-card-shadow);
     padding: var(--space-s);
-    font-family: var(--font-body);
-    font-style: normal;
-    display: flex;
-    flex-direction: column;
     gap: var(--space-s);
+    min-inline-size: var(--create-card-min);
+    max-inline-size: min(var(--create-card-width), calc(100vw - var(--space-l)));
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-style: normal;
+    text-align: start;
+    white-space: normal;
+
+    &:has(.rte) {
+      inline-size: var(--create-card-width);
+    }
+  }
+
+  /* A card in the type line or a table's head keeps its own type, not theirs. */
+  .page-line > :is(.page-editor-card, .page-card-dialog) {
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-style: normal;
+    font-weight: var(--font-weight-body);
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+  }
+
+  /* On a phone the card's sheet is as tall as its fields. */
+  .dialog.page-card-dialog {
+    inset-block-start: auto;
+    block-size: auto;
+    max-block-size: var(--create-card-sheet-max);
   }
 
   .page-editor-card__body {
@@ -223,6 +308,137 @@
     align-items: center;
     gap: var(--space-2xs);
     margin-inline-end: auto;
+    margin-inline-start: calc(-1 * var(--space-2xs));
+
+    & > .button:not(.button--icon) {
+      padding-inline: var(--space-2xs);
+    }
+  }
+
+  /* The fields of a card: labels in one column, controls in the other, and a stacked field across both. In the margin, and on a
+     phone, each label sits over its control. */
+  .page-fields {
+    display: grid;
+    grid-template-columns: var(--create-field-columns);
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-s);
+    inline-size: 100%;
+  }
+
+  .page-field {
+    display: var(--create-field-display);
+    flex-direction: column;
+    gap: var(--space-3xs);
+
+    &[data-stacked] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3xs);
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+  }
+
+  .page-fields > .page-edit-text--prose,
+  .page-fields > .page-rules-data {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .page-field__control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .page-field[data-stacked] > .page-field__control {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .page-margin .page-field:not(.page-editor-card *) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    grid-column: 1 / -1;
+  }
+
+  /* A list: an item a row, its controls and its × lined up with the rows around it, and its add under them. */
+  .page-rows {
+    display: grid;
+    grid-template-columns: repeat(var(--create-row-columns), minmax(0, max-content));
+    justify-content: start;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+    min-inline-size: 0;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > .page-line,
+    & > .page-row-block {
+      justify-self: stretch;
+    }
+  }
+
+  .page-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .page-rows > .page-row {
+    display: var(--create-row-display);
+    grid-template-columns: subgrid;
+
+    & > .page-row__controls {
+      display: var(--create-row-controls);
+    }
+  }
+
+  /* An item of more than one row. */
+  .page-row-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .page-row-block + .page-row-block {
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-2xs);
+  }
+
+  .page-row__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  /* The × that takes out a row, a part, or a value: small, and the same everywhere. */
+  .button.page-remove {
+    align-self: center;
+    flex: none;
+    inline-size: var(--space-m);
+    block-size: var(--space-m);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+
+    & > .icon {
+      inline-size: var(--create-remove-size);
+      block-size: var(--create-remove-size);
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--color-text);
+    }
   }
 
   /* Fields inside a card, and the rows and notes the sheets set inline. */
@@ -239,15 +455,6 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-2xs) var(--space-xs);
-  }
-
-  .page-card-label {
-    font-family: var(--font-ui);
-    font-size: var(--label-size-sm);
-    font-weight: var(--label-weight);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--label-color);
   }
 
   .page-inline-note {
@@ -269,6 +476,22 @@
     }
   }
 
+  /* A column's heading that opens a card reads as the headings beside it. */
+  .page-form__sheet .data-table thead .page-line__trigger {
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* A link in a cell is as tall as its text, so every row is. */
+  .page-form__sheet .data-table .button--link {
+    block-size: auto;
+  }
+
+  /* A section's parts, its adds included, keep the same room between them. */
+  .page-form__sheet .statblock-section > * + * {
+    margin-block-start: var(--space-2xs);
+  }
+
   /* A wide table scrolls in its own box; its first column stays in view so each row keeps its level or name. */
   .page-form__sheet .data-table :is(tbody th, tbody td):first-child {
     position: sticky;
@@ -282,27 +505,6 @@
     z-index: 1;
   }
 
-  /* A starting-equipment option's card: a row per item, its adds, and the gold. */
-  .page-starting-equipment__items {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-  }
-
-  .page-starting-equipment__row,
-  .page-starting-equipment__adds,
-  .page-starting-equipment__gp {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2xs) var(--space-xs);
-  }
-
-  .page-starting-equipment__count .page-edit-text,
-  .page-starting-equipment__gp .page-edit-text {
-    inline-size: var(--create-cell-width);
-  }
-
   /* Repeating entry list and ghost add. */
   .page-entry-list {
     display: flex;
@@ -310,9 +512,34 @@
     gap: var(--space-xs);
   }
 
-  .page-ghost-add {
-    align-self: flex-start;
+  /* A faint add: its words sit where the part would print, whatever room its button takes around them. */
+  .button.page-ghost-add {
+    align-self: baseline;
+    flex: none;
+    block-size: auto;
+    min-block-size: var(--space-m);
+    padding-inline: var(--space-2xs);
+    margin-inline: calc(-1 * var(--space-2xs));
     color: var(--color-text-muted);
+  }
+
+  /* Adds that sit together on one line. */
+  .page-adds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-m);
+  }
+
+  /* The sheet's lines: each label on its value's baseline, with the same room between them whatever the value is. */
+  .page-form__sheet .facts[data-layout='lines'] {
+    align-items: baseline;
+    row-gap: var(--space-2xs);
+  }
+
+  /* A prose value has no baseline of its own to share. */
+  .page-form__sheet .facts[data-layout='lines'] > dd:has(> .page-edit-text--prose) {
+    align-self: start;
   }
 
   /* Rules data editor. */
@@ -322,44 +549,12 @@
     gap: var(--space-xs);
   }
 
-  .page-rules-data__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .page-rules-data__label {
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-secondary);
-  }
-
-  .page-rules-data__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-  }
-
-  .page-rules-data__field,
-  .page-rules-data__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs);
-    min-inline-size: 0;
-  }
-
-  .page-rules-data__list,
+  /* One option of a choice, with rules data of its own. */
   .page-rules-data__option {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-2xs);
     min-inline-size: 0;
-  }
-
-  .page-rules-data__option {
     border-inline-start: var(--border-width) solid var(--color-control-border);
     padding-inline-start: var(--space-xs);
   }
@@ -373,6 +568,24 @@
     & > .facts__cell {
       flex: 1 1 var(--glance-min-width);
     }
+  }
+
+  /* The training lines are the longest, so their tile takes a row of its own. */
+  .facts.class-sheet__traits[data-layout='tiles'] > .facts__cell:has(.class-sheet__training) {
+    flex-basis: 100%;
+  }
+
+  .class-sheet__training {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-2xs);
+  }
+
+  .statblock-section__title:has(> .page-remove) {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
   }
 
   /* A card whose rows and lists take its width. */
@@ -450,10 +663,6 @@
     padding-block-start: var(--space-s);
   }
 
-  .statblock-header__subtitle .page-list-pick,
-  .statblock-header__subtitle .page-edit-text {
-    font-style: italic;
-  }
 
   /* Margin panels. */
   .page-margin {
@@ -510,10 +719,14 @@
     white-space: normal;
   }
 
-  /* The margin's one-line fields take the panel's width. */
+  /* The margin's one-line fields take the panel's width; the summary grows down as it wraps. */
   .page-margin__field .page-edit-text {
     inline-size: 100%;
     field-sizing: fixed;
+  }
+
+  .page-margin__field .page-edit-text--wrap {
+    field-sizing: content;
   }
 
   .page-margin__fields {
@@ -526,12 +739,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3xs);
-  }
-
-  .page-margin__label {
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-secondary);
   }
 
   /* A class's level track on a page form, quieter than the subclass page's hero track. */
@@ -642,7 +849,6 @@
     gap: var(--space-3xs);
   }
 
-  .page-feature-card__level-word,
   .page-feature__heading {
     font-weight: var(--font-weight-strong);
   }

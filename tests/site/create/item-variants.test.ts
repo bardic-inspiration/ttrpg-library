@@ -50,7 +50,7 @@ async function open(): Promise<{ rename: (index: number, name: string) => Promis
   return {
     stats: () => form.toEntry(latest, META).stats as ItemStats,
     remove: async (index) => {
-      const row = root!.querySelector(`[data-control-path="rarityVariants.${index}.variant"]`)!.closest('.page-inline-row')!;
+      const row = root!.querySelector(`[data-control-path="rarityVariants.${index}.variant"]`)!.closest('.page-row')!;
       [...row.querySelectorAll('button')].at(-1)!.click();
       await flush();
     },

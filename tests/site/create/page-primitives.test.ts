@@ -18,7 +18,8 @@ import PageForm from '#site/components/create/page/PageForm.tsx';
 import RulesDataEditor from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+// Long enough for effects, which run after a frame.
+const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 let root: HTMLDivElement | undefined;
 function mount(vnode: ComponentChildren) {
@@ -309,11 +310,33 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
     await flush();
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
     expect(document.activeElement).toBe(firstTrigger);
+
+    // A press elsewhere closes it and leaves focus where the press put it.
+    firstTrigger.click();
+    await flush();
+    const name = el.querySelector<HTMLInputElement>('[data-control-path="name"]')!;
+    name.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    name.focus();
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
+    expect(document.activeElement).toBe(name);
+  });
+
+  it('leaves a card open when Escape closes only a list inside it', async () => {
+    const el = mount(h(Harness, { phone: false }));
+    el.querySelector<HTMLButtonElement>('[data-control-path="first"]')!.click();
+    await flush();
+    const card = el.querySelector<HTMLElement>('.page-editor-card')!;
+    const used = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    card.querySelector('input')!.addEventListener('keydown', (event) => event.preventDefault(), { once: true });
+    card.querySelector('input')!.dispatchEvent(used);
+    await flush();
+    expect(el.querySelectorAll('.page-editor-card')).toHaveLength(1);
   });
 
   it('adds, moves, and removes items in EntryList', async () => {
     const el = mount(h(Harness, { phone: false }));
-    const addBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Add effect'))!;
+    const addBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === '+ Effect')!;
     addBtn.click();
     await flush();
     expect(el.querySelectorAll('[data-card-path^="items."]')).toHaveLength(3);
@@ -376,7 +399,7 @@ describe('the style guide’s Page forms sample', () => {
     await flush();
     expect(el.querySelector('.page-level-track')).toBeTruthy();
     expect(el.querySelector('.page-level-track__cell--stray')).toBeTruthy();
-    expect(el.querySelector('select.page-list-pick[data-control-path="focus"]')).toBeTruthy();
+    expect(el.querySelector('[role="combobox"][data-control-path="focus"]')).toBeTruthy();
     const open = async (path: string, card: string) => {
       el.querySelector<HTMLButtonElement>(`[data-card-path="${path}"] > .page-line__trigger`)!.click();
       await flush();
@@ -384,7 +407,7 @@ describe('the style guide’s Page forms sample', () => {
     };
     await open('features.0', '.page-feature-card');
     await open('options.0', '.page-option-card');
-    await open('equipment.0', '.page-starting-equipment');
+    await open('equipment.0', '[data-control-path="equipment.0.items"]');
     // A track cell holding a feature opens that feature's card.
     [...el.querySelectorAll<HTMLButtonElement>('.page-level-track__cell')].find((c) => c.textContent === '7')!.click();
     await flush();
