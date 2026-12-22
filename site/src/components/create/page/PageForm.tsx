@@ -8,6 +8,7 @@ import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-202
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import SheetFrame from '#site/components/shared/Sheet.tsx';
 import type { AuthorFieldProps } from '../AuthorField.tsx';
+import { locate } from '../problem-text.ts';
 import Margin from './Margin.tsx';
 import './page.css';
 
@@ -174,7 +175,7 @@ export default function PageForm({
   };
 
   const handleProblemClick = (issue: Issue) => {
-    const path = form.controlOf?.(issue.message);
+    const path = form.controlOf?.(locate(issue.message));
     focus(path ?? '');
   };
 

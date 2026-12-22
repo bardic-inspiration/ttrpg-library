@@ -2,7 +2,7 @@
 // while it has focus, its options in a Floating list under it, narrowed by what's typed. `PickList` is the same list with its box
 // always open, for a popover that holds one choice. `OptionList` draws the options for both, and for the rules-text editor's menus.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { rankOptions } from '#site/lib/search/search.ts';
 import { ComboboxInput } from './ComboboxInput.tsx';
 import Floating from './Floating.tsx';
@@ -218,8 +218,8 @@ export function PickList({ label, find, onPick, onText, placeholder, empty }: Pi
   const list = onText && words && !found.some((option) => option.label.toLowerCase() === words.toLowerCase()) ? [...found, { value: TYPED, label: `Use “${words}”` }] : found;
   const active = Math.min(index, list.length - 1);
   const pick = (option: ComboOption) => (option.value === TYPED ? onText?.(words) : onPick(option));
-  // After the panel around it has taken focus.
-  useEffect(() => box.current?.focus(), []);
+  // As it opens, before a key can land elsewhere; its panel isn't placed yet, so the page mustn't scroll to it.
+  useLayoutEffect(() => box.current?.focus({ preventScroll: true }), []);
   return (
     <div class="pick-list">
       <ComboboxInput

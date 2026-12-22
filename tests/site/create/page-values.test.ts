@@ -12,7 +12,7 @@ import PageForm from '#site/components/create/page/PageForm.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
 import { GRANT_TABLE, MODIFIER_TABLE, type RuleRow } from '#site/components/create/page/rules-fields.ts';
 import { ruleLine } from '#site/components/create/page/rules-line.ts';
-import { pathWords, problemText } from '#site/components/create/problem-text.ts';
+import { locate, pathWords, problemText } from '#site/components/create/problem-text.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { pickOption, read, RULESET } from './helpers.ts';
@@ -194,6 +194,13 @@ describe('a problem’s words', () => {
     expect(problemText('stats.feat.ref: must match pattern "^feat/[a-z0-9]+(-[a-z0-9]+)*$"')).toBe('Feat: needs a choice from the library');
     expect(problemText('stats.level: a general feat has a prerequisite of level 4 or more')).toBe('Level: a general feat has a prerequisite of level 4 or more');
     expect(problemText('Iron Will: stats.text: must NOT have fewer than 1 characters')).toBe('Iron Will, text: still empty');
+  });
+
+  it('names a missing field, not what holds it', () => {
+    expect(problemText('stats: missing required key "skills"')).toBe('Skills: still empty');
+    expect(problemText('Iron Will: stats: missing required key "levels"')).toBe('Iron Will, levels: still empty');
+    expect(forms.background!.controlOf!(locate('stats: missing required key "skills"'))).toBe('skills');
+    expect(problemText('stats.baseItem: a weapon needs a baseItem: { "oneOf": [] }')).toBe('Base item: a weapon needs the equipment it is made from');
   });
 
   it('leaves a message that names no field as it is', () => {

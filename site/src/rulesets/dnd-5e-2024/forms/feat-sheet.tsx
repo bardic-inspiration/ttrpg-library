@@ -217,6 +217,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
             />
             <GhostAdd
               label="Named benefits"
+              path="benefits"
               openPath="benefits.0"
               onAdd={() => {
                 // What's written becomes the first benefit's text.

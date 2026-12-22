@@ -94,6 +94,8 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
 
 /** The control path a feat problem's message concerns, for margin problem links. */
 export function controlOf(message: string): string | undefined {
+  // A feat has its text or its named benefits.
+  if (message.startsWith('stats: must match exactly one schema')) return 'text';
   const benefitField = /^stats\.benefits\[(\d+)\]\.(name|text)\b/.exec(message);
   if (benefitField) return `benefits.${benefitField[1]}.${benefitField[2]}`;
   const benefit = /^stats\.benefits\[(\d+)\]\b/.exec(message);

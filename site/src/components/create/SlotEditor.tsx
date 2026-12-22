@@ -1,6 +1,6 @@
 // What a slot's chip opens (docs/site/create.md#slots): the list its kind picks from, or the few fields that word it, with the words
 // they make. Enter puts the value in and the editor moves to the next slot.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import { PickList } from '#site/components/shared/Combobox.tsx';
 import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
@@ -47,10 +47,10 @@ function Field({ field, value, onChange }: { field: SlotField; value: string | n
 function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
   const form = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<SlotValues>(spec.start);
-  // After the panel around it has taken focus.
-  useEffect(() => {
+  // As it opens, before a key can land elsewhere; its panel isn't placed yet, so the page mustn't scroll to it.
+  useLayoutEffect(() => {
     const first = form.current?.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
-    first?.focus();
+    first?.focus({ preventScroll: true });
     if (first instanceof HTMLInputElement) first.select();
   }, []);
   const fields = spec.fields.filter((field) => !field.when || field.when(values));
