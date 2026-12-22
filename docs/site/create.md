@@ -224,14 +224,15 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 `options`. The sheet is the class page:
 
 - the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, a `CycleChip` reads the
-  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`ListPick`), the training cell (`armor`,
+  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`DiePick`), the training cell (`armor`,
   `weapons`, `tools` as `SuggestText`), and the skills ("Choose N" as a `Scrub`; the list opens a card of skill chips, and no list reads "any");
 - spellcasting above the table: the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
   or off, and an × that removes it, or "+ Spellcasting" without it;
 - the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
   Features column (each feature opens its card; later subclass levels read "Subclass feature"), the class's columns (each heading opens a card
   that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
-  per-level `Scrub` cells, where a value set at a level holds for the levels after it that had the same (`setRun`), and the slots the ruleset derives from the progression, read-only and never saved;
+  per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved. A value set at a level, in
+  any column, holds for the levels after it that had the same (`setRun`);
 - the features as an `EntryList` of `class-feature` component entries, each headed "Level N: Name" and edited in a `FeatureCard`;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
@@ -239,7 +240,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 - the spell list, with spellcasting or `spells`: level tabs (chips with each level's count) over a table with Spell, School, Casting time,
   Range, and Tags, as `SpellListTabs` prints it, from the rows of `data/<ruleset>/spell-rows.json` (the module's `data`). Spells whose
   `classes` name the class's id show by themselves; spells in `spells` show marked Added, each with a button that removes it. A tab's
-  add is a `RefPick` that offers the library's spells of that level not already listed. The tabs run from C (with a Cantrips column or a
+  add is a `RefSearch` that offers the library's spells of that level not already listed. The tabs run from C (with a Cantrips column or a
   listed cantrip) through level 9 for a full caster and 5 for a half caster or Pact Magic, or further where a listed spell is higher;
 - the multiclassing text;
 - each option list as a section: the heading and the intro edit in place, and its options are an `EntryList` of `class-option` components,
