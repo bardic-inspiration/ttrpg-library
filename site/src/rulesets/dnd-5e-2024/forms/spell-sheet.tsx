@@ -1,19 +1,16 @@
 // The spell create form's sheet and margin Stat blocks panel (docs/site/create.md#the-spell-form).
-import type { SpellStats, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
+import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
-import { StatBlockEditor } from '#site/components/create/StatBlockEditor.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
-import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { cantripUpgradeLabel, higherLevelsLabel } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
-import { blankStatBlock } from './stat-block.ts';
 import type { PageProps } from './types.ts';
 
 const LEVEL_STEPS = [
@@ -44,8 +41,8 @@ const CASTING_UNITS = [
   { value: 'action', label: 'Action' },
   { value: 'bonus-action', label: 'Bonus Action' },
   { value: 'reaction', label: 'Reaction' },
-  { value: 'minute', label: 'minutes' },
-  { value: 'hour', label: 'hours' },
+  { value: 'minute', label: 'minute' },
+  { value: 'hour', label: 'hour' },
 ] as const;
 
 const RANGE_OPTIONS = [
@@ -67,16 +64,18 @@ const AREA_SHAPES = [
   { value: 'sphere', label: 'Sphere' },
 ] as const;
 
-const SHAPE_LABEL = new Map<string, string>(AREA_SHAPES.map((s) => [s.value, s.label]));
-
 const DURATION_UNITS = new Set(['round', 'minute', 'hour', 'day']);
+
+/** A list of units reading as its amount does: "1 minute", "10 minutes". */
+const counted = (options: readonly { value: string; label: string }[], amount: number) =>
+  options.map((option) => (amount !== 1 && ['round', 'minute', 'hour', 'day'].includes(option.value) ? { ...option, label: `${option.label}s` } : option));
 
 const DURATION_OPTIONS = [
   { value: 'instantaneous', label: 'Instantaneous' },
-  { value: 'round', label: 'round(s)' },
-  { value: 'minute', label: 'minute(s)' },
-  { value: 'hour', label: 'hour(s)' },
-  { value: 'day', label: 'day(s)' },
+  { value: 'round', label: 'round' },
+  { value: 'minute', label: 'minute' },
+  { value: 'hour', label: 'hour' },
+  { value: 'day', label: 'day' },
   { value: 'until-dispelled', label: 'Until dispelled' },
   { value: 'until-dispelled-or-triggered', label: 'Until dispelled or triggered' },
   { value: 'special', label: 'Special' },
@@ -110,6 +109,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
   const stats = draft.stats as SpellStats;
   const update = (patch: Partial<SpellStats>) => onChange({ ...draft, stats: { ...stats, ...patch } });
   const { castingTime, range, components, duration } = stats;
+
+  const updateMaterial = (patch: Partial<NonNullable<typeof components.m>>) => update({ components: { ...components, m: { ...components.m!, ...patch } } });
 
   const classIds = stats.classes.map((c) => c.ref.replace(/^class\//, ''));
   const classNamesById = new Map(library.filter((r) => r.type === 'class').map((r) => [r.id, r.name]));
@@ -188,7 +189,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
             options={SCHOOLS}
             onChange={(school) => update({ school: school as SpellStats['school'] })}
           />
-          {' ('}
+          {' '}
           <EditableLine
             path="classes"
             inline
@@ -206,9 +207,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               </div>
             }
           >
-            {classIds.length > 0 ? classIds.map(classLabel).join(', ') : 'Classes'}
+            ({classIds.length > 0 ? classIds.map(classLabel).join(', ') : <span class="page-placeholder">classes</span>})
           </EditableLine>
-          {')'}
         </div>
       </header>
 
@@ -230,7 +230,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               label="Casting time unit"
               path="castingTime.unit"
               value={castingTime.unit}
-              options={CASTING_UNITS}
+              options={counted(CASTING_UNITS, castingTime.amount)}
               onChange={(unit) => {
                 const nextUnit = unit as CastingUnit;
                 const amount = nextUnit === 'minute' || nextUnit === 'hour' ? castingTime.amount : 1;
@@ -239,9 +239,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
             />
             {showTrigger && (
               <>
-                {', '}
                 <EditText
                   label="Trigger"
+                  wrap
                   path="castingTime.trigger"
                   value={castingTime.trigger}
                   placeholder="which you take when…"
@@ -249,21 +249,14 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                 />
               </>
             )}
-            <EditableLine
-              path="castingTime.note"
+            <EditText
               label="Casting time note"
-              editor={
-                <EditText
-                  label="Casting time note"
-                  path="castingTime.note"
-                  value={castingTime.note}
-                  placeholder="Printed as written after the unit"
-                  onChange={(note) => update({ castingTime: { ...castingTime, note } })}
-                />
-              }
-            >
-              {castingTime.note || 'Note'}
-            </EditableLine>
+              wrap
+              path="castingTime.note"
+              value={castingTime.note}
+              placeholder="note"
+              onChange={(note) => update({ castingTime: { ...castingTime, note } })}
+            />
             <ToggleChip
               label="or Ritual"
               path="ritual"
@@ -307,33 +300,25 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               }
             />
             {range.area && (
-              <EditableLine
-                path="range.area.detail"
-                label="Area of effect"
-                controls={['range.area.size', 'range.area.shape']}
-                editor={
-                  <div class="page-inline-row">
-                    <Scrub
-                      label="Area size (feet)"
-                      path="range.area.size"
-                      value={range.area.size}
-                      min={1}
-                      max={9999}
-                      format={(n) => `${n}-foot`}
-                      onChange={(size) => update({ range: { ...range, area: { ...range.area!, size } } })}
-                    />
-                    <ListPick
-                      label="Area shape"
-                      path="range.area.shape"
-                      value={range.area.shape}
-                      options={AREA_SHAPES}
-                      onChange={(shape) => update({ range: { ...range, area: { ...range.area!, shape: shape as AreaShape } } })}
-                    />
-                  </div>
-                }
-              >
-                ({range.area.size}-foot {SHAPE_LABEL.get(range.area.shape) ?? range.area.shape})
-              </EditableLine>
+              <span class="page-inline-group">
+                <Scrub
+                  label="Area size (feet)"
+                  path="range.area.size"
+                  value={range.area.size}
+                  min={5}
+                  max={9999}
+                  step={5}
+                  format={(n) => `${n}-foot`}
+                  onChange={(size) => update({ range: { ...range, area: { ...range.area!, size } } })}
+                />
+                <ListPick
+                  label="Area shape"
+                  path="range.area.shape"
+                  value={range.area.shape}
+                  options={AREA_SHAPES}
+                  onChange={(shape) => update({ range: { ...range, area: { ...range.area!, shape: shape as AreaShape } } })}
+                />
+              </span>
             )}
           </dd>
         </>
@@ -369,72 +354,29 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
             />
             {components.m && (
               <>
-                {'('}
-                <EditableLine
-                  path="components.m.detail"
+                <EditText
                   label="Material component"
-                  controls={['components.m.text', 'components.m.costGp', 'components.m.consumed']}
-                  editor={
-                    <div class="page-margin__fields">
-                      <div class="page-margin__field">
-                        <span class="page-margin__label">Material</span>
-                        <EditText
-                          label="Material component"
-                          path="components.m.text"
-                          value={components.m.text}
-                          placeholder="As printed, including any cost wording"
-                          onChange={(text) =>
-                            update({ components: { ...components, m: { ...components.m!, text: text ?? '' } } })
-                          }
-                        />
-                      </div>
-                      <div class="page-inline-row">
-                        <ToggleChip
-                          label="Cost in GP"
-                          path="components.m.costGp"
-                          value={components.m.costGp !== undefined}
-                          onChange={(on) =>
-                            update({
-                              components: {
-                                ...components,
-                                m: { ...components.m!, costGp: on ? 50 : undefined },
-                              },
-                            })
-                          }
-                        />
-                        {components.m.costGp !== undefined && (
-                          <Scrub
-                            label="Cost in GP"
-                            path="components.m.costGp"
-                            value={components.m.costGp}
-                            min={1}
-                            max={999999}
-                            format={(n) => `${n} GP`}
-                            onChange={(costGp) =>
-                              update({ components: { ...components, m: { ...components.m!, costGp } } })
-                            }
-                          />
-                        )}
-                        <ToggleChip
-                          label="Consumed"
-                          path="components.m.consumed"
-                          value={components.m.consumed === true}
-                          onChange={(on) =>
-                            update({
-                              components: {
-                                ...components,
-                                m: { ...components.m!, consumed: on ? true : undefined },
-                              },
-                            })
-                          }
-                        />
-                      </div>
-                    </div>
-                  }
-                >
-                  {components.m.text || 'material…'}
-                </EditableLine>
-                {')'}
+                  wrap
+                  path="components.m.text"
+                  value={components.m.text}
+                  placeholder="material, with any cost as printed"
+                  onChange={(text) => updateMaterial({ text: text ?? '' })}
+                />
+                <span class="page-inline-group">
+                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? 50 : undefined })} />
+                  {components.m.costGp !== undefined && (
+                    <Scrub
+                      label="Cost in GP"
+                      path="components.m.costGp"
+                      value={components.m.costGp}
+                      min={0.01}
+                      max={999999}
+                      format={(n) => `${n} GP`}
+                      onChange={(costGp) => updateMaterial({ costGp })}
+                    />
+                  )}
+                  <ToggleChip label="Consumed" path="components.m.consumed" value={components.m.consumed === true} onChange={(on) => updateMaterial({ consumed: on ? true : undefined })} />
+                </span>
               </>
             )}
           </dd>
@@ -471,7 +413,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               label="Duration"
               path="duration"
               value={durationSelectValue}
-              options={DURATION_OPTIONS}
+              options={counted(DURATION_OPTIONS, duration.amount ?? 1)}
               onChange={onDurationSelect}
             />
           </dd>
@@ -492,7 +434,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
           <section class="callout" aria-label={higherLevelsLabel()}>
             <h3 class="callout__title">{higherLevelsLabel()}</h3>
             <EditText
-              label="Using a higher-level spell slot"
+              label={higherLevelsLabel()}
+              hideLabel
               path="higherLevels"
               prose
               value={stats.higherLevels}
@@ -505,7 +448,8 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
           <section class="callout" aria-label={cantripUpgradeLabel()}>
             <h3 class="callout__title">{cantripUpgradeLabel()}</h3>
             <EditText
-              label="Cantrip upgrade"
+              label={cantripUpgradeLabel()}
+              hideLabel
               path="cantripUpgrade"
               prose
               value={stats.cantripUpgrade}
@@ -518,48 +462,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
   );
 }
 
-export function SpellMargin({ draft, onChange, focus }: PageProps) {
+export function SpellMargin({ draft, onChange }: PageProps) {
   const stats = draft.stats as SpellStats;
-  const blocks = stats.statBlocks ?? [];
-
-  const setBlocks = (next: StatBlock[]) => {
-    onChange({
-      ...draft,
-      stats: { ...stats, statBlocks: next.length > 0 ? next : undefined },
-    });
-  };
-
-  const addBlock = () => {
-    const nextIndex = blocks.length;
-    setBlocks([...blocks, blankStatBlock()]);
-    focus(`statBlocks.${nextIndex}`);
-  };
-
-  return (
-    <div class="page-margin__fields">
-      {blocks.map((block, i) => (
-        <EditableLine
-          key={i}
-          path={`statBlocks.${i}`}
-          label={block.name || `Stat block ${i + 1}`}
-          editor={
-            <StatBlockEditor
-              id={`create-stat-block-${i}`}
-              block={block}
-              onChange={(next) => setBlocks(blocks.map((b, at) => (at === i ? next : b)))}
-            />
-          }
-          actions={
-            <Button variant="ghost" onClick={() => setBlocks(blocks.filter((_, at) => at !== i))}>
-              Remove
-            </Button>
-          }
-        >
-          {block.name || 'Unnamed'}
-          {block.typeLine ? `, ${block.typeLine}` : ''}
-        </EditableLine>
-      ))}
-      <GhostAdd label="Stat block" onAdd={addBlock} openPath={`statBlocks.${blocks.length}`} />
-    </div>
-  );
+  return <StatBlocksPanel blocks={stats.statBlocks} onChange={(statBlocks) => onChange({ ...draft, stats: { ...stats, statBlocks } })} />;
 }

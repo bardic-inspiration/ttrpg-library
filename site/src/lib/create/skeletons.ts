@@ -1,6 +1,8 @@
-// The ruleset's phrase skeletons as the editor's `/` items (docs/rulesets.md#the-ruleset-module): a `{slot:<label>}` hole becomes a
-// `‹label›` the author fills, the first selected on insert and Tab moving to the next.
+// The ruleset's phrase skeletons as the editor's `/` items (docs/rulesets.md#the-ruleset-module): text whose `{slot:<kind>:<label>}`s
+// the editor shows as chips to fill (docs/site/create.md#slots).
+import { SLOT_TOKEN, slotBody } from '#lib/slots.ts';
 import type { SnippetItem } from '#site/components/shared/RulesTextEditor.tsx';
+import { SLOT_VALUES } from './slots.ts';
 
 export interface Skeleton {
   id: string;
@@ -9,14 +11,16 @@ export interface Skeleton {
   text: string;
 }
 
-const SLOT_HOLE = /\{slot:([^{}:]+)\}/g;
+/** A skeleton's text with every slot filled by `sample`, as the text rules read it. */
+export const filled = (text: string, sample: string): string => text.replace(SLOT_TOKEN, sample);
 
-/** A skeleton's text with its holes as the editor shows them. */
-export const withSlots = (text: string): string => text.replace(SLOT_HOLE, (_, label: string) => `‹${label}›`);
-
-/** A skeleton's text with every hole filled by `sample`, as the text rules read it. */
-export const filled = (text: string, sample: string): string => text.replace(SLOT_HOLE, sample);
-
-/** The skeletons the prose of `type` offers. */
-export const snippetsFor = (skeletons: Skeleton[], type: string): SnippetItem[] =>
-  skeletons.filter((s) => s.types.includes(type)).map((s) => ({ id: s.id, label: s.label, hint: 'Skeleton', text: withSlots(s.text) }));
+/** What `/` inserts in the prose of `type`: the values that go in as one slot, then the skeletons. A creature's damage and dice are its own tokens. */
+export const snippetsFor = (skeletons: Skeleton[], type: string): SnippetItem[] => [
+  ...SLOT_VALUES.filter((value) => type !== 'creature' || (value.kind !== 'damage' && value.kind !== 'dice')).map((value) => ({
+    id: `value-${value.kind}`,
+    label: value.label,
+    hint: value.hint,
+    text: `{${slotBody(value)}}`,
+  })),
+  ...skeletons.filter((s) => s.types.includes(type)).map((s) => ({ id: s.id, label: s.label, hint: 'Phrase', text: s.text })),
+];

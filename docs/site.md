@@ -144,7 +144,7 @@ Two flags change what a facet's values are:
    anchor `id`, `page`, `pageTitle`, `title`, and its rules text as HTML
    markup (`html`) without its link lists (`site/src/lib/search/rules-index.ts`). Its
    endpoint `site/src/pages/data/[ruleset]/lookups.json.ts` writes the names, qualifiers,
-   category nouns, and page anchors of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
+   category nouns, top equipment group (`root`), and page anchors of the ruleset's primitives and groups to `data/<ruleset>/lookups.json`, which
    a stat block rendered in the browser reads. Its endpoint `check.json.ts` writes
    `data/<ruleset>/check.json`, the schemas, blocklist, SRD names, and rules primitives and
    groups the create page compiles into the validator's checks. Only the create pages fetch either. Its endpoint
@@ -328,8 +328,8 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
   - **grammar:** one `titleCase` (minor words lowercase but first),
     `capitalize`, `label` (a key as a sentence-case label), `list` ("A, B, and
     C", or "or"), `plural` and `counted` ("y" to "ies", else "s", with the
-    phrase book's irregular ones), and `article` ("a" or "an" by first letter,
-    with exceptions).
+    phrase book's irregular ones), and `article` ("a" or "an" by first letter
+    or by a number as it's said, with exceptions).
 - **`rulesets/<ruleset>/phrases.json`**, the phrase book, holds the ruleset's
   wording as data: each fixed sentence by key with `{slot}` holes
   (`"condition.intro": "While you have the {name} condition, you experience

@@ -19,10 +19,10 @@ import { draftProblems } from '#site/lib/create/problems.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { blankFeature, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import { blankOption, type ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
-import classForm, { blankClass, componentAt, controlOf, copy, links, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
+import classForm, { blankClass, componentAt, controlOf, copy, links, runEnd, setRun, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
 import { spellListTabsData, spellRowRecords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { checkBundle, read, RULESET } from './helpers.ts';
+import { checkBundle, read, RULESET, offeredBy, pickOption } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const CONTENT = join(process.cwd(), 'content', RULESET);
@@ -279,18 +279,21 @@ describe('class sheet', () => {
     expect(el.querySelector<HTMLInputElement>(`[data-control-path="features.${index}.name"]`)?.value).toBe('Action Surge');
   });
 
-  it('cycles the progression, which changes the derived slot column and never writes slots to the entry', async () => {
+  it('changes the progression, which changes the derived slot column and never writes slots to the entry', async () => {
     const { el, state } = harness(open('wizard'));
     await flush();
     const slotsAt = (level: number) => el.querySelectorAll('.data-table tbody tr')[level - 1]!.querySelector('.class-sheet__derived')!.textContent;
     expect(slotsAt(5)).toBe('1st 4 · 2nd 3 · 3rd 2');
-    const chip = el.querySelector<HTMLButtonElement>('[data-control-path="spellcasting.progression"]')!;
-    chip.click();
-    await flush();
+    const progress = async (value: string) => {
+      const pick = el.querySelector<HTMLSelectElement>('[data-control-path="spellcasting.progression"]')!;
+      pick.value = value;
+      pick.dispatchEvent(new Event('change', { bubbles: true }));
+      await flush();
+    };
+    await progress('half');
     expect(stats(state.latest).spellcasting!.progression).toBe('half');
     expect(slotsAt(5)).toBe('1st 4 · 2nd 2');
-    el.querySelector<HTMLButtonElement>('[data-control-path="spellcasting.progression"]')!.click();
-    await flush();
+    await progress('pact');
     expect(stats(state.latest).spellcasting!.progression).toBe('pact');
     expect(slotsAt(5)).toBe('2 (level 3)');
     const saved = classForm.toEntry(state.latest, META).stats as ClassStats;
@@ -325,7 +328,13 @@ describe('class sheet', () => {
     expect(cell(7).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('adds a column of dashes, edits a cell, and removes the column from its heading card', async () => {
+  it('sets a value for the levels it lasts: from its own to the next that differs', () => {
+    const cantrips = [2, 2, 2, 3, 3, 4];
+    expect(setRun(cantrips, 1, runEnd(cantrips, 1), 5)).toEqual([2, 5, 5, 3, 3, 4]);
+    expect(setRun(cantrips, 5, runEnd(cantrips, 5), 5)).toEqual([2, 2, 2, 3, 3, 5]);
+  });
+
+  it('adds a column of dashes, edits a cell for the levels after it, and removes the column from its heading card', async () => {
     const { el, state } = harness(open('wizard'));
     await flush();
     expect(stats(state.latest).columns).toBeUndefined();
@@ -336,27 +345,34 @@ describe('class sheet', () => {
     name.value = 'Arcane Recovery';
     name.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
-    const cell = el.querySelector<HTMLInputElement>('[data-control-path="columns.0.values.1"]')!;
-    cell.value = '1';
-    cell.dispatchEvent(new Event('input', { bubbles: true }));
-    await flush();
+    const type = async (level: number, ...typed: string[]) => {
+      for (const value of typed) {
+        const cell = el.querySelector<HTMLInputElement>(`[data-control-path="columns.0.values.${level - 1}"]`)!;
+        cell.value = value;
+        cell.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+      }
+    };
+    await type(2, '1');
     expect(stats(state.latest).columns![0]!.name).toBe('Arcane Recovery');
-    expect(stats(state.latest).columns![0]!.values.slice(0, 3)).toEqual(['—', '1', '—']);
+    expect(stats(state.latest).columns![0]!.values.slice(0, 3)).toEqual(['—', '1', '1']);
+    await type(4, '2');
+    // A value typed through another run's value stops where its own run did.
+    await type(2, '2', '2d6');
+    expect(stats(state.latest).columns![0]!.values.slice(0, 5)).toEqual(['—', '2d6', '2d6', '2', '2']);
     buttons(el).find((b) => b.textContent === 'Remove')!.click();
     await flush();
     expect(stats(state.latest).columns).toBeUndefined();
   });
 
-  it('adds spellcasting, then removes it from its card', async () => {
+  it('adds spellcasting, then removes it', async () => {
     const { el, state } = harness(open('fighter'));
     await flush();
     buttons(el).find((b) => b.textContent === '+ Spellcasting')!.click();
     await flush();
     expect(stats(state.latest).spellcasting).toMatchObject({ ability: 'int', progression: 'full' });
     expect(el.querySelectorAll('[data-control-path^="spellcasting.prepared."]')).toHaveLength(20);
-    el.querySelector<HTMLButtonElement>('[data-control-path="spellcasting.card"]')!.click();
-    await flush();
-    buttons(el).find((b) => b.textContent === 'Remove')!.click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Remove spellcasting"]')!.click();
     await flush();
     expect(stats(state.latest).spellcasting).toBeUndefined();
   });
@@ -393,7 +409,7 @@ describe('class sheet', () => {
     const { el, state } = harness(open('sorcerer'), [], 'sorcerer');
     await flush();
     const before = (open('sorcerer').components!['class-option'] as ClassOptionDraft[]).length;
-    buttons(el).find((b) => b.textContent === '+ Add option')!.click();
+    buttons(el).find((b) => b.textContent === '+ Option')!.click();
     await flush();
     const name = el.querySelector<HTMLInputElement>(`[data-control-path="optionLists.0.options.${before}.name"]`)!;
     name.value = 'Lingering Spell';
@@ -412,7 +428,7 @@ describe('class sheet', () => {
     expect(stats(state.latest).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
     expect(state.latest.components!['class-option']).toHaveLength(1);
     expect(el.querySelector('[data-control-path="optionLists.0.options.0.name"]')).not.toBeNull();
-    buttons(el).find((b) => b.textContent === 'Remove option list')!.click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Remove option list"]')!.click();
     await flush();
     expect(stats(state.latest).optionLists).toBeUndefined();
     expect(state.latest.components!['class-option']).toEqual([]);
@@ -428,15 +444,12 @@ describe('class sheet', () => {
     expect(tabs.map(count)).toEqual(Array.from({ length: 10 }, () => 0));
     tabs[3]!.click();
     await flush();
-    const pick = () => section.querySelector<HTMLSelectElement>('[data-control-path="spells.add"]')!;
-    const offered = Array.from(pick().options).slice(1).map((o) => o.value);
-    const level3 = spellRows.filter((r) => r.level === 3).map((r) => r.id);
-    expect(offered.sort()).toEqual([...level3].sort());
-    pick().value = 'fireball';
-    pick().dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
+    const pick = () => section.querySelector<HTMLInputElement>('[data-control-path="spells.add"] input')!;
+    const level3 = spellRows.filter((r) => r.level === 3).map((r) => r.name);
+    expect((await offeredBy(pick())).options.sort()).toEqual([...level3].sort());
+    await pickOption(pick(), 'Fireball');
     expect(stats(state.latest).spells).toEqual([{ ref: 'spell/fireball' }]);
-    expect(Array.from(pick().options).map((o) => o.value)).not.toContain('fireball');
+    expect((await offeredBy(pick())).options).not.toContain('Fireball');
     const rows = Array.from(section.querySelectorAll('tbody tr'));
     expect(rows).toHaveLength(1);
     expect(rows[0]!.textContent).toContain('Fireball');

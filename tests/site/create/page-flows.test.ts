@@ -135,6 +135,22 @@ describe('a card opened from a ghost add', () => {
   });
 });
 
+describe('a named draft’s problems', () => {
+  it.each(PAGE_TYPES)('%s: each one still open names a control on the sheet', async (type) => {
+    const form = forms[type] as PageFormModule;
+    const start: Draft = { ...opened(type), name: 'Test Thing', summary: 'A thing for the form’s test.' };
+    const problems = draftProblems(form.toEntry(start, META(type)), context()).filter((p) => p.level === 'error');
+    const el = mount(h(Harness, { type, start, problems }));
+    await flush();
+    const links = [...el.querySelectorAll<HTMLButtonElement>('.page-margin__problem')];
+    for (const [i, problem] of problems.entries()) {
+      links[i]!.click();
+      await flush();
+      expect(document.activeElement?.closest('[data-control-path]'), problem.message).toBeTruthy();
+    }
+  });
+});
+
 const META = (type: string): DraftMeta => ({ ruleset: RULESET, type, id: 'flow-test', author: 'tester', meta: { createdAt: '2026-12-21', source: { kind: 'user' } } });
 const context = () => contextFromBundle(checkBundle(), ruleset, read('config/types.json') as Registry, new Set());
 

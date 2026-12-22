@@ -11,6 +11,8 @@ export interface PageFormContextValue {
   focus: (path: string) => void;
   /** Whether the viewport is at phone width (<= 820px), where editor cards open as a bottom Dialog. */
   phone: boolean;
+  /** Names the draft gives its own parts, by the rules-data field that takes one: a class's option lists (`list`) and table columns (`column`). */
+  own?: Readonly<Record<string, readonly string[]>>;
   /** The library's entries, for a field that picks one. */
   records: readonly { type: string; id: string; name: string }[];
   /** Registers a card path and the control paths it holds, so `focus(controlPath)` can open it. */

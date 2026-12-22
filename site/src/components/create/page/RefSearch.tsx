@@ -7,7 +7,8 @@ import EntryRow from '#site/components/shared/EntryRow.tsx';
 import { ComboboxInput } from '#site/components/shared/ComboboxInput.tsx';
 import SearchIcon from '#site/icons/Search.tsx';
 import { fold } from '#lib/text.ts';
-import { refChoices } from '#site/lib/create/editor-support.ts';
+import { refChoices, refHit } from '#site/lib/create/editor-support.ts';
+import type { RefHit } from '#site/components/shared/RulesTextEditor.tsx';
 import type { RefRecord } from './RefPick.tsx';
 
 export interface RefSearchProps {
@@ -18,6 +19,8 @@ export interface RefSearchProps {
   onRef: (ref: string) => void;
   /** Adds what was typed as plain text; without it only a library entry can be added. */
   onText?: (text: string) => void;
+  /** The entries listed before anything is typed, where they're few enough to choose from by eye. */
+  offer?: readonly RefRecord[];
   path?: string;
 }
 
@@ -30,28 +33,29 @@ interface Choice {
   take: () => void;
 }
 
-export default function RefSearch({ label, records, onRef, onText, path }: RefSearchProps) {
+export default function RefSearch({ label, records, onRef, onText, offer = [], path }: RefSearchProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  /** The match in hand: the first of what was typed, and none of the entries offered until an arrow key reaches one. */
+  const [active, setActive] = useState(-1);
   // The `@` that links an entry in prose works here too.
   const text = query.trim().replace(/^@/, '').trim();
 
-  const hits = refChoices(text, [...records], []);
+  const hits: RefHit[] = text ? refChoices(text, [...records], []) : offer.map((record) => refHit(record));
   const exact = hits.some((hit) => fold(hit.label) === fold(text));
   const choices: Choice[] = [
     ...hits.map((hit) => ({ key: hit.body, label: hit.label, kind: hit.kind ?? '', type: hit.body.slice('ref:'.length).split('/')[0]!, take: () => onRef(hit.body.slice('ref:'.length)) })),
     ...(onText && text && !exact ? [{ key: 'text', label: `Add “${text}” as text`, kind: 'No link', take: () => onText(text) }] : []),
   ];
   const at = Math.min(active, choices.length - 1);
-  const shown = open && text !== '';
+  const shown = open && (text !== '' || offer.length > 0);
   const take = (choice: Choice | undefined) => {
     if (!choice) return;
     choice.take();
     setQuery('');
-    setActive(0);
+    setActive(-1);
   };
 
   return (
@@ -66,17 +70,20 @@ export default function RefSearch({ label, records, onRef, onText, path }: RefSe
         value={query}
         onInput={(value) => {
           setQuery(value);
-          setActive(0);
+          setActive(value.trim() ? 0 : -1);
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
+        onClick={() => setOpen(true)}
         onKeyDown={(event) => {
           if (!shown) return;
           const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
           if (step !== undefined && choices.length > 0) {
             event.preventDefault();
-            setActive((at + step + choices.length) % choices.length);
+            const next = at < 0 && step < 0 ? choices.length - 1 : (at + step + choices.length) % choices.length;
+            setActive(next);
+            document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: 'nearest' });
           } else if (event.key === 'Enter') {
             event.preventDefault();
             take(choices[at]);

@@ -59,6 +59,9 @@ describe('lists, plurals, and articles', () => {
     expect(article('Dragonborn')).toBe('a');
     expect(article('Elf')).toBe('an');
     expect(article('hour', { hour: 'an' })).toBe('an');
+    // A number takes the article it's said with.
+    expect(['8', '80-foot', '11-foot', '18'].map((n) => article(n))).toEqual(['an', 'an', 'an', 'an']);
+    expect(['20-foot', '110', '180-foot', '1'].map((n) => article(n))).toEqual(['a', 'a', 'a', 'a']);
     expect(toPlain(withArticle('Orc'))).toBe('an Orc');
   });
 });

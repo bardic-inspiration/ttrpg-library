@@ -144,6 +144,11 @@
     }
   }
 
+  /* The count on a chip that's on takes the chip's text color, so it reads on the fill. */
+  .chip[aria-pressed='true'] .count--plain {
+    color: inherit;
+  }
+
   .chip--type {
     color: var(--accent);
 

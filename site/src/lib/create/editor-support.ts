@@ -23,6 +23,8 @@ export interface LibraryName {
 
 const MAX_HITS = 6;
 
+/** A library entry as the `@` search lists it: its ref, its name, and its type's name. */
+export const refHit = (r: LibraryName, label?: string): RefHit => ({ body: `ref:${r.type}/${r.id}`, label: r.name, kind: label ?? titleCase(r.type) });
 
 /** The `@` search: library entries and rules primitives by name, best match first, then shorter names. */
 export function refChoices(query: string, records: LibraryName[], rules: LookupEntry[], labels: Record<string, string> = {}): RefHit[] {
@@ -47,7 +49,10 @@ export function refInsertable(body: string, records: LibraryName[], rules: Looku
 /** The entries a page form's pickers offer: the library's, and the rules data's primitives and groups it has no entry for (the SRD's equipment). */
 export function pickRecords<T extends LibraryName>(records: readonly T[], rules: readonly LookupEntry[]): (T | LibraryName)[] {
   const held = new Set(records.map((r) => `${r.type}/${r.id}`));
-  return [...records, ...rules.filter((r) => !held.has(r.key)).map((r) => ({ type: r.key.split('/')[0]!, id: r.key.slice(r.key.indexOf('/') + 1), name: r.name }))];
+  return [
+    ...records,
+    ...rules.filter((r) => !held.has(r.key)).map((r) => ({ type: r.key.split('/')[0]!, id: r.key.slice(r.key.indexOf('/') + 1), name: r.name, ...(r.root && { root: r.root }) })),
+  ];
 }
 
 /** Every ref target's name by `<type>/<id>`: the rules primitives and the library's entries. */
@@ -58,10 +63,13 @@ export function refTargetNames(records: readonly LibraryName[], rules: readonly 
   return names;
 }
 
-/** The name a ref chip shows: the entry's or rule's own name. */
+/** The name a ref chip shows: the ref's own display text (`{ref:<key> <text>}`), else the entry's or rule's name. */
 export function refNames(records: LibraryName[], rules: LookupEntry[]): (body: string) => string | undefined {
   const names = refTargetNames(records, rules);
-  return (body) => names.get(body.replace(/^ref:/, '').replace(/#.*$/, ''));
+  return (body) => {
+    const [, key, text] = /^(?:ref:)?(\S*)(?:\s+(.*))?$/.exec(body) ?? [];
+    return text || names.get((key ?? '').replace(/#.*$/, ''));
+  };
 }
 
 /**

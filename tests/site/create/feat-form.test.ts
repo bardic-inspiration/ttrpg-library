@@ -107,7 +107,7 @@ describe('feat page form', () => {
     expect(draftProblems(offEntry, context).find((issue) => issue.message.startsWith('stats.repeatable'))).toBeUndefined();
   });
 
-  it('adds each prerequisite kind (level, ability requires, text) and cycles join with 2+ abilities', async () => {
+  it('adds each prerequisite kind (level, ability score, text) and cycles join with 2+ abilities', async () => {
     const initial: Draft = {
       name: 'Shield Expert',
       summary: 'A general feat for shield mastery.',
@@ -144,22 +144,19 @@ describe('feat page form', () => {
       btn!.click();
     };
 
-    // Add level prerequisite.
-    clickGhost('Prerequisite');
+    // Every kind is in the prerequisite's card, each added there.
+    el.querySelector<HTMLButtonElement>('[data-control-path="prerequisites"]')!.click();
     await flush();
     clickGhost('Level');
     await flush();
     expect((latest.stats as FeatStats).level).toBe(4);
 
-    // Add ability prerequisite and open its card.
-    clickGhost('Prerequisite');
+    // An ability prerequisite prints as its data reads.
+    clickGhost('Ability score');
     await flush();
-    clickGhost('Ability');
-    await flush();
-    expect((latest.stats as FeatStats).requires).toEqual({ abilities: ['str'], min: 13 });
-    expect(el.querySelector('[data-card-body="requires"]')).not.toBeNull();
+    expect(latest.stats).toMatchObject({ requires: { abilities: ['str'], min: 13 }, prerequisite: 'Strength 13+' });
 
-    // Select a second ability (DEX) so the join cycle chip appears, then cycle "or" -> "and".
+    // Select a second ability (DEX) so the join cycle chip appears, then cycle "any one" -> "all".
     const dexChip = [...el.querySelectorAll<HTMLButtonElement>('[data-control-path="requires.abilities"] button')].find(
       (b) => b.textContent?.trim() === 'DEX',
     );
@@ -172,14 +169,33 @@ describe('feat page form', () => {
     expect(joinChip).not.toBeNull();
     joinChip!.click();
     await flush();
-    expect((latest.stats as FeatStats).requires?.join).toBe('and');
+    expect(latest.stats).toMatchObject({ requires: { join: 'and' }, prerequisite: 'Strength and Dexterity 13+' });
 
-    // Add text prerequisite.
-    clickGhost('Prerequisite');
+    // Taking the ability out takes its words; words of the author's own stay on their own.
+    el.querySelector<HTMLButtonElement>('[aria-label="Remove ability score"]')!.click();
     await flush();
-    clickGhost('Text');
+    expect(latest.stats).not.toHaveProperty('requires');
+    expect(latest.stats).not.toHaveProperty('prerequisite');
+    const words = el.querySelector<HTMLInputElement>('[data-control-path="prerequisite"]')!;
+    words.value = 'Fighting Style Feature';
+    words.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
-    expect((latest.stats as FeatStats).prerequisite).toBe('');
+    expect((latest.stats as FeatStats).prerequisite).toBe('Fighting Style Feature');
+  });
+
+  it('keeps the text when it becomes named benefits', async () => {
+    const start: Draft = { name: 'Shield Expert', summary: '', stats: { category: 'general', text: 'You gain a bonus.' } satisfies FeatStats, rest: {} };
+    let latest = start;
+    function Harness() {
+      const [draft, setDraft] = useState(start);
+      latest = draft;
+      return h(PageForm, { form: featForm, type: 'feat', draft, onChange: setDraft, author: 'tester', onAuthorChange: () => {}, problems: [], phone: false });
+    }
+    const el = mount(h(Harness, {}));
+    await flush();
+    [...el.querySelectorAll<HTMLButtonElement>('.page-ghost-add')].find((b) => b.textContent === '+ Named benefits')!.click();
+    await flush();
+    expect(latest.stats).toEqual({ category: 'general', benefits: [{ name: '', text: 'You gain a bonus.' }] });
   });
 
   it('renders modifiers and grants in the margin Rules data panel', async () => {

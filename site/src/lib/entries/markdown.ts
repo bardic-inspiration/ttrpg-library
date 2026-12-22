@@ -15,6 +15,7 @@ import { renderToString } from 'preact-render-to-string';
 import { Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
 import { tableTitleAt } from '#lib/table-title.ts';
 import { leadingRefToken, splitZone } from '#lib/refs.ts';
+import { SLOT_TOKEN, slotLabel } from '#lib/slots.ts';
 import { dieNode, dieOf } from '#site/icons/die.ts';
 import { url } from '../url.ts';
 
@@ -83,6 +84,23 @@ const refExtension: TokenizerAndRendererExtension = {
   },
 };
 
+const LEADING_SLOT = new RegExp(`^${SLOT_TOKEN.source}`);
+
+/** A value a draft's phrase still needs (docs/site/create.md#slots), as its label in brackets. Only a draft holds one: the validator refuses it in an entry. */
+const slotExtension: TokenizerAndRendererExtension = {
+  name: 'slot',
+  level: 'inline',
+  start: (src: string) => {
+    const i = src.indexOf('{slot:');
+    return i === -1 ? undefined : i;
+  },
+  tokenizer(src: string) {
+    const match = LEADING_SLOT.exec(src);
+    return match ? { type: 'slot', raw: match[0], text: `‹${slotLabel(match[1]!)}›` } : undefined;
+  },
+  renderer: (token) => `<span class="text-slot">${escapeHtml(String(token.text))}</span>`,
+};
+
 /** The words a reader sees in inline tokens, with each ref as its target's name. */
 const plain = (tokens: Token[]): string =>
   tokens
@@ -96,7 +114,7 @@ const plain = (tokens: Token[]): string =>
 
 const marked = new Marked({
   gfm: true,
-  extensions: [refExtension],
+  extensions: [refExtension, slotExtension],
   renderer: {
     html({ text }: Tokens.HTML | Tokens.Tag) {
       return escapeHtml(text);

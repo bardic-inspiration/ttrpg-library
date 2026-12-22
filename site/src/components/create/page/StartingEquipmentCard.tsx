@@ -5,8 +5,10 @@ import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.t
 import Button from '#site/components/shared/Button.tsx';
 import EditText from './EditText.tsx';
 import EditableLine from './EditableLine.tsx';
-import GhostAdd from './GhostAdd.tsx';
+import { Field, Fields, Optional, Row } from './Field.tsx';
 import RefPick from './RefPick.tsx';
+import RefSearch from './RefSearch.tsx';
+import Scrub from './Scrub.tsx';
 
 export interface StartingEquipmentCardProps {
   /** Zero-based option index (0 → A, 1 → B, …). */
@@ -102,15 +104,9 @@ export default function StartingEquipmentCard({
     updateItems(items.filter((_, idx) => idx !== j));
   };
 
-  const updateGp = (raw: string) => {
-    const next: StartingOption = { ...option };
-    if (raw.trim() === '') {
-      delete next.gp;
-    } else {
-      const parsed = Number(raw);
-      if (Number.isInteger(parsed) && parsed >= 0) next.gp = parsed;
-    }
-    onChange(next);
+  const setGp = (gp: number | undefined) => {
+    const { gp: _gp, ...rest } = option;
+    onChange(gp === undefined ? rest : { ...rest, gp });
   };
 
   const summary = formatStartingOption(option, index, names);
@@ -124,109 +120,68 @@ export default function StartingEquipmentCard({
       actions={
         canRemove && onRemove ? (
           <Button variant="ghost" onClick={onRemove}>
-            Remove option
+            Remove
           </Button>
         ) : undefined
       }
       editor={
-        <div class="page-starting-equipment flow">
-          <div class="page-starting-equipment__items" data-control-path={`${path}.items`}>
-            {items.map((item, j) => {
-              const itemPath = `${path}.items.${j}`;
-              if (typeof item === 'string') {
+        <Fields>
+          <Field label="Items" stacked>
+            <div class="page-rows" data-control-path={`${path}.items`}>
+              {items.map((item, j) => {
+                const itemPath = `${path}.items.${j}`;
+                const name = `Option ${letter} item ${j + 1}`;
+                const text = typeof item === 'string';
                 return (
-                  <div class="page-starting-equipment__row" key={j}>
-                    <EditText
-                      label={`Option ${letter} item ${j + 1} text`}
-                      path={itemPath}
-                      value={item}
-                      placeholder="Item text (e.g. 20 Arrows)"
-                      onChange={(val) => updateItem(j, val ?? '')}
-                    />
-                    <Button variant="ghost" label={`Remove option ${letter} item ${j + 1}`} onClick={() => removeItem(j)}>
-                      ×
-                    </Button>
-                  </div>
+                  <Row key={j} remove={`Remove option ${letter} item ${j + 1}`} onRemove={() => removeItem(j)}>
+                    {text ? (
+                      <span class="page-row__words">
+                        <EditText label={`${name} text`} path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
+                      </span>
+                    ) : (
+                      <>
+                        <RefPick label={name} path={`${itemPath}.ref`} value={item.ref} records={equipment} placeholder="Choose equipment…" onChange={(ref) => updateItem(j, { ...item, ref })} />
+                        <Scrub
+                          label={`${name} count`}
+                          path={`${itemPath}.count`}
+                          value={item.count ?? 1}
+                          min={1}
+                          max={999}
+                          format={(n) => `× ${n}`}
+                          onChange={(count) => {
+                            const { count: _count, ...rest } = item;
+                            updateItem(j, count === 1 ? rest : { ...rest, count });
+                          }}
+                        />
+                        <EditText
+                          label={`${name} note`}
+                          path={`${itemPath}.note`}
+                          value={item.note ?? ''}
+                          placeholder="note"
+                          onChange={(note) => {
+                            const { note: _note, ...rest } = item;
+                            updateItem(j, note ? { ...rest, note } : rest);
+                          }}
+                        />
+                      </>
+                    )}
+                  </Row>
                 );
-              }
-              return (
-                <div class="page-starting-equipment__row" key={j}>
-                  <RefPick
-                    label={`Option ${letter} item ${j + 1}`}
-                    path={`${itemPath}.ref`}
-                    value={item.ref}
-                    records={equipment}
-                    placeholder="Choose equipment…"
-                    onChange={(ref) => updateItem(j, { ...item, ref })}
-                  />
-                  <label class="page-starting-equipment__count">
-                    <span class="visually-hidden">{`Option ${letter} item ${j + 1} count`}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      step={1}
-                      class="page-edit-text"
-                      aria-label={`Option ${letter} item ${j + 1} count`}
-                      data-control-path={`${itemPath}.count`}
-                      placeholder="×1"
-                      value={item.count ?? ''}
-                      onInput={(event) => {
-                        const raw = (event.currentTarget as HTMLInputElement).value;
-                        const nextItem = { ...item };
-                        if (raw.trim() === '') {
-                          delete nextItem.count;
-                        } else {
-                          const parsed = Number(raw);
-                          if (Number.isInteger(parsed) && parsed >= 1) nextItem.count = parsed;
-                        }
-                        updateItem(j, nextItem);
-                      }}
-                    />
-                  </label>
-                  <EditText
-                    label={`Option ${letter} item ${j + 1} note`}
-                    path={`${itemPath}.note`}
-                    value={item.note ?? ''}
-                    placeholder="Note"
-                    onChange={(note) => {
-                      const nextItem = { ...item };
-                      if (note) nextItem.note = note;
-                      else delete nextItem.note;
-                      updateItem(j, nextItem);
-                    }}
-                  />
-                  <Button variant="ghost" label={`Remove option ${letter} item ${j + 1}`} onClick={() => removeItem(j)}>
-                    ×
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-          <div class="page-starting-equipment__adds">
-            <GhostAdd
-              label="Item"
-              onAdd={() => updateItems([...items, { ref: '' }])}
-            />
-            <GhostAdd
-              label="Text item"
-              onAdd={() => updateItems([...items, ''])}
-            />
-          </div>
-          <label class="page-starting-equipment__gp">
-            <span>Gold (GP)</span>
-            <input
-              type="number"
-              min={0}
-              step={1}
-              class="page-edit-text"
-              aria-label={`Option ${letter} gold (GP)`}
-              data-control-path={`${path}.gp`}
-              placeholder="0"
-              value={option.gp ?? ''}
-              onInput={(event) => updateGp((event.currentTarget as HTMLInputElement).value)}
-            />
-          </label>
-        </div>
+              })}
+              <RefSearch
+                label={`Add to option ${letter} from the library`}
+                records={equipment}
+                onRef={(ref) => updateItems([...items, { ref }])}
+                onText={(typed) => updateItems([...items, typed])}
+              />
+            </div>
+          </Field>
+          <Field label="Gold">
+            <Optional label="Gold" present={option.gp !== undefined} onAdd={() => setGp(10)} onRemove={() => setGp(undefined)}>
+              <Scrub label={`Option ${letter} gold (GP)`} path={`${path}.gp`} value={option.gp ?? 10} min={0} format={(n) => `${n} GP`} onChange={setGp} />
+            </Optional>
+          </Field>
+        </Fields>
       }
     >
       {hasContent ? summary : <span class="page-placeholder">{summary}</span>}

@@ -1,25 +1,30 @@
 // The item create form's sheet and margin panels (docs/site/create.md#the-item-form).
-import { useContext } from 'preact/hooks';
+import { useContext, useState } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
 import { toPlain } from '#lib/wording/phrase.ts';
-import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref, StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
-import { StatBlockEditor } from '#site/components/create/StatBlockEditor.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DiceField from '#site/components/create/page/DiceField.tsx';
+import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
+import RangeField from '#site/components/create/page/RangeField.tsx';
 import RefPick, { type RefRecord as LibraryRecord } from '#site/components/create/page/RefPick.tsx';
+import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
+import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { EditorEnvContext } from '#site/components/create/editor-env.ts';
 import { baseItemPhrase, chargesLine, type BaseLookup } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
 import type { ModifierDraft, VariantValue } from './item.ts';
-import { blankStatBlock } from './stat-block.ts';
 import type { PageProps } from './types.ts';
 
 const CATEGORIES = [
@@ -77,13 +82,16 @@ export const itemSpellLine = (spell: ItemSpell, library: LibraryRecord[]): strin
   return `${name || 'Unnamed spell'}${cost}`;
 };
 
-/** A modifier's printed line: what it adds, and for each variant. */
+/** A modifier's printed line: what it adds, and over its variants the least and most: "Attack roll bonus, +1 to +3 by variant". */
 export const modifierLine = (modifier: Modifier): string => {
   const label = modifier.kind === 'ability-set' ? `${(modifier.ability ?? '').toUpperCase()} score` : KIND_LABELS[modifier.kind as (typeof KINDS)[number]];
-  const amount = modifier.variantValues
-    ? modifier.variantValues.map(([variant, value]) => `${variant}: ${modifier.kind === 'ability-set' ? value : signed(value)}`).join(', ')
-    : modifier.value === undefined ? '' : modifier.kind === 'ability-set' ? String(modifier.value) : signed(modifier.value);
-  return `${label}${amount ? `, ${amount}` : ''}`;
+  const say = (value: number) => (modifier.kind === 'ability-set' ? String(value) : signed(value));
+  const values = modifier.variantValues?.map(([, value]) => value);
+  if (values?.length) {
+    const [least, most] = [Math.min(...values), Math.max(...values)];
+    return `${label}, ${least === most ? say(least) : `${say(least)} to ${say(most)} by variant`}`;
+  }
+  return modifier.value === undefined ? label : `${label}, ${say(modifier.value)}`;
 };
 
 /** A modifier with its fields following its kind: only an ability-set has an ability, and only an attack or damage bonus has a weapon. */
@@ -132,13 +140,13 @@ function followVariants(modifiers: Modifier[] | undefined, prev: readonly Varian
 }
 
 /** A list of equipment refs, each picked from the library by name, with its note. */
-function EquipmentRefs({ path, label, refs, equipment, onChange }: { path: string; label: string; refs: Ref[]; equipment: LibraryRecord[]; onChange: (refs: Ref[] | undefined) => void }) {
+function EquipmentRefs({ path, label, add, refs, equipment, onChange }: { path: string; label: string; add: string; refs: Ref[]; equipment: LibraryRecord[]; onChange: (refs: Ref[] | undefined) => void }) {
   const set = (next: Ref[]) => onChange(next.length ? next : undefined);
   const at = (i: number, ref: Ref) => set(refs.map((r, j) => (j === i ? ref : r)));
   return (
-    <div class="page-card-fields" role="group" aria-label={label} data-control-path={path}>
+    <div class="page-rows" role="group" aria-label={label} data-control-path={path}>
       {refs.map((ref, i) => (
-        <div key={i} class="page-inline-row">
+        <Row key={i} remove={`Remove ${label.toLowerCase()} ${i + 1}`} onRemove={() => set(refs.filter((_, j) => j !== i))}>
           <RefPick label={`${label} ${i + 1}`} path={`${path}.${i}`} value={ref.ref} records={equipment} placeholder="Choose equipment…" onChange={(next) => at(i, { ...ref, ref: next })} />
           <EditText
             label={`${label} ${i + 1} note`}
@@ -147,19 +155,16 @@ function EquipmentRefs({ path, label, refs, equipment, onChange }: { path: strin
             placeholder="note"
             onChange={(note) => at(i, { ref: ref.ref, ...(note && { note }) })}
           />
-          <Button variant="ghost" label={`Remove ${label.toLowerCase()} ${i + 1}`} onClick={() => set(refs.filter((_, j) => j !== i))}>
-            ×
-          </Button>
-        </div>
+        </Row>
       ))}
-      <GhostAdd label={label} onAdd={() => set([...refs, { ref: '' }])} />
+      <RefSearch label={add} records={equipment} onRef={(ref) => set([...refs, { ref }])} />
     </div>
   );
 }
 
 /** The base item as the item's type line words it ("Any Medium or Heavy Armor"). */
 function baseItemSummary(base: BaseItem | undefined, lookup: BaseLookup): string {
-  if (!base) return 'any';
+  if (!base) return 'base item';
   const refs = base.oneOf ?? base.any;
   if (!refs.some((r) => r.ref)) return 'choose equipment';
   const chosen = (list: Ref[]) => list.filter((r) => r.ref);
@@ -176,41 +181,79 @@ function BaseItemEditor({ base, library, onChange }: { base: BaseItem | undefine
     onChange(mode === 'oneOf' ? { oneOf: next } : { any: next, ...(base?.except && { except: base.except }) });
   };
   return (
-    <div class="page-card-fields">
-      <ListPick
-        label="Base items are"
-        path="baseItem.mode"
-        value={mode}
-        options={BASE_MODES.map((m) => ({ value: m, label: m === 'oneOf' ? 'A list of items' : 'Any of some groups or items' }))}
-        onChange={(next) => onChange(next === 'oneOf' ? { oneOf: list } : { any: list })}
-      />
-      <EquipmentRefs path="baseItem.list" label={mode === 'oneOf' ? 'Item' : 'Group or item'} refs={list} equipment={equipment} onChange={setList} />
-      {mode === 'any' && (
-        <EquipmentRefs
-          path="baseItem.except"
-          label="Except"
-          refs={base?.except ?? []}
-          equipment={equipment}
-          onChange={(except) => onChange({ any: list, ...(except && { except }) })}
+    <Fields>
+      <Field label="Made from">
+        <ListPick
+          label="Base items are"
+          path="baseItem.mode"
+          value={mode}
+          options={BASE_MODES.map((m) => ({ value: m, label: m === 'oneOf' ? 'one of these items' : 'any of these groups or items' }))}
+          onChange={(next) => onChange(next === 'oneOf' ? { oneOf: list } : { any: list })}
         />
+      </Field>
+      <Field label={mode === 'oneOf' ? 'Items' : 'Groups or items'} stacked>
+        <EquipmentRefs path="baseItem.list" label={mode === 'oneOf' ? 'Item' : 'Group or item'} add={mode === 'oneOf' ? 'Item' : 'Group or item'} refs={list} equipment={equipment} onChange={setList} />
+      </Field>
+      {mode === 'any' && (
+        <Field label="Except" stacked>
+          <EquipmentRefs
+            path="baseItem.except"
+            label="Except"
+            add="Exception"
+            refs={base?.except ?? []}
+            equipment={equipment}
+            onChange={(except) => onChange({ any: list, ...(except && { except }) })}
+          />
+        </Field>
       )}
-    </div>
+    </Fields>
   );
 }
 
-/** A number that may be absent: a ghost add starts it, a scrub sets it, and × takes it away. */
-function OptionalScrub({ label, path, value, min, max, start, onChange }: { label: string; path: string; value: number | undefined; min: number; max: number; start: number; onChange: (value: number | undefined) => void }) {
-  if (value === undefined) return <GhostAdd label={label} onAdd={() => onChange(start)} />;
+/** The recharge as amount and time, for the ones that read "1d6 + 1 daily at dawn"; undefined for one worded some other way. */
+const RECHARGE = /^(all|\d+(?:d\d+(?: \+ \d+)?)?) (daily at (?:dawn|dusk))$/;
+const RECHARGE_TIMES = ['daily at dawn', 'daily at dusk'];
+const OTHER = 'other';
+
+/** How charges come back: dice (or a number, or all of them) and when, or the author's own words. */
+function RechargeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const read = RECHARGE.exec(value);
+  /** Whether the author asked for their own words, though these still read as dice and a time. */
+  const [own, setOwn] = useState(false);
+  const time = (
+    <ListPick
+      label="Recharge time"
+      value={read && !own ? read[2]! : OTHER}
+      options={[...RECHARGE_TIMES, { value: OTHER, label: 'in other words' }]}
+      onChange={(next) => {
+        setOwn(next === OTHER);
+        if (next !== OTHER) onChange(`${read?.[1] ?? '1d6 + 1'} ${next}`);
+      }}
+    />
+  );
+  if (!read || own) {
+    return (
+      <>
+        <EditText label="Recharge" wrap path="charges.recharge" value={value} placeholder="1d6 + 1 daily at dawn" onChange={(next) => onChange(next ?? '')} />
+        {time}
+      </>
+    );
+  }
+  const [, amount, when] = read;
   return (
-    <span class="page-inline-row">
-      <span class="page-card-label">{label}</span>
-      <Scrub label={label} path={path} value={value} min={min} max={max} onChange={onChange} />
-      <Button variant="ghost" label={`Remove ${label.toLowerCase()}`} onClick={() => onChange(undefined)}>
-        ×
-      </Button>
-    </span>
+    <>
+      {amount !== 'all' && <DiceField label="Recharge" path="charges.recharge" value={amount!} dice={CHARGE_DICE} flat bonus onChange={(next) => onChange(`${next} ${when}`)} />}
+      <ToggleChip label="All" value={amount === 'all'} onChange={(all) => onChange(`${all ? 'all' : '1d6 + 1'} ${when}`)} />
+      {time}
+    </>
   );
 }
+
+/** The dice a count of charges may roll (`item.schema.json`). */
+const CHARGE_DICE = ['d2', 'd3', ...DICE];
+
+/** The usual wordings for who may attune, the library's classes among them. */
+const attunementOptions = (library: readonly LibraryRecord[]): string[] => ['by a Spellcaster', ...library.filter((r) => r.type === 'class').map((r) => `by a ${r.name}`).sort()];
 
 function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { path: string; modifier: Modifier; multiVariant: boolean; variants: Variant[]; onChange: (modifier: Modifier) => void }) {
   const set = (patch: Partial<Modifier>) => onChange({ ...modifier, ...patch } as Modifier);
@@ -219,49 +262,51 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
   const setRow = (i: number, row: VariantValue) => setRows(rows.map((r, at) => (at === i ? row : r)));
 
   return (
-    <div class="page-card-fields">
-      <ListPick
-        label="Effect"
-        path={`${path}.kind`}
-        value={modifier.kind}
-        options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
-        onChange={(kind) => onChange(withKind(modifier, kind as Modifier['kind']))}
-      />
-      {modifier.kind === 'ability-set' && (
+    <Fields>
+      <Field label="Effect">
         <ListPick
-          label="Ability"
-          path={`${path}.ability`}
-          value={modifier.ability ?? 'str'}
-          options={ABILITIES.map((a) => ({ value: a, label: a.toUpperCase() }))}
-          onChange={(ability) => set({ ability: ability as Ability })}
+          label="Effect"
+          path={`${path}.kind`}
+          value={modifier.kind}
+          options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
+          onChange={(kind) => onChange(withKind(modifier, kind as Modifier['kind']))}
         />
-      )}
+        {modifier.kind === 'ability-set' && (
+          <ListPick
+            label="Ability"
+            path={`${path}.ability`}
+            value={modifier.ability ?? 'str'}
+            options={ABILITIES.map((a) => ({ value: a, label: a.toUpperCase() }))}
+            onChange={(ability) => set({ ability: ability as Ability })}
+          />
+        )}
+      </Field>
       {(modifier.kind === 'attack-bonus' || modifier.kind === 'damage-bonus') && (
-        <ListPick
-          label="Applies to"
-          path={`${path}.weapon`}
-          value={modifier.weapon ?? ''}
-          placeholder="This weapon"
-          options={WEAPONS.map((w) => ({ value: w, label: words(w) }))}
-          onChange={(weapon) => set({ weapon: (weapon || undefined) as ModifierWeapon | undefined })}
-        />
+        <Field label="Applies to">
+          <ListPick
+            label="Applies to"
+            path={`${path}.weapon`}
+            value={modifier.weapon ?? ''}
+            placeholder="This weapon"
+            options={WEAPONS.map((w) => ({ value: w, label: words(w) }))}
+            onChange={(weapon) => set({ weapon: (weapon || undefined) as ModifierWeapon | undefined })}
+          />
+        </Field>
       )}
       {multiVariant ? (
-        <div class="page-card-fields" role="group" aria-label="Values by variant" data-control-path={`${path}.byVariant`}>
-          {rows.map(([variant, value], i) => (
-            <div key={i} class="page-inline-row">
-              <EditText label={`Variant ${i + 1} name`} path={`${path}.byVariant.${i}`} value={variant} placeholder="+1" onChange={(next) => setRow(i, [next ?? '', value])} />
-              <Scrub label={`Variant ${i + 1} value`} value={value} min={-20} max={30} onChange={(next) => setRow(i, [variant, next])} />
-              <Button variant="ghost" label={`Remove variant value ${i + 1}`} onClick={() => setRows(rows.filter((_, at) => at !== i))}>
-                ×
-              </Button>
-            </div>
-          ))}
-          <GhostAdd label="Variant value" onAdd={() => setRows([...rows, [`+${rows.length + 1}`, rows.length + 1]])} />
-        </div>
+        <Field label="Value by variant" stacked>
+          <div class="page-rows" role="group" aria-label="Values by variant" data-control-path={`${path}.byVariant`}>
+            {rows.map(([variant, value], i) => (
+              <Row key={i} remove={`Remove variant value ${i + 1}`} onRemove={() => setRows(rows.filter((_, at) => at !== i))}>
+                <EditText label={`Variant ${i + 1} name`} path={`${path}.byVariant.${i}`} value={variant} placeholder="+1" onChange={(next) => setRow(i, [next ?? '', value])} />
+                <Scrub label={`Variant ${i + 1} value`} value={value} min={-20} max={30} format={(n) => (modifier.kind === 'ability-set' ? String(n) : signed(n))} onChange={(next) => setRow(i, [variant, next])} />
+              </Row>
+            ))}
+            <GhostAdd label="Variant value" onAdd={() => setRows([...rows, [`+${rows.length + 1}`, rows.length + 1]])} />
+          </div>
+        </Field>
       ) : (
-        <span class="page-inline-row">
-          <span class="page-card-label">Value</span>
+        <Field label="Value">
           <Scrub
             label="Value"
             path={`${path}.value`}
@@ -271,85 +316,80 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
             format={(n) => (modifier.kind === 'ability-set' ? String(n) : signed(n))}
             onChange={(value) => onChange({ ...modifier, value, variantValues: undefined })}
           />
-        </span>
+        </Field>
       )}
       {modifier.kind !== 'ability-set' && (
-        <div class="page-inline-row" role="group" aria-label="Only while" data-control-path={`${path}.while`}>
-          <span class="page-card-label">Only while</span>
-          {WHILES.map((w) => (
-            <ToggleChip
-              key={w}
-              label={words(w)}
-              value={modifier.while?.includes(w) ?? false}
-              onChange={(on) => {
-                const next = WHILES.filter((x) => (x === w ? on : modifier.while?.includes(x)));
-                set({ while: next.length ? next : undefined });
-              }}
-            />
-          ))}
-        </div>
+        <Field label="Only while">
+          <div class="page-chip-group" role="group" aria-label="Only while" data-control-path={`${path}.while`}>
+            {WHILES.map((w) => (
+              <ToggleChip
+                key={w}
+                label={words(w)}
+                value={modifier.while?.includes(w) ?? false}
+                onChange={(on) => {
+                  const next = WHILES.filter((x) => (x === w ? on : modifier.while?.includes(x)));
+                  set({ while: next.length ? next : undefined });
+                }}
+              />
+            ))}
+          </div>
+        </Field>
       )}
-    </div>
+    </Fields>
   );
 }
 
-/** One of an item's spells in the Spells card: a library spell with its note, or a spell named in text, and its charges and numbers. */
+/** One of an item's spells in the Spells card: a library spell with its note, or one named in text, then what a casting costs and its numbers. */
 function ItemSpellFields({ index, spell, spells, onChange, onRemove }: { index: number; spell: ItemSpell; spells: LibraryRecord[]; onChange: (patch: Partial<ItemSpell>) => void; onRemove: () => void }) {
   const path = `spells.${index}`;
   const value = spell.spell;
+  const named = typeof value === 'string';
   return (
-    <div class="page-card-fields" role="group" aria-label={`Spell ${index + 1}`} data-control-path={path}>
-      <div class="page-inline-row">
-        {typeof value === 'string' ? (
-          <>
-            <EditText label={`Spell ${index + 1}`} path={`${path}.spell`} value={value} placeholder="Spell name" onChange={(name) => onChange({ spell: name ?? '' })} />
-            <Button variant="ghost" onClick={() => onChange({ spell: { ref: '' } })}>
-              From the library
-            </Button>
-          </>
-        ) : (
-          <>
-            <RefPick label={`Spell ${index + 1}`} path={`${path}.spell`} value={value.ref} records={spells} placeholder="Choose a spell…" onChange={(ref) => onChange({ spell: { ...value, ref } })} />
-            <EditText
-              label={`Spell ${index + 1} note`}
-              path={`${path}.spell.note`}
-              value={value.note}
-              placeholder="note"
-              onChange={(note) => onChange({ spell: { ref: value.ref, ...(note && { note }) } })}
-            />
-            <Button variant="ghost" onClick={() => onChange({ spell: '' })}>
-              Name it instead
-            </Button>
-          </>
-        )}
-      </div>
-      <div class="page-inline-row">
-        <OptionalScrub
-          label="Charges per casting"
-          path={`${path}.chargeCost`}
-          value={spell.chargeCost}
-          min={1}
-          max={99}
-          start={1}
-          onChange={(chargeCost) => onChange({ chargeCost, ...(chargeCost === undefined && { maxChargeCost: undefined }) })}
+    <div class="page-row-block" role="group" aria-label={`Spell ${index + 1}`} data-control-path={path}>
+      <Row remove={`Remove spell ${index + 1}`} onRemove={onRemove}>
+        <RefPick
+          label={`Spell ${index + 1}`}
+          path={`${path}.spell`}
+          value={named ? '' : value.ref}
+          records={spells}
+          placeholder="Choose a spell…"
+          onChange={(ref) => onChange({ spell: named ? { ref } : { ...value, ref } })}
+          onText={(name) => onChange({ spell: name })}
+          {...(named && { text: value })}
         />
-        {spell.chargeCost !== undefined && (
-          <OptionalScrub
-            label="Most charges"
-            path={`${path}.maxChargeCost`}
-            value={spell.maxChargeCost}
-            min={2}
-            max={99}
-            start={spell.chargeCost + 1}
-            onChange={(maxChargeCost) => onChange({ maxChargeCost })}
+        {!named && (
+          <EditText
+            label={`Spell ${index + 1} note`}
+            path={`${path}.spell.note`}
+            value={value.note}
+            placeholder="note"
+            onChange={(note) => onChange({ spell: { ref: value.ref, ...(note && { note }) } })}
           />
         )}
-        <OptionalScrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc} min={1} max={30} start={13} onChange={(saveDc) => onChange({ saveDc })} />
-        <OptionalScrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus} min={-20} max={30} start={5} onChange={(attackBonus) => onChange({ attackBonus })} />
+      </Row>
+      <div class="page-adds">
+        <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
+          <span class="page-field__label">Charges</span>
+          <RangeField
+            label="Charges per casting"
+            path={`${path}.chargeCost`}
+            mostPath={`${path}.maxChargeCost`}
+            least={spell.chargeCost ?? 1}
+            most={spell.maxChargeCost}
+            min={1}
+            max={99}
+            onChange={(chargeCost, maxChargeCost) => onChange({ chargeCost, maxChargeCost })}
+          />
+        </Optional>
+        <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc: 13 })} onRemove={() => onChange({ saveDc: undefined })}>
+          <span class="page-field__label">Save DC</span>
+          <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? 13} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
+        </Optional>
+        <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus: 5 })} onRemove={() => onChange({ attackBonus: undefined })}>
+          <span class="page-field__label">Attack bonus</span>
+          <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? 5} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
+        </Optional>
       </div>
-      <Button variant="ghost" class="page-card-remove" onClick={onRemove}>
-        Remove spell
-      </Button>
     </div>
   );
 }
@@ -368,7 +408,6 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
   const isVaries = stats.rarity === 'varies';
   const oneVariant = isVaries && variants.length === 1 ? variants[0] : undefined;
   const charges = stats.charges;
-  const maxIsDice = typeof charges?.max === 'string';
   const spells = stats.spells ?? [];
   const showBaseItem = stats.baseItem !== undefined || stats.category === 'weapon' || stats.category === 'armor';
 
@@ -409,7 +448,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
           />
           {showBaseItem && (
             <>
-              {' ('}
+              {' '}
               <EditableLine
                 path="baseItem"
                 inline
@@ -423,9 +462,8 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                   )
                 }
               >
-                {baseItemSummary(stats.baseItem, baseLookup)}
+                ({baseItemSummary(stats.baseItem, baseLookup)})
               </EditableLine>
-              {')'}
             </>
           )}
           {', '}
@@ -463,10 +501,11 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
           {attunement.required && (
             <>
               {' '}
-              <EditText
+              <SuggestText
                 label="Who may attune"
                 path="attunement.requirement"
                 value={attunement.requirement}
+                options={attunementOptions(library)}
                 placeholder="by whom…"
                 onChange={(requirement) => update({ attunement: { required: true, requirement } })}
               />
@@ -487,17 +526,9 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
           <>
             <dt>By variant</dt>
             <dd data-control-path="rarityVariants">
-              <div class="page-margin__fields">
+              <div class="page-rows">
                 {variants.map((v, i) => (
-                  <div key={i} class="page-inline-row">
-                    <ListPick
-                      label={`Variant ${i + 1} rarity`}
-                      path={`rarityVariants.${i}.rarity`}
-                      value={v.rarity}
-                      options={RARITIES}
-                      onChange={(rarity) => setVariants(variants.map((x, at) => (at === i ? { ...x, rarity } : x)))}
-                    />
-                    {' ('}
+                  <Row key={i} remove={`Remove variant ${i + 1}`} onRemove={() => setVariants(variants.filter((_, at) => at !== i))}>
                     <EditText
                       label={`Variant ${i + 1} label`}
                       path={`rarityVariants.${i}.variant`}
@@ -505,44 +536,48 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                       placeholder="+1"
                       onChange={(variant) => setVariants(variants.map((x, at) => (at === i ? { ...x, variant: variant ?? '' } : x)))}
                     />
-                    {') '}
-                    <Button variant="ghost" onClick={() => setVariants(variants.filter((_, at) => at !== i))}>
-                      Remove
-                    </Button>
-                  </div>
+                    <ListPick
+                      label={`Variant ${i + 1} rarity`}
+                      path={`rarityVariants.${i}.rarity`}
+                      value={v.rarity}
+                      options={RARITIES}
+                      onChange={(rarity) => setVariants(variants.map((x, at) => (at === i ? { ...x, rarity } : x)))}
+                    />
+                  </Row>
                 ))}
                 {oneVariant && (
                   <p class="page-inline-note">{`one variant: saved as ${rarityLabel(oneVariant.rarity)}`}</p>
                 )}
-                <GhostAdd
-                  label="Variant"
-                  onAdd={() => setVariants([...variants, { rarity: 'rare', variant: '' }])}
-                />
+                <GhostAdd label="Variant" onAdd={() => setVariants([...variants, { rarity: 'rare', variant: `+${variants.length + 1}` }])} />
               </div>
             </dd>
           </>
         )}
 
-        {charges ? (
-          <>
-            <dt>Charges</dt>
-            <dd>
+        <>
+          <dt>Charges</dt>
+          <dd>
+            {charges ? (
               <EditableLine
                 path="charges"
                 label="Charges"
                 editor={
-                  <div class="page-card-fields">
-                    <div class="page-inline-row">
-                      {maxIsDice ? (
-                        <EditText label="Charges" path="charges.max" value={charges.max as string} placeholder="1d6 + 1" onChange={(max) => update({ charges: { ...charges, max: max ?? '' } })} />
-                      ) : (
-                        <Scrub label="Charges" path="charges.max" value={charges.max as number} min={1} max={999} onChange={(max) => update({ charges: { ...charges, max } })} />
-                      )}
-                      <ToggleChip label="Rolled" path="charges.rolled" value={maxIsDice} onChange={(dice) => update({ charges: { ...charges, max: dice ? '1d4' : 3 } })} />
-                    </div>
-                    <EditText label="Recharge" path="charges.recharge" value={charges.recharge} placeholder="regains 1d6 + 1 daily at dawn" onChange={(recharge) => update({ charges: { ...charges, recharge } })} />
+                  <Fields>
+                    <Field label="Charges">
+                      <DiceField label="Charges" path="charges.max" value={charges.max} dice={CHARGE_DICE} flat bonus onChange={(max) => update({ charges: { ...charges, max } })} />
+                    </Field>
+                    <Field label="Regains">
+                      <Optional
+                        label="Recharge"
+                        present={charges.recharge !== undefined}
+                        onAdd={() => update({ charges: { ...charges, recharge: '1d6 + 1 daily at dawn' } })}
+                        onRemove={() => update({ charges: { ...charges, recharge: undefined } })}
+                      >
+                        <RechargeField value={charges.recharge ?? ''} onChange={(recharge) => update({ charges: { ...charges, recharge } })} />
+                      </Optional>
+                    </Field>
                     <EditText label="When the last charge is spent" path="charges.depletion" prose value={charges.depletion} onChange={(depletion) => update({ charges: { ...charges, depletion } })} />
-                  </div>
+                  </Fields>
                 }
                 actions={
                   <Button variant="ghost" onClick={() => update({ charges: undefined })}>
@@ -552,29 +587,23 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               >
                 {chargesLine(stats) ?? String(charges.max)}
               </EditableLine>
-              <Suggest field="rarity" only="percentile" />
-            </dd>
-          </>
-        ) : (
-          <>
-            <dt>Charges</dt>
-            <dd>
-              <GhostAdd label="Charges" onAdd={() => update({ charges: { max: 3 } })} openPath="charges" />
-              <Suggest field="rarity" only="percentile" />
-            </dd>
-          </>
-        )}
+            ) : (
+              <GhostAdd label="Charges" onAdd={() => update({ charges: { max: 3, recharge: '1d3 daily at dawn' } })} openPath="charges" />
+            )}
+            <Suggest field="rarity" only="percentile" />
+          </dd>
+        </>
 
-        {spells.length > 0 ? (
-          <>
-            <dt>Spells</dt>
-            <dd>
+        <>
+          <dt>Spells</dt>
+          <dd>
+            {spells.length > 0 ? (
               <EditableLine
                 path="spells"
                 label="Spells"
                 controls={spellControls}
                 editor={
-                  <div class="page-card-fields">
+                  <div class="page-rows">
                     {spells.map((spell, i) => (
                       <ItemSpellFields
                         key={i}
@@ -588,22 +617,22 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                         }}
                       />
                     ))}
-                    <GhostAdd label="Spell" onAdd={() => update({ spells: [...spells, { spell: '' }] })} />
+                    <RefSearch
+                      label="Add a spell from the library"
+                      records={spellRecords}
+                      onRef={(ref) => update({ spells: [...spells, { spell: { ref } }] })}
+                      onText={(typed) => update({ spells: [...spells, { spell: typed }] })}
+                    />
                   </div>
                 }
               >
                 {spells.map((spell) => itemSpellLine(spell, library)).join('; ')}
               </EditableLine>
-            </dd>
-          </>
-        ) : (
-          <>
-            <dt>Spells</dt>
-            <dd>
-              <GhostAdd label="Spells" onAdd={() => update({ spells: [{ spell: '' }] })} openPath="spells" />
-            </dd>
-          </>
-        )}
+            ) : (
+              <GhostAdd label="Spells" onAdd={() => update({ spells: [{ spell: { ref: '' } }] })} openPath="spells" />
+            )}
+          </dd>
+        </>
       </Facts>
 
       <div class="flow">
@@ -645,7 +674,7 @@ export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
   };
 
   return (
-    <div class="page-margin__fields">
+    <div class="page-rows">
       {modifiers.map((modifier, i) => (
         <EditableLine
           key={i}
@@ -674,67 +703,8 @@ export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
   );
 }
 
-/** Margin: Stat blocks panel (embedded creature stat blocks + links to the item's spells). */
-export function ItemStatBlocksMargin({ draft, onChange, library = [], focus }: PageProps) {
+/** Margin: Stat blocks panel (embedded creature stat blocks). */
+export function ItemStatBlocksMargin({ draft, onChange }: PageProps) {
   const stats = draft.stats as ItemStats;
-  const blocks = stats.statBlocks ?? [];
-  const spells = stats.spells ?? [];
-
-  const setBlocks = (next: StatBlock[]) => {
-    onChange({
-      ...draft,
-      stats: { ...stats, statBlocks: next.length > 0 ? next : undefined },
-    });
-  };
-
-  const addBlock = () => {
-    const nextIndex = blocks.length;
-    setBlocks([...blocks, blankStatBlock()]);
-    focus(`statBlocks.${nextIndex}`);
-  };
-
-  const addSpell = () => {
-    const nextIndex = spells.length;
-    onChange({
-      ...draft,
-      stats: { ...stats, spells: [...spells, { spell: '' }] },
-    });
-    focus(`spells.${nextIndex}`);
-  };
-
-  return (
-    <div class="page-margin__fields">
-      {blocks.map((block, i) => (
-        <EditableLine
-          key={i}
-          path={`statBlocks.${i}`}
-          label={block.name || `Stat block ${i + 1}`}
-          editor={
-            <StatBlockEditor
-              id={`create-stat-block-${i}`}
-              block={block}
-              onChange={(next) => setBlocks(blocks.map((b, at) => (at === i ? next : b)))}
-            />
-          }
-          actions={
-            <Button variant="ghost" onClick={() => setBlocks(blocks.filter((_, at) => at !== i))}>
-              Remove
-            </Button>
-          }
-        >
-          {block.name || 'Unnamed'}
-          {block.typeLine ? `, ${block.typeLine}` : ''}
-        </EditableLine>
-      ))}
-      {spells.map((spell, i) => (
-        <Button key={i} variant="link" onClick={() => focus(`spells.${i}`)}>
-          {itemSpellLine(spell, library)}
-        </Button>
-      ))}
-      <div class="page-inline-row">
-        <GhostAdd label="Stat block" onAdd={addBlock} openPath={`statBlocks.${blocks.length}`} />
-        <GhostAdd label="Spell" onAdd={addSpell} openPath={`spells.${spells.length}`} />
-      </div>
-    </div>
-  );
+  return <StatBlocksPanel blocks={stats.statBlocks} onChange={(statBlocks) => onChange({ ...draft, stats: { ...stats, statBlocks } })} />;
 }

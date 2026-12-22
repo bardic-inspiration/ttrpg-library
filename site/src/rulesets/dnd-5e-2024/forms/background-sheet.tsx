@@ -4,9 +4,12 @@ import type { Ability, BackgroundStats, StartingOption } from '#rulesets/dnd-5e-
 import { AbilityChips, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
+import { EQUIPMENT_GROUPS } from '#site/components/create/page/RulesDataEditor.tsx';
+import Facts from '#site/components/shared/Facts.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
@@ -17,8 +20,9 @@ const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, 
 
 type LibraryRecord = { type: string; id: string; name: string; facets?: Record<string, unknown> };
 
+/** Whether a feat is an origin feat, by the facet the library's index keeps under its path. */
 function isOriginFeat(record: LibraryRecord): boolean {
-  return record.facets?.category === 'origin';
+  return record.facets?.['stats.category'] === 'origin';
 }
 
 export default function BackgroundSheet({ draft, onChange, library = [] }: PageProps) {
@@ -95,7 +99,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         </h2>
       </header>
 
-      <dl class="facts" data-layout="lines">
+      <Facts>
         <dt>Ability Scores</dt>
         <dd>
           <AbilityChips
@@ -114,7 +118,8 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             label="Feat"
             controls={['feat.ref', 'feat.note']}
             editor={
-              <div class="flow">
+              <Fields>
+                <Field label="Feat">
                 <RefPick
                   label="Feat"
                   path="feat.ref"
@@ -127,11 +132,13 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                   ]}
                   onChange={(ref) => patch({ feat: { ...feat, ref } })}
                 />
+                </Field>
+                <Field label="Note">
                 <EditText
                   label="Feat note"
                   path="feat.note"
                   value={feat.note ?? ''}
-                  placeholder="Note (e.g. Cleric)"
+                  placeholder="such as Cleric"
                   onChange={(note) => {
                     const nextFeat = { ...feat };
                     if (note) nextFeat.note = note;
@@ -139,7 +146,8 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                     patch({ feat: nextFeat });
                   }}
                 />
-              </div>
+                </Field>
+              </Fields>
             }
           >
             {featSummary ?? <span class="page-placeholder">Choose an origin feat</span>}
@@ -152,7 +160,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             path="skills"
             label="Skill Proficiencies"
             editor={
-              <div class="page-ability-chips" role="group" aria-label="Skill Proficiencies">
+              <div class="page-chip-group" role="group" aria-label="Skill Proficiencies">
                 {SKILLS.map((skill) => (
                   <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skills.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
                 ))}
@@ -170,20 +178,24 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
             label="Tool Proficiency"
             controls={['tool.ref', 'tool.note', 'tool.choose']}
             editor={
-              <div class="flow">
+              <Fields>
+                <Field label="Tool">
                 <RefPick
                   label="Tool"
                   path="tool.ref"
                   value={tool.ref}
                   records={equipment}
                   placeholder="Choose a tool…"
+                  groups={EQUIPMENT_GROUPS}
                   onChange={(ref) => patch({ tool: { ...tool, ref } })}
                 />
+                </Field>
+                <Field label="Note">
                 <EditText
                   label="Tool note"
                   path="tool.note"
                   value={tool.note ?? ''}
-                  placeholder="Note"
+                  placeholder="none"
                   onChange={(note) => {
                     const nextTool = { ...tool };
                     if (note) nextTool.note = note;
@@ -191,6 +203,8 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                     patch({ tool: nextTool });
                   }}
                 />
+                </Field>
+                <Field label="Pick">
                 <ToggleChip
                   label="Choose one kind"
                   path="tool.choose"
@@ -202,7 +216,8 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                     patch({ tool: nextTool });
                   }}
                 />
-              </div>
+                </Field>
+              </Fields>
             }
           >
             {toolSummary ?? <span class="page-placeholder">Choose a tool</span>}
@@ -211,7 +226,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
 
         <dt>Equipment</dt>
         <dd data-control-path="equipment">
-          <div class="flow">
+          <div class="page-rows">
             {options.map((option, i) => (
               <StartingEquipmentCard
                 key={i}
@@ -225,13 +240,13 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
               />
             ))}
             <GhostAdd
-              label="Option"
+              label="Equipment option"
               openPath={`equipment.${options.length}`}
               onAdd={() => patch({ equipment: [...options, { items: [] }] })}
             />
           </div>
         </dd>
-      </dl>
+      </Facts>
 
       <div class="background-body flow">
         <EditText

@@ -2,11 +2,10 @@
 // per item with its note and count, and under them a search that adds one from the library.
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
-import Button from '#site/components/shared/Button.tsx';
-import CloseIcon from '#site/icons/Close.tsx';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import EditText from './EditText.tsx';
+import { RemoveButton } from './Field.tsx';
 import type { RefRecord } from './RefPick.tsx';
 import RefSearch from './RefSearch.tsx';
 import Scrub from './Scrub.tsx';
@@ -30,9 +29,7 @@ export function RefRowItem({ name, item, onChange, onRemove, children }: { name:
       </span>
       {children && <span class="page-ref-rows__extra">{children}</span>}
       {typeof item !== 'string' && <EditText label={`${name} note`} class="page-ref-rows__note" value={item.note} placeholder="note" onChange={(note) => onChange({ ...item, note })} />}
-      <Button variant="ghost" class="page-row-remove" label={`Remove ${name}`} onClick={onRemove}>
-        <CloseIcon />
-      </Button>
+      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
     </div>
   );
 }

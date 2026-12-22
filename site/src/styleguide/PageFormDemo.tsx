@@ -7,12 +7,15 @@ import { firstLevel, levelNumber, type ClassFeatureDraft } from '#site/rulesets/
 import type { ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { AbilityChips, CycleChip, ToggleChip } from '../components/create/page/Chips.tsx';
+import DiceField from '../components/create/page/DiceField.tsx';
 import EditableLine from '../components/create/page/EditableLine.tsx';
 import EditText from '../components/create/page/EditText.tsx';
 import EntryList from '../components/create/page/EntryList.tsx';
 import FeatureCard from '../components/create/page/FeatureCard.tsx';
+import { Field, Fields, Optional } from '../components/create/page/Field.tsx';
 import LevelTrack, { type LevelTrackCell } from '../components/create/page/LevelTrack.tsx';
 import OptionCard from '../components/create/page/OptionCard.tsx';
+import RangeField from '../components/create/page/RangeField.tsx';
 import RefPick from '../components/create/page/RefPick.tsx';
 import RefRows, { type RefRow } from '../components/create/page/RefRows.tsx';
 import StartingEquipmentCard from '../components/create/page/StartingEquipmentCard.tsx';
@@ -21,13 +24,17 @@ import ListPick from '../components/create/page/ListPick.tsx';
 import PageForm from '../components/create/page/PageForm.tsx';
 import RulesDataEditor, { type ModifierRow } from '../components/create/page/RulesDataEditor.tsx';
 import Scrub from '../components/create/page/Scrub.tsx';
+import SuggestText from '../components/create/page/SuggestText.tsx';
 
 interface SampleStats {
   level: number;
   speed: number;
   school: string;
   ritual: boolean;
-  hitDie: string;
+  join: 'or' | 'and';
+  charges: string | number;
+  cost?: [number, number | undefined];
+  requirement?: string;
   abilities: string[];
   note?: string;
   effects: { name: string; text: string }[];
@@ -82,7 +89,7 @@ function SampleSheet({ draft, onChange, focus }: PageProps) {
       </div>
       <div>
         <ToggleChip label="Ritual" path="ritual" value={stats.ritual} onChange={(ritual) => setStats({ ritual })} />{' '}
-        <CycleChip label="Hit die" path="hitDie" value={stats.hitDie} options={['d6', 'd8', 'd10', 'd12']} onChange={(hitDie) => setStats({ hitDie })} />
+        <CycleChip label="Which of them" path="join" value={stats.join} options={[{ value: 'or' as const, label: 'any one' }, { value: 'and' as const, label: 'all' }]} onChange={(join) => setStats({ join })} />
       </div>
       <div>
         <AbilityChips label="Abilities" path="abilities" value={stats.abilities} max={3} join="up to three" onChange={(abilities) => setStats({ abilities })} />
@@ -92,7 +99,24 @@ function SampleSheet({ draft, onChange, focus }: PageProps) {
           path="note"
           label="Casting note"
           controls={['note.text']}
-          editor={<EditText label="Note text" path="note.text" value={stats.note} onChange={(note) => setStats({ note: note ?? '' })} />}
+          editor={
+            <Fields>
+              <Field label="Note">
+                <EditText label="Note text" wrap path="note.text" value={stats.note} onChange={(note) => setStats({ note: note ?? '' })} />
+              </Field>
+              <Field label="Charges">
+                <DiceField label="Charges" path="note.charges" value={stats.charges} flat bonus onChange={(charges) => setStats({ charges })} />
+              </Field>
+              <Field label="Per casting">
+                <Optional label="Cost" present={stats.cost !== undefined} onAdd={() => setStats({ cost: [1, undefined] })} onRemove={() => setStats({ cost: undefined })}>
+                  <RangeField label="Charges per casting" path="note.cost" least={stats.cost?.[0] ?? 1} most={stats.cost?.[1]} min={1} max={9} onChange={(least, most) => setStats({ cost: [least, most] })} />
+                </Optional>
+              </Field>
+              <Field label="Attuned">
+                <SuggestText label="Who may attune" path="note.requirement" value={stats.requirement} options={['by a Spellcaster', 'by a Wizard']} placeholder="by whom…" onChange={(requirement) => setStats({ requirement })} />
+              </Field>
+            </Fields>
+          }
         >
           <strong>Note.</strong> {stats.note || 'Add a note…'}
         </EditableLine>
@@ -185,7 +209,10 @@ export default function PageFormDemo() {
       speed: 30,
       school: 'Evocation',
       ritual: false,
-      hitDie: 'd8',
+      join: 'or',
+      charges: '1d6 + 1',
+      cost: [1, 3],
+      requirement: 'by a Spellcaster',
       abilities: ['int', 'wis'],
       note: 'Requires a clear line of sight.',
       effects: [{ name: 'Ignite', text: 'Flammable objects catch fire.' }],

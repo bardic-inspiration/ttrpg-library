@@ -84,6 +84,8 @@ export interface PageFormModule extends FormModuleBase {
   marginTitle?: string;
   /** Optional list of margin panels when a form has more than one (e.g. Rules data and Stat blocks). */
   marginPanels?: MarginPanel[];
+  /** Names the draft gives its own parts, by the rules-data field that takes one, such as a class's option lists (`list`). */
+  own?(draft: Draft): Readonly<Record<string, readonly string[]>>;
   /** The path of the control a problem's message concerns, for problem links in the margin. */
   controlOf?(message: string): string | undefined;
   /** The stats with whatever a half-written value would stop the ruleset deriving from made harmless, so the rest of the sheet still prints. */

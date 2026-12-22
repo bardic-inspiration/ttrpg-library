@@ -20,14 +20,21 @@ const TOKEN = /\{([^{}]*)\}/g;
 
 const text = (value: string, marks: DocMark[]): DocNode => (marks.length > 0 ? { type: 'text', text: value, marks } : { type: 'text', text: value });
 
-/** Plain text split into text, `{ref:…}` and ruleset token atoms. */
-function withAtoms(value: string, marks: DocMark[]): DocNode[] {
+/** A slot as drafts wrote it before slots had kinds: its label in angle quotes. */
+const BRACKETED_SLOT = /‹([^‹›{}:\n]+)›/g;
+
+/** The atom a token's inside makes. */
+const atomType = (body: string): 'ref' | 'slot' | 'token' => (body.startsWith('ref:') ? 'ref' : body.startsWith('slot:') ? 'slot' : 'token');
+
+/** Plain text split into text, and `{ref:…}`, `{slot:…}`, and ruleset token atoms. */
+function withAtoms(source: string, marks: DocMark[]): DocNode[] {
+  const value = source.replace(BRACKETED_SLOT, (_, label: string) => `{slot:text:${label}}`);
   const out: DocNode[] = [];
   let at = 0;
   for (const match of value.matchAll(TOKEN)) {
     if (match.index > at) out.push(...lines(value.slice(at, match.index), marks));
     const body = match[1] ?? '';
-    out.push({ type: body.startsWith('ref:') ? 'ref' : 'token', attrs: { body }, ...(marks.length > 0 ? { marks } : {}) });
+    out.push({ type: atomType(body), attrs: { body }, ...(marks.length > 0 ? { marks } : {}) });
     at = match.index + match[0].length;
   }
   if (at < value.length) out.push(...lines(value.slice(at), marks));
@@ -175,7 +182,7 @@ function serializeInline(nodes: DocNode[], inCell: boolean): string {
       continue;
     }
     set(marks);
-    if (node.type === 'token' || node.type === 'ref') out += `{${String(node.attrs?.body ?? '')}}`;
+    if (node.type === 'token' || node.type === 'ref' || node.type === 'slot') out += `{${String(node.attrs?.body ?? '')}}`;
     else out += escapeText(node.text ?? '', inCell);
   }
   set([]);

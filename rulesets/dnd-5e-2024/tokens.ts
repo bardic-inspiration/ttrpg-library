@@ -86,15 +86,15 @@ export function parseToken(body: string, tables: Tables): { token?: Token; error
 /**
  * A `{ref:…}` link token belongs to the core, not the ruleset (docs/content-model.md#references):
  * the validator checks it with the other refs, and the site renders it as a
- * link after the ruleset's tokens.
+ * link after the ruleset's tokens. So does a `{slot:…}`, which the text rules refuse (docs/site/create.md#slots).
  */
-const isRefToken = (body: string): boolean => body.startsWith('ref:');
+const isCoreToken = (body: string): boolean => body.startsWith('ref:') || body.startsWith('slot:');
 
 /** Every ruleset token in a text, parsed. A stray brace is reported as an error. */
 export function findTokens(text: string, tables: Tables): TokenMatch[] {
   const matches: TokenMatch[] = [];
   for (const match of text.matchAll(TOKEN)) {
-    if (isRefToken(match[1] ?? '')) continue;
+    if (isCoreToken(match[1] ?? '')) continue;
     matches.push({ raw: match[0], index: match.index, ...parseToken(match[1] ?? '', tables) });
   }
   const rest = text.replace(TOKEN, '');
@@ -126,10 +126,10 @@ export function renderToken(token: Token, derived: DerivedCreature): string {
   }
 }
 
-/** Replaces every ruleset token in `text` with its rendered value, leaving `{ref:…}` links. Throws on a bad token; validate first. */
+/** Replaces every ruleset token in `text` with its rendered value, leaving `{ref:…}` links and `{slot:…}`s. Throws on a bad token; validate first. */
 export function renderTokens(text: string, derived: DerivedCreature, tables: Tables): string {
   return text.replace(TOKEN, (raw, body: string) => {
-    if (isRefToken(body)) return raw;
+    if (isCoreToken(body)) return raw;
     const { token, error } = parseToken(body, tables);
     if (!token) throw new Error(`${raw}: ${error}`);
     return renderToken(token, derived);

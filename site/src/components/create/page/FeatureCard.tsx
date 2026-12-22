@@ -2,9 +2,9 @@
 // (each a level Scrub with an optional note, kept ascending), its text, and its modifiers and grants.
 // The subclass form edits its features with it, and the class form reuses it.
 import type { FeatureLevel, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import { levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import EditText from './EditText.tsx';
+import { Field, Fields, RemoveButton } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import RulesDataEditor, { type GrantRow, type ModifierRow } from './RulesDataEditor.tsx';
 import Scrub from './Scrub.tsx';
@@ -58,69 +58,60 @@ export default function FeatureCard({ path, feature, onChange }: FeatureCardProp
   };
 
   return (
-    <div class="page-feature-card flow">
-      <EditText
-        label="Feature name"
-        path={`${path}.name`}
-        value={feature.name}
-        placeholder="Feature name"
-        onChange={(name) => onChange({ ...feature, name: name ?? '' })}
-      />
-      <div class="page-feature-card__levels" role="group" aria-label="Levels" data-control-path={`${path}.levels`}>
-        {levels.map((item, index) => {
-          const level = levelNumber(item);
-          const note = typeof item === 'number' ? undefined : item.note;
-          const prev = index > 0 ? levelNumber(levels[index - 1]!) : 0;
-          const next = index + 1 < levels.length ? levelNumber(levels[index + 1]!) : MAX_LEVEL + 1;
-          return (
-            <span key={index} class="page-feature-card__level">
-              <span class="page-feature-card__level-word">Level</span>
-              <Scrub
-                label={index === 0 ? 'Level' : `Repeat level ${index}`}
-                path={`${path}.levels.${index}`}
-                value={level}
-                min={prev + 1}
-                max={next - 1}
-                onChange={(value) => updateLevel(index, value, note)}
-              />
-              <EditText
-                label={index === 0 ? 'Level note' : `Repeat level ${index} note`}
-                path={`${path}.levels.${index}.note`}
-                value={note}
-                placeholder="note"
-                onChange={(value) => updateLevel(index, level, value)}
-              />
-              {index > 0 && (
-                <Button variant="ghost" label={`Remove repeat level ${index}`} onClick={() => setLevels(levels.filter((_, i) => i !== index))}>
-                  ×
-                </Button>
-              )}
-            </span>
-          );
-        })}
-        {last < MAX_LEVEL && <GhostAdd label="Level" onAdd={() => setLevels([...levels, last + 1])} />}
-      </div>
-      <EditText
-        label="Feature text"
-        path={`${path}.text`}
-        value={feature.stats.text}
-        prose
-        onChange={(text) => setStats({ text: text ?? '' })}
-      />
-      <RulesDataEditor
-        kind="modifiers"
-        label="Modifiers"
-        path={`${path}.modifiers`}
-        value={feature.stats.modifiers as ModifierRow[] | undefined}
-        onChange={(rows) => setRules('modifiers', rows as unknown as Modifier[] | undefined)}
-      />
-      <RulesDataEditor
-        kind="grants"
-        label="Grants"
-        path={`${path}.grants`}
-        value={feature.stats.grants as GrantRow[] | undefined}
-        onChange={(rows) => setRules('grants', rows as unknown as Grant[] | undefined)}
-      />
-    </div>
+    <Fields class="page-feature-card">
+      <Field label="Name">
+        <EditText label="Feature name" path={`${path}.name`} value={feature.name} placeholder="Feature name" onChange={(name) => onChange({ ...feature, name: name ?? '' })} />
+      </Field>
+      <Field label={levels.length > 1 ? 'Levels' : 'Level'}>
+        <div class="page-feature-card__levels" role="group" aria-label="Levels" data-control-path={`${path}.levels`}>
+          {levels.map((item, index) => {
+            const level = levelNumber(item);
+            const note = typeof item === 'number' ? undefined : item.note;
+            const prev = index > 0 ? levelNumber(levels[index - 1]!) : 0;
+            const next = index + 1 < levels.length ? levelNumber(levels[index + 1]!) : MAX_LEVEL + 1;
+            return (
+              <span key={index} class="page-feature-card__level">
+                <Scrub
+                  label={index === 0 ? 'Level' : `Repeat level ${index}`}
+                  path={`${path}.levels.${index}`}
+                  value={level}
+                  min={prev + 1}
+                  max={next - 1}
+                  onChange={(value) => updateLevel(index, value, note)}
+                />
+                <EditText
+                  label={index === 0 ? 'Level note' : `Repeat level ${index} note`}
+                  path={`${path}.levels.${index}.note`}
+                  value={note}
+                  placeholder="note"
+                  onChange={(value) => updateLevel(index, level, value)}
+                />
+                {index > 0 && <RemoveButton label={`Remove repeat level ${index}`} onClick={() => setLevels(levels.filter((_, i) => i !== index))} />}
+              </span>
+            );
+          })}
+          {last < MAX_LEVEL && <GhostAdd label="Level" onAdd={() => setLevels([...levels, last + 1])} />}
+        </div>
+      </Field>
+      <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose onChange={(text) => setStats({ text: text ?? '' })} />
+      <Field label="Modifiers" stacked>
+        <RulesDataEditor
+          kind="modifiers"
+          label="Modifiers"
+          path={`${path}.modifiers`}
+          value={feature.stats.modifiers as ModifierRow[] | undefined}
+          onChange={(rows) => setRules('modifiers', rows as unknown as Modifier[] | undefined)}
+        />
+      </Field>
+      <Field label="Grants" stacked>
+        <RulesDataEditor
+          kind="grants"
+          label="Grants"
+          path={`${path}.grants`}
+          value={feature.stats.grants as GrantRow[] | undefined}
+          onChange={(rows) => setRules('grants', rows as unknown as Grant[] | undefined)}
+        />
+      </Field>
+    </Fields>
   );
 }

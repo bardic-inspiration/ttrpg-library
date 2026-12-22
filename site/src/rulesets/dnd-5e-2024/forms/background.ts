@@ -139,6 +139,7 @@ const module: PageFormModule = {
   toEntry,
   controlOf,
   links,
+  descriptionOnSheet: true,
   Sheet: BackgroundSheet,
 };
 

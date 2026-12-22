@@ -241,7 +241,6 @@
 
 
   /* A count reads on a pressed chip's or toggle's fill too. */
-  .chip[aria-pressed='true'] .count--plain,
   .filter-button[data-active] .count--plain {
     color: inherit;
   }

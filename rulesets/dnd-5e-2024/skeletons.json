@@ -2,37 +2,61 @@
   {
     "id": "saving-throw-effect",
     "label": "Saving throw effect",
-    "types": ["creature", "spell", "item"],
-    "text": "Each creature in the area must make a {slot:Ability} saving throw, taking {slot:Damage} {slot:Damage type} damage on a failed save, or half as much damage on a successful one."
+    "types": ["creature", "spell", "item", "feat", "class", "subclass", "species"],
+    "text": "Each creature in the area must make a {slot:ability:Ability} saving throw, taking {slot:damage:Damage} on a failed save, or half as much damage on a successful one."
+  },
+  {
+    "id": "save-or-condition",
+    "label": "Save or condition",
+    "types": ["creature", "spell", "item", "feat", "class", "subclass", "species"],
+    "text": "The target must succeed on a {slot:ability:Ability} saving throw or have the {slot:condition:Condition} condition {slot:duration:Duration}."
   },
   {
     "id": "attack-with-rider",
     "label": "Attack with a rider",
     "types": ["creature"],
-    "text": "***{slot:Attack name}.*** *Melee Attack Roll:* {slot:Bonus}, reach {slot:Reach} ft. *Hit:* {slot:Damage} {slot:Damage type} damage. If the target is a Large or smaller creature, it has the {slot:Condition} condition until the end of its next turn."
+    "text": "***{slot:text:Attack name}.*** *Melee Attack Roll:* {slot:attack-bonus:Attack bonus}, reach {slot:feet:Reach} ft. *Hit:* {slot:damage:Damage}. If the target is a {slot:creature-size:Size} or smaller creature, it has the {slot:condition:Condition} condition {slot:duration:Duration}."
   },
   {
     "id": "recharge-breath",
     "label": "Recharge breath",
     "types": ["creature"],
-    "text": "***{slot:Breath name} (Recharge 5-6).*** Each creature in a {slot:Size}-foot {slot:Cone or Line} must make a {slot:Ability} saving throw, taking {slot:Damage} {slot:Damage type} damage on a failed save, or half as much damage on a successful one."
+    "text": "***{slot:text:Breath name} (Recharge 5-6).*** Each creature in {slot:area:Area} must make a {slot:ability:Ability} saving throw, taking {slot:damage:Damage} on a failed save, or half as much damage on a successful one."
   },
   {
     "id": "area-spell",
     "label": "Area spell",
     "types": ["spell"],
-    "text": "Each creature in a {slot:Size}-foot-radius Sphere centered on a point you choose within range must make a {slot:Ability} saving throw. On a failed save, a target takes {slot:Damage} {slot:Damage type} damage, or half as much damage on a successful one."
+    "text": "Each creature in {slot:area:Area} centered on a point you choose within range must make a {slot:ability:Ability} saving throw. On a failed save, a target takes {slot:damage:Damage}, or half as much damage on a successful one."
+  },
+  {
+    "id": "spell-attack",
+    "label": "Spell attack",
+    "types": ["spell"],
+    "text": "Make a {slot:attack:Attack} against the target. On a hit, the target takes {slot:damage:Damage}."
+  },
+  {
+    "id": "healing",
+    "label": "Healing",
+    "types": ["spell", "item", "feat", "class", "subclass", "species"],
+    "text": "A creature you touch regains {slot:dice:Dice} Hit Points."
   },
   {
     "id": "higher-level-slot",
     "label": "Higher-level slot",
     "types": ["spell"],
-    "text": "***Using a Higher-Level Spell Slot.*** The damage increases by {slot:Dice} for each spell slot level above {slot:Level}."
+    "text": "The damage increases by {slot:dice:Dice} for each spell slot level above {slot:spell-level:Level}."
+  },
+  {
+    "id": "cantrip-upgrade",
+    "label": "Cantrip upgrade",
+    "types": ["spell"],
+    "text": "The damage increases by {slot:cantrip-scaling:Die}."
   },
   {
     "id": "charges-and-recharge",
     "label": "Charges and recharge",
     "types": ["item"],
-    "text": "This item has {slot:Number} charges. While holding it, you can expend 1 or more of its charges to {slot:Effect}. The item regains {slot:Dice} expended charges daily at dawn. If you expend the last charge, roll a d20. On a 1, the item {slot:Consequence}."
+    "text": "This item has {slot:count:Number} charges. While holding it, you can expend 1 or more of its charges to {slot:text:Effect}. The item regains {slot:dice:Dice} expended charges daily at {slot:time-of-day:Time}. If you expend the last charge, roll 1d20. On a 1, the item {slot:text:Consequence}."
   }
 ]

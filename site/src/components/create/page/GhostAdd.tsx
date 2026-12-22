@@ -12,15 +12,18 @@ export interface GhostAddProps {
   name?: string;
   /** Optional editor card path to open after adding. */
   openPath?: string;
+  /** Control path of what it adds, so a problem that it's missing leads here. */
+  path?: string;
   class?: string;
 }
 
-export default function GhostAdd({ label, name, onAdd, openPath, class: extra }: GhostAddProps) {
+export default function GhostAdd({ label, name, onAdd, openPath, path, class: extra }: GhostAddProps) {
   const { setOpen } = useContext(PageFormContext);
   return (
     <Button
       variant="ghost"
       class={['page-ghost-add', extra].filter(Boolean).join(' ')}
+      data-control-path={path}
       aria-label={name}
       onClick={() => {
         onAdd();

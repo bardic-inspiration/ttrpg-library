@@ -48,7 +48,7 @@ describe('the editor', () => {
     const { view, changes } = await mount('');
     view.focus();
     await typeAtEnd(view, '/table');
-    const item = [...host.querySelectorAll('.rte-menu__item')].find((b) => b.textContent?.startsWith('Table'));
+    const item = [...host.querySelectorAll('.rte-menu [role="option"]')].find((b) => b.textContent?.startsWith('Table'));
     expect(item).toBeTruthy();
     await act(() => (item as HTMLElement).click());
     expect(view.state.doc.firstChild?.type.name).toBe('table');
@@ -79,10 +79,73 @@ describe('the editor', () => {
     });
     view.focus();
     await typeAtEnd(view, '@pro');
-    const item = host.querySelector('.rte-menu__item') as HTMLElement;
+    const item = host.querySelector('.rte-menu [role="option"]') as HTMLElement;
     expect(item.textContent).toContain('Prone');
     await act(() => item.click());
     expect(changes[changes.length - 1]).toBe('See {ref:condition/prone}');
+  });
+
+  const LINKS = {
+    refs: (q: string) => [{ body: 'ref:condition/prone', label: 'Prone', kind: 'Condition' }].filter((hit) => hit.label.toLowerCase().includes(q.toLowerCase())),
+  };
+  const menu = () => host.querySelector('.rte-menu [role="option"]');
+  const press = (view: EditorView, key: string) => act(() => void view.dom.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+
+  it('opens both menus right after a link', async () => {
+    const { view } = await mount('See {ref:condition/prone}', LINKS);
+    view.focus();
+    await typeAtEnd(view, '/');
+    expect(menu()).toBeTruthy();
+    await act(() => view.dispatch(view.state.tr.delete(view.state.selection.from - 1, view.state.selection.from)));
+    await typeAtEnd(view, '@pro');
+    expect(menu()?.textContent).toContain('Prone');
+  });
+
+  it('opens a menu where another was closed', async () => {
+    const { view } = await mount('See ', LINKS);
+    view.focus();
+    await typeAtEnd(view, '/');
+    await press(view, 'Escape');
+    expect(menu()).toBeNull();
+    await act(() => view.dispatch(view.state.tr.delete(view.state.selection.from - 1, view.state.selection.from)));
+    await typeAtEnd(view, '@pro');
+    expect(menu()?.textContent).toContain('Prone');
+  });
+
+  it('searches for a name with a space in it, and leaves a sentence alone', async () => {
+    const { view } = await mount('', { refs: (q) => ['Magic Missile'].filter((n) => n.toLowerCase().startsWith(q.toLowerCase())).map((label) => ({ body: 'ref:spell/magic-missile', label })) });
+    view.focus();
+    await typeAtEnd(view, '@magic mi');
+    expect(menu()?.textContent).toContain('Magic Missile');
+    await typeAtEnd(view, 'nds think alike');
+    expect(host.querySelector('.rte-menu')).toBeNull();
+  });
+
+  it('makes "DC 15" a token only where the prose reads tokens', async () => {
+    /** Whether a space typed after "DC 15" is taken as the shorthand for a token. */
+    const taken = async (props: Partial<RulesTextEditorProps>) => {
+      const { view } = await mount('', props);
+      await typeAtEnd(view, 'DC 15');
+      const at = view.state.selection.from;
+      let used: unknown;
+      await act(() => {
+        used = view.someProp('handleTextInput', (f) => f(view, at, at, ' ', () => view.state.tr.insertText(' ')));
+      });
+      return Boolean(used);
+    };
+    expect(await taken({ tokenText })).toBe(true);
+    await act(() => render(null, host));
+    expect(await taken({ tokenText: undefined })).toBe(false);
+  });
+
+  it('takes a chip out with its ×, and points a link somewhere else from its words', async () => {
+    const { view, changes } = await mount('See {ref:condition/prone} and {ref:condition/stunned}.', { refs: () => [{ body: 'ref:condition/dazed', label: 'Dazed' }] });
+    await act(() => (host.querySelectorAll('.rte-chip__remove')[1] as HTMLElement).click());
+    expect(changes.at(-1)).toBe('See {ref:condition/prone} and .');
+    await act(() => (host.querySelector('.rte-chip__words') as HTMLElement).click());
+    const option = [...host.querySelectorAll<HTMLElement>('.rte-menu--chip [role="option"]')].find((o) => o.textContent === 'Dazed')!;
+    await act(() => option.click());
+    expect(textFrom(view.state.doc)).toBe('See {ref:condition/dazed} and .');
   });
 
   it('keeps the caret when the parent hands its values back late', async () => {

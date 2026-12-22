@@ -90,7 +90,9 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
       }
       // The visual viewport, so a phone's on-screen keyboard is never under the panel.
       const vv = window.visualViewport;
-      const visible = { top: vv?.offsetTop ?? 0, left: vv?.offsetLeft ?? 0, width: vv?.width ?? view.width, height: vv?.height ?? view.height };
+      // The page's own right edge, since the viewport's width counts the gutter kept for a scrollbar.
+      const width = Math.min(vv?.width ?? view.width, document.body.getBoundingClientRect().right || view.width);
+      const visible = { top: vv?.offsetTop ?? 0, left: vv?.offsetLeft ?? 0, width, height: vv?.height ?? view.height };
       // Measuring at full height can drop the panel's own scroll, so it's put back.
       const scrolled = el.scrollTop;
       el.style.maxBlockSize = 'none';
@@ -154,7 +156,8 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
       popover={topLayer && !sample ? 'manual' : undefined}
       {...attrs}
       onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
+        // An Escape a control inside has used, such as a menu's, isn't for the panel.
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
         event.preventDefault();
         event.stopPropagation();
         close.current('escape');

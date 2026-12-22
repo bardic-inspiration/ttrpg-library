@@ -1,22 +1,19 @@
 // The small controls of the creature sheet and its cards (docs/site/create.md#the-creature-form), each reading and writing one stored
 // value: a derived number typed over to adjust it, armor, a recharge, daily uses, a damage die, and the spells with their daily budgets.
 import type { ComponentChildren } from 'preact';
-import { useId, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { Ability, Action, CreatureStats, RefOrText } from '#rulesets/dnd-5e-2024/types.ts';
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
-import Menu from '#site/components/shared/Menu.tsx';
-import Button from '#site/components/shared/Button.tsx';
-import ChevronDownIcon from '#site/icons/ChevronDown.tsx';
-import CloseIcon from '#site/icons/Close.tsx';
-import Die from '#site/icons/Die.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
+import { RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import type { RefRecord } from '#site/components/create/page/RefPick.tsx';
 import { RefRowItem } from '#site/components/create/page/RefRows.tsx';
 import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { ABILITY_OPTIONS, ARMOR, ARMOR_OPTIONS, DAMAGE_OPTIONS, DICE } from './creature-options.ts';
+import { ABILITY_OPTIONS, ARMOR, ARMOR_OPTIONS, DAMAGE_OPTIONS } from './creature-options.ts';
 
 /** A labeled row of a card. */
 export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
@@ -160,29 +157,6 @@ export function UsesField({ path, value, onChange }: { path: string; value: stri
   );
 }
 
-/** What damage is rolled with: one of the dice, drawn, or a fixed amount with no roll. */
-export function DiePick({ label, value, onChange }: { label: string; value: string | undefined; onChange: (die: string | undefined) => void }) {
-  const id = useId();
-  const choice = (die: string | undefined, text: string, content: ComponentChildren) => ({ label: text, content, current: die === value, onSelect: () => onChange(die) });
-  return (
-    <Menu
-      id={id}
-      label={label}
-      class="page-die-pick"
-      buttonClass="page-die-pick__trigger"
-      panelClass="page-die-pick__panel"
-      trigger={
-        <>
-          <span class="visually-hidden">{label}: </span>
-          {value === undefined ? 'fixed' : <Die die={value} label={value} />}
-          <ChevronDownIcon />
-        </>
-      }
-      items={[...DICE.map((die) => choice(die, die, <Die die={die} label={die} />)), choice(undefined, 'Fixed amount, no roll', 'Fixed')]}
-    />
-  );
-}
-
 type Damage = NonNullable<Action['damage']>[number];
 const TYPE_NOTE = 'other';
 
@@ -202,6 +176,7 @@ export function DamageRow({ name, damage, rider, mods, onChange, onRemove }: { n
           <Scrub label={`${name} dice`} value={Number(count)} min={1} max={99} onChange={(n) => set({ dice: `${n}${die}` })} />
         )}
         <DiePick
+          fixed
           label={`${name} die`}
           value={die}
           // A fixed amount rolls nothing and adds nothing, so it takes the place of the dice and their modifier.
@@ -224,9 +199,7 @@ export function DamageRow({ name, damage, rider, mods, onChange, onRemove }: { n
       {damage.note !== undefined && <EditText label={`${name} type in words`} value={damage.note} placeholder="of the type…" onChange={(note) => set({ note: note ?? '' })} />}
       {rider && <EditText label={`${name} condition`} value={damage.condition} placeholder="when it applies" onChange={(condition) => set({ condition })} />}
       </div>
-      <Button variant="ghost" class="page-row-remove" label={`Remove ${name}`} onClick={onRemove}>
-        <CloseIcon />
-      </Button>
+      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
     </div>
   );
 }

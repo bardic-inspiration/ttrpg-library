@@ -191,7 +191,7 @@ describe('subclass levels', () => {
       }),
     );
     await flush();
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Iron Will: stats.text'))!.click();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Iron Will, text: still empty')!.click();
     await flush();
     expect(el.querySelector<HTMLInputElement>('[data-control-path="features.1.name"]')?.value).toBe('Iron Will');
   });
@@ -255,7 +255,7 @@ describe('subclass sheet', () => {
       });
     }
     const el = mount(h(Harness, null));
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === '+ Add feature')!.click();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === '+ Feature')!.click();
     await flush();
     const features = () => latest.components!['class-feature'] as ClassFeatureDraft[];
     expect(features()).toHaveLength(2);

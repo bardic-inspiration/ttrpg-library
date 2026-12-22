@@ -118,6 +118,9 @@ allows them, `stats` text may also hold directives ([Directives](#directives)).
 - A ruleset may define tokens that render derived values inside text
   ([rulesets.md](rulesets.md#text-tokens)), and any text may link to another
   entry with a `{ref:<type>/<id>}` token ([References](#references)).
+- A `{slot:<kind>:<label>}` token stands for a value the create forms' author
+  still owes ([Slots](site/create.md#slots)). Only a draft holds one: the
+  validator refuses it.
 
 ### Tables in text
 
@@ -652,6 +655,7 @@ Checks for every type and ruleset:
 | Every ref resolves and its type matches | error |
 | Envelope `requires` targets only `variant-rule` entries, with no self- or circular dependencies | error |
 | Text fields use only the markdown subset | error |
+| No text field holds an unfilled `{slot:…}` ([Text fields](#text-fields)) | error |
 | Blocklist match in any text-bearing field ([licensing.md](licensing.md#blocklist)) | error |
 | Placeholder text in any text-bearing field: `TODO`, `TBD`, `FIXME`, or `XXX` as a whole word in capitals, or "lorem ipsum" in any case | error |
 | `image` path valid and file exists; size limits | error / warning |

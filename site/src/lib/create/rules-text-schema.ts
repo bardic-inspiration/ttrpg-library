@@ -1,19 +1,20 @@
 // The rules-text editor's document model (docs/site/create.md#the-rules-text-editor): ProseMirror's schema for exactly the
-// markdown subset's nodes, plus the `token` and `ref` atoms, and the pure helpers the editor's menus and
+// markdown subset's nodes, plus the `token`, `ref`, and `slot` atoms, and the pure helpers the editor's menus and
 // table tools build on. No DOM here, so the tests run it without a browser.
-import { Schema, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
+import { Fragment, Schema, type Mark, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 import type { EditorState } from 'prosemirror-state';
 import { dieNames } from '#site/icons/die.ts';
 import { parse, serialize, type DocNode } from './markdown-subset.ts';
 
-const atom = (kind: 'token' | 'ref'): NodeSpec => ({
+const atom = (kind: 'token' | 'ref' | 'slot'): NodeSpec => ({
   inline: true,
   group: 'inline',
   atom: true,
   attrs: { body: { default: '' } },
-  toDOM: (node) => ['span', { class: `rte-chip rte-chip--${kind}`, 'data-body': String(node.attrs.body) }, `{${String(node.attrs.body)}}`],
-  parseDOM: [{ tag: `span[data-${kind}]`, getAttrs: (dom) => ({ body: (dom as HTMLElement).dataset.body ?? '' }) }],
+  // Copied text carries the atom's kind and body, so a chip pastes as a chip.
+  toDOM: (node) => ['span', { class: `rte-chip rte-chip--${kind}`, 'data-atom': kind, 'data-body': String(node.attrs.body) }, `{${String(node.attrs.body)}}`],
+  parseDOM: [{ tag: `span[data-atom="${kind}"]`, getAttrs: (dom) => ({ body: (dom as HTMLElement).dataset.body ?? '' }) }],
 });
 
 const tables = tableNodes({ tableGroup: 'block', cellContent: 'paragraph', cellAttributes: { align: { default: null } } });
@@ -28,6 +29,7 @@ export const schema = new Schema({
     hard_break: { inline: true, group: 'inline', selectable: false, attrs: { soft: { default: false } }, parseDOM: [{ tag: 'br' }], toDOM: () => ['br'] },
     token: atom('token'),
     ref: atom('ref'),
+    slot: atom('slot'),
     ...tables,
     text: { group: 'inline' },
   },
@@ -43,6 +45,30 @@ export const docFrom = (source: string): PMNode => schema.nodeFromJSON(parse(sou
 /** The stored text for an editor document. */
 export const textFrom = (doc: PMNode): string => serialize(doc.toJSON() as DocNode);
 
+/** The inline content of stored text that is one paragraph, each piece also carrying `marks`: what fills a slot. */
+export function inlineFrom(source: string, marks: readonly Mark[] = []): Fragment {
+  const nodes: PMNode[] = [];
+  docFrom(source).firstChild?.forEach((node) => {
+    nodes.push(node.mark(marks.reduce((set, mark) => mark.addToSet(set), node.marks)));
+  });
+  return Fragment.from(nodes);
+}
+
+/** The positions of the slots in a document, in order. */
+export function slotsIn(doc: PMNode): number[] {
+  const found: number[] = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name === 'slot') found.push(pos);
+  });
+  return found;
+}
+
+/** The next slot at or after `from`, or from the start when none follows. */
+export function nextSlot(doc: PMNode, from: number): number | undefined {
+  const all = slotsIn(doc);
+  return all.find((pos) => pos >= from) ?? all[0];
+}
+
 // --- Menus -------------------------------------------------------------------------------------
 
 export interface MenuTrigger {
@@ -54,9 +80,9 @@ export interface MenuTrigger {
 }
 
 /**
- * The `@` or `/` menu the caret is in: a trigger character at the start of a line or after a space,
- * then a query up to the caret. A `/` opens only where a block could go, so a fraction like 1/2
- * stays plain.
+ * The `@` or `/` menu the caret is in: a trigger character at the start of a line, after a space, or after a chip,
+ * then a query up to the caret, which may hold spaces ("magic missile"). A `/` after a word stays plain, so a fraction like 1/2
+ * opens nothing.
  */
 export function menuTrigger(state: EditorState): MenuTrigger | null {
   const { selection } = state;
@@ -64,7 +90,7 @@ export function menuTrigger(state: EditorState): MenuTrigger | null {
   const { $from } = selection;
   if (!$from.parent.isTextblock) return null;
   const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
-  const match = /(^|\s)([@/])([^\s@/￼]*)$/.exec(before);
+  const match = /(^|\s|￼)([@/])((?:[^\s@/￼][^@/￼]{0,40})?)$/.exec(before);
   if (!match) return null;
   const query = match[3] ?? '';
   const to = $from.pos;

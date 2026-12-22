@@ -84,6 +84,11 @@ export const WEAPON_WORDS: Record<string, string> = {
   'one-handed-melee': 'One-handed melee weapon',
   monk: 'Monk weapons',
 };
+/** The languages the SRD lists, standard then rare; a rule may name any other. */
+export const LANGUAGES: readonly string[] = [
+  'Common', 'Common Sign Language', 'Draconic', 'Dwarvish', 'Elvish', 'Giant', 'Gnomish', 'Goblin', 'Halfling', 'Orc',
+  'Abyssal', 'Celestial', 'Deep Speech', 'Druidic', 'Infernal', 'Primordial', 'Sylvan', "Thieves' Cant", 'Undercommon',
+];
 export const PER_WORDS: Record<string, string> = { character: 'Character level', class: 'Class level' };
 export const SPEED_MODES = ['climb', 'swim', 'fly'] as const;
 

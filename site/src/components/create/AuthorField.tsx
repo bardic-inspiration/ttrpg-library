@@ -16,12 +16,12 @@ export const authorFor = (user: Pick<UserProfile, 'username'> | null, guestAutho
 
 export default function AuthorField({ user, guestAuthor, onInput, path }: AuthorFieldProps) {
   return (
-    <label class="create-field">
-      <span class="create-field__label">Author</span>
+    <label class="page-margin__field">
+      <span class="page-field__label">Author</span>
       {user ? (
-        <input type="text" value={user.username} readOnly aria-describedby="create-author-note" data-control-path={path} />
+        <input type="text" class="page-edit-text" value={user.username} readOnly aria-describedby="create-author-note" data-control-path={path} />
       ) : (
-        <input type="text" value={guestAuthor} data-control-path={path} onInput={(event) => onInput(event.currentTarget.value)} />
+        <input type="text" class="page-edit-text" value={guestAuthor} placeholder="Your name" data-control-path={path} onInput={(event) => onInput(event.currentTarget.value)} />
       )}
       {user && (
         <span id="create-author-note" class="create-field__note">

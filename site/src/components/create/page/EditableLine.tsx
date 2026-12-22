@@ -46,6 +46,7 @@ export function EditorCard({ path, label, open, onClose, anchor, returnFocus, ac
       <Dialog
         id={`page-card-${path.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
         placement="bottom"
+        class="page-card-dialog"
         label={label}
         open={open}
         onClose={() => onClose('escape')}

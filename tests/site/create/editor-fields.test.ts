@@ -4,16 +4,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
-import { TextSelection } from 'prosemirror-state';
 import { termMatcher } from '#lib/text.ts';
 import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import { TextField } from '#site/components/create/fields.tsx';
-import { nextSlot } from '#site/components/shared/RulesTextEditor.tsx';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
-import { docFrom } from '#site/lib/create/rules-text-schema.ts';
+import { docFrom, nextSlot, slotsIn, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
 import { fixtures, RULESET } from './helpers.ts';
@@ -82,14 +80,19 @@ describe('a prose field', () => {
 });
 
 describe('slots', () => {
-  it('finds the next slot from the caret', () => {
-    const doc = docFrom('Make a ‹Ability› save, taking ‹Damage› damage.');
-    const first = nextSlot(doc, 1)!;
-    expect(doc.textBetween(first.from, first.to)).toBe('‹Ability›');
-    const second = nextSlot(doc, first.to)!;
-    expect(doc.textBetween(second.from, second.to)).toBe('‹Damage›');
-    expect(nextSlot(doc, second.to)).toBeNull();
-    expect(TextSelection.create(doc, first.from, first.to).empty).toBe(false);
+  it('finds the next slot from the caret, and the first again after the last', () => {
+    const doc = docFrom('Make a {slot:ability:Ability} save, taking {slot:damage:Damage}.');
+    const [first, second] = slotsIn(doc);
+    expect(nextSlot(doc, 0)).toBe(first);
+    expect(nextSlot(doc, first! + 1)).toBe(second);
+    expect(nextSlot(doc, second! + 1)).toBe(first);
+    expect(nextSlot(docFrom('No slots.'), 0)).toBeUndefined();
+  });
+
+  it('is kept as written, and one from before slots had kinds is read as words to type', () => {
+    const text = '***{slot:text:Name}.*** Make a {slot:ability:Ability} save.';
+    expect(textFrom(docFrom(text))).toBe(text);
+    expect(textFrom(docFrom('Make a ‹Ability› save.'))).toBe('Make a {slot:text:Ability} save.');
   });
 });
 

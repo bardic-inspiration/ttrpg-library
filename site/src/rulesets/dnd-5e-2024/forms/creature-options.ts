@@ -18,8 +18,6 @@ export const ARMOR = {
   'Medium Armor': ['hide armor', 'chain shirt', 'scale mail', 'breastplate', 'half plate armor'],
   'Heavy Armor': ['ring mail', 'chain mail', 'splint armor', 'plate armor'],
 } as const;
-/** The dice damage rolls, smallest first. */
-export const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'] as const;
 
 export const ALIGNMENT_OPTIONS = ALIGNMENTS.map((value) => ({ value, label: titleCase(value) }));
 export const ARMOR_OPTIONS = Object.entries(ARMOR).map(([group, options]) => ({ group, options }));

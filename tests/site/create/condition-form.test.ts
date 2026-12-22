@@ -88,7 +88,7 @@ describe('condition page form', () => {
     const el = mount(h(Harness, {}));
     await flush();
     const buttons = [...el.querySelectorAll<HTMLButtonElement>('.page-margin__problem')];
-    const problemButton = buttons.find((btn) => btn.textContent?.includes('stats.effects[1].name:'));
+    const problemButton = buttons.find((btn) => btn.textContent?.startsWith('Effects 2 name:'));
     expect(problemButton).toBeDefined();
 
     problemButton!.click();

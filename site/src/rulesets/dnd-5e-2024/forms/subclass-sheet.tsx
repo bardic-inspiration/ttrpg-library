@@ -109,7 +109,7 @@ export default function SubclassSheet({ draft, onChange, library = [], linked, f
       </header>
 
       <p class="statblock-header__subtitle">
-        <EditText label="Tagline" path="tagline" value={stats.tagline} placeholder="Tagline" onChange={(tagline) => patch({ tagline: tagline ?? '' })} />
+        <EditText label="Tagline" wrap path="tagline" value={stats.tagline} placeholder="Tagline" onChange={(tagline) => patch({ tagline: tagline ?? '' })} />
       </p>
 
       <EditText label="Intro" path="text" value={stats.text} prose onChange={(text) => patch({ text: text ?? '' })} />

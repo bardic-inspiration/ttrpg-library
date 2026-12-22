@@ -19,7 +19,6 @@
     padding: var(--space-xs) var(--space-s);
     min-block-size: calc(var(--space-xl) * 2);
     &:focus-within {
-      border-color: var(--color-accent);
       outline: var(--focus-ring);
       outline-offset: var(--focus-ring-offset);
     }
@@ -28,6 +27,17 @@
     outline: none;
     min-block-size: inherit;
     overflow-wrap: anywhere;
+    /* ProseMirror reads what's typed from the page, so a space at the end of a line has to keep its place. */
+    white-space: pre-wrap;
+    white-space: break-spaces;
+  }
+  /* ProseMirror's own image, put after a chip to hold the caret: in the line and without size, whatever the page's images do. */
+  .rte__content img.ProseMirror-separator {
+    display: inline;
+    inline-size: 0;
+    block-size: 0;
+    margin: 0;
+    border: none;
   }
   .rte__content > * + * {
     margin-block-start: var(--flow-text);
@@ -57,19 +67,71 @@
     content: none;
   }
 
-  /* Chips: a token shows its value, a ref shows its name; both are atoms. */
-  .rte-chip {
-    cursor: pointer;
+  /* Chips: a token shows its value, a ref its name, a slot what it asks for; each is one atom of the line, as tall as its text. */
+  .rte-chip.chip {
+    align-items: center;
+    padding-block: 0;
+    padding-inline: var(--space-2xs) var(--space-3xs);
+    border-radius: var(--radius-pill);
+    font-size: var(--rte-chip-size);
+    font-style: normal;
+    font-weight: var(--font-weight-body);
+    line-height: var(--leading-snug);
+    white-space: nowrap;
     user-select: none;
-    margin-inline: var(--space-3xs);
+    vertical-align: baseline;
     &.ProseMirror-selectednode {
       outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
+      outline-offset: 0;
     }
   }
-  .rte-chip--invalid {
+  .rte-chip__words {
+    cursor: pointer;
+    outline: none;
+  }
+  .rte-chip__remove {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--rte-chip-remove);
+    block-size: var(--rte-chip-remove);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    line-height: var(--leading-tight);
+    &::before {
+      content: '×';
+    }
+    &:hover {
+      background: color-mix(in srgb, currentcolor 18%, transparent);
+      color: var(--color-text);
+    }
+  }
+  /* A slot asks for a value: tinted, with a dashed edge, until it's filled. */
+  .rte-chip--slot.chip {
+    border: var(--border-width) dashed var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--sheet-bg));
+  }
+  .rte-chip--invalid.chip {
     border-style: dashed;
     color: var(--color-text-muted);
+  }
+  /* How many slots are left, on the box's top edge, so it never moves the page. */
+  .rte > .rte__slots {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-end: var(--space-s);
+    translate: 0 -50%;
+    block-size: auto;
+    padding: 0 var(--space-2xs);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background: var(--sheet-bg);
+    color: var(--accent, var(--color-accent));
+    font-size: var(--meta-size);
   }
 
   /* A rules name a click links to the library. */
@@ -122,37 +184,6 @@
     font-size: var(--meta-size);
     color: var(--color-text-muted);
   }
-  .rte-menu__empty {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
-  .rte-menu__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: var(--space-3xs);
-  }
-  .rte-menu__item {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-s);
-    inline-size: 100%;
-    min-block-size: var(--space-m);
-    align-items: center;
-    padding: var(--space-3xs) var(--space-2xs);
-    border: 0;
-    border-radius: var(--radius-1);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    &:hover,
-    &[data-active] {
-      background: color-mix(in srgb, var(--accent, var(--color-accent)) 14%, transparent);
-    }
-  }
   .rte-menu__hint {
     color: var(--color-text-muted);
     font-size: var(--meta-size);
@@ -171,8 +202,13 @@
   }
   .rte-bar {
     display: flex;
-    flex-wrap: wrap;
     gap: var(--space-3xs);
+  }
+  /* One row of marks, whatever width a popover takes. */
+  .floating--popover.rte-menu--bar {
+    min-inline-size: 0;
+    max-inline-size: none;
+    padding: var(--space-3xs);
   }
   .rte-chip-edit {
     display: grid;

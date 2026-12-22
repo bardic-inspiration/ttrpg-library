@@ -3,7 +3,7 @@
 // components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
 // components. Rules data (grants, training) sits in the margin.
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
@@ -15,17 +15,20 @@ import DataTable, { type StaticColumn, type StaticRow } from '#site/components/s
 import Facts from '#site/components/shared/Facts.tsx';
 import FactsCell from '#site/components/shared/FactsCell.tsx';
 import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
+import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
 import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
+import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
 import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import Tag from '#site/components/shared/Tag.tsx';
+import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -34,7 +37,7 @@ import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type 
 import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankClass, blankColumn, blankSpellcasting, LEVELS, spellRowsOf, spellsNaming } from './class.ts';
+import { blankClass, blankColumn, blankSpellcasting, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
 import type { PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
@@ -45,11 +48,19 @@ const HIT_DICE = ['d6', 'd8', 'd10', 'd12'] as const;
 
 const PROGRESSIONS = (['full', 'half', 'pact'] as const).map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
 
+/** A full caster's cantrips known by level, where a new Cantrips column starts. */
+const BLANK_CANTRIPS = [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+
 /** The join a primary ability of two or more prints with: "or" reads "either one", "and" reads "both". */
 const JOINS = [
   { value: 'or' as const, label: 'either one' },
   { value: 'and' as const, label: 'both' },
 ];
+
+/** The training the SRD's classes print. */
+const ARMOR = ['None', 'Light armor', 'Light armor and Shields', 'Light and Medium armor and Shields', 'Light, Medium, and Heavy armor and Shields'];
+const WEAPONS = ['Simple weapons', 'Simple and Martial weapons', 'Simple weapons and Martial weapons that have the Light property', 'Simple weapons and Martial weapons that have the Finesse or Light property'];
+const TOOLS = ['Choose 3 Musical Instruments', "Thieves' Tools", 'Herbalism Kit', "Choose one type of Artisan's Tools or Musical Instrument"];
 
 const ABILITY_OPTIONS = ABILITIES.map((ability) => ({ value: ability.id, label: ability.name }));
 
@@ -117,7 +128,7 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
   const setSpells = (refs: string[]) => onChange(refs.length > 0 ? refs.map((ref) => ({ ref })) : undefined);
   const shown = listed.filter((spell) => spell.row.level === tab);
   const listedIds = new Set(listed.map((spell) => spell.row.id));
-  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id));
+  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id)).map((row) => ({ type: 'spell', id: row.id, name: row.name }));
   const levelWord = (level: number) => (level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }));
 
   const columns: StaticColumn[] = [
@@ -137,7 +148,7 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
           {added && (
             <>
               {' '}
-              <Tag variant="badge" text="Added" />
+              <span class="class-sheet__added">Added</span>
             </>
           )}
         </>
@@ -147,9 +158,7 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
       range: row.range,
       tags: row.tags.length > 0 ? { kind: 'flags', flags: row.tags } : { kind: 'missing' },
       remove: added ? (
-        <Button variant="ghost" label={`Remove ${row.name} from the list`} onClick={() => setSpells(own.filter((ref) => ref !== `spell/${row.id}`))}>
-          ×
-        </Button>
+        <RemoveButton label={`Remove ${row.name} from the list`} onClick={() => setSpells(own.filter((ref) => ref !== `spell/${row.id}`))} />
       ) : (
         ''
       ),
@@ -171,15 +180,12 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
         <>
           <DataTable layout="static" density="compact" scroll zebra label={levelWord(tab)} columns={columns} rows={tableRows} />
           {addable.length > 0 && (
-            <ListPick
+            <RefSearch
               label={`Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`} to the list`}
               path="spells.add"
-              value=""
-              placeholder={`+ Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`}`}
-              options={addable.map((row) => ({ value: row.id, label: row.name }))}
-              onChange={(id) => {
-                if (id) setSpells([...own, `spell/${id}`]);
-              }}
+              records={addable}
+              offer={addable}
+              onRef={(ref) => setSpells([...own, ref])}
             />
           )}
         </>
@@ -258,9 +264,15 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     const { columns: _columns, ...rest } = stats;
     onChange({ ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest });
   };
+  /** The run of levels the cell being edited sets, which stays the run it began with while its value is typed. */
+  const run = useRef<{ cell: string; end: number } | undefined>(undefined);
+  const setLevels = <T,>(cell: string, values: readonly T[], level: number, value: T): T[] => {
+    if (run.current?.cell !== cell) run.current = { cell, end: runEnd(values, level) };
+    return setRun(values, level, run.current.end, value);
+  };
   const setCell = (column: number, level: number, value: string | undefined) => {
     const target = columns[column]!;
-    setColumns(replaceAt(columns, column, { ...target, values: replaceAt(target.values, level, value ?? '') }));
+    setColumns(replaceAt(columns, column, { ...target, values: setLevels(`${column}.${level}`, target.values, level, value ?? '') }));
   };
   const spellcasting = stats.spellcasting;
   const setSpellcasting = (next: ClassStats['spellcasting']) => {
@@ -270,7 +282,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const setCount = (key: 'cantrips' | 'prepared', level: number, value: number) => {
     if (!spellcasting) return;
     const list = spellcasting[key] ?? [];
-    setSpellcasting({ ...spellcasting, [key]: replaceAt(list, level, value) });
+    setSpellcasting({ ...spellcasting, [key]: setLevels(`${key}.${level}`, list, level, value) });
   };
 
   const valid = derivedClass(derived);
@@ -290,13 +302,17 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           label={`Column ${i + 1}`}
           controls={[`columns.${i}.name`]}
           editor={
-            <EditText
-              label="Column name"
-              path={`columns.${i}.name`}
-              value={column.name}
-              placeholder="Column name"
-              onChange={(next) => setColumns(replaceAt(columns, i, { ...column, name: next ?? '' }))}
-            />
+            <Fields>
+              <Field label="Name">
+                <EditText
+                  label="Column name"
+                  path={`columns.${i}.name`}
+                  value={column.name}
+                  placeholder="Column name"
+                  onChange={(next) => setColumns(replaceAt(columns, i, { ...column, name: next ?? '' }))}
+                />
+              </Field>
+            </Fields>
           }
           actions={
             <Button variant="ghost" onClick={() => setColumns(replaceAt(columns, i))}>
@@ -420,21 +436,18 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           <AbilityChips label="Saving throws" path="savingThrows" value={stats.savingThrows} max={2} onChange={(next) => patch({ savingThrows: next as Ability[] })} />
         </FactsCell>
         <FactsCell label={sayText('class.glanceHitDie')}>
-          <CycleChip label="Hit die" path="hitDie" value={stats.hitDie} options={HIT_DICE} onChange={(hitDie) => patch({ hitDie })} />
+          <DiePick label="Hit die" path="hitDie" value={stats.hitDie} dice={HIT_DICE} onChange={(hitDie) => patch({ hitDie: hitDie as ClassStats['hitDie'] })} />
         </FactsCell>
         <FactsCell label={sayText('class.glanceTraining')}>
-          <p>
-            {sayText('class.glanceTrainingArmor')}{' '}
-            <EditText label="Armor training" path="armor" value={stats.armor} placeholder="None" onChange={(armor) => patch({ armor: armor ?? '' })} />
-          </p>
-          <p>
-            {sayText('class.glanceTrainingWeapons')}{' '}
-            <EditText label="Weapon proficiencies" path="weapons" value={stats.weapons} placeholder="None" onChange={(weapons) => patch({ weapons: weapons ?? '' })} />
-          </p>
-          <p>
-            {sayText('class.glanceTrainingTools')}{' '}
-            <EditText label="Tool proficiencies" path="tools" value={stats.tools} placeholder="None" onChange={setTool} />
-          </p>
+          {/* The printed lines; the Rules data panel holds what a character sheet reads. */}
+          <div class="class-sheet__training">
+            <span>{sayText('class.glanceTrainingArmor')}</span>
+            <SuggestText label="Armor training" path="armor" value={stats.armor} options={ARMOR} placeholder="None" onChange={(armor) => patch({ armor: armor ?? '' })} />
+            <span>{sayText('class.glanceTrainingWeapons')}</span>
+            <SuggestText label="Weapon proficiencies" path="weapons" value={stats.weapons} options={WEAPONS} placeholder="None" onChange={(weapons) => patch({ weapons: weapons ?? '' })} />
+            <span>{sayText('class.glanceTrainingTools')}</span>
+            <SuggestText label="Tool proficiencies" path="tools" value={stats.tools} options={TOOLS} placeholder="None" onChange={setTool} />
+          </div>
         </FactsCell>
         <FactsCell label="Skills">
           <p>
@@ -445,7 +458,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             path="skills.from"
             label="Skills to choose from"
             editor={
-              <div class="page-ability-chips" role="group" aria-label="Skills to choose from">
+              <div class="page-chip-group" role="group" aria-label="Skills to choose from">
                 {SKILLS.map((skill) => (
                   <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
                 ))}
@@ -460,39 +473,27 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
       <section class="statblock-section" data-control-path="columns">
         <h3 class="statblock-section__title">{sayText('class.featuresTable', { class: draft.name || 'Class' })}</h3>
         {spellcasting ? (
-          <p class="class-sheet__spellcasting">
-            <EditableLine
-              path="spellcasting.card"
-              label="Spellcasting"
-              controls={['spellcasting.cantrips']}
-              editor={
-                <ToggleChip
-                  label={sayText('class.progressionCantrips')}
-                  path="spellcasting.cantrips"
-                  value={spellcasting.cantrips !== undefined}
-                  onChange={(on) => {
-                    const { cantrips: _cantrips, ...rest } = spellcasting;
-                    setSpellcasting(on ? { ...rest, cantrips: Array.from({ length: LEVELS }, () => 0) } : rest);
-                  }}
-                />
-              }
-              actions={
-                <Button variant="ghost" onClick={() => setSpellcasting(undefined)}>
-                  Remove
-                </Button>
-              }
-            >
-              {sayText('class.glanceSpellcasting')}
-            </EditableLine>{' '}
-            <ListPick label="Spellcasting ability" path="spellcasting.ability" value={spellcasting.ability} options={ABILITY_OPTIONS} onChange={(ability) => setSpellcasting({ ...spellcasting, ability: ability as Ability })} />{' '}
-            <CycleChip
+          <div class="page-inline-row class-sheet__spellcasting">
+            <span>{sayText('class.glanceSpellcasting')}</span>
+            <ListPick label="Spellcasting ability" path="spellcasting.ability" value={spellcasting.ability} options={ABILITY_OPTIONS} onChange={(ability) => setSpellcasting({ ...spellcasting, ability: ability as Ability })} />
+            <ListPick
               label="Progression"
               path="spellcasting.progression"
               value={spellcasting.progression}
               options={PROGRESSIONS}
-              onChange={(progression) => setSpellcasting({ ...spellcasting, progression })}
+              onChange={(progression) => setSpellcasting({ ...spellcasting, progression: progression as typeof spellcasting.progression })}
             />
-          </p>
+            <ToggleChip
+              label={sayText('class.progressionCantrips')}
+              path="spellcasting.cantrips"
+              value={spellcasting.cantrips !== undefined}
+              onChange={(on) => {
+                const { cantrips: _cantrips, ...rest } = spellcasting;
+                setSpellcasting(on ? { ...rest, cantrips: [...BLANK_CANTRIPS] } : rest);
+              }}
+            />
+            <RemoveButton label="Remove spellcasting" onClick={() => setSpellcasting(undefined)} />
+          </div>
         ) : (
           <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting())} />
         )}
@@ -532,7 +533,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section" data-control-path="equipment">
         <h3 class="statblock-section__title">{words.startingEquipment}</h3>
-        <div class="flow">
+        <div class="page-rows">
           {options.map((option, i) => (
             <StartingEquipmentCard
               key={i}
@@ -545,7 +546,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               onRemove={() => setOptions(replaceAt(options, i))}
             />
           ))}
-          <GhostAdd label="Option" openPath={`equipment.${options.length}`} onAdd={() => setOptions([...options, { items: [] }])} />
+          <GhostAdd label="Equipment option" openPath={`equipment.${options.length}`} onAdd={() => setOptions([...options, { items: [] }])} />
         </div>
       </section>
 
@@ -555,7 +556,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section">
         <h3 class="statblock-section__title">{words.multiclassSection}</h3>
-        <EditText label="Multiclassing" path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
+        <EditText label={words.multiclassSection} hideLabel path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
       </section>
 
       {optionLists.map((list, i) => (
@@ -568,9 +569,10 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               placeholder="Option list name"
               onChange={(name) => setOptionLists(replaceAt(optionLists, i, { ...list, name: name ?? '' }))}
             />
+            <RemoveButton label={`Remove ${list.name || 'option list'}`} onClick={() => setOptionLists(replaceAt(optionLists, i))} />
           </h3>
           <EditText
-            label={`${list.name || `Option list ${i + 1}`} intro`}
+            label="Intro"
             path={`optionLists.${i}.text`}
             value={list.text}
             prose
@@ -587,9 +589,6 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             summary={(option, index) => <OptionSummary option={option} index={index} />}
             render={(option, index, update) => <OptionCard path={`optionLists.${i}.options.${index}`} option={option} onChange={update} />}
           />
-          <Button variant="ghost" onClick={() => setOptionLists(replaceAt(optionLists, i))}>
-            Remove {list.name || 'option list'}
-          </Button>
         </section>
       ))}
       <GhostAdd
@@ -622,10 +621,10 @@ export function ClassMargin({ draft, onChange }: PageProps) {
 
   return (
     <div class="flow">
-      <RulesDataEditor heading kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
-      <RulesDataEditor heading kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
-      <RulesDataEditor heading kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
-      <RulesDataEditor heading kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
+      <RulesDataEditor heading lines kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
+      <RulesDataEditor heading lines kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
+      <RulesDataEditor heading lines kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
+      <RulesDataEditor heading lines kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
     </div>
   );
 }

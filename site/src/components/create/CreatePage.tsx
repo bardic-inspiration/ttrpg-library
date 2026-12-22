@@ -16,6 +16,8 @@ import { termMatcher } from '#lib/text.ts';
 import { srdNamesOf } from '#lib/check/names.ts';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { slotSpecs } from '#site/lib/create/slots.ts';
+import { problemText } from '#site/components/create/problem-text.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
@@ -390,6 +392,7 @@ export default function CreatePage(props: CreatePageProps) {
       baseItem: loaded.lookups.base,
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
+      slots: slotSpecs({ type, rules, ...(tokenText && { tokenText }) }),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
       srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
     };
@@ -767,7 +770,7 @@ export default function CreatePage(props: CreatePageProps) {
         {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
           <ul class="create-problems">
             {problems.map((issue, i) => (
-              <li key={i} data-level={issue.level}>{issue.message}</li>
+              <li key={i} data-level={issue.level}>{problemText(issue.message)}</li>
             ))}
           </ul>
         )}
