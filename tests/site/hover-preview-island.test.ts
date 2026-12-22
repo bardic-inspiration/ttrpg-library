@@ -10,7 +10,7 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import HoverPreview from '#site/components/shell/HoverPreview.tsx';
 import { NO_FACET_DATA, type Registry } from '#site/lib/gallery/config.ts';
 import { resetRulesIndexLoader } from '#site/lib/search/search.ts';
-import { ENTRY_HOVER_MS, PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';
+import { ENTRY_HOVER_MS, LEAVE_CLOSE_MS, PREVIEW_GAP, RULE_HOVER_MS } from '#site/lib/shell/hover-preview.ts';
 
 const BASE = '/ttrpg-library/';
 const HREF = `${BASE}dnd-5e-2024/rules/glossary/#glossary-disadvantage`;
@@ -92,6 +92,52 @@ describe('hovering a rule link', () => {
     await act(() => wait(RULE_HOVER_MS + 30));
     await flush();
     expect(panel()?.textContent).toContain('Disadvantage');
+  });
+});
+
+describe('moving between rule links', () => {
+  const OTHER = { ...RULES[0]!, id: 'glossary-advantage', title: 'Advantage', html: '<p>Keep the higher.</p>' };
+  let other: HTMLAnchorElement;
+
+  beforeEach(async () => {
+    document.body.insertAdjacentHTML('beforeend', `<p><a class="ref-link" id="other" href="${BASE}dnd-5e-2024/rules/glossary/#glossary-advantage">Advantage</a></p>`);
+    other = document.querySelector<HTMLAnchorElement>('#other')!;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([...RULES, OTHER]));
+    pointer('pointerover', link);
+    await act(() => wait(RULE_HOVER_MS + 30));
+    await flush();
+  });
+
+  /** The pointer leaves the first link, then crosses other elements on its way. */
+  const wander = () => {
+    pointer('pointerout', link, { relatedTarget: link.parentElement });
+    pointer('pointerout', link.parentElement!, { relatedTarget: document.body });
+  };
+
+  it("keeps the second link's preview after the first one's close delay has run", async () => {
+    wander();
+    pointer('pointerover', other);
+    await act(() => wait(Math.max(RULE_HOVER_MS, LEAVE_CLOSE_MS) + 60));
+    await flush();
+    expect(panel()?.textContent).toContain('Keep the higher.');
+  });
+
+  it('closes on time while the pointer keeps moving elsewhere', async () => {
+    wander();
+    await act(() => wait(LEAVE_CLOSE_MS - 60));
+    pointer('pointerout', outside, { relatedTarget: document.body });
+    await act(() => wait(100));
+    expect(panel()).toBeNull();
+  });
+
+  it('stays on the first preview when the pointer passes over another link into it', async () => {
+    pointer('pointerout', link, { relatedTarget: other });
+    pointer('pointerover', other);
+    pointer('pointerout', other, { relatedTarget: panel() });
+    pointer('pointerover', panel()!);
+    await act(() => wait(RULE_HOVER_MS + 60));
+    await flush();
+    expect(panel()?.textContent).toContain('Roll twice.');
   });
 });
 
