@@ -17,6 +17,7 @@ import { Field, Fields, RemoveButton, Row } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import ListPick from './ListPick.tsx';
 import RefPick from './RefPick.tsx';
+import RefSearch from './RefSearch.tsx';
 import {
   ARMOR_GROUPS,
   blankRow,
@@ -122,7 +123,8 @@ function RefList({ label, value, type, noted, onChange }: { label: string; value
   const own = records.filter((r) => r.type === type);
   const choices = [...own, ...rules.filter((rule) => !own.some((r) => r.id === rule.id))];
   const update = (index: number, next: RefValue) => onChange(value.map((item, i) => (i === index ? next : item)));
-  // A tool pick finds the tools first.
+  // Before anything is typed: the tools, or every class. The spells are too many to list.
+  const offer = type === 'equipment' ? choices.filter(isTool) : type === 'class' ? choices : [];
   const groups = type === 'equipment' ? { groups: EQUIPMENT_GROUPS } : {};
   return (
     <div class="page-rows" role="group" aria-label={label}>
@@ -142,7 +144,7 @@ function RefList({ label, value, type, noted, onChange }: { label: string; value
           )}
         </Row>
       ))}
-      <RefPick key={value.length} label={`Add to ${label}`} value="" records={choices} {...groups} placeholder="Add…" onChange={(ref) => ref && onChange([...value, { ref }])} />
+      <RefSearch label={`Add to ${label} from the library`} records={choices} offer={offer} onRef={(ref) => onChange([...value, { ref }])} />
     </div>
   );
 }

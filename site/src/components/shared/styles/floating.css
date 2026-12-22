@@ -21,6 +21,12 @@
     position: static;
   }
 
+  /* In the top layer and placed by its script, so the browser's own popover centering stands down. */
+  .floating[popover] {
+    inset: auto;
+    margin: 0;
+  }
+
   /* A button's popover: scrolls on its own, holding a label over its controls. */
   .floating--popover {
     display: grid;
@@ -55,7 +61,7 @@
   }
   .menu__item:hover,
   .menu__item:focus-visible {
-    background: var(--color-binding-raised);
+    background: var(--color-sheet-inset);
   }
 
   /* A preview in place: a head, a body that scrolls, and a foot. */
@@ -66,10 +72,8 @@
     max-block-size: var(--hover-preview-max-height);
     overflow: hidden;
 
-    /* Placed by its script, so the popover's own centering and padding stand down. */
+    /* The browser's own popover padding stands down. */
     &[popover] {
-      inset: auto;
-      margin: 0;
       padding: 0;
     }
   }

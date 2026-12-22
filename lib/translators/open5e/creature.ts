@@ -518,7 +518,7 @@ function readSpellcasting(
   }
   const notes: string[] = [];
   for (const line of lines) {
-    const list = /^\*(At Will|([123])\/Day(?: Each)?):\* (.*)$/.exec(line);
+    const list = /^\*(At Will|([1-9]\d*)\/Day(?: Each)?):\* (.*)$/.exec(line);
     if (!list) {
       notes.push(line);
       continue;
@@ -533,7 +533,7 @@ function readSpellcasting(
       skips.add('stats.spellcasting', `No spell in the library is named "${text}"; it stays as text.`);
       return text;
     });
-    if (list[2]) (sc.perDay ??= {})[list[2] as '1' | '2' | '3'] = spells;
+    if (list[2]) (sc.perDay ??= {})[list[2]] = spells;
     else sc.atWill = spells;
   }
   if (notes.length) sc.note = tokenizeCreatureText(notes.join('\n'), basis, skips, 'stats.spellcasting.note');

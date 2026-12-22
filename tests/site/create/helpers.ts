@@ -21,6 +21,15 @@ export async function pickOption(box: HTMLInputElement, name: string): Promise<v
   await settle();
 }
 
+/** Chooses a die, or `Fixed amount, no roll`, from a drawn-die menu. */
+export async function pickDie(root: HTMLElement, label: string, die: string): Promise<void> {
+  const menu = [...root.querySelectorAll<HTMLElement>('.page-die-pick')].find((m) => m.querySelector('.page-die-pick__trigger .visually-hidden')?.textContent === `${label}: `)!;
+  menu.querySelector('button')!.click();
+  await settle();
+  menu.querySelector<HTMLButtonElement>(`.menu__item[aria-label="${die}"]`)!.click();
+  await settle();
+}
+
 /** The options a combobox offers, by name, with nothing typed. */
 export async function offeredBy(box: HTMLInputElement): Promise<{ options: string[]; groups: string[] }> {
   box.focus();
@@ -28,7 +37,8 @@ export async function offeredBy(box: HTMLInputElement): Promise<{ options: strin
   await settle();
   const list = document.getElementById(box.getAttribute('aria-controls')!);
   const found = {
-    options: [...(list?.querySelectorAll('[role="option"]') ?? [])].map((o) => o.textContent ?? ''),
+    // A library search's option prints the entry's type after its name.
+    options: [...(list?.querySelectorAll('[role="option"]') ?? [])].map((o) => (o.querySelector('.entry-row__name') ?? o).textContent ?? ''),
     groups: [...(list?.querySelectorAll('.option-list__group') ?? [])].map((g) => g.textContent ?? ''),
   };
   box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));

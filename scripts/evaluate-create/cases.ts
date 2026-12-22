@@ -5,7 +5,7 @@ export const RULESET = 'dnd-5e-2024';
 
 /** A printed line of a page form's sheet: the button that opens its editor card. */
 export const SHEET_LINE = '.page-form__sheet .page-line > .page-line__trigger';
-/** The editor card a line opens, inline on a desktop and in a bottom dialog on a phone. */
+/** The editor card a line opens, as a popover on a desktop and in a bottom dialog on a phone. */
 export const cardOf = (path: string): string => `[data-card-body="${path.replace(/["\\]/g, '\\$&')}"]`;
 
 /** A capture case: a create page, blank (`id` undefined) or opened from a library entry. */

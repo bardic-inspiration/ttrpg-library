@@ -15,7 +15,7 @@ import { ruleLine } from '#site/components/create/page/rules-line.ts';
 import { locate, pathWords, problemText } from '#site/components/create/problem-text.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { pickOption, read, RULESET } from './helpers.ts';
+import { pickDie, pickOption, read, RULESET } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 let root: HTMLDivElement | undefined;
@@ -69,14 +69,14 @@ describe('dice', () => {
       return h(DiceField, { label: 'Charges', value, flat: true, bonus: true, onChange: setValue });
     }
     const el = mount(h(Harness, {}));
-    await choose(el, 'Charges: die', '6');
+    await pickDie(el, 'Charges: die', 'd6');
     expect(latest).toBe('7d6');
     const box = el.querySelector('input')!;
     box.value = '1d8 + 1';
     box.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(latest).toBe('1d8 + 1');
-    await choose(el, 'Charges: die', '0');
+    await pickDie(el, 'Charges: die', 'Fixed amount, no roll');
     expect(latest).toBe(1);
   });
 });
@@ -113,7 +113,7 @@ describe('an item’s recharge', () => {
     await flush();
     await choose(el, 'Recharge time', 'daily at dusk');
     expect(recharge(state)).toBe('1d6 + 1 daily at dusk');
-    await choose(el, 'Recharge: die', '4');
+    await pickDie(el, 'Recharge: die', 'd4');
     expect(recharge(state)).toBe('1d4 + 1 daily at dusk');
   });
 

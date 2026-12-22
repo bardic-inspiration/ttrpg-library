@@ -239,6 +239,15 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
       '*1/Day:* Fireball',
     ]);
   });
+  it('lists any daily count, most uses first, and links the spells it can where links render', async () => {
+    const { s, d } = await build({ spellcasting: { ability: 'int', atWill: [{ ref: 'spell/frost-lance', note: 'level 2 version' }], perDay: { '4': ['Fly'], '10': ['Shield'] } } });
+    const names = new Map([['spell/frost-lance', 'Frost Lance']]);
+    expect(spellcastingBlock(s, d, names, 'Mage', true)!.body.split('\\\n').slice(1)).toEqual([
+      '*At Will:* {ref:spell/frost-lance} (level 2 version)',
+      '*10/Day:* Shield',
+      '*4/Day:* Fly',
+    ]);
+  });
   it('renders a save action\'s "Failure or Success:" line after Success', async () => {
     const { s, d } = await build({
       actions: [{ name: 'Disrupt Life', kind: 'save', ability: 'con', save: { ability: 'con', targets: 'each creature in a 20-foot Emanation' }, damage: [{ dice: '9d6', type: 'necrotic' }], onSuccess: 'Half damage.', onFailureOrSuccess: 'The hound can\'t take this action again until the start of its next turn.' }],
@@ -257,9 +266,11 @@ describe('SRD 5.2 forms found by the import pilot (#142)', () => {
     expect(sensesLine(s, d)).toBe('Blindsight 60 ft., Darkvision 120 ft., Tremorsense 10 ft., Truesight 30 ft.; Passive Perception 13');
   });
   it('prints every recharge value in the action name', async () => {
-    const values = ['4-6', '5-6', '6', 'short-or-long-rest', 'long-rest'];
+    const values = ['2-6', '3-6', '4-6', '5-6', '6', 'short-or-long-rest', 'long-rest'];
     const { s, d } = await build({ traits: values.map((recharge) => ({ name: 'Gust', kind: 'other' as const, recharge, text: 'Wind.' })) });
     expect(s.traits!.map((t, i) => actionBlock(t, d.traits[i], d).name)).toEqual([
+      'Gust (Recharge 2–6)',
+      'Gust (Recharge 3–6)',
       'Gust (Recharge 4–6)',
       'Gust (Recharge 5–6)',
       'Gust (Recharge 6)',

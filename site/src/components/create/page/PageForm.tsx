@@ -87,7 +87,8 @@ export default function PageForm({
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const cardsRef = useRef<Map<string, readonly string[] | undefined>>(new Map());
-  const pendingFocusRef = useRef<string | undefined>(undefined);
+  /** The control to focus once the card holding it is open. */
+  const pendingFocusRef = useRef<{ card: string; path: string } | undefined>(undefined);
 
   useEffect(() => {
     onOpenChange?.(open);
@@ -100,7 +101,7 @@ export default function PageForm({
     };
   }, []);
 
-  const setOpen = useCallback((next: string | undefined, opener?: HTMLElement | null, reason?: 'outside') => {
+  const setOpen = useCallback((next: string | undefined, opener?: HTMLElement | null) => {
     if (next !== undefined) {
       if (opener) openerRef.current = opener;
       setOpenState(next);
@@ -112,7 +113,8 @@ export default function PageForm({
     setOpenState(undefined);
     const remembered = openerRef.current;
     openerRef.current = null;
-    if (reason === 'outside') return;
+    // Closed by a press elsewhere: focus stays where the reader put it.
+    if (opener === null) return;
     queueMicrotask(() => {
       const line = closing ? lineTrigger(rootRef.current, closing) : null;
       (line ?? (remembered?.isConnected ? remembered : null))?.focus();
@@ -136,7 +138,7 @@ export default function PageForm({
       }
       const cardPath = findOwningCard(path);
       if (cardPath && cardPath !== open) {
-        pendingFocusRef.current = path;
+        pendingFocusRef.current = { card: cardPath, path };
         setOpenState(cardPath);
         return;
       }
@@ -149,9 +151,9 @@ export default function PageForm({
 
   useEffect(() => {
     const pending = pendingFocusRef.current;
-    if (!pending) return;
+    if (!pending || pending.card !== open) return;
     pendingFocusRef.current = undefined;
-    if (!focusControl(rootRef.current, pending)) {
+    if (!focusControl(rootRef.current, pending.path)) {
       sheetRef.current?.focus();
     }
   }, [open]);

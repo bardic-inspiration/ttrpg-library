@@ -1126,16 +1126,18 @@
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
     /* The page forms (docs/site/create.md#page-forms): the sheet's rule in the type's accent, a printed line's hover and open
-       states, an open card's ground, and a value typed into a table cell. */
+       states, an open card's width and its labels', a die to choose, a lock, and a value typed into a table cell. */
     --create-sheet-rule-width: var(--stroke-thick);
     --create-line-radius: var(--radius-tag);
     --create-line-pad: var(--space-3xs);
     --create-line-open-tint: 7%;
-    --create-card-width: 38rem;
-    --create-card-min: 16rem;
+    --create-card-width: 32rem;
+    --create-card-label-width: 4.5rem;
+    --create-skill-width: 13rem;
+    --create-die-size: 1.5rem;
+    --create-lock-size: 0.875rem;
     --create-card-sheet-max: 90dvb;
     --create-chip-pad: 0.1rem;
-    --create-chip-size: 0.95em;
     --create-remove-size: 0.8rem;
     /* The most controls a list's row lines up, its × included. */
     --create-row-columns: 5;

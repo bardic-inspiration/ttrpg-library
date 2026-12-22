@@ -444,7 +444,7 @@ describe('class sheet', () => {
     expect(tabs.map(count)).toEqual(Array.from({ length: 10 }, () => 0));
     tabs[3]!.click();
     await flush();
-    const pick = () => section.querySelector<HTMLInputElement>('[data-control-path="spells.add"]')!;
+    const pick = () => section.querySelector<HTMLInputElement>('[data-control-path="spells.add"] input')!;
     const level3 = spellRows.filter((r) => r.level === 3).map((r) => r.name);
     expect((await offeredBy(pick())).options.sort()).toEqual([...level3].sort());
     await pickOption(pick(), 'Fireball');

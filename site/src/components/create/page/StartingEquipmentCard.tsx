@@ -6,8 +6,8 @@ import Button from '#site/components/shared/Button.tsx';
 import EditText from './EditText.tsx';
 import EditableLine from './EditableLine.tsx';
 import { Field, Fields, Optional, Row } from './Field.tsx';
-import GhostAdd from './GhostAdd.tsx';
 import RefPick from './RefPick.tsx';
+import RefSearch from './RefSearch.tsx';
 import Scrub from './Scrub.tsx';
 
 export interface StartingEquipmentCardProps {
@@ -135,7 +135,9 @@ export default function StartingEquipmentCard({
                 return (
                   <Row key={j} remove={`Remove option ${letter} item ${j + 1}`} onRemove={() => removeItem(j)}>
                     {text ? (
-                      <EditText label={`${name} text`} path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
+                      <span class="page-row__words">
+                        <EditText label={`${name} text`} path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
+                      </span>
                     ) : (
                       <>
                         <RefPick label={name} path={`${itemPath}.ref`} value={item.ref} records={equipment} placeholder="Choose equipment…" onChange={(ref) => updateItem(j, { ...item, ref })} />
@@ -166,10 +168,12 @@ export default function StartingEquipmentCard({
                   </Row>
                 );
               })}
-              <div class="page-adds">
-                <GhostAdd label="Item" onAdd={() => updateItems([...items, { ref: '' }])} />
-                <GhostAdd label="Item in words" onAdd={() => updateItems([...items, ''])} />
-              </div>
+              <RefSearch
+                label={`Add to option ${letter} from the library`}
+                records={equipment}
+                onRef={(ref) => updateItems([...items, { ref }])}
+                onText={(typed) => updateItems([...items, typed])}
+              />
             </div>
           </Field>
           <Field label="Gold">

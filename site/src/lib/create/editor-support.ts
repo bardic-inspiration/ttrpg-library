@@ -23,6 +23,8 @@ export interface LibraryName {
 
 const MAX_HITS = 6;
 
+/** A library entry as the `@` search lists it: its ref, its name, and its type's name. */
+export const refHit = (r: LibraryName, label?: string): RefHit => ({ body: `ref:${r.type}/${r.id}`, label: r.name, kind: label ?? titleCase(r.type) });
 
 /** The `@` search: library entries and rules primitives by name, best match first, then shorter names. */
 export function refChoices(query: string, records: LibraryName[], rules: LookupEntry[], labels: Record<string, string> = {}): RefHit[] {
@@ -70,9 +72,19 @@ export function refNames(records: LibraryName[], rules: LookupEntry[]): (body: s
   };
 }
 
-/** The refs a page form's printed lines read: each as its target's name, with no link, since a line is its card's button. */
-export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: string): TextRefs {
-  return { names: refTargetNames(records, rules), ruleset, plain: true };
+/**
+ * The refs a page form's printed lines read: each links to its target, as on the detail page. `parts` are the draft's own, named but
+ * without a page until they're published; a rule with no known path is the same.
+ */
+export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: string, parts: readonly LibraryName[] = []): TextRefs {
+  const own = parts.map((r) => `${r.type}/${r.id}`);
+  const held = new Set(records.map((r) => `${r.type}/${r.id}`));
+  return {
+    names: refTargetNames([...records, ...parts], rules),
+    ruleset,
+    paths: new Map(rules.flatMap((r) => (r.path === undefined || held.has(r.key) ? [] : [[r.key, r.path] as const]))),
+    unlinked: new Set([...own, ...rules.filter((r) => r.path === undefined && !held.has(r.key)).map((r) => r.key)]),
+  };
 }
 
 // --- Tokens ------------------------------------------------------------------------------------------------------------------

@@ -88,6 +88,8 @@ export interface PageFormModule extends FormModuleBase {
   own?(draft: Draft): Readonly<Record<string, readonly string[]>>;
   /** The path of the control a problem's message concerns, for problem links in the margin. */
   controlOf?(message: string): string | undefined;
+  /** The stats with whatever a half-written value would stop the ruleset deriving from made harmless, so the rest of the sheet still prints. */
+  derivable?(stats: unknown): unknown;
   /** Whether this type takes parts from the Parts bin. */
   takesParts?: boolean;
   /**

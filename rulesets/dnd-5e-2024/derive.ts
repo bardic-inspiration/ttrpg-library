@@ -25,7 +25,7 @@ export const attackBonus = (pb: number, mod: number, adjust = 0): number => pb +
 /** A save DC: 8 plus the attack bonus with the same ability and adjustment. */
 export const saveDc = (pb: number, mod: number, adjust = 0): number => 8 + attackBonus(pb, mod, adjust);
 
-const proficiencyMultiplier = (proficiency: Proficiency | undefined): number =>
+export const proficiencyMultiplier = (proficiency: Proficiency | undefined): number =>
   proficiency === 'expertise' ? 2 : proficiency === 'proficient' ? 1 : 0;
 
 /** U+2212, the minus sign SRD 5.2 prints (docs/rulesets/dnd-5e-2024.md#creature-display-forms). */

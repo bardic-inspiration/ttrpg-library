@@ -8,6 +8,7 @@ import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
+import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
@@ -15,6 +16,7 @@ import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
 import RefPick, { type RefRecord as LibraryRecord } from '#site/components/create/page/RefPick.tsx';
+import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
@@ -155,7 +157,7 @@ function EquipmentRefs({ path, label, add, refs, equipment, onChange }: { path: 
           />
         </Row>
       ))}
-      <GhostAdd label={add} onAdd={() => set([...refs, { ref: '' }])} />
+      <RefSearch label={add} records={equipment} onRef={(ref) => set([...refs, { ref }])} />
     </div>
   );
 }
@@ -240,7 +242,7 @@ function RechargeField({ value, onChange }: { value: string; onChange: (value: s
   const [, amount, when] = read;
   return (
     <>
-      {amount !== 'all' && <DiceField label="Recharge" path="charges.recharge" value={amount!} faces={CHARGE_DICE} flat bonus onChange={(next) => onChange(`${next} ${when}`)} />}
+      {amount !== 'all' && <DiceField label="Recharge" path="charges.recharge" value={amount!} dice={CHARGE_DICE} flat bonus onChange={(next) => onChange(`${next} ${when}`)} />}
       <ToggleChip label="All" value={amount === 'all'} onChange={(all) => onChange(`${all ? 'all' : '1d6 + 1'} ${when}`)} />
       {time}
     </>
@@ -248,7 +250,7 @@ function RechargeField({ value, onChange }: { value: string; onChange: (value: s
 }
 
 /** The dice a count of charges may roll (`item.schema.json`). */
-const CHARGE_DICE = [2, 3, 4, 6, 8, 10, 12, 20, 100];
+const CHARGE_DICE = ['d2', 'd3', ...DICE];
 
 /** The usual wordings for who may attune, the library's classes among them. */
 const attunementOptions = (library: readonly LibraryRecord[]): string[] => ['by a Spellcaster', ...library.filter((r) => r.type === 'class').map((r) => `by a ${r.name}`).sort()];
@@ -562,7 +564,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                 editor={
                   <Fields>
                     <Field label="Charges">
-                      <DiceField label="Charges" path="charges.max" value={charges.max} faces={CHARGE_DICE} flat bonus onChange={(max) => update({ charges: { ...charges, max } })} />
+                      <DiceField label="Charges" path="charges.max" value={charges.max} dice={CHARGE_DICE} flat bonus onChange={(max) => update({ charges: { ...charges, max } })} />
                     </Field>
                     <Field label="Regains">
                       <Optional
@@ -615,7 +617,12 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                         }}
                       />
                     ))}
-                    <GhostAdd label="Spell" onAdd={() => update({ spells: [...spells, { spell: { ref: '' } }] })} />
+                    <RefSearch
+                      label="Add a spell from the library"
+                      records={spellRecords}
+                      onRef={(ref) => update({ spells: [...spells, { spell: { ref } }] })}
+                      onText={(typed) => update({ spells: [...spells, { spell: typed }] })}
+                    />
                   </div>
                 }
               >

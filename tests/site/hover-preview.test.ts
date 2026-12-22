@@ -105,4 +105,21 @@ describe('placeClickPanel', () => {
     expect(at.top).toBeGreaterThanOrEqual(shifted.top + room.margin);
     expect(at.top + Math.min(500, at.maxHeight)).toBeLessThanOrEqual(350);
   });
+  it('covers its anchor, inside the view, only when asked to and neither side has room to be of use', async () => {
+    const { placeClickPanel } = await import('#site/lib/shell/hover-preview.ts');
+    const anchor = { top: 180, bottom: 240, left: 10 };
+    const box = { width: 200, height: 350 };
+    const cover = placeClickPanel(anchor, box, view, room, 'cover');
+    expect(cover.maxHeight).toBeGreaterThanOrEqual(box.height);
+    expect(cover.top).toBeGreaterThanOrEqual(room.margin);
+    expect(cover.top + box.height).toBeLessThanOrEqual(view.height - room.margin);
+    const beside = placeClickPanel(anchor, box, view, room, 'auto');
+    expect(beside.top + beside.maxHeight <= anchor.top || beside.top >= anchor.bottom).toBe(true);
+  });
+  it('stays on the side it is on when told to, though its content has grown past it', async () => {
+    const { placeClickPanel } = await import('#site/lib/shell/hover-preview.ts');
+    const anchor = { top: 250, bottom: 270, left: 10 };
+    expect(placeClickPanel(anchor, { width: 200, height: 300 }, view, room, 'auto').side).toBe('above');
+    expect(placeClickPanel(anchor, { width: 200, height: 300 }, view, room, 'auto', 'below').top).toBe(276);
+  });
 });

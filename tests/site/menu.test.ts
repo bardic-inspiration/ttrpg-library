@@ -43,4 +43,11 @@ describe('Menu', () => {
     expect(items()).toEqual([]);
     expect(document.activeElement).toBe(trigger());
   });
+
+  it('draws an item’s own content under its label’s name, and marks the choice in force', async () => {
+    await act(() => render(h(Menu, { id: 'm', label: 'Die', items: [{ label: 'd6', content: h('i', null, '6'), current: true, onSelect: () => undefined }, { label: 'd8', onSelect: () => undefined }] }), root));
+    await act(() => trigger().click());
+    expect(items().map((b) => [b.getAttribute('aria-label') ?? b.textContent, b.getAttribute('aria-current')])).toEqual([['d6', 'true'], ['d8', null]]);
+    expect(items()[0]!.textContent).toBe('6');
+  });
 });

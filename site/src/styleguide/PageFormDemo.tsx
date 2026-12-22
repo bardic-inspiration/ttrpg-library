@@ -17,6 +17,7 @@ import LevelTrack, { type LevelTrackCell } from '../components/create/page/Level
 import OptionCard from '../components/create/page/OptionCard.tsx';
 import RangeField from '../components/create/page/RangeField.tsx';
 import RefPick from '../components/create/page/RefPick.tsx';
+import RefRows, { type RefRow } from '../components/create/page/RefRows.tsx';
 import StartingEquipmentCard from '../components/create/page/StartingEquipmentCard.tsx';
 import GhostAdd from '../components/create/page/GhostAdd.tsx';
 import ListPick from '../components/create/page/ListPick.tsx';
@@ -39,6 +40,7 @@ interface SampleStats {
   effects: { name: string; text: string }[];
   modifiers?: ModifierRow[];
   focus: string;
+  gear: RefRow[];
   equipment: StartingOption;
   subclassLevels: number[];
   features: ClassFeatureDraft[];
@@ -124,6 +126,7 @@ function SampleSheet({ draft, onChange, focus }: PageProps) {
       <div>
         <RefPick label="Arcane focus" path="focus" value={stats.focus} records={RECORDS} placeholder="Choose equipment…" onChange={(focus) => setStats({ focus })} />
       </div>
+      <RefRows label="Gear" path="gear" items={stats.gear} records={RECORDS} text count onChange={(gear) => setStats({ gear })} />
       <StartingEquipmentCard index={0} path="equipment.0" option={stats.equipment} library={RECORDS} onChange={(equipment) => setStats({ equipment })} />
       <LevelTrack title="Subclass features" path="subclassLevels" cells={cells} />
       <EntryList
@@ -215,6 +218,7 @@ export default function PageFormDemo() {
       effects: [{ name: 'Ignite', text: 'Flammable objects catch fire.' }],
       modifiers: [{ kind: 'ac-bonus', value: 1 }],
       focus: 'equipment/quarterstaff',
+      gear: [{ ref: 'equipment/dagger', count: 2 }, 'a component pouch'],
       equipment: { items: [{ ref: 'equipment/dagger', count: 2 }, 'a component pouch'], gp: 15 },
       subclassLevels: [3, 6, 10, 14],
       features: [

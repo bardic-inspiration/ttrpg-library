@@ -15,6 +15,7 @@ import DataTable, { type StaticColumn, type StaticRow } from '#site/components/s
 import Facts from '#site/components/shared/Facts.tsx';
 import FactsCell from '#site/components/shared/FactsCell.tsx';
 import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
@@ -23,12 +24,11 @@ import FeatureCard, { featureControls } from '#site/components/create/page/Featu
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
-import RefPick from '#site/components/create/page/RefPick.tsx';
+import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
 import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
-import Tag from '#site/components/shared/Tag.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -128,7 +128,7 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
   const setSpells = (refs: string[]) => onChange(refs.length > 0 ? refs.map((ref) => ({ ref })) : undefined);
   const shown = listed.filter((spell) => spell.row.level === tab);
   const listedIds = new Set(listed.map((spell) => spell.row.id));
-  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id));
+  const addable = rows.filter((row) => row.level === tab && !listedIds.has(row.id)).map((row) => ({ type: 'spell', id: row.id, name: row.name }));
   const levelWord = (level: number) => (level === 0 ? sayText('class.spellTabCantripSublabel') : sayText('classFeature.level', { level: String(level) }));
 
   const columns: StaticColumn[] = [
@@ -148,7 +148,7 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
           {added && (
             <>
               {' '}
-              <Tag variant="badge" text="Added" />
+              <span class="class-sheet__added">Added</span>
             </>
           )}
         </>
@@ -180,17 +180,12 @@ function SpellList({ className, classId, stats, rows, onChange }: { className: s
         <>
           <DataTable layout="static" density="compact" scroll zebra label={levelWord(tab)} columns={columns} rows={tableRows} />
           {addable.length > 0 && (
-            <RefPick
-              // A new box after each pick, so the next one starts empty.
-              key={own.length}
+            <RefSearch
               label={`Add a ${tab === 0 ? 'cantrip' : `level ${tab} spell`} to the list`}
               path="spells.add"
-              value=""
-              placeholder={`+ ${tab === 0 ? 'Cantrip' : `Level ${tab} spell`}`}
-              records={addable.map((row) => ({ type: 'spell', id: row.id, name: row.name }))}
-              onChange={(ref) => {
-                if (ref) setSpells([...own, ref]);
-              }}
+              records={addable}
+              offer={addable}
+              onRef={(ref) => setSpells([...own, ref])}
             />
           )}
         </>
@@ -441,7 +436,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           <AbilityChips label="Saving throws" path="savingThrows" value={stats.savingThrows} max={2} onChange={(next) => patch({ savingThrows: next as Ability[] })} />
         </FactsCell>
         <FactsCell label={sayText('class.glanceHitDie')}>
-          <ListPick label="Hit die" path="hitDie" value={stats.hitDie} options={HIT_DICE} onChange={(hitDie) => patch({ hitDie: hitDie as ClassStats['hitDie'] })} />
+          <DiePick label="Hit die" path="hitDie" value={stats.hitDie} dice={HIT_DICE} onChange={(hitDie) => patch({ hitDie: hitDie as ClassStats['hitDie'] })} />
         </FactsCell>
         <FactsCell label={sayText('class.glanceTraining')}>
           {/* The printed lines; the Rules data panel holds what a character sheet reads. */}

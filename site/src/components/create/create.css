@@ -84,7 +84,7 @@
     align-items: stretch;
     gap: var(--space-3xs);
   }
-  .create-field__body {
+ .create-field__body {
     min-inline-size: 0;
     display: flex;
     flex-direction: column;
@@ -262,6 +262,11 @@
   .neighbours__name {
     font-weight: var(--font-weight-strong);
   }
+  .neighbours__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
   .neighbours__facts {
     display: flex;
     flex-wrap: wrap;
@@ -283,10 +288,6 @@
     color: var(--accent);
     font-weight: var(--font-weight-strong);
   }
-  .neighbours__actions {
-    display: flex;
-    gap: var(--space-xs);
-  }
   .neighbours__compare {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
@@ -304,7 +305,16 @@
   .create-compare [data-field] {
     border-radius: var(--radius-1);
   }
-  .create-lock[aria-pressed='true'] {
+  /* Quiet until it's on: a small padlock in the line it keeps. */
+  .button.create-lock {
+    block-size: var(--space-m);
+    inline-size: var(--space-m);
+    padding: 0;
+    vertical-align: middle;
+    color: var(--color-text-muted);
+    --icon-size: var(--create-lock-size);
+  }
+  .button.create-lock[aria-pressed='true'] {
     color: var(--accent);
   }
   .parts-bin,

@@ -14,6 +14,8 @@ export interface LookupEntry {
   /** The top group it sits in, for an equipment primitive or group: `tools`. */
   root?: string;
   group: boolean;
+  /** Its anchor on its rules page, as a path under the site base, when the build knows it. */
+  path?: string;
 }
 
 type Found = Omit<LookupEntry, 'key'>;
@@ -26,9 +28,13 @@ export interface Lookups {
   equipmentGroup: (id: string) => { name: string } | undefined;
 }
 
-/** The lookup entries of rules data: every primitive, then every group with its root's noun, each with the root it sits in. */
-export function lookupEntries(rules: RulesData[]): LookupEntry[] {
+/** The lookup entries of rules data: every primitive, then every group with its root's noun, each with the root it sits in and its path in `paths`. */
+export function lookupEntries(rules: RulesData[], paths?: ReadonlyMap<string, string>): LookupEntry[] {
   const out = new Map<string, LookupEntry>();
+  const at = (key: string) => {
+    const path = paths?.get(key);
+    return path === undefined ? {} : { path };
+  };
   for (const data of rules) {
     const rootOf = (type: string, id: string) => {
       const tree = data.groups.get(type);
@@ -38,7 +44,7 @@ export function lookupEntries(rules: RulesData[]): LookupEntry[] {
     };
     for (const p of data.primitives) {
       const root = typeof p.stats.group === 'string' ? rootOf(p.type, p.stats.group) : undefined;
-      out.set(`${p.type}/${p.id}`, { key: `${p.type}/${p.id}`, name: p.name, group: false, ...(root && { root: root.id }) });
+      out.set(`${p.type}/${p.id}`, { key: `${p.type}/${p.id}`, name: p.name, group: false, ...(root && { root: root.id }), ...at(`${p.type}/${p.id}`) });
     }
     for (const tree of data.groups.values()) {
       for (const g of tree.groups) {
@@ -51,6 +57,7 @@ export function lookupEntries(rules: RulesData[]): LookupEntry[] {
           ...(g.qualifier ? { qualifier: g.qualifier } : {}),
           ...(root.noun ? { noun: root.noun } : {}),
           root: root.id,
+          ...at(key),
         });
       }
     }

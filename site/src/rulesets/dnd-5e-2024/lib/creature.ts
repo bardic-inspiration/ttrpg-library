@@ -243,9 +243,10 @@ export const shortName = (s: CreatureStats, name: string): string =>
 
 /**
  * The 5.2 "Spellcasting" action (docs/rulesets/dnd-5e-2024.md#creatures). `name` is the entry's name,
- * and `names` maps `<type>/<id>` to entry names.
+ * and `names` maps `<type>/<id>` to entry names. With `links`, each spell in the library is a `{ref:…}` token, for a stat block
+ * that renders them as links; without it, every spell is its name.
  */
-export function spellcastingBlock(s: CreatureStats, d: DerivedCreature, names: Map<string, string>, entryName: string): ActionBlock | undefined {
+export function spellcastingBlock(s: CreatureStats, d: DerivedCreature, names: Map<string, string>, entryName: string, links = false): ActionBlock | undefined {
   const sc = s.spellcasting;
   if (!sc || !d.spellcasting) return undefined;
   // The parenthetical holds the save DC (unless noSaveDc) and the attack bonus (with includeAttack), and is left out when empty (docs/content-model.md#situational-fields).
@@ -260,11 +261,11 @@ export function spellcastingBlock(s: CreatureStats, d: DerivedCreature, names: M
   ];
   const spellList = (heading: string, spells: RefOrText[] | undefined) => {
     if (!present(spells)) return;
-    parts.push(`${label(`${heading}:`)} ${spells.map((spell) => refOrText(spell, names)).join(', ')}`);
+    parts.push(`${label(`${heading}:`)} ${spells.map((spell) => (links && typeof spell !== 'string' && names.has(spell.ref) ? toMarkdown(withNote(link(spell.ref), spell.note)) : refOrText(spell, names))).join(', ')}`);
   };
   spellList('At Will', sc.atWill);
   // "Each" only when the level lists more than one spell: "1/Day: Fireball".
-  for (const n of ['3', '2', '1'] as const) spellList(sayText((sc.perDay?.[n]?.length ?? 0) > 1 ? 'creature.perDayEach' : 'creature.perDay', { n }), sc.perDay?.[n]);
+  for (const n of Object.keys(sc.perDay ?? {}).sort((a, b) => Number(b) - Number(a))) spellList(sayText((sc.perDay?.[n]?.length ?? 0) > 1 ? 'creature.perDayEach' : 'creature.perDay', { n }), sc.perDay?.[n]);
   if (present(sc.note)) parts.push(renderTokens(sc.note, d, tables));
   // Each list, and the note, starts a line of its own (a markdown hard break).
   return { name: 'Spellcasting', body: parts.join('\\\n') };

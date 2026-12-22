@@ -372,12 +372,13 @@ caller styles it.
   the anchor, on `--z-floating`, and follows the anchor as the page scrolls
   or resizes. A click outside it, or Escape, calls `onClose`, with the reason.
   `click` (a popover) keeps to the room below its anchor (`placement="auto"` opens above it when there is more
-  room there, and `placement="cover"` keeps its height and slides over the anchor when it fits on neither side), scrolling on its own up
+  room there, and `placement="cover"` does too but covers the anchor when neither side has room to be of use), scrolling on its own up
   to `--popover-width` wide and `--popover-height` high, and takes focus
   itself (`focus={false}` leaves it where it is, for a menu over a text editor), never a field in it, so a phone's keyboard stays down until the
   reader touches one. `hover` (a preview in place) flips above the anchor when
   there is more room there, and is a manual popover, in the top layer, so no
-  ancestor (the page header's backdrop blur) can offset its fixed position.
+  ancestor (the page header's backdrop blur) can offset its fixed position;
+  `topLayer` puts a `click` panel there too, as a page form's editor card is.
   `layout` `card` leaves the surface to the one Card inside it, which a library
   entry's preview is. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
@@ -399,7 +400,8 @@ caller styles it.
   short range moves a step per fixed distance, scaled to the range; a wide range
   takes bigger steps (1, 10, 100, 1000) the longer a stroke runs, and a fall
   slows as the value nears zero. `lib/shared/int.ts` holds the parsing and the clamp,
-  and `lib/shared/scrub.ts` the scrubbing.
+  `lib/shared/scrub.ts` the scrubbing, and `use-scrub.ts` the gesture, which a page form's
+  printed numbers share ([`Scrub`](../site/create.md#page-forms)).
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
   named by its `label`, which heads it as a small uppercase label. Escape
@@ -414,7 +416,8 @@ caller styles it.
   between items; choosing one closes the menu, returns focus to its button, and
   runs the action, so an action that opens a dialog hands focus on from there.
   Escape closes it and returns focus. The create page's header folds its
-  secondary actions into one ([Create page](create.md#the-create-page)).
+  secondary actions into one ([Create page](create.md#the-create-page)). An item can show its own `content` under its label's name and be
+  marked `current`, for a menu that sets one value, such as a damage die.
 - **Source band** (`SourceBand.tsx`; its data from `site/src/lib/shared/source-band.ts`). Whose an
   entry is: a band tinted official green (`--color-official-bg`) or homebrew
   brown (`--color-homebrew-bg`), bordered all round in a mid tint of its status
