@@ -43,7 +43,7 @@ const glance = classGlanceData(entry.stats as ClassStats, {
       <Die die={glance.hitDie.die} label={glance.hitDie.dieName} />
     </div>
   </FactsCell>
-  <FactsCell label={glance.training.label}>
+  <FactsCell label={glance.training.label} text>
     <div class="class-glance__training">
       {glance.training.rows.map((row) => (
         <p class="class-glance__training-row">
@@ -52,13 +52,17 @@ const glance = classGlanceData(entry.stats as ClassStats, {
       ))}
     </div>
   </FactsCell>
-  <FactsCell label={glance.skills.label}>
+  <FactsCell label={glance.skills.label} text>
     <p class="class-glance__skills">{glance.skills.text}</p>
   </FactsCell>
 </Facts>
 
 <style>
   @layer components {
+    :global(.class-glance) {
+      --glance-text-min-width: var(--class-glance-text-basis);
+    }
+
     .class-glance__abilities,
     .class-glance__saves {
       display: flex;

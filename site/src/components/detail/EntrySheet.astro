@@ -1,42 +1,28 @@
 ---
-// A detail page's sheet (docs/site/detail.md#detail-page): the hero (eyebrow, h1 name, extracted
-// subtitle without repeating the type or summary, summary, and actions) unless a wide hero sits
-// above it, the body (the type template in screen mode without its name header, any page-specific
+// A detail page's sheet (docs/site/detail.md#detail-page): the hero in the `hero` slot unless a wide one sits
+// above the sheet, the body (the type template in screen mode without its name header, any page-specific
 // section such as an encounter's Difficulty, and lore with its drop cap, assembled by EntryFrame),
 // and the provenance line at its foot.
 import type { LoadedEntry } from '#site/lib/data/library.ts';
 import type { Provenance } from '#site/lib/detail/detail.ts';
 import { present } from '#site/lib/entries/display.ts';
-import { url } from '#site/lib/url.ts';
 import SectionHeading from '../shared/SectionHeading.astro';
-import PageHero from '../shared/PageHero.astro';
 import Sheet from '../shared/Sheet.tsx';
 
 interface Props {
   loaded: LoadedEntry;
-  eyebrow: string;
   provenance: Provenance;
   /** The body HTML with heading anchors injected. */
   bodyHtml: string;
-  /** The hero's subtitle HTML. */
-  subtitleHtml?: string | undefined;
-  /** A link that ends the hero's summary (the Lore). */
-  summaryLink?: { href: string; label: string } | undefined;
-  /** Omit the hero when EntryFrame renders a wide hero above the sheet and margin. */
-  hideHero?: boolean;
   /** Renders the Reviews section (a static heading, then the island in the `reviews` slot). */
   reviewable?: boolean;
 }
 
-const { loaded, eyebrow, provenance, bodyHtml, subtitleHtml, summaryLink, hideHero = false, reviewable = false } = Astro.props;
+const { loaded, provenance, bodyHtml, reviewable = false } = Astro.props;
 const { entry } = loaded;
 ---
 <Sheet class="entry-sheet" data-type={entry.type}>
-  {!hideHero && (
-    <PageHero name={entry.name} eyebrow={eyebrow} subtitle={subtitleHtml} summary={entry.summary} summaryLink={summaryLink} image={entry.image && url(entry.image)}>
-      <slot name="actions" slot="actions" />
-    </PageHero>
-  )}
+  <slot name="hero" />
 
   <div class="entry-body">
     <Fragment set:html={bodyHtml} />

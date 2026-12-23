@@ -4,30 +4,27 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--create-gap);
-    padding-block: var(--space-m);
+    padding-block: var(--flow-block) var(--space-m);
   }
-  .create-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
+  /* On a phone the buttons take a row under the title. */
+  .page-hero.create-header > .page-hero__main {
+    grid-template-columns: var(--create-hero-columns);
+    grid-template-areas: var(--create-hero-areas);
   }
-  .create-header__name {
-    margin: 0;
-    flex: 1 1 var(--create-name-basis);
-    font-size: var(--create-name-size);
+
+  .page-hero.create-header .page-hero__corner {
+    justify-items: var(--hero-corner-justify);
+    margin-block-start: var(--create-hero-corner-gap);
   }
+
   .create-header__autosaved {
-    color: var(--color-text-muted);
     font-size: var(--text-small);
+
+    &:empty {
+      display: none;
+    }
   }
-  .create-header__actions {
-    display: flex;
-    flex-wrap: var(--create-header-wrap);
-    margin-inline-start: auto;
-    gap: var(--space-xs);
-    max-inline-size: 100%;
-  }
+
   .create-drafts {
     flex-basis: 100%;
     margin: 0;

@@ -135,11 +135,6 @@
     gap: var(--space-xs);
   }
 
-  /* The rating link takes its own row under the buttons on phones (tokens/components.css). */
-  .entry-detail__rating {
-    flex-basis: var(--detail-rating-basis);
-  }
-
   @media print {
     .reviews,
     .reviews__heading,

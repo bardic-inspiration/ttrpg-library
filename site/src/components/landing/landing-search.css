@@ -12,7 +12,7 @@
     inline-size: 100%;
     max-inline-size: var(--landing-search-width);
     block-size: var(--landing-search-height);
-    margin-block: var(--space-s) var(--space-m);
+    margin-block-start: var(--space-2xs);
     padding-inline: var(--space-s);
     border: var(--control-border);
     border-radius: var(--control-radius);

@@ -1,0 +1,296 @@
+@layer components {
+  /*
+   * The hero: a sheet tinted from its top left corner in the page's accent (`--page-hero-accent`, else
+   * the nearest data-type's). The title stack reads down the left, the corner sits at the top right,
+   * and the foot runs edge to edge. It clips nothing, so a menu or search in it can hang below.
+   */
+  .page-hero {
+    --hero-accent: var(--page-hero-accent, var(--accent));
+
+    min-inline-size: 0;
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
+    border-radius: var(--sheet-radius);
+    box-shadow: var(--sheet-shadow);
+
+    & > :first-child {
+      border-start-start-radius: var(--sheet-radius);
+      border-start-end-radius: var(--sheet-radius);
+    }
+
+    & > :last-child {
+      border-end-start-radius: var(--sheet-radius);
+      border-end-end-radius: var(--sheet-radius);
+    }
+  }
+
+  /* The head of the sheet around it: out to that sheet's edges, with a rule under it. */
+  .page-hero--inset {
+    margin: calc(-1 * var(--detail-sheet-padding-top)) calc(-1 * var(--detail-sheet-padding-inline)) var(--space-m);
+    border: 0;
+    border-block-end: var(--sheet-border);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+
+    & > :last-child {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  /* In a page that spaces its own parts, the space under the hero is that page's. */
+  :is(.user-library, .profile-page, .moderation) > .page-hero--inset {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .page-hero__main {
+    display: grid;
+    grid-template-columns: var(--hero-columns);
+    grid-template-areas: var(--hero-areas);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-l);
+    padding: var(--hero-padding-block) var(--hero-padding-inline);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--hero-accent) var(--hero-tint), var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
+
+    &:not(:last-child) {
+      border-block-end: var(--sheet-border);
+    }
+  }
+
+  .page-hero__eyebrow {
+    --label-color: var(--hero-accent);
+
+    grid-area: eyebrow;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-hero__intro {
+    grid-area: intro;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+
+  .page-hero__name {
+    font-size: var(--title-detail);
+    text-wrap: balance;
+  }
+
+  .page-hero__subtitle {
+    font-style: italic;
+    font-size: var(--detail-subtitle-size);
+    color: var(--color-text-secondary);
+  }
+
+  .page-hero__summary {
+    max-inline-size: var(--detail-summary-width);
+    font-size: var(--entry-summary-size);
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .page-hero__summary-link {
+    color: var(--hero-accent);
+    font-weight: var(--font-weight-label);
+    white-space: nowrap;
+  }
+
+  /* On a phone the corner follows the buttons, so the title comes first. */
+  .page-hero__corner {
+    grid-area: corner;
+    display: grid;
+    gap: var(--space-3xs);
+    align-content: start;
+    justify-items: var(--hero-corner-justify);
+    min-inline-size: 0;
+    max-inline-size: var(--hero-corner-width);
+    margin-block-start: var(--hero-corner-gap);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-control);
+    text-align: var(--hero-corner-align);
+    color: var(--color-text-muted);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .page-hero__art {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-s);
+    max-inline-size: var(--hero-art-width);
+  }
+
+  /*
+   * An entry's hero shares the sheet's width with the margin beside it, so its corner is one line
+   * beside the eyebrow and the title has the full width.
+   */
+  .page-hero--inset.page-hero--page > .page-hero__main {
+    grid-template-columns: var(--hero-inset-columns);
+    grid-template-areas: var(--hero-inset-areas);
+
+    & > .page-hero__corner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: var(--hero-corner-justify);
+      column-gap: var(--space-s);
+      max-inline-size: none;
+    }
+  }
+
+  /* A tool: a list, a form, or an account page. Its buttons stay beside the title on a phone too. */
+  .page-hero--tool {
+    & > .page-hero__main {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'eyebrow corner' 'intro corner';
+      column-gap: var(--space-s);
+      padding-block: var(--hero-tool-padding-block);
+    }
+
+    & .page-hero__name {
+      font-size: var(--title-page);
+    }
+
+    & .page-hero__summary {
+      font-family: var(--font-ui);
+      font-size: var(--font-size-control);
+    }
+
+    & .page-hero__corner {
+      align-content: var(--hero-tool-corner-place);
+      justify-items: end;
+      max-inline-size: none;
+      margin-block-start: 0;
+      text-align: end;
+    }
+  }
+
+  /* A cover: a source, or the library itself. */
+  .page-hero--cover {
+    & > .page-hero__main {
+      padding-block: var(--display-hero-padding-block);
+    }
+
+    & .page-hero__intro {
+      gap: var(--space-xs);
+      padding-block-start: var(--space-2xs);
+    }
+
+    & .page-hero__name {
+      font-size: var(--title-display);
+      line-height: var(--display-hero-leading);
+    }
+
+    & .page-hero__summary {
+      margin-block-start: var(--space-xs);
+      max-inline-size: var(--display-hero-summary-width);
+      font-size: var(--display-hero-summary-size);
+      color: var(--color-text);
+    }
+  }
+
+  /* The library's own pages, the landing page and the account's: the binding's gilt, too light for words. */
+  .page-hero--gilt {
+    --page-hero-accent: var(--color-gilt-deep);
+    --accent: var(--color-text);
+
+    & .page-hero__eyebrow {
+      --label-color: var(--color-text-muted);
+    }
+  }
+
+  /* A rating in the corner is a line of its text. */
+  .page-hero__corner > .button--link,
+  .page-hero__corner > astro-island > .button--link {
+    block-size: auto;
+    font-weight: var(--font-weight-body);
+  }
+
+  .page-hero__corner > astro-island {
+    display: contents;
+  }
+
+  /* A row of a hero's buttons. */
+  .page-hero__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .page-hero .button {
+    --button-height: var(--hero-button-height);
+  }
+
+  /*
+   * A foot of facts: its first label lines up with the title, and a row that isn't full stretches to
+   * the edge, so no width leaves an empty cell.
+   */
+  .page-hero > .facts[data-layout='tiles'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-inline-start: calc(var(--hero-padding-inline) - var(--glance-cell-inline));
+    clip-path: inset(0 0 0 calc(var(--hero-padding-inline) - var(--glance-cell-inline)));
+    background: transparent;
+    border-block-start: 0;
+
+    & > .facts__cell {
+      position: relative;
+      flex: 1 1 var(--glance-min-width);
+      padding: var(--glance-cell-block) var(--glance-cell-end) var(--glance-cell-block) var(--glance-cell-inline);
+      background: transparent;
+
+      /* The rule at a cell's start and over its row; the strip is clipped to its cells, which hides the first of each. */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * var(--border-width)) 0 0 calc(-1 * var(--border-width));
+        border-block-start: var(--sheet-border);
+        border-inline-start: var(--sheet-border);
+        pointer-events: none;
+      }
+    }
+
+    & > .facts__cell[data-text] {
+      flex: 3 1 var(--glance-text-min-width);
+    }
+  }
+
+  /* A foot of links: a rules page's contents, what a source holds, what a draft still needs. */
+  .page-hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-m);
+    padding: var(--space-xs) var(--hero-padding-inline);
+    background: var(--color-sheet-raised);
+    font-family: var(--font-ui);
+
+    & ul {
+      display: contents;
+      list-style: none;
+    }
+
+    & a {
+      display: inline-block;
+      padding-block: var(--hero-link-pad);
+    }
+  }
+
+  .page-hero__swatch {
+    display: inline-block;
+    inline-size: var(--contents-swatch-size);
+    block-size: var(--contents-swatch-size);
+    margin-inline-end: var(--space-2xs);
+    border-radius: var(--contents-swatch-radius);
+    background: var(--accent);
+  }
+
+  .page-hero__links-label {
+    --label-color: var(--color-text-muted);
+  }
+}

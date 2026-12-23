@@ -5,7 +5,7 @@ import Sheet from '../components/shared/Sheet.tsx';
 import ProfilePage from '../components/auth/ProfilePage.tsx';
 import { url } from '../lib/url.ts';
 ---
-<Base title="Profile" noindex>
+<Base title="Profile" crumb="Profile" noindex>
   <Sheet class="profile-sheet" label="User profile">
     <ProfilePage client:load base={url()} />
   </Sheet>

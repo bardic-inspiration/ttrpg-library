@@ -30,6 +30,8 @@ export interface PageFormProps {
   user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
   problems: readonly Issue[];
+  /** Filled with what opens a problem's control, for links to problems outside the form. */
+  goToProblem?: { current: ((issue: Issue) => void) | undefined };
   phone: boolean;
   neighbours?: ComponentChildren;
   /** Called whenever the open editor card path changes (e.g. for Copy JSON on a component card). */
@@ -76,6 +78,7 @@ export default function PageForm({
   user,
   onAuthorChange,
   problems,
+  goToProblem,
   phone,
   neighbours,
   onOpenChange,
@@ -180,6 +183,7 @@ export default function PageForm({
     const path = form.controlOf?.(locate(issue.message));
     focus(path ?? '');
   };
+  if (goToProblem) goToProblem.current = handleProblemClick;
 
   const Sheet = form.Sheet;
   const MarginRules = form.margin;

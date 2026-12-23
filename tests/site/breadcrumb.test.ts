@@ -8,7 +8,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import registryJson from '#config/types.json' with { type: 'json' };
 import Base from '#site/layouts/Base.astro';
-import { LIBRARY, breadcrumbTrail } from '#site/lib/shell/breadcrumb.ts';
+import { LIBRARY, breadcrumbTrail, siteTrail } from '#site/lib/shell/breadcrumb.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { renderPreact } from '#tests/support/container.ts';
 
@@ -33,6 +33,10 @@ describe('breadcrumbTrail', () => {
       expect(breadcrumbTrail(registry, path, 'X')).toBeUndefined();
     },
   );
+
+  it('starts an account or policy page’s at the home ruleset’s Library', () => {
+    expect(siteTrail(registry, 'Profile')).toEqual([library, { label: 'Profile' }]);
+  });
 
   it('has no type keyed rules or sources, whose routes those are', () => {
     for (const config of Object.values(registry)) for (const route of ['rules', 'sources']) expect(Object.hasOwn(config.types, route), route).toBe(false);

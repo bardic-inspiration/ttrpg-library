@@ -35,7 +35,7 @@ export default function CopyLinkButton({ target, title, variant = 'icon', button
   ) : (
     <Button variant={buttonVariant} class={extra} {...(label !== 'Copy link' && { 'aria-label': label })} onClick={onClick} {...data}>
       <LinkIcon />
-      Copy link
+      <span class="button__label">Copy link</span>
     </Button>
   );
 }

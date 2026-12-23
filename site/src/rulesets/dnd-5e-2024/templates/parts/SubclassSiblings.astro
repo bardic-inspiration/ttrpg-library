@@ -1,12 +1,9 @@
 ---
-// Sibling subclass list in the subclass detail hero's aside slot (docs/site/detail.md#detail-page):
-// linked cards with Tag and italic tagline, omitted when a class has no other subclasses.
+// Sibling subclasses in a subclass hero's corner (docs/site/detail.md#detail-page): each a link with
+// its status, omitted when a class has no other subclasses.
 import type { LinkedSubclassSibling } from '#rulesets/dnd-5e-2024/types.ts';
 import { subclassWords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { url } from '#site/lib/url.ts';
-import Card from '#site/components/shared/Card.tsx';
-import CardGallery from '#site/components/shared/CardGallery.tsx';
-import SectionHeading from '#site/components/shared/SectionHeading.astro';
 import Tag from '#site/components/shared/Tag.tsx';
 
 interface Props {
@@ -19,26 +16,33 @@ const { className, ruleset, siblings } = Astro.props;
 const words = subclassWords(className);
 ---
 {siblings.length > 0 && (
-  <div class="subclass-siblings">
-    <SectionHeading variant="margin" title={words.otherSubclasses} />
-    <CardGallery>
+  <nav class="subclass-siblings" aria-label={words.otherSubclasses}>
+    <p class="label label--sm" aria-hidden="true">{words.otherSubclasses}</p>
+    <ul>
       {siblings.map((sibling) => (
         <li>
-          <Card layout="compact" href={url(`${ruleset}/${sibling.ref}/`)} name={sibling.name} tagline={sibling.tagline}>
-            <Fragment slot="tag"><Tag official={sibling.official} /></Fragment>
-          </Card>
+          <Tag official={sibling.official} /> <a href={url(`${ruleset}/${sibling.ref}/`)}>{sibling.name}</a>
         </li>
       ))}
-    </CardGallery>
-  </div>
+    </ul>
+  </nav>
 )}
 
 <style>
   @layer components {
     .subclass-siblings {
-      display: grid;
-      gap: var(--space-2xs);
-      min-inline-size: 0;
+      margin-block-start: var(--space-2xs);
+
+      & ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      & a {
+        color: var(--color-text);
+        font-weight: var(--font-weight-strong);
+      }
     }
   }
 </style>

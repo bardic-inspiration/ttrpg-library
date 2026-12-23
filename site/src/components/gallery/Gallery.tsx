@@ -1,8 +1,9 @@
 // A type's list island (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery). It loads
 // library.json once, then filters, searches, and sorts the type's entries in memory, keeping the
-// view in the query string. Top to bottom: the count line and the Table | Cards switch; the toolbar
-// (name field, filter buttons, Sort); the active filters bar; and the results, as a table or cards,
+// view in the query string. Top to bottom, on one sheet: the page's hero with the count, the Table |
+// Cards switch, and Create; the toolbar (name field, Sort, filter buttons), which is the hero's foot; the active filters bar; and the results, as a table or cards,
 // with the preview pane beside them or over them. The logic lives in lib/gallery/; this file is the view.
+import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
@@ -17,6 +18,7 @@ import { PANE_QUERY, PREVIEW_QUERY, activation, listSet, onControl, saveQuery, s
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import { keyLine } from '#site/lib/entries/key-line.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
+import PageHero from '../shared/PageHero.tsx';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '#site/icons/Table.tsx';
 import CardsIcon from '#site/icons/Cards.tsx';
@@ -50,6 +52,8 @@ export interface GalleryProps {
   facetData?: FacetData;
   /** The ruleset whose Library this is; every ruleset's entries when it's left out, as in the style guide. */
   ruleset?: string;
+  /** The chapter the sidebar lists the type under, the hero's eyebrow; with `type`, the list opens with the page's hero. */
+  chapter?: string;
   /** The type whose page this is: the list shows it alone, with no Type dropdown, and leaves it out of the URL. */
   type?: string;
   /** Each entry's subtitle by URL, from the build (docs/site/gallery.md#gallery "The table"). */
@@ -58,7 +62,7 @@ export interface GalleryProps {
   tableSubtitles?: Record<string, string>;
   /** Each entry's source band by URL, from the build, for the preview pane's head. */
   bands?: Record<string, SourceBandData>;
-  /** The type's create page, when its registry entry has a `form`: a Create button in the toolbar links to it. */
+  /** The type's create page, when its registry entry has a `form`: a Create button in the hero links to it. */
   createHref?: string;
   /** The screen's width as the preview reads it, for tests; else read from the browser. */
   media?: Media;
@@ -88,7 +92,7 @@ function useMatches(query: string, given: boolean | undefined): boolean {
 
 const registry = registryJson as unknown as Registry;
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, createHref, media }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, chapter, createHref, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -189,8 +193,18 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     publishView(all ? { records: all, filtered } : {});
   }, [all, filtered]);
 
-  if (failed) return <p class="gallery__status">The library couldn’t be loaded. Try reloading the page.</p>;
-  if (!records || !info) return <p class="gallery__status">Loading the library…</p>;
+  // A type's page opens with its hero, drawn by the build before the library loads.
+  const page = fixed !== undefined && ruleset !== undefined ? own[ruleset]?.types[fixed] : undefined;
+  const hero = (summary: ComponentChildren, corner?: ComponentChildren) =>
+    page && <PageHero size="tool" class="type-list__hero" eyebrow={chapter} name={page.plural} summary={summary} corner={corner} />;
+  if (failed || !records || !info) {
+    return (
+      <div class="gallery type-list" data-type={fixed}>
+        {hero(<>&nbsp;</>)}
+        <p class="gallery__status">{failed ? 'The library couldn’t be loaded. Try reloading the page.' : 'Loading the library…'}</p>
+      </div>
+    );
+  }
 
   const update = (change: (next: GalleryState) => GalleryState | void) =>
     setState((current) => {
@@ -274,37 +288,52 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   };
   const preview = canPreview && previewed !== undefined ? records.find((r) => r.url === previewed) : undefined;
 
+  const count = (
+    <span role="status" class="type-list__count">
+      {countLine(info.label, plural, shown.length, ofType, own)}
+    </span>
+  );
+  // Beside Create where there's room, and beside Sort on a phone; only one shows (tokens/components.css).
+  const layout = (place: 'wide' | 'narrow') => {
+    const word = (text: string) => (place === 'narrow' ? <span class="visually-hidden">{text}</span> : text);
+    return (
+      <Segmented<ListView>
+        label="Layout"
+        class={`type-list__layout--${place}`}
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'table', children: <><TableIcon /> {word('Table')}</> },
+          { value: 'cards', children: <><CardsIcon /> {word('Cards')}</> },
+        ]}
+      />
+    );
+  };
+  const create = createHref !== undefined && (
+    <LinkButton variant="primary" class="type-list__create" href={createHref}>
+      Create
+    </LinkButton>
+  );
+  const legend = view === 'cards' && info.card?.abilityStrip && (
+    <div class="ability-legend" aria-hidden="true">
+      <span class="ability-legend__item">
+        <span class="ability-legend__swatch" />
+        Primary ability
+      </span>
+      <span class="ability-legend__item">
+        <span class="ability-legend__dot" />
+        Saving throw
+      </span>
+    </div>
+  );
+
   return (
     <div class="gallery type-list" data-type={info.type}>
-      <div class="type-list__bar">
-        <p role="status" class="type-list__count">
-          {countLine(info.label, plural, shown.length, ofType, own)}
-        </p>
-        {view === 'cards' && info.card?.abilityStrip && (
-          <div class="ability-legend" aria-hidden="true">
-            <span class="ability-legend__item">
-              <span class="ability-legend__swatch" />
-              Primary ability
-            </span>
-            <span class="ability-legend__item">
-              <span class="ability-legend__dot" />
-              Saving throw
-            </span>
-          </div>
-        )}
-        <Segmented<ListView>
-          label="Layout"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'table', children: <><TableIcon /> Table</> },
-            { value: 'cards', children: <><CardsIcon /> Cards</> },
-          ]}
-        />
-      </div>
-
       <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
       <div ref={sheet} class="type-list__sheet" data-view={view}>
+        {hero(count, <div class="page-hero__buttons">{layout('wide')}{create}</div>) ?? (
+          <div class="type-list__bar">{count}{layout('wide')}</div>
+        )}
         <div ref={toolbar} class="toolbar">
           <SearchField
             class="toolbar__name"
@@ -315,16 +344,6 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             value={state.q}
             onInput={(q) => setState((current) => (current.q === q ? current : { ...current, q }))}
           />
-          <div class="toolbar__filters">
-            {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
-            <FilterButtons
-              menu={menu}
-              filters={state.filters}
-              sourcesActive={!isDefaultScope(state.filters)}
-              onEnum={(path, values) => setFilter(path, { kind: 'enum', values })}
-              onRange={(path, min, max) => setFilter(path, { kind: 'range', ...(min !== undefined && { min }), ...(max !== undefined && { max }) })}
-            />
-          </div>
           <div class="toolbar__sort">
             <SortMenu
               choices={choices}
@@ -347,11 +366,17 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             >
               <span aria-hidden="true">{state.sort.dir === 'asc' ? '↑' : '↓'}</span>
             </Button>
-            {createHref !== undefined && (
-              <LinkButton variant="primary" class="toolbar__create" href={createHref}>
-                Create
-              </LinkButton>
-            )}
+            {layout('narrow')}
+          </div>
+          <div class="toolbar__filters">
+            {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
+            <FilterButtons
+              menu={menu}
+              filters={state.filters}
+              sourcesActive={!isDefaultScope(state.filters)}
+              onEnum={(path, values) => setFilter(path, { kind: 'enum', values })}
+              onRange={(path, min, max) => setFilter(path, { kind: 'range', ...(min !== undefined && { min }), ...(max !== undefined && { max }) })}
+            />
           </div>
         </div>
 
@@ -387,25 +412,28 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               rows={rows}
             />
           ) : (
-            <CardGallery>
-              {shown.map((record, index) => (
-                <li key={record.url}>
-                  <Card
-                    record={record}
-                    keyLine={info.label}
-                    subtitle={libraryCardSubtitle(book, info, record, subtitles[record.url])}
-                    source={sources.get(record.url) ?? ''}
-                    imageSrc={record.image ? `${base}${record.image}` : undefined}
-                    collected={collected.has(collectionKey(record))}
-                    onCollect={(on) => onCollect(record, on)}
-                    rows={rows}
-                    first={index === 0}
-                    card={info.card}
-                    book={book}
-                  />
-                </li>
-              ))}
-            </CardGallery>
+            <>
+              {legend}
+              <CardGallery>
+                {shown.map((record, index) => (
+                  <li key={record.url}>
+                    <Card
+                      record={record}
+                      keyLine={info.label}
+                      subtitle={libraryCardSubtitle(book, info, record, subtitles[record.url])}
+                      source={sources.get(record.url) ?? ''}
+                      imageSrc={record.image ? `${base}${record.image}` : undefined}
+                      collected={collected.has(collectionKey(record))}
+                      onCollect={(on) => onCollect(record, on)}
+                      rows={rows}
+                      first={index === 0}
+                      card={info.card}
+                      book={book}
+                    />
+                  </li>
+                ))}
+              </CardGallery>
+            </>
           )}
         </section>
       </div>

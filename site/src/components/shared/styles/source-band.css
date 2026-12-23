@@ -50,4 +50,33 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+
+  /* In a hero's corner: the status tag, the source's name, and its author under them where there's room. */
+  .source-credit {
+    color: var(--color-text-muted);
+    text-decoration-line: none;
+    overflow-wrap: anywhere;
+
+    & .tag {
+      margin-inline-end: var(--space-2xs);
+    }
+
+    & .source-band__by {
+      display: var(--source-credit-by-display);
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-text-muted);
+      background: none;
+
+      & .source-band__name {
+        text-decoration-line: underline;
+      }
+    }
+  }
+
+  .page-hero--inset .source-credit {
+    --source-credit-by-display: none;
+  }
 }

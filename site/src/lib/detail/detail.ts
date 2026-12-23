@@ -5,6 +5,7 @@
 import licenses from '#config/licenses.json' with { type: 'json' };
 import type { Licenses } from '#lib/licenses.ts';
 import { sectionId } from '../entries/accordion.ts';
+import { fold } from '#lib/text.ts';
 import { present } from '../entries/display.ts';
 import { renderMarkdown, type TextRefs } from '../entries/markdown.ts';
 import { sectionHeadingHtml } from '../shared/section-heading.ts';
@@ -28,18 +29,27 @@ function creditOf({ id, author, url }: { id: string; author: string; url: string
   return { author, source: url, license: license?.name ?? id, licenseUrl: license?.url ?? url };
 }
 
-/** The hero's eyebrow: the type's label and its key line, without repeating the type's label. */
-export const entryEyebrow = (typeLabel: string, keyLine: string): string =>
-  !keyLine || keyLine === typeLabel ? typeLabel : `${typeLabel} · ${keyLine}`;
+/** A text's words and numbers, folded, each without a plural `s`, so "Levels 7" is said by a "Level" of 7. */
+const wordsOf = (text: string): string[] => (fold(text).match(/[\p{L}\p{N}]+/gu) ?? []).map((word) => word.replace(/(?<=\p{L}{2})s$/u, ''));
+
+/**
+ * The hero's eyebrow: the type's label, then each part of its key line that the hero doesn't already
+ * say in `said` (its subtitle, band, and foot, as HTML), so a fact shows once.
+ */
+export function heroEyebrow(typeLabel: string, keyLine: string, said: string[] = []): string {
+  const words = new Set([typeLabel, ...said.map((html) => plainHtml(html, ' '))].flatMap(wordsOf));
+  const parts = keyLine.split(' · ').filter((part) => wordsOf(part).some((word) => !words.has(word)));
+  return [typeLabel, ...parts].join(' · ');
+}
 
 const NAME_HEADER = /<header class="statblock-header"[^>]*>([\s\S]*?)<\/header>/;
 const SUBTITLE = /<p class="statblock-header__subtitle"[^>]*>([\s\S]*?)<\/p>/;
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 
 /** Strips tags and decodes HTML entities to compare a rendered subtitle against plain strings. */
-const plainHtml = (html: string): string =>
+const plainHtml = (html: string, tag = ''): string =>
   html
-    .replace(/<[^>]*>/g, '')
+    .replace(/<[^>]*>/g, tag)
     .replace(/&(amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e] ?? e)
     .trim();
 

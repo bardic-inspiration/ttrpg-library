@@ -135,7 +135,7 @@ describe('preview fragments', () => {
     expect(fireballHtml.match(/<div class="facts__cell"/g)).toHaveLength(4);
     expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Casting Time<\/dt>\s*<dd class="facts__value"[^>]*>Action<\/dd>/);
     expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Range<\/dt>\s*<dd class="facts__value"[^>]*>150\ feet<\/dd>/);
-    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Components<\/dt>\s*<dd class="facts__value"[^>]*>V,\ S,\ M\ \(a\ ball\ of\ bat\ guano\ and\ sulfur\)<\/dd>/);
+    expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Components<\/dt>\s*<dd class="facts__text"[^>]*>V,\ S,\ M\ \(a\ ball\ of\ bat\ guano\ and\ sulfur\)<\/dd>/);
     expect(fireballHtml).toMatch(/<dt class="label label--sm"[^>]*>Duration<\/dt>\s*<dd class="facts__value"[^>]*>Instantaneous<\/dd>/);
     expect(fireballHtml).toContain('<div class="callout"><p class="callout__title">Using a Higher-Level Spell Slot</p>');
     expect(fireballHtml).toContain(`href="${url('dnd-5e-2024/class/sorcerer/')}"`);

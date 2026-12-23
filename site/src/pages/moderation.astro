@@ -5,7 +5,7 @@ import Sheet from '../components/shared/Sheet.tsx';
 import ModerationPage from '../components/reviews/ModerationPage.tsx';
 import { url } from '../lib/url.ts';
 ---
-<Base title="Moderation" noindex>
+<Base title="Moderation" crumb="Moderation" noindex>
   <Sheet class="moderation-sheet" label="Moderation">
     <ModerationPage client:load base={url()} />
   </Sheet>

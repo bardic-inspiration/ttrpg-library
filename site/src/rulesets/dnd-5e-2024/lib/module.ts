@@ -13,14 +13,23 @@ import { name, sayText } from './wording.ts';
 export const levelsText = ({ min, max }: ModuleStats['levels']): string =>
   min === max ? String(min) : sayText('part.range', { min: String(min), max: String(max) });
 
-/** A module's lines: its length and levels, then the encounters and maps it contains, through its contained arrangements. */
+/** The line for party levels, named for one or for several. */
+export const levelsLine = (levels: ModuleStats['levels']): PropertyLine => ({ label: levels.min === levels.max ? 'Level' : 'Levels', value: levelsText(levels) });
+
+/** A module's lines: its length and levels, then how many encounters and maps it contains, when any, through its contained arrangements. */
 export function moduleLines(stats: ModuleStats, derived: Partial<DerivedModule>): PropertyLine[] {
   return [
     { label: 'Length', value: name('moduleLength', stats.length) },
-    { label: 'Levels', value: levelsText(stats.levels) },
-    ...(derived.encounters === undefined ? [] : [{ label: 'Encounters', value: String(derived.encounters) }]),
-    ...(derived.maps === undefined ? [] : [{ label: 'Maps', value: String(derived.maps) }]),
+    levelsLine(stats.levels),
+    ...(derived.encounters ? [{ label: 'Encounters', value: String(derived.encounters) }] : []),
+    ...(derived.maps ? [{ label: 'Maps', value: String(derived.maps) }] : []),
   ];
+}
+
+/** A module's place in its campaign, "6 of 10"; none for a module in no campaign or in several, whose links each give theirs. */
+export function campaignPlace({ campaigns = [] }: Partial<DerivedModule>): PropertyLine[] {
+  const [only, ...more] = campaigns;
+  return only && more.length === 0 ? [{ label: 'In this campaign', value: `${only.number} of ${only.count}` }] : [];
 }
 
 /**

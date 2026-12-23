@@ -74,6 +74,9 @@ export type ResolvedSet =
       label: string;
       /** "27 of 45 creatures · SRD 5.2, Dragon" or "2 of 73 creatures in <source>". */
       setLine: string;
+      /** The entry's place in the set, "11 of 29", and what narrowed the set, if anything did. */
+      place: string;
+      narrowedBy?: string;
       prev?: Neighbor;
       next?: Neighbor;
       set: EntrySet;
@@ -179,6 +182,7 @@ function inSet(
   const nextRec = index < total - 1 ? byKey.get(keys[index + 1]!) : undefined;
   const prefix = countPrefix(index, total, typeLabel, typePlural);
   const setLine = source ? `${prefix} in ${label}` : filters ? `${prefix} · ${filters}` : prefix;
+  const narrowedBy = source ? label : filters;
   return {
     kind: 'in',
     source,
@@ -187,6 +191,8 @@ function inSet(
     href,
     label,
     setLine,
+    place: `${index + 1} of ${total}`,
+    ...(narrowedBy && { narrowedBy }),
     ...(prevRec && { prev: { name: prevRec.name, url: prevRec.url } }),
     ...(nextRec && { next: { name: nextRec.name, url: nextRec.url } }),
     set: { keys, href, label, ...(source && { kind: 'source' as const }) },

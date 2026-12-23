@@ -1,0 +1,42 @@
+---
+// A detail page's hero (docs/site/detail.md#detail-page): the shared PageHero over an entry, with its source and
+// rating in the corner. On its own sheet above the page (`wide`), or `inset` at the head of the entry's.
+import type { LoadedEntry } from '#site/lib/data/library.ts';
+import { LORE_ID } from '#site/lib/detail/detail.ts';
+import { present } from '#site/lib/entries/display.ts';
+import type { SourceBandData } from '#site/lib/shared/source-band.ts';
+import { url } from '#site/lib/url.ts';
+import PageHero from '../shared/PageHero.tsx';
+import SourceBand from '../shared/SourceBand.tsx';
+
+interface Props {
+  entry: LoadedEntry['entry'];
+  eyebrow: string;
+  /** Subtitle HTML. */
+  subtitle?: string | undefined;
+  band?: SourceBandData | undefined;
+  /** End the summary with a link down to the Lore, when the entry has a description. */
+  loreLink?: boolean;
+  wide?: boolean;
+  /** The parts on a wide hero, as HTML; empty for none. An intro is read in place of the summary. */
+  parts?: { top: string; intro: string; corner: string; footer: string };
+}
+
+const { entry, eyebrow, subtitle, band, loreLink = false, wide = false, parts = { top: '', intro: '', corner: '', footer: '' } } = Astro.props;
+const summaryLink = loreLink && present(entry.description) ? { href: `#${LORE_ID}`, label: 'Lore' } : undefined;
+---
+<PageHero
+  name={entry.name}
+  eyebrow={eyebrow}
+  subtitle={subtitle}
+  summary={parts.intro ? undefined : entry.summary}
+  summaryLink={summaryLink}
+  image={entry.image && url(entry.image)}
+  inset={!wide}
+>
+  <Fragment slot="top" set:html={parts.top} />
+  <Fragment slot="intro" set:html={parts.intro} />
+  <slot name="actions" slot="actions" />
+  <Fragment slot="corner">{band && <SourceBand layout="credit" band={band} href={url(band.path)} />}<slot name="rating" /><Fragment set:html={parts.corner} /></Fragment>
+  <Fragment slot="footer" set:html={parts.footer} />
+</PageHero>

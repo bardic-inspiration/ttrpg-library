@@ -138,7 +138,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
   it('heads the page with the site name and the ruleset, then a search that opens the defaultType page', () => {
-    expect(main).toMatch(/<h1 class="landing__title"[^>]*><img class="landing__logo"[^>]*alt="Library 5e"[^>]*><\/h1>/);
+    expect(main).toMatch(/<h1 class="page-hero__name"[^>]*><img class="landing__logo"[^>]*alt="Library 5e"[^>]*><\/h1>/);
     expect(main).toMatch(/<form class="landing__search"[^>]*role="search"[^>]*action="\/dnd-5e-2024\/creature\/"[^>]*method="get"/);
     expect(main).toMatch(/<input id="landing-q" name="q" type="search"/);
   });

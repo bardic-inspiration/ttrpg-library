@@ -1,18 +1,15 @@
 ---
-// Coordinates a detail page's source band, sheet, and margin (docs/site/detail.md#detail-page): renders
+// Coordinates a detail page's hero, sheet, and margin (docs/site/detail.md#detail-page): renders
 // the body slot once, removes its repeated stat-block header, extracts and anchors top-level `<h2>`
-// headings for the margin's "On this page" list, and lays out the source band above the sheet
-// beside the sticky margin.
+// headings for the margin's "On this page" list, writes the hero's eyebrow from what the rest of it
+// says, and lays out the sheet beside the sticky margin, under a wide hero or with the hero at its head.
 import type { LoadedEntry } from '#site/lib/data/library.ts';
 import type { Provenance } from '#site/lib/detail/detail.ts';
-import { LORE_ID, bodyHeadings, heroSubtitle, loreHtml, splitNameHeader } from '#site/lib/detail/detail.ts';
-import { present } from '#site/lib/entries/display.ts';
+import { bodyHeadings, heroEyebrow, heroSubtitle, loreHtml, splitNameHeader } from '#site/lib/detail/detail.ts';
 import type { MarginSection, PageSource } from '#site/lib/detail/margin.ts';
 import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
-import { url } from '#site/lib/url.ts';
-import PageHero from '../shared/PageHero.astro';
-import SourceBand from '../shared/SourceBand.tsx';
+import EntryHero from './EntryHero.astro';
 import EntryMargin from './EntryMargin.astro';
 import EntrySheet from './EntrySheet.astro';
 
@@ -20,7 +17,8 @@ interface Props {
   loaded: LoadedEntry;
   typeLabel: string;
   typePlural: string;
-  eyebrow: string;
+  /** The entry's key line, whose parts the hero doesn't say elsewhere end its eyebrow. */
+  keyLine: string;
   band?: SourceBandData;
   provenance: Provenance;
   names: Map<string, string>;
@@ -37,35 +35,34 @@ interface Props {
   contents?: boolean;
 }
 
-const { loaded, typeLabel, typePlural, eyebrow, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false, reviewable = false, contents = true } = Astro.props;
+const { loaded, typeLabel, typePlural, keyLine, band, provenance, names, paths, sections, similar, pageSource, wideHero = false, loreLink = false, reviewable = false, contents = true } = Astro.props;
 const { entry } = loaded;
 const { subtitle: rawSubtitle, body: templateBody } = splitNameHeader(await Astro.slots.render('body'));
 const extraBody = await Astro.slots.render('default');
 const subtitle = heroSubtitle(rawSubtitle, typeLabel, entry.summary);
 const { body: bodyHtml, headings } = bodyHeadings(`${templateBody}${extraBody}${loreHtml(entry, { names, ruleset: entry.ruleset, paths })}`);
-const heroTopHtml = Astro.slots.has('hero-top') ? (await Astro.slots.render('hero-top')).trim() : '';
-const heroIntroHtml = Astro.slots.has('hero-intro') ? (await Astro.slots.render('hero-intro')).trim() : '';
-const heroAsideHtml = Astro.slots.has('hero-aside') ? (await Astro.slots.render('hero-aside')).trim() : '';
-const heroFooterHtml = Astro.slots.has('hero-footer') ? (await Astro.slots.render('hero-footer')).trim() : '';
-const summaryLink = loreLink && present(entry.description) ? { href: `#${LORE_ID}`, label: 'Lore' } : undefined;
+const slotHtml = async (name: string) => (Astro.slots.has(name) ? (await Astro.slots.render(name)).trim() : '');
+const parts = { top: await slotHtml('hero-top'), intro: await slotHtml('hero-intro'), corner: await slotHtml('hero-corner'), footer: await slotHtml('hero-footer') };
 const marginHeadings = !contents ? [] : reviewable ? [...headings, { id: 'reviews', label: 'Reviews' }] : headings;
-const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || heroFooterHtml !== '';
+const hasWideHero = wideHero || parts.top !== '' || parts.corner !== '' || parts.footer !== '';
+const hero = { entry, eyebrow: heroEyebrow(typeLabel, keyLine, [subtitle ?? '', parts.top, parts.footer]), subtitle, band, loreLink };
 ---
 <div class="entry-detail" data-type={entry.type}>
-  {band && <div class="entry-detail__source"><SourceBand band={band} href={url(band.path)} /></div>}
   {hasWideHero && (
     <section class="entry-detail__hero" aria-label={entry.name}>
-      <PageHero wide name={entry.name} eyebrow={eyebrow} subtitle={subtitle} summary={entry.summary} summaryLink={summaryLink} image={entry.image && url(entry.image)}>
-        {heroTopHtml && <Fragment slot="top" set:html={heroTopHtml} />}
-        {heroIntroHtml && <Fragment slot="intro" set:html={heroIntroHtml} />}
-        {heroAsideHtml && <Fragment slot="aside" set:html={heroAsideHtml} />}
+      <EntryHero {...hero} wide parts={parts}>
         <slot name="actions" slot="actions" />
-        {heroFooterHtml && <Fragment slot="footer" set:html={heroFooterHtml} />}
-      </PageHero>
+        <slot name="rating" slot="rating" />
+      </EntryHero>
     </section>
   )}
-  <EntrySheet loaded={loaded} eyebrow={eyebrow} provenance={provenance} bodyHtml={bodyHtml} subtitleHtml={subtitle} summaryLink={summaryLink} hideHero={hasWideHero} reviewable={reviewable}>
-    {!hasWideHero && <slot name="actions" slot="actions" />}
+  <EntrySheet loaded={loaded} provenance={provenance} bodyHtml={bodyHtml} reviewable={reviewable}>
+    {!hasWideHero && (
+      <EntryHero slot="hero" {...hero}>
+        <slot name="actions" slot="actions" />
+        <slot name="rating" slot="rating" />
+      </EntryHero>
+    )}
     {reviewable && <slot name="reviews" slot="reviews" />}
   </EntrySheet>
 
@@ -81,21 +78,9 @@ const hasWideHero = wideHero || heroTopHtml !== '' || heroAsideHtml !== '' || he
       align-items: start;
     }
 
-    .entry-detail__source {
-      grid-column: 1 / -1;
-      justify-self: start;
-      min-inline-size: 0;
-      max-inline-size: 100%;
-    }
-
     .entry-detail__hero {
       grid-column: 1 / -1;
       min-inline-size: 0;
-      background: var(--sheet-bg);
-      border: var(--sheet-border);
-      border-radius: var(--sheet-radius);
-      box-shadow: var(--sheet-shadow);
-      overflow: hidden;
     }
   }
 </style>

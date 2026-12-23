@@ -16,6 +16,7 @@ import type { LibraryRecord } from '#lib/library-index.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
 import Count from '../shared/Count.tsx';
+import PageHero from '../shared/PageHero.tsx';
 import Tag from '../shared/Tag.tsx';
 import SubmissionsQueue from '../moderation/SubmissionsQueue.tsx';
 import ReleaseBar from '../moderation/ReleaseBar.tsx';
@@ -65,6 +66,7 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   if (!can(user, 'moderate')) {
     return (
       <div class="moderation">
+        <PageHero size="tool" gilt inset eyebrow="Account" name="Moderation" />
         <div class="moderation__notice" role="status">
           <p>Moderators only.</p>
           {!user && (
@@ -112,21 +114,27 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   };
   return (
     <div class="moderation">
-      <header class="moderation__head">
-        <h1>Moderation</h1>
-        <p class="meta">
-          <a href={`${base}review-guidelines/`}>Review guidelines</a> · <a href={`${base}content-policy/`}>Content policy</a>
-        </p>
-      </header>
-      <Segmented
-        label="Moderation queue"
-        class="moderation__switch"
-        value={queue}
-        onChange={switchQueue}
-        options={[
-          { value: 'reviews', children: <>Reviews <Count value={reported.length} hint="reported reviews" /></> },
-          { value: 'submissions', children: <>Submissions <Count value={pendingCount(submissions)} hint="pending submissions" /></> },
-        ]}
+      <PageHero
+        size="tool"
+        gilt
+        inset
+        eyebrow="Account"
+        name="Moderation"
+        summary={<><a href={`${base}review-guidelines/`}>Review guidelines</a> · <a href={`${base}content-policy/`}>Content policy</a></>}
+        footer={
+          <div class="page-hero__links">
+            <Segmented
+              label="Moderation queue"
+              class="moderation__switch"
+              value={queue}
+              onChange={switchQueue}
+              options={[
+                { value: 'reviews', children: <>Reviews <Count value={reported.length} hint="reported reviews" /></> },
+                { value: 'submissions', children: <>Submissions <Count value={pendingCount(submissions)} hint="pending submissions" /></> },
+              ]}
+            />
+          </div>
+        }
       />
       {queue === 'submissions' ? (
         <SubmissionsQueue

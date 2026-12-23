@@ -27,9 +27,11 @@ interface Props {
   ruleset: string;
   /** The type whose page this is, which the list is fixed to. */
   type: string;
+  /** The chapter the sidebar lists the type under. */
+  chapter?: string;
 }
 
-const { ruleset, type } = Astro.props;
+const { ruleset, type, chapter } = Astro.props;
 const registry = registryJson as unknown as Registry;
 const typeConfig = registry[ruleset]!.types[type]!;
 const rules = loadRules();
@@ -75,7 +77,7 @@ const records: LibraryRecord[] = entries.map(({ entry, derived, path, createdAt 
 }));
 const sorted = sortRecords(records, info.defaultSort, galleryConfig(rulesetRegistry(registry, ruleset), data));
 ---
-<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} subtitles={subtitles} tableSubtitles={tableSubtitles} bands={bands} createHref={typeof typeConfig.form === 'string' ? url(createPath(ruleset, type)) : undefined} />
+<Gallery client:load indexUrl={url('library.json')} base={url()} facetData={data} ruleset={ruleset} type={type} chapter={chapter} subtitles={subtitles} tableSubtitles={tableSubtitles} bands={bands} createHref={typeof typeConfig.form === 'string' ? url(createPath(ruleset, type)) : undefined} />
 <noscript>
   {sorted.length === 0 ? (
     <p>No entries yet.</p>

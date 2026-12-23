@@ -50,7 +50,7 @@ import LevelBadge from '../components/shared/LevelBadge.astro';
 import EntryRow, { RowList } from '../components/shared/EntryRow.tsx';
 import Rating from '../components/shared/Rating.tsx';
 import RatingInput from '../components/shared/RatingInput.tsx';
-import PageHero from '../components/shared/PageHero.astro';
+import PageHero from '../components/shared/PageHero.tsx';
 import Sheet from '../components/shared/Sheet.tsx';
 import RulesText from '../components/templates/parts/RulesText.astro';
 import Timeline from '../components/templates/parts/Timeline.astro';
@@ -397,10 +397,11 @@ const modes = ['screen', 'capture'] as const;
       </div>
 
       <h3>Sheet and PageHero</h3>
-      <p class="measure">Sheet is the raised surface under a page's content. PageHero is its head: an eyebrow, the title, a summary, and the accent bar under them; a detail page's hero adds art, a subtitle, and actions.</p>
+      <p class="measure">Sheet is the raised surface under a page's content. PageHero is the head of a page, on a sheet of its own or <code>inset</code> at the head of the page's: an eyebrow, the title, a summary, buttons, a corner, and a foot, in three sizes.</p>
+      <PageHero size="cover" eyebrow="Homebrew source" name="Sample source" byline="by Sample author" summary="What the source holds, in a sentence or two." />
+      <PageHero size="tool" gilt eyebrow="Account" name="Your library" summary="A tool page, on the library's gilt." />
       <Sheet as="div">
-        <PageHero eyebrow="Rules" name="Adventuring" summary="12 sections" />
-        <PageHero display eyebrow="Homebrew source" name="Sample source" byline="by Sample author" summary="What the source holds, in a sentence or two." />
+        <PageHero inset eyebrow="Rules" name="Adventuring" summary="12 sections" />
         <p>A sheet's body follows its hero.</p>
       </Sheet>
 

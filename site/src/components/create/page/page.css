@@ -11,9 +11,8 @@
     align-items: start;
   }
 
-  /* The sheet is the shared Sheet, as on the detail page, with its rule in the type's accent. */
+  /* The sheet is the shared Sheet, as on the detail page. */
   .page-form > .page-form__sheet {
-    border-block-start: var(--create-sheet-rule-width) solid var(--create-accent);
     display: flex;
     flex-direction: column;
     gap: var(--space-s);

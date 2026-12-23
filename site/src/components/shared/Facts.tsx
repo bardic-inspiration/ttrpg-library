@@ -1,7 +1,8 @@
 // The one label/value display (docs/site/components.md#component-reference), from `PropertyLine[]`:
 // `lines` is the stat block's definition list ("Armor Class 15", "Casting Time 1 action"), the
 // label in the stat block label face and accent; `tiles` is an auto-fit grid of cells, each a
-// small caps label over its value in the display face (hero strips, preview traits). Its children
+// small caps label over its value (hero strips, preview traits): a figure in the display face, or a
+// value longer than a figure as text. Its children
 // are rows of its own content: `dt`/`dd` pairs for `lines`, `FactsCell`s for `tiles`. Callers pass only the lines
 // that display (docs/content-model.md#situational-fields).
 import type { ComponentChildren } from 'preact';
@@ -28,6 +29,9 @@ interface Props {
   children?: ComponentChildren;
 }
 
+/** The longest value set as a figure in the display face; a longer one reads as text. */
+const FIGURE_LENGTH = 24;
+
 export default function Facts({ lines = [], refs, dice = false, layout = 'lines', separator, type, class: className, fieldOf, target, children }: Props) {
   const html = (line: PropertyLine) => {
     const rendered = line.markdown ? renderInlineMarkdown(line.value, refs) : escapeHtml(line.value);
@@ -39,9 +43,10 @@ export default function Facts({ lines = [], refs, dice = false, layout = 'lines'
   if (layout === 'tiles')
     return (
       <dl class={classes} data-layout="tiles" data-type={type}>
-        {lines.map((line) => (
-          <FactsCell label={line.label} html={html(line)} />
-        ))}
+        {lines.map((line) => {
+          const rendered = html(line);
+          return <FactsCell label={line.label} html={rendered} text={rendered.replace(/<[^>]*>/g, '').length > FIGURE_LENGTH} />;
+        })}
         {children}
       </dl>
     );

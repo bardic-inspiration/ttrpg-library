@@ -1,7 +1,7 @@
 ---
 // A character's at-a-glance strip under its detail hero (docs/site/detail.md#detail-page), `Facts` tiles:
 // its combat lines (Armor Class, Hit Points, Initiative, Speed, Proficiency Bonus, Passive Perception),
-// six across, three on a phone, each value from the derived values.
+// six across, three on a phone, each value from the derived values. Two labels are shortened to one line.
 import type { Entry } from '#site/lib/data/library.ts';
 import { combatLines, type Character } from '#site/rulesets/dnd-5e-2024/lib/character.ts';
 import Facts from '#site/components/shared/Facts.tsx';
@@ -12,14 +12,15 @@ interface Props {
 }
 
 const { entry, derived } = Astro.props;
+const SHORT: Record<string, string> = { 'Proficiency Bonus': 'Proficiency', 'Passive Perception': 'Passive Perc.' };
+const lines = combatLines(derived as unknown as Character).map((line) => ({ ...line, label: SHORT[line.label] ?? line.label }));
 ---
-<Facts layout="tiles" type={entry.type} class="character-glance" lines={combatLines(derived as unknown as Character)} />
+<Facts layout="tiles" type={entry.type} class="character-glance" lines={lines} />
 
 <style>
   @layer components {
     :global(.character-glance) {
-      --facts-tiles-columns: repeat(var(--character-glance-columns), minmax(0, 1fr));
-      --glance-cell-padding: var(--character-glance-cell-padding);
+      --glance-min-width: var(--character-glance-basis);
     }
   }
 </style>

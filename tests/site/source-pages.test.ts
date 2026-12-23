@@ -202,7 +202,7 @@ describe('a rendered source page', async () => {
 
   it('opens with its status, its name as the h1, who it’s by, and its description', async () => {
     const main = (await render('srd-5-2')).replace(/ data-astro-cid-\w+/g, '');
-    expect(main).toMatch(/Official source<\/p>\s*<h1 class="page-hero__name">SRD 5\.2<\/h1>\s*<p class="page-hero__subtitle">by Wizards of the Coast<\/p>\s*<p class="page-hero__summary">/);
+    expect(main).toMatch(/Official source<\/p>\s*<div class="page-hero__intro">\s*<h1 class="page-hero__name">SRD 5\.2<\/h1>\s*<p class="page-hero__subtitle">by Wizards of the Coast<\/p>\s*<p class="page-hero__summary">/);
     expect(main).toContain(registry['dnd-5e-2024']!.sources!['SRD 5.2']!.description);
     expect([...main.matchAll(/<h1\b/g)]).toHaveLength(1);
     expect(await render('bardic-s-compendium-of-test-fixtures')).toContain('Homebrew source</p>');

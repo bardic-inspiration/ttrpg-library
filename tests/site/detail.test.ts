@@ -12,7 +12,7 @@ import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import EntryMargin from '#site/components/detail/EntryMargin.astro';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { copyLink } from '#site/lib/shared/copy-link.ts';
-import { entryEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail/detail.ts';
+import { heroEyebrow, heroSubtitle, provenance, splitNameHeader } from '#site/lib/detail/detail.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { entryNames, loadLibrary, refPaths, type Entry } from '#site/lib/data/library.ts';
 import { buildMarginIndex } from '#site/lib/detail/margin.ts';
@@ -70,7 +70,8 @@ describe('detail page (docs/site/detail.md#detail-page)', () => {
     expect(html).toMatch(/<h1[^>]*>Cinder Hound<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Cinder Hound<\/h[2-6]>/);
     expect(html).not.toContain('statblock-header');
-    expect(html).toContain('Creature · CR 2 · Monstrosity');
+    // The creature type is in the subtitle, so the eyebrow leaves it out.
+    expect(html).toContain('>Creature · CR 2<');
     expect(html).toContain('Medium Monstrosity, Unaligned');
     expect(text).toContain('A soot-black hunting hound');
     expect(html).not.toContain('media--art');
@@ -96,44 +97,38 @@ describe('detail page (docs/site/detail.md#detail-page)', () => {
     expect(html).toMatch(/<img class="media media--art" src="[^"]*cinder-hound\.webp" alt="Cinder Hound"/);
   });
 
-  it('places the source band above the sheet and orders the hero: eyebrow, h1 name, subtitle, summary, then actions, with no tag links', async () => {
+  it('orders the hero in the sheet: eyebrow, h1 name, subtitle, summary, actions, then the source and rating, with no tag links', async () => {
     const container = await createContainer();
     const html = await container.renderToString(EntryDetail, {
       props: { loaded: lib.byId('cinder-hound'), names: lib.names, targets: fixtureMargin.targets },
-      slots: { actions: '<div class="actions-slot-probe"></div>' },
+      slots: { actions: '<div class="actions-slot-probe"></div>', rating: '<div class="rating-slot-probe"></div>' },
     });
     expect(html).not.toContain('f.tags.');
     expect(html).not.toMatch(/>Tags</);
     expect(html).not.toContain('entry-detail__type');
-    const sourceAt = html.indexOf('entry-detail__source');
-    const bandAt = html.indexOf('class="source-band');
-    const sheetAt = html.indexOf('class="sheet entry-sheet"');
-    expect(sourceAt).toBeGreaterThanOrEqual(0);
-    expect(bandAt).toBeGreaterThan(sourceAt);
-    expect(bandAt).toBeLessThan(sheetAt);
+    expect(html.indexOf('page-hero')).toBeGreaterThan(html.indexOf('class="sheet entry-sheet"'));
     const hero = html.slice(html.indexOf('page-hero'), html.indexOf('</header>'));
-    expect(hero).not.toContain('source-band');
-    const positions = ['page-hero__eyebrow', '<h1', 'page-hero__subtitle', 'page-hero__summary', 'actions-slot-probe'].map((s) =>
+    const positions = ['page-hero__eyebrow', '<h1', 'page-hero__subtitle', 'page-hero__summary', 'actions-slot-probe', 'source-credit', 'rating-slot-probe'].map((s) =>
       hero.indexOf(s),
     );
     expect(positions.every((p) => p >= 0)).toBe(true);
     for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
   });
 
-  it('shows the source band above the sheet (docs/site/detail.md#detail-page, docs/site/components.md#component-reference)', async () => {
+  it('names the source in the hero (docs/site/detail.md#detail-page, docs/site/components.md#component-reference)', async () => {
     const band = (html: string) => {
-      const m = html.match(/<a class="(source-band[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/);
+      const m = html.match(/<a class="(source-credit)" href="([^"]*)">([\s\S]*?)<\/a>/);
       return m && { class: m[1], href: m[2], text: textOf(m[3] ?? '').replace(/\s+/g, ' ').trim() };
     };
     // An SRD page: the author "publisher" reads as the ruleset's publisher.
     expect(band(await render('sorcerer'))).toEqual({
-      class: 'source-band source-band--official',
+      class: 'source-credit',
       href: '/dnd-5e-2024/sources/srd-5-2/',
       text: 'Official SRD 5.2 by Wizards of the Coast',
     });
     // Homebrew without a source reads as its author's Uncollected homebrew.
     expect(band(await render('cinder-hound'))).toEqual({
-      class: 'source-band source-band--homebrew',
+      class: 'source-credit',
       href: '/dnd-5e-2024/sources/uncollected-bardic-inspiration/',
       text: 'Homebrew Uncollected homebrew by bardic-inspiration',
     });
@@ -271,7 +266,7 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
 
   it('renders creature/adult-black-dragon with a two-column stat block, ability strip, and full margin (On this page, Rules referenced, Casts · 5, Similar creatures)', async () => {
     const html = await renderReal('creature/adult-black-dragon');
-    expect(html).toContain('Creature · CR 14 · Dragon');
+    expect(html).toContain('>Creature · CR 14<');
     expect(html).toContain('Huge Dragon (Chromatic), Chaotic Evil');
     expect(html).toMatch(/<h1[^>]*>Adult Black Dragon<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Adult Black Dragon<\/h[2-6]>/);
@@ -336,7 +331,7 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     expect(similar).toMatch(/<li class="entry-row" data-type="item"><a href="[^"]*\/dnd-5e-2024\/item\/mithral-armor\/"><span class="entry-row__name">Mithral Armor<\/span>/);
   });
 
-  it('renders module/library-anomalies with a wide hero whose glance strip holds its lines, which its sheet leaves out', async () => {
+  it('renders module/library-anomalies with a hero of its own whose glance strip holds its lines, which its sheet leaves out', async () => {
     const html = await renderReal('module/library-anomalies');
     const sheetAt = html.indexOf('class="sheet entry-sheet"');
     const hero = html.slice(html.indexOf('entry-detail__hero'), sheetAt);
@@ -357,7 +352,8 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     expect(html).toMatch(/<h1[^>]*>Wizard<\/h1>/);
     expect(html).not.toMatch(/<h[2-6][^>]*>Wizard<\/h[2-6]>/);
     expect(html).not.toContain('page-hero__subtitle');
-    expect(html).toContain('Class · d6 hit die');
+    // The strip gives the hit die, so the eyebrow is the type alone.
+    expect(html).toMatch(/page-hero__eyebrow">Class</);
 
     // Wide hero spans above both the sheet and the margin, holding the 5-column at-a-glance strip, its hit die drawn as the die.
     const heroAt = html.indexOf('entry-detail__hero');
@@ -454,12 +450,12 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     expect(textOf(band)).toContain('Primary INT · Saves INT, WIS · d6');
     expect(textOf(band)).toContain('Back to Wizard');
 
-    // Sibling Chronicler in hero-aside with StatusTag and italic tagline.
+    // Sibling Chronicler in the hero's corner with its status.
     const siblings = hero.slice(hero.indexOf('subclass-siblings'));
     expect(textOf(siblings)).toContain('Other Wizard subclasses');
     expect(siblings).toContain('href="/dnd-5e-2024/subclass/chronicler/"');
     expect(siblings).toContain('<span class="tag tag--status tag--homebrew">Homebrew</span>');
-    expect(textOf(siblings)).toContain('Record, Recall, and Rewrite');
+    expect(textOf(siblings)).toContain('Chronicler');
 
     // Intro renders in the hero and is not duplicated inside .entry-body.
     const introNeedle = 'Your studies focus on magic that creates powerful elemental effects';
@@ -518,7 +514,7 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     expect(champion).toContain('href="#class-feature-champion-survivor"');
     expect(champion).toContain('id="class-feature-champion-improved-critical"');
 
-    // When a subclass has no siblings, hero-aside is omitted.
+    // When a subclass has no siblings, they're omitted.
     const evoker = byKey('subclass/evoker');
     const container = await createContainer();
     const lone = await container.renderToString(EntryDetail, {
@@ -531,7 +527,6 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
       },
     });
     expect(lone).not.toContain('subclass-siblings');
-    expect(lone).not.toContain('page-hero--with-aside');
   });
 
   it('keeps non-class detail pages inline unless wide-hero slots are provided', async () => {
@@ -544,14 +539,14 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
       props: { loaded, names, paths, targets: margin.targets, similar: margin.similarFor(loaded) },
       slots: {
         'hero-top': '<div class="probe-top">Top</div>',
-        'hero-aside': '<div class="probe-aside">Aside</div>',
+        'hero-corner': '<div class="probe-corner">Corner</div>',
         'hero-footer': '<div class="probe-footer">Footer</div>',
       },
     });
     expect(withSlots).toContain('entry-detail__hero');
     expect(withSlots.indexOf('entry-detail__hero')).toBeLessThan(withSlots.indexOf('class="sheet entry-sheet"'));
     expect(withSlots).toContain('probe-top');
-    expect(withSlots).toContain('probe-aside');
+    expect(withSlots).toContain('probe-corner');
     expect(withSlots).toContain('probe-footer');
   });
 
@@ -727,10 +722,17 @@ describe('detail helpers and actions (docs/site/detail.md#detail-page)', () => {
     expect(provenance({ ...entry, meta: { ...entry.meta, updatedAt: '2026-12-01' } }).updatedAt).toBe('2026-12-01');
   });
 
-  it('builds the hero eyebrow from the type label and key line, without repeating the type label', () => {
-    expect(entryEyebrow('Creature', 'CR 14 · Dragon')).toBe('Creature · CR 14 · Dragon');
-    expect(entryEyebrow('Species', 'Species')).toBe('Species');
-    expect(entryEyebrow('Background', '')).toBe('Background');
+  it('builds the hero eyebrow from the type label and the parts of the key line the hero doesn’t say elsewhere', () => {
+    expect(heroEyebrow('Creature', 'CR 14 · Dragon')).toBe('Creature · CR 14 · Dragon');
+    expect(heroEyebrow('Creature', 'CR 14 · Dragon', ['Huge <a href="/d">Dragon</a> (Chromatic), Chaotic Evil'])).toBe('Creature · CR 14');
+    expect(heroEyebrow('Magic Item', 'Uncommon wondrous item', ['Wondrous Item, Uncommon (Requires Attunement)'])).toBe('Magic Item');
+    // A word in the subtitle that is only part of what the key line says doesn't drop it.
+    expect(heroEyebrow('Equipment', 'Martial Melee Weapons · 20 gp', ['Martial Melee Weapons'])).toBe('Equipment · 20 gp');
+    // A strip's label and value are said together, whatever the label's number.
+    expect(heroEyebrow('Module', 'Levels 7', ['', '<dt>Level</dt><dd>7</dd>'])).toBe('Module');
+    expect(heroEyebrow('Module', 'Levels 7', ['', '<dt>Level</dt><dd>8</dd>'])).toBe('Module · Levels 7');
+    expect(heroEyebrow('Species', 'Species')).toBe('Species');
+    expect(heroEyebrow('Background', '')).toBe('Background');
   });
 
   it('extracts the first stat-block header subtitle and drops the header without touching later ones', () => {

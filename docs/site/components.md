@@ -87,7 +87,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Rating input | `RatingInput.tsx` | — | Picking a rating from one to five stars |
 | SearchField | `SearchField.tsx` | — | Every search or Find field that narrows a list |
 | Callout | `Callout.tsx` | `note`, `read-aloud` | Spell notes, the Multiclassing box, read-aloud text, `:::callout` |
-| Sheet, PageHero | `Sheet.tsx`, `PageHero.astro` | `wide` hero | The detail and rules sheets and their title blocks |
+| Sheet, PageHero | `Sheet.tsx`, `PageHero.tsx` | `tool`, `page`, `cover` heroes | The surface of a page's content, and the head of every page |
 | StatBlockTemplate | `templates/StatBlockTemplate.astro` | a config per template in `site/src/rulesets/dnd-5e-2024/lib/stat-block-configs.ts` | The sheet of every simple type ([Templates](../site/templates.md#templates)) |
 | LoreBlock, `.flow` | `templates/parts/LoreBlock.astro`, `utilities.css` | — | Print and capture lore; spacing a container's children |
 | Timeline | `templates/parts/Timeline.astro`, `TimelineItem.astro` | medal (large, for cards), dot and plain number (small, for lists of text); `compact` | Feature timelines, module parts, encounter stages, rules-page timelines and steps, text-part lists and `:::timeline` |
@@ -156,7 +156,10 @@ caller styles it.
   lists render as one (`renderMarkdown`'s `throughline` option).
 - **Facts** (`Facts.tsx`, `FactsCell.tsx`). The one label/value display, from
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
-  auto-fit grid of cells (hero strips, preview traits, module facts). Its children are
+  auto-fit grid of cells (hero strips, preview traits, module facts). A tile's value is a
+  figure in the display face in the accent, or, past 24 characters, text in
+  the interface face in a wider cell. In a hero's foot the first cell lines up
+  with the title and the last row stretches to the edge. Its children are
   rows of its own content. It renders from Astro and from Preact alike.
 - **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
   `layout` picks one of three: `list` is the Library's table (sortable,
@@ -342,17 +345,22 @@ caller styles it.
   (`--read-aloud-*`), in italics on screen.
 - **Sheet** (`Sheet.tsx`). The raised page
   surface (`--sheet-*`) under a detail page's entry and a rules chapter,
-  `as` an `article`, `section`, or `div`.
-- **PageHero** (`PageHero.astro`). The head of a sheet: an `eyebrow`, the
-  `name` as the page's `h1`, an optional `subtitle` (HTML) and `summary`, and
-  the accent bar under them (`--page-hero-accent` over `--accent`). An optional
-  `summaryLink` ends the summary with a link (a character's "Lore ↓"). Its slots
-  are `top`, `intro`, `actions`, `aside`, and `footer`, and with `image` it holds
-  art. `display` sets a larger title and summary on a sheet of its own, with an
-  optional `byline` under the name; a source page's hero is one. A detail page's hero is `wide` for classes, subclasses, modules, and characters, and
-  `site/src/lib/detail/hero-slots.ts` says, by template name, which hero part
-  fills each slot. A rules page and the Extensions page use it for their
-  title block.
+  `as` an `article`, `section`, or `div`. `sheet--text` is a page of plain text,
+  such as a policy, at a readable measure.
+- **PageHero** (`PageHero.tsx`, in an island or statically from Astro). The head
+  of every page: a sheet tinted from its top left corner in the page's accent
+  (`--page-hero-accent`, else `--accent`; `gilt` for the library's own pages), so titles share one left edge.
+  Down the left read an `eyebrow`, the `name` as the page's `h1` (or `title` in its place, the
+  landing page's logo), an optional `subtitle` (HTML) or `byline` in italics, a
+  `summary` that a `summaryLink` can end (a character's "Lore ↓"), an `intro`, and
+  `actions`. The `corner` holds whose an entry is, or a tool's main buttons; the `footer`
+  runs across the foot and holds what a kind of page has of its own (facts, a level track, contents, what's inside);
+  `top` sits above everything. With `image` it holds art. `size` is the title's:
+  `tool` for lists, the create page, and account pages, `page` for entries and rules, `cover` for a
+  source and the landing page. `inset` makes it the head of the Sheet around it, for an
+  entry beside its margin and for account and policy pages; else it's a sheet of its own.
+  `site/src/lib/detail/hero-slots.ts` says, by template name, which part
+  fills each slot of an entry's.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
   boxed input with a search icon and a visually hidden `label`, named by `id`.
   Matching goes through `fold()` in `lib/text.ts`, so every list
@@ -426,8 +434,9 @@ caller styles it.
   name in bold ink ("SRD 5.2", or "Uncollected homebrew"), and "by <publisher
   or author>" in the status color, all one link to the source's page
   ([Source pages](../site/landing.md#source-pages)). It sizes to its content, never wider
-  than its column, and wraps inside it. A detail page opens with it above the
-  sheet and margin ([Detail page](../site/detail.md#detail-page)).
+  than its column, and wraps inside it. The preview pane's head shows it. `credit` is
+  the same tag, name, and author without the band, in the corner of a detail page's hero
+  ([Detail page](../site/detail.md#detail-page)).
 - **Volume** (`Volume.astro`, styles in `styles/volume.css`, its words from
   `site/src/lib/shared/volume.ts`). A link drawn as the spine of an antique
   reference book, `415.22` units high at `--volume-unit` a unit, and its
@@ -467,7 +476,8 @@ caller styles it.
 - **Contents** (`Contents.astro`), the one in-page table of contents, from
   `items`. `box`: the page's structured summary, its title a Label, its
   chips Chips and its levels LevelBadges
-  ([Accordion pages](../site/rules.md#accordion-pages)). `rail`: the list of links
+  ([Accordion pages](../site/rules.md#accordion-pages)). `foot`: one run of links
+  across a hero's foot, a list-layout rules page's contents. `rail`: the list of links
   down a rule that the detail margin's "On this page" and a rules page's side
   list share, marking the current section with `aria-current`. The sidebar's
   Sidebar is a different component.

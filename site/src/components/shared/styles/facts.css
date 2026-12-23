@@ -54,4 +54,10 @@
     line-height: var(--leading-tight);
     color: var(--accent);
   }
+
+  .facts__text {
+    margin-block-start: var(--space-3xs);
+    font-size: var(--glance-text-size);
+    line-height: var(--leading-snug);
+  }
 }

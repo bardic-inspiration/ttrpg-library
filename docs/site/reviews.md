@@ -33,7 +33,7 @@ The capabilities come from `site/src/lib/auth/permissions.ts`.
 
 Every homebrew entry's page (`/<ruleset>/<type>/<id>/`) has three review parts; official entries have none. `isReviewable` decides in the route, which passes it down as `reviewable`.
 
-- **The rating link** in the hero's actions (`RatingLink`): "★ 3.4 · 5 reviews ↓" or "No reviews yet ↓", linking to `#reviews`.
+- **The rating link** in the hero's corner (`RatingLink`): "★ 3.4 · 5 reviews ↓" or "No reviews yet ↓", linking to `#reviews`.
 - **The Reviews section**, after the body and before the provenance line. `EntrySheet` renders the static `Reviews` heading (`#reviews`) so the anchor works before hydration, and without JavaScript says reviews need it; the `ReviewsSection` island sits under it. It shows the summary (`RatingSummary`: the rating, the count, and a histogram whose rows narrow the list to one rating), a Highest, Newest, Lowest sort, the first 10 reviews (`ReviewItem`) with **Show all**, and the form area. The reader's own review sits under "Your review" with Edit and Delete, and the list leaves it out.
 - **The margin's On this page** lists Reviews last.
 

@@ -20,6 +20,7 @@ import UserIcon from '#site/icons/User.tsx';
 import Button, { LinkButton } from '#site/components/shared/Button.tsx';
 import { Chip, Segmented } from '#site/components/shared/Controls.tsx';
 import Count from '#site/components/shared/Count.tsx';
+import PageHero from '#site/components/shared/PageHero.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
 import ReviewItem from '#site/components/reviews/ReviewItem.tsx';
 import './auth.css';
@@ -91,19 +92,19 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
   if (!user) {
     return (
       <div class="profile-page">
-        <header class="profile-hero">
-          <span class="profile-hero__avatar" aria-hidden="true">
-            <UserIcon />
-          </span>
-          <div class="profile-hero__text">
-            <p class="label">Account</p>
-            <h1 class="profile-hero__title">Guest profile</h1>
-            <p class="meta">
-              You are browsing without an account. Saved entries stay in your browser&rsquo;s guest partition (
-              <code>{COLLECTION_STORAGE_KEY}</code>).
-            </p>
-          </div>
-        </header>
+        <PageHero
+          size="tool"
+          gilt
+          inset
+          eyebrow="Account"
+          name="Guest profile"
+          summary={
+            <>
+              You are browsing without an account. Saved entries stay in your browser&rsquo;s guest partition (<code>{COLLECTION_STORAGE_KEY}</code>).
+            </>
+          }
+          corner={<span class="profile-avatar" aria-hidden="true"><UserIcon /></span>}
+        />
 
         {isLocalScaffold && (
           <p class="auth-dialog__notice">
@@ -211,19 +212,15 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
 
   return (
     <div class="profile-page">
-      <header class="profile-hero">
-        <span class="profile-hero__avatar" aria-hidden="true">
-          {profileInitials(user)}
-        </span>
-        <div class="profile-hero__text">
-          <p class="label">Account</p>
-          <h1 class="profile-hero__title">{user.displayName}</h1>
-          <div class="profile-hero__meta">
-            <span class="meta">@{user.username}</span>
-            <Tag variant="badge" text={roleLabel(user.role)} />
-          </div>
-        </div>
-      </header>
+      <PageHero
+        size="tool"
+        gilt
+        inset
+        eyebrow="Account"
+        name={user.displayName}
+        summary={<>@{user.username} <Tag variant="badge" text={roleLabel(user.role)} /></>}
+        corner={<span class="profile-avatar" aria-hidden="true">{profileInitials(user)}</span>}
+      />
 
       {isLocalScaffold && (
         <p class="auth-dialog__notice">

@@ -95,7 +95,7 @@ toast says "Moved <n> drafts into your library" when any moved.
 `/your-library/` (`site/src/pages/your-library.astro`) renders `UserLibraryPage` on a `Sheet`. It reads the stores, not
 `library.json`, and never edits an entry itself: names and Edit open the create page at `?draft=<key>`.
 
-- **Header**: "Your library", the count line ("3 drafts · 7 entries · 2 published"), **New** (a `Menu` of every type with a
+- **Hero**: "Your library", a strip of counts across its foot (Drafts, Entries, Published), **New** (a `Menu` of every type with a
   registry `form`, each opening its create page), and **Your published entries in the Library →**, which opens
   `/<ruleset>/<type>/?f.author=<username>` on the type with the most published entries and is hidden while there are none.
 - **Drafts** ("autosaved, only you can see them"): records with no saved slot, newest first, forks under their parent
@@ -221,7 +221,7 @@ generic block, and each component follows as a generic block of its own. Authors
 
 ### Moderation
 
-`/moderation/` has a top **Reviews | Submissions** switch, each with its count (reported reviews; pending submissions), held in
+`/moderation/` has a **Reviews | Submissions** switch in its hero's foot, each with its count (reported reviews; pending submissions), held in
 the URL as `?queue=submissions` ([reviews.md](reviews.md#moderation)). `SubmissionsQueue`
 (`site/src/components/moderation/`) is the Submissions side, for readers with `moderate`:
 
@@ -263,7 +263,7 @@ entry and component, written as the create page's Download writes them, and `REM
 entries and of components an update dropped or renamed, from which an admin can open a `manual/` pull request until the release job exists.
 
 In Your library a published entry's **View** opens `/<ruleset>/<type>/<entryId>/` when `library.json` has it, and otherwise reads
-"Not in this build yet"; the count line counts it, and the header's link to the published entries appears.
+"Not in this build yet"; the counts include it, and the hero's link to the published entries appears.
 
 ### Content policy
 

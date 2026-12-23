@@ -26,10 +26,12 @@ const render = (props: Record<string, unknown>) =>
     h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, ...props, initialQuery: whole((props.initialQuery as string | undefined) ?? '') }),
   );
 describe('Create button', () => {
-  it('shows in the toolbar only when the type has a create page', () => {
+  it('shows in the hero only when the type has a create page', () => {
     const href = createPath('dnd-5e-2024', 'creature');
-    expect(render({ type: 'creature', createHref: href })).toContain(`href="${href}"`);
-    expect(render({ type: 'creature' })).not.toContain('toolbar__create');
+    const page = { ruleset: 'dnd-5e-2024', type: 'creature' };
+    const hero = (html: string) => html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    expect(hero(render({ ...page, createHref: href }))).toContain(`href="${href}"`);
+    expect(render(page)).not.toContain('type-list__create');
   });
 
   it('is offered for exactly the types whose registry entry has a form', () => {
@@ -64,13 +66,13 @@ describe('the list', () => {
 
   it('switches between Table and Cards with two pressed buttons', () => {
     const html = render({});
-    expect(html).toMatch(/<div class="segmented" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="true">.*Table<\/button><button type="button" class="segmented__option" aria-pressed="false">.*Cards<\/button><\/div>/);
+    expect(html).toMatch(/<div class="segmented type-list__layout--wide" role="group" aria-label="Layout"><button type="button" class="segmented__option" aria-pressed="true">.*Table<\/button><button type="button" class="segmented__option" aria-pressed="false">.*Cards<\/button><\/div>/);
   });
 
   it('announces its count line in a polite live region', () => {
-    expect(render({ initialQuery: '?f.type=class' })).toContain('<p role="status" class="type-list__count">2 classes from 1 source</p>');
-    expect(render({ initialQuery: '?f.type=spell' })).toContain('>1 spell from 1 source</p>');
-    expect(render({ initialQuery: '?q=zzzzqqq' })).toContain('>0 of 1 creature</p>');
+    expect(render({ initialQuery: '?f.type=class' })).toContain('<span role="status" class="type-list__count">2 classes from 1 source</span>');
+    expect(render({ initialQuery: '?f.type=spell' })).toContain('>1 spell from 1 source</span>');
+    expect(render({ initialQuery: '?q=zzzzqqq' })).toContain('>0 of 1 creature</span>');
   });
 
   it('on a type’s page, shows that type alone, whatever the query names, with no Type dropdown', () => {
@@ -78,6 +80,14 @@ describe('the list', () => {
     expect(html).not.toContain('gallery-type');
     expect(html).toContain('>Frost Lance</a>');
     expect(html).not.toContain('Cinder Hound');
+  });
+
+  it('opens a type’s page with its hero, before the library loads too', () => {
+    const page = { ruleset: 'dnd-5e-2024', type: 'spell', chapter: 'Bestiary & magic' };
+    for (const html of [render(page), render({ ...page, records: undefined })]) {
+      expect(html).toContain('Bestiary &amp; magic</p>');
+      expect(html.match(/<h1\b[^>]*>Spells<\/h1>/g)).toHaveLength(1);
+    }
   });
 
   it('has no menu sidebar, Filters panel, or Rules button (docs/site/gallery.md#gallery "The page")', () => {

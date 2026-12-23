@@ -1,14 +1,15 @@
 ---
-// A source's page (docs/site/landing.md#source-pages): a display PageHero with its status, its name as
-// the `h1`, who it's by, and its registry description, then a section per type with entries in it:
+// A source's page (docs/site/landing.md#source-pages): a cover PageHero with its status, its name as
+// the `h1`, who it's by, its registry description, and a link to each of its sections, then a section per type with entries in it:
 // a ribboned section head with what the entries are as a set and All <n>, over one carousel of the
 // type's Library cards. Rules it needs from other sources close the page. Its data comes from
 // lib/landing/load.ts; type accents come from each section's data-type.
 import type { SourcePage } from '#site/lib/landing/load.ts';
 import { url } from '#site/lib/url.ts';
 import CardGallery from '../shared/CardGallery.tsx';
+import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
-import PageHero from '../shared/PageHero.astro';
+import PageHero from '../shared/PageHero.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
 
 interface Props {
@@ -22,12 +23,24 @@ const number = (n: number) => n.toLocaleString('en');
 <div class="source-page" data-source-name={source.name}>
   <div class="source-page__hero" data-status={source.official ? 'official' : 'homebrew'}>
     <PageHero
-      display
+      size="cover"
       eyebrow={`${source.official ? 'Official' : 'Homebrew'} source`}
       name={source.name}
       byline={`by ${source.author}`}
       summary={description}
-    />
+    >
+      {sections.length > 0 && (
+        <nav slot="footer" class="page-hero__links" aria-label="In this source">
+          <ul>
+            {sections.map((section) => (
+              <li data-type={section.type}>
+                <a href={`#section-${section.type}`}><span class="page-hero__swatch" aria-hidden="true" />{section.plural}</a>{' '}<Count variant="plain" value={number(section.count)} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </PageHero>
   </div>
 
   {sections.map((section) => (

@@ -2,6 +2,8 @@
 // pull request's author needs; someone filling in a form reads the field's name and what it still wants. The message itself stays the
 // key a problem's link is found by.
 
+import type { Issue } from '#lib/check/index.ts';
+
 /** A missing key is reported against what holds it: `stats: missing required key "feat"`. As a problem of the key itself, it has a name and a control. */
 export const locate = (message: string): string =>
   message.replace(/(^|: )(stats[^:]*): missing required key "([^"]+)"$/, '$1$2.$3: missing');
@@ -38,6 +40,19 @@ export function pathWords(path: string): string {
   while (parts.length > 1 && STORED_AS.has(parts[parts.length - 1]!)) parts.pop();
   const words = parts.join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ').toLowerCase();
   return words ? words[0]!.toUpperCase() + words.slice(1) : 'Entry';
+}
+
+/** How many problems the hero links to; the count beside them opens the rest. */
+const FIRST_PROBLEMS = 5;
+
+/** The first problems by the field each names ("Casting time"), one for each field, for the hero's links. */
+export function firstProblems(problems: readonly Issue[]): { label: string; issue: Issue }[] {
+  const fields = new Map<string, Issue>();
+  for (const issue of problems) {
+    const [label, rest] = problemText(issue.message).split(': ', 2);
+    if (label && rest !== undefined && !fields.has(label)) fields.set(label, issue);
+  }
+  return [...fields].slice(0, FIRST_PROBLEMS).map(([label, issue]) => ({ label, issue }));
 }
 
 /** `message` as the page shows it; one that names no path, or a component by its name, keeps that lead. */
