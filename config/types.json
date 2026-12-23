@@ -181,7 +181,6 @@
         "form": "creature",
         "plural": "Creatures",
         "spine": { "width": "xl" },
-        "digest": { "range": "stats.cr", "common": "stats.creatureType" },
         "template": "creature-stat-block",
         "guideline": "rulesets/dnd-5e-2024/guidelines/creature.md",
         "facets": [
@@ -317,7 +316,6 @@
         "formerly": ["magic-item"],
         "plural": "Magic Items",
         "spine": { "width": "m" },
-        "digest": { "range": "stats.rarity" },
         "template": "item-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/item.md",
         "facets": [
@@ -421,7 +419,6 @@
         "form": "spell",
         "plural": "Spells",
         "spine": { "width": "l" },
-        "digest": { "range": "stats.level", "common": "stats.school" },
         "template": "spell-card",
         "guideline": "rulesets/dnd-5e-2024/guidelines/spell.md",
         "facets": [
